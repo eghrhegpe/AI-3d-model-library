@@ -1,0 +1,16 @@
+# 白名单：只跟踪文档与每资产的 asset.json，其余一律不进版本库。
+# 12 GB 的 .blend/.glb 走备份盘 + _rigcheck/reports/backup_manifest.sha256，不进 git（全量快照会爆）。
+*
+!*/
+!*.md
+!asset.json
+!.gitignore
+
+# 例外：依赖目录与独立仓库一律不进本库（_rigcheck 自带 git，另有历史）
+# .zcode/ 必须写在这里：白名单的 !*.md 会放行任意层级的 .md，ZCode 计划书正好命中
+.zcode/
+_rigcheck/
+.work/
+**/.work/
+node_modules/
+dist/

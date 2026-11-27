@@ -1,0 +1,201 @@
+{
+ "asset": "朝武芳乃",
+ "kind": "character",
+ "source": "",
+ "generated": "2026-11-28T01:16:17+08:00",
+ "files": {
+  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_final.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_final.glb",
+  "blend_mb": 2.0,
+  "glb_mb": 1.5
+ },
+ "bind": "no-weights",
+ "known_limits": [],
+ "geometry": {
+  "vertices": 28327,
+  "triangles": 52334,
+  "materials": 1,
+  "images": 0,
+  "height_m": 0.9995,
+  "up_extent": [
+   0.6655,
+   0.9995,
+   0.3052
+  ]
+ },
+ "rig": {
+  "skins": 1,
+  "joints": 161,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "unweighted_vertices": 0,
+  "animations": [],
+  "morph_targets": 0
+ },
+ "checks": {
+  "glb_gate": {
+   "verdict": "PASS",
+   "findings": []
+  },
+  "deform_probe": {
+   "armature": "Fangnai_Rig_V1",
+   "poses_run": 266,
+   "failed_poses": 28,
+   "poses_blocked": 694,
+   "blocked_bones": [
+    "DEF-brow.B.L",
+    "DEF-brow.B.L.001",
+    "DEF-brow.B.L.002",
+    "DEF-brow.B.L.003",
+    "DEF-brow.B.R",
+    "DEF-brow.B.R.001",
+    "DEF-brow.B.R.002",
+    "DEF-brow.B.R.003",
+    "DEF-brow.T.L",
+    "DEF-brow.T.L.001",
+    "DEF-brow.T.L.002",
+    "DEF-brow.T.L.003",
+    "DEF-brow.T.R",
+    "DEF-brow.T.R.001",
+    "DEF-brow.T.R.002",
+    "DEF-brow.T.R.003",
+    "DEF-cheek.B.L",
+    "DEF-cheek.B.L.001",
+    "DEF-cheek.B.R",
+    "DEF-cheek.B.R.001"
+   ],
+   "gate_mm": 9.0,
+   "height_m": 0.9995,
+   "worst": [
+    {
+     "bone": "DEF-pelvis.R",
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 41.26,
+     "p99_mm": 1.11,
+     "gt_edge": 57,
+     "gt_2x": 22
+    },
+    {
+     "bone": "DEF-breast.L",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 16.75,
+     "p99_mm": 2.01,
+     "gt_edge": 56,
+     "gt_2x": 0
+    },
+    {
+     "bone": "DEF-pelvis.L",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 67.2,
+     "p99_mm": 1.56,
+     "gt_edge": 49,
+     "gt_2x": 26
+    },
+    {
+     "bone": "DEF-pelvis.L",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 62.04,
+     "p99_mm": 1.16,
+     "gt_edge": 47,
+     "gt_2x": 28
+    },
+    {
+     "bone": "DEF-pelvis.L",
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 39.11,
+     "p99_mm": 1.28,
+     "gt_edge": 47,
+     "gt_2x": 16
+    }
+   ],
+   "bone_axis_outside": [
+    {
+     "bone": "DEF-f_middle.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 164.09
+    },
+    {
+     "bone": "DEF-f_middle.03.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 164.09
+    },
+    {
+     "bone": "DEF-f_index.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 160.49
+    },
+    {
+     "bone": "DEF-f_index.03.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 160.49
+    },
+    {
+     "bone": "DEF-f_ring.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 159.24
+    },
+    {
+     "bone": "DEF-f_ring.03.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 159.24
+    }
+   ],
+   "roll_flags": [
+    {
+     "bone": "DEF-thigh.L",
+     "parent": "ORG-spine",
+     "z_angle_deg": 161.2
+    },
+    {
+     "bone": "DEF-thigh.L.001",
+     "parent": "DEF-thigh.L",
+     "z_angle_deg": 161.2
+    },
+    {
+     "bone": "DEF-thigh.R",
+     "parent": "ORG-spine",
+     "z_angle_deg": 161.2
+    },
+    {
+     "bone": "DEF-thigh.R.001",
+     "parent": "DEF-thigh.R",
+     "z_angle_deg": 161.2
+    },
+    {
+     "bone": "DEF-temple.L",
+     "parent": "ORG-face",
+     "z_angle_deg": 177.5
+    },
+    {
+     "bone": "DEF-temple.R",
+     "parent": "ORG-face",
+     "z_angle_deg": 177.5
+    }
+   ]
+  },
+  "anim_probe": {
+   "armature": "Fangnai_Rig_V1",
+   "gate_mm": 9.0,
+   "frames_sampled": 0,
+   "by_action": {}
+  }
+ },
+ "status": "BLOCKED",
+ "reasons": [
+  "网格顶点组存在但没有任何顶点带权重（探针 102 个姿态位移全为 0）"
+ ]
+}

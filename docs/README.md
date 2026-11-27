@@ -1,0 +1,48 @@
+# docs/ — 项目知识库（所有经验都在这）
+
+`AGENTS.md` 在根目录（入口/宪法，工具默认读根）。**这里收全部经验类文档**：标准、调研、试验决策记录、逐资产验收报告。
+资产自己的 `说明.md` 留在各资产目录（目录摘要 + 指向这里的报告）。
+
+> **2026-11-28 定的规矩**：经验/报告/决策记录一律 `*.md` → `docs/`；
+> `_rigcheck/reports/` 只放数据（`*.json` 读数、`*.png` 渲染），不放文档。
+> 起因：经验曾经放在 `_rigcheck/reports/*.md`，没人会想到去那里翻，同一条结论被两路各自重验了一遍（0912/0920 那批）。
+
+## 进门顺序（新来的 AI 按这个读）
+
+1. `../AGENTS.md` — 死路表、四条闸门、入场预算、目录约定（**先看这个，别先看代码**）
+2. 本文 = 索引
+3. 按下面「按用途读」跳，不要顺着目录瞎翻
+
+## 全量清单
+
+| 文档 | 是什么 | 来源 | 状态 |
+|---|---|---|---|
+| `RIGCHECK.md` | **闸门手册**：三步用法、判据口径、五条检测、`.blend` vs GLB、基线、坑、`run.py` 各子命令 | 本机工具链实测 | 11-28 从 `_rigcheck/README.md` 迁入 |
+| `ASSET_STANDARD.md` | 绑定前口径：面数/骨/面骨比/预算硬门槛 + 交换格式取用规则（OBJ 查拓扑、GLB 验形变） | 外标+实测+自定 | 11-27 核对 |
+| `AUTORIG_TRIALS.md` | 自动绑定试了什么、闸门量出什么（**决策记录，非工具评测**）；含「只搬权重回 24 骨」的结论 | 本机实跑（莲的 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
+| `VRM_TUTORIAL_PIPELINE.md` | 柳下书 VRM 教程 0–15 集逐集手法整理（含「绑定前先合并顶点」） | B 站 UP「中二少年柳下书」 | 11-27 落档 |
+| `AI_PIPELINE_NOTES.md` | 三条 AI 产线调研（Claude娘/Gemini/GPT6）+ 待验清单 | B 站实战视频简介+评论区 | 11-27 调研 |
+| `GEN_SIDE_NOTES.md` | 生成侧入口实测：输入互斥、ViewType 白名单、多视图限制、三角/四边面路径 | 本机调用 WorkBuddy 3D 接口 | 11-28 从 `_rigcheck/` 迁入 |
+| `PAPERS.md` | 论文怎么读、读哪几篇、为什么论文给不了 gate 答案 | 本机读 PDF | 11-28 从 `_rigcheck/papers/` 迁入 |
+| `ch_congyu_refit_trials.md` | 丛雨改判三方向全失败 + 孤岛骨链/中继骨链的边际收益 | 本机实跑 | 11-27 |
+| `matsuri_rigify_trial_2026-11-27.md` | 常陆茉子 Rigify 绑骨三版摆位对照（T-pose / 整体转 50° / 逐骨摆位） | 本机实跑 | 11-27 |
+| `vrmify_contrast_2026-11-27.md` | VRMify 转存量资产为什么不行（只吃 PMX / 只验 schema） | 本机实跑 + 读码 | 11-27 |
+| `bl_scripts_audit.md` | `_rigcheck` 脚本盘点：每个探针实际量什么、哪些会骗人 | 读码 + 抽查 | 11-27 |
+| `honami_obj_health_2026-11-28.md` | 朝武芳乃 v1–v4 智能网格 OBJ 体检（929–1,073 块 = 没焊，边界边 −86%） | 本机实跑 | 11-28 |
+| `luhua_obj_health_2026-11-28.md` | 马庭芦花 v1–v4 同批体检（983–1,138 块，独立复现同一结论） | 本机实跑 | 11-28 |
+
+## 按用途读
+
+- **进门这份资产该长什么样**（面数/骨/预算）→ `ASSET_STANDARD.md`
+- **生成侧：文件怎么被 AI 搓出来的 / 拿回来先做什么** → `GEN_SIDE_NOTES.md` + `AI_PIPELINE_NOTES.md` + `VRM_TUTORIAL_PIPELINE.md`
+- **智能网格（quad remesh）OBJ 进门** → `honami_obj_health_2026-11-28.md`（另见 `luhua_obj_health_2026-11-28.md` 的独立复现）
+- **要不要上 autorig / ARP / Rigify** → `AUTORIG_TRIALS.md`；绑不动时先看 `ch_congyu_refit_trials.md`
+- **出门前用数字证明没坏** → `RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
+- **要不要换工具/换格式** → `vrmify_contrast_2026-11-27.md`、`AI_PIPELINE_NOTES.md` 的待验清单
+
+## 收录规则
+
+- **经验一律进这里**，包括逐资产的验收报告、试验记录、死路复盘；`_rigcheck/reports/` 只放 json/png。
+- 每份新文档落档时在本文件「全量清单」加一行（文档 / 是什么 / 来源 / 状态），并在「按用途读」挂一句。
+- 一次性结论若能并进 `AGENTS.md` 就别单开文件；但**只要带数字与复现命令，就值得单开**。
+- 文件名保持稳定（改名要全仓改引用）；日期后缀用于同议题多轮试验。
