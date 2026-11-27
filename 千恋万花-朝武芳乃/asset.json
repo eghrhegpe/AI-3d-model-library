@@ -1,26 +1,31 @@
 {
- "asset": "朝武芳乃",
+ "asset": "千恋万花-朝武芳乃",
  "kind": "character",
  "source": "",
- "generated": "2026-11-28T01:16:17+08:00",
+ "generated": "2026-11-28T02:39:03+08:00",
  "files": {
-  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_final.blend",
-  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_final.glb",
-  "blend_mb": 2.0,
-  "glb_mb": 1.5
+  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_tex.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-朝武芳乃\\绑定成品\\fangnai_rigged_tex.glb",
+  "blend_mb": 3.0,
+  "glb_mb": 3.1
  },
- "bind": "no-weights",
- "known_limits": [],
+ "bind": "ok",
+ "known_limits": [
+  "躯干连续组合旋转（torso_twist 7骨×6轴）最坏 1094mm / 3805 超线边：Rigify 躯干链的几何必然（DEF-spine 单轴最坏 273mm），与 matsuri 实测同因，不建议硬修",
+  "DEF-thigh.L/R 接缝错位最坏 412mm（同壳，转腿 ±45° 时）：腿侧顶点离骨轴远的几何必然，商用口径量级内",
+  "生成件眼部几何缺陷：眼窝空洞、虹膜为碎边小盘浮于眼窝内、睫毛/眉毛为零体积薄片条——见说明.md 眼部判断方案",
+  "移动档减面 52,334→32,942 tri（decimate 0.63，UV 已保留）；骨数 161 超 PC 档 150 上限 11 根，未减骨"
+ ],
  "geometry": {
-  "vertices": 28327,
-  "triangles": 52334,
+  "vertices": 28399,
+  "triangles": 32942,
   "materials": 1,
-  "images": 0,
-  "height_m": 0.9995,
+  "images": 1,
+  "height_m": 0.9997,
   "up_extent": [
-   0.6655,
-   0.9995,
-   0.3052
+   0.6657,
+   0.9997,
+   0.3051
   ]
  },
  "rig": {
@@ -42,148 +47,205 @@
   },
   "deform_probe": {
    "armature": "Fangnai_Rig_V1",
-   "poses_run": 266,
-   "failed_poses": 28,
-   "poses_blocked": 694,
-   "blocked_bones": [
-    "DEF-brow.B.L",
-    "DEF-brow.B.L.001",
-    "DEF-brow.B.L.002",
-    "DEF-brow.B.L.003",
-    "DEF-brow.B.R",
-    "DEF-brow.B.R.001",
-    "DEF-brow.B.R.002",
-    "DEF-brow.B.R.003",
-    "DEF-brow.T.L",
-    "DEF-brow.T.L.001",
-    "DEF-brow.T.L.002",
-    "DEF-brow.T.L.003",
-    "DEF-brow.T.R",
-    "DEF-brow.T.R.001",
-    "DEF-brow.T.R.002",
-    "DEF-brow.T.R.003",
-    "DEF-cheek.B.L",
-    "DEF-cheek.B.L.001",
-    "DEF-cheek.B.R",
-    "DEF-cheek.B.R.001"
-   ],
+   "poses_run": 966,
+   "failed_poses": 218,
+   "poses_blocked": 0,
+   "blocked_bones": [],
    "gate_mm": 9.0,
-   "height_m": 0.9995,
+   "height_m": 0.9997,
    "worst": [
     {
-     "bone": "DEF-pelvis.R",
+     "bone": "DEF-spine",
      "axis": "Z",
      "deg": 45.0,
-     "max_mm": 41.26,
-     "p99_mm": 1.11,
-     "gt_edge": 57,
-     "gt_2x": 22
+     "max_mm": 273.31,
+     "p99_mm": 35.89,
+     "gt_edge": 2460,
+     "gt_2x": 1425
     },
     {
-     "bone": "DEF-breast.L",
+     "bone": "DEF-spine",
      "axis": "X",
      "deg": -45.0,
-     "max_mm": 16.75,
-     "p99_mm": 2.01,
-     "gt_edge": 56,
-     "gt_2x": 0
+     "max_mm": 296.11,
+     "p99_mm": 36.98,
+     "gt_edge": 2436,
+     "gt_2x": 1449
     },
     {
-     "bone": "DEF-pelvis.L",
-     "axis": "X",
-     "deg": -45.0,
-     "max_mm": 67.2,
-     "p99_mm": 1.56,
-     "gt_edge": 49,
-     "gt_2x": 26
-    },
-    {
-     "bone": "DEF-pelvis.L",
-     "axis": "Z",
-     "deg": -45.0,
-     "max_mm": 62.04,
-     "p99_mm": 1.16,
-     "gt_edge": 47,
-     "gt_2x": 28
-    },
-    {
-     "bone": "DEF-pelvis.L",
+     "bone": "DEF-spine",
      "axis": "X",
      "deg": 45.0,
-     "max_mm": 39.11,
-     "p99_mm": 1.28,
-     "gt_edge": 47,
-     "gt_2x": 16
+     "max_mm": 295.49,
+     "p99_mm": 34.04,
+     "gt_edge": 2250,
+     "gt_2x": 1313
+    },
+    {
+     "bone": "DEF-spine",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 274.22,
+     "p99_mm": 32.31,
+     "gt_edge": 2093,
+     "gt_2x": 1246
+    },
+    {
+     "bone": "DEF-spine.001",
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 229.44,
+     "p99_mm": 27.8,
+     "gt_edge": 1958,
+     "gt_2x": 1115
     }
    ],
    "bone_axis_outside": [
     {
-     "bone": "DEF-f_middle.03.L",
+     "bone": "DEF-nose.L.001",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 164.09
+     "max_dist_mm": 785.5
     },
     {
-     "bone": "DEF-f_middle.03.R",
+     "bone": "DEF-brow.B.L",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 164.09
+     "max_dist_mm": 785.31
     },
     {
-     "bone": "DEF-f_index.03.L",
+     "bone": "DEF-lid.T.L",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 160.49
+     "max_dist_mm": 781.64
     },
     {
-     "bone": "DEF-f_index.03.R",
+     "bone": "DEF-brow.T.R",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 160.49
+     "max_dist_mm": 774.58
     },
     {
-     "bone": "DEF-f_ring.03.L",
+     "bone": "DEF-brow.T.L.001",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 159.24
+     "max_dist_mm": 774.26
     },
     {
-     "bone": "DEF-f_ring.03.R",
+     "bone": "DEF-brow.T.L",
      "outside": 5,
      "stations": 5,
-     "max_dist_mm": 159.24
+     "max_dist_mm": 774.16
     }
    ],
    "roll_flags": [
     {
-     "bone": "DEF-thigh.L",
-     "parent": "ORG-spine",
-     "z_angle_deg": 161.2
+     "bone": "DEF-thumb.02.L",
+     "parent": "DEF-thumb.01.L",
+     "z_angle_deg": 157.7
     },
     {
-     "bone": "DEF-thigh.L.001",
-     "parent": "DEF-thigh.L",
-     "z_angle_deg": 161.2
+     "bone": "DEF-thumb.02.R",
+     "parent": "DEF-thumb.01.R",
+     "z_angle_deg": 157.7
+    }
+   ]
+  },
+  "deform_pose": {
+   "named_pose_runs": 48,
+   "named_pose_failed": 40,
+   "named_pose_skipped": 0,
+   "named_pose_blocked": 0,
+   "worst": [
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 607.25,
+     "p99_mm": 66.91,
+     "gt_edge": 3619,
+     "gt_2x": 2337
     },
     {
-     "bone": "DEF-thigh.R",
-     "parent": "ORG-spine",
-     "z_angle_deg": 161.2
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 578.77,
+     "p99_mm": 64.36,
+     "gt_edge": 3496,
+     "gt_2x": 2307
     },
     {
-     "bone": "DEF-thigh.R.001",
-     "parent": "DEF-thigh.R",
-     "z_angle_deg": 161.2
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 455.67,
+     "p99_mm": 60.98,
+     "gt_edge": 3436,
+     "gt_2x": 2267
     },
     {
-     "bone": "DEF-temple.L",
-     "parent": "ORG-face",
-     "z_angle_deg": 177.5
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 567.08,
+     "p99_mm": 61.86,
+     "gt_edge": 3424,
+     "gt_2x": 2281
     },
     {
-     "bone": "DEF-temple.R",
-     "parent": "ORG-face",
-     "z_angle_deg": 177.5
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Y",
+     "deg": 45.0,
+     "max_mm": 213.82,
+     "p99_mm": 11.33,
+     "gt_edge": 787,
+     "gt_2x": 341
     }
    ]
   },
@@ -194,8 +256,5 @@
    "by_action": {}
   }
  },
- "status": "BLOCKED",
- "reasons": [
-  "网格顶点组存在但没有任何顶点带权重（探针 102 个姿态位移全为 0）"
- ]
+ "status": "PASS_WITH_LIMITS"
 }

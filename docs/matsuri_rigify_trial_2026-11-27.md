@@ -121,3 +121,26 @@ Rigify 的 `DEF-*` 在 `.blend` 里带 `COPY_TRANSFORMS`，旋转被约束当场
 1. 修 gate 口径：躯干骨单独放宽（例如 45° 躯干用 3% 身高），或降测试角度到 20°；
 2. 接受 `PASS_WITH_LIMITS`，把 `DEF-spine` 写进 `known_limits` 交付。
 这已不是绑骨质量问题，是验收标准的定义问题。
+
+## 附二：metarig 断连/重连与 rigify_generate 的三条硬规则（2026-11-28 v4 实测）
+
+v4 重新生成（校服3 焊接件 26,745 顶点 / 27,988 面 / gate 9.0mm）时踩到的 rigify 交互坑，
+全部由「摆位必须先断连」引出：
+
+1. **摆位前全断 `use_connect`，摆位后必须按默认模式原样恢复，不能按距离重连。**
+   - 全断直接 generate → `list index out of range`（链式 rig 依赖连接建 IK/FK）。
+   - 按「head 距父骨 tail <1e-4 即重连」恢复 → `RIGIFY ERROR: Bone 'spine.004':
+     Cannot connect chain - bone position is disjoint.`
+     根因：human metarig 里 **typed 根骨默认就是断开的**（`spine.004`(super_head)、
+     `face`(super_face)、`shoulder/upper_arm/thigh/palm/f_*.01/breast/pelvis`），
+     断连是 rig 边界声明。连回去 = 让 `basic_spine` 把 spine.004~006 吞进自己的 org 链，
+     super_head 的父 rig 检查（`chain_rigs.py:243`，比对父 org 末骨 tail vs 本 rig 首骨 head）
+     就变成比对 `spine.006.tail` vs `spine.004.head` → 必然 disjoint。
+   - 正确做法：断连前先 `CONN = {b.name: b.use_connect for b in eb}`，摆完照抄恢复。
+     5.2 human metarig 159 骨默认 99 连。
+2. **断连状态下 object 模式 `data.bones[i].head` 返回未解析的 parent-local 值**
+   （connect 子骨存 (0,0,0)），渲染/调试一律读 `edit_bones`。
+3. **骨热给不了封闭内壳权重**：眼球/牙/舌这类与外表不连通的壳 787/26,745 顶点零权重，
+   `ARMATURE_AUTO` 静默跳过。补法：按「到 DEF 骨线段最近距离」吸附单骨 1.0
+   （`stageB_rigify.py` 3b 段），比留零权重进引擎当静态件强。
+   另有 6 个零面积面要先删（芦花教训，heat 遇零面全批失败）。

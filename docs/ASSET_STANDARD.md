@@ -138,6 +138,30 @@ VRoid 官方样本（VRM 1.0，可直接下载对照）：
 结论一句话：**网页预览判断"造型对不对"，OBJ 判断"网格破不破"，GLB 判断"引擎里形变过不过"**。
 三个环节三个格式，互相不能替代；只下载一个时，先拿 GLB（进验收），要查四边面/破面再补 OBJ。
 
+## 十、当前产物 → 最终产物的缺口清单（2026-11-28 定，记录问题不动手）
+
+**现状定位**：`deliver` 出的 `绑定成品/*.glb` 是 **DEF-* 命名的自包含 rigged GLB**——
+探针通吃多规范（`probe_deform.py` 认 Rigify/Mixamo/MMD/UE 关键词）、通用查看器能直接播、
+本树闸门能验真。这是刻意选的**通用中间件**，不是任何引擎的即用成品。
+往「最终产物」（引擎复用现成动画库 / VRM 头像）走，还缺下面五件事，**按依赖排序**：
+
+1. **语义骨名映射（最大一步）**：`DEF-spine/upper_arm.L/...` → 目标规范名。
+   - VRM/VRChat：glTF 里加 `VRMC_humanoid`（或 VRM 0.x `humanBones`）映射，15 必需骨 + 手指链；
+   - Unity Humanoid / UE IK Retargeter：引擎侧配 Avatar/Profile，骨名可不动但要有连续链；
+   - MMD：センター/上半身2/腕捩… 命名表重写（**注意 §一 的 MMD 坑：上半身≠chest**）。
+   验收口径现成：映射完重导 GLB 重跑 `glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
+2. **表情形态键（morph targets）**：全树 `morph_targets=0`。VRM 基础集 7 个（happy/angry/sad/relaxed/surprised/aa/ih…）
+   + blink 系。卡通头走**贴图表情**也行（VRM 支持 texture 型表情），但要显式做，不是默认存在。
+   与 face 骨链无关——`koharu_rigify_delivery_2026-11-28.md` §四已证 face 骨链在无五官几何的头上是纯噪声。
+3. **VRM lookAt / 视线骨**：眼球是贴图面片时 lookAt 需要 eye 骨或退化配置，交付前定口径。
+4. **M 档预算**：VRM 目标档是 mobile（≤3.5 万面 / 90 骨），当前 PC 档交付（~6 万面 / 73 骨）要过减面 +
+   中继 twist 骨（`AUTORIG_TRIALS.md` §八），不是回填零权重骨凑数。
+5. **物理链**：发丝/裙摆/大袖二级骨链（VRM 1.0 spring bones / Unity CCD IK），
+   死路表已证无外部工具自动生成（`AI_PIPELINE_NOTES.md` §4），要做得手工补链 + 重测。
+
+**决策记录**：2026-11-28 用户定调「先确保通用性」——管线保持 DEF-* 中间件口径不变，本节只挂问题清单；
+哪天真要进 VRM/引擎，从第 1 步起按序补，每步交付前重跑 GLB 探针复核。
+
 ## 置信度
 
 - **高**：VRM/glTF/VRChat 全部数字（规范与官方文档原文）。

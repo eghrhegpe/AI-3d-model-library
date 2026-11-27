@@ -1,11 +1,11 @@
 {
  "asset": "ch_unicorn",
  "kind": "character",
- "source": "战舰少女 独角兽（AI 生成单壳 1.43M 面）",
- "generated": "2026-11-27T17:41:48+08:00",
+ "source": "",
+ "generated": "2026-11-28T02:59:28+08:00",
  "files": {
-  "blend": "D:\\GameDev\\assets-3d-model\\战舰少女-独角兽\\3d模型\\unicorn_girl_rigged.blend",
-  "glb": "D:\\GameDev\\assets-3d-model\\战舰少女-独角兽\\3d模型\\unicorn_girl_rigged.glb",
+  "blend": "D:\\GameDev\\assets-3d-model\\战舰少女-独角兽\\绑定成品\\unicorn_girl_rigged.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\战舰少女-独角兽\\绑定成品\\unicorn_girl_rigged.glb",
   "blend_mb": 84.1,
   "glb_mb": 63.7
  },
@@ -13,7 +13,8 @@
  "known_limits": [
   "单壳网格，长发焊在躯干，颈/领口 5–12mm 过渡带为拓扑固有代价",
   "P2 权重为 12 组否证实验后的局部最优",
-  "脊柱大角度扭转为 LBS 糖纸效应，需 twist bone 或 corrective"
+  "脊柱大角度扭转为 LBS 糖纸效应，需 twist bone 或 corrective",
+  "asset.json 指针修正（2026-11-28）：files 原锁 3d模型/，目录已改名 绑定成品/，本次按真实路径重跑闸门复核"
  ],
  "geometry": {
   "vertices": 762487,
@@ -48,6 +49,8 @@
    "armature": "UnicornRig",
    "poses_run": 126,
    "failed_poses": 10,
+   "poses_blocked": 0,
+   "blocked_bones": [],
    "gate_mm": 9.0,
    "height_m": 1.0,
    "worst": [

@@ -35,12 +35,23 @@
 ## 出库路径（一条命令）
 
 ```powershell
-python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录\asset.json
+python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录\asset.json --poses
 ```
+
+**`--poses` 必带**（2026-11-28 朝武芳乃实测）：不带时形变步只跑 `.blend` 侧 266 个单骨姿态，
+Rigify 约束挡住时 694 个空跑，GLB 补跑逻辑根本不触发（它挂在 `--poses` 分支里）——
+asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的事。带 `--poses` 才会
+检测到空跑并自动用 `glb_probe.py` 在 GLB 上重跑覆盖（966 姿态，blocked=0）。
+
+**重跑 deliver 时 known_limits 会被洗掉**（2026-11-28 鞍马小春实测）：`manifest.py` 的 `known_limits = args.note`，
+命令行不带 `--note` → 上一版手写的限制条目整个清空成 `[]`。带动画资产（anim_probe 常需二次复核）重跑出库链时，
+要么 `--note` 条目一起带上，要么事后用 `manifest.py --gate/--probe/--anim` 指向 `_rigcheck/reports/` 现成读数单独固化，
+不必重跑探针。
 
 按序跑 结构 → 绑定 → 形变 → 动作 → `asset.json`，`status` 由事实推导，BLOCKED 时退出码 1。
 不合格但不知道原因：`run.py audit --blend x.blend`（硬分段/错绑）、`run.py where --blend x.blend --bone chest`（定位到边）。
 整棵树结构闸门：`python _rigcheck\run.py gate .`
+如果模型在生成阶段就有问题，请告知用户进行局部重绘
 
 ## 生成侧入口（图片 → 网格）
 
@@ -137,6 +148,20 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 5. **挡不住的别硬修**：`DEF-spine` 转 45° 的 182mm 是几何必然（腰侧顶点离骨轴 ±0.1m），
    权重归并 / 层级扁平 / 骨加长 1.8× 四次实验全部无效，详见 `docs/matsuri_rigify_trial_2026-11-27.md`。
    要过 gate 只能改验收口径（躯干骨放宽或降角度），或写进 `known_limits` 交付。别试第五种改法。
+6. **Blender 5.2 metarig 摆位两条硬事实**（鞍马小春实测，`docs/koharu_rigify_delivery_2026-11-28.md`）：
+   human metarig **没有 `neck`/`head` 骨**——`spine.004/005` 是颈、`spine.006` 是头、face 为其子链；
+   摆位必须**链式走**（子骨 head 显式接父骨 tail，face/手指子树整体刚性平移），
+   逐骨各摆各的会被 `rigify_generate()` 判 `Cannot connect chain - disjoint`。
+   **断连只为摆位；generate 前按默认 CONN 模式原样恢复**——typed 根骨（`spine.004`/`face`/四肢根）
+   默认断开是 rig 边界声明，按距离重连 = 父 rig 吞链 → disjoint（茉子 v4 实测，
+   `docs/matsuri_rigify_trial_2026-11-27.md` 附二；5.2 human metarig 159 骨默认 99 连）。
+   **卡通头无五官几何 → generate 前删 face 子树**（小春实测 face 噪声占 12,016 超线边，删后 −47%），
+   表情走贴图；别为凑 budget 骨数留零权重表情骨。有五官几何（茉子）则 face 保留。
+7. **heat 全零 / GLB 链骨断裂的根因清单**（马庭芦花实测，`docs/luhua_rig_2026-11-28.md`）：
+   heat 报 "failed to find solution" 先删零面积面/零长度边（8 个零面就够让全部顶点拿不到权重）；
+   二级链骨要 DEF- 前缀 + `use_deform=True` + 父骨从 ORG-\* 换成 DEF-\*，删空骨先做祖先保护，
+   否则 GLB 里链变根关节 / 顶点落 neutral_bone。后台摆姿验形变：读 evaluated mesh、
+   转 IK 目标不转 FK（`--factory-startup` 下 rigify UI 脚本被禁，FK/IK 双 COPY influence 都=1）。
 
 ## 目录约定
 
@@ -150,7 +175,7 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 - Blender 探针共用 `_rigcheck\riglib.py`（选骨架、联合包围盒、清姿态、绑 action slot）。新写探针先看它，
   别各自再挑一次网格或自己拼 `animation_data.action`。
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
-- 已绑定资产：`千恋万花-丛雨`(PASS_WITH_LIMITS，可用版本是 `congyu_animated.*`；`congyu_rigged.*` 是权重为空的废件)、`闪耀星骑士-魔法少女`、`永不枯萎…-莲`、`战舰少女-独角兽`。
+- 已绑定资产：`千恋万花-丛雨`(PASS_WITH_LIMITS，可用版本是 `congyu_animated.*`；`congyu_rigged.*` 是权重为空的废件)、`闪耀星骑士-魔法少女`、`永不枯萎…-莲`、`战舰少女-独角兽`、`千恋万花-鞍马小春`(PASS_WITH_LIMITS，`绑定成品/koharu_rigged_v2.*`)。
 
 ## Sandbox 纪律（2026-11-28 定稿：资产内 .work/）
 

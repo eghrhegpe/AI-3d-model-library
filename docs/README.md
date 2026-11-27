@@ -29,14 +29,19 @@
 | `vrmify_contrast_2026-11-27.md` | VRMify 转存量资产为什么不行（只吃 PMX / 只验 schema） | 本机实跑 + 读码 | 11-27 |
 | `bl_scripts_audit.md` | `_rigcheck` 脚本盘点：每个探针实际量什么、哪些会骗人 | 读码 + 抽查 | 11-27 |
 | `honami_obj_health_2026-11-28.md` | 朝武芳乃 v1–v4 智能网格 OBJ 体检（929–1,073 块 = 没焊，边界边 −86%） | 本机实跑 | 11-28 |
+| `honami_noweights_misjudge_2026-11-28.md` | 朝武芳乃 BLOCKED 冤案：692/27,091 无权重顶点被判「全部为空」；neutral_bone 上接缝榜 = 补权信号；重导 GLB 必须复刻导出参数 | 本机实跑 | 11-28 |
 | `luhua_obj_health_2026-11-28.md` | 马庭芦花 v1–v4 同批体检（983–1,138 块，独立复现同一结论） | 本机实跑 | 11-28 |
+| `koharu_rigify_delivery_2026-11-28.md` | 鞍马小春绑骨交付实测：5.2 metarig 无 neck/head 骨 + connect chain 链式摆位、手臂 y 厚度剖面定位关节、删 face 子树超线边 −47%、glTF corner 顶点数、BONES_LOW 读法 | 本机实跑 | 11-28 |
+| `luhua_rig_2026-11-28.md` | 马庭芦花全管线绑定（PASS_WITH_LIMITS）：heat 全零=零面积面、GLB 导出四连坑（raw_copy deform / DEF- 过滤 / ORG 父过滤 / 祖先保护）、后台摆姿口径（evaluated mesh + IK 目标）、链密度参数扫描方法设计 | 本机实跑 | 11-28 |
 
 ## 按用途读
 
 - **进门这份资产该长什么样**（面数/骨/预算）→ `ASSET_STANDARD.md`
+- **要进引擎/VRM 复用现成动画还缺什么** → `ASSET_STANDARD.md` §十（DEF-* 中间件 → 最终产物五步缺口清单，2026-11-28 定调暂不动手）
 - **生成侧：文件怎么被 AI 搓出来的 / 拿回来先做什么** → `GEN_SIDE_NOTES.md` + `AI_PIPELINE_NOTES.md` + `VRM_TUTORIAL_PIPELINE.md`
-- **智能网格（quad remesh）OBJ 进门** → `honami_obj_health_2026-11-28.md`（另见 `luhua_obj_health_2026-11-28.md` 的独立复现）
+- **智能网格（quad remesh）OBJ 进门** → `honami_obj_health_2026-11-28.md`（另见 `luhua_obj_health_2026-11-28.md` 的独立复现）；**单图 PBR 路径进门**（obj_peek 三数全 0 免焊）→ `koharu_rigify_delivery_2026-11-28.md` §一
 - **要不要上 autorig / ARP / Rigify** → `AUTORIG_TRIALS.md`；绑不动时先看 `ch_congyu_refit_trials.md`
+- **Rigify metarig 怎么摆不炸（5.2 骨名 / connect chain / 关节反推）** → `koharu_rigify_delivery_2026-11-28.md` §二三
 - **出门前用数字证明没坏** → `RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **要不要换工具/换格式** → `vrmify_contrast_2026-11-27.md`、`AI_PIPELINE_NOTES.md` 的待验清单
 

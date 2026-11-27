@@ -49,6 +49,12 @@ python _rigcheck\run.py budget .          # --tier quest / vrchat-pc / mobile / 
 面/骨比直接印分带（≤500 顺 … >10,000 绑不动）。退出码 1 = 有资产超标，含义是**别直接进绑定**，不是资产坏。
 标准与出处：`..\ASSET_STANDARD.md`。
 
+> **`BONES_LOW` 的读法（2026-11-28 鞍马小春）**：`BUDGET_TIERS` 里 pc=150 / mobile=90 / vrchat-pc=quest=75
+> 取的是 `ASSET_STANDARD.md` 各档区间的**上沿当底线**，且自述「工程取值，非外标」。硬门槛只有
+> 「≥60 且含手指链」。删掉 Rigify face 表情子树的卡通资产（表情走贴图）会正常落在 70–90 骨，
+> **别为过 budget 回填零权重表情骨凑数**——那是把噪声当合规；偏差写 `known_limits`，交付以 `deliver` 的 status 为准。
+> 真要凑骨，正当做法是补肢体内中继 twist 骨（`AUTORIG_TRIALS.md` §八）。
+
 ### 需要看视口时（可选，不依赖 MCP）
 
 批量数值活一律走上面的 `blender -b`，确定性最好。只有「要亲眼看一下」时才开 GUI：
@@ -188,7 +194,7 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
 
 原始读数在 `_rigcheck/reports/*.json`，每个资产的结论在同目录 `asset.json`。
 
-## 仪表校正（统一四个资产时暴露的 5 个 bug）
+## 仪表校正（统一四个资产时暴露的 bug，逐条追加）
 
 跑到第二个资产就会撞上的坑，全部已修：前四个改判据，第五个只影响相机动作的诊断。
 
@@ -220,6 +226,16 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
    报告新增 `poses_blocked` / `blocked_bones` / `named_pose_blocked` 并打印 `BLOCKED_POSES`。
    **这类骨架只能量导出后的 GLB**（约束在导出时已烘焙成 FK），走 `glb_probe.py`。
    修完实测：能摆的 12 次 **12/12 全部超线**，autorig 那版并不更好。评测细节见 `../AUTORIG_TRIALS.md`。
+8. **NLA track 用 `is` 比较，会把所有动作静音成「假干净」。** `anim_probe.py` 想「只留当前动作那条 track、其余静音」，
+   写成 `t is nla_map[act.name]`。但 bpy 集合每次遍历都新建 Python wrapper，同一个底层 track 两次取出的对象 `is` 不相等 →
+   这个判断对**每条 track 都成立**，于是全部静音、动作根本不驱动，逐帧读回 rest，整表报 `0.00mm over_gate=0`——
+   **「全线通过」的动画读数比失败更难发现**（同第 6/7 类）。修复：按 track **名字**比较（`t.name != nla_map[act.name]`），
+   `nla_map` 存 `t.name` 而不是对象。另两处同源修复：`clear_pose` 加 `keep_mode=True`（四元数动画不能强设 `rotation_mode='XYZ'`，
+   否则 `rotation_quaternion` 通道当场失效）；`frame_set` 后补 `view_layer.update()`（5.2 后台模式不自动刷 depsgraph）。
+   小春 idle/walk 实测：修前三动作恒 0.00mm，修后 **idle 0.63mm（真干净）/ walk 11.78mm（2 条边超 gate，量级=门限边缘非撕裂）**。
+   判别口诀：动画读数「整表精确 0.00」是仪表坏了，「小而不等零」才是动得干净。
+   **回归实证**（同日）：修后拿芳乃 `.work/fangnai_walk.glb`（旧实验件，非交付版）一试，立刻炸出 47km——
+   `DEF-lid.*` 眼皮骨带 -49m 平移的坏通道。旧探针会把它报成 0.00mm「全线通过」；动作闸门存在的意义就是抓这种件。
 
 ### 2026-11-27 第三类坑：跨骨架对比必须锁「语义关节」（`--bones`）
 
@@ -281,12 +297,34 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
 7. **指标的两种作弊。** ①把所有东西绑到几乎不动的骨（spine）上，超线数会掉，
    代价是四肢不再跟骨走；②只看峰值不看超线边数。改完必须同时核对「每骨顶点数没归零」
    和 `check_bind` 的 `weighted == verts`。
+8. **`asset.json` 的 `geometry.vertices` 是 glTF corner 数，不是网格顶点数。**
+   OBJ 每面独立 UV 索引 → glTF 按 (pos,uv) 拆角，小春 29,923 顶点报成 179,690（=59,906×3−28）。
+   跨 UV 拆分程度的资产之间这个数不可比；预算与拓扑口径认 `triangles`，网格顶点数看 `obj_peek` 或 `.blend`。
+9. **`deliver` 的 SUBSURF 警告先看是不是 WGT-* 控件。** Rigify 生成的 `WGT-RIG-*` 权重绘制辅助网格自带
+   SUBSURF，`use_selection`+`export_def_bones` 下根本不进 GLB；交付网格只有 ARMATURE 修改器时这条是误报，
+   别去删控件（数 GLB `meshes=1` 即可确认）。
 
 ## 权重改判（还没成，别照抄）
 
 丛雨那套权重的实测记录在 `docs/ch_congyu_refit_trials.md`，三条路线都没到可交付：
 原地改几个点不够（资产本身是 98.9% 就近分骨）、测地线会被「袖子贴着头发」骗、
 全量传到内层身体会把四肢带歪。**已试过的参数组合不要重跑**，要接着做就看那份记录最后一节。
+
+## GLB 导出标准口径（2026-11-28 朝武芳乃实测后固）
+
+Rigify 资产重导/交付 GLB 的必配参数（漏一个探针读数就不可比）：
+
+```python
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
+    export_skins=True, export_animations=False, export_def_bones=True,
+    export_influence_nb=4, export_yup=True, export_apply=False)
+```
+
+- `export_def_bones=True`：只导 DEF-* 形变骨。漏了会带上全部控制骨（161 → 707 joints），
+  探针对控制骨空跑，worst 直接面目全非。**导完先数 joints 再跑探针。**
+- `use_selection=True` + 选中 mesh+armature：防场景里 WGT-* 控制柄混进 skins。
+- `export_apply=False`：引擎不导修改器栈，应用与否交给人决定，不静默烘。
+- 后续各资产的重导照抄这段，别再各写一份（防的就是朝武芳乃第一轮漏参数那类事故）。
 
 ## 引擎脚本（`run.py` 调它们，一般不用直接敲）
 
@@ -347,11 +385,14 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 
 `_rigcheck/`（脚本 + `reports/*.json|png`）和根仓库（`*.md` + `asset.json`）都只收文本。
 12 GB 的 `.blend`/`.glb` 不进 git（全量快照会爆，且本地仓库不构成备份），
-靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（当前 135 个文件 / 8.4 GB，跳过 `.blend1`、`node_modules`）。
+靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数）。
 
 ```powershell
 $root='D:\GameDev\assets-3d-model'
 # 重跑清单（约 1 分钟；改了 .blend/.glb 之后跑）
+# 推荐直接跑 `python _rigcheck\backup_manifest.py`（同口径、无编码/转义坑，2026-11-28 固）。
+# ⚠️ 必须用 pwsh（PowerShell 7）：Windows 默认 powershell 5.1 不认 -Encoding utf8NoBOM，
+#    报 ParameterBindingException 且 Set-Content 已把旧清单截断过一次（2026-11-28 实测）。
 Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' } |
   Sort-Object FullName |
   ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(),
