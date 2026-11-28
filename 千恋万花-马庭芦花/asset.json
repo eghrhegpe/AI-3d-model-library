@@ -2,15 +2,20 @@
  "asset": "ch_luhua",
  "kind": "character",
  "source": "",
- "generated": "2026-11-28T02:42:53+08:00",
+ "generated": "2026-11-28T10:10:49+08:00",
  "files": {
-  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v1.blend",
-  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v1.glb",
+  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v2.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v2.glb",
   "blend_mb": 2.1,
   "glb_mb": 1.5
  },
  "bind": "ok",
- "known_limits": [],
+ "known_limits": [
+  "脊柱/发根: DEF-spine.005 ±45° 最坏 751mm(链参数 v2 扫描后 825→751) / seam_slip 同壳 ~900-1042mm 为 Rigify 脊柱几何极限, 交付口径不修",
+  "裙摆边界: DEF-thigh/shin/foot/toe 仍持裙摆顶点, 抬腿裙摆拉拽(目检 318mm)",
+  "发链边界: hair 链最坏 ~223mm(v2, 原 307)",
+  "无动画/无形态键/无贴图; PC 档 52k tri / joints 见 rig / max_influences 4"
+ ],
  "geometry": {
   "vertices": 28131,
   "triangles": 51955,
@@ -25,7 +30,7 @@
  },
  "rig": {
   "skins": 1,
-  "joints": 158,
+  "joints": 189,
   "max_influences": 4,
   "weight_sum_range": [
    1.0,
@@ -42,8 +47,8 @@
   },
   "deform_probe": {
    "armature": "RIG-Luhua_Rig_V1",
-   "poses_run": 948,
-   "failed_poses": 772,
+   "poses_run": 1134,
+   "failed_poses": 897,
    "poses_blocked": 0,
    "blocked_bones": [],
    "gate_mm": 9.0,
@@ -53,46 +58,46 @@
      "bone": "DEF-spine.005",
      "axis": "X",
      "deg": 45.0,
-     "max_mm": 824.75,
-     "p99_mm": 188.83,
-     "gt_edge": 13997,
-     "gt_2x": 10932
+     "max_mm": 716.45,
+     "p99_mm": 188.6,
+     "gt_edge": 13990,
+     "gt_2x": 10892
     },
     {
      "bone": "DEF-spine.005",
      "axis": "Z",
      "deg": 45.0,
-     "max_mm": 793.36,
-     "p99_mm": 189.07,
-     "gt_edge": 13613,
-     "gt_2x": 10549
+     "max_mm": 748.84,
+     "p99_mm": 188.77,
+     "gt_edge": 13648,
+     "gt_2x": 10626
     },
     {
      "bone": "DEF-spine.005",
      "axis": "Z",
      "deg": -45.0,
-     "max_mm": 791.55,
-     "p99_mm": 188.45,
-     "gt_edge": 13516,
-     "gt_2x": 10587
+     "max_mm": 750.62,
+     "p99_mm": 191.64,
+     "gt_edge": 13622,
+     "gt_2x": 10644
     },
     {
      "bone": "DEF-spine.005",
      "axis": "X",
      "deg": -45.0,
-     "max_mm": 822.05,
-     "p99_mm": 187.92,
-     "gt_edge": 13136,
-     "gt_2x": 10335
+     "max_mm": 731.3,
+     "p99_mm": 191.22,
+     "gt_edge": 13204,
+     "gt_2x": 10458
     },
     {
      "bone": "DEF-spine.004",
      "axis": "X",
      "deg": 45.0,
-     "max_mm": 700.35,
-     "p99_mm": 152.51,
-     "gt_edge": 12837,
-     "gt_2x": 9682
+     "max_mm": 612.02,
+     "p99_mm": 153.59,
+     "gt_edge": 12805,
+     "gt_2x": 9624
     }
    ],
    "bone_axis_outside": [
@@ -184,10 +189,10 @@
      ],
      "axis": "X",
      "deg": -45.0,
-     "max_mm": 1859.26,
-     "p99_mm": 391.6,
-     "gt_edge": 19351,
-     "gt_2x": 16208
+     "max_mm": 1654.21,
+     "p99_mm": 397.5,
+     "gt_edge": 19067,
+     "gt_2x": 16020
     },
     {
      "pose": "torso_twist",
@@ -201,10 +206,10 @@
      ],
      "axis": "Z",
      "deg": 45.0,
-     "max_mm": 1802.98,
-     "p99_mm": 391.49,
-     "gt_edge": 19112,
-     "gt_2x": 16009
+     "max_mm": 1678.35,
+     "p99_mm": 402.43,
+     "gt_edge": 18848,
+     "gt_2x": 15889
     },
     {
      "pose": "torso_twist",
@@ -218,10 +223,10 @@
      ],
      "axis": "Z",
      "deg": -45.0,
-     "max_mm": 1809.78,
-     "p99_mm": 393.66,
-     "gt_edge": 19010,
-     "gt_2x": 16012
+     "max_mm": 1637.39,
+     "p99_mm": 395.05,
+     "gt_edge": 18769,
+     "gt_2x": 15797
     },
     {
      "pose": "torso_twist",
@@ -235,10 +240,10 @@
      ],
      "axis": "X",
      "deg": 45.0,
-     "max_mm": 1791.61,
-     "p99_mm": 373.97,
-     "gt_edge": 18410,
-     "gt_2x": 15589
+     "max_mm": 1644.23,
+     "p99_mm": 380.73,
+     "gt_edge": 18218,
+     "gt_2x": 15448
     },
     {
      "pose": "walk",
@@ -254,10 +259,10 @@
      ],
      "axis": "X",
      "deg": -45.0,
-     "max_mm": 815.16,
-     "p99_mm": 121.23,
-     "gt_edge": 9032,
-     "gt_2x": 6351
+     "max_mm": 815.2,
+     "p99_mm": 127.54,
+     "gt_edge": 8772,
+     "gt_2x": 6152
     }
    ]
   },

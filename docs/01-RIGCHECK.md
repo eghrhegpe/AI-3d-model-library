@@ -47,13 +47,13 @@ python _rigcheck\run.py budget .          # --tier quest / vrchat-pc / mobile / 
 
 只读 `asset.json` 的 triangles / joints / morph_targets，不读权重、不开 Blender，也不改 `status`。
 面/骨比直接印分带（≤500 顺 … >10,000 绑不动）。退出码 1 = 有资产超标，含义是**别直接进绑定**，不是资产坏。
-标准与出处：`..\ASSET_STANDARD.md`。
+标准与出处：`..\02-ASSET_STANDARD.md`。
 
 > **`BONES_LOW` 的读法（2026-11-28 鞍马小春）**：`BUDGET_TIERS` 里 pc=150 / mobile=90 / vrchat-pc=quest=75
-> 取的是 `ASSET_STANDARD.md` 各档区间的**上沿当底线**，且自述「工程取值，非外标」。硬门槛只有
+> 取的是 `02-ASSET_STANDARD.md` 各档区间的**上沿当底线**，且自述「工程取值，非外标」。硬门槛只有
 > 「≥60 且含手指链」。删掉 Rigify face 表情子树的卡通资产（表情走贴图）会正常落在 70–90 骨，
 > **别为过 budget 回填零权重表情骨凑数**——那是把噪声当合规；偏差写 `known_limits`，交付以 `deliver` 的 status 为准。
-> 真要凑骨，正当做法是补肢体内中继 twist 骨（`AUTORIG_TRIALS.md` §八）。
+> 真要凑骨，正当做法是补肢体内中继 twist 骨（`09-AUTORIG_TRIALS.md` §八）。
 
 ### 需要看视口时（可选，不依赖 MCP）
 
@@ -225,7 +225,7 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
    现在施加旋转后比对 `pose_bone.matrix` 与 rest，没变就记 `blocked_by_constraints`，
    报告新增 `poses_blocked` / `blocked_bones` / `named_pose_blocked` 并打印 `BLOCKED_POSES`。
    **这类骨架只能量导出后的 GLB**（约束在导出时已烘焙成 FK），走 `glb_probe.py`。
-   修完实测：能摆的 12 次 **12/12 全部超线**，autorig 那版并不更好。评测细节见 `../AUTORIG_TRIALS.md`。
+   修完实测：能摆的 12 次 **12/12 全部超线**，autorig 那版并不更好。评测细节见 `../09-AUTORIG_TRIALS.md`。
 8. **NLA track 用 `is` 比较，会把所有动作静音成「假干净」。** `anim_probe.py` 想「只留当前动作那条 track、其余静音」，
    写成 `t is nla_map[act.name]`。但 bpy 集合每次遍历都新建 Python wrapper，同一个底层 track 两次取出的对象 `is` 不相等 →
    这个判断对**每条 track 都成立**，于是全部静音、动作根本不驱动，逐帧读回 rest，整表报 `0.00mm over_gate=0`——
@@ -260,7 +260,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
 
 **跨骨架只比单关节，复合姿态只做本骨架纵向对比**：脊柱段数 2 / 7 / 8，每个都转 45° 会沿链累加
 （90° / 315° / 360°），`torso_twist` 的 108 / 199 / 466 mm 不是同一件事。
-细节与导出代价见 `../AUTORIG_TRIALS.md` 第六节。
+细节与导出代价见 `../09-AUTORIG_TRIALS.md` 第六节。
 
 顺带修掉探针自己的两个 bug（都会让数字错，而且都不报错）：
 
@@ -306,7 +306,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
 
 ## 权重改判（还没成，别照抄）
 
-丛雨那套权重的实测记录在 `docs/ch_congyu_refit_trials.md`，三条路线都没到可交付：
+丛雨那套权重的实测记录在 `docs/11-ch_congyu_refit_trials.md`，三条路线都没到可交付：
 原地改几个点不够（资产本身是 98.9% 就近分骨）、测地线会被「袖子贴着头发」骗、
 全量传到内层身体会把四肢带歪。**已试过的参数组合不要重跑**，要接着做就看那份记录最后一节。
 
@@ -378,7 +378,7 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 按距离合并 0.1 mm 后变 41–56 块、边界边 1.76–2.04 万 → 2.7–5.1 千（−86%），重合顶点 6.6–8.2k 正好对上这个量级。
 焊前焊后肉眼无差（重合顶点位置相同、法线自带），**别被观感骗过去**：观感没问题，绑起来才裂。
 其余：零 UV、零材质（`mtllib` 指向的 `.mtl` 一个都不在）、绕向冲突边 71–228、焊后非流形 250–879。
-完整读数与修复顺序见 `docs/honami_obj_health_2026-11-28.md`。
+完整读数与修复顺序见 `docs/13-honami_obj_health_2026-11-28.md`。
 
 
 ## 备份与校验（不进 git 的那部分）
@@ -488,7 +488,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 - P1（**权重层已收口，2026-11-27**）：`add_island_bones.py` 补孤岛骨链（17→25 骨）+ `fix_weights.py --pairs` 建三对过渡带，
   Idle 46→35.6→21→**14.2 mm**、Wave 941→784→386→**354 mm**（−62%），Idle 超线边 3623→**322**。
   但撕裂四次挪位（hand.R↔thigh.R→spine↔forearm.R→neck↔upper_arm.R），**证明是骨数/面数问题，不是补哪一对的问题**。
-  峰值已进商用区间，超线边数仍差一个数量级。**这条路不再往下试**，读数与复现见 `docs/ch_congyu_refit_trials.md` 末两节。
+  峰值已进商用区间，超线边数仍差一个数量级。**这条路不再往下试**，读数与复现见 `docs/11-ch_congyu_refit_trials.md` 末两节。
 - P0（新）：`deliver` 的形变步改量 GLB（`glb_probe.py` 已通，150k 顶点 8 s），四份 `asset.json` 的形变数字重算
 - P2：✅ 已完成（2026-11-27）。`probe_deform.py --poses` 跑命名复合姿态（抬臂/屈肘/握拳/抬腿/屈膝/
   扭腰/转头/步行），多骨同时摆，单独计数（`named_pose_runs`/`named_pose_failed`），不混进 `failed_poses`。

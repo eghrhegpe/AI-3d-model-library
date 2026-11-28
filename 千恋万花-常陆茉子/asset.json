@@ -2,12 +2,12 @@
  "asset": "ch_matsuri",
  "kind": "character",
  "source": "",
- "generated": "2026-11-28T09:50:26+08:00",
+ "generated": "2026-11-28T10:21:23+08:00",
  "files": {
-  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-常陆茉子\\绑定成品\\matsuri_rigged_v4.blend",
-  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-常陆茉子\\绑定成品\\matsuri_rigged_v4.glb",
-  "blend_mb": 1.9,
-  "glb_mb": 1.5
+  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-常陆茉子\\绑定成品\\matsuri_animated.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-常陆茉子\\绑定成品\\matsuri_animated.glb",
+  "blend_mb": 3.7,
+  "glb_mb": 4.6
  },
  "bind": "ok",
  "known_limits": [
@@ -16,14 +16,14 @@
   "接缝错位（第五闸门）：同壳撕裂为主，最坏 286.6mm、p95 134mm、跨件 0（seam_slip 286/960 超线）。躯干是一整张连续面被 spine 链分权 → 与主指标同源，非分件缝隙。报告 _rigcheck/reports/ch_matsuri_seam.json",
   "面部骨（jaw/cheek/ear/tongue）单骨 ±45° 20–40mm、超线边 ≤117：本件有五官几何（face 链保留，与小春不同），表情幅度受限",
   "787 个封闭内壳顶点（眼球/舌/牙/脚底）heat 不可达，已按最近骨吸附权重 1.0（stageB 3b 段，docs 附二）",
-  "网格零 UV（生成件无 vt、MTL 纯灰）：贴图需先 Smart UV Project 展开再烘焙，见 docs/honami_obj_health_2026-11-28.md 同类问题",
-  "无自带动作（anim actions=[]）"
+  "贴图：v5 已 Smart UV + 顶点色分区 × AO 烘 2048 basecolor（.work/tex_v1/stageD~F），分区为纯色块级、无手绘细节；UV 操作经权重快照断言零变化",
+  "动作：idle(120f)+walk_cycle(60f) 已交付（matsuri_animated.*）。打键前必须把 thigh/upper_arm 的 IK_FK 设 1.0，否则 Rigify IK 吞 FK 键、导出动画是恒定假轨道（小春/丛雨 animated.glb 实测 span 1~2°，本件修后 walk 大腿 span 35.5°）"
  ],
  "geometry": {
-  "vertices": 27324,
+  "vertices": 37148,
   "triangles": 51847,
   "materials": 1,
-  "images": 0,
+  "images": 1,
   "height_m": 0.9995,
   "up_extent": [
    0.6099,
@@ -40,7 +40,10 @@
    1.0
   ],
   "unweighted_vertices": 0,
-  "animations": [],
+  "animations": [
+   "idle",
+   "walk_cycle"
+  ],
   "morph_targets": 0
  },
  "checks": {
@@ -62,45 +65,45 @@
      "axis": "X",
      "deg": 45.0,
      "max_mm": 219.56,
-     "p99_mm": 21.42,
-     "gt_edge": 3038,
-     "gt_2x": 1129
+     "p99_mm": 21.13,
+     "gt_edge": 3293,
+     "gt_2x": 1215
     },
     {
      "bone": "DEF-spine",
      "axis": "Z",
      "deg": 45.0,
      "max_mm": 217.54,
-     "p99_mm": 21.4,
-     "gt_edge": 3008,
-     "gt_2x": 1170
+     "p99_mm": 21.1,
+     "gt_edge": 3271,
+     "gt_2x": 1268
     },
     {
      "bone": "DEF-spine",
      "axis": "X",
      "deg": -45.0,
      "max_mm": 215.96,
-     "p99_mm": 21.01,
-     "gt_edge": 2899,
-     "gt_2x": 1084
+     "p99_mm": 20.5,
+     "gt_edge": 3161,
+     "gt_2x": 1170
     },
     {
      "bone": "DEF-spine",
      "axis": "Z",
      "deg": -45.0,
      "max_mm": 217.57,
-     "p99_mm": 20.96,
-     "gt_edge": 2720,
-     "gt_2x": 1039
+     "p99_mm": 20.53,
+     "gt_edge": 2963,
+     "gt_2x": 1116
     },
     {
      "bone": "DEF-spine.001",
      "axis": "X",
      "deg": 45.0,
      "max_mm": 189.06,
-     "p99_mm": 18.3,
-     "gt_edge": 2440,
-     "gt_2x": 818
+     "p99_mm": 17.91,
+     "gt_edge": 2642,
+     "gt_2x": 880
     }
    ],
    "bone_axis_outside": [
@@ -194,9 +197,9 @@
      "axis": "Z",
      "deg": -45.0,
      "max_mm": 321.79,
-     "p99_mm": 30.6,
-     "gt_edge": 4651,
-     "gt_2x": 1960
+     "p99_mm": 30.16,
+     "gt_edge": 5117,
+     "gt_2x": 2135
     },
     {
      "pose": "torso_twist",
@@ -212,9 +215,9 @@
      "axis": "X",
      "deg": 45.0,
      "max_mm": 337.44,
-     "p99_mm": 30.67,
-     "gt_edge": 4584,
-     "gt_2x": 1991
+     "p99_mm": 30.33,
+     "gt_edge": 5065,
+     "gt_2x": 2187
     },
     {
      "pose": "torso_twist",
@@ -230,9 +233,9 @@
      "axis": "Z",
      "deg": 45.0,
      "max_mm": 321.44,
-     "p99_mm": 29.75,
-     "gt_edge": 4513,
-     "gt_2x": 1877
+     "p99_mm": 29.16,
+     "gt_edge": 4971,
+     "gt_2x": 2055
     },
     {
      "pose": "torso_twist",
@@ -248,9 +251,9 @@
      "axis": "X",
      "deg": -45.0,
      "max_mm": 302.96,
-     "p99_mm": 28.95,
-     "gt_edge": 4376,
-     "gt_2x": 1821
+     "p99_mm": 28.39,
+     "gt_edge": 4826,
+     "gt_2x": 1993
     },
     {
      "pose": "torso_twist",
@@ -266,18 +269,32 @@
      "axis": "Y",
      "deg": -45.0,
      "max_mm": 45.97,
-     "p99_mm": 6.84,
-     "gt_edge": 431,
-     "gt_2x": 82
+     "p99_mm": 6.81,
+     "gt_edge": 480,
+     "gt_2x": 92
     }
    ]
   },
   "anim_probe": {
    "armature": "Matsuri_Rig",
    "gate_mm": 9.0,
-   "frames_sampled": 0,
-   "by_action": {}
+   "frames_sampled": 47,
+   "by_action": {
+    "idle": {
+     "max_mm": 9.32,
+     "frames": 31,
+     "worst_frame": 0
+    },
+    "walk_cycle": {
+     "max_mm": 20.94,
+     "frames": 16,
+     "worst_frame": 16
+    }
+   }
   }
  },
- "status": "PASS_WITH_LIMITS"
+ "status": "PASS_WITH_LIMITS",
+ "reasons": [
+  "文件自带动作本身超线：walk_cycle 帧 16 达 21mm（gate 9.0mm）"
+ ]
 }

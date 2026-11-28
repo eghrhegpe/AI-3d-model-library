@@ -147,33 +147,72 @@ forge 全流程要 Tripo 海外代理 + Claude/GPT + Charakuru + Houdini，当�
 
 ## 第四条流水线：柳下书 VRM 教程（Codex + Tripo + PT + Unity团结）· 2026-11-27 补
 
-> 逐集手法、可搬清单、面数增量见同目录 `VRM_TUTORIAL_PIPELINE.md`（本文只记接入关系，细节在那边）。
+> 逐集手法、可搬清单、面数增量见同目录 `VRM_TUTORIAL_03-PIPELINE.md`（本文只记接入关系，细节在那边）。
 
 - 前三条（Claude娘 / Gemini 4 Neon / GPT6 全家桶）重「修拼接/照图优化几何」；这条重「逐集手把手、每步可复现的键位/参数/工具」，且**明确讲 MMD/ARP/VRM 三范式互转 + Warudo 验证**。
 - 独有增量：按部件分面数实操（鞋 5000 / 发 1万 / 裙拉满）；Blender 布线手法键位清单（L/J/B/Shift+H/FF/Relax Slide/切刀 Ctrl+S）；PT 图层/蒙版/文件夹范式 + Shift+N 法向修复链；ARP 绑定 + IK 垂直屏幕 + 许愿式约束；Warudo/VSeeFace 皮套验收链。
-- **生成侧纪律增量**：前三条只说「Tripo 出网格后先查面数/骨数，超标 decimate」，这条补上**入口就该控**——Tripo 生成阶段按部件分配面数（脸/发 1万、鞋 5000、裙拉满），别全拉满相加；总预算仍看 `ASSET_STANDARD.md` 第三节（可动 ≤8万、移动/网页 ≤3.5万）。现状对照：丛雨/独角兽 143 万面、面/骨 8.4万/6万，相对 VRoid 173 面/骨差 487/345 倍（即「比 VRM 官方多 400+ 倍」的精确出处，见 `ASSET_STANDARD.md` 第四节）。
+- **生成侧纪律增量**：前三条只说「Tripo 出网格后先查面数/骨数，超标 decimate」，这条补上**入口就该控**——Tripo 生成阶段按部件分配面数（脸/发 1万、鞋 5000、裙拉满），别全拉满相加；总预算仍看 `02-ASSET_STANDARD.md` 第三节（可动 ≤8万、移动/网页 ≤3.5万）。现状对照：丛雨/独角兽 143 万面、面/骨 8.4万/6万，相对 VRoid 173 面/骨差 487/345 倍（即「比 VRM 官方多 400+ 倍」的精确出处，见 `02-ASSET_STANDARD.md` 第四节）。
 - 闸门衔接：不需要新增 `_rigcheck` 闸门——`run.py budget` 已查面/骨比，`deliver --poses` 已查形变；这条产线只需把「生成阶段按部件控面」写进纪律（本文待办第 1 条）。
 
 ## 自动绑定（autorig）结论 · 2026-11-27
 
-拿 Rigify 与交付版做同网格对比后落了一份决策记录：`AUTORIG_TRIALS.md`。
+拿 Rigify 与交付版做同网格对比后落了一份决策记录：`09-AUTORIG_TRIALS.md`。
 一句话：**新资产用现成的 autorig（Tripo / Rigify 带手指 metarig + 骨热），老资产（1.43M 面、单壳、17 骨）不要试**——
 没有一家会自动生成发丝/裙摆/大袖的二级骨链，而那正是这几个资产的全部问题。
 
-2026-11-27 补：Auto-Rig Pro 3.78.32 实操跑完（`AUTORIG_TRIALS.md` 第六节）。它把上面那句话修正得更准确——
+2026-11-27 补：Auto-Rig Pro 3.78.32 实操跑完（`09-AUTORIG_TRIALS.md` 第六节）。它把上面那句话修正得更准确——
 **ARP 的自动权重在同网格单关节口径下是三者最好的**（超线边 586，自建 24 骨 1674、Rigify 2900），
 赢在"每段肢体多切 2–3 根 twist/stretch 骨"把权重过渡摊平；但它把 9,467 个长发顶点绑到 `spine_01`，
 躯干一扭就换了个地方炸（466 mm），并且导出 339 个 joint、只有 29 根带权重，IK 与 COPY_ROTATION 全部不进 GLB。
 结论：**要 ARP 的单关节表现，先给自建骨架加 1 段 twist 骨，别整包换 autorig。**
 
+## 第五条：openagi 工作台（plusdd234/openagi）· 2026-11-28 补
+
+> MIT，59 star，原生 JS+Electron，80 commits 活跃中。本体是节点式 AI 工作台
+> （生图/3D/网页 AI 接入），**对我们有价值的不是工作台本身，是它 `docs/` 里带数字的实测记录**。
+> 逐份读了：`角色3D结构生成对照-20261114.md`（全读）、`建模App-Blender对标`、`数字人App-2.0方案`、其 `AGENTS.md`。
+
+### 能用上的（按价值排序）
+
+1. **语义贴图重绘对照实验（最有价值）**：`角色3D结构生成对照-20261114.md` 是一份 12 条件同 seed 对照，
+   路线与我们茉子 v5「顶点色分区×AO」同源但高两个档次：
+   - **UV 岛 → 语义部件**：2491 个 UV 岛按岛质心世界高度归并 5 部件（feet/legs/hip/torso/head），
+     岛质心投回原画取窗口色均值 → 逐岛配色回灌。这正是我们「纯色块分区」缺的「从原画取真色」一步。
+   - **部位剥离**：原画按包围盒对齐模型取景框后，用 UV 岛掩膜直接抠原画像素（头带剥出真发色
+     `#b7c3a5`，原来误用肤色 `#f9d9c4`）；长发岛不能按颜色扩展（披风同色误剥），只剥 head 带。
+   - **投射烘焙**：逐 UV 岛选最佳视角烘贴（`bakeProject`），承认覆盖率仅 53%，指向 MVPaint（CVPR 2025）
+     式 UV 空间精修为下一步——与我们 stageE 烘焙同路线。
+   - **ControlNet 闭环 > img2img 开环**：结构图逐步注入，IoU 0.784→0.872（depth）、recall→0.997；
+     depth 权重 1.0 最优、1.1 过度刚性掉细节；UV 硬轮廓当第二路 CN 全面劣于基准（和 depth 争同层约束）。
+   - **验证器要有细节项**：best-of-6 只按轮廓一致性选，会选中细节最差的 seed。
+   → **接入点**：茉子贴图 v2 若要做「原画真色回灌 + 局部重绘」，按它的 peelParts/回灌口径走；
+     「模型在生成阶段就有问题请局部重绘」的局部重绘实现可以抄它「部件包围盒裁切 + 逐部件提示词 + 掩膜贴回」。
+
+2. **方法论可借三条**（其 `AGENTS.md`）：
+   - docs 文档头部强制「状态（提案/进行中/已生效/已废弃）+ 日期 + 适用范围」——我们 docs 缺状态字段，
+     老文档是否仍现行要靠读正文猜。
+   - 「断言不靠截图」、探针必带退出码——我们已有；其「截图只作调试产物、产物进独立运行目录」与
+     `_rigcheck/reports/` 分工一致，互证。
+   - 「`docs/` 是记录区不是规范区，旧方案不自动升级为规范」——同我们「AGENTS 只写会改变行为的规则」。
+
+3. **数字人方案侧证**：表情全走 44 组表情/形态键（Cubism 参数驱动），零骨骼——
+   侧证我们「generate 前删 face 子树、表情走贴图/morph」的判据（`congyu_rigify_redo` §一）。
+
+### 用不上的（别回头翻）
+
+- 建模 App 本体（three.js web 建模器）： Blender 对标章节是它自己的架构债清单；我们纪律是「本机已有 blender，勿重复搭查看器」。
+- Tripo 网页自动化桥（playwright 驱动真实 Edge，有封号风险）：我们有官方 Tripo MCP，不需要网页桥。
+- Relay/Cookie 中转、账号网关、TTS/数字人链路：与 3D 资产产线无关。
+
 ## 待办
 
-- [ ] 试 Tripo P2.0「白膜图控布线」：喂 ASSET_STANDARD 里那种期望布线图，验输出是否四边面、面数区间、能否直接进 `run.py deliver`（这是唯一能省掉事后减面+重烘焙的路子，见 VRM_TUTORIAL_PIPELINE.md 第 5.3 节）
-- [x] 试 VRMify（PMX 直转 VRM，自动表情+物理，无需 Unity/Blender）：2026-11-27 已实跑。仓库 `github.com/JiGuang283/VRMify`（GPL-3.0，纯 Python）；用合集内米雪儿 PMX 与 PMX 往返基线对照——结构闸门 PASS、形变两边都挂（37.4% vs 24.5%），只转格式不降面。**原前提「拿丛雨或独角兽的 PMX」是错的：两者都没有 PMX**，全盘 197 个 PMX 全在模之屋泳装合集。详见 `docs/vrmify_contrast_2026-11-27.md`。
+- [ ] 试 Tripo P2.0「白膜图控布线」：喂 ASSET_STANDARD 里那种期望布线图，验输出是否四边面、面数区间、能否直接进 `run.py deliver`（这是唯一能省掉事后减面+重烘焙的路子，见 VRM_TUTORIAL_03-PIPELINE.md 第 5.3 节）
+- [x] 试 VRMify（PMX 直转 VRM，自动表情+物理，无需 Unity/Blender）：2026-11-27 已实跑。仓库 `github.com/JiGuang283/VRMify`（GPL-3.0，纯 Python）；用合集内米雪儿 PMX 与 PMX 往返基线对照——结构闸门 PASS、形变两边都挂（37.4% vs 24.5%），只转格式不降面。**原前提「拿丛雨或独角兽的 PMX」是错的：两者都没有 PMX**，全盘 197 个 PMX 全在模之屋泳装合集。详见 `docs/10-vrmify_contrast_2026-11-27.md`。
 - [ ] 借鉴「120 形态键映射头模」方案（比例混合+顶点位置偏移做形态键重定向避免穿模）与「纹理图层系统」（图层+UV 遮罩，不拆件出拆件贴图效果）（来源 第 4.3 节，BV1vqyRzrEMs）
-- [ ] 生成侧纪律：Tripo 生成阶段就按部件分配面数（脸/发 1万、鞋 5000、裙拉满，别全拉满相加），入口面数 gate 接 ASSET_STANDARD 第五节（来源：VRM_TUTORIAL_PIPELINE.md 第 3/4 集）
+- [ ] 生成侧纪律：Tripo 生成阶段就按部件分配面数（脸/发 1万、鞋 5000、裙拉满，别全拉满相加），入口面数 gate 接 ASSET_STANDARD 第五节（来源：VRM_TUTORIAL_03-PIPELINE.md 第 3/4 集）
 - [x] 读 `charakuru-methods.md` + `character-workflow.md`：权重迁移要求 T 型输入，是生成侧方法，不直接接探针
 - [x] 定 forge↔rigcheck 接入方案 = 方案 1；接口 `deliver --poses` + `checks.deform_pose` 已落地验证
 - [ ] 试用 Charakuru（[nanocle/Charakuru](https://github.com/nanocle/Charakuru)），确认它的"候选/阶段确认"机制值不值得接
 - [ ] forge `SKILL.md` 绑定章节加 rigcheck 闸门桥（等真用 Codex 跑 forge 时做）
 - [ ] 丛雨权重定点修（rigcheck README 的 P1）仍是修复闭环的第一个实弹测试
+- [ ] 茉子贴图 v2 若升级「原画真色回灌」：按 openagi `角色3D结构生成对照` 的 UV 岛→部件→岛质心取原画色口径走（第五条流水线 §1），先验 Smart UV 岛数与部件归并质量

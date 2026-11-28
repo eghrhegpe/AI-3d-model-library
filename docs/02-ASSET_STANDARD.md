@@ -73,7 +73,7 @@ VRoid 官方样本（VRM 1.0，可直接下载对照）：
 5. **部件分层**：头发 / 裙 / 袖 / 飘带各自独立壳，并配专属骨或 spring bone。禁止全部焊成一个壳；"暂时固定在 hips/head 的摆动物"不算设置过物理。
 6. **表情 ≥ 基础集**：blink / blinkLeft / blinkRight / aa / ih / ou / ee / oh / happy / angry / sad / relaxed / surprised。纯贴图表情可以做，但要写进 `known_limits`。
 
-**达标方式（2026-11-27 补，来源 `VRM_TUTORIAL_PIPELINE.md` 第 5 节）**：上面六条只说「要多少面」，没规定「怎么减到这个面数」。实测下来是三种方式、代价完全不同，不能混用：
+**达标方式（2026-11-27 补，来源 `VRM_TUTORIAL_03-PIPELINE.md` 第 5 节）**：上面六条只说「要多少面」，没规定「怎么减到这个面数」。实测下来是三种方式、代价完全不同，不能混用：
 
 | 方式 | UV | 布线 | 允许用在 |
 |---|---|---|---|
@@ -152,12 +152,12 @@ VRoid 官方样本（VRM 1.0，可直接下载对照）：
    验收口径现成：映射完重导 GLB 重跑 `glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
 2. **表情形态键（morph targets）**：全树 `morph_targets=0`。VRM 基础集 7 个（happy/angry/sad/relaxed/surprised/aa/ih…）
    + blink 系。卡通头走**贴图表情**也行（VRM 支持 texture 型表情），但要显式做，不是默认存在。
-   与 face 骨链无关——`koharu_rigify_delivery_2026-11-28.md` §四已证 face 骨链在无五官几何的头上是纯噪声。
+   与 face 骨链无关——`15-koharu_rigify_delivery_2026-11-28.md` §四已证 face 骨链在无五官几何的头上是纯噪声。
 3. **VRM lookAt / 视线骨**：眼球是贴图面片时 lookAt 需要 eye 骨或退化配置，交付前定口径。
 4. **M 档预算**：VRM 目标档是 mobile（≤3.5 万面 / 90 骨），当前 PC 档交付（~6 万面 / 73 骨）要过减面 +
-   中继 twist 骨（`AUTORIG_TRIALS.md` §八），不是回填零权重骨凑数。
+   中继 twist 骨（`09-AUTORIG_TRIALS.md` §八），不是回填零权重骨凑数。
 5. **物理链**：发丝/裙摆/大袖二级骨链（VRM 1.0 spring bones / Unity CCD IK），
-   死路表已证无外部工具自动生成（`AI_PIPELINE_NOTES.md` §4），要做得手工补链 + 重测。
+   死路表已证无外部工具自动生成（`06-AI_PIPELINE_NOTES.md` §4），要做得手工补链 + 重测。
 
 **决策记录**：2026-11-28 用户定调「先确保通用性」——管线保持 DEF-* 中间件口径不变，本节只挂问题清单；
 哪天真要进 VRM/引擎，从第 1 步起按序补，每步交付前重跑 GLB 探针复核。

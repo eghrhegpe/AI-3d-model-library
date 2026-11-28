@@ -18,19 +18,20 @@
 
 ## 开新活先读死路表（2026-11-27 四个方向各跑一遍的代价）
 
-下面四条是实测过的死路。同一堵墙别撞第二次；全树数据见 `docs/RIGCHECK.md`。
+下面四条是实测过的死路。同一堵墙别撞第二次；全树数据见 `docs/01-RIGCHECK.md`。
 
 | 撞过的墙 | 结论 | 证据 |
 |---|---|---|
-| 改权重救丛雨 | 98.9% 顶点主导骨 == 空间最近骨，三方向改判全失败 | `docs/ch_congyu_refit_trials.md` |
-| 上 autorig | Rigify 216 骨交付口径 146/186 超线，比自建 24 骨更差；ARP 单关节最好（586 超线边）但导出 339 joint / 只有 29 根带权重 | `docs/AUTORIG_TRIALS.md` |
-| 整包换 ARP 骨架 | 骨架是负担，**权重才是值**：只搬权重回 24 骨 → 最坏 92.70→**46.79 mm**、超线边 1,674→**390**、>2× 线 479→**34** | `docs/AUTORIG_TRIALS.md` §十 |
-| VRMify 转存量资产 | 只吃 PMX，四个资产是 `.blend/.glb`；自带 QA 只验 schema 不验形变 | `docs/vrmify_contrast_2026-11-27.md` |
-| 外部工具救面骨比 | 4 仓库 2 死链；没有工具自动生成发丝/裙摆/大袖二级骨链 | `docs/AI_PIPELINE_NOTES.md` §4 |
+| 改权重救丛雨 | 98.9% 顶点主导骨 == 空间最近骨，三方向改判全失败 | `docs/11-ch_congyu_refit_trials.md` |
+| 上 autorig | Rigify 216 骨交付口径 146/186 超线，比自建 24 骨更差；ARP 单关节最好（586 超线边）但导出 339 joint / 只有 29 根带权重 | `docs/09-AUTORIG_TRIALS.md` |
+| 整包换 ARP 骨架 | 骨架是负担，**权重才是值**：只搬权重回 24 骨 → 最坏 92.70→**46.79 mm**、超线边 1,674→**390**、>2× 线 479→**34** | `docs/09-AUTORIG_TRIALS.md` §十 |
+| VRMify 转存量资产 | 只吃 PMX，四个资产是 `.blend/.glb`；自带 QA 只验 schema 不验形变 | `docs/10-vrmify_contrast_2026-11-27.md` |
+| 外部工具救面骨比 | 4 仓库 2 死链；没有工具自动生成发丝/裙摆/大袖二级骨链 | `docs/06-AI_PIPELINE_NOTES.md` §4 |
+| 直接给 Rigify 打 FK 动作键 | `IK_FK` 默认 0.0=IK 生效，FK 键全被吞 → GLB 动画轨道恒定（小春/丛雨 animated.glb 实测 span 1~2° 是假动画）。打键前先设 `IK_FK=1.0`；动画验收成对读 anim_probe mm + GLB 轨道 span | `docs/18-matsuri_anim_ikfk_2026-11-28.md` |
 
 **同一堵墙**：17 骨 × 143 万面 = 面骨比 8.4 万 : 1。不先减面 / 分件 / 补骨，
 换工具、调权重、读论文都是原地转。补骨有效但有限：孤岛骨链削 Idle 23% / Wave 17%，
-跨关节长壳要中继骨链，见 `docs/ch_congyu_refit_trials.md` 末节。
+跨关节长壳要中继骨链，见 `docs/11-ch_congyu_refit_trials.md` 末节。
 
 ## 出库路径（一条命令）
 
@@ -55,15 +56,15 @@ asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的�
 
 ## 生成侧入口（图片 → 网格）
 
-WorkBuddy 自带 3D 生成接口实测约束见 `docs/GEN_SIDE_NOTES.md`（含输入互斥、ViewType 白名单、本地图进不了多视图、拼图 vs 单图）。建议采用obj格式 + 四边面，生成后回到上面的预算与闸门，本机已有blender，请勿重复搭建html查看器。
+WorkBuddy 自带 3D 生成接口实测约束见 `docs/04-GEN_SIDE_NOTES.md`（含输入互斥、ViewType 白名单、本地图进不了多视图、拼图 vs 单图）。建议采用obj格式 + 四边面，生成后回到上面的预算与闸门，本机已有blender，请勿重复搭建html查看器。
 
 **智能网格（quad remesh）出的 OBJ 进门先焊，再谈别的**（2026-11-28 朝武芳乃 v1–v4 实测）：
 `python _rigcheck\obj_peek.py x.obj` 看「连通块 / 边界边 / 重合顶点」三个数就够了。
 四版都是 929–1,073 块 + 1.76–2.04 万边界边 + 6.6–8.2k 重合顶点——不是碎成一千片，是**输出端没做焊接**；
 按距离合并 0.1 mm 后 41–56 块、边界边 −86%。**不焊直接绑 = 又一个丛雨**（缝在拓扑里，`seam_slip` 量到的会是几何本身的裂口）。
 观感上焊前焊后完全一样，别用眼睛判。这批还带零 UV、零材质（`mtllib` 指向的 .mtl 一个都没有）、
-绕向冲突边 71–228、焊后非流形 250–879，见 `docs/honami_obj_health_2026-11-28.md`；
-同批马庭芦花独立复现了同一结论（983–1,138 块，`docs/luhua_obj_health_2026-11-28.md`）。
+绕向冲突边 71–228、焊后非流形 250–879，见 `docs/13-honami_obj_health_2026-11-28.md`；
+同批马庭芦花独立复现了同一结论（983–1,138 块，`docs/14-luhua_obj_health_2026-11-28.md`）。
 取景看形用 `mesh_render.py`（`--weld` 可做焊前焊后对比，`--box` 局部特写，`--outdir` 必须绝对路径）。
 
 > **⚠️ 「先焊」只管未绑的生成件。已绑好权重的资产禁止焊。** 耀星 Body 42,195 顶点里 17,510 个共位点
@@ -77,7 +78,7 @@ WorkBuddy 自带 3D 生成接口实测约束见 `docs/GEN_SIDE_NOTES.md`（含�
 今天四个方向（权重改判 / autorig / VRMify / 外部工具）各自跑完，撞的全是这一条；
 从权重侧绕过去，最后都得回到这里，白花四倍时间。
 
-绑不动先查规格，别先查权重。标准全文与出处：`docs/ASSET_STANDARD.md`。一条命令出数字：
+绑不动先查规格，别先查权重。标准全文与出处：`docs/02-ASSET_STANDARD.md`。一条命令出数字：
 
 ```powershell
 python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc / quest
@@ -87,7 +88,7 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 - **骨数**：≥60 且含手指链。17 根 = VRM 形式合规（必需 15 根），但没手、没表情、没发丝。
 - **面/骨比**：>2,000 硬分段必现，>10,000 等于这根骨绑不动这块面。参考值：VRoid 样本 34,890 面 / 202 骨 = 173。
 
-超标先减面或补骨，再谈权重；四个老资产当前全部超标，实测见 `docs/ASSET_STANDARD.md` 第四节。
+超标先减面或补骨，再谈权重；四个老资产当前全部超标，实测见 `docs/02-ASSET_STANDARD.md` 第四节。
 
 ## 四条闸门（唯一验收口径）
 
@@ -111,7 +112,7 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
 读法先分两类：**同壳错位**（一张连续面被分给两根骨，必是可见裂口，丛雨 384 mm / 独角兽 38 mm）
 与**跨件错位**（分件之间滑动，可能被穿插盖住，也可能真露缝，耀星 96 / 莲 69 / DeepSeek 76 mm），
 再看 p95 分「少数接缝点张开」（4–9 mm）还是「大面积撕裂」（丛雨 147 mm）。
-伪接缝（描边副本）已由脚本按「顶点数 + 包围盒」合并排除，详见 `docs/RIGCHECK.md`。
+伪接缝（描边副本）已由脚本按「顶点数 + 包围盒」合并排除，详见 `docs/01-RIGCHECK.md`。
 
 ## 三条硬规矩（都踩过）
 
@@ -126,38 +127,47 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
   谁都没翻对方的报告。同一个仓库别拉两份，同一条结论别验两遍。
 
 只想亲眼看一眼视口（不产出数值）：开 GUI，插件自启后 `python _rigcheck\bl_bridge.py shot --out x.png`，
-说明见 `docs/RIGCHECK.md`。别为了看视口去装 MCP。
+说明见 `docs/01-RIGCHECK.md`。别为了看视口去装 MCP。
 
 ## 新资产绑骨入口（2026-11-27 常陆茉子实测）
 
 生成件默认无骨架，走 `Rigify 带手指 metarig + 骨热`，别再拉外部工具或搜论文：
 Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` 自带全手指链；
-论文只给"合理权重"，给不了"过不过 0.9% 身高 gate"（见 `docs/PAPERS.md`）。
+论文只给"合理权重"，给不了"过不过 0.9% 身高 gate"（见 `docs/07-PAPERS.md`）。
 
+0. **摆位可走 ARP AI 自动化**（2026-11-28 茉子试点，DEF-spine 最坏 134mm 优于手写 220mm）：
+   三条命令 smart_render → smart_joints → smart_metarig 出 stageA.blend，接原 stageB。
+   铁律与坑见 `docs/smart_metarig_trial_2026-11-28.md`（侧别交换、膝踝误差先目检再信、
+   spine.004 精确接链、眼位网格锚）。只支持站立 A/T-pose；手写字典流程仍是回退。
 1. **生成端先控面**：`--face-count 60000`（脚本默认 50 万是存量 143 万面的元凶）。
    6 万面 / 160 形变骨 → 面骨比 375:1，结构闸门 PASS；存量是 84,148:1。
 2. **metarig 必须按模型实际关节逐骨摆位**，不能整体缩放或整体旋转 T-pose。
-   同一份网格三版对照：默认 T-pose 177/960 超线 → 整体转 50° 135/960 → **逐骨摆肩/肘/腕/指 114/960**，
-   复合 37→29/48。手法和每一步数字见 `docs/matsuri_rigify_trial_2026-11-27.md`。
+   **抄别的资产的 rig 模板前先量本件轴向**（丛雨 v1/v2 实测代价）：VAST 件每件朝向可能不同
+   （小春脸朝 -Y 臂沿 ±X，丛雨脸朝 +X 臂沿 ±Y），照抄模板 = 四肢骨摆进空气，
+   而探针读数只认 DEF-spine 躯干、四肢「干净」是骨不在位的假象（seam/anim 读数一起骗）。
+   30 秒量法：手臂带内 |x|max vs |y|max 谁大 = 臂沿谁；最简修法是把网格旋到规范系再 apply、走原模板。
+   验证骨真在肢体里：GLB 上转 DEF-thigh 45°，数腿区被驱动顶点占比。同一份网格三版对照：默认 T-pose 177/960 超线 → 整体转 50° 135/960 → **逐骨摆肩/肘/腕/指 114/960**，
+   复合 37→29/48。手法和每一步数字见 `docs/12-matsuri_rigify_trial_2026-11-27.md`。
 3. **形变只在导出的 GLB 上量**（`glb_probe.py --poses`）：Rigify 的 `DEF-*` 带 `COPY_TRANSFORMS`，
-   在 `.blend` 里转会被约束当场覆盖 → 174/186 次旋转空转判过（`docs/AUTORIG_TRIALS.md` §二）。
+   在 `.blend` 里转会被约束当场覆盖 → 174/186 次旋转空转判过（`docs/09-AUTORIG_TRIALS.md` §二）。
 4. **✅ `deliver --poses` 的 Rigify 假通过已修（2026-11-27）**：根因不是关键词表（子串匹配能认 `DEF-upper_arm`），
    是形变步在 `.blend` 里转 `DEF-*` 被 `COPY_TRANSFORMS` 覆盖 → `blocked=694` 空跑判过。
    `run.py cmd_deliver` 现在检测到 `skipped>0` 或 `poses_blocked>0` 就自动用 `glb_probe.py` 补跑覆盖，
    无约束资产不触发。Rigify/ARP 类骨架交付后仍建议单独跑一次 `glb_probe.py --poses` 复核。
 5. **挡不住的别硬修**：`DEF-spine` 转 45° 的 182mm 是几何必然（腰侧顶点离骨轴 ±0.1m），
-   权重归并 / 层级扁平 / 骨加长 1.8× 四次实验全部无效，详见 `docs/matsuri_rigify_trial_2026-11-27.md`。
+   权重归并 / 层级扁平 / 骨加长 1.8× 四次实验全部无效，详见 `docs/12-matsuri_rigify_trial_2026-11-27.md`。
    要过 gate 只能改验收口径（躯干骨放宽或降角度），或写进 `known_limits` 交付。别试第五种改法。
-6. **Blender 5.2 metarig 摆位两条硬事实**（鞍马小春实测，`docs/koharu_rigify_delivery_2026-11-28.md`）：
+6. **Blender 5.2 metarig 摆位两条硬事实**（鞍马小春实测，`docs/15-koharu_rigify_delivery_2026-11-28.md`）：
    human metarig **没有 `neck`/`head` 骨**——`spine.004/005` 是颈、`spine.006` 是头、face 为其子链；
    摆位必须**链式走**（子骨 head 显式接父骨 tail，face/手指子树整体刚性平移），
    逐骨各摆各的会被 `rigify_generate()` 判 `Cannot connect chain - disjoint`。
    **断连只为摆位；generate 前按默认 CONN 模式原样恢复**——typed 根骨（`spine.004`/`face`/四肢根）
    默认断开是 rig 边界声明，按距离重连 = 父 rig 吞链 → disjoint（茉子 v4 实测，
-   `docs/matsuri_rigify_trial_2026-11-27.md` 附二；5.2 human metarig 159 骨默认 99 连）。
-   **卡通头无五官几何 → generate 前删 face 子树**（小春实测 face 噪声占 12,016 超线边，删后 −47%），
-   表情走贴图；别为凑 budget 骨数留零权重表情骨。有五官几何（茉子）则 face 保留。
-7. **heat 全零 / GLB 链骨断裂的根因清单**（马庭芦花实测，`docs/luhua_rig_2026-11-28.md`）：
+   `docs/12-matsuri_rigify_trial_2026-11-27.md` 附二；5.2 human metarig 159 骨默认 99 连）。
+   **generate 前一律删 face 子树，表情走贴图/morph**——判据是「表情走什么」不是「脸上有没有肉」：
+   小春（无五官）删后 −47%；丛雨（**有清晰五官**）FACE_KEEP 对照实验 facekeep 44,361 超线边 vs noface 22,528（−49%），
+   face 骨 ±45° 对表情毫无帮助只贡献撕裂（`docs/17-congyu_rigify_redo_2026-11-28.md` §一）；别为凑 budget 骨数留零权重表情骨。
+7. **heat 全零 / GLB 链骨断裂的根因清单**（马庭芦花实测，`docs/20-luhua_rig_2026-11-28.md`）：
    heat 报 "failed to find solution" 先删零面积面/零长度边（8 个零面就够让全部顶点拿不到权重）；
    二级链骨要 DEF- 前缀 + `use_deform=True` + 父骨从 ORG-\* 换成 DEF-\*，删空骨先做祖先保护，
    否则 GLB 里链变根关节 / 顶点落 neutral_bone。后台摆姿验形变：读 evaluated mesh、
@@ -167,15 +177,17 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 
 - 每资产在**资产根目录**放一份 `asset.json`，由 `manifest.py` 生成，`status` 由事实推导，不手填；
   子目录里的旧副本一律删掉，避免同一资产出现两份互相矛盾的状态。
+- 每个资产 `说明.md` 的「下一步」必须写**当前处于 S 几 + 下一阶段入口命令**（状态机见 `docs/03-PIPELINE.md`）：
+  这是阶段指针的落点，一个阶段收尾时顺手推进它——AI 绑完不停机靠的就是这个指针被维护。
 - 脚本只进 `_rigcheck/`；**文档一律进 `docs/`**（标准、调研、试验记录、逐资产验收报告），索引见 `docs/README.md`；
   `_rigcheck/reports/` 只放数据（`*.json` 读数、`*.png` 渲染），不再放 `*.md`。资产目录里只放资产、`asset.json`、该资产的 `说明.md`。
 - `AGENTS.md` 留在根目录（工具默认读根），只写会改变行为的规则，细节引到 `docs/`。
 - git 只收 `*.md` 与 `asset.json`（白名单在根 `.gitignore`）。`.blend/.glb/.fbx` 不进库，
-  改完资产重跑 `_rigcheck/reports/backup_manifest.sha256`，校验方法见 `docs/RIGCHECK.md`。
+  改完资产重跑 `_rigcheck/reports/backup_manifest.sha256`，校验方法见 `docs/01-RIGCHECK.md`。
 - Blender 探针共用 `_rigcheck\riglib.py`（选骨架、联合包围盒、清姿态、绑 action slot）。新写探针先看它，
   别各自再挑一次网格或自己拼 `animation_data.action`。
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
-- 已绑定资产：`千恋万花-丛雨`(PASS_WITH_LIMITS，可用版本是 `congyu_animated.*`；`congyu_rigged.*` 是权重为空的废件)、`闪耀星骑士-魔法少女`、`永不枯萎…-莲`、`战舰少女-独角兽`、`千恋万花-鞍马小春`(PASS_WITH_LIMITS，`绑定成品/koharu_rigged_v2.*`)。
+- 已绑定资产：`千恋万花-丛雨`(PASS_WITH_LIMITS，**2026-11-28 重做**：quad-remesh 和服4 底模 49,692 面，`绑定成品/congyu_animated.*`；旧 143 万面存量全部进 `_rigcheck/legacy/congyu/`)、`闪耀星骑士-魔法少女`、`永不枯萎…-莲`、`战舰少女-独角兽`、`千恋万花-鞍马小春`(PASS_WITH_LIMITS，`绑定成品/koharu_animated.*`)、`千恋万花-马庭芦花`(PASS_WITH_LIMITS，`绑定成品/luhua_rigged_v2.*`，链参数扫描出的 v2)。
 
 ## Sandbox 纪律（2026-11-28 定稿：资产内 .work/）
 

@@ -1,0 +1,266 @@
+{
+ "asset": "ch_congyu",
+ "kind": "character",
+ "source": "",
+ "generated": "2026-11-28T10:37:55+08:00",
+ "files": {
+  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-丛雨\\绑定成品\\congyu_animated.blend",
+  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-丛雨\\绑定成品\\congyu_animated.glb",
+  "blend_mb": 1.8,
+  "glb_mb": 1.6
+ },
+ "bind": "ok",
+ "known_limits": [
+  "v3 轴向修正重做：原始件脸朝+X/臂沿±Y，v1/v2 照小春模板把臂腿摆 ±X（骨没进肢体）；v3 网格绕Z转-90°对齐规范系后重绑，四肢超线边 7,687→544",
+  "躯干链 DEF-spine/001 单骨 ±45° 最坏 129.9mm、全身超线边和 14,650（和服躯干硬壳几何必然，同茉子/小春不硬修）",
+  "接缝同壳 DEF-spine ±45° 最坏 420mm 但 p95 63mm（少数接缝点张开档，非撕裂；v2 的 p95 414 是骨不在位假象）；DEF-hand.R ±45° 312mm/p95 0（18 条边，mitten 指尖孤立点）",
+  "837 个离散岛顶点（发丝/胸/脚）heat 无解 → 最近形变骨补权（大头 605 归 DEF-spine.006）",
+  "budget 骨数 73 < pc 档 150（FACE_KEEP 对照实验定删 face：有五官也删，见 docs/congyu_rigify_redo_2026-11-28.md §一）",
+  "quad-remesh 脏件入场：焊后 39 块/边界边 1,502；零 UV，贴图未做；发丝/裙摆/大袖无二级骨链（设计决定）",
+  "动画 idle/walk 读数见 checks.anim_probe（v3 骨架，骨在位）"
+ ],
+ "geometry": {
+  "vertices": 25769,
+  "triangles": 49692,
+  "materials": 1,
+  "images": 0,
+  "height_m": 0.9995,
+  "up_extent": [
+   0.7759,
+   0.9995,
+   0.3354
+  ]
+ },
+ "rig": {
+  "skins": 1,
+  "joints": 73,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "unweighted_vertices": 0,
+  "animations": [
+   "idle",
+   "walk_cycle"
+  ],
+  "morph_targets": 0
+ },
+ "checks": {
+  "glb_gate": {
+   "verdict": "PASS",
+   "findings": []
+  },
+  "deform_probe": {
+   "armature": "Congyu_Rig_V1",
+   "poses_run": 438,
+   "failed_poses": 136,
+   "poses_blocked": 0,
+   "blocked_bones": [],
+   "gate_mm": 9.0,
+   "height_m": 0.9995,
+   "worst": [
+    {
+     "bone": "DEF-spine",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 129.93,
+     "p99_mm": 14.74,
+     "gt_edge": 1520,
+     "gt_2x": 534
+    },
+    {
+     "bone": "DEF-spine",
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 107.06,
+     "p99_mm": 13.74,
+     "gt_edge": 1437,
+     "gt_2x": 472
+    },
+    {
+     "bone": "DEF-spine",
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 120.8,
+     "p99_mm": 13.66,
+     "gt_edge": 1392,
+     "gt_2x": 451
+    },
+    {
+     "bone": "DEF-spine",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 117.68,
+     "p99_mm": 13.75,
+     "gt_edge": 1361,
+     "gt_2x": 457
+    },
+    {
+     "bone": "DEF-spine.001",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 99.64,
+     "p99_mm": 10.28,
+     "gt_edge": 920,
+     "gt_2x": 261
+    }
+   ],
+   "bone_axis_outside": [
+    {
+     "bone": "DEF-breast.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 371.88
+    },
+    {
+     "bone": "DEF-shoulder.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 275.27
+    },
+    {
+     "bone": "DEF-f_pinky.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 58.35
+    },
+    {
+     "bone": "DEF-palm.04.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 53.49
+    },
+    {
+     "bone": "DEF-f_pinky.02.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 53.11
+    },
+    {
+     "bone": "DEF-f_pinky.01.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 51.16
+    }
+   ],
+   "roll_flags": []
+  },
+  "deform_pose": {
+   "named_pose_runs": 42,
+   "named_pose_failed": 32,
+   "named_pose_skipped": 1,
+   "named_pose_blocked": 0,
+   "worst": [
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 229.77,
+     "p99_mm": 26.41,
+     "gt_edge": 3125,
+     "gt_2x": 1390
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 242.07,
+     "p99_mm": 26.36,
+     "gt_edge": 3015,
+     "gt_2x": 1391
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 231.48,
+     "p99_mm": 26.66,
+     "gt_edge": 2878,
+     "gt_2x": 1331
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 235.56,
+     "p99_mm": 26.38,
+     "gt_edge": 2758,
+     "gt_2x": 1328
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Y",
+     "deg": -45.0,
+     "max_mm": 41.32,
+     "p99_mm": 6.5,
+     "gt_edge": 385,
+     "gt_2x": 66
+    }
+   ]
+  },
+  "anim_probe": {
+   "armature": "Congyu_Rig_V1",
+   "gate_mm": 9.0,
+   "frames_sampled": 47,
+   "by_action": {
+    "idle": {
+     "max_mm": 0.89,
+     "frames": 31,
+     "worst_frame": 88
+    },
+    "walk_cycle": {
+     "max_mm": 8.24,
+     "frames": 16,
+     "worst_frame": 0
+    }
+   }
+  }
+ },
+ "status": "PASS_WITH_LIMITS"
+}
