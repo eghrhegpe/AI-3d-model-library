@@ -2,17 +2,17 @@
 
 > 回答一句质疑：「连 autorig 之类的外部项目都没看就闷头干？」——
 > 实际情况比这句话复杂：autorig 那条线（Rigify / 骨热权重）在本项目**早就实弹过并用闸门打回过**，
-> 见根目录 `09-AUTORIG_TRIALS.md`（并行会话 2026-11-27 20:05 整理的决策记录，含 Rigify 工程与量测数据）。
+> 见根目录 `100-AUTORIG_TRIALS.md`（并行会话 2026-11-27 20:05 整理的决策记录，含 Rigify 工程与量测数据）。
 > 本文补的是另一条空白：**VRMify 此前只盘点、零实弹**，这次真跑了一遍。两份记录结论一致，见文末。
 
 ## 先纠两个错
 
 1. **丛雨没有 PMX。** 项目里只有 `.blend` / `.glb`；全盘 197 个 PMX 全在
    `D:\GameDev\【模之屋】泳装-夏装pxm模型合集`，无千恋万花系。
-   `06-AI_PIPELINE_NOTES.md` 待办里「拿丛雨或独角兽的 PMX」是抄来的错误前提，本次改用合集内真实 PMX。
+   `006-AI_PIPELINE_NOTES.md` 待办里「拿丛雨或独角兽的 PMX」是抄来的错误前提，本次改用合集内真实 PMX。
 2. **VRMify 仓库找到了**：https://github.com/JiGuang283/VRMify · GPL-3.0 · 纯 Python（标准库即可转换，
    GUI 依赖 pywebview/Pillow 可选）· 120 commits · ~79 stars。已克隆到隔离目录
-   `D:\GameDev\_external_repos\VRMify`（不进项目 git）。`VRM_TUTORIAL_03-PIPELINE.md` §4.8 的「仓库地址未知」可勾掉。
+   `D:\GameDev\_external_repos\VRMify`（不进项目 git）。`005-VRM_TUTORIAL_PIPELINE.md` §4.8 的「仓库地址未知」可勾掉。
 
 ## 实验设置
 
@@ -65,13 +65,13 @@
    权重并入主骨，单骨转动会带走更多顶点。这是「清理骨架」换来的副作用。
 4. **VRMify 自带 QA 只验结构和 schema，完全不验形变。** 0 错误的输出在自研闸门下照样 325 条超线——
    这就是 rigcheck 的生态位：不是替代现成工具，是补它不测的那一段。
-5. **和 `09-AUTORIG_TRIALS.md` 对上了**：那份记录里 Rigify 31 骨在交付口径下 146/186 超线、复合 42/42、
+5. **和 `100-AUTORIG_TRIALS.md` 对上了**：那份记录里 Rigify 31 骨在交付口径下 146/186 超线、复合 42/42、
    最坏 333.9 mm，全面差于自建 24 骨；本次 VRMify 也是结构 PASS、形变挂。
    两条独立实验指向同一结论——**现成绑定工具解决的是「没有骨架」，不是「骨架里没有发丝/裙摆/大袖骨链」**，
    而这正是这批老资产的病根。该用现成的场景见那份文档的第七节决策表。
 
 ## 下一步
 
-- 把这条对照结论回填 `06-AI_PIPELINE_NOTES.md`：VRMify 已实跑、丛雨 PMX 前提纠正、方案 1 的文档桥仍未做。
+- 把这条对照结论回填 `006-AI_PIPELINE_NOTES.md`：VRMify 已实跑、丛雨 PMX 前提纠正、方案 1 的文档桥仍未做。
 - 真要用 VRMify 出 VRM，形变得靠 `deliver` 的 `known_limits` 如实标注，别拿「官方 QA 0 错误」当合格证。
 - 未验证项：丛雨/独角兽无 PMX，无法回答「这四个老资产走 VRMify 会怎样」；只能拿 FBX/GLB 走别的入口，属另一条实验。

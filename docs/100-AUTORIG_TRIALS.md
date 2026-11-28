@@ -26,7 +26,7 @@
 | `莲-50k-Rigify.blend` | Rigify 全套：216 骨（31 DEF / 78 MCH / 29 ORG）+ 89 个控制形状网格 | `armature.bones` 实测 |
 | `莲-50k-Rigify-v4-分件.blend` | 已按「衣身 / 袖_L / 袖_R」拆件重绑 | 5 个网格 |
 | `莲-50k-最终绑定.blend` → `绑定说明-v7.md` | 「身体：ARMATURE_AUTO 热力权重 + 领口修正」 | 交付说明第 17–21 行 |
-| `Tripo3d_Blender_Bridge`（已装） | 生成侧的 Tripo 基础人形骨架本来是流水线一环 | `06-AI_PIPELINE_NOTES.md` |
+| `Tripo3d_Blender_Bridge`（已装） | 生成侧的 Tripo 基础人形骨架本来是流水线一环 | `006-AI_PIPELINE_NOTES.md` |
 
 换句话说：**新资产的 autorig 通道已经在流水线上，老资产的交付版就是骨热权重的产物。** 手搓的只有"骨怎么排"（24 骨自定义骨架），不是"权重怎么算"。
 
@@ -143,7 +143,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
    （其中 9,351 个离骨 >80 mm），躯干一扭就是一道硬缝；自建版是把头/发网格的 2,277 个顶点绑到上臂（`UpperArm.L` 1,264 + `UpperArm.R` 1,013）。
    两者都是"骨架里没有发丝骨"的同一个病，ARP 只是把病灶从肩移到了腰。
 3. **复合姿态不能跨骨架比。** 脊柱段数 2 / 7 / 8，每个都转 45° 会沿链累加（合 90° / 315° / 360°），
-   `torso_twist` 的 108 / 199 / 466 mm 比的不是同一件事。这条和 `02-ASSET_STANDARD.md` 里"角度不是质量分"
+   `torso_twist` 的 108 / 199 / 466 mm 比的不是同一件事。这条和 `002-ASSET_STANDARD.md` 里"角度不是质量分"
    是同一个坑的两种写法：**跨骨架只比单关节，复合姿态只做本骨架纵向对比。**
 
 导出代价（比形变更硬的事实）：
@@ -160,7 +160,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
 - 这也解释了为什么不能拿 ARP 的视口表现当验收：和 `.blend` vs GLB 那一节是同一类问题。
 - **顺带纠正一个以前没注意的事：交付版自己就有一半顶点超 4 骨**（74,862 个顶点里 37,704 个是 5–6 骨）。
   glTF 只有 4 个 slot，导出必然截断 + 重归一化——这就是莲 `.blend` 43.9 mm / GLB 92.7 mm 的一部分原因，
-  不是 ARP 独有的问题。`02-ASSET_STANDARD.md` 第 18/72 行早就写了「每顶点 ≤4 骨」，但交付版 50.4% 顶点不满足；
+  不是 ARP 独有的问题。`002-ASSET_STANDARD.md` 第 18/72 行早就写了「每顶点 ≤4 骨」，但交付版 50.4% 顶点不满足；
   导出时被**静默截断 + 重归一化**，GLB 里一律 ≤4，`glb_gate` 看到的就是 PASS——
   **没有任何一处记录「截掉了多少顶点」**。这是标准、工程、闸门三者之间的缺口，比 ARP 更值得补：
   在 `deliver` 里读 `.blend` 的影响数分布，把 `gt4_pct` 写进 `asset.json`。
@@ -204,7 +204,7 @@ autorig 解决的是"没有骨架"，不是"骨架里没有发丝骨"。
 
 | 场景 | 做法 |
 |---|---|
-| 新资产（Tripo/生成，T-pose，分件，3–8 万面） | **用现成的**：Tripo 基础骨架或 Rigify 带手指 metarig + 骨热；先过 `02-ASSET_STANDARD.md` 六条（骨 ≥60、分件、表情），再 `deliver` |
+| 新资产（Tripo/生成，T-pose，分件，3–8 万面） | **用现成的**：Tripo 基础骨架或 Rigify 带手指 metarig + 骨热；先过 `002-ASSET_STANDARD.md` 六条（骨 ≥60、分件、表情），再 `deliver` |
 | 老资产（1.43M 面、17–34 骨、单壳） | **不要试 autorig**：先 `run.py budget`，不过就 decimate + 重分件，再谈绑定。autorig 只会把同样的错摊得更平滑 |
 | 想要 ARP 那种单关节表现 | **先给自建骨架加 1 段 twist 骨**，别整包换 autorig：ARP 的优势来自"肢体内多切 2–3 段"，代价是 339 个 joint 和 11 骨/顶点 |
 | 自研权重脚本（`geodesic_bind.py` / `island_motion_bind.py`） | 先跑一次 `ARMATURE_AUTO` 当 baseline，量同一套探针；赢不了就别继续调参 |
@@ -289,6 +289,8 @@ Unity 单个 skinned mesh 的调色板上限是 256，超出会拆分或报错�
 复现：
 
 ```
+# 注：`莲-50k-最终绑定.blend` 当前已不在盘（莲交付件丢失，见 `run.py status` 红项），
+# 复现前需先找回或回 S2 重出该基线文件。
 blender -b --python _rigcheck/arp_graft.py -- --arp _rigcheck/reports/_arp_lian.blend \
   --base "永不枯萎的世界与终焉之花-莲/生成基础建模/莲-50k-最终绑定.blend" \
   --out-blend _rigcheck/reports/_graft_lian.blend --out-glb _rigcheck/reports/_graft_lian.glb

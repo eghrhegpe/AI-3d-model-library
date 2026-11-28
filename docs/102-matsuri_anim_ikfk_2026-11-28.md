@@ -3,7 +3,8 @@
 结论先行：**Rigify 骨架给 `*_fk` 控制骨打键前，必须把 `thigh_parent.*` / `upper_arm_parent.*`
 的自定义属性 `IK_FK` 设成 1.0**。默认 0.0 是 IK 模式，IK 目标把腿/臂钉在原地，
 FK 键全部空转——动画轨道照样导出（通道数、键数都对），但每帧值恒定，引擎里是个静帧。
-**小春和丛雨的 `*_animated.glb` 都中了这一枪**（本仓库存量动画件目前只有茉子是真的）。
+**小春和丛雨的 `*_animated.glb` 都中了这一枪**（本仓库存量动画件当时只有茉子是真的；
+小春/丛雨已于同日按本文口径加 `IK_FK=1.0` 重出，见下「对存量的影响」）。
 
 ## 怎么发现的
 
@@ -39,12 +40,14 @@ FK 键全部空转——动画轨道照样导出（通道数、键数都对）�
   读数非整表 0.00（那是 track 静音按对象身份比较的旧 bug，小春实测修过），动作真被驱动。
 - 形变 228/960 与 v5 一致，`glb_gate` PASS（160 joints 单 skin），status **PASS_WITH_LIMITS**。
 - walk 超线 74 边量级远好于躯干单骨 ±45°（3,038 边），温和包线可用；
-  观感验证按芳乃先例走 Godot 渲帧（`docs/19-fangnai_walk_dynamic_2026-11-28.md`），本轮未做。
+  观感验证按芳乃先例走 Godot 渲帧（`docs/402-fangnai_walk_dynamic_2026-11-28.md`），本轮未做。
 
 ## 对存量的影响（下次接手要做的）
 
-- **小春 / 丛雨重出动画**：在各自 anim 脚本里加 `IK_FK=1.0` 那一段重跑即可，
+- **小春 / 丛雨重出动画**（✅ 2026-11-28 已完成）：在各自 anim 脚本里加 `IK_FK=1.0` 那一段重跑即可，
   权重、骨架、形变数字都不受影响（动作不改绑定）。重出后必须用 `probe_var.py` 量 span>5° 才算数。
+  实测：小春 walk thigh span 35°（anim_probe 14.46mm/超线边 6，PASS_WITH_LIMITS）、
+  丛雨 30.1°（idle 0.89 / walk 8.33mm，gate 下）；两资产 asset.json 的 known_limits 已带重出说明。
 - **验收口径加一条**：动画交付不再只看 anim_probe 的 mm——`.blend` 侧 anim_probe 走 NLA
   能驱动，但 GLB 侧恒定轨道它看不见。成对读：anim_probe worst mm **且** GLB 轨道 span。
   （纯 Python 解析器现成：`千恋万花-常陆茉子/.work/anim_v1/probe_{glb,var,var2}.py`。）

@@ -1,7 +1,7 @@
 # 鞍马小春 · Rigify 绑骨交付实测（2026-11-28）
 
-`ch_koharu` 从生成件到 `PASS_WITH_LIMITS` 的完整记录。手法沿用 `12-matsuri_rigify_trial_2026-11-27.md`
-（逐骨摆位）与 `13-honami_obj_health_2026-11-28.md`（OBJ 入场），本篇只记**新增的、会改变下一步做法的结论**。
+`ch_koharu` 从生成件到 `PASS_WITH_LIMITS` 的完整记录。手法沿用 `300-matsuri_rigify_trial_2026-11-27.md`
+（逐骨摆位）与 `400-honami_obj_health_2026-11-28.md`（OBJ 入场），本篇只记**新增的、会改变下一步做法的结论**。
 
 - 成品：`../千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.blend|glb`（绑定）→ `koharu_animated.blend|glb`（带 idle/walk，asset.json 指向这版）
 - 验收：`../千恋万花-鞍马小春/asset.json`（`run.py deliver --poses` 生成）
@@ -80,7 +80,7 @@ v1 保留完整 metarig（含 face）→ 160 deform 骨，探针 **348/960 超�
 
 `run.py budget --tier pc` 对 73 骨报 `BONES_LOW`（退出码 1）。读法：
 
-- `02-ASSET_STANDARD.md` §三：PC/主机中景可动 = **75–150 骨**（区间），`BUDGET_TIERS["pc"]["bones"]=150` 取的是**上沿当底线**。
+- `002-ASSET_STANDARD.md` §三：PC/主机中景可动 = **75–150 骨**（区间），`BUDGET_TIERS["pc"]["bones"]=150` 取的是**上沿当底线**。
 - 工具自述「骨数=工程取值（自定，非外标）」「这不是出库闸门」。
 - 硬门槛只有 AGENTS.md 的「**≥60 且含手指链**」——73 过。
 - 茉子 160 恰好压线过，但它 160 里大半是 face 表情骨（本篇第四节证明那部分是噪声）。
@@ -99,7 +99,7 @@ SUBSURF 全在 `WGT-RIG-Koharu_Metarig_*` 权重绘制控件上（Rigify 自动�
 
 ## 八、备份清单命令在 PowerShell 5.1 会失败
 
-`01-RIGCHECK.md` 的 `backup_manifest` 段用 `Set-Content -Encoding utf8NoBOM`，本机默认 `powershell`（5.1）不认该值 →
+`001-RIGCHECK.md` 的 `backup_manifest` 段用 `Set-Content -Encoding utf8NoBOM`，本机默认 `powershell`（5.1）不认该值 →
 ParameterBindingException，且会把清单截断。改用 **`pwsh`（PowerShell 7）** 跑，或 Python 重算。
 已用 pwsh 重跑成功（83 行，小春 7 条在列，成品与 `.work` 副本哈希一致）。
 
@@ -111,7 +111,7 @@ idle 呼吸 120 帧）→ `绑定成品/koharu_animated.blend|glb`（GLB 内 idl
 1. **`Action.fcurves` 在 Blender 5.2 已移除**（芳乃脚本是旧 API，直接 `AttributeError`）。
    打键改走 `pose_bone.keyframe_insert("rotation_quaternion", frame=f)`——骨架动作的 data_path 由它自动生成。
 2. **anim_probe 整表 0.00mm 是探针 bug 不是「动得干净」**：NLA track 用 `is` 比较全部静音 → 动作不驱动 →
-   恒等于 rest。根因、修法与判别口诀见 `01-RIGCHECK.md` 仪表校正第 8 条。修后真读数：
+   恒等于 rest。根因、修法与判别口诀见 `001-RIGCHECK.md` 仪表校正第 8 条。修后真读数：
    **idle 0.63mm（干净）/ walk 帧8 11.78mm、超线边 2 条**（gate 10.5mm，量级=门限边缘，温和 FK 摆动近刚体，非撕裂）。
 3. **`deliver` 不带 `--note` 会把 known_limits 洗成空表**：`manifest.py` 的 `known_limits = args.note`，
    重跑出库链时忘了带 → 上一版 7 条限制整个丢失。已补 `--note` 重固化；**带动画资产重跑 deliver 时，

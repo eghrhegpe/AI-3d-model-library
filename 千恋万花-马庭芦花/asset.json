@@ -1,277 +1,293 @@
 {
- "asset": "ch_luhua",
- "kind": "character",
- "source": "",
- "generated": "2026-11-28T10:10:49+08:00",
- "files": {
-  "blend": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v2.blend",
-  "glb": "D:\\GameDev\\assets-3d-model\\千恋万花-马庭芦花\\绑定成品\\luhua_rigged_v2.glb",
-  "blend_mb": 2.1,
-  "glb_mb": 1.5
- },
- "bind": "ok",
- "known_limits": [
-  "脊柱/发根: DEF-spine.005 ±45° 最坏 751mm(链参数 v2 扫描后 825→751) / seam_slip 同壳 ~900-1042mm 为 Rigify 脊柱几何极限, 交付口径不修",
-  "裙摆边界: DEF-thigh/shin/foot/toe 仍持裙摆顶点, 抬腿裙摆拉拽(目检 318mm)",
-  "发链边界: hair 链最坏 ~223mm(v2, 原 307)",
-  "无动画/无形态键/无贴图; PC 档 52k tri / joints 见 rig / max_influences 4"
- ],
- "geometry": {
-  "vertices": 28131,
-  "triangles": 51955,
-  "materials": 1,
-  "images": 0,
-  "height_m": 0.9995,
-  "up_extent": [
-   0.687,
-   0.9995,
-   0.2339
-  ]
- },
- "rig": {
-  "skins": 1,
-  "joints": 189,
-  "max_influences": 4,
-  "weight_sum_range": [
-   1.0,
-   1.0
+  "asset": "ch_luhua",
+  "kind": "character",
+  "source": "",
+  "generated": "2026-11-28T14:58:14+08:00",
+  "files": {
+    "blend": "千恋万花-马庭芦花\\绑定成品\\luhua_textured_v7.blend",
+    "glb": "千恋万花-马庭芦花\\绑定成品\\luhua_textured_v7.glb"
+  },
+  "bind": "ok",
+  "known_limits": [
+    "脊柱/发根: DEF-spine.005 ±45° 最坏 751mm(链参数 v2 扫描后 825→751) / seam_slip 同壳 ~900-1042mm 为 Rigify 脊柱几何极限, 交付口径不修",
+    "裙摆边界: DEF-thigh/shin/foot/toe 仍持裙摆顶点, 抬腿裙摆拉拽(目检 318mm)",
+    "发链边界: hair 链最坏 ~223mm(v2, 原 307)",
+    "贴图 S5: 顶点级部件 mask + 立绘投影采样 + AO 烘 2048(stageH2_luhua.py v7)——纯色件(发/肤/裙/靴/大袖/衬衣)锁调色板, 花纹件(羽织前襟/和领/系带/花夹)投影真采+HSV门; 碎岛(3493)不参与取色; 分类优先级: 精确区(脸/眼/嘴/刘海/花夹)先判, 大范围(z>0.78头发)兜底最后。无手绘细节(花纹来自立绘投影)。遗留: 辫梢压袖浅斑(发辫垂到袖面采到后襟奶黄)、脸部边界顶点浅斑(采到立绘五官阴影)",
+    "动画 S4: idle 120f + walk 60f NLA(anim_luhua.py), 打 FK 键前 IK_FK=1.0; GLB 轨道 span 验真 DEF-thigh 35.5°/25°/35.5° ANIMATED, idle 未打键轨近常值属预期"
   ],
-  "unweighted_vertices": 0,
-  "animations": [],
-  "morph_targets": 0
- },
- "checks": {
-  "glb_gate": {
-   "verdict": "PASS",
-   "findings": []
+  "geometry": {
+    "vertices": 49773,
+    "triangles": 51955,
+    "materials": 1,
+    "images": 1,
+    "height_m": 0.9995,
+    "up_extent": [
+      0.687,
+      0.9995,
+      0.2339
+    ]
   },
-  "deform_probe": {
-   "armature": "RIG-Luhua_Rig_V1",
-   "poses_run": 1134,
-   "failed_poses": 897,
-   "poses_blocked": 0,
-   "blocked_bones": [],
-   "gate_mm": 9.0,
-   "height_m": 0.9995,
-   "worst": [
-    {
-     "bone": "DEF-spine.005",
-     "axis": "X",
-     "deg": 45.0,
-     "max_mm": 716.45,
-     "p99_mm": 188.6,
-     "gt_edge": 13990,
-     "gt_2x": 10892
-    },
-    {
-     "bone": "DEF-spine.005",
-     "axis": "Z",
-     "deg": 45.0,
-     "max_mm": 748.84,
-     "p99_mm": 188.77,
-     "gt_edge": 13648,
-     "gt_2x": 10626
-    },
-    {
-     "bone": "DEF-spine.005",
-     "axis": "Z",
-     "deg": -45.0,
-     "max_mm": 750.62,
-     "p99_mm": 191.64,
-     "gt_edge": 13622,
-     "gt_2x": 10644
-    },
-    {
-     "bone": "DEF-spine.005",
-     "axis": "X",
-     "deg": -45.0,
-     "max_mm": 731.3,
-     "p99_mm": 191.22,
-     "gt_edge": 13204,
-     "gt_2x": 10458
-    },
-    {
-     "bone": "DEF-spine.004",
-     "axis": "X",
-     "deg": 45.0,
-     "max_mm": 612.02,
-     "p99_mm": 153.59,
-     "gt_edge": 12805,
-     "gt_2x": 9624
-    }
-   ],
-   "bone_axis_outside": [
-    {
-     "bone": "DEF-spine.005",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 1140.69
-    },
-    {
-     "bone": "DEF-pelvis.R",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 625.24
-    },
-    {
-     "bone": "DEF-pelvis.L",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 618.86
-    },
-    {
-     "bone": "DEF-spine.004",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 522.33
-    },
-    {
-     "bone": "DEF-shoulder.L",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 428.93
-    },
-    {
-     "bone": "DEF-shoulder.R",
-     "outside": 5,
-     "stations": 5,
-     "max_dist_mm": 424.96
-    }
-   ],
-   "roll_flags": [
-    {
-     "bone": "DEF-upper_arm.L.001",
-     "parent": "DEF-upper_arm.L",
-     "z_angle_deg": 150.9
-    },
-    {
-     "bone": "DEF-f_index.01.L",
-     "parent": "DEF-hand.L",
-     "z_angle_deg": 157.5
-    },
-    {
-     "bone": "DEF-f_middle.01.L",
-     "parent": "DEF-hand.L",
-     "z_angle_deg": 154.8
-    },
-    {
-     "bone": "DEF-f_ring.01.L",
-     "parent": "DEF-hand.L",
-     "z_angle_deg": 156.9
-    },
-    {
-     "bone": "DEF-upper_arm.R.001",
-     "parent": "DEF-upper_arm.R",
-     "z_angle_deg": 150.5
-    },
-    {
-     "bone": "DEF-f_index.01.R",
-     "parent": "DEF-hand.R",
-     "z_angle_deg": 157.5
-    }
-   ]
+  "rig": {
+    "skins": 1,
+    "joints": 189,
+    "max_influences": 4,
+    "weight_sum_range": [
+      1.0,
+      1.0
+    ],
+    "unweighted_vertices": 0,
+    "animations": [
+      "idle",
+      "walk_cycle"
+    ],
+    "morph_targets": 0
   },
-  "deform_pose": {
-   "named_pose_runs": 42,
-   "named_pose_failed": 42,
-   "named_pose_skipped": 1,
-   "named_pose_blocked": 0,
-   "worst": [
-    {
-     "pose": "torso_twist",
-     "bones": [
-      "DEF-spine",
-      "DEF-spine.001",
-      "DEF-spine.002",
-      "DEF-spine.003",
-      "DEF-spine.004",
-      "DEF-spine.005"
-     ],
-     "axis": "X",
-     "deg": -45.0,
-     "max_mm": 1654.21,
-     "p99_mm": 397.5,
-     "gt_edge": 19067,
-     "gt_2x": 16020
+  "checks": {
+    "glb_gate": {
+      "verdict": "PASS",
+      "findings": []
     },
-    {
-     "pose": "torso_twist",
-     "bones": [
-      "DEF-spine",
-      "DEF-spine.001",
-      "DEF-spine.002",
-      "DEF-spine.003",
-      "DEF-spine.004",
-      "DEF-spine.005"
-     ],
-     "axis": "Z",
-     "deg": 45.0,
-     "max_mm": 1678.35,
-     "p99_mm": 402.43,
-     "gt_edge": 18848,
-     "gt_2x": 15889
+    "deform_probe": {
+      "armature": "RIG-Luhua_Rig_V1",
+      "poses_run": 1134,
+      "failed_poses": 897,
+      "poses_blocked": 0,
+      "blocked_bones": [],
+      "gate_mm": 9.0,
+      "height_m": 0.9995,
+      "worst": [
+        {
+          "bone": "DEF-spine.005",
+          "axis": "X",
+          "deg": 45.0,
+          "max_mm": 716.45,
+          "p99_mm": 183.82,
+          "gt_edge": 16447,
+          "gt_2x": 12819
+        },
+        {
+          "bone": "DEF-spine.005",
+          "axis": "Z",
+          "deg": 45.0,
+          "max_mm": 748.84,
+          "p99_mm": 181.53,
+          "gt_edge": 16019,
+          "gt_2x": 12503
+        },
+        {
+          "bone": "DEF-spine.005",
+          "axis": "Z",
+          "deg": -45.0,
+          "max_mm": 750.62,
+          "p99_mm": 185.8,
+          "gt_edge": 16018,
+          "gt_2x": 12506
+        },
+        {
+          "bone": "DEF-spine.005",
+          "axis": "X",
+          "deg": -45.0,
+          "max_mm": 731.3,
+          "p99_mm": 184.66,
+          "gt_edge": 15522,
+          "gt_2x": 12303
+        },
+        {
+          "bone": "DEF-spine.004",
+          "axis": "X",
+          "deg": 45.0,
+          "max_mm": 612.02,
+          "p99_mm": 149.72,
+          "gt_edge": 15044,
+          "gt_2x": 11328
+        }
+      ],
+      "bone_axis_outside": [
+        {
+          "bone": "DEF-spine.005",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 1140.69
+        },
+        {
+          "bone": "DEF-pelvis.R",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 625.24
+        },
+        {
+          "bone": "DEF-pelvis.L",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 618.86
+        },
+        {
+          "bone": "DEF-spine.004",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 522.33
+        },
+        {
+          "bone": "DEF-shoulder.L",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 428.93
+        },
+        {
+          "bone": "DEF-shoulder.R",
+          "outside": 5,
+          "stations": 5,
+          "max_dist_mm": 424.96
+        }
+      ],
+      "roll_flags": [
+        {
+          "bone": "DEF-upper_arm.L.001",
+          "parent": "DEF-upper_arm.L",
+          "z_angle_deg": 150.9
+        },
+        {
+          "bone": "DEF-f_index.01.L",
+          "parent": "DEF-hand.L",
+          "z_angle_deg": 157.5
+        },
+        {
+          "bone": "DEF-f_middle.01.L",
+          "parent": "DEF-hand.L",
+          "z_angle_deg": 154.8
+        },
+        {
+          "bone": "DEF-f_ring.01.L",
+          "parent": "DEF-hand.L",
+          "z_angle_deg": 156.9
+        },
+        {
+          "bone": "DEF-upper_arm.R.001",
+          "parent": "DEF-upper_arm.R",
+          "z_angle_deg": 150.5
+        },
+        {
+          "bone": "DEF-f_index.01.R",
+          "parent": "DEF-hand.R",
+          "z_angle_deg": 157.5
+        }
+      ]
     },
-    {
-     "pose": "torso_twist",
-     "bones": [
-      "DEF-spine",
-      "DEF-spine.001",
-      "DEF-spine.002",
-      "DEF-spine.003",
-      "DEF-spine.004",
-      "DEF-spine.005"
-     ],
-     "axis": "Z",
-     "deg": -45.0,
-     "max_mm": 1637.39,
-     "p99_mm": 395.05,
-     "gt_edge": 18769,
-     "gt_2x": 15797
+    "deform_pose": {
+      "named_pose_runs": 42,
+      "named_pose_failed": 42,
+      "named_pose_skipped": 1,
+      "named_pose_blocked": 0,
+      "worst": [
+        {
+          "pose": "torso_twist",
+          "bones": [
+            "DEF-spine",
+            "DEF-spine.001",
+            "DEF-spine.002",
+            "DEF-spine.003",
+            "DEF-spine.004",
+            "DEF-spine.005"
+          ],
+          "axis": "X",
+          "deg": -45.0,
+          "max_mm": 1654.21,
+          "p99_mm": 384.82,
+          "gt_edge": 22374,
+          "gt_2x": 18770
+        },
+        {
+          "pose": "torso_twist",
+          "bones": [
+            "DEF-spine",
+            "DEF-spine.001",
+            "DEF-spine.002",
+            "DEF-spine.003",
+            "DEF-spine.004",
+            "DEF-spine.005"
+          ],
+          "axis": "Z",
+          "deg": 45.0,
+          "max_mm": 1678.35,
+          "p99_mm": 390.55,
+          "gt_edge": 22104,
+          "gt_2x": 18600
+        },
+        {
+          "pose": "torso_twist",
+          "bones": [
+            "DEF-spine",
+            "DEF-spine.001",
+            "DEF-spine.002",
+            "DEF-spine.003",
+            "DEF-spine.004",
+            "DEF-spine.005"
+          ],
+          "axis": "Z",
+          "deg": -45.0,
+          "max_mm": 1637.39,
+          "p99_mm": 383.68,
+          "gt_edge": 22027,
+          "gt_2x": 18506
+        },
+        {
+          "pose": "torso_twist",
+          "bones": [
+            "DEF-spine",
+            "DEF-spine.001",
+            "DEF-spine.002",
+            "DEF-spine.003",
+            "DEF-spine.004",
+            "DEF-spine.005"
+          ],
+          "axis": "X",
+          "deg": 45.0,
+          "max_mm": 1644.23,
+          "p99_mm": 370.43,
+          "gt_edge": 21368,
+          "gt_2x": 18098
+        },
+        {
+          "pose": "walk",
+          "bones": [
+            "DEF-thigh.L",
+            "DEF-thigh.L.001",
+            "DEF-thigh.R",
+            "DEF-thigh.R.001",
+            "DEF-upper_arm.L",
+            "DEF-upper_arm.L.001",
+            "DEF-upper_arm.R",
+            "DEF-upper_arm.R.001"
+          ],
+          "axis": "X",
+          "deg": -45.0,
+          "max_mm": 815.2,
+          "p99_mm": 122.16,
+          "gt_edge": 10266,
+          "gt_2x": 7187
+        }
+      ]
     },
-    {
-     "pose": "torso_twist",
-     "bones": [
-      "DEF-spine",
-      "DEF-spine.001",
-      "DEF-spine.002",
-      "DEF-spine.003",
-      "DEF-spine.004",
-      "DEF-spine.005"
-     ],
-     "axis": "X",
-     "deg": 45.0,
-     "max_mm": 1644.23,
-     "p99_mm": 380.73,
-     "gt_edge": 18218,
-     "gt_2x": 15448
-    },
-    {
-     "pose": "walk",
-     "bones": [
-      "DEF-thigh.L",
-      "DEF-thigh.L.001",
-      "DEF-thigh.R",
-      "DEF-thigh.R.001",
-      "DEF-upper_arm.L",
-      "DEF-upper_arm.L.001",
-      "DEF-upper_arm.R",
-      "DEF-upper_arm.R.001"
-     ],
-     "axis": "X",
-     "deg": -45.0,
-     "max_mm": 815.2,
-     "p99_mm": 127.54,
-     "gt_edge": 8772,
-     "gt_2x": 6152
+    "anim_probe": {
+      "armature": "RIG-Luhua_Rig_V1",
+      "gate_mm": 9.0,
+      "frames_sampled": 47,
+      "by_action": {
+        "idle": {
+          "max_mm": 10.52,
+          "frames": 31,
+          "worst_frame": 88
+        },
+        "walk_cycle": {
+          "max_mm": 337.75,
+          "frames": 16,
+          "worst_frame": 20
+        }
+      }
     }
-   ]
   },
-  "anim_probe": {
-   "armature": "RIG-Luhua_Rig_V1",
-   "gate_mm": 9.0,
-   "frames_sampled": 0,
-   "by_action": {}
-  }
- },
- "status": "PASS_WITH_LIMITS"
+  "status": "PASS_WITH_LIMITS",
+  "reasons": [
+    "文件自带动作本身超线：walk_cycle 帧 20 达 338mm（gate 9.0mm）"
+  ]
 }

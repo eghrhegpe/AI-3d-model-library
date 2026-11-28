@@ -32,9 +32,9 @@
 | 19:34 | `bl_dbgskin.py` | `dbg_skins.json` 三组导出参数全 `[0, 2]`（skins=0） |
 | 19:38 | `bl_diag.py` | `export_full.log:5` `Congyu has no skin, skipping adding neutral bone data` |
 | 19:44 | `bl_fixweights.py` | 直接写单骨权重，GLB 终于有 skin |
-| 20:13-21:15 | `smoothweights` / `gate_weights` | 试了三套平滑/阈值，`11-ch_congyu_refit_trials.md:14-16` 记录峰值降但超线边数反涨 |
+| 20:13-21:15 | `smoothweights` / `gate_weights` | 试了三套平滑/阈值，`200-ch_congyu_refit_trials.md:14-16` 记录峰值降但超线边数反涨 |
 
-转折点是 `bl_fixweights.py`，但它用的是「空间最近骨」判据——`11-ch_congyu_refit_trials.md:20` 实测
+转折点是 `bl_fixweights.py`，但它用的是「空间最近骨」判据——`200-ch_congyu_refit_trials.md:20` 实测
 **98.9% 顶点主导骨 == 空间最近骨**。这就是 95% 顶点单骨 100% 的来源，后面所有修复脚本都在给这个错误判据打补丁。
 
 ## 三、试了没成、被替代的
@@ -43,7 +43,7 @@
 |---|---|
 | `bl_rig.py` | `ARMATURE_AUTO` 产出权重全 0（`README_交付状态.md:7-8`），`congyu_rigged.*` 是废件 |
 | `bl_minimal.py` | 立方体 + 单骨，与 715k 网格不可比，通过无意义 |
-| `bl_smoothweights.py` / `bl_gate_weights.py` | 退化：`11-ch_congyu_refit_trials.md:14-16` |
+| `bl_smoothweights.py` / `bl_gate_weights.py` | 退化：`200-ch_congyu_refit_trials.md:14-16` |
 | `bl_idlev2.py` | `:19-20` 删光所有 action，导致 Idle → Idle.001 命名漂移（`bonecheck.txt:1`） |
 | `bl_dbgskin.py` | 参数无解，瓶颈不在导出 |
 
@@ -76,6 +76,6 @@
 
 **必须改**：`bl_wave.py:52` 的 2.45 rad 抬臂 —— 降到 gate 9 mm 内，或维持 `asset.json:177` 的 `known_limits`。
 
-**真解法不在权重层**：`11-ch_congyu_refit_trials.md:58-63` 已定死 —— 17 骨 + 143 万面、面/骨比 8.4 万 : 1，
+**真解法不在权重层**：`200-ch_congyu_refit_trials.md:58-63` 已定死 —— 17 骨 + 143 万面、面/骨比 8.4 万 : 1，
 硬分段必然撕裂。先 `run.py budget .` 量化，减面或补发骨/飘带骨，再谈权重微调。
 未试的「边界运动最小」判据见该文件 `:30-48`，但 `:50` 明说整资产仍不过闸。

@@ -59,7 +59,7 @@
 - 长发/飘带要有自己的骨（发骨、飘带骨），才能整片跟头或跟腰 **而不与躯干分裂**；
 - 长衣摆要跨肩到胯，需要中继骨（coat/cloth 链）或权重过渡带；带宽要够，硬分段给不了。
 
-所以权重层到此为止——真正的解法在 `02-ASSET_STANDARD.md` 第一节：**面/骨比 8.4 万 : 1，
+所以权重层到此为止——真正的解法在 `002-ASSET_STANDARD.md` 第一节：**面/骨比 8.4 万 : 1，
 比 VRoid 样本差 487 倍**。先减面或补骨，再谈权重。
 
 ## 附：两个会把结果搞假的 bug（都修了）
@@ -87,12 +87,15 @@
 3. 新的 worst 是**长袖壳**：一件从肩到胯的连续表面，forearm.R 与 spine 各占一半，`mid` 在躯干前下方。它**不是孤岛**，所以孤岛骨链够不到。
    要修得给它自己的袖/衣摆中继骨链（自己起一条，或用 `--cloth-transfer` 的内外层判据），并放开 TORSO↔ARM 过渡带——`fix_weights.py` 目前**刻意不碰**肩臂（怕抬臂变糊）。
 4. **over_gate 的 Wave 数从 6018 涨到 8058**，与「C+ 拉普拉斯平滑」同一现象：峰值降、超线边数涨（过渡带里多了半错的点）。看指标必须同时看峰值和边数，别只看一个。
-5. 一句话：**补骨能救孤岛，救不了跨关节的长壳。** 后者要么给一串中继骨，要么承认 17→25 骨 × 143 万面的硬约束没解——回到 `02-ASSET_STANDARD.md` 的面/骨比。
+5. 一句话：**补骨能救孤岛，救不了跨关节的长壳。** 后者要么给一串中继骨，要么承认 17→25 骨 × 143 万面的硬约束没解——回到 `002-ASSET_STANDARD.md` 的面/骨比。
 
 ### 产物（都可复现，别再重跑）
 
-- `模型输出/congyu_animated-v3.blend`：+ 两条孤岛骨链（`isl1_01..04`、`isl2_01..04`）
-- `模型输出/congyu_animated-v4.blend`：v3 + 5,502 个交界顶点的 α=0.4 过渡带
+> 注：v3/v4/v5 的 `.blend` 是试验中间件，**文件未保留**（`模型输出/` 已不存在，未迁入 `legacy/`）；
+> 结论与读数如下列，复现按下方命令从现存 `.blend` 重跑。
+
+- `congyu_animated-v3.blend`（试验版：+ 两条孤岛骨链，`isl1_01..04`、`isl2_01..04`）：文件未保留，用 `add_island_bones.py` 从基线重跑可得
+- `congyu_animated-v4.blend`：v3 + 5,502 个交界顶点的 α=0.4 过渡带，文件未保留
 - 探针：`_rigcheck/reports/ch_congyu_v3_anim.json`、`_rigcheck/reports/ch_congyu_v4_anim.json`
 - 明细：`_rigcheck/reports/ch_congyu_islands_bones.json`（骨链与根骨）、`_rigcheck/reports/ch_congyu_v4_fixw.json`（改了哪些骨各多少点）
 - 复现命令：`blender -b x.blend --python add_island_bones.py -- --out y.blend --segments 4`；再 `--python fix_weights.py -- --out z.blend --alpha 0.4`；然后 `--python anim_probe.py -- --out r.json --step 4`
@@ -120,12 +123,12 @@
 ### 到这里为止的判断
 
 - **权重层到此为止，不再往下试。** 继续加区域对是打地鼠：补 neck↔upper_arm 会让它挪到 head↔chest 或 Sleeve↔spine。
-- 想真正过 Wave，只有两条路，且都在 `02-ASSET_STANDARD.md` 里写好了：
+- 想真正过 Wave，只有两条路，且都在 `002-ASSET_STANDARD.md` 里写好了：
   1. **减面到 ≤8 万 + 补骨到 ≥60**（面/骨比从 84,148 降到 ≤1,333），届时长袖才有骨可挂、过渡带才有带宽；
   2. **把 Wave 这类大角度抬臂写进 `known_limits`**，按 PASS_WITH_LIMITS 交付——商用模型在 ±45° 口径下同样超线（本文件第 315 行），这不是丛雨独有的失败。
 - 若只是要一张好看的图：v5 的 Idle 已经能用（14.2 mm / 322 边，观感上基本看不出来）。
 
 ### 产物
 
-- `模型输出/congyu_animated-v5.blend`（v3 + 三对过渡带）；探针 `_rigcheck/reports/ch_congyu_v5_anim.json`；明细 `_rigcheck/reports/ch_congyu_v5_fixw.json`
+- `congyu_animated-v5.blend`（v3 + 三对过渡带，**文件未保留**，用 `fix_weights.py --pairs` 从 v3 重跑可得）；探针 `_rigcheck/reports/ch_congyu_v5_anim.json`；明细 `_rigcheck/reports/ch_congyu_v5_fixw.json`
 - 复现：`blender -b congyu_animated-v3.blend --python fix_weights.py -- --out v5.blend --alpha 0.4 --pairs "ARM-LEG,TORSO-LEG,TORSO-ARM"`

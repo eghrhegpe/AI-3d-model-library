@@ -7,11 +7,11 @@
 
 - **不用搜论文。** Rigify 是 Blender 5.2 内置插件（`5.2/scripts/addons_core/rigify/`），
   `metarigs/human.py` 实物含 thumb/index/middle/ring/pinky 全手指链——这是工程事实，论文不会教你某个版本的插件 API。
-- 项目 `docs/07-PAPERS.md` 收的 5 篇（RigNet / PhysSkin++ / Heat Method 等）结论依旧成立：
+- 项目 `docs/007-PAPERS.md` 收的 5 篇（RigNet / PhysSkin++ / Heat Method 等）结论依旧成立：
   算法只给"合理权重"，给不了"过不过 0.9% 身高 gate"。
-- 真正权威的是本机实测 `09-AUTORIG_TRIALS.md`：它已经用闸门打回过 Rigify 的"假通过"
+- 真正权威的是本机实测 `100-AUTORIG_TRIALS.md`：它已经用闸门打回过 Rigify 的"假通过"
   （DEF 骨带 `COPY_TRANSFORMS`，174/186 次旋转空转），并给出了同一套闸门下 Rigify vs 自建 vs ARP 的数字。
-- 并行会话已补测 **Auto-Rig Pro 3.78.32**（`06-AI_PIPELINE_NOTES.md:163-167`）：单关节最好、
+- 并行会话已补测 **Auto-Rig Pro 3.78.32**（`006-AI_PIPELINE_NOTES.md:163-167`）：单关节最好、
   但把 9,467 个长发顶点绑到 `spine_01`（466mm），且导出 339 joint 只有 29 带权重。
   本次按用户指定路线先跑 Rigify，ARP 留作后续对照。
 
@@ -60,7 +60,7 @@ autorig 解决"没有骨架"，不解决"骨架里没有二级骨链"。
 真正原因：`deliver` 第 3 步走 `in_blender(blend, "probe_deform.py")`，
 Rigify 的 `DEF-*` 在 `.blend` 里带 `COPY_TRANSFORMS`，旋转被约束当场覆盖 →
 `poses_blocked=694`、8 个复合姿态 `skipped`、只剩 266 次无效旋转，最后空跑判过。
-（这与 `docs/01-RIGCHECK.md:208` 记的 MMD 骨名空跑是同一类"摆不动 = 摆了没超线"假通过。）
+（这与 `docs/001-RIGCHECK.md:208` 记的 MMD 骨名空跑是同一类"摆不动 = 摆了没超线"假通过。）
 
 修法（`_rigcheck/run.py` `cmd_deliver`）：形变步跑完后读报告，若 `named_poses.skipped > 0` 或 `poses_blocked > 0`，
 用 `find_blender() -b --python glb_probe.py -- --glb <glb> --out <report> --deg <deg> --poses` 补跑并覆盖报告。
