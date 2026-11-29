@@ -132,3 +132,7 @@ AGENTS.md 已写「>200 岛不做岛选拆件/反投烘贴图」（芳乃 1294 �
 3. 本地贴图适用范围收窄：AO、修色、known_limits 记录；大面积取色不再本地试新算法。
 4. **asset.json 交付指针当前 v7（14:58 固化，known_limits #4 仍在背书 v7 方法）——按本节应回指 v3；
    指针回退待用户定，本文不改 asset.json**。
+
+> **悬案消解（2026-11-29 补）**：asset.json 指针已换为 `luhua_tripo_animated`（Tripo 重做线产物，
+> 见 `docs/116-tripo_mesh_redo_line`）。v3/v7 均为旧自建网格线的存档，整条线被 Tripo 重做线替代，
+> 「回退 v3」不再需要——新线 DEF-spine 751→176mm + 碎花贴图像素级，全面胜出。本文的历史读数不变。

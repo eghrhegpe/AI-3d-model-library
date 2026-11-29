@@ -1,170 +1,263 @@
 {
-  "asset": "ch_unicorn",
-  "kind": "character",
-  "source": "",
-  "generated": "2026-11-28T02:59:28+08:00",
-  "files": {
-    "blend": "战舰少女-独角兽\\绑定成品\\unicorn_girl_rigged.blend",
-    "glb": "战舰少女-独角兽\\绑定成品\\unicorn_girl_rigged.glb"
-  },
-  "bind": "ok",
-  "known_limits": [
-    "单壳网格，长发焊在躯干，颈/领口 5–12mm 过渡带为拓扑固有代价",
-    "P2 权重为 12 组否证实验后的局部最优",
-    "脊柱大角度扭转为 LBS 糖纸效应，需 twist bone 或 corrective",
-    "asset.json 指针修正（2026-11-28）：files 原锁 3d模型/，目录已改名 绑定成品/，本次按真实路径重跑闸门复核"
+ "asset": "unicorn_ijn",
+ "kind": "character",
+ "source": "",
+ "generated": "2026-11-29T10:20:24+08:00",
+ "files": {
+  "blend": "战舰少女-独角兽\\绑定成品\\unicorn_tripo_animated.blend",
+  "glb": "战舰少女-独角兽\\绑定成品\\unicorn_tripo_animated.glb",
+  "blend_mb": 2.6,
+  "glb_mb": 5.2
+ },
+ "bind": "ok",
+ "known_limits": [
+  "Tripo重做线: 动作zip内藏45.8k FBX底模(自带UV+4K贴图+angry_01)一直被当纯动作包; ARP smart metarig+Rigify 73 deform; heat对332碎岛须逐岛heat再join(合体全局矩阵奇异全灭,单岛全过); torso_twist 189mm落家族区间; 重定向angry_01 22对全中 worst 35mm; 旧24骨线unicorn_girl_*降为存档"
+ ],
+ "geometry": {
+  "vertices": 33218,
+  "triangles": 45824,
+  "materials": 1,
+  "images": 1,
+  "height_m": 0.9995,
+  "up_extent": [
+   0.5342,
+   0.9995,
+   0.3042
+  ]
+ },
+ "rig": {
+  "skins": 1,
+  "joints": 73,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
   ],
-  "geometry": {
-    "vertices": 762487,
-    "triangles": 1430910,
-    "materials": 1,
-    "images": 3,
-    "height_m": 1.0,
-    "up_extent": [
-      0.3397,
-      1.0,
-      0.5307
-    ]
+  "unweighted_vertices": 0,
+  "animations": [
+   "Armature|angry_01.001_retarget"
+  ],
+  "morph_targets": 0
+ },
+ "checks": {
+  "glb_gate": {
+   "verdict": "PASS",
+   "findings": []
   },
-  "rig": {
-    "skins": 1,
-    "joints": 24,
-    "max_influences": 4,
-    "weight_sum_range": [
-      1.0,
-      1.0
-    ],
-    "unweighted_vertices": 0,
-    "animations": [],
-    "morph_targets": 0
-  },
-  "checks": {
-    "glb_gate": {
-      "verdict": "PASS",
-      "findings": []
+  "deform_probe": {
+   "armature": "SU_Rig",
+   "poses_run": 438,
+   "failed_poses": 276,
+   "poses_blocked": 0,
+   "blocked_bones": [],
+   "gate_mm": 9.0,
+   "height_m": 0.9995,
+   "worst": [
+    {
+     "bone": "DEF-spine",
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 93.81,
+     "p99_mm": 10.64,
+     "gt_edge": 988,
+     "gt_2x": 340
     },
-    "deform_probe": {
-      "armature": "UnicornRig",
-      "poses_run": 126,
-      "failed_poses": 10,
-      "poses_blocked": 0,
-      "blocked_bones": [],
-      "gate_mm": 9.0,
-      "height_m": 1.0,
-      "worst": [
-        {
-          "bone": "Chest",
-          "axis": "X",
-          "deg": -45.0,
-          "max_mm": 10.41,
-          "p99_mm": 1.79,
-          "gt_edge": 11,
-          "gt_2x": 0
-        },
-        {
-          "bone": "Chest",
-          "axis": "Z",
-          "deg": -45.0,
-          "max_mm": 12.33,
-          "p99_mm": 1.52,
-          "gt_edge": 7,
-          "gt_2x": 0
-        },
-        {
-          "bone": "Chest",
-          "axis": "Y",
-          "deg": -45.0,
-          "max_mm": 10.36,
-          "p99_mm": 1.47,
-          "gt_edge": 7,
-          "gt_2x": 0
-        },
-        {
-          "bone": "Neck",
-          "axis": "Z",
-          "deg": -45.0,
-          "max_mm": 10.27,
-          "p99_mm": 1.79,
-          "gt_edge": 4,
-          "gt_2x": 0
-        },
-        {
-          "bone": "Spine",
-          "axis": "Z",
-          "deg": -45.0,
-          "max_mm": 9.24,
-          "p99_mm": 1.22,
-          "gt_edge": 2,
-          "gt_2x": 0
-        }
-      ],
-      "bone_axis_outside": [
-        {
-          "bone": "Shoulder.R",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 36.21
-        },
-        {
-          "bone": "Shoulder.L",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 35.78
-        },
-        {
-          "bone": "Toe.L",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 25.34
-        },
-        {
-          "bone": "Toe.R",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 24.78
-        },
-        {
-          "bone": "Neck",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 20.71
-        },
-        {
-          "bone": "Hips",
-          "outside": 5,
-          "stations": 5,
-          "max_dist_mm": 20.53
-        }
-      ],
-      "roll_flags": [
-        {
-          "bone": "Thigh.L",
-          "parent": "Hips",
-          "z_angle_deg": 176.9
-        },
-        {
-          "bone": "Shin.L",
-          "parent": "Thigh.L",
-          "z_angle_deg": 170.8
-        },
-        {
-          "bone": "Thigh.R",
-          "parent": "Hips",
-          "z_angle_deg": 176.9
-        },
-        {
-          "bone": "Shin.R",
-          "parent": "Thigh.R",
-          "z_angle_deg": 170.9
-        }
-      ]
+    {
+     "bone": "DEF-spine",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 94.68,
+     "p99_mm": 10.83,
+     "gt_edge": 923,
+     "gt_2x": 398
     },
-    "anim_probe": {
-      "armature": "UnicornRig",
-      "gate_mm": 9.0,
-      "frames_sampled": 0,
-      "by_action": {}
+    {
+     "bone": "DEF-spine",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 107.18,
+     "p99_mm": 10.02,
+     "gt_edge": 873,
+     "gt_2x": 371
+    },
+    {
+     "bone": "DEF-spine",
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 79.27,
+     "p99_mm": 9.68,
+     "gt_edge": 859,
+     "gt_2x": 351
+    },
+    {
+     "bone": "DEF-spine.001",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 68.01,
+     "p99_mm": 8.12,
+     "gt_edge": 724,
+     "gt_2x": 270
     }
+   ],
+   "bone_axis_outside": [
+    {
+     "bone": "DEF-shoulder.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 543.49
+    },
+    {
+     "bone": "DEF-shoulder.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 527.46
+    },
+    {
+     "bone": "DEF-toe.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 64.74
+    },
+    {
+     "bone": "DEF-f_index.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 37.96
+    },
+    {
+     "bone": "DEF-f_middle.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 37.47
+    },
+    {
+     "bone": "DEF-f_ring.03.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 36.56
+    }
+   ],
+   "roll_flags": []
   },
-  "status": "PASS_WITH_LIMITS"
+  "deform_pose": {
+   "named_pose_runs": 42,
+   "named_pose_failed": 41,
+   "named_pose_skipped": 1,
+   "named_pose_blocked": 0,
+   "worst": [
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 174.76,
+     "p99_mm": 17.38,
+     "gt_edge": 1749,
+     "gt_2x": 751
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 189.24,
+     "p99_mm": 16.18,
+     "gt_edge": 1550,
+     "gt_2x": 667
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 174.65,
+     "p99_mm": 14.71,
+     "gt_edge": 1476,
+     "gt_2x": 607
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 189.33,
+     "p99_mm": 13.63,
+     "gt_edge": 1311,
+     "gt_2x": 561
+    },
+    {
+     "pose": "walk",
+     "bones": [
+      "DEF-thigh.L",
+      "DEF-thigh.L.001",
+      "DEF-thigh.R",
+      "DEF-thigh.R.001",
+      "DEF-upper_arm.L",
+      "DEF-upper_arm.L.001",
+      "DEF-upper_arm.R",
+      "DEF-upper_arm.R.001"
+     ],
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 73.09,
+     "p99_mm": 10.12,
+     "gt_edge": 1052,
+     "gt_2x": 226
+    }
+   ]
+  },
+  "anim_probe": {
+   "armature": "SU_Rig",
+   "gate_mm": 9.0,
+   "frames_sampled": 44,
+   "by_action": {
+    "Armature|angry_01.001": {
+     "max_mm": 0.0,
+     "frames": 22,
+     "worst_frame": null
+    },
+    "Armature|angry_01.001_retarget": {
+     "max_mm": 34.97,
+     "frames": 22,
+     "worst_frame": 49
+    }
+   }
+  }
+ },
+ "status": "PASS_WITH_LIMITS",
+ "reasons": [
+  "文件自带动作本身超线：Armature|angry_01.001_retarget 帧 49 达 35mm（gate 9.0mm）"
+ ]
 }
