@@ -244,5 +244,8 @@
    ]
   }
  },
- "status": "PASS_WITH_LIMITS"
+ "status": "PASS_WITH_LIMITS",
+ "refs": {
+  "character_art": "常服-三视图/原图/congyu.png"
+ }
 }

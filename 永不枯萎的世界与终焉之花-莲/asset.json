@@ -273,5 +273,8 @@
  "status": "PASS_WITH_LIMITS",
  "reasons": [
   "文件自带动作本身超线：angry_01_retarget 帧 8 达 25mm（gate 9.0mm）"
- ]
+ ],
+ "refs": {
+  "character_art": "常服-三视图/原图/莲-水手服.png"
+ }
 }

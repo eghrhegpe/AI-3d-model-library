@@ -37,6 +37,16 @@
 **规矩**：改 index.html 的内联模块后必须过一次 `node --check` 再进浏览器验；「页面停在加载中」
 先怀疑语法错误，别先怀疑网络。
 
+## 根治：module 抽出为 app.js（同日）
+
+内联 module 是语法工具（`node --check`/tsc/Biome/编辑器）都摸不到的盲区——上述事故的真正根因。
+处置：抽成 `_rigcheck/defect_viewer/app.js`（约 30 KB），index.html 只留
+`<script type="module" src="app.js">`。**仍是零构建**（无打包器无框架，浏览器直接 ESM），
+但从此 `node --check app.js` 一条命令语法把关；`tsc --allowJs --checkJs --noEmit` 也能跑
+（剩余报错全是 DOM 收窄噪音如 `dataset` on `Element`，真手误如 `getElmentById` 照抓）。
+**决定不上 TS**：750 行 DOM 胶水，类型成本值不回，且与仓库「零构建 vanilla」方向冲突。
+拆分后浏览器终验：pills/抽屉/画布/stats 全部正常。
+
 ## 终验读数（2026-11-29）
 
 - pills `PASS 0 | 超标 8 | 缺文件 4 | 红 0`，抽屉 12 项，`window.setAsset` function

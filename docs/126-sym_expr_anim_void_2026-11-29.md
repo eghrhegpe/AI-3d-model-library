@@ -1,6 +1,23 @@
-# sym 交付件表情动画真空（2026-11-29 诊断存档，未修复）
+# sym 交付件表情动画真空（2026-11-29 诊断存档，**问题已修复，见下方状态栏**）
 
-## 一句话
+> **⚠️ 状态更新（2026-11-29 晚）**：本文的**诊断结论仍然有效且仍是本仓库的机制教材**
+> （`COPY_TRANSFORMS` 覆盖 `DEF-*` 曲线 → 交付 GLB 里动作恒定），但**「四件 sym 的 afraid/angry 是空的」
+> 这条状态已作废**：
+>
+> - `133` 落地了**常量动作闸门**（把这种「写进 GLB 但全通道恒定」的动作自动判死）；
+> - `134` **修掉了三件**（芳乃 / 丛雨 / 芦花）的 `retarget` 段——形变 0.00 → 19.44 / 94.21 / 18.82 mm；
+> - `135` **补齐到全 8 件**，每件 5 段动作面（`afraid/agree/angry_01/idle/walk_cycle`）。
+>
+> 当前指针件的实读（`glb_anim_peek`，纯 Python 直读 GLB）：
+> 四件 sym 指针件均 **ANIMS=5**，`afraid_retarget` / `angry_01_retarget` 各 **219 通道**，
+> 覆盖到 DEF-* 全链（不再是当初那条只写 22 根 DEF 骨的 88 条 fcurve）。
+>
+> **本文保留**：① 根因机制（重定向目标骨架与重建后 Rigify 架的控制权不匹配）；
+> ② 已排除的假因清单；③ 为什么 idle/walk 当时没事——这三条是**同类问题的排查模板**，
+> 下次再见到「GLB 里动画恒定」直接照着本文的复现链走。
+> 修法与现状见 `133`/`134`/`135`。
+
+## 一句话（**已过时，留档当时状态**）
 
 四件 sym 交付件（芳乃/小春/丛雨/芦花）的 `afraid/angry` 动作**在交付 GLB 里是空的**——
 曲线写到了 Rigify 的 `DEF-*` 骨上，被 `COPY_TRANSFORMS`（influence=1.0，拉 tweak 链）整帧覆盖。
@@ -64,3 +81,39 @@ idle/walk 全部 `DEF骨=0 被CT覆盖=0`（安全）。**只有表情动作中�
 工具存档：`_rigcheck/nla_diag.py`（dump NLA 结构，5.x 走 layer→strip→channelbag 读 fcurve）。
 注意：本项目主指标见 `docs/001` §76「判据口径」，动作闸门读 `anim_probe` 逐边跨帧最坏增量
 （2026-11-29 已回填）。
+
+---
+
+## ✅ 修法已验证成功（2026-11-29 续作）
+
+**驱动链确认**（芳乃 sym blend 旋转测试，baseline 干净 0.00mm）：
+- `COPY_TRANSFORMS subtarget` = `tweak_*` 控制骨，转它 30° = 14.81mm。
+- 完整链 **FK 控制骨 → tweak → DEF**：转 `spine_fk` 30° = 15.06mm。
+- 22 根动画 DEF 骨，20 根有 COPY_TRANSFORMS（DEF-shoulder.L/R 无，保留原位）。
+- 映射（DEF → CT subtarget）：spine→tweak_spine、thigh.L→thigh_tweak.L、
+  upper_arm.L→upper_arm_tweak.L、toe.L→ORG-toe.L（二层）等。
+
+**修法**：把表情曲线从 DEF 骨搬到 COPY_TRANSFORMS subtarget 控制骨（原地转移，不依赖丢掉的源 FBX）。
+DEF 曲线本身编码了正确动作，只是被约束压死；搬到 subtarget 后经同一约束正常驱动 DEF 骨。
+
+**验证结果（芳乃 trial，`docs/126` 附属目录 `_exprfix/`）**：
+| 动作 | 修前(交付件) | 修后(blend) | 修后(GLB 导出) |
+|---|---|---|---|
+| afraid_retarget | **0.00mm** | **61.70mm** (1152边>gate) | **59.24mm** (1458边>gate) |
+| idle | 1.41mm | 1.40mm | 1.40mm |
+| walk_cycle | 5.49mm | 3.49mm | 3.46mm |
+
+gate=9mm（身高1.001m×0.9%）。**GLB 导出后形变保留（59.24mm）**——修法在交付 GLB 层面成立。
+
+**工具存档**：
+- 试运行脚本：`千恋万花-朝武芳乃/.work/tripo_redo/_exprfix/fix_expr_trial.py`
+  （搬 DEF→subtarget 曲线，备份原 DEF 曲线到 `_def_curve_snapshot.json`）
+- 试运行 GLB：`_exprfix/fangnai_exprfix_trial.glb`（修后）vs `_exprfix/fangnai_sym_animated_original.glb`（原始备份）
+- 试运行 blend：`_exprfix/fangnai_exprfix_trial.blend`
+- 原始 GLB 备份：`_exprfix/fangnai_sym_animated_original.glb`（sha256 前缀 b9d896a9a681d734）
+- anim_probe_glb.py：GLB 层面验证形变
+
+**下一步（固化）**：
+1. 把修法收敛到公共脚本（`_rigcheck/tripo_move_to_sym.py` 后置修复，或新建 `tripo_expr_fix.py`）。
+2. 对四件全部应用：丛雨（angry）、芳乃（afraid）、小春（afraid）、芦花（afraid）。
+3. 固化 GLB + 回填 asset.json known_limits + 补 docs/116。

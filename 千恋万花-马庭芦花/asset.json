@@ -2,7 +2,7 @@
  "asset": "luhua_tripo",
  "kind": "character",
  "source": "",
- "generated": "2026-11-29T13:34:57+08:00",
+ "generated": "2026-11-29T19:14:38+08:00",
  "files": {
   "blend": "千恋万花-马庭芦花\\绑定成品\\luhua_sym_animated.blend",
   "glb": "千恋万花-马庭芦花\\绑定成品\\luhua_sym_animated.glb",
@@ -14,6 +14,9 @@
   "Tripo 重做线 v1（用户拍板弃旧网格线）：Tripo 网格 52,594 tri + 自烘 8192 贴图直用（UV 自洽零投影）+ smart_metarig ARP 摆位 + Rigify 73 形变骨；S2 GLB 探针单骨最坏 176mm/零 ≥200mm 姿态（对比旧线 DEF-spine 751mm）；动画 idle 120f + walk 60f + afraid 62f（rtt_tripo 重定向，101mm/144 条）；遗留：翻面冲突边 129/负体积块 19/薄片块 3（裙发单面）、63 拆件真边界 2644 边界边",
   "2026-11-29 ARP侧偏特征右臂崩+左肘崩→腕手尖镜像左+双肘几何量测z0.6493修（sym骨架，rest对称，idle 6.63mm真驱动）；sym骨架 DEF-upper_arm 单骨±45°最坏207mm 超线边几百条=商用同量级"
  ],
+ "refs": {
+  "character_art": "和服-三视图/原立绘/马庭芦花立绘.png"
+ },
  "geometry": {
   "vertices": 35114,
   "triangles": 52158,

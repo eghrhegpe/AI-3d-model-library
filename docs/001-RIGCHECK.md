@@ -79,8 +79,8 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
 
 不用「拉伸比 p99」当 gate：独角兽资产边长中位数只有 1.55 mm，1 mm 的绝对位移
 就会算出 60%+ 的拉伸比，于是「>5 mm 只有 2 条」和「>2× 有 985 条」同时成立——同一份数据
-两个结论。比值只适合低模横向比较，不适合定阈值。0.9% 这条线在 `README_绑定v33~v38` 里
-试错出来，这里直接继承。
+两个结论。比值只适合低模横向比较，不适合定阈值。0.9% 这条线是当年在 `README_绑定v33~v38`
+里试错出来的——**该文件已随旧版迁出仓库，判据本身沿用**（首版实跑记录见 `100`/`300`）。
 
 四条闸门对应四个事实：结构（GLB 里有没有 skin）、绑定（网格有没有真权重）、
 合成形变（单骨 ±45° 会不会拉爆）、自带动作（文件自带的动画帧会不会拉爆）。
@@ -415,6 +415,22 @@ Get-Content "$root\_rigcheck\reports\backup_manifest.sha256" | ForEach-Object {
 ```
 
 清单格式与 `sha256sum` 兼容，拷到 Linux 上也能 `sha256sum -c`。
+
+### 陈旧判据：`STALE_FREEZE` 看 sha256，不只看 mtime（2026-11-29 实测后改）
+
+`run.py status` 的「重导过没重固化」黄标**一度全是假警**：2026-11-29 18:29–18:30 有一次批量拷贝
+把 8 件交付件的 mtime 顶到了固化时间之后，`status` 立刻报 10 条 `STALE_FREEZE`；
+但把 `绑定成品/` 的文件逐个 `sha256` 与本清单比对，**8/8 全部一致**——内容一个字节没变，
+只是被拷贝过，固化证据仍然成立。
+
+**判据（现行）**：成品 mtime 新于 `asset.json` 的 `generated` **且** sha256 与
+`backup_manifest.sha256` 不一致 → 才判 `STALE_FREEZE`（真重导）。
+sha256 一致 → 记 `files.<key>.stale = "copy_only"`，**不报警**；
+清单里没有这一条（或读不到清单）→ 退回 mtime 判据并标 `stale = "unverified"`。
+
+**为什么这么判**：只看 mtime = 把「被动过」当「被改过」，黄警一多就疲劳，真陈旧反而被淹没；
+只看 sha256 = 需要一份可信基线清单，`backup_manifest.sha256` 正好是这个角色（备份与校验两用）。
+读数在 `status.json` 的 `files.<key>.stale` 里留痕：`copy_only` / `content_changed` / `unverified`。
 
 ## 第三方样本：PMX 合集（184 个，2026-11-27）
 

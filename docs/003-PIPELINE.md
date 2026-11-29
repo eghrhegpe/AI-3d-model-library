@@ -75,7 +75,8 @@
 - **数值验收通道（`012` §2.2）**：`python _rigcheck\bone_dump.py` 出逐帧骨骼世界坐标+深度 JSON
   （与 anim_probe/glb_probe 同口径：NLA 静音 + 双重形变中和）；查穿模/落点时挂 `VIRT-*` 辅助骨
   标记脚尖/武器尖端，按名字读数。比逐帧截图省 token 且不受遮挡骗。
-- **现状**：丛雨/茉子/小春/芦花/芳乃已有 animated（2 条）。**全树 S4 缺口已补齐**（芳乃 2026-11-28 末位补完，`anim_fangnai.py` 芦花/茉子模板平移，GLB span 验真 walk DEF-thigh 34.3°）。
+- **现状**：8 件指针 GLB 全部各含 **5 段**动作（`afraid_retarget`/`agree_retarget`/`angry_01_retarget`/`idle`/`walk_cycle`，`docs/135` 已收口）。
+  验真口径 = GLB 轨道 span（`docs/102`）；旧版没设 IK_FK 的假动画（腿臂被 IK 钉住、轨道恒定 1.3°）已全树修掉。
 
 ## S5 贴图 / UV
 
@@ -89,7 +90,9 @@
   与 `mesh_render.py` 分工：像素对齐多视图+深度+遮罩用它，进 deliver 自动链用 mesh_render；
   取色/回投不走它（945 岛覆盖率 52%，与 `404`/`602` 同墙）。
 - **道具短路（`013` §2.1）**：道具/静物不含形变 → S0 生成 → S1 体检 → `run.py budget . --tier prop`（≤1,500 三角面，不查骨）→ **跳过 S2 绑骨/S3 扫描/S4 动画** → S5/S6 出库。
-- **现状**：丛雨 S5 底色 v1（交付版 `congyu_textured.*`）；**芦花 S5 贴图校准（`602` 第三轮）：v3 观感最优**，v4–v7 投影取色四路线全灭，asset.json 指针暂挂 v7 待回退；芳乃只有底色无正式 UV（Tripo 网版再贴图实测阵亡，`405` ⛔）；小春自带 PBR 免做；其余全灰材质。
+- **现状**：**S5 已由生成端贴图直用越过**——Tripo 重做线 8 件全部自带 UV+PBR 贴图（`docs/116`），
+  本地投影/反投/窗口均值取色四条路线全灭（`docs/602`），**不再走 S5 手工贴图**。
+  逐件贴图现状只认 `docs/900` §四生成块 + `python _rigcheck\run.py status .`（此处不再手写资产表）。
 
 ## S6 出库终产物（引擎/VRM）——**2026-11-28 定调暂不动手**
 
@@ -97,21 +100,22 @@
   语义骨名映射 → 表情 morph（全树 morph_targets=0）→ lookAt → M 档减面 → 物理（裙/发链）。
 - **读**：`002-ASSET_STANDARD.md` §十。哪天要走，从第 1 步起按序补，每步重跑 GLB 探针复核。
 
-## 各资产现状（2026-11-29，**全部走 Tripo 重做线**，数字来自 asset.json）
+## 各资产现状（2026-11-29，**全部走 Tripo 重做线**）
 
+> **本节不再维护手写资产表**（2026-11-29 实测：这张表与 `900` 各资产现状表长期双轨，
+> 已漂出 6 个指针 / 4 个阶段 / 3 个面数的差——两处都写着"以机读为准"，于是两处都靠人记得回来改，
+> 结果都没改。**手写状态只留 `900` 一处**）。
+>
+> - **各资产现状表** → `900-pipeline_overview_2026-11-29.md` §四
+> - **机读事实** → `python _rigcheck\run.py status .`（落 `_rigcheck/reports/status.json`）
+> - **单件详情** → `python _rigcheck\run.py brief . --asset X`
+>
 > 11-28 的旧自建网格线数字（丛雨 congyu_textured / 芦花 v3-v7 贴图 / 芳乃 161骨）已整体被
-> `116-tripo_mesh_redo_line` 替代，历史读数见各 `docs/6xx`。**机读指针以 `run.py status` 为准**（本节是手写快照）。
+> `116-tripo_mesh_redo_line` 替代，历史读数见各 `docs/6xx`。
 
-| 资产 | 阶段 | 交付件 | 面/骨 | 备注 |
-|---|---|---|---|---|
-| 千恋万花-丛雨 | S4 完 | `congyu_tripo_animated.*` | 50,955/73 | Tripo 重绑 + idle/walk/angry_01 |
-| 千恋万花-常陆茉子 | S4 完 | `matsuri_tripo_animated.*` | 49,890/73 | |
-| 千恋万花-朝武芳乃 | S4 完 | `fangnai_tripo_animated.*` | 49,829/73 | |
-| 千恋万花-鞍马小春 | S4 完 | `koharu_tripo_animated.*` | 59,968/73 | 网格源换 502 refit 补手指 |
-| 千恋万花-马庭芦花 | S4 完 | `luhua_tripo_animated.*` | 52,594/73 | DEF-spine 751→176mm |
-| 永不枯萎…-莲 | S4 完 | `lian_tri_animated.*` | 48,248/73 | tri 拆件焊接后重绑（`117`） |
-| 碧蓝航线-独角兽 | S4 完 | `unicorn_animated.*` | 51,239/73 | 路线C：52k 底模+高模烘贴图（`118`） |
-| 战舰少女-独角兽 | S4（存量） | `unicorn_girl_rigged.*` | 1,430,910/24 | 143 万面老件，仅静态展示 |
+**指针翻转史（读表时最容易踩的坑，2026-11-29 记）**：Tripo 线导出后做过一次侧偏/反射修正，
+交付指针从 `*_tripo_animated.*` 翻到了 `*_sym_animated.*`（丛雨 / 芳乃 / 小春 / 芦花四件）。
+**文件名带 `_tripo` 的那批多数不是指针**——认指针只认 `run.py status` 的 `files.glb.raw`。
 
 **S5 贴图现状**：五件千恋资产的 S5 已被 **Tripo 生成端贴图直用** 越过（生成端带 UV+PBR，零投影零反投，
 `116-tripo_mesh_redo_line`）——「本地投影/反投取色」这条 S5 主路对生成网格件**已废弃**，

@@ -39,23 +39,26 @@
 
 ## 资产现状
 
-> 下表由 `python _rigcheck/run.py status` 生成（读数落 `_rigcheck/reports/status.json`）。
+> 下表由 `python _rigcheck/run.py table --write` 从 `status.json` 生成并内嵌
+> （`assets-status` 块）。**不要手改这个块**——改了会被 `run.py doctor` 拦下。
 > 状态为**快照**，与 `status.json` 冲突时以重跑为准。
 
+<!-- auto:assets-status -->
 | 资产 | 状态 | 三角面 | 骨数 | 交付 GLB 指针 |
 |---|---|---|---|---|
 | 千恋万花-丛雨 | PASS_WITH_LIMITS | 49,777 | 73 | `congyu_sym_animated.glb` |
 | 千恋万花-常陆茉子 | PASS_WITH_LIMITS | 49,890 | 73 | `matsuri_tripo_animated.glb` |
 | 千恋万花-朝武芳乃 | PASS_WITH_LIMITS | 48,512 | 73 | `fangnai_sym_animated.glb` |
+| 千恋万花-蕾娜 | 未出库 | 59,854 | — | — |
 | 千恋万花-鞍马小春 | PASS_WITH_LIMITS | 59,968 | 73 | `koharu_sym_animated.glb` |
 | 千恋万花-马庭芦花 | PASS_WITH_LIMITS | 52,158 | 73 | `luhua_sym_animated.glb` |
-| 千恋万花-蕾娜 | 未出库 | — | — | — |
 | 战舰少女-独角兽 | PASS_WITH_LIMITS | 45,824 | 73 | `unicorn_tripo_animated.glb` |
-| 樱花云-所长 | 未出库 | — | — | — |
+| 樱花云-所长 | 未出库 | 59,938 | — | — |
 | 永不枯萎的世界与终焉之花-莲 | PASS_WITH_LIMITS | 48,248 | 73 | `lian_tri_animated.glb` |
 | 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
-| 闪耀星骑士-百可花 | 未出库 | — | — | — |
-| 闪耀星骑士-静羽-心愿 | 未出库 | — | — | — |
+| 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
+| 闪耀星骑士-静羽-心愿 | 未出库 | 59,832 | — | — |
+<!-- /auto -->
 
 `PASS_WITH_LIMITS` = 过闸门但存在写进 `asset.json.known_limits` 的已知形变限制（多为躯干骨 ±45° 的几何必然）。
 「未出库」= 有生成件但尚未过闸门 / 未生成 `asset.json`。
@@ -72,9 +75,11 @@ AI-3d-model-library/          ← 本仓库（文档 + 每资产 asset.json + �
 
 rigcheck-tools/               ← 工具链仓库（独立）
 ├─ run.py                     ← 出库 / 闸门 / 预算 / brief / shots / overlay / docslint 编排入口
-├─ *.py                       ← 89 个探针与工具（见 docs/016-tool_index）
+├─ *.py                       ← 探针与工具（见 docs/016-tool_index）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
+
+`_rigcheck/` 下共 <!--auto:tool-count-short-->101<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

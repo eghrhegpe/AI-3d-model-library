@@ -267,5 +267,8 @@
    }
   }
  },
- "status": "PASS_WITH_LIMITS"
+ "status": "PASS_WITH_LIMITS",
+ "refs": {
+  "character_art": "和服-三视图/鞍马小春-原立绘.png"
+ }
 }

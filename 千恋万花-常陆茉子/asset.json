@@ -283,5 +283,8 @@
  "status": "PASS_WITH_LIMITS",
  "reasons": [
   "文件自带动作本身超线：afraid_retarget 帧 9 达 173mm（gate 8.9mm）"
- ]
+ ],
+ "refs": {
+  "character_art": "校服-三视图/常陆茉子-原立绘.png"
+ }
 }

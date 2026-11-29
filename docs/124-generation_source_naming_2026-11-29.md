@@ -160,6 +160,28 @@ python _rigcheck\manifest.py --asset ch_leina --kind character --source "混元3
 - **`variants` 只在真有多件时写**（小春 = 混元件 + tripo 件）。单件资产靠目录名表达就够了，
   不重复登记同一件事。
 
+### 5.1.1 存量 8 件没有 `generation` 节——是决定，不是遗漏（2026-11-29 补记）
+
+截至 2026-11-29，全树 8 件已交付件的 `asset.json` **没有 `generation` 节**，`source` 字段也全是空字符串
+（`manifest.py --source` 当时没传）。来源信息因此**只存在于目录名**（`obj原始模型（混元3d-3.0）` 这类）。
+
+**这是有意的**（本文上方「存量不追认」），理由有两条，都不是「懒」：
+
+1. **回填会改已交付件的台账**。`manifest.py` 是**整份重写** `asset.json` 的——
+   重跑一次不传对的 `--gate`，`geometry`/`rig`/`glb_gate` 三段会**静默消失**（AGENTS 出库路径节的坑）。
+   为补一个输入侧字段而冒这个险，收益不抵。
+2. **有些件的来源本来就不确定**。芳乃/小春的底模经过多轮换源（三视图 → 手办图 → Tripo 重做），
+   目录名只记着**最后一件**。写进台账的 provenance 要能答「这个件是哪来的」，
+   答不全就别写。
+
+**新件从第一份就得带**：4 件 S1 新资产（蕾娜 / 所长 / 静羽 / 百可花）的 `说明.md` 里
+已各备好**可直接抄的 `--gen` 参数块**（含 job id / cost / ref / variants，读数取自 `reports/gen/*.json`），
+出库时 `run.py deliver` 带上即可——台账从第一份就是完整的，不用回头补。
+
+**若将来真要回填存量**，正确做法是**原地给 `asset.json` 打一个 `generation` 键**
+（不重跑 manifest、不动 `known_limits`/`refs`/`geometry`），且只写能从磁盘事实确证的部分
+（vendor/model 取自源目录名、topology 取自实测面数形态）。**不许**用 `manifest.py` 重跑来回填。
+
 ### 5.2 候选台账不判中间件
 
 `asset_atlas_candidate.json`（`702` 莲图集版）是**故意留在资产根**的候选台账——

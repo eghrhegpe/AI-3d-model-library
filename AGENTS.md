@@ -65,6 +65,30 @@ asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的�
 全树状态刷新（不跑 Blender，秒级）：`python _rigcheck\run.py status`——阶段指针/版本链/交付文件
 存在性 + 文档悬空指针 + 「要重新生成什么」清单；红=成品或输入丢失（退出码 1），
 机读数据落 `_rigcheck/reports/status.json`。与手写状态冲突时以它为准（`docs/003-PIPELINE.md` 推进规则 4）。
+**文档里的机器数字一律不手抄**（2026-11-29 定）：`python _rigcheck\run.py table --write` 把
+`asset.json` + `status.json` 里的现值回填进文档的生成块；`run.py doctor` 里的 `table` 检查会
+发现「文档写的 ≠ 机器算的」并红。记号三种：块级 `<!-- auto:NAME -->`（独占一行）、
+行内 `<!--auto:NAME-->…<!--/auto-->`（**无空格**）、单值 `<!--fact:资产::字段-->值<!--/fact-->`。
+已生成的块：根 `README.md` 资产现状表、`docs/900` §四 机器列、`docs/016` 与 `docs/README`
+的工具计数、12 份资产 `说明.md` 顶部的「机读现状」行。**手改生成块会被 doctor 拦下**；
+要改数字就改真源（`asset.json` / 脚本），别改文档。
+**说明.md 的阶段指针仍然是手写的**——`status_scan` 是**从** `说明.md` **解析**阶段指针的，
+生成它会成环（`docs/003-PIPELINE.md` 推进规则 4）。
+**锐评（审计/质疑/取证）的结论一律进锐评台账**（2026-11-29 定）：唯一存放处 =
+`_rigcheck/reports/critique/ledger.json`，人读索引 `docs/critiques/README.md`，
+校验 `python _rigcheck\run.py critique .`（已挂进 `doctor`）。四条规矩：
+① **预先分类**——主题域八个（结构/绑定/形变/动作/贴图/文档/工具/流程）开评前定死，
+一轮先声明覆盖哪几个域，发现必须落在已声明域内，**不许把「不知道该归哪」的发现丢掉**
+（105 那两轮丢清单就是这么丢的）；② **三档**——`已复核`（主代理用工具/读数重跑过，
+必须挂能打开的证据路径）/ `待复核` / `线索`，`线索` 不许标「采纳」；
+③ **落地必填**——「采纳」必须写落到哪个 doc 编号/段落/代码；
+④ **证伪留痕**——「证伪」必须写被什么推翻。
+**数值类锐评结论不直接采信**，回 `blender -b` 复核后再进编号文档；
+**锐评只读，不得直接改交付件与 `asset.json`**。
+**「重导过没重固化」黄标看 sha256 不只看 mtime**（2026-11-29 实测：一次批量拷贝把 8 件交付件的
+mtime 顶到固化时间之后，`status` 报 10 条假警，逐个 sha256 比对 **8/8 内容一致**）：
+内容与 `_rigcheck/reports/backup_manifest.sha256` 一致 = 只是被拷贝过，**不报警**
+（`files.<key>.stale = "copy_only"`）；不一致 = 真重导；清单里没有该文件 = 退回 mtime 判据（`unverified`）。
 如果模型在生成阶段就有问题，请告知用户进行局部重绘
 接手资产先看现状 / 观感裁定要图（2026-11-28 加）：`python _rigcheck\run.py brief . --asset X`
 （阶段指针/版本链/known_limits 全文/按阶段该读 docs/.work 盘点，秒级不开 Blender）；
@@ -225,6 +249,16 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
 - **先查已撞的墙，再挖新工具。** 进 `_rigcheck/reports/`、`docs/` 下的 `*_TRIALS.md` / `*_NOTES.md`
   扫一眼再动手。今天四条线各自独立得出「VRMify 救不了老资产」——一条实跑、一条读码，
   谁都没翻对方的报告。同一个仓库别拉两份，同一条结论别验两遍。
+- **顶点组索引 ≠ 骨的枚举序号——凡读「某根骨的权重重心」一律按名字映射。**
+  Rigify 生成骨架里第一根是 `root`（还夹着几百根 VIS 辅助骨），而顶点组只有形变骨那几个，
+  两者顺序差一位（芳乃：501 骨 / 73 顶点组）。用 `enumerate(arm.data.bones)` 去索引 `v.groups[].group`
+  会把每根骨的权重重心算到**相邻骨**头上，读出来的「骨在不在肢体里」全是错的。
+  正确写法：`name = mesh.vertex_groups[g.group].name` 再按名字找骨。
+  见 `docs/504` §五。
+- **「标注左右对不上」先量网格，别先怀疑命名。** 芳乃的 `.L` 链自相矛盾，
+  根因是**几何**：网格是动态站姿（两腿都在中线一侧），ARP 检测 + 「镜像左边得右边」的修补
+  把两条腿链摆成互相跨中线，骨不在腿上、权重也错配。
+  「镜像左边」这类省事写法的前提是**网格左右对称**，前提不成立就会把几何 bug 做成了标注 bug。
 - **别在任何渲染/比对脚本里硬编码朝向。**「front」是**资产的属性**，不是脚本的常量：
   仓库里同时存在两套朝向约定（旧自建线 -Y、Tripo 重绑线/ARP 线 +Y），
   硬编码 front=(0,-1,0) 曾让 8 件交付资产的 `shots` front/back **全线渲反**
@@ -247,6 +281,14 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
   （判据 J1 臂轴一致 / J2 手骨在网格里 / J3 转骨驱动哪块 / J4 朝向双源一致）。
   **朝向判据只读骨架，骨架能自洽地胡说**——`facing.py` 必须配网格侧交叉验证。
   见 `docs/129-rig_mesh_frame_check_2026-11-29.md`、`docs/503-koharu_frame_mismatch_2026-11-29.md`。
+- **基准立绘登记在资产元数据里，别在命令行里敲路径。** `asset.json` 的
+  `refs.character_art`（相对资产目录）= 这件资产的基准立绘；
+  `manifest.py --ref-art` 登记，**重跑 manifest 不会洗掉它**（与 `known_limits` 同类坑）。
+  取用：`python _rigcheckun.py overlay --asset X`（不给 `--ref` 就取登记的）、
+  `overlay --all`（全树刷）、`overlay --check`（**不渲**，只比指纹，秒级，
+  退出码 1 = 有读数过期）。**跨版本比较前先跑 `--check`**——
+  读数 JSON 带 `tool_version`/`glb_sha256`，工具一改、交付件一重导，读数当场作废
+  （2026-11-29 实测：另一条线 18:58 重导小春，读数 0.6889→0.6842，旧 JSON 自己不会说这件事）。
 - **量轮廓对照前先确认「模型没被画幅裁掉、也没被镜像摆位」。** `run.py overlay` 的读数
   （IoU/分带/长宽比）在这两种情况下都是废数，且**看起来跟真数一模一样**：
   画布按**高度**定尺 → T-pose 模型比立绘宽时横向被裁（芳乃/茉子/小春中招，丛雨不中招）；
@@ -266,6 +308,7 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
 AI 走 `/api/status`、`/api/analyze`、`/api/defect`，见 `docs/105`）。
 只想亲眼看一眼视口（不产出数值）：开 GUI，插件自启后 `python _rigcheck\bl_bridge.py shot --out x.png`，
 说明见 `docs/001-RIGCHECK.md`。别为了看视口去装 MCP。
+**动作的超线边也能在查看器里看**（2026-11-29 新增，`docs/506`）：「出动作 defect 数据（逐帧超线边）」按钮 → `_rigcheck/anim_defect_export.py` → `reports/animdefect_*.json`（与 defect 同 schema，viewer 零改动渲染）；姿态行给「主骨」、tooltip 给「本帧骨归因」——**动作撕裂的位置与骨归因不必重跑 blender 就能复核**。
 要把探针读数变成「哪里有问题」（超线边/接缝指着看）：`defect_export.py` 导出 +
 `_rigcheck/defect_viewer/` 叠加渲染（数值仍只认探针，viewer 不算指标），见 `docs/105-defect_viewer_2026-11-28.md`。
 
@@ -337,7 +380,12 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 - Blender 探针共用 `_rigcheck\riglib.py`（选骨架、联合包围盒、清姿态、绑 action slot）。新写探针先看它，
   别各自再挑一次网格或自己拼 `animation_data.action`。
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
-- 已绑定资产（**2026-11-29 起 8 件指针全部为 `*_tripo_animated`/`*_tripo` Tripo 重做线产物**，见 `docs/116-tripo_mesh_redo_line`；下文 11-28 条目为旧自建网格线存档记录）：`千恋万花-丛雨`、`千恋万花-常陆茉子`、`千恋万花-朝武芳乃`、`千恋万花-鞍马小春`、`千恋万花-马庭芦花`、`永不枯萎…-莲`、`碧蓝航线-独角兽`、`战舰少女-独角兽` 全部 PASS_WITH_LIMITS。
+- 已绑定资产（**2026-11-29 起 8 件指针均出自 Tripo 重做线**，但**文件名分两族**：
+  丛雨/芳乃/小春/芦花 = `*_sym_animated.glb`（ARP 对称重绑线），茉子/战舰 = `*_tripo_animated.glb`，
+  莲 = `lian_tri_animated.glb`，碧蓝 = `unicorn_animated.glb`——
+  **别按文件名猜指针，认 `python _rigcheck\run.py status .` 的 `files.glb.raw`**；
+  见 `docs/116-tripo_mesh_redo_line`；下文 11-28 条目为旧自建网格线存档记录）：
+  `千恋万花-丛雨`、`千恋万花-常陆茉子`、`千恋万花-朝武芳乃`、`千恋万花-鞍马小春`、`千恋万花-马庭芦花`、`永不枯萎…-莲`、`碧蓝航线-独角兽`、`战舰少女-独角兽` 全部 PASS_WITH_LIMITS。
   - 马庭芦花旧线悬案消解：602 第三轮曾判「v3 观感最优、指针暂挂 v7 待用户定」——**整条旧线已被 Tripo 重做线替代，v3/v7 均降为存档，无需回退**（新线 DEF-spine 751→176mm + 碎花贴图像素级，见 `docs/116-tripo_mesh_redo_line`）。
   - 丛雨 11-28 曾走 quad-remesh 和服4 底模 49,692 面（`congyu_textured.*`），旧 143 万面存量在 `_rigcheck/legacy/congyu/`；芳乃 11-28 补 S4（`fangnai_animated.*`）；小春旧线 `koharu_animated.*`——均为旧线存档，当前指针已换 tripo 件。
   - `闪耀星骑士-魔法少女` 已暂时移除（commit `091dc17`），不在当前资产树。
