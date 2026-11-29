@@ -75,8 +75,21 @@
 - **数值验收通道（`012` §2.2）**：`python _rigcheck\bone_dump.py` 出逐帧骨骼世界坐标+深度 JSON
   （与 anim_probe/glb_probe 同口径：NLA 静音 + 双重形变中和）；查穿模/落点时挂 `VIRT-*` 辅助骨
   标记脚尖/武器尖端，按名字读数。比逐帧截图省 token 且不受遮挡骗。
-- **现状**：8 件指针 GLB 全部各含 **5 段**动作（`afraid_retarget`/`agree_retarget`/`angry_01_retarget`/`idle`/`walk_cycle`，`docs/135` 已收口）。
+- **现状（段数由 GLB 现算，别手抄）**：8 件指针 GLB 的动作段数/轨道见下表（`docs/135` 已收口）。
   验真口径 = GLB 轨道 span（`docs/102`）；旧版没设 IK_FK 的假动画（腿臂被 IK 钉住、轨道恒定 1.3°）已全树修掉。
+<!-- auto:anim-summary -->
+| 资产 | 指针 GLB | 段数 | 轨道 |
+|---|---|---|---|
+| 千恋万花-丛雨 | `congyu_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 千恋万花-常陆茉子 | `matsuri_tripo_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 千恋万花-朝武芳乃 | `fangnai_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 千恋万花-鞍马小春 | `koharu_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 千恋万花-马庭芦花 | `luhua_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 战舰少女-独角兽 | `unicorn_tripo_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 永不枯萎的世界与终焉之花-莲 | `lian_tri_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 碧蓝航线-独角兽 | `unicorn_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| **合计** | 8 件 | **5 段**（全树一致） | — |
+<!-- /auto -->
 
 ## S5 贴图 / UV
 
@@ -132,3 +145,9 @@
    `python _rigcheck/run.py status` 的机读事实为准，并回头修手写记录（2026-11-28 全树核对实测：
    莲的 asset.json 指向不存在的成品、所长生成件丢失、AGENTS 还在引用已不存在的闪耀星骑士目录——
    都是 status 一跑就亮红的）。status 还会抓「重导过没重固化」「known_limits 被洗」「说明.md 缺阶段指针」。
+5. **新脚本先查公共实现（机器可查形态，2026-11-29 R9-F7/F9 落地）**：写新工具脚本前先
+   `grep` `_rigcheck/*.py` 与 `docs/016` 索引有没有同义实现；落点必须二选一——
+   要么挂进 `docs/016` 索引（`toollint` 规则 1 机器查），要么注明复用了哪个公共函数
+   （`riglib` / `rigcheck_util` / `glbchunk` / `blender_path`，`toollint` 规则 2/4 查旁路与入口约定）。
+   「先查」这个动作机器校验不了，校验的是它的两个落点；引用 `.work/*.py` 当工具的文档
+   由 `toollint` 规则 5 核对实体存在性（接 R7-F22）。

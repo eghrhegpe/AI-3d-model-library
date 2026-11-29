@@ -6,7 +6,9 @@
 `_rigcheck/` 是独立 git 仓库（`rigcheck-tools`，clone 到本目录下），脚本与 `reports/` 读数 push 到它自己的远端，
 改脚本要在 `_rigcheck/` 里单独 commit + push，别指望主仓库带走它们。
 本项目的成品资产建议采用中文文件名，但搜索工具也因此不可靠。
-开工前确认主线，一次性read好所需文件，集中进行深度推理，然后批量edit。
+开工前确认主线，并按 `docs/README.md`「每轮注意力预算」执行：一轮只回答一个主问题，
+先写范围、停止条件和读取预算；按需 Read/Grep，禁止整树或大文件全量展开。
+跨文件探索交给子代理分片，主代理只复核决定性证据；达到预算即收口，余项开下一轮。
 建模属创意行业，应大胆做对照试验,证实各方案收益场景、证实不可行方案需留下证据。
 建议在文档结论处留下自己的模型名
 
@@ -70,8 +72,16 @@ asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的�
 发现「文档写的 ≠ 机器算的」并红。记号三种：块级 `<!-- auto:NAME -->`（独占一行）、
 行内 `<!--auto:NAME-->…<!--/auto-->`（**无空格**）、单值 `<!--fact:资产::字段-->值<!--/fact-->`。
 已生成的块：根 `README.md` 资产现状表、`docs/900` §四 机器列、`docs/016` 与 `docs/README`
-的工具计数、12 份资产 `说明.md` 顶部的「机读现状」行。**手改生成块会被 doctor 拦下**；
+的工具计数、`docs/003` §S4 的**动作段数表**（段数/轨道名从指针 GLB 现算，别再写「全部各含 5 段」）、
+12 份资产 `说明.md` 顶部的「机读现状」行。**手改生成块会被 doctor 拦下**；
 要改数字就改真源（`asset.json` / 脚本），别改文档。
+**行尾不影响生成块**（2026-11-29 修）：`docgen` 先归一行尾再匹配，CRLF 文件照样受检、
+写回仍保留 CRLF。但**别把记号塞进代码围栏**——围栏内的记号会被屏蔽，该文件的生成块
+等于没查，`doctor` 会红「行首有记号却解析不出」。此前 21 个含生成块的文档里 13 个是 CRLF，
+静默失守过一轮；**名义覆盖 ≠ 实际覆盖**，数保护率要数「解析得到的」槽位（实测 29 → 91）。
+**编号与目录表也归 docslint 管**（2026-11-29 加）：① 同一 `NNN` 前缀只能有一篇，撞号直接红，
+且裸引用 `NNN` 判歧义；② 资产 `说明.md` 目录表首列声明的文件必须在盘上（`x.blend/.glb`
+拆两个查，`v1..v4`/`*.glb` 这类区间写法跳过）——散文里提已删/存档件不算违规。
 **说明.md 的阶段指针仍然是手写的**——`status_scan` 是**从** `说明.md` **解析**阶段指针的，
 生成它会成环（`docs/003-PIPELINE.md` 推进规则 4）。
 **锐评（审计/质疑/取证）的结论一律进锐评台账**（2026-11-29 定）：唯一存放处 =
@@ -79,8 +89,10 @@ asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的�
 校验 `python _rigcheck\run.py critique .`（已挂进 `doctor`）。四条规矩：
 ① **预先分类**——主题域八个（结构/绑定/形变/动作/贴图/文档/工具/流程）开评前定死，
 一轮先声明覆盖哪几个域，发现必须落在已声明域内，**不许把「不知道该归哪」的发现丢掉**
-（105 那两轮丢清单就是这么丢的）；② **三档**——`已复核`（主代理用工具/读数重跑过，
-必须挂能打开的证据路径）/ `待复核` / `线索`，`线索` 不许标「采纳」；
+（105 那两轮丢清单就是这么丢的）。**每轮默认不超过 10 条发现**，超出就按域拆轮；
+子代理每次回传不超过 5 条、200 字结论和 8 个证据定位，主代理只复核决定性证据；
+② **三档**——`已复核`（主代理用工具/读数重跑过，必须挂能打开的证据路径）/
+`待复核` / `线索`，`线索` 不许标「采纳」；
 ③ **落地必填**——「采纳」必须写落到哪个 doc 编号/段落/代码；
 ④ **证伪留痕**——「证伪」必须写被什么推翻。
 **数值类锐评结论不直接采信**，回 `blender -b` 复核后再进编号文档；
@@ -303,12 +315,24 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
   **判镜像别看 `delta_iou_mirror`**（近对称站姿上无判别力），看手性读数，且先判骨架标签
   canonical 与否（Tripo 重绑线八件非canonical，会报「.L 在屏幕左」——那是标签问题）。
 
-资产控制台正式入口：仓库根 `python _rigcheck\viewer_serve.py` → http://127.0.0.1:8123
+资产控制台正式入口：仓库根 `python _rigcheck\run.py serve`（默认 127.0.0.1:8123，`--port` 改）→ http://127.0.0.1:8123
+（2026-11-30 起收进编排器，`run.py` 的命令表就是唯一入口清单；`/api/status` 带 `viewer.sha`，
+顶栏可见——**改了后端没重启服务，页面会自己说「跑的是旧代码」**。裸跑 `viewer_serve.py` 仍等价。）
+**换机器/双击启动请用 `_rigcheck\serve.cmd`（POSIX 侧 `sh _rigcheck/serve.sh`）**：它先切 UTF-8
+（`chcp 65001` + `PYTHONUTF8=1`）再起服务——本机 `sys.stdout.encoding` 实测是 `gbk`，
+而 run.py/探针输出满是中文与 `✓ ⚠`。写批处理的硬约束：**`.cmd` 必须纯 ASCII + CRLF**
+（cmd 先按 OEM 码页逐行解析、后才执行 `chcp`；LF 还会切断 `if (...)` 块）。
+同端口重复启动现在会被拒绝并提示换端口——Windows 下第二个进程能「绑定成功」，
+两个服务随机分请求，正是「新代码在跑、读数却来自旧进程」的成因（`docs/146` §五）。
 （A+B 融合版：左 rail 五视图=资产总览/进门分析/缺陷定位/数据源/口径速查，顶栏徽章+全局资产选择器，右栏资产库抽屉，底栏下一步命令复制；
 AI 走 `/api/status`、`/api/analyze`、`/api/defect`，见 `docs/105`）。
 只想亲眼看一眼视口（不产出数值）：开 GUI，插件自启后 `python _rigcheck\bl_bridge.py shot --out x.png`，
 说明见 `docs/001-RIGCHECK.md`。别为了看视口去装 MCP。
-**动作的超线边也能在查看器里看**（2026-11-29 新增，`docs/506`）：「出动作 defect 数据（逐帧超线边）」按钮 → `_rigcheck/anim_defect_export.py` → `reports/animdefect_*.json`（与 defect 同 schema，viewer 零改动渲染）；姿态行给「主骨」、tooltip 给「本帧骨归因」——**动作撕裂的位置与骨归因不必重跑 blender 就能复核**。
+**动作的超线边也能在查看器里看**（2026-11-29 新增，`docs/506`）：「出动作 defect 数据（逐帧超线边）」按钮 → `_rigcheck/anim_defect_export.py` → `reports/defect/<资产目录名>/animdefect_*.json`（与 defect 同 schema，viewer 零改动渲染）；姿态行给「主骨」、tooltip 给「本帧骨归因」——**动作撕裂的位置与骨归因不必重跑 blender 就能复核**。
+**defect/animdefect 读数一律按资产分目录**（2026-11-30 定，R13-F2 收尾）：写 `reports/defect/<资产目录名>/`，
+与 `reports/part/<资产>/`、`reports/uv/<资产>/` 同构——**目录即归属**，别再平铺到 `reports/` 根
+（平铺时代 `defect_unicorn_tripo.json`=战舰少女、`defect_unicorn.json`=碧蓝航线，同名族并排必踩）；
+viewer 按钮同址落盘，`/api/datasources` 仍兼容读平铺旧路径（同名以子目录为准）。
 要把探针读数变成「哪里有问题」（超线边/接缝指着看）：`defect_export.py` 导出 +
 `_rigcheck/defect_viewer/` 叠加渲染（数值仍只认探针，viewer 不算指标），见 `docs/105-defect_viewer_2026-11-28.md`。
 
@@ -380,6 +404,12 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 - Blender 探针共用 `_rigcheck\riglib.py`（选骨架、联合包围盒、清姿态、绑 action slot）。新写探针先看它，
   别各自再挑一次网格或自己拼 `animation_data.action`。
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
+- **外来脚手架不进本库**（2026-11-29 实测）：OfficeAce（office-claw）的 governance bootstrap pack v2.0.0
+  会往项目根注入 `BACKLOG.md` / `SOP.md`（docs 根下）/ `features/` / `discussions/`（docs 下）/ `decisions/.gitkeep`
+  （讲的是 worktree→quality-gate→peer review→merge-gate→PR 的 web/TS 流程 + Biome/pnpm，本仓库零实现，
+  且与 `decisions/` 的 ADR 体系撞名）。已清理并把 `.office-claw/` `.workbuddy/` 加进 `.gitignore`；
+  **再被注入就再删**，别让它进版本库（SOP 一进来 `docslint` 就报「未收录 + 无编号前缀」）。
+  判据与痕迹见锐评台账 R7-F36。
 - 已绑定资产（**2026-11-29 起 8 件指针均出自 Tripo 重做线**，但**文件名分两族**：
   丛雨/芳乃/小春/芦花 = `*_sym_animated.glb`（ARP 对称重绑线），茉子/战舰 = `*_tripo_animated.glb`，
   莲 = `lian_tri_animated.glb`，碧蓝 = `unicorn_animated.glb`——
@@ -389,6 +419,22 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
   - 马庭芦花旧线悬案消解：602 第三轮曾判「v3 观感最优、指针暂挂 v7 待用户定」——**整条旧线已被 Tripo 重做线替代，v3/v7 均降为存档，无需回退**（新线 DEF-spine 751→176mm + 碎花贴图像素级，见 `docs/116-tripo_mesh_redo_line`）。
   - 丛雨 11-28 曾走 quad-remesh 和服4 底模 49,692 面（`congyu_textured.*`），旧 143 万面存量在 `_rigcheck/legacy/congyu/`；芳乃 11-28 补 S4（`fangnai_animated.*`）；小春旧线 `koharu_animated.*`——均为旧线存档，当前指针已换 tripo 件。
   - `闪耀星骑士-魔法少女` 已暂时移除（commit `091dc17`），不在当前资产树。
+
+## 提交纪律（2026-11-29 定：全交，不犹豫）
+
+- **工作区有改动就一次性全交**：`git add -A` + 一个提交，不挑文件、不问「要不要提交」。
+  多代理并行仓库里「谁改的」分不干净，分开提只会互相卡；防御性分拣是纯浪费轮次。
+- **改动是为提交而生的：不撤销、不重做，交全量**。工作区里的改动不要为了「回到干净起点」
+  先回滚再重做一遍，也不要把改动分成「验证用」和「真改动」两拨——全量交就是它该有的样子。
+  验证要改文件时先复制一份备份、用完从备份还原，**别用 `git checkout --` 恢复现场**——
+  它会把同文件里尚未提交的真改动一起撤掉（2026-11-29 实际踩到：一次注入验证的 checkout
+  撤掉了 `AGENTS.md` 与 `docs/003-PIPELINE.md` 的未提交改动，提交 message 说了而文件里没有）。
+  真被撤掉了就重新落盘、补一个提交，不改写历史去补。
+- 一次改动一个提交，message 写清改了什么；同一工作区含多人改动时允许一个提交装下，
+  message 列要点即可，不必强行归属。
+- 两仓库各自 `git add -A`；先工具仓、后主仓库。push 前 `git pull --rebase`，只有真冲突才停，不 `--force`。
+- 提交前顺手跑 `table` / `critique` / `toollint`（各一秒）；**红了也交**，把红项写进汇报——
+  提交不是质量门，检查才是。
 
 ## Sandbox 纪律（2026-11-28 定稿：资产内 .work/）
 

@@ -34,13 +34,13 @@
 4. **OBJ 中转会丢纹理**：`wm.obj_export` 写 .mtl 但贴图文件不落盘（GLB 内嵌图没 unpack），import 回来材质无 TEX_IMAGE 节点 → GLB images=0。救法 = 从原 GLB 抠内嵌 blob（PNG/JPG 头直接写文件），按**材质名 1:1** 回接 BaseColor（103/103 全中——材质名即 `tripo_part_N`，join 时保槽位所以对得上）。
 5. **编辑模式算子前必须 select_all**：`remove_doubles` 在空选择下静默空跑（首轮焊接 verts 不变）；`mode_set('WEIGHT_PAINT')` 的 active 必须是网格对象否则 enum 报错。
 6. **`bpy_prop_collection` 没有 `.remove`**：删骨架子树要走 `edit_bones`（edit mode 下）。与 `601` 的 edit_bones 同族。
-7. **头部 texel 密度 478px/m**（`116` 岛级定位的最糊岛就是它）写进 known_limits；修图方向见 `116`。
+7. **头部 texel 密度 478px/m**（`139` 岛级定位的最糊岛就是它）写进 known_limits；修图方向见 `139`。
 
 ## 路线判词（三角面拆件路线的最终账）
 
 - **网格可救**：焊接→绑骨→重定向全链在 103 件蜂窝件上一次跑通，形变质量落家族区间。
 - **贴图凑合**：103 张碎片图在引擎侧能跑（103 draw call），观感蜂窝纹,head 密度坑。
-- **结论**：tri 路线的资产不值得为贴图重生成——重绑+重定向链比重新生成便宜，贴图等生成端出大图集再换（`116` 的 quad 路线仍是大方向）。
+- **结论**：tri 路线的资产不值得为贴图重生成——重绑+重定向链比重新生成便宜，贴图等生成端出大图集再换（`139` 的 quad 路线仍是大方向）。
 
 ## 复现
 

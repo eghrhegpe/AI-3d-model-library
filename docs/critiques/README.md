@@ -20,8 +20,11 @@
    **不允许把「不知道该归哪」的发现顺手丢掉**（历史上丢的正是这些）。
 2. **三档**：`已复核`（主代理用工具/读数重跑过，**必须挂能打开的证据路径**）/
    `待复核`（读了但没重跑）/ `线索`（未验证）。`线索` 不许标 `采纳`。
-3. **落地必填**：状态 `采纳` 的必须写 `landed`（落到哪个 doc 编号/段落/代码），
-   否则下一轮没人知道做没做。
+3. **落地必填、计划另存**：状态 `采纳` 的必须写 `landed`（落到哪个 doc 编号/段落/代码），
+   否则下一轮没人知道做没做。**没做的方案写 `plan`，不许写 `landed`**——
+   `landed` 专指已落地，机器强制只允许出现在「采纳」上。
+   （2026-11-29 复审实测教训：30 条挂起项把计划写进 `landed`，
+   下一轮读到「新增 status_consistency.py」就当成已实现，而那文件并不存在。）
 4. **证伪留痕**：状态 `证伪` 的必须写 `falsified_by`（被什么读数/工具/哪篇 doc 推翻）。
    **证伪记录比结论本身值钱**——`132` 的四次自我打脸就是靠这个立住的。
 
@@ -38,9 +41,16 @@
 | R4-2026-11-29-tutorial | 2026-11-29 | 工具、文档 | 9 | 6/3/0 | 6/3/0/0 |
 | R5-2026-11-29-chirality | 2026-11-29 | 结构、文档 | 4 | 4/0/0 | 3/0/1/0 |
 | R6-2026-11-29-mechanism | 2026-11-29 | 文档、工具、流程 | 5 | 4/1/0 | 3/1/0/1 |
-| R7-2026-11-29-infoeng | 2026-11-29 | 文档、流程、工具 | 37 | 36/0/1 | 17/0/2/18 |
-| R8-2026-11-29-codesign | 2026-11-29 | 工具 | 6 | 5/1/0 | 5/0/0/1 |
+| R7-2026-11-29-infoeng | 2026-11-29 | 文档、流程、工具 | 40 | 40/0/0 | 24/0/2/14 |
+| R8-2026-11-29-codesign | 2026-11-29 | 工具 | 6 | 5/1/0 | 4/0/0/2 |
 | R9-2026-11-29-dupdesign | 2026-11-29 | 工具、流程 | 9 | 8/1/0 | 7/1/0/1 |
+| R10-2026-11-29-codedesign2 | 2026-11-29 | 工具、流程 | 9 | 9/0/0 | 7/0/0/2 |
+| R11-2026-11-29-fixverify | 2026-11-29 | 工具、流程 | 6 | 6/0/0 | 6/0/0/0 |
+| R12-2026-11-30-viewer-ux | 2026-11-30 | 工具 | 8 | 6/1/1 | 6/0/0/2 |
+| R13-2026-11-30-viewer-codedesign | 2026-11-30 | 工具、流程 | 15 | 15/0/0 | 15/0/0/0 |
+| R14 | 2026-11-30 | 工具、流程 | 6 | 3/3/0 | 4/0/1/1 |
+| R15-2026-11-30-arch | 2026-11-30 | 工具、流程 | 10 | 10/0/0 | 7/1/1/1 |
+| R16 | 2026-11-30 | 工具 | 11 | 9/2/0 | 7/0/0/4 |
 <!-- /auto -->
 
 ## 三、未结清清单（生成块 `critique-open`）——**这一节是台账的真正用途**
@@ -50,27 +60,37 @@
 |---|---|---|---|---|---|
 | R2-F5 | 工具 | 待复核 | 采纳 | 坏数据源点击会直接跳转；下拉 option 过长溢出 | docs/105-defect_viewer_2026-11-28.md §信息流三视角审计（第 5 条末） |
 | R2-F6 | 工具 | 待复核 | 采纳 | 显示升级九项（stats 网格行 + 最坏 mm 四档色阶、姿态列表 ×gate 色阶 pill、图例条四段硬边界、… | docs/105-defect_viewer_2026-11-28.md §显示升级 |
-| R6-F5 | 工具 | 待复核 | 挂起 | 锐评结论三档（已复核/待复核/线索）该由工具强制还是只靠人自律 | （critique_log.py 已实现机器强制；是否再降一档只在文档标注，未做） |
-| R7-F14 | 工具 | 已复核 | 挂起 | docs_lint.py 的 RE_SCRIPT 只认 `_rigcheck/xxx.py`，status.scan… | _rigcheck/docs_lint.py 扩路径模式（.work/*.py、裸 bl_*.py），并对已自标「存档/过时」的文档放宽 |
-| R7-F15 | 工具 | 已复核 | 挂起 | 缺一个「文档状态一致性」检查器：docs/126 标题已写「问题已修复」但正文仍挂着未修复的「下一步（固化）」清单；… | 新增 `_rigcheck/status_consistency.py`（扫「已修复/已完成」与「未修复/下一步/待办」共现且无完成标记的 .md），挂进 doctor |
-| R7-F16 | 文档 | 已复核 | 挂起 | 编号撞号：docs/105-defect_viewer_2026-11-28.md 与 docs/105-defec… | 改号重命名（105-11-29→138、116-route_uv→139）+ 全仓裸引用改全名；docs/README.md 编号规范加「同号禁则」 |
-| R7-F17 | 文档 | 已复核 | 挂起 | 全仓无术语表：同一「asset.json 的当前交付文件」有 交付指针/主指针/当前指针/指针件 四种叫法；gate… | docs/README.md 增「术语表」节：交付指针=主指针=当前指针=指针件=files.glb.raw（统一叫「交付指针」）；闸门=gate |
-| R7-F18 | 文档 | 已复核 | 挂起 | AGENTS.md 395 行违反自己「只写会改变行为的规则，细节引到 docs/」的约定（:376），成了技术细节… | AGENTS.md 顶部加「目录 + 每节对应 docs 编号」，重复条目标「权威在 docs/00x」，长段落收缩为「见 docs/xxx」 |
-| R7-F19 | 流程 | 已复核 | 挂起 | ADR 验收口径不齐：ADR-003-芳乃眼部AB.md 完全无「验收口径」（decisions/README.md… | ADR-003 补「## 验收口径（拍板后必跑）」（选 B 走 run.py shots + glb_uv_peek；选 A 走 deliver 全链 + 四条闸门）；ADR-001 拆出独立段 |
-| R7-F20 | 文档 | 已复核 | 挂起 | 12 份资产说明.md 章节骨架互不一致（丛雨「现状/下一步（阶段指针）」、茉子「阶段指针」、莲「known_lim… | docs/003-PIPELINE.md 给一份 说明.md 标准骨架（机读现状/目录/阶段指针(S几+入口命令)/known_limits/历史），并把 4 份缺「阶段指针」段落的补齐 |
-| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | _animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档 |
-| R7-F22 | 工具 | 已复核 | 挂起 | docs/505 把 `.work/anim_bone_attrib.py`/`edge_weights.py`/`… | 把被文档引为「新工具/公共方法」的 .work/*.py 收敛进 _rigcheck/（precedent: worst_edges.py），docs/505 的「新工具」表改指 _rigcheck/ |
-| R7-F23 | 文档 | 已复核 | 挂起 | 面数口径混用：docs/002:80 手写「45–60k 面 / 73 骨 / 面骨比 628–821」（非生成块）… | 002:80 改引用 900 生成块不手写区间；116 表头标「底模 tri（导出前）」并加「交付面数以 asset.json 为准」；108:13 标旧线 |
-| R7-F24 | 流程 | 已复核 | 挂起 | docs/900 §四 的「下一步」列是手写判断（900:99 自认「不生成」），必然随资产推进腐坏——S1 四件写… | doctor 增一条「说明.md / 900 的下一步与 status 阶段不匹配」告警（只提示不自动改写，因为下一步含决策依赖） |
-| R7-F25 | 流程 | 已复核 | 挂起 | ADR-001 的三个待决问题（目标平台 / 命名表 / 哪几件进引擎）无任何回答记录，而 docs/900 多行「… | docs/decisions/README.md 增「待决回答状态」列；ADR-001 三问各附「回答：__（未答）」留白 |
-| R7-F26 | 流程 | 已复核 | 挂起 | docs/README.md 编号规范「取该段现有最大号+1」不检查同号——这正是 105/116 撞号的根因（10… | docs/README.md 编号规范改为「取该段最小未用号 + 严禁与任何现有文件同号（含跨段）」，并定义/明示 800 段 |
-| R7-F31 | 工具 | 已复核 | 挂起 | docs_lint.py 存在三类系统性盲区（实测 docslint 对真实断链报 0 问题）：① `docs/NN… | _rigcheck/docs_lint.py：RE_REF_BT 允许 docs/ 前缀并解析到真实文件；_resolve 命中多个 NNN-* 时红；反引号路径做通用存在性检查 |
-| R7-F33 | 文档 | 已复核 | 挂起 | docs/100 与 docs/502 正文仍引用已丢失的资产路径（`莲-50k-最终绑定.blend`、`obj原… | 100:295 的 --base 改为「基线件已丢失，复现前回 S2 重出」；502:6/:41 路径补（混元3d-3.1）后缀或改指现存件 |
-| R7-F34 | 文档 | 已复核 | 挂起 | docs/105-defect_viewer_2026-11-29.md 标题自称「# 105b」，文件名却是 10… | 并入 R7-F16 的改号方案（105-11-29 改号后标题同步） |
-| R7-F35 | 文档 | 已复核 | 挂起 | docs/vrm-tutorial/ 共 15 篇但目录内没有 README/索引，按「论文级长文档」入口进入的人只… | docs/vrm-tutorial/ 加 README.md（指向 00-总纲 + 逐集清单），或 docs/README「按用途读」补逐集清单 |
-| R7-F36 | 文档 | 线索 | 挂起 | 并发会话在写的 docs/SOP.md（未收录进 docs/README.md 全量清单、无三位编号前缀）触发 do… | 并发会话完成后按 docs/README.md 收录规则补编号 + 挂索引 |
+| R6-F5 | 工具 | 待复核 | 挂起 | 锐评结论三档（已复核/待复核/线索）该由工具强制还是只靠人自律 | 计划：（critique_log.py 已实现机器强制；是否再降一档只在文档标注，未做） |
+| R7-F14 | 工具 | 已复核 | 挂起 | docs_lint.py 的 RE_SCRIPT 只认 `_rigcheck/xxx.py`，status.scan… | 计划：_rigcheck/docs_lint.py 扩路径模式（.work/*.py、裸 bl_*.py），并对已自标「存档/过时」的文档放宽 |
+| R7-F15 | 工具 | 已复核 | 挂起 | 缺一个「文档状态一致性」检查器：docs/126 标题已写「问题已修复」但正文仍挂着未修复的「下一步（固化）」清单；… | 计划：新增 `_rigcheck/status_consistency.py`（扫「已修复/已完成」与「未修复/下一步/待办」共现且无完成标记的 .md），挂进 doctor |
+| R7-F17 | 文档 | 已复核 | 挂起 | 全仓无术语表：同一「asset.json 的当前交付文件」有 交付指针/主指针/当前指针/指针件 四种叫法；gate… | 计划：docs/README.md 增「术语表」节：交付指针=主指针=当前指针=指针件=files.glb.raw（统一叫「交付指针」）；闸门=gate |
+| R7-F18 | 文档 | 已复核 | 挂起 | AGENTS.md 395 行违反自己「只写会改变行为的规则，细节引到 docs/」的约定（:376），成了技术细节… | 计划：AGENTS.md 顶部加「目录 + 每节对应 docs 编号」，重复条目标「权威在 docs/00x」，长段落收缩为「见 docs/xxx」 |
+| R7-F19 | 流程 | 已复核 | 挂起 | ADR 验收口径不齐：ADR-003-芳乃眼部AB.md 完全无「验收口径」（decisions/README.md… | 计划：ADR-003 补「## 验收口径（拍板后必跑）」（选 B 走 run.py shots + glb_uv_peek；选 A 走 deliver 全链 + 四条闸门）；ADR-001 拆出独立段 |
+| R7-F20 | 文档 | 已复核 | 挂起 | 12 份资产说明.md 章节骨架互不一致（丛雨「现状/下一步（阶段指针）」、茉子「阶段指针」、莲「known_lim… | 计划：docs/003-PIPELINE.md 给一份 说明.md 标准骨架（机读现状/目录/阶段指针(S几+入口命令)/known_limits/历史），并把 4 份缺「阶段指针」段落的补齐 |
+| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | 计划：_animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档 |
+| R7-F22 | 工具 | 已复核 | 挂起 | docs/505 把 `.work/anim_bone_attrib.py`/`edge_weights.py`/`… | 计划：把被文档引为「新工具/公共方法」的 .work/*.py 收敛进 _rigcheck/（precedent: worst_edges.py），docs/505 的「新工具」表改指 _rigcheck/ |
+| R7-F23 | 文档 | 已复核 | 挂起 | 面数口径混用：docs/002:80 手写「45–60k 面 / 73 骨 / 面骨比 628–821」（非生成块）… | 计划：002:80 改引用 900 生成块不手写区间；116 表头标「底模 tri（导出前）」并加「交付面数以 asset.json 为准」；108:13 标旧线 |
+| R7-F24 | 流程 | 已复核 | 挂起 | docs/900 §四 的「下一步」列是手写判断（900:99 自认「不生成」），必然随资产推进腐坏——S1 四件写… | 计划：doctor 增一条「说明.md / 900 的下一步与 status 阶段不匹配」告警（只提示不自动改写，因为下一步含决策依赖） |
+| R7-F25 | 流程 | 已复核 | 挂起 | ADR-001 的三个待决问题（目标平台 / 命名表 / 哪几件进引擎）无任何回答记录，而 docs/900 多行「… | 计划：docs/decisions/README.md 增「待决回答状态」列；ADR-001 三问各附「回答：__（未答）」留白 |
+| R7-F31 | 工具 | 已复核 | 挂起 | docs_lint.py 存在三类系统性盲区（实测 docslint 对真实断链报 0 问题）：① `docs/NN… | 计划：_rigcheck/docs_lint.py：RE_REF_BT 允许 docs/ 前缀并解析到真实文件；_resolve 命中多个 NNN-* 时红；反引号路径做通用存在性检查 |
+| R7-F33 | 文档 | 已复核 | 挂起 | docs/100 与 docs/502 正文仍引用已丢失的资产路径（`莲-50k-最终绑定.blend`、`obj原… | 计划：100:295 的 --base 改为「基线件已丢失，复现前回 S2 重出」；502:6/:41 路径补（混元3d-3.1）后缀或改指现存件 |
+| R7-F35 | 文档 | 已复核 | 挂起 | docs/vrm-tutorial/ 共 15 篇但目录内没有 README/索引，按「论文级长文档」入口进入的人只… | 计划：docs/vrm-tutorial/ 加 README.md（指向 00-总纲 + 逐集清单），或 docs/README「按用途读」补逐集清单 |
+| R8-F1 | 工具 | 已复核 | 挂起 | run.py 是 1022 行的编排+领域规则混合体：_layout_scan 连同 LAYOUT_* 七组词表常量… | 计划：layout 判据抽 layout_scan.py、STAGE_DOCS 抽 stage_docs.py、run.py 回到纯编排；2026-11-29 R10 复核：这两个文件仍不存在（landed 曾误写成完成），故降为挂起。 |
 | R8-F6 | 工具 | 待复核 | 挂起 | 退出码语义过载：run() 把 returncode 1 视为正常继续（:296 只拦 not in (0,1)），… | — |
-| R9-F9 | 工具 | 待复核 | 挂起 | 入口样板量级已量化但收益未评估：25 处 sys.path.insert 头、62 处 __main__ guard… | — |
+| R9-F1 | 工具 | 已复核 | 挂起 | 公共层与脚本体量严重不匹配，是重复的结构性根因：_rigcheck 100 个脚本 / 18,318 行，公共层只有… | 计划：公共层仍偏薄：riglib 112 行、24/102 脚本 import riglib、23 脚本用 rigcheck_util；opts()/GLB 容器/gate 口径已由 R9-F2~F6 部分落地。余下按 R9-F8 口径，只收『同算法多实现』（OBJ 解析三份见 R10-F9 等），不追求样板零重复。 |
+| R9-F9 | 工具 | 待复核 | 采纳 | 入口样板量级已量化但收益未评估：25 处 sys.path.insert 头、62 处 __main__ guard… | 2026-11-29 定案：不做 riglib.cli 入口封装（55 个探针批量改入口风险>300 行样板收益）；改为约定 def main(argv=None) + toollint 规则 4 告警（存量 12 个豁免），docs/003 推进规则 5 同步 |
+| R10-F3 | 流程 | 已复核 | 挂起 | 动作闸门实际是软闸：manifest.py:311-318 把 anim_bad 归为 PASS_WITH_LIMI… | 计划：二选一拍板：① 动作超线也进 BLOCKED（manifest 判定 + deliver 退出码计入）；② 明确动作超线归 known_limits 可接受，并把 AGENTS 动作闸门行的『不是风格问题』改成『记为 known_limits』。改前确认 6 件存量是否重判。 |
+| R10-F9 | 工具 | 已复核 | 挂起 | OBJ 文本解析至少三份独立实现：obj_peek.py、uv_peek.py、flowcheck.obj_stat… | 计划：抽 _rigcheck/obj_parse.py（v/vt/f 文本解析 + 并查集）供 obj_peek/uv_peek/flowcheck 共用；按 R9-F8 口径只收『同算法多实现』，不追求零重复。 |
+| R12-F7 | 工具 | 待复核 | 挂起 | 8/12 件交付件无现成 defect 数据（仅 congyu_sym_animated、unicorn_anima… | — |
+| R12-F8 | 工具 | 线索 | 挂起 | 双真值：抽屉点资产=切数据+跳形变页（setAsset(dir,defect)），顶栏下拉=整页 reload 回素… | — |
+| R14-F4 | 工具 | 待复核 | 采纳 | tripo_finale 重定向段与 rtt_tripo 文件级合并（docstring 自认超集）；tripo_a… | 工具仓 commit（本批）：不合并文件（docs/120 已明文「轻/重两档入口」为有意分层），而是抽 riglib.retarget_fbx_onto()——配对+多action重定向编排两份 ~40 行收敛单点；帧循环早前已抽 retarget_frame_loop。对拍：芳乃 fbx+22对map 改前后重跑，action 曲线指纹逐位一致 d100c0ad6105；action 命名从 Path().stem（会把 .001 当扩展名剥掉，多段撞名隐患）改为保留全名，属命名修正。 |
+| R14-F5 | 工具 | 待复核 | 采纳 | 渲染簇 8 脚本（mesh/pose/hilite/turntable/shot_turnaround/ref_ov… | 工具仓 commit（pose_render 21af6d6 带入 + 本批 hilite_render）：两件渲图脚本正面轴改 facing.detect_facing 自动判（--front-axis 可强制），实测芳乃 +Y 族 front.png 渲出正脸（修复前必为背面）。 |
+| R14-F6 | 工具 | 待复核 | 挂起 | joints_symcheck 与 fix_joints_sym 判据逐字一致（PAIRS/阈值/check 主体）… | 计划：symcheck 并入 fix_joints_sym（--check-only 批量模式）；pick_armature 统一 riglib 版（带 DEF-优先策略参数）；改动前先跑 table 回填 |
+| R15-F10 | 流程 | 已复核 | 挂起 | 本轮三问的总结论：理解税在跨文件隐式约定而非文件数量（两链各仅 4-7 跳）。最大的三处隐式契约 = deliver… | 计划：架构优化排序：① 三向映射表+doctor 校验（F2/F9，收益最大）② 集中 TOOLS 表（F1/F8）③ trials/ 收编（F6）④ 指针 sidecar（F5）——F3 命名改索引不改名 |
+| F6 | 工具 | 已复核 | 挂起 | 手写 OBJ parser 三份（obj_peek/uv_peek/part_peek）且焊接模拟并查集 obj_p… | 计划：收敛 rigcheck_util.load_obj + weld_components 单实现，objdiff/part_peek/uv_peek 三方对拍同一 OBJ 读数逐位一致 |
+| F7 | 工具 | 已复核 | 挂起 | GLB accessor 解码两套独立实现且格式表已漂移：glb_uv_peek._COMP 缺 5122(h)、_… | 计划：抽 rigcheck_util 或 glbchunk 单实现，两脚本对拍同一 GLB |
+| F9 | 工具 | 待复核 | 挂起 | smart_render/smart_metarig/smart_fingers 三处「OBJ 导入+焊 0.1mm… | 计划：下轮抽 smart 链公共 helper，逐脚本对拍 stageA.blend 输出一致 |
+| F8 | 工具 | 待复核 | 挂起 | 「找原始模型目录」口径分叉：docgen._source_tri 按目录名前缀枚举（会漏 glb原始高精度模型 等新… | 计划：倾向 status_scan 的文件系统事实口径；改 docgen 前先核对其消费方对命名枚举的依赖 |
 <!-- /auto -->
 
 ## 四、分类覆盖（生成块 `critique-coverage`）
@@ -83,12 +103,19 @@
 | 形变 | 0 | 0 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 34 | 10 |
-| 工具 | 42 | 9 |
-| 流程 | 6 | 4 |
+| 文档 | 36 | 7 |
+| 工具 | 101 | 21 |
+| 流程 | 13 | 5 |
 <!-- /auto -->
 
 ## 五、开新一轮锐评怎么做
+
+> 每轮同时遵守 [`docs/README.md` 的注意力预算](../README.md#每轮注意力预算2026-11-30)：
+> 一轮一个主问题、默认不超过 10 条发现；超量按域拆轮，**不截断、不丢未分类发现**。
+
+0. **先写开评卡**：本轮问题 / scope、覆盖域、停止条件、分片预算。
+   每个子代理至多 5 条发现、200 字结论、8 个证据定位；先看本页生成块确认既有轮次，
+   只有写台账时才整份加载 JSON，查询目标轮不要展开全树历史。
 
 1. **先声明范围**：写 `id` / `date` / `scope` / `declared_categories`，
    存进 `ledger.json` 的 `rounds[]`——**先存再评**，不是评完再整理。
@@ -100,6 +127,13 @@
 4. **裁决**：采纳 / 拒绝 / 证伪 / 挂起。采纳写 `landed`，证伪写 `falsified_by`。
 5. **跑校验**：`python _rigcheck\run.py critique .`（或直接 `doctor`）。
 6. **刷新索引**：`python _rigcheck\run.py table --write`。
+7. **收口**：写一句「本轮已答 / 仍未答 / 下一轮入口」；达到预算立即停，余项开新轮。
+
+跨文件审计按模块拆给 Explore / 通用子代理；子代理只回传「结论 + 严重度 + `文件:行` + 证据路径」，
+不回传源码 dump。主代理只复核决定性证据，重复读同一段不会增加可信度。
+部分完成、仍有计划时，在 `plan` 写清剩余项，不能把计划伪装成已落地。
+
+**推荐证据卡格式**：`Rxx-Fn｜域｜档位｜状态｜结论一句｜证据 文件:行｜landed/plan/falsified_by`。
 
 ## 六、边界
 

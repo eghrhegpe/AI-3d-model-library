@@ -111,7 +111,7 @@ gate=9mm（身高1.001m×0.9%）。**GLB 导出后形变保留（59.24mm）**—
 - 试运行 GLB：`_exprfix/fangnai_exprfix_trial.glb`（修后）vs `_exprfix/fangnai_sym_animated_original.glb`（原始备份）
 - 试运行 blend：`_exprfix/fangnai_exprfix_trial.blend`
 - 原始 GLB 备份：`_exprfix/fangnai_sym_animated_original.glb`（sha256 前缀 b9d896a9a681d734）
-- anim_probe_glb.py：GLB 层面验证形变
+- glb_probe --probe anim：GLB 层面验证形变
 
 **下一步（固化）**：
 1. 把修法收敛到公共脚本（`_rigcheck/tripo_move_to_sym.py` 后置修复，或新建 `tripo_expr_fix.py`）。

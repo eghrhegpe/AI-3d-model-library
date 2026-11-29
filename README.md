@@ -1,43 +1,14 @@
-# AI 3D 角色资产库（anime 3D asset pipeline）
+# AI 3D 角色资产档案馆
 
-用 AI（Tripo / 混元 / WorkBuddy）生成二次元角色网格，在本机 Blender 5.2 里重绑骨、过四条形变闸门、
-重定向动画、出库成 GLB + `asset.json` 的一整套**资产 + 工具链**。
+这里收录用 AI（Tripo / 混元 / WorkBuddy）生成、在本机 Blender 5.2 中完成重绑骨与动画重定向的二次元角色资产。
+每件资产以 **GLB + `.blend` 模型、`asset.json` 机读档案、`说明.md` 制作记录** 共同归档，
+并保留从原始立绘、生成网格到绑定成品的过程材料。
 
-## ⚠️ 本仓库拆成两个 Git 仓库
+**这里保存的不只是模型，还有可复用的制作经验**：成功路线、失败试验、判据与工具都沉淀在项目文档中。
 
-模型二进制太大（12 GB `.blend/.glb` 不进任何 git，走备份盘 + sha256 校验），
-文档与工具链分仓管理，两边互相引用：
+## 馆藏现状
 
-| 仓库 | 装什么 | 地址 |
-|---|---|---|
-| **本仓库**（`AI-3d-model-library`） | 经验文档 `docs/`、入口宪法 `AGENTS.md`、每资产 `asset.json` + `说明.md` | https://github.com/eghrhegpe/AI-3d-model-library |
-| **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排）+ `reports/` 读数（`*.json` / `*.png`） | https://github.com/eghrhegpe/rigcheck-tools |
-
-> 本地开发时把 `rigcheck-tools` clone 到本仓库根目录下的 `_rigcheck/`，两条命令即还原工作区：
-> ```bash
-> git clone https://github.com/eghrhegpe/AI-3d-model-library.git
-> cd AI-3d-model-library && git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
-> ```
-> 根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以它作为嵌套仓库不会被误提交。
-
-## 从哪开始读
-
-1. **[AGENTS.md](AGENTS.md)** — 入口宪法：死路表、四条闸门、入场预算、目录约定。**先读这个，别先读代码。**
-2. **[docs/README.md](docs/README.md)** — 项目知识库索引（所有经验 / 试验决策 / 逐资产验收报告）。
-3. 工具怎么用 → 工具链仓库的 [`_rigcheck/README.md`](https://github.com/eghrhegpe/rigcheck-tools) 与 [`docs/001-RIGCHECK.md`](docs/001-RIGCHECK.md)。
-
-## 四条闸门（唯一验收口径）
-
-| 检查 | 不通过的含义 |
-|---|---|
-| 结构 | `RIG_NO_SKIN` = 有权重无骨架，引擎里是静态模型 |
-| 绑定 | `weighted` < 顶点数 = 权重是空的 |
-| 形变 | 单骨 ±45° 超线姿态数 > 0，必须写进 `asset.json` 的 `known_limits` |
-| 动作 | 自带动作本身超线 = 权重或关键帧有错 |
-
-主指标是**边长绝对增量 (mm)**，gate = 身高 × 0.9%。数值只认 `blender -b` 无头探针，交付只认 GLB 侧读数。
-
-## 资产现状
+馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
 > 下表由 `python _rigcheck/run.py table --write` 从 `status.json` 生成并内嵌
 > （`assets-status` 块）。**不要手改这个块**——改了会被 `run.py doctor` 拦下。
@@ -63,12 +34,66 @@
 `PASS_WITH_LIMITS` = 过闸门但存在写进 `asset.json.known_limits` 的已知形变限制（多为躯干骨 ±45° 的几何必然）。
 「未出库」= 有生成件但尚未过闸门 / 未生成 `asset.json`。
 
+## 收录标准：四道闸门
+
+所有完成绑定与动画的资产都按同一口径验收，不用“看起来还行”代替可复核的读数。
+
+| 检查 | 不通过的含义 |
+|---|---|
+| 结构 | `RIG_NO_SKIN` = 有权重无骨架，引擎里是静态模型 |
+| 绑定 | `weighted` < 顶点数 = 权重是空的 |
+| 形变 | 单骨 ±45° 超线姿态数 > 0，必须写进 `asset.json` 的 `known_limits` |
+| 动作 | 自带动作本身超线 = 权重或关键帧有错 |
+
+主指标是**边长绝对增量 (mm)**，gate = 身高 × 0.9%。数值只认 `blender -b` 无头探针，交付只认 GLB 侧读数。
+
+## 如何浏览一件资产
+
+每件资产目录都是一份独立档案，建议按以下顺序阅读：
+
+1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步。
+2. **`asset.json`** — 当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
+3. **`绑定成品/`** — 各绑定环节中较好的 `.blend` / GLB 版本。
+4. **原始模型与参考图目录** — 用于对照成品，反查生成端或重绘侧的问题。
+5. **`.work/`** — 该资产私有的试验脚本、中间件与过程材料，不作为交付件。
+
+目录与命名约定见 [AGENTS.md](AGENTS.md)；当前全树阶段与文件状态可运行 `python _rigcheck/run.py status .` 刷新。
+
+## 项目文档：方法与经验档案
+
+项目文档是资产档案的第二层：**模型说明记录“这一件做了什么”，文档沉淀“下一件怎么做、哪些路已经走过”**。
+
+- **[docs/README.md](docs/README.md)** — 知识库总索引，按用途分流到标准、试验、逐资产报告与教程。
+- **[docs/003-PIPELINE.md](docs/003-PIPELINE.md)** — S0–S6 全流程状态机与阶段推进规则。
+- **[docs/002-ASSET_STANDARD.md](docs/002-ASSET_STANDARD.md)** — 面数、骨骼、面骨比预算与交换格式标准。
+- **[docs/001-RIGCHECK.md](docs/001-RIGCHECK.md)** — 闸门手册与 `run.py` 子命令说明。
+- **[docs/016-tool_index_2026-11-29.md](docs/016-tool_index_2026-11-29.md)** — 工具全景索引。
+- **[docs/critiques/README.md](docs/critiques/README.md)** — 审计与质疑台账，保留结论、证据和证伪记录。
+
+## 项目组成与本地还原
+
+模型二进制较大，不进入 Git；文档、资产元数据与工具链分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+
+| 仓库 | 装什么 | 地址 |
+|---|---|---|
+| **本仓库**（`AI-3d-model-library`） | 项目文档 `docs/`、入口规则 `AGENTS.md`、每资产 `asset.json` + `说明.md` | https://github.com/eghrhegpe/AI-3d-model-library |
+| **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排）+ `reports/` 读数（`*.json` / `*.png`） | https://github.com/eghrhegpe/rigcheck-tools |
+
+本地开发时，把 `rigcheck-tools` clone 到本仓库根目录下的 `_rigcheck/`：
+
+```bash
+git clone https://github.com/eghrhegpe/AI-3d-model-library.git
+cd AI-3d-model-library && git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+```
+
+根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以它作为嵌套仓库不会被误提交。
+
 ## 目录约定
 
 ```
 AI-3d-model-library/          ← 本仓库（文档 + 每资产 asset.json + 说明.md）
-├─ AGENTS.md                  ← 入口宪法
-├─ README.md                  ← 本文件
+├─ AGENTS.md                  ← AI 协作入口与项目规则
+├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
 ├─ <资产名>/                  ← 每资产：asset.json + 说明.md + 模型输出/ + obj原始模型/ + .work/
 └─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
@@ -79,7 +104,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->101<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->105<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
@@ -89,3 +114,8 @@ python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 
 `--poses` **必带**（否则形变步只跑 `.blend` 侧、Rigify 约束挡住时空跑判过，正是「`.blend` ≠ GLB」要防的事）。
 不合格但不知原因：`run.py audit` / `run.py where`；全树状态刷新：`run.py status`；提交前体检：`run.py doctor`。
+
+## AI 协作入口
+
+AI 执行交付任务前，先读 **[AGENTS.md](AGENTS.md)**，再按 **[docs/README.md](docs/README.md)** 的进门顺序定位证据。
+普通浏览与项目了解无需阅读上述工程规则。

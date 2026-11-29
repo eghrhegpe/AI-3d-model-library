@@ -15,3 +15,8 @@ _rigcheck/
 node_modules/
 dist/
 upstream/
+# OfficeAce（office-claw）桌面端注入的外来治理脚手架：本仓库用不到，
+# 它的 docs/SOP.md 还会让 docslint 报「未收录 + 无编号前缀」。
+.office-claw/
+# WorkBuddy（生成端）在本目录留下的本地状态
+.workbuddy/

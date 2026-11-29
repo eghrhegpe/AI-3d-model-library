@@ -30,8 +30,11 @@
 ```
 blender -b --python _rigcheck/anim_defect_export.py -- \
     --glb 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.glb \
-    --out _rigcheck/reports/animdefect_fangnai.json --step 2 --top-frames 30 --top-edges 120
+    --out _rigcheck/reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json --step 2 --top-frames 30 --top-edges 120
 ```
+
+> 落点现状（2026-11-30）：animdefect 与 defect 读数一律按资产分目录 `reports/defect/<资产目录名>/`（锐评 R13-F2 收尾）。
+> 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`，文件已在搬迁中 `git mv` 进上表路径（sha256 一致，见 `146` §六）。
 
 口径（与 `anim_probe` / `glb_probe` 一致，不新造指标）：
 - 边长增量 **拉伸为正**，gate = 身高 × 0.9%（芳乃 9.01 mm）；
@@ -62,7 +65,8 @@ edges:[[顶点A,顶点B,mm,骨A,骨B]], bones:[{bone,acc_mm,edges,bbox}]}`；
 ## 三、查看器接线（`viewer_serve.py` + `defect_viewer/`）
 
 1. `POST /api/defect` 增加 `{"mode":"anim"}` → 跑 `anim_defect_export.py`，
-   出 `reports/animdefect_<名>.json`（超时上限 1800 s，动作比形变慢）；
+   出 `reports/defect/<资产目录名>/animdefect_<名>.json`（超时上限 1800 s，动作比形变慢；
+   分目录自 2026-11-30 起生效，原先写平铺——见 `146` §六）；
 2. `/api/datasources` 的匹配式加上 `animdefect_*.json` → 数据源下拉里能直接选；
 3. 前端 `defect_viewer/index.html` 加按钮「出动作 defect 数据（逐帧超线边）」；
 4. 前端 `defect_viewer/app.js`：
@@ -81,6 +85,10 @@ edges:[[顶点A,顶点B,mm,骨A,骨B]], bones:[{bone,acc_mm,edges,bbox}]}`；
   idle / walk 两段**不出现**（0 帧超线）——与交付读数一致。
 
 > 也就是说：**docs/505 的结论现在可以自己在查看器里复核**，不必重跑 blender。
+
+> **2026-11-30 R13 契约更新**：动作读数现在同样带 `asset/src_name/probe_name/probe_ref/poses_selected/skips`。
+> 页面先按源路径段判资产，再在同资产内按完整指针 GLB stem 匹配；无精确件会退同资产最新读数并标「非指针件」，
+> 不会跨资产补位。`skips>0` 表示探针姿态被跳过，不能把空结果解释成「动作无超线」。
 
 ## 五、没做的部分
 

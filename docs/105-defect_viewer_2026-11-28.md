@@ -19,15 +19,21 @@
 
 ```powershell
 # 形变模式（GLB 交付件）：
-blender -b --python _rigcheck/defect_export.py -- --glb <交付.glb> --probe _rigcheck/reports/<asset>_probe.json --out _rigcheck/reports/defect_<asset>.json
+blender -b --python _rigcheck/defect_export.py -- --glb <交付.glb> --probe _rigcheck/reports/<asset>_probe.json --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>.json
 # 结构模式（.blend / OBJ：真拓扑线框 + 连通块，无姿态）：
-blender -b --python _rigcheck/defect_export.py -- --blend <资产.blend> --out _rigcheck/reports/defect_<asset>_quad.json
-blender -b --python _rigcheck/defect_export.py -- --obj <生成.obj> --out _rigcheck/reports/defect_<asset>_obj.json
-# 仓库根：
-python -m http.server 8123
+blender -b --python _rigcheck/defect_export.py -- --blend <资产.blend> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_quad.json
+blender -b --python _rigcheck/defect_export.py -- --obj <生成.obj> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_obj.json
+# 仓库根（正式启动器，含 /api/*；裸 http.server 只能看静态页）：
+python _rigcheck\run.py serve
 # 浏览器：
-# http://127.0.0.1:8123/_rigcheck/defect_viewer/?data=/_rigcheck/reports/defect_<asset>.json
+# http://127.0.0.1:8123/_rigcheck/defect_viewer/?data=/_rigcheck/reports/defect/<资产目录名>/defect_<asset>.json
 ```
+
+**读数落点自 2026-11-30 起按资产分目录**（`reports/defect/<资产目录名>/`，锐评 R13-F2 收尾）：
+viewer 的「出 defect 数据」按钮同址落盘，存量 8 件已 `git mv` 搬入（sha256 逐件比对一致，见 `146` §六）；
+`/api/datasources` 仍读平铺旧路径，同名时以子目录版为准。分目录的必要性实测：
+`defect_unicorn_tripo.json`（战舰少女）与 `defect_unicorn.json`（碧蓝航线）平铺时同族名并排，
+按名猜归属必然互踩——目录本身即归属，与 `reports/part/<资产>/`、`reports/uv/<资产>/` 同构。
 
 无 probe 报告时用 `--bones DEF-spine,DEF-thigh` 手动点名（每根跑 X/Y/Z ±45）。
 
@@ -101,34 +107,61 @@ viewer 右上新增「UV+贴图」开关：420px 面板，贴图做底图，UV �
 边界：结构模式（--blend/--obj）依旧无姿态（sev_max=0），要看形变必须 `--glb`；
 百可花等未绑定资产没有骨架，等走完重绑链再出 defect 数据。
 
-## viewer_serve.py 正式启动器（2026-11-29 加：查看器转正，不再裸 http.server）
-
-之前查看器散在文档角落、启动方式靠手敲 `http.server` + 拼 URL，等于没建。现在一条命令：
+## 资产控制台正式入口与 API（2026-11-29 起，R13 于 2026-11-30 收口）
 
 ```
-python _rigcheck\viewer_serve.py          # 默认 127.0.0.1:8123，--port 可换
+python _rigcheck\run.py serve              # 默认 127.0.0.1:8123
+python _rigcheck\run.py serve --port 9000   # 换端口
 ```
 
-四件事一体：静态服务（仓库根）+ **数据源下拉框**（自动列 `reports/defect_*.json`，
-带姿态数/UV 数/最坏 mm 摘要）+ **进门分析**（粘路径 → intake_watch 快速层，风险行回显
-并进历史列表）+ **defect 导出**（粘 .glb 路径 → blender 出数据并自动切过去）。
+裸跑 `python _rigcheck\viewer_serve.py` 仍等价，但 `run.py serve` 是唯一正式入口：
+命令表、版本指纹与前后端契约检查都从这里挂。服务只绑定本机回环，静态根目录锁在仓库根内。
 
 API（AI 友好调用，curl/fetch 直用）：
 
-| 端点 | 作用 |
+| 端点 | 作用 / 当前契约 |
 |---|---|
-| `GET /api/datasources` | defect 数据清单 + 摘要（poses/uv/textures/sev_max） |
-| `GET /api/intake` | 进门分析历史全文（最近 80 份） |
-| `POST /api/analyze {"path"}` | 快速层分析（glb_gate/glb_uv_peek/obj_peek/uv_peek），返回报告全文 |
-| `POST /api/defect {"path"}` | blender defect_export（GLB 形变模式），`*_deform.json` 探针按公共前缀自动匹配 |
+| `GET /api/status` | 全树状态 + 指针件 gate/height + known_limits/reasons/versions + 形变/动作摘要；60s 缓存，`?force=1` 强刷；带 `viewer.sha/started/port` |
+| `GET /api/datasources` | defect/animdefect 与 B 层体检读数清单；每条带 `asset/src_name/probe_name/mode/skips` 等溯源字段 |
+| `GET /api/refimgs?dir=` | 素材槽位：权威 `refs` 与文件名推测图分层返回 |
+| `GET /api/partmap?dir=` | 变体/分件页供给：`reports/part/<资产>/` 登记、Δ 表、带 meta 的 part_color 图 |
+| `GET /api/uv?dir=` | 贴图 UV 页供给：`reports/uv/<资产>/` 岛级/texel/2 的幂读数 |
+| `GET /api/intake` | 最近 80 份进门报告；返回 `flags/neutral/asset/text`，按资产分组 |
+| `POST /api/analyze {"path"}` | intake_watch 快速层，返回报告尾部与本轮报告文件 |
+| `POST /api/ref-art {"dir","path"|"rel","role","outfit"}` | 拷入基准立绘/视图并外科手术式更新 `asset.json.refs` |
+| `POST /api/new-asset {"name","series","outfit"}` | 按 138/124 规范建资产脚手架；不建 asset.json，不写测量读数 |
+| `POST /api/defect {"path","mode?"}` | GLB 形变或动作逐帧 defect 导出；返回探针来源、姿态数、跳过数、gate 与日志尾部 |
 
-实测记录（2026-11-29）：莲-水手服三角面 GLB 进门分析 → 「无 UV」2 风险回显；
-碧蓝 GLB defect API 自动配到 unicorn_deform.json → 13 姿态全量出。AI 分析生成侧问题的
-标准姿势 = `POST /api/analyze` 拿风险行（岛数/无UV/绑定异常），要「哪里坏」再 `/api/defect`。
+`POST /api/defect` 的形变模式会先读 GLB 的 skin 名，再与探针 JSON 的 `armature` 精确/近似匹配；
+都不中且文件名前缀也无判别力时返回「无匹配探针」，不再把 `max()` 的全零分候选当成功。
+动作模式走 `anim_defect_export.py`，超时上限 1800s；形变模式超时上限 600s。
 
-坑：**探针必须 UTF-8 JSON**（curl 在 GBK 控制台直接 `-d` 中文路径会 bad json，
-用 `--data-binary @file.json`）；blender 退出时 ARP 插件的 traceback 是良性噪音。
-裸 `http.server` 仍可看单份数据，只是无下拉框与分析面板（前端 fetch /api 失败即隐藏）。
+坑：**JSON body/路径必须 UTF-8**（GBK 控制台直接 `-d` 中文路径会 bad json，用
+`--data-binary @file.json` 或 Python urllib）；blender 退出时 ARP 插件的 traceback 可能是良性噪音。
+裸 `http.server` 仍只能看单份静态数据，API 面板会不可用，不能当正式控制台使用。
+
+## R13 代码设计修复与剩余边界（2026-11-30）
+
+锐评台账 `R13-2026-11-30-viewer-codedesign` 已按代码现状回填；当前口径如下：
+
+- **读数归属先于文件名**：`/api/datasources` 从 defect JSON 的 `glb/source/blend` 路径段判资产目录；
+  前端只在本资产读数里认「完整指针 GLB stem」。同资产有旧版时明确标「非指针件，先核对版本」，
+  跨资产/归属未知不再冒充精确匹配。
+- **gate 单源**：3D 色阶、动作倍数与资产卡优先用当前资产指针件的 `gate_mm`；
+  当前 JSON 的 gate 只作对照，差异会在 stats 明示。
+- **status 字段单一真源**：`known_limits/deform_summary/anim_summary/reasons/versions` 由
+  `status_scan.py` 直接写进 `status.json`；`viewer_serve.py` 只补界面专属的立绘与 shots 目录。
+  资产卡同时显示最坏 mm 与超线边数，遵守「成对读」口径。
+- **刷新与缓存**：`stat/metas` 可重算，⟳ 会重取状态/数据源/进门报告并清前端缓存；
+  参考图、变体、分件、UV 页头显示拉取时刻。立绘登记后卡片就地重渲染。
+- **探针失败可见**：导出响应回 `probe/probe_how/poses/poses_selected/skips`；
+  「姿态清单非空但零姿态跑成」会明确提示骨架不匹配，空读数不再等于无超线。
+- **机器闸**：`run.py doctor` 增加 viewer 契约检查，前端 fetch 的 `/api/*` 必须是后端已实现端点；
+  服务启动时把 `viewer_serve.py` 的 sha 与启动时间写进 `/api/status`，便于识别旧进程。
+
+剩余边界：defect/animdefect 文件仍平铺在 `reports/`，同 basename 跨资产仍有覆盖风险；
+切换 defect 数据源仍会整页重载，`DATA/gate` 尚未改为完全可变状态；部分面板仍用 `innerHTML`，
+动态字段转义与事件绑定尚未全量收敛。逐条状态与证据以 `docs/critiques/README.md` 生成块为准。
 
 ## 官方工作台 UI 参考（2026-11-29，`_rigcheck/defect_viewer/refs/`）
 
