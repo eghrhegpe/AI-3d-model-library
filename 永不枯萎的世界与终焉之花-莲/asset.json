@@ -6,8 +6,8 @@
  "files": {
   "blend": "永不枯萎的世界与终焉之花-莲\\绑定成品\\lian_tri_animated.blend",
   "glb": "永不枯萎的世界与终焉之花-莲\\绑定成品\\lian_tri_animated.glb",
-  "blend_mb": 6.8,
-  "glb_mb": 4.7
+  "blend_mb": 8.2,
+  "glb_mb": 4.9
  },
  "bind": "ok",
  "known_limits": [
@@ -37,7 +37,9 @@
   "animations": [
    "afraid_retarget",
    "agree_retarget",
-   "angry_01_retarget"
+   "angry_01_retarget",
+   "idle",
+   "walk_cycle"
   ],
   "morph_targets": 0
  },

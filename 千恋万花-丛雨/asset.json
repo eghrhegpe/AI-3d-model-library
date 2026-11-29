@@ -6,8 +6,8 @@
  "files": {
   "blend": "千恋万花-丛雨\\绑定成品\\congyu_sym_animated.blend",
   "glb": "千恋万花-丛雨\\绑定成品\\congyu_sym_animated.glb",
-  "blend_mb": 2.7,
-  "glb_mb": 3.1
+  "blend_mb": 2.9,
+  "glb_mb": 3.2
  },
  "bind": "ok",
  "known_limits": [
@@ -36,6 +36,8 @@
   ],
   "unweighted_vertices": 0,
   "animations": [
+   "afraid_retarget",
+   "agree_retarget",
    "angry_01_retarget",
    "idle",
    "walk_cycle"

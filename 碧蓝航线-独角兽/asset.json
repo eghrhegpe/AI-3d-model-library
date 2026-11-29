@@ -6,8 +6,8 @@
  "files": {
   "blend": "碧蓝航线-独角兽\\绑定成品\\unicorn_animated.blend",
   "glb": "碧蓝航线-独角兽\\绑定成品\\unicorn_animated.glb",
-  "blend_mb": 5.5,
-  "glb_mb": 42.1
+  "blend_mb": 48.2,
+  "glb_mb": 42.3
  },
  "bind": "ok",
  "known_limits": [
@@ -35,7 +35,11 @@
   ],
   "unweighted_vertices": 0,
   "animations": [
-   "Armature|angry_01.001_retarget"
+   "afraid_retarget",
+   "agree_retarget",
+   "angry_01_retarget",
+   "idle",
+   "walk_cycle"
   ],
   "morph_targets": 0
  },
@@ -269,6 +273,6 @@
  },
  "status": "PASS_WITH_LIMITS",
  "reasons": [
-  "文件自带动作本身超线：Armature|angry_01.001_retarget 帧 1 达 25mm（gate 9.0mm）"
+  "文件自带动作本身超线：angry_01_retarget 帧 1 达 25mm（gate 9.0mm）"
  ]
 }

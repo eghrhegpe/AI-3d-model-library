@@ -71,13 +71,13 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 
 ## 四、各资产现状（2026-11-29 机读，`status.json` + `asset.json`）
 
-| 资产 | 阶段 | 指针 | 面/骨 | 输出（绑定成品） | 下一步 |
+| 资产 | 阶段 | asset_id | 面/骨 | 输出（绑定成品，= `status.json` 当前指针） | 下一步 |
 |---|---|---|---|---|---|
-| 千恋万花-丛雨 | S4 完 | congyu_tripo | 50,955/73 | `congyu_tripo_animated.*` | S6 等定调 |
+| 千恋万花-丛雨 | S4 完 | congyu_tripo | 49,777/73 | `congyu_sym_animated.*` | S6 等定调 |
 | 千恋万花-常陆茉子 | S4 完 | matsuri_tripo | 49,890/73 | `matsuri_tripo_animated.*` | S6 等定调 |
-| 千恋万花-朝武芳乃 | S4 完 | fangnai_tripo | 49,829/73 | `fangnai_tripo_animated.*` | 眼部 A/B 待决策 + S6 |
-| 千恋万花-鞍马小春 | S4 完 | koharu_tripo | 59,968/73 | `koharu_tripo_animated.*`（502 refit 补手指） | S6；PBR 转正待拍板 |
-| 千恋万花-马庭芦花 | S5 完 | luhua_tripo | 52,594/73 | `luhua_tripo_animated.*`（DEF-spine 751→176mm） | S6；旧线 v3/v7 已降存档 |
+| 千恋万花-朝武芳乃 | S4 完 | 千恋万花-朝武芳乃 | 48,512/73 | `fangnai_sym_animated.*` | 眼部 A/B 待决策 + S6 |
+| 千恋万花-鞍马小春 | S4 完 | 千恋万花-鞍马小春 | 59,968/73 | `koharu_sym_animated.*`（502 refit 补手指） | S6；PBR 转正待拍板 |
+| 千恋万花-马庭芦花 | S5 完 | luhua_tripo | 52,158/73 | `luhua_sym_animated.*`（DEF-spine 751→176mm） | S6；旧线 v3/v7 已降存档 |
 | 永不枯萎…-莲 | S4 完 | ch_lian | 48,248/73 | `lian_tri_animated.*`（103 件焊接版）；图集版 `lian_tri_atlas_animated` 待翻指针 | S6 + 图集版取舍（`702`） |
 | 碧蓝航线-独角兽 | S4 完 | unicorn | 51,239/73 | `unicorn_animated.*`（路线 C 52k 底模+烘焙，`118`） | S6 |
 | 战舰少女-独角兽 | S4 完 | unicorn_ijn | 45,824/73 | `unicorn_tripo_animated.*`（121；旧 143 万面件仅静态展示） | S6 |
@@ -85,6 +85,11 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 | 闪耀星骑士-静羽-心愿 | S0 | — | 待生成 | — | T 姿图已备，复用 502 `run_gen3d` 注入，需积分 |
 | 千恋万花-樱花云-所长 | S0 🔴 | — | 生成件丢失 | — | 找回 `obj原始模型/` 或重走 S0 |
 | 闪耀星骑士-百可花 | S1 | — | 无 asset.json | — | 目录未开档，先读 AGENTS 死路表 |
+
+**两列别混**（2026-11-29 修正）：`asset_id` 是 `asset.json` 里的逻辑名（芳乃/小春两件历史上直接用了中文目录名），
+**不是**交付文件名；「输出」列才是 `status.json` 里 `files.glb.raw` 指向的当前指针件。旧版本链里
+`*_tripo_animated` 之后又翻了 `*_sym_animated`（103 侧偏修复），本表此前 5 行还停在 tripo 旧指针——
+以机读为准，手写表只做快照。核对命令：`python _rigcheck\run.py status .`
 
 **待拍板决策（全树共 4 条，都在上面表的「下一步」列）**：S6 定调（全 8 件卡此）、莲图集翻指针、
 芳乃眼部 A/B、小春 PBR 转正。

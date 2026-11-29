@@ -2,9 +2,13 @@
 
 进这个目录做任何交付前，**先读 `docs/`（经验全在那，索引 `docs/README.md`）**，再动 `_rigcheck/`（只放工具与数据）。
 文档分工：经验/报告/决策记录一律 `docs/*.md`；`_rigcheck/` 只留脚本 + `reports/*.json|png` 读数与渲染。
+**两仓库分治（2026-11-29 定，入口见根 `README.md`）**：本仓库（`AI-3d-model-library`）只收文档与 `asset.json`；
+`_rigcheck/` 是独立 git 仓库（`rigcheck-tools`，clone 到本目录下），脚本与 `reports/` 读数 push 到它自己的远端，
+改脚本要在 `_rigcheck/` 里单独 commit + push，别指望主仓库带走它们。
 本项目的成品资产建议采用中文文件名，但搜索工具也因此不可靠。
 开工前确认主线，一次性read好所需文件，集中进行深度推理，然后批量edit。
 建模属创意行业，应大胆做对照试验,证实各方案收益场景、证实不可行方案需留下证据。
+建议在文档结论处留下自己的模型名
 
 # 文件路径
 
@@ -13,9 +17,9 @@
 `千恋万花-朝武芳乃\`
 ├─ `asset.json` ← 骨骼信息
 ├─ `说明.md` ← 开发进度
-├─ `模型输出\` ← 保存成功的模型，一般为 .blend/.glb
-├─ `obj原始模型\` ← 保存原始模型，用于检查模型生成情况
-├─ `xx-三视图\` ← 保存获取的原始立绘，生成的三视图，裁剪出的三张单图。
+├─ `绑定成品\` ← 存储各个绑定环节中较好的一版模型，一般为 .blend/.glb
+├─ `obj智能拓扑模型（tripo3d-p2）\` ← 保存原始模型，用于反查tripo3d生成侧是否输出异常
+├─ `xx服-三视图\` ← 保存获取的原始立绘，生成的三视图，裁剪出的三张单图。
 └─ `.work\` ← 脚本、dbg_*、废版、报告
 
 ## 开新活先读死路表（2026-11-27 四个方向各跑一遍的代价）
@@ -66,6 +70,11 @@ asset.json 会吃进 `.blend` 侧读数，正是「`.blend` ≠ GLB」要防的�
 （阶段指针/版本链/known_limits 全文/按阶段该读 docs/.work 盘点，秒级不开 Blender）；
 `python _rigcheck\run.py shots --glb x.glb`（EEVEE 正交三视图+拼图，观感裁定/交付验收统一输入，只渲不判）。
 用法与渲染三坑见 `docs/110`。
+**设定图叠模型正视图**（2026-11-29 加）：`python _rigcheck\run.py overlay --asset 千恋万花-朝武芳乃 --ref 原立绘.png`
+（`--asset` 自动取 `asset.json` 当前指针件；轮廓 IoU + 10 段分带 + 躯干带宽度误差 + 长宽比 + 镜像/压扁反自欺对照；
+三联图见 `_rigcheck/reports/ref_overlay_*.png`）。
+**这是辅助尺子不是闸门**，只做同资产横向比较；输入用错（合成图/横版图/带水印）时工具会**拒绝出数**而不是给废数。
+见 `docs/127-ref_overlay_2026-11-29.md`。
 
 ## 生成侧入口（图片 → 网格）
 
@@ -216,6 +225,41 @@ DeepSeek 娘头发一半绑 `Head`、一半绑 `Spine2`，两半无共享边，�
 - **先查已撞的墙，再挖新工具。** 进 `_rigcheck/reports/`、`docs/` 下的 `*_TRIALS.md` / `*_NOTES.md`
   扫一眼再动手。今天四条线各自独立得出「VRMify 救不了老资产」——一条实跑、一条读码，
   谁都没翻对方的报告。同一个仓库别拉两份，同一条结论别验两遍。
+- **别在任何渲染/比对脚本里硬编码朝向。**「front」是**资产的属性**，不是脚本的常量：
+  仓库里同时存在两套朝向约定（旧自建线 -Y、Tripo 重绑线/ARP 线 +Y），
+  硬编码 front=(0,-1,0) 曾让 8 件交付资产的 `shots` front/back **全线渲反**
+  （芳乃的「正视图」是后脑勺）。每件资产导入后先 `python _rigcheck\facing.py x.glb` 判一次正面轴；
+  `run.py shots` 现已自动判（脚趾骨指向 = 面朝方向），无骨架资产才用 `--front-axis` 手动指定并写进交付记录。
+  见 `docs/125-facing_axis_2026-11-29.md`。
+- **`run.py overlay`（设定图叠模型正视图）是辅助尺子，不是第五道闸门。** IoU 无量纲、
+  与闸门的「边长绝对增量 mm」量纲不共享，且立绘多为动态姿势——**只做同资产横向比较**
+  （换版本/换立绘/换对齐），不进 pass/fail。先例：接缝错位这条检测至今也没进闸门。
+- **量任何东西之前先认「当前指针件」**：交付文件是 `asset.json` 的 `files.glb`，
+  **文件名不等于指针**（丛雨/芳乃/小春/芦花的指针是 `*_sym_animated.glb`，
+  不是同目录的 `*_tripo_animated.glb`；两者骨架不同，左右标签也不同）。
+  拿错文件读数全废——本轮四件 overlay 就先跑错了版本才发现。
+- **别把「四条闸门全过」当「资产可用」——还要查「骨在不在肢体里」。**
+  四条闸门答的是权重有没有/拉不拉爆；**骨架与网格可以差一个变换而闸门全过**：
+  鞍马小春指针件 `koharu_sym_animated.glb` 的网格相对骨架**差一个反射**
+  （网格面朝 +X、骨架脚趾 +Y，手骨悬空 30 cm，动画打不到部件），
+  交付件当时仍标 PASS_WITH_LIMITS（**该件已于 2026-11-29 晚反射复位并重导，见 `docs/503` §3.2**）。体检：
+  `blender --factory-startup -b --python _rigcheck\asset_rig_frame.py -- <仓库根> <glb 相对路径>`
+  （判据 J1 臂轴一致 / J2 手骨在网格里 / J3 转骨驱动哪块 / J4 朝向双源一致）。
+  **朝向判据只读骨架，骨架能自洽地胡说**——`facing.py` 必须配网格侧交叉验证。
+  见 `docs/129-rig_mesh_frame_check_2026-11-29.md`、`docs/503-koharu_frame_mismatch_2026-11-29.md`。
+- **量轮廓对照前先确认「模型没被画幅裁掉、也没被镜像摆位」。** `run.py overlay` 的读数
+  （IoU/分带/长宽比）在这两种情况下都是废数，且**看起来跟真数一模一样**：
+  画布按**高度**定尺 → T-pose 模型比立绘宽时横向被裁（芳乃/茉子/小春中招，丛雨不中招）；
+  相机**屏幕右方向写反** → 模型落到 `W−cx_px` 而不是 `cx_px`。
+  屏幕右的唯一正确取法 = **相机的 local X = `up × front = (−f₁, f₀)`**（相机 local Z = front、
+  local Y ≈ +Z，右手系下 X = Y × Z）——取反就是把整幅图左右翻转；
+  横向锚点也不能用整幅轮廓 bbox 中心（立绘单侧长发会拽偏它），要用**躯干带中心**。
+  三个坑都在 2026-11-29 晚修掉（`docs/127` §五之二），同一天两版读数只差 0.03–0.14 IoU，
+  **肉眼分不出**——所以 overlay 读数只在**同一版工具**下横向比，跨版本必须两件都重跑。
+  读 `ref_overlay_*.json` 时先看 `model_clipped` 与 `canvas_pad_px`，
+  并看打印的**躯干对齐误差（≤2 px 才算对齐）**与 **`chirality_*` 手性读数**。
+  **判镜像别看 `delta_iou_mirror`**（近对称站姿上无判别力），看手性读数，且先判骨架标签
+  canonical 与否（Tripo 重绑线八件非canonical，会报「.L 在屏幕左」——那是标签问题）。
 
 资产控制台正式入口：仓库根 `python _rigcheck\viewer_serve.py` → http://127.0.0.1:8123
 （A+B 融合版：左 rail 五视图=资产总览/进门分析/缺陷定位/数据源/口径速查，顶栏徽章+全局资产选择器，右栏资产库抽屉，底栏下一步命令复制；
@@ -289,6 +333,7 @@ Rigify 是 Blender 5.2 内置（`addons_core/rigify/`），`metarigs/human.py` �
 - `AGENTS.md` 留在根目录（工具默认读根），只写会改变行为的规则，细节引到 `docs/`。
 - git 只收 `*.md` 与 `asset.json`（白名单在根 `.gitignore`）。`.blend/.glb/.fbx` 不进库，
   改完资产重跑 `_rigcheck/reports/backup_manifest.sha256`，校验方法见 `docs/001-RIGCHECK.md`。
+  `_rigcheck/` 本身不在白名单内——它是 clone 进来的嵌套独立仓库（`rigcheck-tools`），改脚本去那里单独提交推送。
 - Blender 探针共用 `_rigcheck\riglib.py`（选骨架、联合包围盒、清姿态、绑 action slot）。新写探针先看它，
   别各自再挑一次网格或自己拼 `animation_data.action`。
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。

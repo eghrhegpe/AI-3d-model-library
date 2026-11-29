@@ -6,7 +6,7 @@
  "files": {
   "blend": "千恋万花-常陆茉子\\绑定成品\\matsuri_tripo_animated.blend",
   "glb": "千恋万花-常陆茉子\\绑定成品\\matsuri_tripo_animated.glb",
-  "blend_mb": 16.9,
+  "blend_mb": 10.0,
   "glb_mb": 9.2
  },
  "bind": "ok",
@@ -36,6 +36,8 @@
   "unweighted_vertices": 0,
   "animations": [
    "afraid_retarget",
+   "agree_retarget",
+   "angry_01_retarget",
    "idle",
    "walk_cycle"
   ],

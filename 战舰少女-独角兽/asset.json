@@ -6,8 +6,8 @@
  "files": {
   "blend": "战舰少女-独角兽\\绑定成品\\unicorn_tripo_animated.blend",
   "glb": "战舰少女-独角兽\\绑定成品\\unicorn_tripo_animated.glb",
-  "blend_mb": 2.6,
-  "glb_mb": 5.2
+  "blend_mb": 5.8,
+  "glb_mb": 5.4
  },
  "bind": "ok",
  "known_limits": [
@@ -35,7 +35,11 @@
   ],
   "unweighted_vertices": 0,
   "animations": [
-   "Armature|angry_01.001_retarget"
+   "afraid_retarget",
+   "agree_retarget",
+   "angry_01_retarget",
+   "idle",
+   "walk_cycle"
   ],
   "morph_targets": 0
  },
@@ -258,6 +262,6 @@
  },
  "status": "PASS_WITH_LIMITS",
  "reasons": [
-  "文件自带动作本身超线：Armature|angry_01.001_retarget 帧 49 达 35mm（gate 9.0mm）"
+  "文件自带动作本身超线：angry_01_retarget 帧 49 达 35mm（gate 9.0mm）"
  ]
 }
