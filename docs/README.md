@@ -53,7 +53,7 @@
 | [`003-PIPELINE.md`](003-PIPELINE.md) | **全流程状态机 S0–S6** + 各资产当前阶段 + 推进规则（说明.md 承载阶段指针） | 本机实跑汇总 | 11-28 落档 |
 | [`001-RIGCHECK.md`](001-RIGCHECK.md) | **闸门手册**：三步用法、判据口径、五条检测、`.blend` vs GLB、`run.py` 各子命令 | 本机工具链实测 | 11-28 从 `_rigcheck/README.md` 迁入 |
 | [`002-ASSET_STANDARD.md`](002-ASSET_STANDARD.md) | 绑定前口径：面数/骨/面骨比预算硬门槛 + 交换格式取用规则（交换腿默认 OBJ，GLB 验形变交付） | 外标+实测+自定 | 11-28 扩 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->105<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->117<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 全量盘点 | 11-29 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
 | [`005-VRM_TUTORIAL_PIPELINE.md`](005-VRM_TUTORIAL_PIPELINE.md) | 柳下书 VRM 教程 0–15 集逐集手法整理 | B 站 UP「中二少年柳下书」 | 11-27 落档 |
 | `vrm-tutorial/`（00-总纲 + ep00/03–15 共 15 篇） | VRM 教程论文级长文档：总纲含面数预算专章，逐集「能搬什么」清单；入口 `vrm-tutorial/00-总纲-面数预算与全流程.md` | B 站字幕（挪入自 bili-duty） | 11-28 挪入 |
@@ -82,6 +82,19 @@
 | [`124-generation_source_naming_2026-11-29.md`](124-generation_source_naming_2026-11-29.md) | 生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `gen3d_drive.py` | 本机实跑（蕾娜/所长混元首版） | 11-29 |
 | [`137-dual_vendor_ab_2026-11-29.md`](137-dual_vendor_ab_2026-11-29.md) | 双供应商同角色 A/B（混元 vs Tripo 同口径出表） | 本机实跑（obj_peek / glb_uv_peek / glb_gate） | 11-29 |
 | [`138-asset_storage_v2_2026-11-29.md`](138-asset_storage_v2_2026-11-29.md) | 资产素材存储 v2：服装层 + 参考图槽位 + refs 登记三层（丛雨试点全槽命中） | 本机实跑（丛雨试点 + 回归网 13/13） | 11-29 |
+| [`148-generation_source_naming_2026-11-30.md`](148-generation_source_naming_2026-11-30.md) | **存储 v3 生成源命名**：`生成源（端-版本）/选项/变体` 三层 + 两条归类规则（同拓扑=一份、出处定生成源vs绑定成品）+ 12 件迁移映射 | 本机实跑（12 件搬迁 layout 12/12 PASS） | 11-30 |
+| [`149-agents_slim_2026-11-30.md`](149-agents_slim_2026-11-30.md) | **AGENTS.md 瘦身下沉件**：闸门/尺子分类总表（10 项 pass/fail 归属）+ 根文件移出的长证据归档（出库三坑/生成块/overlay 三坑/serve 细节） | 对话内锐评落地（未重跑复核，档案性） | 11-30 |
+| [`150-headless_view_routes_2026-11-30.md`](150-headless_view_routes_2026-11-30.md) | **无头看图三条路由**：单模型走 shots、缺陷走探针、控制台首页只能 CDP（`home_shot.py`，`--screenshot` flag 实测死路）+ 两张首页命名区分 + 立绘启发式归 viewer 勿迁 + 本轮弯路复盘 | 本机实跑（CDP 丛雨/莲通过，302 丢参修复双验证） | 11-30 |
+| [`151-simulate_new_user_variant_gap_2026-11-30.md`](151-simulate_new_user_variant_gap_2026-11-30.md) | **模拟新用户动线**：素体进门只见数字不见图 = v3 多层 model_dirs 契约断（四处修）；分色图已落地为变体页按需渲（`/api/render-variant` + env.blender 配境指导） | 本机实跑（建账→扔件→登记→点渲图全链路 + CDP 点击验证） | 11-30 |
+| [`152-viewer_ai_contract_2026-11-30.md`](152-viewer_ai_contract_2026-11-30.md) | **查看器 AI 操作契约**：无障碍审计结论（无 ARIA/键盘/focus）+ 第一轮落地（`contract.json` 清单 84/7/5、姿态与图层进 URL、超线边读数表文本出口、`__V.snapshot()` 快照、静态+运行时双闸门）+ 顺带修掉 TDZ 致 `?asset=` 深链必崩的既有缺陷 | 本机实跑（headless Edge CDP 8/8 绿 + 深链截图） | 11-30 |
+| [`153-variant_advice_three_2026-11-30.md`](153-variant_advice_three_2026-11-30.md) | **白模建议引擎 + 变体页 3D**：`part_peek` suspect/y_band 组装「送生成端局部重建」建议（119 口径；「四边面→UV拓展」旧分流作废）；`obj_three.py` 纯 Python 出同 schema JSON → 缺陷页渲染器直接渲连通件/可疑件；Δ 件级差值（逐顶点否决） | 本机实跑（顶点覆盖对账 + API 四例 + CDP 全动线三截图） | 11-30 |
+| [`156-runtime_dark_failures_2026-11-30.md`](156-runtime_dark_failures_2026-11-30.md) | **运行时暗失败审计 + 后端操作日记**：后端 5 高危假绿灯（旧图/旧读数冒充成功、status 静默 stale、whitelist KeyError）+ 前端选择器漂移/剪贴板假成功；`serve --log` 三层日记（subproc 耗时 rc / 错误原因 / 落盘 reports/serve.log） | 本机实跑（重启 serve 三类请求日志齐全） | 11-30 |
+| [`157-backup_cleanup_2026-11-30.md`](157-backup_cleanup_2026-11-30.md) | 备份清理（并行会话线，未复核） | 待补 | 11-30 |
+| [`155-variant_workspace_redesign_2026-11-30.md`](155-variant_workspace_redesign_2026-11-30.md) | **变体工作区重做（C→A→B）**：白模专用面板（不借形变页 10 开关）、四版同看（单 renderer + scissor 四象限 + 共享相机同步转/缩）、全版矩阵（y_band 五档 × 变体，suspect 占比三色，勾选制废除）；打分=分色可视化不新增指标 | 本机实跑（CDP 三截图 + 契约闸 + a11y 13/13） | 11-30 |
+| [`154-viewer_a11y_2026-11-30.md`](154-viewer_a11y_2026-11-30.md) | **查看器无障碍（第二轮）**：152 §五 五条全落（ARIA 20 条属性、键盘 9 键、focus 陷阱/交还、prefers-reduced-motion、接缝形状冗余）+ `contract.json` 加 a11y 段 + 静态 `viewer_a11y_contract` 与运行时 `viewer_a11y_check.py` 双闸门（13 项全绿）；数值口径零改动 | 本机实跑（headless Edge CDP 13/13 绿） | 11-30 |
+| [`158-render_landing_single_source_2026-11-30.md`](158-render_landing_single_source_2026-11-30.md) | **渲染落点规范 + 单一事实源**：S0–S6 一阶段一域；`status_scan` 生成 `renders` 清单（role=cover/design_basis 等）下发，封面主图翻成 S1 分色 3D、立绘降角标；S4/S5 只登记既有读数不新渲图 | 本机实跑（CDP 两截图 + 契约闸 + 变体回归 PASS） | 11-30 |
+| [`159-asset_dimensions_outfit_generation_2026-11-30.md`](159-asset_dimensions_outfit_generation_2026-11-30.md) | **资产次级维度（服装 × 生成源）**：身份三维被压扁成单 dir 的根治——主档仍 12 项，`outfits[]`/`generations[]` 从 refs 与磁盘目录名只读派生；页头两级选择器、角标按服装取图、推测图防串台、变体页按源过滤；生成源扫磁盘（model_dirs 只扫 obj 会漏纯 GLB 源） | 本机实跑（CDP 八项 PASS + 契约闸 + 变体/渲染清单回归） | 11-30 |
+| [`160-viewer_quality_audit_2026-11-30.md`](160-viewer_quality_audit_2026-11-30.md) | **查看器代码质量多子代理审计**：前端 P1–P10（TDZ 温床/`__V` 无契约/单文件 2454 行/状态双源/dispose 手工配对）+ 后端 `mode` 零校验/new-asset 吞错/校验重复；R160 已修 3 项（defect mode 白名单、status_refresh 标志、analyze 扩展名白名单）+ 第二轮 js_api 契约（`window.__V` 8 成员/3 全局/16 快照字段，静态+运行时双闸）+ P1 声明集中化 + P6/P7 状态隔离与材质释放 | 本机实跑（py_compile + 临时服务 8199 两条 400 + contract_check 12/12 + a11y 13/13） | 11-30 |
 | [`128-hunyuan_single_view_four_2026-11-29.md`](128-hunyuan_single_view_four_2026-11-29.md) | 混元单图版四资产首版对照 + 输入图三条实操 | 本机实跑 | 11-29 |
 | [`126-sym_expr_anim_void_2026-11-29.md`](126-sym_expr_anim_void_2026-11-29.md) | sym 交付件表情动画真空（诊断存档，问题已修复，见 `133`/`134`/`135`） | 本机实跑（交付 GLB 逐帧） | 11-29 |
 | [`125-facing_axis_2026-11-29.md`](125-facing_axis_2026-11-29.md) | 朝向判据与 front 视图修正（`facing.py` + shots 自动定 front/back/side）+ 八件镜像取证 | 本机实跑（Blender 5.2 无头 ×15） | 11-29 |
@@ -160,9 +173,9 @@
 - **heat 全零 / 二级链骨在 GLB 里断成根关节 / neutral_bone** → `601-luhua_rig_2026-11-28.md`（`_rigcheck/rig_fixup.py` 四件套）；**链密度怎么调、参数扫描怎么跑** → 同文档 §方法设计+两轮实测（`sweep_driver.py` 脚手架在资产 `.work/`）
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->105<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->117<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
-- **要改查看器/控制台布局，或问「为什么打开先见全库、白模该看哪页」** → `141-viewer2_stage_console_2026-11-29.md`（阶段页面与红线原则）+ `142-viewer2_impl_plan_2026-11-29.md`（施工记录与 R13 补记）；**当前启动、完整 API 契约与剩余边界** → `105-defect_viewer_2026-11-28.md`；**改前后端契约/读数匹配/探针挑选** → `146-viewer-codedesign_fix_2026-11-30.md`（R13 落地证据）
+- **要改查看器/控制台布局，或问「为什么打开先见全库、白模该看哪页」** → `141-viewer2_stage_console_2026-11-29.md`（阶段页面与红线原则）+ `142-viewer2_impl_plan_2026-11-29.md`（施工记录与 R13 补记）；**当前启动、完整 API 契约与剩余边界** → `105-defect_viewer_2026-11-28.md`；**改前后端契约/读数匹配/探针挑选** → `146-viewer-codedesign_fix_2026-11-30.md`（R13 落地证据）；**变体页四版同看/全版矩阵/白模专用面板** → `155-variant_workspace_redesign_2026-11-30.md`（C→A→B 三条质疑的根治）；**改封面/各阶段渲染落点/renders 清单** → `158-render_landing_single_source_2026-11-30.md`（一阶段一域 + 单一事实源，封面 3D 主图 + 立绘角标）；**多服装/多生成源串显示、身份维度** → `159-asset_dimensions_outfit_generation_2026-11-30.md`（三层归属 + 两级选择器，台账不炸）
 - **查看器审计不要整树展开**：先读 `docs/105` 当前契约与 `docs/146` 的改前/改后证据，再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；大源码交给子代理回传结论与定位，主代理只复核关键链。
 - **接手资产先看现状（阶段/版本链/known_limits/该读什么/.work 有什么）** → `python _rigcheck\run.py brief . --asset X`；**观感裁定/交付验收要每次一样的图** → `python _rigcheck\run.py shots --glb x.glb`（用法与渲染坑都见 `110`）
 - **拿到一个「生成端直出贴图」的分件三角面件，想知道能不能直接交付/能不能绑** → `700-lian_triangle_pipeline_review_2026-11-28.md`（拆分是否无损、贴图是否绕过岛数闸门、开洞/浮空件怎么判、**朝向必须先量**）；**已绑交付件想消除 103 碎图 draw call（货架打包成单图集、不重画不重采样糊点）** → `702-lian_atlas_delivery_2026-11-29.md`（Blender 5.2 四坑 + 与 v1 逐毫对照）

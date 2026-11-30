@@ -50,7 +50,12 @@
 | R13-2026-11-30-viewer-codedesign | 2026-11-30 | 工具、流程 | 15 | 15/0/0 | 15/0/0/0 |
 | R14 | 2026-11-30 | 工具、流程 | 6 | 3/3/0 | 4/0/1/1 |
 | R15-2026-11-30-arch | 2026-11-30 | 工具、流程 | 10 | 10/0/0 | 7/1/1/1 |
-| R16 | 2026-11-30 | 工具 | 11 | 9/2/0 | 7/0/0/4 |
+| R16 | 2026-11-30 | 工具 | 11 | 9/2/0 | 10/0/0/1 |
+| R17-2026-11-30-converge | 2026-11-30 | 工具、流程、文档 | 9 | 9/0/0 | 8/0/1/0 |
+| R18 | 2026-11-30 | 工具、文档、流程 | 8 | 7/1/0 | 4/0/0/4 |
+| R19 | 2026-11-30 | 工具、流程 | 4 | 4/0/0 | 2/0/2/0 |
+| R20 | 2026-11-30 | 工具、文档 | 8 | 8/0/0 | 8/0/0/0 |
+| R21 | 2026-11-30 | 工具、文档、流程 | 10 | 6/4/0 | 7/0/0/3 |
 <!-- /auto -->
 
 ## 三、未结清清单（生成块 `critique-open`）——**这一节是台账的真正用途**
@@ -87,10 +92,17 @@
 | R14-F5 | 工具 | 待复核 | 采纳 | 渲染簇 8 脚本（mesh/pose/hilite/turntable/shot_turnaround/ref_ov… | 工具仓 commit（pose_render 21af6d6 带入 + 本批 hilite_render）：两件渲图脚本正面轴改 facing.detect_facing 自动判（--front-axis 可强制），实测芳乃 +Y 族 front.png 渲出正脸（修复前必为背面）。 |
 | R14-F6 | 工具 | 待复核 | 挂起 | joints_symcheck 与 fix_joints_sym 判据逐字一致（PAIRS/阈值/check 主体）… | 计划：symcheck 并入 fix_joints_sym（--check-only 批量模式）；pick_armature 统一 riglib 版（带 DEF-优先策略参数）；改动前先跑 table 回填 |
 | R15-F10 | 流程 | 已复核 | 挂起 | 本轮三问的总结论：理解税在跨文件隐式约定而非文件数量（两链各仅 4-7 跳）。最大的三处隐式契约 = deliver… | 计划：架构优化排序：① 三向映射表+doctor 校验（F2/F9，收益最大）② 集中 TOOLS 表（F1/F8）③ trials/ 收编（F6）④ 指针 sidecar（F5）——F3 命名改索引不改名 |
-| F6 | 工具 | 已复核 | 挂起 | 手写 OBJ parser 三份（obj_peek/uv_peek/part_peek）且焊接模拟并查集 obj_p… | 计划：收敛 rigcheck_util.load_obj + weld_components 单实现，objdiff/part_peek/uv_peek 三方对拍同一 OBJ 读数逐位一致 |
-| F7 | 工具 | 已复核 | 挂起 | GLB accessor 解码两套独立实现且格式表已漂移：glb_uv_peek._COMP 缺 5122(h)、_… | 计划：抽 rigcheck_util 或 glbchunk 单实现，两脚本对拍同一 GLB |
 | F9 | 工具 | 待复核 | 挂起 | smart_render/smart_metarig/smart_fingers 三处「OBJ 导入+焊 0.1mm… | 计划：下轮抽 smart 链公共 helper，逐脚本对拍 stageA.blend 输出一致 |
-| F8 | 工具 | 待复核 | 挂起 | 「找原始模型目录」口径分叉：docgen._source_tri 按目录名前缀枚举（会漏 glb原始高精度模型 等新… | 计划：倾向 status_scan 的文件系统事实口径；改 docgen 前先核对其消费方对命名枚举的依赖 |
+| F8 | 工具 | 待复核 | 采纳 | 「找原始模型目录」口径分叉：docgen._source_tri 按目录名前缀枚举（会漏 glb原始高精度模型 等新… | 见 R17-F4：docgen._source_tri 改文件系统事实口径，6 资产不再漏 |
+| R18-F4 | 文档 | 已复核 | 挂起 | 12 份资产 说明.md 活文档里仍留 24 行旧目录名引用（丛雨:19 马庭芦花:21 蕾娜:8,64 小春:18… | 计划：逐资产把活指针改新命名（生成源（…）/智能网格／原始/…），历史段落（所长:12,54 丢件记录）保留原文 |
+| R18-F5 | 流程 | 已复核 | 挂起 | docs/148 §七映射表的目标态未完全落地：6 个四变体资产缺层三 v1..v4（四版 obj 扁平并排在 智能… | 计划：二次搬迁轮：建 v1..v4/ 收四变体；莲的 1-/2-（选版对照）留生成源、4-UV 挪 .work/；百可花原始/ 建 v1/v2/。搬前先跑 backup_manifest 刷新。（11-30 用户裁定部分销账：莲 3-blender拆四边面模型/_split/ 六件系四边面死路试验遗留（docs/700 §方案C「仍需先焊」未采纳），已删；整模 obj 与 .work/split_check/ 取证留档；700/701 已加处置注） |
+| R18-F7 | 工具 | 待复核 | 挂起 | viewer_serve 顶层 art 无 outfit 晋升时拷入 基准立绘/（v1 目录名）而非 v2 槽位 参… | 计划：晋升落点统一 参考图/原始立绘/；app.js 文案改 生成源（…）/ 口径 |
+| R18-F8 | 文档 | 已复核 | 挂起 | docs/002 §11.7 槽位枚举 views/{front,left,right,back,tpose} 缺 … | 计划：docs/002 §11.7 槽位枚举补 lineart（或在文档写明 lineart 属可选槽） |
+| R21-F5 | 工具 | 待复核 | 采纳 | run.py flowcheck 是孤儿命令：flowcheck.py 存在且 doctor --asset 进程内… | run.py 新增顶层 flowcheck 子命令（复用 _run_flowcheck；显式错路径 SystemExit 而非静默 SKIP）；实测 `run.py flowcheck 千恋万花-常陆茉子` 正常出 S0–S4 并按首个亮红返回 1（此前 invalid choice） |
+| R21-F6 | 工具 | 待复核 | 挂起 | OBJ 解析 4 份独立实现：rigcheck_util.load_obj_faces 权威版之外，part_pee… | 计划：下一轮：part_peek 收敛到 load_obj_faces（逐字重复先收）；渲染样板下沉 riglib 要对照测试证明不减可读性再动 |
+| R21-F7 | 文档 | 已复核 | 挂起 | 「asset.json 当前交付文件」四种叫法并存：交付指针(10文件)/主指针(8)/当前指针(18)/指针件(2… | 计划：下一轮：术语定一词落 docs/README 术语节，502 补进迁移清单；全仓统一替换放最后（改动面大，先立词再刷） |
+| R21-F8 | 文档 | 待复核 | 挂起 | 文档状态自相矛盾无检查器：docs/126 标题「问题已修复」但正文固化清单三步未完成；docs/133「八、未做」… | 计划：下一轮：先人工清 126/133 两处矛盾；检查器（标题状态栏 vs 下一步清单交叉校验）等出现第三例再立项，避免为两例写解析器 |
+| R21-F9 | 工具 | 待复核 | 采纳 | reports/_tmp_layout138.json 在 git 跟踪中（git ls-files 命中），属临时… | git rm 跟踪件 reports/_tmp_layout138.json（caf43e3 误入的 layout 快照）；.gitignore 加 `_tmp_*`/`_work_verify_*` 防再入库；盘上未跟踪的 _work_verify_152 与 _tmp_* 渲染件已确认不存在，无需清理 |
 <!-- /auto -->
 
 ## 四、分类覆盖（生成块 `critique-coverage`）
@@ -103,9 +115,9 @@
 | 形变 | 0 | 0 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 36 | 7 |
-| 工具 | 101 | 21 |
-| 流程 | 13 | 5 |
+| 文档 | 46 | 11 |
+| 工具 | 126 | 23 |
+| 流程 | 17 | 6 |
 <!-- /auto -->
 
 ## 五、开新一轮锐评怎么做

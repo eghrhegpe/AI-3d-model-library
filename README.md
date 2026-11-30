@@ -5,6 +5,7 @@
 并保留从原始立绘、生成网格到绑定成品的过程材料。
 
 **这里保存的不只是模型，还有可复用的制作经验**：成功路线、失败试验、判据与工具都沉淀在项目文档中。
+项目灵感来自AI对抗赛，各语言模型能否在视觉能力有限的情况下，纯靠算法，协作跑通3D绑定全流程呢,待本仓库慢慢开发。
 
 ## 馆藏现状
 
@@ -37,6 +38,7 @@
 ## 收录标准：四道闸门
 
 所有完成绑定与动画的资产都按同一口径验收，不用“看起来还行”代替可复核的读数。
+注意：能依靠原始立绘跑通**通过智能网格生成单件3D模型**模型，难点在于分件，如果四边面的P键连通不可靠，会大大降低AI绑定权重的可靠性。
 
 | 检查 | 不通过的含义 |
 |---|---|
@@ -104,7 +106,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->105<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->117<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
@@ -114,6 +116,7 @@ python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 
 `--poses` **必带**（否则形变步只跑 `.blend` 侧、Rigify 约束挡住时空跑判过，正是「`.blend` ≠ GLB」要防的事）。
 不合格但不知原因：`run.py audit` / `run.py where`；全树状态刷新：`run.py status`；提交前体检：`run.py doctor`。
+重跑会洗掉 `known_limits`、`--gate` 必须指向当前 GLB 等坑，见 [AGENTS.md](AGENTS.md) 出库节。
 
 ## AI 协作入口
 

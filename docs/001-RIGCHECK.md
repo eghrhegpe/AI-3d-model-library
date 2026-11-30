@@ -391,7 +391,7 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 
 `_rigcheck/`（脚本 + `reports/*.json|png`）和根仓库（`*.md` + `asset.json`）都只收文本。
 12 GB 的 `.blend`/`.glb` 不进 git（全量快照会爆，且本地仓库不构成备份），
-靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数）。
+靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
 
 ```powershell
 $root='D:\GameDev\assets-3d-model'
@@ -399,7 +399,7 @@ $root='D:\GameDev\assets-3d-model'
 # 推荐直接跑 `python _rigcheck\backup_manifest.py`（同口径、无编码/转义坑，2026-11-28 固）。
 # ⚠️ 必须用 pwsh（PowerShell 7）：Windows 默认 powershell 5.1 不认 -Encoding utf8NoBOM，
 #    报 ParameterBindingException 且 Set-Content 已把旧清单截断过一次（2026-11-28 实测）。
-Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' } |
+Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' -and $_.FullName -notmatch '资产工作台改造第二环，重构资产区结构设计，模型备份' } |
   Sort-Object FullName |
   ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(),
                                   $_.FullName.Substring($root.Length+1).Replace('\','/') } |
