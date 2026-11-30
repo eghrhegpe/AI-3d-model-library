@@ -7,7 +7,11 @@
     "blend": "永不枯萎的世界与终焉之花-莲/绑定成品/lian_tri_animated.blend",
     "glb": "永不枯萎的世界与终焉之花-莲/绑定成品/lian_tri_animated.glb",
     "blend_mb": 8.2,
-    "glb_mb": 4.9
+    "glb_mb": 4.9,
+    "blend_sha": "82b744b9b8b77bc40369d25b4f9cce7ef92ed71b72ae30c53fe497fab6657ef8",
+    "glb_sha": "a8e2e08f1843d774e0002c00c64252363b572aa32131d63e67ed41dbf5af0af7",
+    "sha_src": "stamped",
+    "sha_stamped": "2026-12-01T07:59:15+08:00"
   },
   "bind": "ok",
   "known_limits": [
@@ -151,7 +155,12 @@
       "over_total": 13037,
       "over_poses_listed": 438,
       "over_src_probe": "ch_lian_deform.json",
-      "over_src_generated": "2026-11-29T09:52:42+08:00"
+      "over_src_generated": "2026-11-29T09:52:42+08:00",
+      "peak_mm": 268.47,
+      "peak_bone": "DEF-spine",
+      "peak_axis": "Z",
+      "peak_deg": -45.0,
+      "peak_gt_edge": 823
     },
     "deform_pose": {
       "named_pose_runs": 42,

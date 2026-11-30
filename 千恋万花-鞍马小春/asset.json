@@ -7,7 +7,11 @@
     "blend": "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.blend",
     "glb": "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb",
     "blend_mb": 3.1,
-    "glb_mb": 9.9
+    "glb_mb": 9.9,
+    "blend_sha": "8ed1a103d30f9654d32eecb6259ec3bf16fc59bbc11955f96e5d43d20707842d",
+    "glb_sha": "0e2720c270127c17d089a79da0448ffce142382b7672ad6c0f6557dd2fd63f16",
+    "sha_src": "stamped",
+    "sha_stamped": "2026-12-01T07:59:15+08:00"
   },
   "bind": "ok",
   "known_limits": [
@@ -147,7 +151,12 @@
       "over_total": 86552,
       "over_poses_listed": 438,
       "over_src_probe": "ch_koharu_deform.json",
-      "over_src_generated": "2026-11-29T17:40:41+08:00"
+      "over_src_generated": "2026-11-29T17:40:41+08:00",
+      "peak_mm": 169.43,
+      "peak_bone": "DEF-thigh.R",
+      "peak_axis": "Z",
+      "peak_deg": 45.0,
+      "peak_gt_edge": 3018
     },
     "deform_pose": {
       "named_pose_runs": 42,

@@ -7,7 +7,11 @@
     "blend": "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.blend",
     "glb": "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.glb",
     "blend_mb": 5.8,
-    "glb_mb": 5.4
+    "glb_mb": 5.4,
+    "blend_sha": "46c9f983e8c6c306526398371cc365c58fa7032987990bac0de94487a5280d5e",
+    "glb_sha": "ad315657206aace4825661c585df2fedd50e8578c771e943dfb7903b4a0b7a4f",
+    "sha_src": "stamped",
+    "sha_stamped": "2026-12-01T07:59:15+08:00"
   },
   "bind": "ok",
   "known_limits": [
@@ -145,7 +149,12 @@
       "over_total": 19515,
       "over_poses_listed": 438,
       "over_src_probe": "unicorn_tripo_deform.json",
-      "over_src_generated": "2026-11-29T10:20:23+08:00"
+      "over_src_generated": "2026-11-29T10:20:23+08:00",
+      "peak_mm": 107.18,
+      "peak_bone": "DEF-spine",
+      "peak_axis": "Z",
+      "peak_deg": -45.0,
+      "peak_gt_edge": 873
     },
     "deform_pose": {
       "named_pose_runs": 42,

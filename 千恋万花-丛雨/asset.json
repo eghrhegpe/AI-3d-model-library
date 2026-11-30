@@ -7,7 +7,11 @@
     "blend": "千恋万花-丛雨/绑定成品/congyu_sym_animated.blend",
     "glb": "千恋万花-丛雨/绑定成品/congyu_sym_animated.glb",
     "blend_mb": 2.9,
-    "glb_mb": 3.2
+    "glb_mb": 3.2,
+    "blend_sha": "c7d339ff334f9e0a443874e515b44ca699c4b67ba31a28d4e5e2ea7cdfbfa997",
+    "glb_sha": "ed005377a8b0ede71adac70740df4fbb5fa75f6f017cd3f98c4b06c903d2dc30",
+    "sha_src": "stamped",
+    "sha_stamped": "2026-12-01T07:59:14+08:00"
   },
   "bind": "ok",
   "known_limits": [
@@ -146,7 +150,12 @@
       "over_total": 53281,
       "over_poses_listed": 438,
       "over_src_probe": "probe_frame_congyu_sym.json",
-      "over_src_generated": "2026-11-29T17:27:52+08:00"
+      "over_src_generated": "2026-11-29T17:27:52+08:00",
+      "peak_mm": 95.35,
+      "peak_bone": "DEF-upper_arm.L",
+      "peak_axis": "X",
+      "peak_deg": -45.0,
+      "peak_gt_edge": 1073
     },
     "deform_pose": {
       "named_pose_runs": 42,

@@ -59,7 +59,7 @@ python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 
 按序跑 结构 → 绑定 → 形变 → 动作 → `asset.json`，`status` 由事实推导，BLOCKED 时退出码 1。
 不合格但不知道原因：`run.py audit --blend x.blend`（硬分段/错绑）、`run.py where --blend x.blend --bone chest`（定位到边）。
-整棵树结构闸门：`python _rigcheck\run.py gate .`
+结构闸门（只扫资产目录；生成源件另列「素材」不计判定、读数仍进 gate.json，`--all` 恢复真实全树，见 `docs/191`）：`python _rigcheck\run.py gate .`
 全树状态刷新（不跑 Blender，秒级）：`python _rigcheck\run.py status`——红=成品或输入丢失（退出码 1），
 机读数据落 `_rigcheck/reports/status.json`；与手写状态冲突时以它为准（`docs/003-PIPELINE.md` 推进规则 4）。
 接手资产先看现状：`run.py brief . --asset X`（秒级不开 Blender）；观感裁定要图：`run.py shots --glb x.glb`（只渲不判，见 `docs/110`）。
@@ -71,8 +71,12 @@ python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 **锐评结论一律进台账**：唯一存放处 `_rigcheck/reports/critique/ledger.json`，人读索引 `docs/critiques/README.md`，
 校验 `run.py critique .`（已挂进 `doctor`）。四条规矩与八字域分类见该文件头部；
 **数值类锐评结论不直接采信**，回 `blender -b` 复核后再进编号文档；**锐评只读，不得直接改交付件与 `asset.json`**。
-**「重导过没重固化」黄标看 sha256 不只看 mtime**（2026-11-29 实测批量拷贝顶高 mtime 假警 8/8）：
-内容与 `backup_manifest.sha256` 一致 = 只是被拷贝过，不报警（`stale = "copy_only"`）。
+**「重导过没重固化」认 `asset.json` 的冻结指纹，不认备份清单**（2026-12-01 修正）：
+判据基准是 `files.glb_sha/blend_sha`（`deliver`/`manifest` 随读数一起冻结，`sha_src=freeze`）——
+`backup_manifest.sha256` 会被 `doctor` 全树重算，只比它等于自证，真重导跑一次 doctor 就洗成 `copy_only`。
+内容 = 冻结指纹而 mtime 晚 = 只是被拷贝过（`stale="copy_only"`，不报警）；内容 ≠ 冻结指纹 = `STALE_FREEZE`；
+只有清单可比 = `STALE_NO_FROZEN_SHA`；指纹是事后 `manifest.py --stamp-sha` 补的 = `STAMPED_BASELINE`
+（只覆盖补写以来，**别读成「肯定没重导」**，要真自证得重跑 `deliver`）。字段与证据见 `docs/194` §二。
 
 **设定图叠模型正视图**：`run.py overlay --asset X`（不给 `--ref` 自动取 `asset.json` 的 `refs.character_art`；
 `--all` 全树刷、`--check` 只比指纹秒级，退出码 1 = 有读数过期。跨版本比较前先跑 `--check`）。
@@ -169,6 +173,10 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 
 主指标是**边长绝对增量(mm)**，gate = 身高 × 0.9%。不要用拉伸比定阈值。
 **指标必须成对读**：峰值 mm 和超线边数（只盯峰值会被骗，v4 实测峰值 −59% 而超线边 +34%）。
+**台账四个数各是什么，别互相冒充**（2026-12-01 定）：`峰值 mm` = 全量姿态按 `max_mm` 取（`checks.deform_probe.peak_*`）；
+`worst[0]` = **按超线边数排序的首条**，是「撕边最多」不是「撕最大」——8 件复算 7 件低报（芳乃 64.87 vs 真 139.31），
+拿它算 ×gate 会低估一半；`over_total` = 全量 `gt_edge` 之和；`failed_poses` 语义是**超线的姿态数**（不是跑失败），
+台账另带 `over_line_poses` 显示成「超线姿态 N/M」。没固化 `peak_*` 的件回 `PEAK_NO_TOTAL`，补法同 `--backfill-over`。证据 `docs/194` §一。
 **「超线边」有两种数，标数必须带口径**：全量真值（defect json 的 `poses[].over`、asset.json 的 `over_total`）
 vs 导出样本 / `worst[:5]` 子集和——台账曾把后者当总数，8 件实测低报 3.6~16 倍；
 认探针报告**认 `worst` 指纹**（bone+max_mm+gt_edge），按文件名或 `asset` key 猜会认错轮次（`docs/181`、`docs/166` §八）。
@@ -241,6 +249,9 @@ AI 走 `/api/status`、`/api/analyze`、`/api/defect`（`docs/105`）。
 defect/animdefect 读数一律按资产分目录 `reports/defect/<资产目录名>/`——**目录即归属**，别平铺到 `reports/` 根。
 「出动作 defect 数据」按钮 → `anim_defect_export.py`（`docs/506`）：动作撕裂位置与骨归因不必重跑 blender 就能复核。
 探针读数变「哪里有问题」：`defect_export.py` + `_rigcheck/defect_viewer/` 叠加渲染（数值仍只认探针）。
+**形变界面跨资产误读窗口**：切资产后 URL 的 `data=` 不随资产改（「换资产不换读数」是既成对照设计），警告条按已加载 DATA 归属常亮 + 一键切回，别把别人的读数当本件判——修法与 P2 隐患（`poses[0]` 最坏姿态假设/缺字段白屏）见 `docs/193`。
+**UV 页认读数、不认阶段指针**（2026-12-01 改，`docs/195`）：只有 `uv_reports == 0` 才置灰（旧「指针 ≥S5」把 8 件有读数的资产锁掉 5 件，含唯一的 `DRAWCALL_BAD`）；
+热区显隐认「有没有会糊岛」、配色与岛分色图同用**绝对**阈值（旧相对中位数比值会让两张图互相打脸）；①方法轨在存量 Tripo 件恒为 `SAMPLE_FORBIDDEN`，已降为信息条——**别把它当红线**，UV 页真正有行动的是③成本轨。
 只想亲眼看视口（不产出数值）：开 GUI，`python _rigcheck\bl_bridge.py shot --out x.png`。别为了看视口去装 MCP。
 AI 要看控制台首页整幅画面：`python _rigcheck\home_shot.py --asset X`（CDP 无头截图；Edge `--screenshot` flag 对 SPA 首页是实测死路，三条看图路由与「立绘启发式归 viewer 勿迁」见 `docs/150`）。
 **AI 操作契约**（`docs/152`）：`_rigcheck/defect_viewer/contract.json` 是选择器与 URL 参数的**唯一清单**；
