@@ -92,6 +92,7 @@ defect_export 新增两块导出（`--glb` 形变模式与 `--blend`/`--obj` 结
 
 - `uvs`：逐顶点首环 UV（`uvl.data[li].uv`，seen_uv 防重复写）。GLB 导入后 UV 与快照网格顶点同序，无需重映射。
 - `textures`：bpy.data.images 里 ≤8MB 的图直接 base64 内嵌（>8MB 留空只出 UV 线框——viewer 保持零外部依赖，不碰磁盘路径）。
+  **【2026-12-01 作废】** 内联 base64 改成**贴图外置为读数同目录边文件**，JSON 只留 `name/w/h/img`，viewer 按 JSON 自身 URL 解兄弟路径取图，serve 侧 `tex_dims` 改读 `w/h`。理由：同一张 4K JPEG 被内联两次占掉工具仓 pack 的 9 MB，而像素本是模型件的一部分。规矩与验证见 `183`。
 
 viewer 右上新增「UV+贴图」开关：420px 面板，贴图做底图，UV 三角线框按连通块着色
 （golden-ratio hue），退化 UV 三角减细。用途：**岛密度/碎岛/贴图错区一眼读**
