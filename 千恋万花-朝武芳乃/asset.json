@@ -1,0 +1,291 @@
+{
+ "asset": "千恋万花-朝武芳乃",
+ "kind": "character",
+ "source": "",
+ "generated": "2026-11-29T12:46:07+08:00",
+ "files": {
+  "blend": "千恋万花-朝武芳乃\\绑定成品\\fangnai_sym_animated.blend",
+  "glb": "千恋万花-朝武芳乃\\绑定成品\\fangnai_sym_animated.glb",
+  "blend_mb": 2.7,
+  "glb_mb": 4.3
+ },
+ "bind": "ok",
+ "known_limits": [
+  "ARP深度修复对称重绑线(fangnai_sym_animated):马尾侧偏致ARP右臂关节标错(腕z0.300/手尖z0.013),镜像左侧关节修复;idle 1.41mm/walk 5.49mm/afraid 0.0mm 全0超线;见docs/103侧偏章节"
+ ],
+ "geometry": {
+  "vertices": 50040,
+  "triangles": 48512,
+  "materials": 1,
+  "images": 1,
+  "height_m": 1.0012,
+  "up_extent": [
+   0.4227,
+   1.0012,
+   0.3192
+  ]
+ },
+ "rig": {
+  "skins": 1,
+  "joints": 73,
+  "max_influences": 4,
+  "weight_sum_range": [
+   1.0,
+   1.0
+  ],
+  "unweighted_vertices": 0,
+  "animations": [
+   "afraid_retarget",
+   "idle",
+   "walk_cycle"
+  ],
+  "morph_targets": 0
+ },
+ "checks": {
+  "glb_gate": {
+   "verdict": "PASS",
+   "findings": []
+  },
+  "deform_probe": {
+   "armature": "RIG-Fangnai_Sym_Rig",
+   "poses_run": 438,
+   "failed_poses": 230,
+   "poses_blocked": 0,
+   "blocked_bones": [],
+   "gate_mm": 9.01,
+   "height_m": 1.0012,
+   "worst": [
+    {
+     "bone": "DEF-thigh.L",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 385.49,
+     "p99_mm": 13.15,
+     "gt_edge": 1308,
+     "gt_2x": 690
+    },
+    {
+     "bone": "DEF-thigh.R",
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 380.86,
+     "p99_mm": 12.8,
+     "gt_edge": 1269,
+     "gt_2x": 697
+    },
+    {
+     "bone": "DEF-thigh.L",
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 421.11,
+     "p99_mm": 13.19,
+     "gt_edge": 1199,
+     "gt_2x": 694
+    },
+    {
+     "bone": "DEF-thigh.R",
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 382.79,
+     "p99_mm": 12.31,
+     "gt_edge": 1199,
+     "gt_2x": 656
+    },
+    {
+     "bone": "DEF-thigh.L",
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 375.21,
+     "p99_mm": 12.22,
+     "gt_edge": 1188,
+     "gt_2x": 687
+    }
+   ],
+   "bone_axis_outside": [
+    {
+     "bone": "DEF-shoulder.L",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 545.46
+    },
+    {
+     "bone": "DEF-breast.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 285.41
+    },
+    {
+     "bone": "DEF-f_middle.03.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 57.25
+    },
+    {
+     "bone": "DEF-f_ring.03.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 52.23
+    },
+    {
+     "bone": "DEF-f_pinky.02.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 48.65
+    },
+    {
+     "bone": "DEF-f_pinky.01.R",
+     "outside": 5,
+     "stations": 5,
+     "max_dist_mm": 48.43
+    }
+   ],
+   "roll_flags": [
+    {
+     "bone": "DEF-toe.L",
+     "parent": "DEF-foot.L",
+     "z_angle_deg": 159.3
+    },
+    {
+     "bone": "DEF-toe.R",
+     "parent": "DEF-foot.R",
+     "z_angle_deg": 159.3
+    },
+    {
+     "bone": "DEF-f_pinky.01.L",
+     "parent": "DEF-hand.L",
+     "z_angle_deg": 150.1
+    },
+    {
+     "bone": "DEF-f_pinky.01.R",
+     "parent": "DEF-hand.R",
+     "z_angle_deg": 150.1
+    }
+   ]
+  },
+  "deform_pose": {
+   "named_pose_runs": 42,
+   "named_pose_failed": 42,
+   "named_pose_skipped": 1,
+   "named_pose_blocked": 0,
+   "worst": [
+    {
+     "pose": "walk",
+     "bones": [
+      "DEF-thigh.L",
+      "DEF-thigh.L.001",
+      "DEF-thigh.R",
+      "DEF-thigh.R.001",
+      "DEF-upper_arm.L",
+      "DEF-upper_arm.L.001",
+      "DEF-upper_arm.R",
+      "DEF-upper_arm.R.001"
+     ],
+     "axis": "X",
+     "deg": 45.0,
+     "max_mm": 221.51,
+     "p99_mm": 21.06,
+     "gt_edge": 2429,
+     "gt_2x": 1114
+    },
+    {
+     "pose": "walk",
+     "bones": [
+      "DEF-thigh.L",
+      "DEF-thigh.L.001",
+      "DEF-thigh.R",
+      "DEF-thigh.R.001",
+      "DEF-upper_arm.L",
+      "DEF-upper_arm.L.001",
+      "DEF-upper_arm.R",
+      "DEF-upper_arm.R.001"
+     ],
+     "axis": "Z",
+     "deg": -45.0,
+     "max_mm": 239.48,
+     "p99_mm": 19.4,
+     "gt_edge": 2180,
+     "gt_2x": 1042
+    },
+    {
+     "pose": "walk",
+     "bones": [
+      "DEF-thigh.L",
+      "DEF-thigh.L.001",
+      "DEF-thigh.R",
+      "DEF-thigh.R.001",
+      "DEF-upper_arm.L",
+      "DEF-upper_arm.L.001",
+      "DEF-upper_arm.R",
+      "DEF-upper_arm.R.001"
+     ],
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 340.48,
+     "p99_mm": 22.46,
+     "gt_edge": 2088,
+     "gt_2x": 1101
+    },
+    {
+     "pose": "walk",
+     "bones": [
+      "DEF-thigh.L",
+      "DEF-thigh.L.001",
+      "DEF-thigh.R",
+      "DEF-thigh.R.001",
+      "DEF-upper_arm.L",
+      "DEF-upper_arm.L.001",
+      "DEF-upper_arm.R",
+      "DEF-upper_arm.R.001"
+     ],
+     "axis": "Z",
+     "deg": 45.0,
+     "max_mm": 233.94,
+     "p99_mm": 18.88,
+     "gt_edge": 2057,
+     "gt_2x": 988
+    },
+    {
+     "pose": "torso_twist",
+     "bones": [
+      "DEF-spine",
+      "DEF-spine.001",
+      "DEF-spine.002",
+      "DEF-spine.003",
+      "DEF-spine.004",
+      "DEF-spine.005",
+      "DEF-spine.006"
+     ],
+     "axis": "X",
+     "deg": -45.0,
+     "max_mm": 110.96,
+     "p99_mm": 17.02,
+     "gt_edge": 1939,
+     "gt_2x": 872
+    }
+   ]
+  },
+  "anim_probe": {
+   "armature": "RIG-Fangnai_Sym_Rig",
+   "gate_mm": 9.01,
+   "frames_sampled": 63,
+   "by_action": {
+    "afraid_retarget": {
+     "max_mm": 0.0,
+     "frames": 16,
+     "worst_frame": null
+    },
+    "idle": {
+     "max_mm": 1.41,
+     "frames": 31,
+     "worst_frame": 28
+    },
+    "walk_cycle": {
+     "max_mm": 5.49,
+     "frames": 16,
+     "worst_frame": 52
+    }
+   }
+  }
+ },
+ "status": "PASS_WITH_LIMITS"
+}
