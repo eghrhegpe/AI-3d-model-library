@@ -20,7 +20,7 @@
 | 项 | 标准 | 出处 |
 |---|---|---|
 | 骨架 | VRM 1.0 humanoid：55 根可映射骨，其中**15 根必需**（hips/spine/head + 四肢各三段 ×2），手指 30 根可选但必须按父子链完整出现 | vrm-specification / vrm.dev |
-| 姿态与单位 | rest = **T-pose**，朝 **+Z**（VRM 0.x 是 −Z）；骨上无旋转无缩放；右手系 Y-up；**1 单位 = 1 米** | vrm.dev |
+| 姿态与单位 | rest = **T-pose**，朝 **−Z**（VRM 0.x 口径 = Blender 里朝 **+Y**）；骨上无旋转无缩放；右手系 Y-up；**1 单位 = 1 米**。~~原写「朝 +Z（VRM 1.0）」~~：2026-11-30 实测全仓 8 件交付件一致朝 −Z，改判据跟随实物（`docs/172`）；要改用 +Z 需整批补 180° 偏航并重跑探针 | VRM 0.x spec / 本仓实测 |
 | 蒙皮 | glTF 只支持 LBS，`JOINTS_0` 是 vec4 → **每顶点最多 4 骨**，权重和 = 1.0 | Khronos glTF Tutorial |
 | 命名 | MMD 半标准（センター/上半身2/腕捩/ひじ/手首…）与 VRM/Unity Humanoid 有两处语义错位，见下方注 | MMD bone SDK / babylon-mmd |
 

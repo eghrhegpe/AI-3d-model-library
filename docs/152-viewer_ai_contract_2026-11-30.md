@@ -56,7 +56,7 @@
 `_rigcheck/defect_viewer/contract.json`：**静态 testid 84 个 + 动态 testid 7 个 + URL 参数 5 个**。
 > 计数为当时快照；2026-11-30 R160 后已扩至 98/7/7 并新增 `js_api` 段（`window.__V` 契约），见 `docs/160`。
 命名约定：`vw-` 前缀 + 语义（`vw-asset-select`、`vw-defect-stats`、`vw-edge-row`）。
-静态清单 = index.html 里恒定存在的元素；动态清单 = app.js 运行期生成的条目（同一 testid 多次出现，
+静态清单 = index.html 里恒定存在的元素，**或由 app.js 的 spec 数组声明一次、运行时生成的按钮**（后者称「生成式静态」：`testid: 'vw-quad-btn'` 字面量在代码里，DOM 由 `V_TAB_SPECS` 构建，见 `docs/164`；运行时仍按 static 清单逐个查活 DOM，故契约强度不降）；动态清单 = app.js 运行期生成的条目（同一 testid 多次出现，
 用各自的 `data-*` 区分：`vw-pose-item` 配 `data-pose-index`、`vw-variant-card` 配 `data-name`、
 `vw-asset-card`/`vw-drawer-item` 配 `data-dir`、`vw-source-card` 配 `data-f`、`vw-anim-card` 配 `data-file`）。
 
@@ -99,8 +99,8 @@ window.__viewerReady    // 首屏就绪信号（脚本等它，不 sleep 猜）
 
 | 闸门 | 判什么 | 挂哪 |
 |---|---|---|
-| `doctor/viewer_ai_contract`（`run.py`） | 静态：清单里的 testid 在 index.html **恰好一次**；动态：在 app.js 有生成点；**漂移**：页面出现但清单外的 testid 判红；URL 参数双向对齐 | `run.py doctor` |
-| `viewer_contract_check.py`（新工具） | 运行时：真浏览器（headless Edge + CDP）里 8 项——静态 testid 全在活 DOM、快照可读、`?pose=` 落位、`?off=` 还原、读数已加载、读数表有文本、折叠态也读得到、表行可寻址、`setPose()` 写回 URL。**R160 加 3 项**：`__V` 成员可调用、快照字段齐全、全局量存在（12 项，见 `docs/160`） | 命令行，退出码 1 = 不通过 |
+| `doctor/viewer_ai_contract`（`run.py`） | 静态：清单里的 testid 在 index.html **恰好一次**，或（0 次时）在 app.js 的 spec 数组里以 `testid: 'x'` 字面量声明**恰好一次**（生成式静态，重复声明也红）；动态：在 app.js 有生成点；**漂移**：页面出现但清单外的 testid 判红（`${...}` 模板占位符除外，其具体值由 spec 字面量登记）；URL 参数双向对齐 | `run.py doctor` |
+| `viewer_contract_check.py`（新工具） | 运行时：真浏览器（headless Edge + CDP）里 8 项——静态 testid 全在活 DOM、快照可读、`?pose=` 落位、`?off=` 还原、读数已加载、读数表有文本、折叠态也读得到、表行可寻址、`setPose()` 写回 URL。**R160 加 3 项**：`__V` 成员可调用、快照字段齐全、全局量存在（12 项，见 `docs/160`）；**163 加 1 项**：形变页 tab 声明与 DOM 一致（读 `window.__dTabAudit`，缺按钮 / testid 改名 / `aria-controls` 指错 / 缺 `role=tabpanel` / 多出未登记按钮都红）→ 现 13 项 | 命令行，退出码 1 = 不通过 |
 
 `doctor/viewer_ai_contract` 判红而不是告警：契约的意义就是「脚本敢照着写」，漂了就等于契约失效。
 

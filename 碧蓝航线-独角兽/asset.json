@@ -152,7 +152,11 @@
           "parent": "DEF-foot.R",
           "z_angle_deg": 171.5
         }
-      ]
+      ],
+      "over_total": 6247,
+      "over_poses_listed": 438,
+      "over_src_probe": "unicorn_deform.json",
+      "over_src_generated": "2026-11-29T09:26:13+08:00"
     },
     "deform_pose": {
       "named_pose_runs": 42,

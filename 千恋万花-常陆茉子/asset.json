@@ -152,7 +152,11 @@
           "parent": "DEF-foot.R",
           "z_angle_deg": 151.2
         }
-      ]
+      ],
+      "over_total": 105733,
+      "over_poses_listed": 438,
+      "over_src_probe": "matsuri_tripo_deform.json",
+      "over_src_generated": "2026-11-30T17:13:53+08:00"
     },
     "deform_pose": {
       "named_pose_runs": 42,

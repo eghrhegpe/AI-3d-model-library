@@ -143,7 +143,11 @@
           "max_dist_mm": 113.84
         }
       ],
-      "roll_flags": []
+      "roll_flags": [],
+      "over_total": 86552,
+      "over_poses_listed": 438,
+      "over_src_probe": "ch_koharu_deform.json",
+      "over_src_generated": "2026-11-29T17:40:41+08:00"
     },
     "deform_pose": {
       "named_pose_runs": 42,
