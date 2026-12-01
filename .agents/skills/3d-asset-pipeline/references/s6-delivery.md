@@ -1,0 +1,50 @@
+# S6 · 交付出库 / 验收指针 / 多服饰 / 控制台
+
+## 入口（一条命令）
+
+```
+python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资产目录\asset.json --poses
+```
+
+`--poses` **必带**；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉（docs/003 S2）。
+交付物 `.blend/.glb` 复制进 `绑定成品/`，`asset.json.files` 指仓库内相对路径。
+
+## asset.json 指针（别被洗掉）
+
+- `files.blend/glb` + sha：交付本体；`known_limits`：已知限制（重跑会洗，必须 `--note` 带）。
+- `files.gen_version/gen_fbx/gen_obj/gen_outfit`：生成源基准版指针（docs/714/717）；
+  `status_scan` 验存在（`GEN_SRC_MISSING` 红旗），`manifest` 整份重建时保留 `gen_*` 键。
+- `refs.outfits.<服装>`：每套服装的 character_art + views 五槽位；主服装在顶层 `refs.character_art`。
+- **状态词规范**：选版写「基准版」不写「最优/最终」（docs/148/717）。
+
+## 多服饰（第二套进门）
+
+同角色第二套服装撞五个单服装假设——断点矩阵 docs/715：
+
+| 链 | 修法 |
+|---|---|
+| 参考图/叠加 | `overlay --outfit` 取服装基准；`--ref-art` 只写顶层、第二套走 `--ref-view` |
+| 变体读数/Δ | 跨生成源同名件加源前缀（`「服装·源名」`），变体页显示资产相对路径 |
+| 状态/闸门 | 服装层内 `生成源（…）` 在 glb_gate 仍是 `zone=source`，不计交付 |
+| 交付指针 | 资产卡/S0 顶层主指针优先、`refs.outfits` 兜底（旧逻辑把旁套当主服装） |
+| 参考图串台 | `implicit_main_outfit` 补隐式 tab，推测图归属认「注册过 or 含参考图/」（docs/716） |
+
+第二套立绘：`manifest.py --ref-view 服装.character_art=REL`（docs/715）。
+
+## 验收与观感
+
+- 数字出门：`docs/001` 判据 + `_rigcheck/reports/*.json` 读数。
+- 观感固定图：`python _rigcheck\run.py shots --glb x.glb`（docs/110，用法与渲染坑）。
+- 缺陷定位：`docs/105` defect_export 三条命令 + 三叠加页，X 光看超线边挂哪根骨。
+- 控制台：`python _rigcheck\run.py serve` → http://127.0.0.1:8123。
+
+## 停止条件
+
+- 指针全部 `exists=True`、零 `GEN_SRC_MISSING`/`DELIVERABLE_MISSING`、
+  形变双口径过闸、`run.py status` 全树正常 → 交付完成。
+- `known_limits` 非空必须如实写进交付说明，不许隐藏（用户要第一时间知道问题）。
+
+## 详读指针
+
+`docs/003` S2/S6 · `docs/001` 验收判据 · `docs/110` shots · `docs/105` 查看器 ·
+`docs/138` 存储 v2 · `docs/713/715/716` 多服饰 · `docs/714/717` 生成源指针与选版表述。

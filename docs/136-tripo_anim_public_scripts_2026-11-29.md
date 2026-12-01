@@ -56,6 +56,24 @@ blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset �
 **原脚本留档**：9 份手抄脚本改前归档到各资产 `.work/tripo_redo/_orig/`，
 原地文件换成指向公共脚本的薄壳（旧调用路径不变）。
 
+### 补记（2026-12-02）：这张表当天有效，两天后被收敛改坏，现已复验 9/9
+
+**别把上面这张表当「重跑就能复现交付件」的尺子**，两个原因，都是实测：
+
+1. **`tripo_move_to_sym.py` 在 11-30 的 R16 收敛里被改坏过**：`160f1a9` 把挂轨循环换成 `riglib.nla_add()` 时，
+   把循环内的 `fr = act.frame_range` 一起删了，而紧跟的 `print` 还在读 `fr` → **此后该脚本一跑即 NameError**，
+   而 `py_compile` 与当时全部 toollint 规则都是绿的（语法没错，只是名字没绑）。
+   崩溃点在 `save_as_mainfile`/`export_glb` **之前**，所以没产出半成品件。修复后逐件重跑，
+   **9/9 与本文登记的指纹逐字节相同**（机读件 `reports/tripo_public_scripts_recheck_2026-12-02.json`）——
+   即补回那行没有改变任何输出，只是让它重新跑得完。**§五 那条纪律这次是自己没被执行**：纪律写了「改公共脚本先跑对拍」，
+   但没有闸；现已补成 toollint 规则 12（`unbound_scan.py`，见 `215` §五）。
+2. **现交付件比脚本产物多两段动画**：四件的 `绑定成品/*_sym_animated.glb` 解 `animations[]` 都是 5 段
+   （`afraid/agree/angry_01/idle/walk`），而旧 blend 里只有 3 个 action（`bpy.data.actions` 实测）——
+   多出的 `afraid_retarget`/`agree_retarget` 来自 `134`/`135` 的补齐轮，那两轮**没回头更新本脚本的配置表**。
+   所以本表指纹认的是 `.work/tripo_redo/` 的 3 段产物，**与现交付指针必然不等**（丛雨 `567508f2728d` vs `ed005377a8b0`，
+   芳乃/小春/芦花同形）。要一键复现现交付件得再走追加动画那两步。
+
+
 ## 四、还剩哪些手抄（下一批候选，同一套方法）
 
 | 脚本 | 份数 | 备注 |

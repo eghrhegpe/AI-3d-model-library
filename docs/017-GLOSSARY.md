@@ -56,6 +56,7 @@ PY
 | 规范词 | 真源 | 人读 | 界面 |
 |---|---|---|---|
 | **资产与读数台账** | `_rigcheck/reports/status.json`（`run.py status`） | `README.md` 现状表（生成块 `auto:assets-status`） | 控制台「台账 → 资产总览」 |
+| ↳ 别名 | **「状态台账」**（`AGENTS.md` 用） | 指同一东西 | 说「状态台账」= 本行「资产与读数台账」，别另造 |
 | **锐评结论台账** | `_rigcheck/reports/critique/ledger.json` | `docs/critiques/README.md`（`auto:critique-*`） | 控制台「台账 → 锐评台账」（**只读**，`/api/critique`） |
 
 写路径只有 `critique_log.py --add-round/--add-finding/--set-status`；界面与脚本一律不许写台账。

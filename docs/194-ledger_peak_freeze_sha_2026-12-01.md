@@ -96,7 +96,7 @@ python _rigcheck\run.py status .   # 台账字段：deform_summary.peak_mm / ove
   存量件缺 `peak_*`/`over_total` 各发一条点名补法的黄旗、`api_view` 坏 JSON 降级、
   `--set-status` 六种坏处置在落盘前拒写且不改台账 + 采纳清 plan / 挂起保留欠账）。
 - 全套 `python -m unittest discover -s _rigcheck` 42 项：仅 `test_regression/test_ledger_evidence_is_shippable`
-  1 红，**存量红**（工具仓 `17de6e4` 全局忽略 `*.png` 后，台账里 PNG 证据必然判红，与本轮无关）。
+  1 红，**存量红**（工具仓 `941a53a` 全局忽略 `*.png` 后，台账里 PNG 证据必然判红，与本轮无关）。
 - viewer：`viewer_js_syntax`（6 JS ESM check 0 失败）、`viewer_ai_contract`（静态 146 + 动态 23 testid 对齐）、
   `viewer_a11y_contract` 全绿；运行时 `viewer_contract_check.py` 19/19、`viewer_a11y_check.py` 13/13 通过
   （`AGENTS.md` 写的「a11y 14 项」是连「全通过」汇总行一起数的行数，项数认这里的 13）。

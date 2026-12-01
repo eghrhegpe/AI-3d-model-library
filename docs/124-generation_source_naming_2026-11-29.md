@@ -153,7 +153,7 @@ python _rigcheck\manifest.py --asset ch_leina --kind character --source "混元3
     --blend ... --glb ... --gate ... --probe ... --bind ok --out 千恋万花-蕾娜\asset.json ^
     --gen vendor=hunyuan --gen model=3.0 --gen topology=triangle --gen job=<job_id> ^
     --gen "ref=千恋万花-蕾娜/和服-三视图/蕾娜-T姿态.png" --gen cost=40 --gen pbr=true ^
-    --gen-variant "obj原始模型（混元3d-3.0）/蕾娜-混元v1.obj|rigfit OK|1 连通块 0 边界边"
+    --gen-variant "千恋万花-蕾娜/生成源（混元3d-3.0）/蕾娜-混元v1.obj|rigfit OK|1 连通块 0 边界边"
 ```
 
 三条口径：

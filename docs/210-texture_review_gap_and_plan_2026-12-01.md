@@ -1,0 +1,90 @@
+# 210 · 贴图审核：现状盘点与落地路线（2026-12-01）
+
+> 缘起：用户要「奇思妙想一下如何解决贴图 GUI 审核任务」，随即自己点破要害——
+> 「好像连 py 脚本都没准备吧，贴图要核对什么来着」。本文回答两问：
+> **贴图审核到底核对什么（判据早写全了）**、**哪些有脚本哪些是空白（缺的不是能力，是收编）**。
+> 证据来自三个只读子代理的并行盘点（脚本侧 / 判据侧 / GUI 架构侧），本文只做汇总与决策，不重复原文。
+
+## 一、核心结论：不是从零造，是补齐 A 组的机器读数
+
+贴图判据在本仓**早已写全**，分两层、互不覆盖：
+
+- **B 组 · S5 三问块**（`glb_uv_peek.py` 自动出码）：岛数 / texel 密度 / 材质数→draw call / 2的幂 / 显存。
+  这层**早就有脚本**，门槛值单源在 `rigcheck_util.py:25-46`。判据全文见 `docs/192`§二、`docs/139`§六。
+- **A 组 · S3.5 桥接**（人工核对，落 `S3.5检查.json`）：PBR 四件套 / UV 利用率 / 接缝可见性 /
+  去光照开关 / 分辨率档位 / 四视图复核。判据全文见 `docs/204`§二、`web-uv-texture.md` 停止条件。
+
+**缺的精确坐标**：A 组里「本该能机器读」的几项——**PBR 槽位齐不齐、外链贴图闭合、散图尺寸**——
+判据写得清清楚楚，却**一个都没有对应的 py 脚本去出读数**，全压在 `S3.5检查.json` 手填。
+手填最容易糊弄、也最不能进 GUI。所以「连 py 脚本都没准备」这句是准的，缺的是**收编**不是**能力**。
+
+## 二、判据 × 脚本现状矩阵（哪些能机器读、哪些只能人眼）
+
+| 判据项 | 数据源 | 现状 | 能否自动化 |
+|---|---|---|---|
+| PBR 四件套齐不齐（baseColor/normal/emissive/occlusion） | GLB `materials[].xxxTexture` 字节 | **全仓 grep 零命中**，`glb_uv_peek` 只认 `baseColorTexture` 当代表 | ✅ 新探针能做 |
+| 外链贴图闭合（未 pack 的 `uri` 静默填零→假 0 texel 密度） | `images[].bufferView` 有无 | 现状静默填 `(0,0)`，无报错分支 | ✅ 新探针能做 |
+| 尺寸 / 2的幂 / 材质数 / 显存 | 已有 `image_size()`+`grade()` | ✅ 已自动化 | 复用 |
+| UV 岛数 / texel 密度 / draw call | `glb_uv_peek` | ✅ 已自动化 | 已有 |
+| 散图孤儿清点 | 资产区 919 PNG+426 WEBP+148 JPG+11 BMP | `image_size()` **只解 PNG+JPEG**，WEBP/BMP 连尺寸都解不了 | ⚠️ 要扩格式 |
+| UV 利用率 / 接缝可见性 / 去光照 / 四视图 | 目检 | 零脚本 | ❌ 只能人眼 |
+
+**关键判断**：别试图把 A 组全自动化。接缝落在不在领口、四视图有没有跑色，机器判不了；
+硬做就是 `602` 那批「当检查脚本用」的翻版。GUI 正确定位 = **机器读的出读数条，人眼核对给
+一张带标注的渲染图 + 勾选清单**（复用 `S3.5检查.json` 的 `detail`+`how` 结构，不编造数值）。
+
+## 三、可复用能力（别重写）
+
+GLB 侧贴图读数已有成体系的纯 Python 工具，新脚本该调这些：
+
+- `glbchunk.load/parse_strict` — GLB 容器唯一解析实现（R9-F5 定）
+- `glb_uv_peek.image_size(blob)` — 贴图字节→(宽,高)，PNG IHDR + JPEG 全 SOF 段（含 2026-12-01a 偏移修正）
+- `glb_uv_peek.grade(m)` — 三问判词，出 `verdict_code`（PASS/PASS_WITH_LIMITS/BLOCKED）
+- `glbchunk.node_world_matrices / mesh_primitives_world` — 逐 primitive 世界空间取点
+- `rigcheck_util` 全部阈值常量 — `UV_DRAWCALL_WARN/BAD`、`UV_ISLAND_GATE` 等单源 + `write_json()` 原子落盘
+
+**防坑**：`glb_probe.py` 名字像 peek 但是 **Blender 形变探针**，不是贴图工具，别误接。
+
+## 四、真正缺的（按投入产出排序）
+
+1. **PBR 槽位检查全仓空白** — normal/emissive/occlusion/sampler/flipY/KTX2 压缩零判据。**收益最确定**。
+2. **`run.py` 零贴图子命令** — 26 个子命令无 texture/texgate 入口，无统一入口/目录聚合/退出码闸门。
+3. **外链贴图静默填零** — 会算出假密度失真，无报错分支。
+4. **散图审计空白** — 资产区 1500+ 散图无清点脚本，WEBP/BMP 解不了尺寸。
+5. **POT 判定内联在 `glb_uv_peek.main()`**（462-465 行）没抽函数，复用得抄。
+
+## 五、GUI 落地路线（照 UV 页抄，最省路径）
+
+UV 页是唯一「纯读数表格 + 无 3D 依赖」的面板，整页照抄。变体页/形变页额外牵涉 3D 视口借用，不走那条。
+
+| # | 文件 | 改什么 | 照抄 |
+|---|---|---|---|
+| 1 | `js/configs.js` | `PANESET` 插键、`PAGE_META.texture`、`STAGE_MIN/STAGE_CMD` | UV 同名四条 |
+| 2 | `index.html` | rail 按钮 + `<section id="pane-texture">`（stamp+body 两块） | `pane-uv` |
+| 3 | `app.js` | `TABFN.texture = () => renderTexturePane()`；写 `renderTexturePane()` | `renderUVPane()` |
+| 4 | `app.js` | `applyGating` 加 `texture_reports===0` 置灰分支 | `uv_reports` 那条 |
+| 5 | `viewer.css` | `.tex-*` 区块 | `.uv-q/.uv-verdict/.uv-tbl` |
+| 6 | `viewer_serve.py` | `_texreports(adir)` + `do_GET` 加 `if p == "/api/texture":` | `_uvreports` + `/api/uv` |
+| 7 | 取数脚本 | `glb_texture_peek.py`；阈值进 `rigcheck_util` 后 `toollint --write-viewer-contract` | `glb_uv_peek` 的 REV+三问 |
+| 8 | `status_scan.py` | `rec["texture_reports"]` 计数 | `:734` uv_reports |
+| 9 | **`contract.json`**（最易漏） | static/dynamic testid、url_params（双向闸）、a11y.required_attrs | UV 的 12 条 + `vw-uvcv` |
+| 10 | `viewer_contract_check.py` | 生成式 DOM 加进 `deferred`，加 `?tab=texture` 导航校验 | UV 第 6 条 |
+| 11 | `docs/210` 本篇 + `docs/README.md` | 必须收录，否则 `docslint` 红 | — |
+
+### 最容易漏的自检同步点（按踩坑频率）
+
+1. **testid 双向漂移** — `contract.json` 登记了 html 没有→红；写了新 testid 没登记→也红。两边一次改齐。
+2. **static「恰好一次」** — 静态 testid 在 `index.html` 只能出现一次；`configs.js` spec 生成的字面量在 js 里恰好 1 次。
+3. **URL 参数双向闸** — `_RE_URLPARAM` 只认小写 `q.get('xxx')`，新参数漏登记=红。
+4. **`snapshot()`/`window.__V` 三向对账** — 进快照的字段必须同时登记 `js_api.snapshot_fields`。
+5. **`deferred`** — 进页才渲染的 testid 不摘出来会误判「DOM 缺」。
+6. **顶层重复导出** — `js/*.js` 跨文件同名顶层函数→整页假死（`cache.js` 的 `loadJson` 撞名踩过）。
+7. **REV 不翻=读数被判旧** — 改判据必须 `glb_*_peek.py` 的 `REV`+1，否则前端把新读数标成旧判据。
+
+## 六、决策：先动哪一刀
+
+**第一步只做 `glb_texture_peek.py` + `run.py texture`**——把 PBR 槽位/外链闭合/尺寸/2的幂/材质数
+从「纯手填」变成「机器出读数」。理由：投入最小、收益最确定（这几项 GLB 里就有字节，纯 Python 能解），
+且不碰 GUI 契约那堆易漏的自检同步点。GUI 面板等读数稳定了再照第五节抄。
+
+纯目检项（接缝/四视图/去光照）本轮不做自动化，留给 GUI 阶段的「渲染图 + 勾选清单」承载。

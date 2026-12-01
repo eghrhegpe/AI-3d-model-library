@@ -106,7 +106,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 - `run.py critique .`：0 问题（迁移后全量复核）。
 - `test_ledger_metrics.py`：39/39 全绿。
 - `viewer_contract_check.py`：3 项新断言全过；唯一红项「UV 表行切换」为存量
-  （commit `3d2ac9f`，`docs/192`），与本轮无关。
+  （commit `70e69b8`，`docs/192`），与本轮无关。
 - `viewer_a11y_check.py`：全绿（exit 0）。
 - 浏览器实测：`home_shot.py --tab ledger --q "tab=ledger&sec=crit"` 截图存证
   `_rigcheck/reports/critique_queue_2026-12-01.png`——队列、筛选、11 列、销账按钮渲染确认。

@@ -1,10 +1,15 @@
 # assets-3d-model — 3D 资产区
 
+**新 AI 入口：`.agents/skills/3d-asset-pipeline/SKILL.md`（项目级 skill，随仓库走；ZCode/兼容 agent 原生发现）。**
+任何建模资产任务先加载它——它判阶段、给命令、按一层深 references 指到 `docs/`，禁止逐篇翻 `docs/` 全树。
+本文件以下保留 always-on 硬规矩与快速上手表；证据与详细流程归 skill 的 references。
+
 进这个目录做任何交付前，**先读 `docs/`（经验全在那，索引 `docs/README.md`）**，再动 `_rigcheck/`（只放工具与数据）。
 文档分工：经验/报告/决策记录一律 `docs/*.md`；`_rigcheck/` 只留脚本 + `reports/*.json|png` 读数与渲染。
-**两仓库分治（2026-11-29 定，入口见根 `README.md`）**：本仓库（`AI-3d-model-library`）只收文档与 `asset.json`；
-`_rigcheck/` 是独立 git 仓库（`rigcheck-tools`，clone 到本目录下），脚本与 `reports/` 读数 push 到它自己的远端，
-改脚本要在 `_rigcheck/` 里单独 commit + push，别指望主仓库带走它们。
+**三仓库分治（2026-11-29 定，2026-12-02 账/料判据 + reports 分家，入口见根 `README.md`）**：本仓库（`AI-3d-model-library`）只收文档与 `asset.json`；
+`_rigcheck/`（`rigcheck-tools`）= **纯代码库**，账与料都不进；`_rigcheck/reports/` = **独立账仓**（嵌套分家，路径不变，
+viewer/docs/相对路径引用零改动），账（唯一存放处/小读数/点名例外）进它、料（探针可重跑 dump）任何库都不进——
+判据与例外见 `docs/219`；改脚本在 `_rigcheck/` 提交，数据读数在 `reports/` 里提交，别指望互相带走。
 本项目的成品资产建议采用中文文件名，但搜索工具也因此不可靠。
 开工前确认主线，并按 `docs/README.md`「每轮注意力预算」执行：一轮只回答一个主问题，
 先写范围、停止条件和读取预算；按需 Read/Grep，禁止整树或大文件全量展开。
@@ -24,7 +29,9 @@
 | 新资产绑骨前预检（BLOCKED 就别开绑） | `python _rigcheck\run.py rigfit x.obj`&nbsp;或&nbsp;`x.glb` | `docs/111` |
 | 出库交付（.blend+.glb → asset.json） | `python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资产目录\asset.json --poses` | `§出库路径` |
 | 接手/全树现状（秒级，不开 Blender） | `python _rigcheck\run.py status`；单件 `run.py brief . --asset X` | `docs/003` |
+| **多服饰资产**（同角色第二套服装） | 先读断点矩阵；叠加取服装基准 `run.py overlay --asset X --outfit 服装 --glb y.glb`；第二套交付 `run.py deliver --outfit 服装`（写 `files.outfits`，不覆盖主指针）；第二套立绘 `manifest.py --ref-view 服装.character_art=REL`。**服装层生成源目录形状看 genintake 的 `dst` 字段（平铺 `服装-服-vN.obj`），别按手写文档猜版本子目录**——扫描器两种形状都吃，找文件前先 `brief`/读 intake.json 的 `dst`（双形状实测 `docs/713` §二.2） | `docs/1001`；断点 `docs/715`；参考图串台 `docs/716` |
 | 贴图阶段数岛（岛>200 禁采样型取色） | `python _rigcheck\uv_peek.py x.obj`；GLB 用 `glb_uv_peek.py x.glb` | `§贴图阶段入口` |
+| 改 `_rigcheck` 代码后跑自带测试（约 23s，不开 Blender） | `python _rigcheck\run.py selftest [--only 子串]`——cwd 固定主仓根，否则两件按相对路径取真树的会假红 | `docs/220` |
 | 开控制台看 GUI | `python _rigcheck\run.py serve` → http://127.0.0.1:8123 | `§资产控制台` |
 
 读法：**本表 → 对应阶段章节 → 章节末尾的 `docs/*.md` 指针**。表里没有的再 Grep 关键词，别整树全量展开。
@@ -58,6 +65,7 @@
 | 拿「看着像肩膀」的骨去摆姿 | 约束堆满的骨架上，控制骨常是被复制的空壳：转 `c_shoulder.l` 65° 时 `shoulder.l` 转 65°、但 `arm_stretch/forearm/hand` 全 **0mm/0°**（手臂没动），据此量出的「腋下撕 62 倍」是假读数。**摆姿前先跑骨跟随表**（转一根骨 → 下游 DEF 骨的位移/旋转），全 0 就换通道。同族第三次：`docs/102` IK_FK → `docs/175` `c_thigh_fk` → `docs/176` `c_shoulder` | `docs/176` §五 |
 | 把 ARP 骨架修到能过出库闸门 | 结构闸门三条 FAIL 与权重质量无关：ARP 把上臂 **45.6%** 主导点给了 `shoulder`（族表按名认作 clavicle）、**32.3%** 给了控制骨 `c_arm_twist_offset`，真上臂名的 `arm_stretch` 只驱动 **35.9mm**（`shoulder` 177.9mm）；小腿 `leg_stretch` 只剩 341 点。族表补 `*_stretch` 只消两条，`forearm` 主骨 0.79% 消不掉。要过闸门 = 重做 ARP 骨架分层 → 仍不如「只搬权重」 | `docs/178` |
 | 把「整体转动」当形变噪音放过 | `probe_deform` 的 `gt_2x` 是**边长变化**（`abs(L−L0)×1000`）不是位移倍数：纯刚性转动边长变化应为 0，`c_root_master` X-45° 实测 1,654 条 >18mm = 真撕裂（root 只主导 10% 顶点）。同理 `bind=no-weights` 可能只由 26/32,132 顶点触发，而 GLB 侧 `unweighted_vertices=0`——两口径分叉时看 `reasons` | `docs/178` §四/§五 |
+| 把「脸串色」当沟槽渗色直接 padding | Tripo 源的脸常是**多壳多岛碎片**（茉子 v3 实测 1,568 壳=岛数，脸=左右两片+发际/眼/颊几十三角碎壳与发丝穿插）；单岛分层看着像 edge bleed，但碎壳 UV 岛整片吸毛发色。逐岛抹核心色补边 = **马赛克**（改变 3.77%）；沟槽 padding 只改善 0.35%。**先跑 3D 连通壳计数**，碎壳脸只能回生成端局部重绘 | `docs/721` |
 
 **同一堵墙**：17 骨 × 143 万面 = 面骨比 8.4 万 : 1。不先减面 / 分件 / 补骨，
 换工具、调权重、读论文都是原地转。补骨有效但有限：孤岛骨链削 Idle 23% / Wave 17%，
@@ -69,9 +77,11 @@
 python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录\asset.json --poses
 ```
 
-三个坑（证据见 `docs/149` §二）：**`--poses` 必带**（否则 .blend 侧读数冒充 GLB）；
+四个坑（证据见 `docs/149` §二、`docs/181` §四⑤）：**`--poses` 必带**（否则 .blend 侧读数冒充 GLB）；
 **重跑 deliver 洗掉 known_limits**（带 `--note` 或事后 `manifest.py --gate/--probe/--anim` 单独固化，不必重跑探针）；
-**手工固化 `--gate` 必须指当前 `--glb` 的读数**（按路径匹配，指旧件 = 整段静默消失；换文件就重跑 `glb_gate.py`）。
+**手工固化 `--gate` 必须指当前 `--glb` 的读数**（按路径匹配，指旧件 = 整段静默消失；换文件就重跑 `glb_gate.py`）；
+**`--ref-view`/`--ref-art` 是 refs 入口、不是重建入口**——2026-12-01 实测单跑 `--ref-view` 会把 bind 洗成 `-`、
+blend/glb 指针清 null、geometry/rig/checks 整段消失；已修为 metadata-only 分支，并有 `toollint/manifest-ref-safety` 闸。
 
 按序跑 结构 → 绑定 → 形变 → 动作 → `asset.json`，`status` 由事实推导，BLOCKED 时退出码 1。
 不合格但不知道原因：`run.py audit --blend x.blend`（硬分段/错绑）、`run.py where --blend x.blend --bone chest`（定位到边）。
@@ -87,6 +97,9 @@ python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 **锐评结论一律进台账**：唯一存放处 `_rigcheck/reports/critique/ledger.json`，人读索引 `docs/critiques/README.md`，
 校验 `run.py critique .`（已挂进 `doctor`）。四条规矩与八字域分类见该文件头部；
 **数值类锐评结论不直接采信**，回 `blender -b` 复核后再进编号文档；**锐评只读，不得直接改交付件与 `asset.json`**。
+**账仓「已跟踪却不在盘」= 未提交的删除，一律处理掉**（`toollint/accounts-missing` 硬拦，`docs/720` §七）：
+路径不变的分家让本地删除在三个仓里都不留痕迹，只在下游静默退化（`table --write` 拿空表覆盖台账索引）；
+要么提交删除（事实落账），要么还原——**别留「红着不管」，也别在红的时候跑 `table --write`**（防线已拦，但那是最后一道）。
 **控制台的「台账 → 锐评台账」是只读视图**（`GET /api/critique` = `critique_log.api_view`，
 `?tab=ledger&sec=crit` 深链直达，`window.__V.snapshot().crit` 给脚本读数）：筛选、证据链接、未结清口径都在那里看；
 **写台账仍只有 `critique_log.py --add-round/--add-finding`**，界面与页面脚本一律不许写（`docs/194` §七）。
@@ -128,7 +141,7 @@ WorkBuddy 自带 3D 生成接口实测约束见 `docs/004-GEN_SIDE_NOTES.md`。�
 全部 `part_peek.py` 登记**，不挑一版走人。区分设计级变体（比件清单/件形态）与拓扑级变体（`objdiff` 比焊接健康）。
 **别手敲散命令：`run.py genintake <资产目录> --zip <包/通配>` 一条链跑完解包改名+体检+Δ+变体页刷新**（耗时账与边界 `docs/705`）。
 坏件单独送生成端**局部重建**，不整件重跑。
-**素体进门只见数字、不见分色图 = v3 多层 model_dirs 契约断裂（2026-11-30 模拟新用户实测，工具仓 `197ceac` 修）**；
+**素体进门只见数字、不见分色图 = v3 多层 model_dirs 契约断裂（2026-11-30 模拟新用户实测，四处修见 `docs/151` §二）**；
 分色图走变体页「▶ 渲这版」按需触发（`/api/render-variant`，`docs/151` §四）；Blender 环境状态在 `/api/status` 的 `env.blender`。
 
 **格式三腿分治（2026-11-28 定，修订 `docs/119`）**：素模/贴图交换腿与 `.work/` 试验中间件**一律默认 OBJ**
@@ -137,15 +150,20 @@ WorkBuddy 自带 3D 生成接口实测约束见 `docs/004-GEN_SIDE_NOTES.md`。�
 
 **未绑的生成件 OBJ 进门先焊**：`obj_peek.py x.obj` 看「连通块 / 边界边 / 重合顶点」三个数
 （四版实测 929–1,073 块，按距离合并 0.1 mm 后 41–56 块，`docs/400`/`docs/600`）。
+**块数是按索引数的，不是按坐标**：26 份源件实测「零容差坐标合并」≈「0.1 mm 焊接」（1,560 vs 1,556 件）——
+焊接并掉的几乎全是同坐标重复顶点，容差不是变量，别去调它（`docs/712` §落地四）。
 观感上焊前焊后完全一样，别用眼睛判。取景看形用 `mesh_render.py`（`--weld` 对比、`--box` 特写、`--outdir` 绝对路径）。
+**带贴图 GLB 曾过焊接链必崩**（`110` Icosphere 选不中却抢 `active=mesh[0]`）：已改视图层过滤 + active 取最大件，焊后材质槽全保；清材质真源在 finale 单图集回接，别拿性能解释焊前清材质（`docs/1004`）。
 
 > **⚠️ 「先焊」只管未绑的生成件。已绑好权重的资产禁止焊**——耀星 Body 42,195 顶点里 17,510 个共位点
 > 全部跨壳体（权重差 p99 1.0）：焊了 = 强行让不同骨同步变形 → 撕（目录已移除，commit `091dc17`，此条留档）。
 > 判断顺序：**先看有没有权重**——有权重就不许动拓扑（除非重刷权重+重测）。
 
+**部件拆分定调**（拆不拆、拆完怎么绑、长壳三件套、跨壳粘连判据、过时口径核对） → `docs/1003`。
+
 **朝向别靠眼睛、别靠脚部几何**：判据只用 `python _rigcheck\facing.py x.glb --json`（骨）或直接解 GLB 矩阵；
 OBJ 导入带的 90°X 只是 Y-up→Z-up，Tripo 源实测朝 **+X**（导入用 `forward_axis='NEGATIVE_X'` 一步到位，
-绑骨前 `Ctrl+A`）；**现有 8 件交付件实测朝 +Y（=引擎 −Z，VRM 0.x），与 `002` 的「朝 +Z」冲突待拍板** → `docs/172`。
+绑骨前 `Ctrl+A`）；**交付件口径已定稿：8/8 实测朝 −Z（= Blender +Y，VRM 0.x），`002` 已按此改判、不再是待拍板** → `docs/172`。
 
 ## 贴图阶段入口（S5；教程 `010`/`014`，实测 `602`/`603`/`405`）
 
@@ -176,7 +194,7 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 
 - **三角面**：可动交付 ≤3.5 万（移动/网页）、≤8 万（PC）；静帧高模不受此限。
   **AI 生成件默认 PC 档**；**别为凑移动档减生成端面数**——减面动拓扑=丢 UV+贴图（`119` §二）。
-- **骨数**：≥60 且含手指链。17 根 = VRM 形式合规，但没手、没表情、没发丝。
+- **骨数**：按分档机算门槛（唯一权威源 `_rigcheck/rigcheck_util.py` 的 `BUDGET_TIERS`）：PC **150** / 移动 90 / VRChat-PC·Quest 75，且含手指链。**别再用「≥60」这个旧口径**（`docs/002` §五已声明它是自定工程阈值、样本少、需回填；60 会漏判 60–149 骨的 `BONES_LOW`）。17 根 = VRM 形式合规，但没手、没表情、没发丝。
 - **面/骨比**：>2,000 硬分段必现，>10,000 等于这根骨绑不动这块面。参考值：VRoid 样本 173。
 - **道具/静物短路**：`--tier prop`——不含形变的资产走 S0→S1→prop budget→S5/S6，**跳过 S2–S4**（`013` §2.1）。
 
@@ -191,7 +209,7 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 |---|---|
 | 结构 | `RIG_NO_SKIN` = 有权重无骨架，引擎里是静态模型 |
 | 绑定 | `weighted` 小于顶点数 = 权重是空的 |
-| 形变 | 单骨 ±45° 超线姿态数 >0，必须写进 `asset.json` 的 `known_limits` |
+| 形变 | 单骨 ±45° **超线姿态数 >0**（= `over_line_poses`，源字段 `failed_poses`；**别与「超线边数」混读**——那是 `over_total`/`gt_edge` 口径，两者分母不同，见 `docs/017` §四），必须写进 `asset.json` 的 `known_limits` |
 | 动作 | 自带动作本身超线 = 权重或关键帧有错，不是风格问题 |
 
 主指标是**边长绝对增量(mm)**，gate = 身高 × 0.9%。不要用拉伸比定阈值。
@@ -229,13 +247,22 @@ vs 导出样本 / `worst[:5]` 子集和——台账曾把后者当总数，8 件
 - **数值只认 `blender -b`。** GUI 是有状态的，曾把丛雨的 Idle 读成 689mm 而真实 93.3mm。探针读之前先 `riglib.clear_pose()`。
 - **`.blend` 视口 ≠ GLB。** 引擎不导出修改器栈（莲 corrective 不导出、丛雨双重形变，方向相反两例）。
   交付数字只认 `blender -b --python _rigcheck\glb_probe.py -- --glb x.glb --out r.json --poses`。
+- **交付判据只走 `--out` JSON，别再开第二条文本通道。** `parse_bind` 曾用正则吃 `check_bind` 的
+  `verts=… weighted=` 排版，与 JSON 通道同构并存——探针改文案只让回退那份静默漂移，不会报错。
+  现已删除；`records` 缺失或为空即 rc=2 不固化（`docs/220`）。
 - **先查已撞的墙，再挖新工具。** 进 `_rigcheck/reports/`、`docs/` 的 `*_TRIALS.md`/`*_NOTES.md` 扫一眼再动手。
   四条线曾各自独立得出「VRMify 救不了老资产」，谁都没翻对方的报告。同一条结论别验两遍。
 - **子代理/审查报告里的「文件:行号」是写作时快照，不是事实。** 动手前按**符号名** grep 重定位，数值类回 `blender -b` 复算；
   **建议项先查有没有已定案的相反决定**——两批实测：一批 14 条含 3 条假结论，二批 15 条全真、但其中一条建议
   撞 `viewer_serve.py:103` 已写明的「同机 `blender -b` 并发抢 GPU → 串行」既定策略。假结论清单见 `docs/149` §二。
-- **路径只写仓库相对路径。** 绝对路径换机即废（实测 51% 存量读数含本机绝对路径，`docs/183` 遗留项）；
-  新脚本落盘一律相对 ROOT，`docs/` 与提交信息里的引用用仓库相对形式。
+- **路径只写仓库相对路径。** 绝对路径换机即废；写侧单源 `rigcheck_util.repo_rel`、读侧对偶 `resolve`（三个真消费点见 `docs/217` §三）。
+  存量已于 2026-12-02 迁完（259 份 / 519 处，重跑 `python _rigcheck\relocate_paths.py --write`；仓外件按语义仍存绝对），
+  复发由 `toollint/readout-abs-path` 硬拦；`docs/` 与提交信息里的引用一律仓库相对形式（原账 `docs/183`）。
+- **判「路径死不死」先量它的基准目录，再谈退役脚本。** 扫描器按仓库根解析，而脚本配置表常存**资产内相对路径**：
+  `tripo_move_to_sym.py` 因此被误判「6 条路径全死→退役」，实测 8 条前置件全在盘；真病是 R16 收敛删了 `fr` 赋值而 print 仍读
+  → 一跑即 NameError（`py_compile` 抓不到，已补 toollint 规则 12 `unbound_scan`；修后 9/9 命中 `docs/136` 指纹）。`docs/215` §四/§五。
+- **文档里引用工具仓提交哈希，先 `git -C _rigcheck cat-file -t` 验；不可解析就加注、不删引用。**
+  11-30 那次历史重写让 8 篇文档的哈希全废（内容仍在 HEAD 可按文件名 grep），处置同 `docs/151` 对 `197ceac`；证据 `docs/215` §三。
 - **改 `defect_viewer/app.js` 的模块顶层 `let/const` 声明顺序 = 改初始化顺序。**
   模块体从上往下跑，跨过一个**同步执行的顶层 `if` 块**再读后面的声明 = TDZ ReferenceError
   → 整个模块初始化中断（页面半成品、3D 视口空白，界面无报错）。`?asset=` 深链曾因此必崩（`docs/152` §三）。
@@ -246,6 +273,14 @@ vs 导出样本 / `worst[:5]` 子集和——台账曾把后者当总数，8 件
   见 `docs/504` §五。
 - **「标注左右对不上」先量网格，别先怀疑命名。**「镜像左边得右边」的前提是网格左右对称；
   前提不成立就会把几何 bug 做成标注 bug（芳乃 `.L` 链实测）。
+- **「负体积」只在闭合件上认（2026-12-01）**：开壳/薄壳件的体积符号取决于怎么补洞、无定义（存量 637 个负体积里 632 个是开壳），
+  `part_peek` 记 `vol_na=1` 且不进 `suspect`，前端显示中性灰「体积不适用」——别算成健康 ✓、别当可疑件排序。证据 `docs/709`。
+- **「开放薄面」不是缺陷（2026-12-01）**：`part_peek` 的 `topo`（disc/annulus/tube = 单片/环带/筒）只作信息位、不拼 `suspect`；
+  碎/开壳只在 `hole_ratio>0.5 且 topo=="multi"` 时命中；前端逐件表「拓扑」列与「正常薄壳」处置读它。证据 `docs/712`。
+- **判据类别（薄壳/负体积/碎/开壳/非流形）只认 `rigcheck_util.FLAG_SPEC`**：改完跑 `python _rigcheck\toollint.py --write-viewer-contract`
+  重生成 `defect_viewer/js/readout_contract.js`，前端只 import 它（显示色在 `configs.js` 的 `FLAG_STYLE` 按 code 合并）；
+  `toollint/flag-spec-mirror` 硬检生成件过期与前端再抄。别在 viewer 里再写一套 `startsWith`/正则（存量 2,381 件分叉 15.2% 的来历，`docs/707`）。
+- **镜像闸绿 ≠ 覆盖到**：要前端用某个判据，先得确认 `--write-viewer-contract` **导出了**它——没导出时手抄是唯一可写形态，闸门按名字白名单也抓不到别名（`docs/213`）。
 - **别在任何渲染/比对脚本里硬编码朝向。**「front」是资产的属性：仓库里同时存在 -Y 与 +Y 两套约定，
   硬编码曾让 8 件资产 `shots` 全线渲反。每件导入先 `facing.py` 判一次；`run.py shots` 已自动判（`docs/125`）。
   **零骨架白模进门用 `run.py objface x.obj`**——`facing.py` 要骨架，传生成件 OBJ 只会回「判不出」（`docs/184`）。
@@ -259,7 +294,7 @@ vs 导出样本 / `worst[:5]` 子集和——台账曾把后者当总数，8 件
 - **别把「四条闸门全过」当「资产可用」**——还要查「骨在不在肢体里」（见上面报告项第二条）。
 - **形变页接缝全量真值：选 probe 先对骨架名、按「精确指针 stem + 全量件」命名重出**（2026-12-01，`docs/703`
   §八~九，台账 R24~R27）：旧骨架 probe 喂指针 GLB 会全静默 skip 写零姿态假干净件，`REFUSED_EMPTY_DEFORM`
-  已拦；**8 件可动交付件指针线全量真值 7 件已落位**（所长无指针 glb 除外，§三 反例 448.3/536.7mm 全量坐实）。
+  已拦；**8 件可动交付件指针线全量真值 7 件已落位**（所长无指针 glb 除外，§三 反例 448.3/536.7mm 全量坐实；**落位计数会漂，现判认 `docs/703` §九 矩阵，此处是 2026-12-01 快照**）。
   遗留：`matchAssetDefect` 精确 stem 规则仍会把某件钉死在旧 sample-only 件上（R27-F2 挂起，修需先确认
   196 会话 app.js WIP 归属）。修法与 5 件矩阵见 `docs/703` §九。
 - **overlay 读数只在同一版工具下横向比**：读数 JSON 带 `tool_version`/`glb_sha256`，工具一改、交付件一重导，旧读数当场作废。
@@ -282,13 +317,14 @@ defect/animdefect 读数一律按资产分目录 `reports/defect/<资产目录�
 **变体页收纯 GLB 源**（2026-12-01，`docs/704`）：`part_peek`/`obj_three` 支持 `.glb`，纯 GLB 生成源可登记并开 3D 诊断（只几何/分色，不显示贴图）；跨源按 `curGen` 过滤，切源重建四象限。
 **UV 页认读数、不认阶段指针**（2026-12-01 改，`docs/195`）：只有 `uv_reports == 0` 才置灰（旧「指针 ≥S5」把 8 件有读数的资产锁掉 5 件，含唯一的 `DRAWCALL_BAD`）；
 热区显隐认「有没有会糊岛」、配色与岛分色图同用**绝对**阈值（旧相对中位数比值会让两张图互相打脸）；①方法轨在存量 Tripo 件恒为 `SAMPLE_FORBIDDEN`，已降为信息条——**别把它当红线**，UV 页真正有行动的是③成本轨。
-阈值 500/2000/10000 单源在 `rigcheck_util`（读数里也带一份），前端 `configs.js` 是显示镜像、由 `toollint/uv-mirror` 硬检——**改阈值必须两边一起改**。
+阈值 500/2000/10000 单源在 `rigcheck_util`（读数里也带一份），改完 `toollint.py --write-viewer-contract` 重生成 `readout_contract.js`、前端 import 它，`toollint/uv-mirror` 硬检生成件过期——**别再手抄第二份**（2026-12-01 收口）。
+**UV/贴图判据码与 REV 同族**：码表真源在探针脚本（AST 收集进契约），前端处置表键集与 REV 字面量由 `toollint/uv-code-tables` 双端锁；加一个码 = 探针改完重生成契约，前端忘补表不再静默变绿（2026-12-02 收口，`docs/213` §八）。
 只想亲眼看视口（不产出数值）：开 GUI，`python _rigcheck\bl_bridge.py shot --out x.png`。别为了看视口去装 MCP。
 AI 要看控制台首页整幅画面：`python _rigcheck\home_shot.py --asset X`（CDP 无头截图；Edge `--screenshot` flag 对 SPA 首页是实测死路，三条看图路由与「立绘启发式归 viewer 勿迁」见 `docs/150`）。
 **AI 操作契约**（`docs/152`）：`_rigcheck/defect_viewer/contract.json` 是选择器与 URL 参数的**唯一清单**；
-`doctor/viewer_ai_contract` 静态校验（清单外的 testid 判红），`python _rigcheck\viewer_contract_check.py` 运行时校验（真浏览器 8 项）。
+`doctor/viewer_ai_contract` 静态校验（清单外的 testid 判红），`python _rigcheck\viewer_contract_check.py` 运行时校验（真浏览器；项清单见 `docs/152`，**不在此抄项数**——脚本增删项时这里必漂）。
 **无障碍契约**（`docs/154`）：同文件 `a11y` 段管 ARIA/键盘/focus/动效降级/接缝形状冗余；`doctor/viewer_a11y_contract` 静态校验，
-`python _rigcheck\viewer_a11y_check.py` 运行时 14 项（`--data` 可指读数验活路径；现有读数无跨件接缝，点形状靠静态契约锁；14 项 = 第二轮 13 + §六 补的变体 tablist 方向键漫游，见 `docs/154` §六）。
+`python _rigcheck\viewer_a11y_check.py` 运行时校验（`--data` 可指读数验活路径；现有读数无跨件接缝，点形状靠静态契约锁。项清单见 `docs/154`，**不在此抄项数**——`docs/194` 已判过「AGENTS 的 a11y 项数」是把汇总行一起数的错数）。
 脚本读状态走 `window.__V.snapshot()`，读超线边走 `#edgeTable` 文本表——**别去猜 DOM 结构**。
 **查看器前端已分模块**（2026-11-30 五批，`docs/169`）：纯工具/舞台/缓存/配置表/UI 域在 `defect_viewer/js/*.js` + `viewer.css`；
 新代码准入线 = 不读顶层可变状态才可外提，读 `gate/D/stat/curAsset` 的编排渲染留 app.js；契约闸合并 grep 全部 viewer JS 源，搬代码不误红。
@@ -346,6 +382,8 @@ GLB 侧（4 骨裁剪、纯 FK 转 DEF 骨）复核 173→70、最坏 22.5→11.
   这是阶段指针的落点，一个阶段收尾时顺手推进它。
 - 脚本只进 `_rigcheck/`；**文档一律进 `docs/`**；`_rigcheck/reports/` 只放数据，不再放 `*.md`。
   资产目录里只放资产、`asset.json`、该资产的 `说明.md`。
+- **`_rigcheck/reports/` 根级散件已冻结**（328 个历史件，基线 `reports_root_baseline.py`，`toollint` 规则 14 硬拦新增）：
+  新读数只进 `defect/<资产>/ · part/<资产>/ · <资产>_parts/`（S1 分色渲染约定件），跨资产一次性件进 `legacy/`——根级只减不增（`docs/218`）。
 - `AGENTS.md` 只写会改变行为的规则（一行触发器 + 指针），证据细节落 `docs/`。
 - git 只收 `*.md` 与 `asset.json`（白名单在根 `.gitignore`）。`.blend/.glb/.fbx` 不进库，
   改完资产重跑 `backup_manifest.sha256`。`_rigcheck/` 是嵌套独立仓库，改脚本去那里单独提交推送。
@@ -364,7 +402,8 @@ GLB 侧（4 骨裁剪、纯 FK 转 DEF 骨）复核 173→70、最坏 22.5→11.
 - 一次改动一个提交，message 写清改了什么；多人改动允许一个提交装下，message 列要点。
 - 两仓库各自 `git add -A`；先工具仓、后主仓库。push 前 `git pull --rebase`，只有真冲突才停，不 `--force`。
 - 提交前顺手跑 `table` / `critique` / `toollint`（各一秒）；**红了也交**，把红项写进汇报——
-  提交不是质量门，检查才是。
+  提交不是质量门，检查才是。**动了判据或编排代码再加 `run.py selftest`**（23s，不在 doctor 默认串里，
+  要 `doctor --tests` 才一起跑；测试件此前无人跑过，见 `docs/220`）。
 
 ## Sandbox 纪律（2026-11-28 定稿：资产内 .work/）
 

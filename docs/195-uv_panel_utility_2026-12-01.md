@@ -70,8 +70,11 @@
 - **顺手抓到一处手抄漂移（`docs/192` §二与 `docs/139` §五轮同句）**：两处都写「重跑后分档 9 件 PASS /
   5 件 BLUR_MINOR / 1 件 DRAWCALL_BAD」，相加 15 而盘上是 16 份读数；机器重算（`reports/uv/*/*.json` 的
   `verdict_code`，与 `139` 的 `uv-census` 生成块一致）= **7 PASS / 8 BLUR_MINOR / 1 DRAWCALL_BAD**。
-  两处已就地订正并加指针。**这类分档数以后别手写**：`docgen` 的 `uv-census` 才是源，`doctor/table` 只盯生成块，
+   两处已就地订正并加指针。**这类分档数以后别手写**：`docgen` 的 `uv-census` 才是源，`doctor/table` 只盯生成块，
   盯不住正文里复述的那一句。
+  **同句第四次漂移（2026-12-01 本轮实证）**：上一轮订正写的 7/8/1 是「16 份」时的机器值，`table --write` 重出后
+  块已 17 行 / 8 PASS / 8 BLUR_MINOR / 1 DRAWCALL_BAD（新增芳乃 `朝武芳乃-私服-v4-uv.glb` = PASS）——
+  订正本身也会过期，所以 `139` §五轮与 `192` §二已删掉正文分档数、只留指向生成块的指针。
 
 - ~~**③成本轨的数只活在页面上**~~ → **不落 `asset.json`/台账**（2026-12-01 拍板，理由见 §七）：
   读数唯一归口 `reports/uv/*.json`，跨件汇总已有 `docgen` 的 `uv-census`；唯一有行动的莲已由

@@ -11,7 +11,8 @@
     "blend_sha": "2db98d1e41997aee13776da0d0af46f96b50a4d2b57273769cc2b644ee6b6ea6",
     "glb_sha": "8a27c31655e79d9140de95b5b4e22ab223036cf48ccd42f8f5e1757a5b1f3526",
     "sha_src": "stamped",
-    "sha_stamped": "2026-12-01T07:59:15+08:00"
+    "sha_stamped": "2026-12-01T07:59:15+08:00",
+    "primary_outfit": "校服"
   },
   "bind": "ok",
   "known_limits": [
@@ -298,6 +299,37 @@
     "文件自带动作本身超线：afraid_retarget 帧 9 达 173mm（gate 8.9mm）"
   ],
   "refs": {
-    "character_art": "校服/参考图/原始立绘/常陆茉子-原立绘.png"
+    "character_art": "校服/参考图/原始立绘/常陆茉子-原立绘.png",
+    "outfits": {
+      "休闲服": {
+        "character_art": "休闲服/参考图/原始立绘/常陆茉子-休闲服-原始立绘.png",
+        "views": {
+          "front": "休闲服/参考图/views/front.png",
+          "right": "休闲服/参考图/views/right.png",
+          "back": "休闲服/参考图/views/back.png",
+          "tpose": "休闲服/参考图/views/t-pose.png",
+          "sheet": "休闲服/参考图/views/常陆茉子-休闲服-三视图.png"
+        }
+      },
+      "忍者服": {
+        "character_art": "忍者服/参考图/原始立绘/常陆茉子-忍者服-原始立绘.png",
+        "views": {
+          "front": "忍者服/参考图/views/front.png",
+          "right": "忍者服/参考图/views/right.png",
+          "back": "忍者服/参考图/views/back.png",
+          "tpose": "忍者服/参考图/views/t-pose.png",
+          "sheet": "忍者服/参考图/views/常陆茉子-忍者服-三视图.png"
+        }
+      },
+      "私服": {
+        "character_art": "私服/参考图/原始立绘/常陆茉子-私服-原始立绘.png",
+        "views": {
+          "front": "私服/参考图/views/front.png",
+          "back": "私服/参考图/views/back.png",
+          "left": "私服/参考图/views/left.png",
+          "sheet": "私服/参考图/views/常陆茉子-私服-三视图.png"
+        }
+      }
+    }
   }
 }

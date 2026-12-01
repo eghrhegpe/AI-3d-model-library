@@ -418,6 +418,11 @@ Get-Content "$root\_rigcheck\reports\backup_manifest.sha256" | ForEach-Object {
 
 ### 陈旧判据：`STALE_FREEZE` 看 sha256，不只看 mtime（2026-11-29 实测后改）
 
+> ⚠️ **本节判据已被 `docs/194` §二 推翻（2026-12-01）**。现行唯一基准是 `asset.json` 的
+> `files.glb_sha/blend_sha` 冻结指纹（`deliver`/`manifest` 随读数一起冻结，`sha_src=freeze`）；
+> `backup_manifest.sha256` 因被 `doctor` 全树重算而只能自证，**退为兜底、不作清白依据**。
+> 下面「判据（现行）」一行作废，仅留作历史；`copy_only` 判据以 `docs/017-GLOSSARY.md` §五 为准。
+
 `run.py status` 的「重导过没重固化」黄标**一度全是假警**：2026-11-29 18:29–18:30 有一次批量拷贝
 把 8 件交付件的 mtime 顶到了固化时间之后，`status` 立刻报 10 条 `STALE_FREEZE`；
 但把 `绑定成品/` 的文件逐个 `sha256` 与本清单比对，**8/8 全部一致**——内容一个字节没变，
@@ -505,7 +510,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 ## 下一步（按优先级）
 
 - P1（**2026-11-27 新通**）：ARP 权重 `arp_graft.py` 接回自建 24 骨，24 joint / 单骨最坏 46.79 mm / 超线边 390 /
-  >2× 线 34（交付版 92.70 / 1,674 / 479）。**没落地**：产物在 `reports/_graft_lian.{blend,glb}`，
+  >2× 线 34（交付版 92.70 / 1,674 / 479）。**没落地**：产物在 `legacy/lian_graft/_graft_lian.{blend,glb}`（2026-12-01 从 `reports/` 迁出，省盘 419MB），
   要不要替换莲的交付版等拍板。同一思路可套到丛雨（`arp_trial.py` 摆参考骨那步按它的 24 骨即可）。
 - P1（**权重层已收口，2026-11-27**）：`add_island_bones.py` 补孤岛骨链（17→25 骨）+ `fix_weights.py --pairs` 建三对过渡带，
   Idle 46→35.6→21→**14.2 mm**、Wave 941→784→386→**354 mm**（−62%），Idle 超线边 3623→**322**。

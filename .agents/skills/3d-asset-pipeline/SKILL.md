@@ -1,0 +1,108 @@
+---
+name: 3d-asset-pipeline
+description: 本项目（assets-3d-model）3D 角色资产全流程的唯一入口。当用户要做任何与 3D 建模资产相关的事——从立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或指导用户去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、绑骨绑权、贴图、交付验收，到 asset.json 指针、多服饰/多生成源归属、查看器与文档索引——都应先加载本 skill。它给出阶段导航与可复制命令，细节按下表一层直达 references，避免逐个翻阅 docs/ 全树。当用户只说「接手某资产」「检查模型有没有问题」「选哪一版」「怎么生成」「新来一个角色」而未指明阶段时，也使用本 skill 定位阶段。
+agent_created: true
+---
+
+# 3D 资产产线入口
+
+本 skill 是 `assets-3d-model` 仓库的**单一入口**。职责只有两件：
+① 判定当前任务处于哪个阶段；② 给出该阶段的一条命令 + 一份 reference 指针。
+**不要在本文件堆证据**——`docs/` 全量按主题住在 references 指向的索引里，按需读，禁止整树遍历。
+
+## 开工三行（每次都先写）
+
+- **本轮阶段**：S0–S6 中的一个（含 S3.5 网页 UV→贴图桥，下方决策表）；一次只推进一个阶段。
+- **停止条件**：出现什么读数/产物就可以收口。
+- **读取预算**：本轮最多读几份 reference / 几次定向检索；超限拆下一轮。
+
+两仓库纪律常驻：`docs/` + `asset.json` 在主仓；`_rigcheck/` 脚本与 `reports/` 是独立仓，
+改脚本要在 `_rigcheck/` 单独 commit。详见 [硬规矩](references/hard-rules.md)。
+
+## 阶段决策表（新 AI 先对号入座）
+
+| 用户想做的事 | 阶段 | 先读 |
+|---|---|---|
+| 接手资产、看现状、建新角色目录、查这活干过没 | S0 接手 | [s0-intake](references/s0-intake.md) |
+| 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离 | S1 参考图 | [s1-reference](references/s1-reference.md) |
+| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库 | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 检查模型异常、OBJ/GLB/FBX 体检、拓扑读数、选版、FBX 防呆 | S3 体检选版 | [s3-inspection](references/s3-inspection.md) |
+| 白模基准版在手、要在网页版展 UV / 出首版贴图 / 选分辨率 | **S3.5 网页 UV→贴图** | [web-uv-texture](references/web-uv-texture.md) |
+| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件） | **S3.6 拆分→补全** | [mesh-split-complete](references/mesh-split-complete.md) |
+| 绑骨、绑权、形变闸门、Rigify/ARP | S4 绑骨 | [s4-rigging](references/s4-rigging.md) |
+| 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [tripo-rig-animation](references/tripo-rig-animation.md) |
+| 贴图、UV 岛、手办图投影、减面 | S5 贴图 | [s5-texturing](references/s5-texturing.md) |
+| 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
+| 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
+
+## 全阶段共用的五条硬闸（违反即停）
+
+1. **禁止带坏底模往下走**：生成件有问题 → 告知用户局部重绘，不带着缺陷绑骨（S0 死路表）。
+2. **已绑权重的资产禁止焊**：先查权重，有权重不许动拓扑；焊前先确认 0.1mm 口径。
+3. **预算门禁**：PC ≤8 万面、≥60 骨含手指，不过门禁不许开绑。
+4. **Powder：FBX 不是 OBJ**：FBX 是权威几何源，入库前必须经 `fbx_to_obj.py` 转焊后 OBJ；
+   `part_peek` 遇 `.fbx` 会显式报错，别绕过（docs/714）。
+5. **选版说「基准版」不说「最优」**：推荐 = 判据读数 + 可复核命令 + 留局部重绘出口（docs/717）。
+6. **白模只放行到分支**：S3 出基准版后在 S3.5 网页 UV→贴图 与 S3.6 拆分→补全 之间二选一，
+   禁止直接进 S4 绑骨；两分支按项目口径互斥，换 UV 会丢弃旧贴图（互斥口径待复核）。
+
+## 先懂 why，再查 how（教程层）
+
+新 AI / 新人第一次进来，**先按序读学习路径**，别直接扎进 s0–s6 操作层：
+
+```
+T0 入门    018 → 017 → 009 → 003 → 900   （全仓唯一自产教程 + 词汇 + 拓扑 + 流程 + 速览）
+T1 参考图   tutorial-facing-axis → tutorial-refimg
+            （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
+T2 体检选版 s3-inspection + 712 + 714 + 717
+T3 绑骨形变 tutorial-rig-mesh-frame → tutorial-binding-routes
+            → tutorial-deform-attribution → s4-rigging + 018 第三幕
+            （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
+T4 贴图     web-uv-texture（网页 UV/PBR 操作）→ tutorial-texture-routes → s5-texturing
+T5 出库验收 s6-delivery + 001 + 110
+```
+
+判据一句话：**「这句话换个角色还成立吗？」** 成立 = 教程知识（可学），不成立 = 某次试验的证据（只引出处）。
+docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——见 [tutorial-map](references/tutorial-map.md)。
+**教程层讲 why，s0–s6 讲 how，不要互相复制正文**；判据变了先改教程层。
+
+## 选出阶段后怎么做
+
+1. 打开该阶段 reference，按其「入口 / 一条命令 / 出口 / 停止条件」执行。
+   **凡是要做「判读/选版/取舍」的步（选哪版、选哪套 UV、开不开绑），先读该 s 卡里
+   `why 层 → [tutorial-*](tutorial-*.md)` 的锚点行再动手**——操作卡只给命令，判据原理在
+   tutorial 层；跳锚点直接凭目视/经验判，就是把「数值只认工具」的规矩丢了（实测两次：
+   UV 布局目测代替 `uv_peek` 读数、壳独立性不判先开绑）。
+2. 命令一律从仓库根运行（`d:\GameDev\assets-3d-model`）；路径含中文/全角括号时用 `Path` 绝对路径，
+   `cd` 全角括号目录会失败。
+3. 结论写进 `docs/*.md` 或资产 `说明.md`，读数写 `_rigcheck/reports/*.json`——不要混放。
+4. 收口前对照该阶段 reference 的「出口」清单；缺一项就明确说缺，不要用猜测补齐。
+
+## 横切主题（不属于单一阶段）
+
+- **多服饰 / 多生成源**：同角色第二套服装进门 → S6 + [s6-delivery](references/s6-delivery.md) 的「多服饰」节；
+  服装层内生成源归属见 [s2-generation](references/s2-generation.md)（docs/713/715/716）。
+- **文档丁达尔效应**：任何结论只写一处；发现两处冲突以 `docs/README.md` 索引指向的那份为准。
+- **证据可复核**：读数必须能由一条命令复现；不可复核的观感结论标注「目视」并写清视角。
+
+## References（一层深，按需读，不要预加载）
+
+- [tutorial-map.md](references/tutorial-map.md) — **教程布局**：docs 全集四层分级、学习路径、哪些抽/待抽/只当证据
+- [tutorial-facing-axis.md](references/tutorial-facing-axis.md) — **教程·朝向轴**：每件必判 / 90° 来源 / 有骨架与白模两线 / 四路互证
+- [tutorial-refimg.md](references/tutorial-refimg.md) — **教程·参考图炼图**：为什么 T-pose / 三视图一次出 / 袖留缝
+- [tutorial-rig-mesh-frame.md](references/tutorial-rig-mesh-frame.md) — **教程·相对帧**：闸门全过≠能动 / J1–J4 交叉判据
+- [tutorial-binding-routes.md](references/tutorial-binding-routes.md) — **教程·绑骨路线**：只取动画曲线 / 供应商分工 / ARP 前提 / 判据升闸门
+- [tutorial-deform-attribution.md](references/tutorial-deform-attribution.md) — **教程·形变归因**：先例普查三层结论 / 真值优先 / θ_crit 指向修法
+- [tutorial-texture-routes.md](references/tutorial-texture-routes.md) — **教程·贴图路线**：岛数闸门 / 前提先评估 / UV 三问 / 单轮结论不能平移
+- [hard-rules.md](references/hard-rules.md) — 死路表、闸门、目录约定、两仓分治、命名法规
+- [s0-intake.md](references/s0-intake.md) — 接手现状 / 建骨架 / 查重
+- [s1-reference.md](references/s1-reference.md) — 立绘导入 / T-pose / 三视图 / 裁图 / 分区核读
+- [s2-generation.md](references/s2-generation.md) — 生成接口 / Tripo / 变体登记 / 多服饰目录
+- [s3-inspection.md](references/s3-inspection.md) — obj_peek / part_peek / FBX / 选版规范
+- [web-uv-texture.md](references/web-uv-texture.md) — **S3.5 网页版技能卡**：白模 → Smart UV → 贴图/PBR / 分辨率与去光照决策
+- [mesh-split-complete.md](references/mesh-split-complete.md) — **S3.6 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
+- [s4-rigging.md](references/s4-rigging.md) — 预算 / rigfit / 绑骨路线 / 形变归因
+- [tripo-rig-animation.md](references/tripo-rig-animation.md) — **S4.5 外部路线**：Tripo 网页绑骨/动画 / 格式冲突 / 动画曲线取用
+- [s5-texturing.md](references/s5-texturing.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
+- [s6-delivery.md](references/s6-delivery.md) — deliver / 验收指针 / 多服饰 / 控制台
+- [doc-map.md](references/doc-map.md) — docs 全量按用途索引 + 编号段规则 + lint

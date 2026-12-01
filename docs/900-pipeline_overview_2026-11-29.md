@@ -94,6 +94,7 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 | 碧蓝航线-独角兽 | S4 | unicorn | 51,239/73 | `unicorn_animated.*` |
 | 闪耀星骑士-百可花 | S1 | — | 59,996/— | 未绑骨，无 `asset.json` |
 | 闪耀星骑士-静羽-心愿 | S1 | — | 54,648/— | 未绑骨，无 `asset.json` |
+<!-- src: _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 **每件的额外备注与下一步**（人写的判断，随决策变，**不生成**）：

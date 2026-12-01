@@ -18,7 +18,8 @@ upstream/
 # OfficeAce（office-claw）桌面端注入的外来治理脚手架：本仓库用不到，
 # 它的 docs/SOP.md 还会让 docslint 报「未收录 + 无编号前缀」。
 .office-claw/
-# WorkBuddy（生成端）在本目录留下的本地状态
+# WorkBuddy（生成端）在本目录留下的本地状态，整个目录不进库。
+# 项目级 skill 在 .agents/skills/3d-asset-pipeline（由 !*.md 规则随仓库走）。
 .workbuddy/
 # 存储改造的迁移快照（2026-11-30，docs/148）：整树搬到此处备份后按 v3 命名迁回根。
 # 备份夹内含每件资产的旧 asset.json/说明.md，若进库 = 同一资产两份互相矛盾状态（AGENTS 目录约定），
