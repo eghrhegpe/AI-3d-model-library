@@ -12,7 +12,544 @@
     "glb_sha": "8a27c31655e79d9140de95b5b4e22ab223036cf48ccd42f8f5e1757a5b1f3526",
     "sha_src": "stamped",
     "sha_stamped": "2026-12-01T07:59:15+08:00",
-    "primary_outfit": "校服"
+    "primary_outfit": "校服",
+    "outfits": {
+      "忍者服": {
+        "blend": "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.blend",
+        "glb": "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.glb",
+        "blend_mb": 1.9,
+        "glb_mb": 18.5,
+        "blend_sha": "9bde1eaff17293260315c0464b6c5a6429ecff4b3ea11ad22f898c32c1ca20da",
+        "glb_sha": "e05a604591bdaa512c61814fa8620d77386231cc2dda4fc3946aba6ace4b398a",
+        "sha_src": "freeze",
+        "bind": "ok",
+        "status": "PASS_WITH_LIMITS",
+        "generated": "2026-12-02T04:19:51+08:00",
+        "checks": {
+          "glb_gate": {
+            "verdict": "PASS",
+            "findings": []
+          },
+          "deform_probe": {
+            "armature": "Ninja_Rig",
+            "poses_run": 450,
+            "failed_poses": 167,
+            "over_total": 7291,
+            "over_poses_listed": 450,
+            "peak_mm": 303.72,
+            "peak_bone": "DEF-thigh.L",
+            "peak_axis": "Z",
+            "peak_deg": 45.0,
+            "peak_gt_edge": 42,
+            "src_report": "matsuri_ninja_忍者服_deform.json",
+            "probe_generated": "2026-12-02T04:18:42+08:00",
+            "poses_blocked": 0,
+            "blocked_bones": [],
+            "gate_mm": 9.0,
+            "height_m": 0.9995,
+            "worst": [
+              {
+                "bone": "DEF-spine",
+                "axis": "Z",
+                "deg": -45.0,
+                "max_mm": 54.25,
+                "p99_mm": 9.59,
+                "gt_edge": 839,
+                "gt_2x": 242
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 61.15,
+                "p99_mm": 8.72,
+                "gt_edge": 750,
+                "gt_2x": 198
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "X",
+                "deg": -45.0,
+                "max_mm": 51.31,
+                "p99_mm": 8.48,
+                "gt_edge": 700,
+                "gt_2x": 186
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "Z",
+                "deg": 45.0,
+                "max_mm": 64.48,
+                "p99_mm": 8.18,
+                "gt_edge": 653,
+                "gt_2x": 178
+              },
+              {
+                "bone": "DEF-spine.001",
+                "axis": "Z",
+                "deg": -45.0,
+                "max_mm": 39.99,
+                "p99_mm": 6.79,
+                "gt_edge": 489,
+                "gt_2x": 109
+              }
+            ],
+            "bone_axis_outside": [
+              {
+                "bone": "DEF-shoulder.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 404.09
+              },
+              {
+                "bone": "DEF-breast.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 331.83
+              },
+              {
+                "bone": "DEF-toe.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 43.25
+              },
+              {
+                "bone": "DEF-toe.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 38.88
+              },
+              {
+                "bone": "DEF-f_pinky.03.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 21.64
+              },
+              {
+                "bone": "DEF-f_pinky.03.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 21.04
+              }
+            ],
+            "roll_flags": [
+              {
+                "bone": "DEF-toe.L",
+                "parent": "DEF-foot.L",
+                "z_angle_deg": 153.9
+              },
+              {
+                "bone": "DEF-shell01_01",
+                "parent": "DEF-spine.006",
+                "z_angle_deg": 179.3
+              },
+              {
+                "bone": "DEF-shell01_02",
+                "parent": "DEF-shell01_01",
+                "z_angle_deg": 179.3
+              }
+            ]
+          },
+          "deform_pose": {
+            "named_pose_runs": 42,
+            "named_pose_failed": 40,
+            "named_pose_skipped": 1,
+            "named_pose_blocked": 0,
+            "worst": [
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "Z",
+                "deg": -45.0,
+                "max_mm": 105.64,
+                "p99_mm": 16.53,
+                "gt_edge": 1751,
+                "gt_2x": 688
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 124.93,
+                "p99_mm": 17.72,
+                "gt_edge": 1749,
+                "gt_2x": 742
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "Z",
+                "deg": 45.0,
+                "max_mm": 103.64,
+                "p99_mm": 16.05,
+                "gt_edge": 1709,
+                "gt_2x": 634
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "X",
+                "deg": -45.0,
+                "max_mm": 100.03,
+                "p99_mm": 15.39,
+                "gt_edge": 1536,
+                "gt_2x": 603
+              },
+              {
+                "pose": "walk",
+                "bones": [
+                  "DEF-thigh.L",
+                  "DEF-thigh.L.001",
+                  "DEF-thigh.R",
+                  "DEF-thigh.R.001",
+                  "DEF-upper_arm.L",
+                  "DEF-upper_arm.L.001",
+                  "DEF-upper_arm.R",
+                  "DEF-upper_arm.R.001"
+                ],
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 282.46,
+                "p99_mm": 3.83,
+                "gt_edge": 227,
+                "gt_2x": 52
+              }
+            ]
+          },
+          "anim_probe": {
+            "armature": "Ninja_Rig",
+            "gate_mm": 9.0,
+            "frames_sampled": 0,
+            "by_action": {}
+          }
+        },
+        "known_limits": [
+          "忍者服 v4（Tripo P2 生成端直出 PBR 四件套 + Smart UV）：smart_metarig 自动摆位 + Rigify 75 形变骨（73 DEF + 头发壳链 2 级 DEF-shell01_01/02），S2 合成形变超线姿态 167/450（最坏 DEF-spine Z-45° 54.25mm / 839 条超线边 / >2× 242 条），门线 9.0mm（身高 1.0m × 0.9%）；长发壳已按 docs/174 手术（抬肩 30° 位移 0.0000mm、转头 60° 头骨局部残差 max 0.00016mm，刚性跟头不被肩带走）",
+          "遗留：DEF-shoulder.L/R 骨尾长 0.77m 超出体表（探针 outside 5/5 max 404mm，为骨尾长度导致的假阳性——骨 head 贴体 25mm、变形读数正常；主线同款 563mm）；DEF-breast/pelvis 骨尾同样超长（outside 4/5 max 230–338mm，变形读数健康 13–21mm）；左右标号非 canonical（.L 落在解剖右手侧，主线同款）；本套无自带动作（animations 空）"
+        ],
+        "geometry": {
+          "vertices": 29943,
+          "triangles": 47209,
+          "materials": 1,
+          "images": 3,
+          "height_m": 0.9995,
+          "up_extent": [
+            0.688,
+            0.9995,
+            0.3237
+          ]
+        },
+        "rig": {
+          "skins": 1,
+          "joints": 75,
+          "max_influences": 4,
+          "weight_sum_range": [
+            1.0,
+            1.0
+          ],
+          "unweighted_vertices": 0,
+          "animations": [],
+          "morph_targets": 0
+        }
+      },
+      "休闲服": {
+        "blend": "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.blend",
+        "glb": "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.glb",
+        "blend_mb": 2.0,
+        "glb_mb": 14.0,
+        "blend_sha": "4c65379e3e402c498af99abec5289efcbf6826736429a375b4da8ddbd4304ccc",
+        "glb_sha": "c82d30e8742321984603c955ca052aa64766a787c8c6f9cc94e84d660259b8a2",
+        "sha_src": "freeze",
+        "bind": "ok",
+        "status": "PASS_WITH_LIMITS",
+        "generated": "2026-12-02T04:25:08+08:00",
+        "checks": {
+          "glb_gate": {
+            "verdict": "PASS",
+            "findings": []
+          },
+          "deform_probe": {
+            "armature": "v1su_Rig",
+            "poses_run": 438,
+            "failed_poses": 87,
+            "over_total": 5529,
+            "over_poses_listed": 438,
+            "peak_mm": 58.91,
+            "peak_bone": "DEF-spine",
+            "peak_axis": "Z",
+            "peak_deg": 45.0,
+            "peak_gt_edge": 586,
+            "src_report": "matsuri_tripo_休闲服_deform.json",
+            "probe_generated": "2026-12-02T04:25:06+08:00",
+            "poses_blocked": 0,
+            "blocked_bones": [],
+            "gate_mm": 9.0,
+            "height_m": 0.9995,
+            "worst": [
+              {
+                "bone": "DEF-spine",
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 45.73,
+                "p99_mm": 8.24,
+                "gt_edge": 708,
+                "gt_2x": 234
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "X",
+                "deg": -45.0,
+                "max_mm": 51.83,
+                "p99_mm": 7.68,
+                "gt_edge": 601,
+                "gt_2x": 192
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "Z",
+                "deg": -45.0,
+                "max_mm": 56.53,
+                "p99_mm": 7.0,
+                "gt_edge": 595,
+                "gt_2x": 234
+              },
+              {
+                "bone": "DEF-spine",
+                "axis": "Z",
+                "deg": 45.0,
+                "max_mm": 58.91,
+                "p99_mm": 7.09,
+                "gt_edge": 586,
+                "gt_2x": 197
+              },
+              {
+                "bone": "DEF-spine.001",
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 30.8,
+                "p99_mm": 4.9,
+                "gt_edge": 409,
+                "gt_2x": 108
+              }
+            ],
+            "bone_axis_outside": [
+              {
+                "bone": "DEF-breast.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 306.19
+              },
+              {
+                "bone": "DEF-toe.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 45.5
+              },
+              {
+                "bone": "DEF-toe.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 45.37
+              },
+              {
+                "bone": "DEF-thumb.03.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 39.96
+              },
+              {
+                "bone": "DEF-thumb.03.L",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 35.26
+              },
+              {
+                "bone": "DEF-f_index.03.R",
+                "outside": 5,
+                "stations": 5,
+                "max_dist_mm": 35.16
+              }
+            ],
+            "roll_flags": [
+              {
+                "bone": "DEF-thumb.01.R",
+                "parent": "DEF-hand.R",
+                "z_angle_deg": 154.7
+              },
+              {
+                "bone": "DEF-thumb.02.R",
+                "parent": "DEF-thumb.01.R",
+                "z_angle_deg": 153.8
+              }
+            ]
+          },
+          "deform_pose": {
+            "named_pose_runs": 42,
+            "named_pose_failed": 27,
+            "named_pose_skipped": 1,
+            "named_pose_blocked": 0,
+            "worst": [
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "X",
+                "deg": 45.0,
+                "max_mm": 87.62,
+                "p99_mm": 12.22,
+                "gt_edge": 1149,
+                "gt_2x": 567
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "Z",
+                "deg": 45.0,
+                "max_mm": 104.8,
+                "p99_mm": 11.52,
+                "gt_edge": 1107,
+                "gt_2x": 564
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "Z",
+                "deg": -45.0,
+                "max_mm": 94.5,
+                "p99_mm": 12.27,
+                "gt_edge": 1104,
+                "gt_2x": 566
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "X",
+                "deg": -45.0,
+                "max_mm": 110.12,
+                "p99_mm": 10.57,
+                "gt_edge": 988,
+                "gt_2x": 512
+              },
+              {
+                "pose": "torso_twist",
+                "bones": [
+                  "DEF-spine",
+                  "DEF-spine.001",
+                  "DEF-spine.002",
+                  "DEF-spine.003",
+                  "DEF-spine.004",
+                  "DEF-spine.005",
+                  "DEF-spine.006"
+                ],
+                "axis": "Y",
+                "deg": 45.0,
+                "max_mm": 24.09,
+                "p99_mm": 4.71,
+                "gt_edge": 221,
+                "gt_2x": 9
+              }
+            ]
+          },
+          "anim_probe": {
+            "armature": "v1su_Rig",
+            "gate_mm": 9.0,
+            "frames_sampled": 0,
+            "by_action": {}
+          }
+        },
+        "known_limits": [
+          "休闲服 v1_副本+Smart UV（v1su）：焊后 26 壳/278 岛/4K PBR 四件套；Rigify smart_metarig 73 形变骨（26 岛逐岛热权重）；S2 单骨最坏 58.91mm（DEF-spine Z+45° 躯干几何必然，docs/300），超线边合计 5,529、失败姿态 87/438，优于校服基线（269mm/105,733/260）；遗留：指骨/胸/骨盆 bone_axis_outside 属无指手套/平胸骨位（报告项非闸门）；未接动作（S4.5 重定向待做）"
+        ],
+        "geometry": {
+          "vertices": 29375,
+          "triangles": 51038,
+          "materials": 1,
+          "images": 3,
+          "height_m": 0.9995,
+          "up_extent": [
+            0.7563,
+            0.9995,
+            0.2095
+          ]
+        },
+        "rig": {
+          "skins": 1,
+          "joints": 73,
+          "max_influences": 4,
+          "weight_sum_range": [
+            1.0,
+            1.0
+          ],
+          "unweighted_vertices": 0,
+          "animations": [],
+          "morph_targets": 0
+        }
+      }
+    }
   },
   "bind": "ok",
   "known_limits": [

@@ -31,6 +31,41 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 独立壳建 2 级骨链 + 分层 smoothstep（`docs/173-175`），焊合壳只能 band 内平滑（`docs/176`，
 判据从「位移=0」换成「边长拉伸倍数 >2× 红线」）。不判就整件 heat = 被最近骨分食，必撕。
 
+### 长壳手术（`long_shell_chain.py`）：三步走
+
+```powershell
+# ① 先列候选，不手术——默认 z 窗口常切不到高位长壳（头发 z≈0.98 > zmax 0.85）
+blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
+  --blend stageB.blend --out _tmp.blend --list-candidates
+# ② 按全表挑出真长壳的 z 带，再精确圈定（长发 z 0.61~0.98 → --zmin 0.55 --zmax 0.99）
+#    挂点按语义给：长发挂头骨 DEF-spine.006（挂 DEF-spine = 头发跟躯干转）
+blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
+  --blend stageB.blend --out stageC.blend \
+  --zmin 0.55 --zmax 0.99 --anchor DEF-spine.006 --report chain.json
+```
+
+**别靠自动启发式挑裙摆**：该工具的「被 ≥2 根 hostile 骨分食」判据对腿（4,843v）和
+躯干（6,433v）同样命中——它们**本来就该**被 spine/breast 主导，对它们做链骨手术
+= 把腿拆成链条，比不做更糟。z 窗口的作用正是排除这类壳，**要人判**。
+
+**链骨必须是 `DEF-` 前缀**：`rig_fixup.py:42` 的补权与空骨清理按 `DEF-` 前缀筛骨，
+无前缀的链骨会被漏掉（工具已默认 `DEF-shell`，`--prefix` 可改）。
+
+### 骨架原理：同一角色换装 ≠ 可复用骨架（2026-12-02 茉子忍者服 v4 实测）
+
+新服装**不能**套主线骨架。本例两脚分布轴差 90°（忍者沿 Y、骨架沿 X）、
+躯干中线偏 7cm，双足对齐残差仅 0.5mm 但躯干/头顶映射后差 190–250mm → **无刚性变换可解**。
+正解是重摆 metarig 重生成骨架，别去试相似变换（ICP/Kabsch 对两套不同衣服无效——顶点无点对应）。
+
+### 验收两条要放在 GLB 侧做
+
+`.blend` 里转 `DEF-*` 会被 FK 约束当场覆盖 → 骨跟随表在 `.blend` 侧读数恒为 0
+（`docs/102`/`175`/`176` 同族）。读数一律走导出的 GLB。
+
+**`pose_bone.matrix` 已含全局位姿**（rest 时 == `bone.matrix_local`），再乘一次
+`matrix_local` 会让 rest/posed 两侧口径不一致 → **假残差上千毫米**（实测 1003mm，
+修正后 0.00016mm）。正确写法：`arm.matrix_world @ pb.matrix`。
+
 ## 判据与归因（docs/103 / 017）
 
 - 形变双口径：**最坏 mm + 超线边数**；只看一个会误判。
@@ -47,6 +82,10 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 部分顶点拿不到权重 | 最近骨补权（已内联资产 .work/） | docs/201 |
 | GLB 看着没事但 .blend 判 BLOCKED | 信 .blend，GLB 会骗人 | docs/201 |
 | .L 标签非 canonical | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
+| 长壳手术 0 候选 | z 窗口切掉了高位长壳 → `--list-candidates` 看全表 | 本卡 §长壳手术 |
+| 链骨在 GLB 里没权重 | 骨名缺 `DEF-` 前缀 → `rig_fixup.py:42` 漏掉 | 本卡 §长壳手术 |
+| 头发转头时跟躯干转 / 抬肩被带走 | 链骨挂点写死 `DEF-spine` → `--anchor DEF-spine.006` | 本卡 §长壳手术 |
+| 换装后怎么对都歪 | 刚性变换无解 → 重摆 metarig（顶点无点对应，ICP 必塌） | 本卡 §骨架原理 |
 
 ## 停止条件
 
