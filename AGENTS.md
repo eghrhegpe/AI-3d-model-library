@@ -13,6 +13,22 @@
 **写法规矩（2026-11-30 定）**：新坑往本文件里写时，**只写一行触发器 + 指针，证据叙事直接落 `docs/`**；
 条目超过 3 行就下沉（下沉件归档在 `docs/149`）。
 
+## 快速上手（先照这张表跑，别一上来遍历 docs）
+
+| 我要做什么 | 一条命令 | 详读 |
+|---|---|---|
+| **先查这活干过没**（接手任何资产第一步） | `python _rigcheck\run.py brief . --asset X`——出「已登记」= 生成批登记跑过，别重跑 | `docs/705` §四 |
+| 生成批登记（多变体 / zip / 纯 GLB） | `python _rigcheck\run.py genintake <资产目录> --zip <包/文件/通配>` | `docs/705` |
+| 散件/zip 落 Downloads 待认领（归属未定先扫一眼） | `python _rigcheck\run.py intake [--file x.zip]` | `docs/122` |
+| 建全新角色目录骨架（S0，别手搓 mkdir） | `python _rigcheck\run.py new-asset X [--source tripo3d-p2] [--dry]` | `docs/142` E6 |
+| 新资产绑骨前预检（BLOCKED 就别开绑） | `python _rigcheck\run.py rigfit x.obj`&nbsp;或&nbsp;`x.glb` | `docs/111` |
+| 出库交付（.blend+.glb → asset.json） | `python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资产目录\asset.json --poses` | `§出库路径` |
+| 接手/全树现状（秒级，不开 Blender） | `python _rigcheck\run.py status`；单件 `run.py brief . --asset X` | `docs/003` |
+| 贴图阶段数岛（岛>200 禁采样型取色） | `python _rigcheck\uv_peek.py x.obj`；GLB 用 `glb_uv_peek.py x.glb` | `§贴图阶段入口` |
+| 开控制台看 GUI | `python _rigcheck\run.py serve` → http://127.0.0.1:8123 | `§资产控制台` |
+
+读法：**本表 → 对应阶段章节 → 章节末尾的 `docs/*.md` 指针**。表里没有的再 Grep 关键词，别整树全量展开。
+
 # 文件路径
 
 工程文件需分类存储，参考如下：
@@ -21,9 +37,9 @@
 ├─ `asset.json` ← 骨骼信息
 ├─ `说明.md` ← 开发进度
 ├─ `绑定成品\` ← 存储各个绑定环节中较好的一版模型，一般为 .blend/.glb
-├─ `obj智能拓扑模型（tripo3d-p2）\` ← 保存原始模型，用于反查tripo3d生成侧是否输出异常
+├─ `生成源（tripo3d-p2）\` ← 保存原始模型，用于反查tripo3d生成侧是否输出异常
 ├─ `xx服-三视图\` ← 保存获取的原始立绘，生成的三视图，裁剪出的三张单图。
-└─ `.work\` ← 脚本、dbg_*、废版、报告
+└─ `.work\` ← 裁好的视图\脚本、dbg_*、废版、报告
 
 ## 开新活先读死路表（2026-11-27 四个方向各跑一遍的代价）
 
@@ -71,6 +87,9 @@ python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out �
 **锐评结论一律进台账**：唯一存放处 `_rigcheck/reports/critique/ledger.json`，人读索引 `docs/critiques/README.md`，
 校验 `run.py critique .`（已挂进 `doctor`）。四条规矩与八字域分类见该文件头部；
 **数值类锐评结论不直接采信**，回 `blender -b` 复核后再进编号文档；**锐评只读，不得直接改交付件与 `asset.json`**。
+**控制台的「台账 → 锐评台账」是只读视图**（`GET /api/critique` = `critique_log.api_view`，
+`?tab=ledger&sec=crit` 深链直达，`window.__V.snapshot().crit` 给脚本读数）：筛选、证据链接、未结清口径都在那里看；
+**写台账仍只有 `critique_log.py --add-round/--add-finding`**，界面与页面脚本一律不许写（`docs/194` §七）。
 **「重导过没重固化」认 `asset.json` 的冻结指纹，不认备份清单**（2026-12-01 修正）：
 判据基准是 `files.glb_sha/blend_sha`（`deliver`/`manifest` 随读数一起冻结，`sha_src=freeze`）——
 `backup_manifest.sha256` 会被 `doctor` 全树重算，只比它等于自证，真重导跑一次 doctor 就洗成 `copy_only`。
@@ -107,6 +126,7 @@ WorkBuddy 自带 3D 生成接口实测约束见 `docs/004-GEN_SIDE_NOTES.md`。�
 
 **多变体登记规范（2026-11-29 加，`docs/119` §五）**：Tripo 一次出 4 个变体时**全部保留、
 全部 `part_peek.py` 登记**，不挑一版走人。区分设计级变体（比件清单/件形态）与拓扑级变体（`objdiff` 比焊接健康）。
+**别手敲散命令：`run.py genintake <资产目录> --zip <包/通配>` 一条链跑完解包改名+体检+Δ+变体页刷新**（耗时账与边界 `docs/705`）。
 坏件单独送生成端**局部重建**，不整件重跑。
 **素体进门只见数字、不见分色图 = v3 多层 model_dirs 契约断裂（2026-11-30 模拟新用户实测，工具仓 `197ceac` 修）**；
 分色图走变体页「▶ 渲这版」按需触发（`/api/render-variant`，`docs/151` §四）；Blender 环境状态在 `/api/status` 的 `env.blender`。
@@ -161,6 +181,9 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 - **道具/静物短路**：`--tier prop`——不含形变的资产走 S0→S1→prop budget→S5/S6，**跳过 S2–S4**（`013` §2.1）。
 
 ## 验收口径：闸门与尺子（分类总表见 `docs/149` §一）
+
+**同一个词有几个意思，先查术语表 `docs/017-GLOSSARY.md`**：交付指针 vs 阶段指针、两个台账（状态台账 / 锐评台账）、
+四个形变数（峰值 / 撕边最多 / 超线边 / 超线姿态）、五种新鲜度状态。新写文档用规范词，别再造别名。
 
 **四条闸门（唯一验收口径，pass/fail）**：
 
@@ -234,6 +257,11 @@ vs 导出样本 / `worst[:5]` 子集和——台账曾把后者当总数，8 件
   **文件名不等于指针**（`*_sym_animated.glb` vs `*_tripo_animated.glb` 同目录并存，骨架不同）。
   拿错文件读数全废。
 - **别把「四条闸门全过」当「资产可用」**——还要查「骨在不在肢体里」（见上面报告项第二条）。
+- **形变页接缝全量真值：选 probe 先对骨架名、按「精确指针 stem + 全量件」命名重出**（2026-12-01，`docs/703`
+  §八~九，台账 R24~R27）：旧骨架 probe 喂指针 GLB 会全静默 skip 写零姿态假干净件，`REFUSED_EMPTY_DEFORM`
+  已拦；**8 件可动交付件指针线全量真值 7 件已落位**（所长无指针 glb 除外，§三 反例 448.3/536.7mm 全量坐实）。
+  遗留：`matchAssetDefect` 精确 stem 规则仍会把某件钉死在旧 sample-only 件上（R27-F2 挂起，修需先确认
+  196 会话 app.js WIP 归属）。修法与 5 件矩阵见 `docs/703` §九。
 - **overlay 读数只在同一版工具下横向比**：读数 JSON 带 `tool_version`/`glb_sha256`，工具一改、交付件一重导，旧读数当场作废。
 - **性能/口径改动先取基线，基线从 HEAD 来，不在工作区里换文件。** 同工作区多会话并行，就地替换在版文件可能盖掉别人未提交的改动；
   对照一律 `git show HEAD:path` exec 成新模块（或 `git archive` 解到临时目录）。A/B 只认**整入口 + 新进程 + 双向交替**——
@@ -250,8 +278,11 @@ defect/animdefect 读数一律按资产分目录 `reports/defect/<资产目录�
 「出动作 defect 数据」按钮 → `anim_defect_export.py`（`docs/506`）：动作撕裂位置与骨归因不必重跑 blender 就能复核。
 探针读数变「哪里有问题」：`defect_export.py` + `_rigcheck/defect_viewer/` 叠加渲染（数值仍只认探针）。
 **形变界面跨资产误读窗口**：切资产后 URL 的 `data=` 不随资产改（「换资产不换读数」是既成对照设计），警告条按已加载 DATA 归属常亮 + 一键切回，别把别人的读数当本件判——修法与 P2 隐患（`poses[0]` 最坏姿态假设/缺字段白屏）见 `docs/193`。
+**形变页数字是诊断读数，不是交付判词**（R14-F16 口径缺口）：本页 3D 红线/读数表的 mm 是 `defect_export` 对 GLB 重跑姿态导坐标，交付认 `asset.json` 的 `known_limits`/`over_total` 与 `glb_probe`，两者可分叉——概览第 4 步黄边警示行已内嵌该措辞，别删；机读「哪根骨最坏」走 `snapshot().poses[].bone`（F17）、老读数缺 `mode` 走 `normalizeD` 兜底（F18），落地证据见 `docs/193` §落地。
+**变体页收纯 GLB 源**（2026-12-01，`docs/704`）：`part_peek`/`obj_three` 支持 `.glb`，纯 GLB 生成源可登记并开 3D 诊断（只几何/分色，不显示贴图）；跨源按 `curGen` 过滤，切源重建四象限。
 **UV 页认读数、不认阶段指针**（2026-12-01 改，`docs/195`）：只有 `uv_reports == 0` 才置灰（旧「指针 ≥S5」把 8 件有读数的资产锁掉 5 件，含唯一的 `DRAWCALL_BAD`）；
 热区显隐认「有没有会糊岛」、配色与岛分色图同用**绝对**阈值（旧相对中位数比值会让两张图互相打脸）；①方法轨在存量 Tripo 件恒为 `SAMPLE_FORBIDDEN`，已降为信息条——**别把它当红线**，UV 页真正有行动的是③成本轨。
+阈值 500/2000/10000 单源在 `rigcheck_util`（读数里也带一份），前端 `configs.js` 是显示镜像、由 `toollint/uv-mirror` 硬检——**改阈值必须两边一起改**。
 只想亲眼看视口（不产出数值）：开 GUI，`python _rigcheck\bl_bridge.py shot --out x.png`。别为了看视口去装 MCP。
 AI 要看控制台首页整幅画面：`python _rigcheck\home_shot.py --asset X`（CDP 无头截图；Edge `--screenshot` flag 对 SPA 首页是实测死路，三条看图路由与「立绘启发式归 viewer 勿迁」见 `docs/150`）。
 **AI 操作契约**（`docs/152`）：`_rigcheck/defect_viewer/contract.json` 是选择器与 URL 参数的**唯一清单**；

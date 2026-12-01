@@ -73,11 +73,72 @@
   两处已就地订正并加指针。**这类分档数以后别手写**：`docgen` 的 `uv-census` 才是源，`doctor/table` 只盯生成块，
   盯不住正文里复述的那一句。
 
-- **③成本轨的数只活在页面上**：显存/draw call 是本轮唯一给出过行动的读数，但没进 `asset.json`
-  也没进台账生成块。要不要进、以什么字段进（`known_limits` 语义不符），属验收口径问题，先拍板再动。
-- `e1_gate.py` 的岛数 pass/fail 与 `192`「岛数不是质量分」相反，本轮只记录不改：改它等于改 E1 执行卡口径。
-- 热区配色阈值在 `configs.js` 是**显示镜像**（同 `UV_GATE_ISLAND` 的先例），判据单源仍是 `rigcheck_util`；
-  漂移由 `doctor` 抓不到。要根治得把 band 边写进读数 JSON（加字段不翻 REV，但旧读数缺字段要兜底）。
+- ~~**③成本轨的数只活在页面上**~~ → **不落 `asset.json`/台账**（2026-12-01 拍板，理由见 §七）：
+  读数唯一归口 `reports/uv/*.json`，跨件汇总已有 `docgen` 的 `uv-census`；唯一有行动的莲已由
+  **ADR-002**（图集版 draw call 103→1 实测）覆盖，翻不翻指针在那边拍。
+- ~~`e1_gate.py` 的岛数 pass/fail 与 `192` 矛盾~~ → **已改为相对基线**（§七）。
+- ~~热区阈值双源镜像~~ → **已根治**：分档边随读数落 JSON + `toollint/uv-mirror` 硬检（§七）。
 - 芦花 6 份读数里 v3–v7 五份数字完全相同（岛数/median/低密度岛数一致，`vt` 差 15），逐件表因此有 5 行同数。
   表按件不按版去重是既定口径（认 `files.glb` 与版本链），没改；要收敛应在变体登记侧合并同读数版本。
 - 面板隐藏后 `uv_hot_check` 的 E 项在单读数资产会走「跳过」分支——本轮改用芳乃（两份都有会糊岛）跑真分支。
+
+## 六、第二轮：实现层核对（子代理报告逐条验真/证伪）
+
+报告里的「文件:行号」是写作快照，本轮按符号重核，结论分三类：
+
+**核实为真，已修**
+
+- `#uvHotTip`（index.html）是死元素：全仓无任何写入点，处置文案实际写进 `#uvHotDetail` 内层的 `.uv-hot-tip`。已删元素，CSS 类保留（内层还在用）。
+- `uvReady` 只写不读（声明 + 两处赋值，零消费方）。已整体删除。
+- `total_texels` 缺字段时 `(undefined/1e6).toFixed(1)` 会显示「NaN M」；同块其它字段都有 `?? '—'` 兜底，唯独这处没有。已改为缺字段显示「—」。
+- 未载入 defect 时 `#uvcv` 是一块纯黑，只有画布外一行小字说明。已在画布内写空态说明（「本画布画网格分块，不是 UV 岛；到台账→数据源载入；UV 岛看上方②」）。
+
+**核实为假/已过期**
+
+- 「PASS 件（blur=0）仍亮 5 个空心点」：195 第一轮已把热区显隐改为认 `island_density.blurred_lt500 > 0`，探针实测茉子 `hidden=true`、0 点。该条报告读到的是改动前的行为。
+
+**读数字段面（不动）**
+
+- 登记资产 8/8 有读数（100% 覆盖），15/16 份带 `uvmap`，仅 `koharu_sym_animated` 零贴图走 NO_TEX 空态。
+- 前端未用的字段（`uv_tri`/`uv_area_sum`/`uvmap_bytes`/`mat_note`/`images`/`texel p10,p90`/`island.n,worst,major_island_area_pct`）不是孤儿：`glb_sha256` 被 run.py 过期校验与 docgen 用，其余是读数冗余。读数多带字段没有成本，不删。
+
+**一条环境教训（不是前端坏）**：8123 上跑的是**旧后端**，`/api/critique` 返回 404，`viewer_contract_check` 当场三条红（锐评台账页取不到数）。
+这说明「后端改了没重启」会让自检把环境问题报成界面问题——本轮新起 8124 复跑即 **16/16 全绿**。
+排查顺序：先看 `/api/status` 的 `viewer.sha` 与 `/api/critique` 是否 200，再怀疑前端。
+
+验证：doctor 的 `viewer_js_syntax` / `viewer_ai_contract` / `viewer_a11y_contract` 全绿；
+8124 上新跑 `viewer_contract_check` 16/16、`.work/uv_page_fix_probe.py` 12/12。
+docslint/table 的红项来自并行会话的 `docs/017` 未挂索引与锐评生成块待 `table --write`，非本轮。
+
+## 七、判据改动落地（2026-12-01：三条待决 → 两改一结论）
+
+**① ③成本轨不落库（结论）**。读数唯一归口 `reports/uv/*.json`；`asset.json` 的语义是「指针 + 四闸门 +
+`known_limits`」，塞非闸门数字会破坏「status 由事实推导」。跨件汇总已有 `docgen` 的 `uv-census` 生成块。
+唯一有行动的莲，答案已在 **ADR-002**（图集版已落地、draw call 103→1、几何骨骼逐毫相同）——翻指针
+则 `DRAWCALL_BAD` 自动消失，不翻就写一条 `known_limits` 指向读数路径，数字不进文档。
+
+**② `e1_gate.py` 改「相对基线不恶化」**（改的是 E1 执行卡口径，`603` 已同步）：
+
+- 新参数 `--baseline <上一版.glb|上一版.obj|上一份UV读数.json>`；`.json` 直读、`.glb`/`.obj` 现跑探针。
+- 判定：岛数 ≤ 基线×1.05（向上取整 +1）且材质数不增；基线零 UV 视为「从无到有」PASS；
+  **不给基线输出「未比较」（⬜），不再假装失败**——绝对 200 是「能否本地采样取色」的方法门槛（`192`）。
+- 机读：`gates.uv_material` 增 `rule` 与 `baseline{uv_islands,materials,cap_islands}`，`pass` 可为 `null`。
+- 实测四例：无基线 →「未比较」；自基线（莲 6549/103）→ ✅ 岛数 6549→6549（上限 6877）；
+  负例（基线芦花 sym 691/1）→ ❌「岛数恶化 +5858、材质增加」；`.glb` 基线（小春 1265→1322）→ ✅。
+- **顺带修一个真 bug**：`run()` 里 `text=True` 不传 encoding，GBK 控制台下探针中文输出解码失败 →
+  `stdout=None` → `re.search(None)` 崩。已按 `viewer_serve` 同款补 `encoding="utf-8", errors="replace"`
+  （本机直跑 e1_gate 此前必崩，属既有坏件）。
+
+**③ 热区阈值双源 → 单源 + 静态闸**：
+
+- `rigcheck_util` 新增 `UV_OVER_PX_PER_M = UV_AMPLE_PX_PER_M * 5`（原先是 `glb_uv_peek` 里的裸 `* 5`）；
+- `glb_uv_peek --json` 的 `island_density` 增 `ample_px_per_m` / `over_px_per_m`；前端三档边一律
+  **先读读数自带值、缺字段才回退 `configs.js` 镜像**；
+- `toollint` 加第 9 条 `uv-mirror`：逐值比对 `configs.js` 与 `rigcheck_util`，不一致硬失败
+  （反向验证：把 10000 临时改 12000 → `漂移 1` 红，还原后绿）；
+- **REV 不翻**：它是指纹的是「解析/判据口径」，加显示字段不改任何判据；旧读数缺字段由前端兜底。
+- 16 份读数已重跑（带 `--uvmap`，与本轮改动前的快照逐键比对：**除两个新字段外零差异**，`glb_sha256` 全部对得上）。
+
+**验证**：`toollint/uv-mirror` 三值一致 · `test_uv_verdict` / `test_image_size` ALL PASS ·
+doctor 的 js-syntax / ai_contract / a11y_contract 全绿 · 新起服务（8125）上 UV 探针 12/12、
+`uv_hot_check`（芳乃）6/6。`doctor` 余红仍是并行会话的 `hy31_bind_lab` 未挂索引 + Blender 路径旁路。

@@ -41,7 +41,7 @@
 | R4-2026-11-29-tutorial | 2026-11-29 | 工具、文档 | 9 | 6/3/0 | 6/3/0/0 |
 | R5-2026-11-29-chirality | 2026-11-29 | 结构、文档 | 4 | 4/0/0 | 3/0/1/0 |
 | R6-2026-11-29-mechanism | 2026-11-29 | 文档、工具、流程 | 5 | 4/1/0 | 3/1/0/1 |
-| R7-2026-11-29-infoeng | 2026-11-29 | 文档、流程、工具 | 40 | 40/0/0 | 24/0/2/14 |
+| R7-2026-11-29-infoeng | 2026-11-29 | 文档、流程、工具 | 40 | 40/0/0 | 25/0/2/13 |
 | R8-2026-11-29-codesign | 2026-11-29 | 工具 | 6 | 5/1/0 | 4/0/0/2 |
 | R9-2026-11-29-dupdesign | 2026-11-29 | 工具、流程 | 9 | 8/1/0 | 7/1/0/1 |
 | R10-2026-11-29-codedesign2 | 2026-11-29 | 工具、流程 | 9 | 9/0/0 | 7/0/0/2 |
@@ -56,8 +56,13 @@
 | R19 | 2026-11-30 | 工具、流程 | 4 | 4/0/0 | 2/0/2/0 |
 | R20 | 2026-11-30 | 工具、文档 | 8 | 8/0/0 | 8/0/0/0 |
 | R21 | 2026-11-30 | 工具、文档、流程 | 10 | 6/4/0 | 7/0/0/3 |
-| R14-2026-12-01-viewer-deform-reliability | 2026-12-01 | 工具、文档 | 7 | 7/0/0 | 7/0/0/0 |
-| R22-2026-12-01-ledger-display-reliability | 2026-12-01 | 工具、形变、文档 | 5 | 4/1/0 | 4/0/0/1 |
+| R14-2026-12-01-viewer-deform-reliability | 2026-12-01 | 工具、文档 | 12 | 12/0/0 | 12/0/0/0 |
+| R22-2026-12-01-ledger-display-reliability | 2026-12-01 | 工具、形变、文档 | 7 | 6/1/0 | 5/0/1/1 |
+| R23 | 2026-12-01 | 工具、文档、流程 | 10 | 10/0/0 | 0/0/0/10 |
+| R24 | 2026-12-01 | 工具 | 4 | 4/0/0 | 4/0/0/0 |
+| R25 | 2026-12-01 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
+| R26 | 2026-12-01 | 工具 | 3 | 3/0/0 | 2/0/0/1 |
+| R27 | 2026-12-01 | 工具 | 2 | 2/0/0 | 1/0/0/1 |
 <!-- /auto -->
 
 ## 三、未结清清单（生成块 `critique-open`）——**这一节是台账的真正用途**
@@ -70,7 +75,6 @@
 | R6-F5 | 工具 | 待复核 | 挂起 | 锐评结论三档（已复核/待复核/线索）该由工具强制还是只靠人自律 | 计划：（critique_log.py 已实现机器强制；是否再降一档只在文档标注，未做） |
 | R7-F14 | 工具 | 已复核 | 挂起 | docs_lint.py 的 RE_SCRIPT 只认 `_rigcheck/xxx.py`，status.scan… | 计划：_rigcheck/docs_lint.py 扩路径模式（.work/*.py、裸 bl_*.py），并对已自标「存档/过时」的文档放宽 |
 | R7-F15 | 工具 | 已复核 | 挂起 | 缺一个「文档状态一致性」检查器：docs/126 标题已写「问题已修复」但正文仍挂着未修复的「下一步（固化）」清单；… | 计划：新增 `_rigcheck/status_consistency.py`（扫「已修复/已完成」与「未修复/下一步/待办」共现且无完成标记的 .md），挂进 doctor |
-| R7-F17 | 文档 | 已复核 | 挂起 | 全仓无术语表：同一「asset.json 的当前交付文件」有 交付指针/主指针/当前指针/指针件 四种叫法；gate… | 计划：docs/README.md 增「术语表」节：交付指针=主指针=当前指针=指针件=files.glb.raw（统一叫「交付指针」）；闸门=gate |
 | R7-F18 | 文档 | 已复核 | 挂起 | AGENTS.md 395 行违反自己「只写会改变行为的规则，细节引到 docs/」的约定（:376），成了技术细节… | 计划：AGENTS.md 顶部加「目录 + 每节对应 docs 编号」，重复条目标「权威在 docs/00x」，长段落收缩为「见 docs/xxx」 |
 | R7-F19 | 流程 | 已复核 | 挂起 | ADR 验收口径不齐：ADR-003-芳乃眼部AB.md 完全无「验收口径」（decisions/README.md… | 计划：ADR-003 补「## 验收口径（拍板后必跑）」（选 B 走 run.py shots + glb_uv_peek；选 A 走 deliver 全链 + 四条闸门）；ADR-001 拆出独立段 |
 | R7-F20 | 文档 | 已复核 | 挂起 | 12 份资产说明.md 章节骨架互不一致（丛雨「现状/下一步（阶段指针）」、茉子「阶段指针」、莲「known_lim… | 计划：docs/003-PIPELINE.md 给一份 说明.md 标准骨架（机读现状/目录/阶段指针(S几+入口命令)/known_limits/历史），并把 4 份缺「阶段指针」段落的补齐 |
@@ -102,10 +106,22 @@
 | R18-F8 | 文档 | 已复核 | 挂起 | docs/002 §11.7 槽位枚举 views/{front,left,right,back,tpose} 缺 … | 计划：docs/002 §11.7 槽位枚举补 lineart（或在文档写明 lineart 属可选槽） |
 | R21-F5 | 工具 | 待复核 | 采纳 | run.py flowcheck 是孤儿命令：flowcheck.py 存在且 doctor --asset 进程内… | run.py 新增顶层 flowcheck 子命令（复用 _run_flowcheck；显式错路径 SystemExit 而非静默 SKIP）；实测 `run.py flowcheck 千恋万花-常陆茉子` 正常出 S0–S4 并按首个亮红返回 1（此前 invalid choice） |
 | R21-F6 | 工具 | 待复核 | 挂起 | OBJ 解析 4 份独立实现：rigcheck_util.load_obj_faces 权威版之外，part_pee… | 计划：下一轮：part_peek 收敛到 load_obj_faces（逐字重复先收）；渲染样板下沉 riglib 要对照测试证明不减可读性再动 |
-| R21-F7 | 文档 | 已复核 | 挂起 | 「asset.json 当前交付文件」四种叫法并存：交付指针(10文件)/主指针(8)/当前指针(18)/指针件(2… | 计划：下一轮：术语定一词落 docs/README 术语节，502 补进迁移清单；全仓统一替换放最后（改动面大，先立词再刷） |
+| R21-F7 | 文档 | 已复核 | 挂起 | 「asset.json 当前交付文件」四种叫法并存：交付指针(10文件)/主指针(8)/当前指针(18)/指针件(2… | 计划：术语部分已由 docs/017-GLOSSARY.md 结清（R7-F17 采纳）；本条仍欠「docs/502:6 obj原始模型/鞍马小春-和服.obj 不在 148 迁移清单内 = 漏网活指针」——另注意本条 claim 的计数（交付指针10/主指针8/当前指针18/指针件27）与 017 的实测口径不同（138 份规则文档：7/4/15/69），按 017 的复算命令为准 |
 | R21-F8 | 文档 | 待复核 | 挂起 | 文档状态自相矛盾无检查器：docs/126 标题「问题已修复」但正文固化清单三步未完成；docs/133「八、未做」… | 计划：下一轮：先人工清 126/133 两处矛盾；检查器（标题状态栏 vs 下一步清单交叉校验）等出现第三例再立项，避免为两例写解析器 |
 | R21-F9 | 工具 | 待复核 | 采纳 | reports/_tmp_layout138.json 在 git 跟踪中（git ls-files 命中），属临时… | git rm 跟踪件 reports/_tmp_layout138.json（caf43e3 误入的 layout 快照）；.gitignore 加 `_tmp_*`/`_work_verify_*` 防再入库；盘上未跟踪的 _work_verify_152 与 _tmp_* 渲染件已确认不存在，无需清理 |
 | R22-F5 | 工具 | 待复核 | 挂起 | 存量 8 件的 copy_only 至今不可证伪：事后 --stamp-sha 只把基线建在补写时刻（当前 12 条… | 计划：下轮挑 1~2 件（建议芳乃/碧蓝独角兽，峰值低报最狠）重跑 deliver --poses + --note，验证 sha_src 从 stamped 变 freeze、STAMPED_BASELINE 归零，同时刷新 anim 侧 edges_over_gate（现为 None，docs/181 §139 同条） |
+| R23-F1 | 工具 | 已复核 | 挂起 | 台账口径四数零结构化：206条finding字段并集仅11键、无任何数值字段,峰值mm/worst[0]/over_… | 计划：给数值类finding加结构化键(peak_mm/worst/over_total/failed_poses+unit+caliber),由probe回填不手抄 |
+| R23-F2 | 工具 | 已复核 | 挂起 | 机读友好视图不落盘：api_view的rounds索引/coverage/stats/sha12与is_open未结… | 计划：把api_view汇总+is_open结果+status_at固化落盘(如ledger_summary.json或随save写入),让直读文件方拿到轻量索引 |
+| R23-F3 | 工具 | 已复核 | 挂起 | 无--edit-finding命令：set_status只接status/landed/plan/falsified… | 计划：加--edit-finding<id>,复用set_status写前枚举/必填校验,补证据路径写时exists()检查,并补add_finding/add_round/edit_finding写前拒写测试(现写路径零测试,仅set_status有) |
+| R23-F4 | 工具 | 已复核 | 挂起 | 写路径两处小缺口：add_finding不校验证据路径存在性(critique_log.py:518只判已复核必须挂… | 计划：写时逐条os.path.exists(剥:行号后)校验evidence;加next-id助手或让--id可选自动分配 |
+| R23-F5 | 工具 | 已复核 | 挂起 | 正在跑的8123服务不含台账页：curl /api/critique实测404,进程启动早于viewer_serve… | 计划：重启8123即解(页面靠viewer.sha自述新旧,docs/146设计);AI走既定契约撞404前应先读/api/status比对sha |
+| R23-F6 | 工具 | 已复核 | 挂起 | "数值类锐评需回blender复核"在UI缺位：台账页只有tier档位(已复核/待复核/线索),无针对待复核+数值类… | 计划：给tier=待复核的数值类finding加警示标记/tooltip,呼应F1结构化后自动识别 |
+| R23-F7 | 工具 | 已复核 | 挂起 | 跨资产检索只能全文搜：api_view产出的finding无asset字段(critique_log.py:366注… | 计划：finding按evidence/landed路径反解asset名补字段,UI加资产下拉筛选,轮次行可点筛该轮 |
+| R23-F8 | 工具 | 已复核 | 挂起 | 轮次id前缀不唯一+裸id混用：23轮中6轮裸R14/R16/R18-21(无日期后缀),R14与R14-2026-… | 计划：排序认独立date字段(23/23齐全,R14两轮date分别11-30/12-01可区分);check增前缀冲突告警或统一带日期后缀 |
+| R23-F9 | 工具 | 已复核 | 挂起 | a11y运行时校验零覆盖台账页：grep crit/ledger在viewer_a11y_check.py命中0(同… | 计划：给a11y脚本补crit页检查(筛选select可达性/搜索框label/表格语义) |
+| R23-F10 | 流程 | 已复核 | 挂起 | AGENTS两条成文规矩零工具化：数值类锐评不直接采信须回blender-b复核、锐评只读不得改交付件——grep … | 计划：R6-F5同族悬案:是否在写路径加数值类须blender证据的软提示,待拍板(不自动拦截,属决策依赖) |
+| R26-F2 | 工具 | 已复核 | 挂起 | 形变页『指针件↔所读读数』系统性漂移 + 8/8 全 sample-only：reports/defect/ 实盘仅… | 计划：① 8 件按指针 GLB 逐件重出 defect 全量真值读数（本轮已收口莲 543.7mm / 芳乃 313.5mm 两件指针线）；② matchAssetDefect 的 mtime 最新回退加『指针件优先』硬规则（需查 196 会话是否已在改匹配链，避免撞 WIP）；③ defect_ 前缀排除 animdefect_ 导致全量真值不可见的口径问题单列 |
+| R27-F2 | 工具 | 已复核 | 挂起 | matchAssetDefect 的『精确指针 stem 优先』规则会把某件钉死在旧 sample-only 读数上… | 计划：matchAssetDefect 加『指针件 + 全量真值（seam_worst_mm 在场）优先』硬规则：同 stem 精确匹配里再比 caliber（全量 > sample-only），否则旧 sample-only 精确 stem 件永远压住新全量件。前置：196 会话 app.js WIP 已 idle 但其改动未提交，需先确认 196 是否已提交/放弃，再动 app.js（R26-F2 plan② 同源） |
 <!-- /auto -->
 
 ## 四、分类覆盖（生成块 `critique-coverage`）
@@ -118,9 +134,9 @@
 | 形变 | 1 | 0 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 48 | 11 |
-| 工具 | 135 | 24 |
-| 流程 | 17 | 6 |
+| 文档 | 48 | 10 |
+| 工具 | 162 | 35 |
+| 流程 | 18 | 7 |
 <!-- /auto -->
 
 ## 五、开新一轮锐评怎么做

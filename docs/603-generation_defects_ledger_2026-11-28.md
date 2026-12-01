@@ -51,9 +51,14 @@
 3. 导出 GLB/OBJ → **单行闸门（聚合三条判据，`_rigcheck/e1_gate.py`）**：
    ```powershell
    python _rigcheck\e1_gate.py <产物>.obj --tag vN --outdir <绝对路径>
+   # 补件对比（推荐）：基线给上一版产物或上一份 UV 读数，判「UV 没变差」
+   python _rigcheck\e1_gate.py <产物>.glb --baseline <上一版.glb|上一版.obj|reports/uv/<资产>/<件>_uv.json> --outdir <绝对路径>
    ```
    产物是 .obj 跑 part_peek（件健康）+ part_color 手部特写；是 .glb 跑 glb_uv_peek（岛数/材质）。
    汇总段读真数（可疑件数 / 岛数 / 材质数），手指那条诚实标「须人眼数」——脚本测不出「缺件」。
+   **UV 那条判的是「相对基线不恶化」**（2026-12-01 改，`docs/195`）：岛数 ≤ 基线×1.05 且材质数不增；
+   不给 `--baseline` 输出「未比较」而不是失败——绝对 200 是「能否本地采样取色」的方法门槛，
+   不是质量分（Tripo 件 16/16 全超，按绝对值判这项恒 ❌）。
 
 **探针更正（2026-11-29）**：小春手指不再是最优探针——tripo3d-p2 版手/脚指件本就在（见上表更正），
 「从 0 补到 5」的前提不成立。E1 若仍跑，改判据为「**验证 tripo p2 手指件绑骨可用性**」

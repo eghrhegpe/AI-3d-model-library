@@ -1,0 +1,109 @@
+# 017 — 术语表（全仓唯一规范词表，2026-12-01 建）
+
+**为什么要这张表**：锐评台账里挂着两条同因未结清项——R7-F17「全仓无术语表」、R21-F7
+「同一概念四种叫法」。实测口径（`agents.md` + `README.md` + `docs/*.md` 共 138 份规则文档，
+含各资产 `说明.md` 则 150 份）：
+
+| 现象 | 计数 |
+|---|---|
+| 「指针」全部出现 | 205 |
+| ├─ 指**交付文件**的叫法：指针件 / 当前指针 / 交付指针 / 主指针 | 69 / 15 / 7 / 4 |
+| └─ 指**阶段**的叫法：阶段指针 | 18 |
+| 「闸门」/ `gate` | 312 / 220 |
+| 「台账」（两种东西同名） | 138 |
+
+复算命令（改表后请重跑对账）：
+
+```powershell
+python - <<'PY'
+import re, glob, io, os
+files = ['agents.md', 'README.md'] + glob.glob(os.path.join('docs', '*.md'))
+whole = files + glob.glob(os.path.join('*', '说明.md'))
+T = {}
+for f in set(files + whole):
+    try: T[f] = io.open(f, encoding='utf-8', errors='replace').read()
+    except OSError: pass
+sel = lambda pat, scope: sum(len(re.findall(pat, T.get(f, ''))) for f in scope)
+for w in ['指针件', '当前指针', '交付指针', '主指针', '阶段指针', '闸门', r'\bgate\b', '台账']:
+    print(w, sel(w, files), sel(w, whole))
+PY
+```
+
+**用法**：本表只定**新写的东西该用哪个词**；历史文档里的别名不改（它们是当时的事实快照，
+改写等于毁证据）。读到旧别名时按本表映射到规范词，别按字面另立概念。
+
+---
+
+## 一、指针族：**两个概念，四种叫法**（最容易出事的一处）
+
+| 规范词 | 定义真源 | 别名（读到按它映射） | 坑 |
+|---|---|---|---|
+| **交付指针** | `asset.json` 的 `files.glb` / `files.blend`（`run.py status` 里是 `files.*.raw/path`） | 主指针、当前指针、指针件 | 「文件名不等于指针」——同目录并存 `*_sym_animated.glb` 与 `*_tripo_animated.glb`，拿错文件读数全废（AGENTS 硬规矩） |
+| **阶段指针** | 该资产 `说明.md` 里手写的「当前处于 S 几」 | 说明指针、「指针 S5」 | 与交付指针**同名异义**：`说明.md 声称 S5 完` 与 `交付指针在 S4 件` 不矛盾，`status_scan` 的 `POINTER_MISMATCH` 就是抓这对失配（R12-F3） |
+
+一句话记法：**交付指针是事实（机器读），阶段指针是进度（人写）**。
+
+## 二、闸门与 gate
+
+| 规范词 | 含义 | 别混 |
+|---|---|---|
+| **四条闸门** | 结构 / 绑定 / 形变 / 动作，唯一 pass/fail 口径 | 「预算」（`run.py budget`）是**入场门禁**，不是闸门 |
+| **gate**（小写） | 形变阈值 mm = 身高 × 0.9%（`checks.deform_probe.gate_mm`） | 不是「闸门」的英文缩写；说闸门请写「闸门」，说阈值请写 `gate` |
+| `gate.json` | **结构闸门**读数文件（`glb_gate.py` 产物），含素材分区 `counted=False` | 与 `gate_mm` 无关，别看文件名以为同族 |
+
+## 三、台账：**两个东西同名**
+
+| 规范词 | 真源 | 人读 | 界面 |
+|---|---|---|---|
+| **资产与读数台账** | `_rigcheck/reports/status.json`（`run.py status`） | `README.md` 现状表（生成块 `auto:assets-status`） | 控制台「台账 → 资产总览」 |
+| **锐评结论台账** | `_rigcheck/reports/critique/ledger.json` | `docs/critiques/README.md`（`auto:critique-*`） | 控制台「台账 → 锐评台账」（**只读**，`/api/critique`） |
+
+写路径只有 `critique_log.py --add-round/--add-finding/--set-status`；界面与脚本一律不许写台账。
+
+## 四、形变读数：**四个数别互相冒充**
+
+| 规范词 | 字段 | 是什么 | 不是什么 |
+|---|---|---|---|
+| **峰值 mm** | `checks.deform_probe.peak_mm` | 全量姿态里 `max_mm` 最大那条 | 不是 `worst[0]`（8 件复算 7 件低报，芳乃 64.87 vs 139.31） |
+| **撕边最多姿态** | `worst[0]`（按 `gt_edge` 排序截断的首条） | 超线边最多的那个姿态 | 不是峰值；`failed_poses` 也不是「跑失败」 |
+| **超线边（全量）** | `over_total` = Σ 全量姿态 `gt_edge` | 真值 | `over_worst5` / 导出样本 / `worst[:5]` 之和是**子集和**，低报 3.6~16 倍 |
+| **超线姿态 N/M** | `over_line_poses`（源字段名 `failed_poses`） | `gt_edge>0` 的姿态数 ÷ 跑成的姿态数 | 不是探针失败数；实测 141~333 / 438 |
+
+## 五、新鲜度：**五种状态各有含义**
+
+| 值 | 判据 | 怎么读 |
+|---|---|---|
+| `copy_only` | 内容 == 冻结指纹（`files.*_sha`），mtime 晚于固化 | 只是被拷贝过，读数仍对得上所测那份 |
+| `content_changed` | 内容 ≠ 冻结指纹 | **读数过期**，探针测的不是现在这份交付件 |
+| `unverified` | 无冻结指纹、备份清单也无此文件 | 只有 mtime 证据，判据最弱 |
+| `STALE_NO_FROZEN_SHA`（黄） | 无冻结指纹，只能比 `backup_manifest` | 清单被 `doctor` 全树重算 → 判据自证，别当清白 |
+| `STAMPED_BASELINE`（黄） | 指纹是 `--stamp-sha` 事后补的（`sha_src=stamped`） | 只覆盖补写以来；要真自证得重跑 `deliver` |
+
+## 六、网格侧：**件 / 壳 / 岛 / 段**
+
+| 规范词 | 判据 | 坑 |
+|---|---|---|
+| **连通壳** | 顶点连通分量（`obj_peek.py` / `part_peek.py`） | 「孤岛」指壳，不指 UV 岛 |
+| **UV 岛** | UV 展开连通块（`uv_peek.py` / `glb_uv_peek.py`） | 岛数 >200 只卡**采样型取色**，不卡结构型分色 |
+| **分件** | 交付层面的部件拆分（裙摆/袖子/发束） | 与壳、岛都不是一回事，数量互不相等 |
+| **变体** | 同一次生成的多个候选（Tripo 一次 4 版） | 全保留全登记，别挑一版走人 |
+| **素材 / 生成源 / 交付件** | 素材 = 生成侧输入（`counted=False` 不计判定）；交付件 = 交付指针指的件 | 结构闸门只扫交付区，素材读数仍进 `gate.json` |
+
+## 七、锐评台账内部：**三档四态八域**
+
+- 八域（`TAXONOMY`）：结构 / 绑定 / 形变 / 动作 / 贴图 / 文档 / 工具 / 流程。
+- 三档（`TIERS`，证据强度）：**已复核**（必挂证据路径）/ 待复核 / 线索。
+- 四态（`STATUSES`，处置）：**采纳**（必写 `landed`）/ 拒绝 / 证伪（必写 `falsified_by`）/ 挂起。
+- 「未结清」= `is_open()`：挂起，或（待复核/线索 且 采纳）。**拒绝与证伪是终态，不欠账。**
+
+## 八、资产状态（`asset.json` 的 `status`，由事实推导）
+
+`PASS`（全绿）/ `PASS_WITH_LIMITS`（闸门过但有超线姿态，须写进 `known_limits`）/
+`BLOCKED`（闸门 FAIL 或绑定不成立）/ `MISSING`（成品或输入丢失）。
+`status` 不手填；与 `run.py status` 冲突时以机读为准（`docs/003` 推进规则 4）。
+
+## 九、已知仍不统一、但本轮不动的
+
+- 「读数」vs「探针读数」vs「报告」：`reports/` 下三种文件混称，判据在 `docs/001`，暂不合并命名。
+- 「绑定成品」目录名 vs 「交付件」：目录名是历史约定，不改名（改名会断 `status_scan` 的版本链判据）。
+- 台账里 205 处「指针」不做批量替换：按 §一 映射读即可，改写历史文档 = 毁证据快照。

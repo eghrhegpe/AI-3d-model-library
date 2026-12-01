@@ -91,17 +91,83 @@ python _rigcheck\run.py status .   # 台账字段：deform_summary.peak_mm / ove
 
 ## 五、验证
 
-- `test_ledger_metrics.py` 14 用例全绿（峰值按 max_mm、`--stamp-sha`/`--backfill-over` 只动目标键且保 CRLF、
+- `test_ledger_metrics.py` 25 用例全绿（峰值按 max_mm、`--stamp-sha`/`--backfill-over` 只动目标键且保 CRLF、
   **冻结指纹优先于已被 doctor 重算的清单**（旧判据在此给假清白）、无冻结指纹时降级报警、
-  存量件缺 `peak_*`/`over_total` 各发一条点名补法的黄旗）。
-- 全套 `python -m unittest discover -s _rigcheck` 31 项：仅 `test_regression/test_ledger_evidence_is_shippable`
+  存量件缺 `peak_*`/`over_total` 各发一条点名补法的黄旗、`api_view` 坏 JSON 降级、
+  `--set-status` 六种坏处置在落盘前拒写且不改台账 + 采纳清 plan / 挂起保留欠账）。
+- 全套 `python -m unittest discover -s _rigcheck` 42 项：仅 `test_regression/test_ledger_evidence_is_shippable`
   1 红，**存量红**（工具仓 `17de6e4` 全局忽略 `*.png` 后，台账里 PNG 证据必然判红，与本轮无关）。
-- viewer：`viewer_js_syntax`（6 JS ESM check 0 失败）、`viewer_ai_contract`（静态 132 + 动态 19 testid 对齐）、
-  `viewer_a11y_contract` 全绿；运行时 `viewer_contract_check.py` 16/16、`viewer_a11y_check.py` 14/14 通过。
+- viewer：`viewer_js_syntax`（6 JS ESM check 0 失败）、`viewer_ai_contract`（静态 146 + 动态 23 testid 对齐）、
+  `viewer_a11y_contract` 全绿；运行时 `viewer_contract_check.py` 19/19、`viewer_a11y_check.py` 13/13 通过
+  （`AGENTS.md` 写的「a11y 14 项」是连「全通过」汇总行一起数的行数，项数认这里的 13）。
 - 界面实测：台账卡显示「峰值 DEF-upper_arm.L 95.35mm · 撕边最多 DEF-upper_arm.L 85.98mm ·
   超线边 53,281 · 超线姿态 268/438（61%） / gate 9.11mm（⌈10.5× gate）」+ 两条 `STAMPED_BASELINE` 黄条。
 
-## 六、未做与边界
+## 六、追加一轮：台账 JSON 坏一个字节会连坐整条 `table`（12-01 同日复核两份子代理报告后落地）
+
+两份并行子代理报告（锐评台账的新手友好性 / 单点脆弱）里，决定性的一条实测复现成立：
+
+`critique_log.load()` 对坏 JSON `raise SystemExit`，而 `docgen` 的三个 critique 渲染器直接调它，
+`cmd_table` 又不接 `SystemExit` → **`ledger.json` 截断一个字节，`run.py table` 的 check 与 --write
+整条退出**，其余所有生成块同时停止刷新，而报错只指向 ledger，看不出「是 table 死了」。
+复现：临时树放一份 `{"schema":1, "rounds": [` + 真 `docs/critiques/README.md` →
+`docgen.check()` 直接 SystemExit（修前）。
+
+修法（按 147 B6「单体检崩不得让整条 doctor 断」的同族纪律）：
+`critique_log.load(root, strict=True)` 增加 `strict=False` 分支（返回空台账 + `_error`），
+三个渲染器改用 `docgen._ledger_for()`，坏数据时渲染一条明确警告块而不是崩；
+`docgen.check()` 先单独报「锐评台账 JSON 坏了」，并说明那三条「已过期」是**连坐不是文档漂了**。
+CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——写路径必须硬停。
+现在坏台账下 `table --check` 报 4 条红（1 条病因 + 3 条连坐）而不是进程退出；
+`table --write` 会把三张表写成警告，修好 JSON 再写即复原（真源是 `ledger.json`，不是 README）。
+
+同批报告里**不成立/需纠正**的两条：
+
+- 「字段缺失在 docgen 静默降级为 `—`，check 抓不到」——**只对可选字段成立**：
+  `landed`/`plan`/`evidence`/`falsified_by` 缺了确实显示 `—`，但必填四项由 `critique_log.check`
+  逐项报红（`claim` 空、`status`/`tier`/`category` 不在枚举、轮次未声明域都报），
+  且 `run.py critique` 已挂进 `doctor`。显示层不重复报警是分工，不是漏。
+- 「`poses[0]` 最坏姿态假设」——那是 `docs/193` 的**形变页**问题（已按 `util.worstPose()` 修），
+  与本轮的 `worst[0]` 峰值口径是两码事：前者是 defect 读数数组的首条，后者是探针 `worst` 列表首条。
+
+另外坐实一条命名陷阱（报告 A）：控制台里的「台账」页 = **资产与读数台账**，
+锐评台账只在 `docs/critiques/README.md`（`viewer_serve.py` 无 `/api/critique`，前端零引用）。
+本轮不改这个分工（要不要在控制台开锐评页是产品决定），先在「口径速查」加一条
+「本页台账是哪一个」把两者分开，防止新手在资产台账里找锐评发现。
+
+回归：`test_ledger_metrics.py` 增 `LedgerRobustness` 4 用例（strict 仍终止 / lenient 带 `_error` /
+三渲染器降级不崩 / check 报病因不报连坐），共 18 用例全绿；viewer 四道静态闸 0 失败。
+
+## 七、锐评台账进控制台（只读页 + `/api/critique`）
+
+报告 A 的结论「锐评台账唯一人读入口是 Markdown，控制台里没有」是真的，本轮把它补上——
+**只读**，写路径仍只有 `critique_log.py --add-round/--add-finding`（AGENTS：锐评只读）。
+
+- **后端**：`critique_log.api_view(root)` 出聚合（轮次 / 发现全量 / 分类覆盖 / 统计 / 台账 `sha12`），
+  走 `load(strict=False)`——坏 JSON 回 `error` 字段而不是把请求打崩（§六 同族）。
+  路由 `GET /api/critique`，`viewer_serve.py` 顶部清单同步。
+- **前端**：台账第五子页「锐评台账」（`?tab=ledger&sec=crit` 深链直达，`sec` 已登记进契约的 URL 参数），
+  筛选 = 主题域 / 档位 / 状态 / 关键词（150ms 防抖，R14 同款）/ 只看未结清；
+  **证据列变成可点链接**（服务根就是仓库根，`docs/505-….md` 直接 200 `text/markdown`），
+  报告 A 说的「证据是纯文本要自己复制去文件系统找」在这页不再成立。
+  `window.__V.snapshot().crit` 给脚本读数（loaded/error/sha12/rounds/findings/open/shown/filters）。
+- **闸门**：`viewer_contract_check.py` 新增 3 项——真取到数、**每行恰好 7 格**、筛选行数 == 快照 `open`。
+  第三条不是装饰：首版把状态格写成 `<td>${cell(x.status)}</td>`，而 `cell()` 自带 `<td>` →
+  HTML 解析器就地拆行、整行列位左移，界面上「结论」列显示的是「采纳」——**截图抓出来的，静态检查看不见**。
+  端点契约的盲区也顺手补了：`_RE_JS_FETCH` 只认 `fetch(`，而 `cachedJson('表','键','/api/x')` 与模板串
+  写法（obj-three/refimgs/critique）扫不到 → 拼错的 URL 会静默漏判；加 `_RE_JS_API_LITERAL` 后
+  前端 13 / 后端 13 对齐，「未被前端调用」的假告警也消了。
+- **实测**：台账 23 轮 / 206 发现 / 未结清 40，档位 已复核 182 · 待复核 23 · 线索 1，
+  状态 采纳 155 · 拒绝 10 · 证伪 9 · 挂起 32（`sha12=6299b896f5c4`，随读数一起显示取数时点）。
+  覆盖表把 0 发现的域（绑定 / 动作 / 贴图）明列出来——那是下一轮的靶子，不是噪音。
+- **补一个合法写出口 `--set-status`**（同日，页面本身仍只读）：结清一条挂起项原先只能手编
+  `ledger.json`——那正是 R8-F4 建写路径时要消灭的东西。护栏与 `--add-finding` 同严（枚举先判、
+  采纳必带 `--landed`、`landed` 含「待落地/未落地」类词即拒、点名的脚本必须存在、线索档不许直接判采纳、
+  挂起只改 `--plan` 保留欠账），拒写发生在落盘之前；测试见 `test_ledger_metrics.py::CritiqueSetStatus`。
+  本轮用它结清 **R7-F17**（术语表 → `docs/017-GLOSSARY.md`），并把 **R21-F7** 的 plan 改成
+  「术语部分已结，只欠 `docs/502` 那条漏网活指针」——该条仍算未结清，台账数没被假降。
+
+## 八、未做与边界
 
 - **没重跑探针**：本轮只改固化/呈现逻辑，8 件的 `peak_*` 来自盘上同轮报告（指纹已核对）。
   清单里那 12 条 `STAMPED_BASELINE` 要消掉，只能重跑 `deliver --poses` 让指纹与读数同时冻结。
