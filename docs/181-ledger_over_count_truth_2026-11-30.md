@@ -1,5 +1,7 @@
 # 181 — 台账「超线边」是子集和：交付链同族审计与固化（2026-11-30）
 
+> **更名注记（2026-12-01）**：本文记录的「居家服」后更名为「私服」。文中路径、文件名与命令为当时事实，未改写；磁盘目录与 `asset.json` 现统一为 `私服/`，检索请用新名（见 `docs/714` §六）。
+
 **缘起**：`docs/166` 修了形变页把导出样本当超线总数；本轮按 AGENTS「先查已撞的墙」把同一问法
 拿到**交付链**上问一遍：首页/台账那个「超线边」到底是什么数。
 
@@ -107,6 +109,26 @@ app.js:1258/1812      「超线边 N」                                     ← 
 教训两条：读数失配这条链**已有闸**，别再提新闸；**读 status.json 的字段要按路径读**，
 资产层没有 `stale` 键，`None` 不是「机器没报」而是「我读错了地方」。
 
+**⑤ `--ref-view` 不是「只登记」：它原先会洗掉整份交付段。**（2026-12-01 用户实测，已回滚）
+单跑：
+
+```
+python _rigcheck\manifest.py --asset X --ref-view 居家服.tpose=... --out X\asset.json
+```
+
+跑完 `bind: ok→-`、`files.blend/glb` 指针变 `null`、`geometry/rig/checks` 整段消失。
+根因不是 refs 合并写错，而是**没有提前退出**：旧代码在 `old_doc` 上合并 `refs.outfits` 后，
+继续往下走完整 `doc` 组装；`--ref-view` 不传 `--blend/--glb/--bind`，整份重建就用默认空值覆盖旧文件。
+`docs/138` 把它写成「外科手术式写 refs」，实现却只做了**合并**、没做**跳过重建**——这正是
+「看似只登记」的入口最危险的地方。`--ref-art` 同族（`docs/140` 早记过它单跑会洗 files/checks）。
+
+修法（`manifest.py`）：`_apply_ref_edits()` 成为 refs 唯一写入点；`--ref-view/--ref-art` 走
+metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/行尾）；要求 `--out` 已存在；
+与任何重建参数（`--blend/--glb/--gate/--probe/--anim/--gen/--note/--bind ...`）同用直接拒绝；
+无任何输入的裸重建也拒绝。回归实测：修复后非 refs 段逐键不变（`RefMetadataSurgical` 5/5）。
+**闸**：`toollint/manifest-ref-safety` 在临时 fixture 上真跑 `--ref-view`/`--ref-art`，逐键比对
+非 refs 段，并测「混重建参数拒绝 / 裸重建拒绝 / 缺 asset.json 拒绝」——此闸红即表示该入口又退化成整份重建。
+
 ## 五、顺手修的 P1：动作侧真值没固化 + 采样帧冒充全帧
 
 - `anim_probe.py:118-124` 早就算了**逐边跨帧最坏** `edges_over_gate`（docs/123 的动作侧主判据），
@@ -119,6 +141,10 @@ app.js:1258/1812      「超线边 N」                                     ← 
 
 - `manifest --backfill-over`：**8/8 件**写入真值与出处（逐件语义 diff 只多四个键）。
   过程中被护栏拒掉的错误源有三次：错资产一次（丛雨报告→独角兽件）、错轮次两次（芳乃/小春，见 §四③）。
+- `--ref-view`/`--ref-art` 回归：`python _rigcheck/test_ledger_metrics.py RefMetadataSurgical -v` **5/5**；
+  `toollint/manifest-ref-safety` 实跑通过（只改 refs、裸重建与混参均拒）。另取
+  `千恋万花-朝武芳乃/asset.json` 的临时副本实跑 `--ref-view`：`bind=ok`、`files.blend/glb` 原指针保留、
+  `geometry/rig/checks` 均在，非 refs 段 deep-equal。
 - 活页面（`.work/probe_home_over.py`，台账卡按 `data-dir` 锁卡）：**5/5**——
   首页两件给全量真值（`6,247` / `53,281`）、台账卡两件均无「未固化」标注、动作 spark 标 `22采样帧`；
   降级分支改为直接对 `deformOver({over:null,over_worst5:5934})` 做单测（8 件都有真值后，页面上已无降级件）。

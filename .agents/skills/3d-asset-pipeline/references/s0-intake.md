@@ -1,0 +1,44 @@
+# S0 · 接手现状 / 建骨架 / 查重
+
+## 入口
+
+接手任何资产第一步都是**查这活干过没**，别重跑。三条命令覆盖三种入口：
+
+| 意图 | 命令 | 出口 |
+|---|---|---|
+| 单资产现状（阶段/版本链/known_limits/该读什么） | `python _rigcheck\run.py brief . --asset X` | 已登记 / 未登记判断 |
+| 全树现状（秒级，不开 Blender） | `python _rigcheck\run.py status` | `reports/status.json` 刷新 |
+| 建全新角色目录骨架（别手搓 mkdir） | `python _rigcheck\run.py new-asset X [--source tripo3d-p2] [--dry]` | 标准目录树 |
+
+散件/zip 待认领（归属未定先扫一眼）：`python _rigcheck\run.py intake [--file x.zip]`（docs/122）。
+
+## 目录形状（docs/138 v2 / 002）
+
+```
+X-角色名/
+├─ asset.json              ← 交付指针 + 阶段指针 + refs.outfits
+├─ 说明.md                 ← 目录摘要 + 指向 docs 的报告
+├─ 主服装/ (如 校服/)       ← character_art 顶层主服装
+├─ 旁套服装/ (如 私服/)     ← refs.outfits.<服装> 登记
+│   ├─ 参考图/{views,原始立绘}
+│   └─ 生成源（tripo3d-p2）/智能网格/v1..v4/
+├─ 绑定成品/               ← .blend/.glb
+└─ .work/                  ← 脚本/废版/报告，不进 git
+```
+
+## 多服饰特别提醒
+
+主服装在顶层、`refs.outfits` 只登记旁套时，参考图页会把主服装图漏进旁套 tab——
+已修（docs/716 `implicit_main_outfit`），但接手时仍要确认 `refs.outfits` 含所有服装键，
+否则视图归属会错。第二套立绘登记用 `manifest.py --ref-view 服装.character_art=REL`（docs/715）。
+
+## 停止条件
+
+- `brief` 显示「已登记」→ 不要重跑生成批，直接读 known_limits 与阶段指针。
+- `status` 出现 `GEN_SRC_MISSING` / `DELIVERABLE_MISSING` 红旗 → 先修指针，再往下走。
+- 目录形状不符合上述（生成源塞进主根、服装层没建）→ 先 `new-asset --dry` 看标准树。
+
+## 详读指针
+
+`docs/003` 状态机 S0–S6 · `docs/138` 存储 v2 · `docs/142` E6（new-asset）·
+`docs/705` §四（brief 查重）· `docs/715/716` 多服饰断点 · `docs/002` 资产标准。

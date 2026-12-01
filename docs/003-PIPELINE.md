@@ -89,6 +89,7 @@
 | 永不枯萎的世界与终焉之花-莲 | `lian_tri_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 碧蓝航线-独角兽 | `unicorn_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | **合计** | 8 件 | **5 段**（全树一致） | — |
+<!-- src: */asset.json=8 */*/*/asset.json=0 -->
 <!-- /auto -->
 
 ## S5 贴图 / UV

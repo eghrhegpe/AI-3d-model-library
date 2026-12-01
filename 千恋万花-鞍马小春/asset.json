@@ -11,7 +11,8 @@
     "blend_sha": "8ed1a103d30f9654d32eecb6259ec3bf16fc59bbc11955f96e5d43d20707842d",
     "glb_sha": "0e2720c270127c17d089a79da0448ffce142382b7672ad6c0f6557dd2fd63f16",
     "sha_src": "stamped",
-    "sha_stamped": "2026-12-01T07:59:15+08:00"
+    "sha_stamped": "2026-12-01T07:59:15+08:00",
+    "primary_outfit": "和服"
   },
   "bind": "ok",
   "known_limits": [

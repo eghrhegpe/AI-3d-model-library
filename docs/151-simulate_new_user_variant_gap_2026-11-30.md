@@ -21,7 +21,7 @@
 件实际在 `智能网格/` 子层。`_mesh_files` 整树收集能找到文件（obj_count=4 对），
 但 `model_dirs` 的 dir/objs 拆分没跟上多层结构。`variant_scan` 按 `dir+"/"+name` 打开 → 全树 FileNotFound。
 
-四处修（工具仓 `197ceac`）：
+四处修（工具仓 2026-11-30 落地；原提交哈希 `197ceac` 在随后的历史重写中失效不可解析，四条改动现均在 HEAD 可验）：
 - `status_scan`：objs 改记**相对 md 的路径**（`智能网格/x.obj`）。
 - `viewer_serve._partmap`：stem 取 basename（读数文件名契约 `<件名>_parts.json` 不带子层）。
 - `viewer_serve` PNG 归属：改按 `<资产>_parts` **目录名**判（AGENTS「目录即归属」惯例）。

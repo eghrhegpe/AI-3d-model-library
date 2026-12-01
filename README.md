@@ -30,6 +30,7 @@
 | 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
 | 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
 | 闪耀星骑士-静羽-心愿 | 未出库 | 54,648 | — | — |
+<!-- src: _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 `PASS_WITH_LIMITS` = 过闸门但存在写进 `asset.json.known_limits` 的已知形变限制（多为躯干骨 ±45° 的几何必然）。
@@ -97,7 +98,7 @@ AI-3d-model-library/          ← 本仓库（文档 + 每资产 asset.json + �
 ├─ AGENTS.md                  ← AI 协作入口与项目规则
 ├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
-├─ <资产名>/                  ← 每资产：asset.json + 说明.md + 模型输出/ + obj原始模型/ + .work/
+├─ <资产名>/                  ← 每资产：asset.json + 说明.md + 绑定成品/ + 生成源（来源）/ + <服装>/参考图/ + .work/
 └─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
 
 rigcheck-tools/               ← 工具链仓库（独立）
@@ -106,7 +107,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->131<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->144<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

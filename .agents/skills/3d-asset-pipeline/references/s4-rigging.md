@@ -1,0 +1,62 @@
+# S4 · 绑骨 / 绑权 / 形变闸门
+
+## 入口（先过预检）
+
+**前置**：已完成 [web-uv-texture](web-uv-texture.md)（S3.5 网页 UV→贴图），或 S5 明确记录为零 UV 重贴特例；
+白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
+
+网页版绑骨/动画曲线走 [tripo-rig-animation](tripo-rig-animation.md)（S4.5 外部路线）；
+本项目交付骨架仍按本卡本地路线，详见该卡的格式冲突表与分工口径。
+
+```
+python _rigcheck\run.py rigfit x.obj|x.glb     # BLOCKED 就别开绑
+python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
+```
+
+预算：PC ≤8 万面、≥60 骨含手指。不过门禁不许开绑。
+
+## 两条摆位路线（docs/003 S2）
+
+| 路线 | 适用 | 三步 |
+|---|---|---|
+| **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
+| 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典（AGENTS §新资产绑骨入口 7 条踩坑） |
+
+实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
+5.2 无 neck/head 骨、connect chain 链式走、删 face 子树、heat 全零查零面积面——
+全是实测坑，详见 `docs/103`。长裙长袖加二级骨链（`rig_fixup.py` 四件套）。
+
+**开绑前先判「件-骨域」与「壳独立不独立」（why 层 → [tutorial-binding-routes](tutorial-binding-routes.md)）**：
+件边界对齐单骨域（硬质附件/解剖拆件）→ 件→骨 1.0；跨关节长壳（裙摆/大袖/长发）→ 先拆壳，
+独立壳建 2 级骨链 + 分层 smoothstep（`docs/173-175`），焊合壳只能 band 内平滑（`docs/176`，
+判据从「位移=0」换成「边长拉伸倍数 >2× 红线」）。不判就整件 heat = 被最近骨分食，必撕。
+
+## 判据与归因（docs/103 / 017）
+
+- 形变双口径：**最坏 mm + 超线边数**；只看一个会误判。
+- 超线先归因：绑定问题还是动作问题？三探针 + 折算标签（docs/103）。
+  idle 全安全 / afraid-angry 才崩 = 动作问题，别去改权重。
+- 术语混淆查 `docs/017`：交付指针 vs 阶段指针、峰值 vs 撕边最多、五种新鲜度。
+
+## 常见坑速查
+
+| 症状 | 处置 | 详读 |
+|---|---|---|
+| heat 全零 | 查零面积面 | docs/601 |
+| 二级链骨在 GLB 里断成根关节 | `rig_fixup.py` 四件套 | docs/601 |
+| 部分顶点拿不到权重 | 最近骨补权（已内联资产 .work/） | docs/201 |
+| GLB 看着没事但 .blend 判 BLOCKED | 信 .blend，GLB 会骗人 | docs/201 |
+| .L 标签非 canonical | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
+
+## 停止条件
+
+- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核 → 进 S5。
+- 绑不动（Rigify/ARP 都试过）→ 看 `docs/100` / `docs/200` 死路记录，别死磕。
+- **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
+  64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
+  改善形变 ≠ 骨架已进肢体（`187` 腿骨仍报 outside），别把平滑当摆位修复。
+
+## 详读指针
+
+`docs/003` S2 · `docs/103` 形变归因 · `docs/100` autorig 对照 · `docs/111` rigfit ·
+`docs/601` 链骨四件套 · `docs/187` 平滑边际趋平与摆位未解决 · `docs/002` 预算 · `AGENTS.md` §新资产绑骨入口。

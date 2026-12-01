@@ -67,7 +67,7 @@
 |---|---|
 | `manifest.py` | `--ref-view OUTFIT.KEY=REL`（可重复）写 `refs.outfits`，外科手术式读旧 doc 合并、重跑不洗（与 refs.character_art 同保全策略） |
 | `run.py layout` | `参考图/` 进标准白名单；含 `参考图/`/`绑定成品/`/模型目录的直接子目录 = 服装层整目录豁免；旧 `*-三视图/` 从免判降 `[S]` 存量项；`参考图/` 内固定槽位名不走视角词表猜。全树 **0 硬违规** |
-| `viewer_serve.py` | `_refimgs` 权威层读 `refs.outfits`（多服装出 tab）；`_art_for` 主服装指针优先 outfits；`/api/ref-art` 收 `outfit` 参数——有则服装层固定槽位（`<服装>/参考图/views/front.png`），无则顶层存量行为。**2026-11-30 防呆**：`SLOT_ROLES` 加 `sheet`；扫描改按相对路径判参考图区（修 `views/` 被整段跳过的假空 guess）；推测项带 `outfit`；权威路径失效返回 `stale` |
+| `viewer_serve.py` | `_refimgs` 权威层读 `refs.outfits`（多服装出 tab）；`_art_for` **顶层主服装指针优先、outfits 首套兜底**（2026-12-01 修订：outfits 可能只登记旁套，旧「优先 outfits」会把私服当主服装，见 `715`）；`/api/ref-art` 收 `outfit` 参数——有则服装层固定槽位（`<服装>/参考图/views/front.png`），无则顶层存量行为。**2026-11-30 防呆**：`SLOT_ROLES` 加 `sheet`；扫描改按相对路径判参考图区（修 `views/` 被整段跳过的假空 guess）；推测项带 `outfit`；权威路径失效返回 `stale` |
 | `defect_viewer/app.js` | 参考图页服装 tab（outfits>1 才显示）+ 权威绿/推测蓝/缺槽虚线 + 主服装指针行。**2026-11-30 防呆**：`REF_ORDER` 加 `sheet`；推测按 `outfit` 过滤（不跨服装串台）；顶部红条展示 `stale` |
 | `status_scan.py` | （同日另一活）阶段指针标签人话化（不再打 `S<NN>` 占位模板）+ 指针/交付失配黄旗 `POINTER_MISMATCH` + 翻指针行动提示；回归网 13/13 |
 

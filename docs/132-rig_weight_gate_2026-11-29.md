@@ -122,7 +122,7 @@ upperarm 3.63 / forearm 2.05 / hand 0.45 / thigh 19.39 / calf 2.14 / foot 1.65 /
 | 类 | 件数 | 明细 |
 |---|---|---|
 | Tripo 原生绑定 | 5 | `fangnai_fbx44`、`_animlib/src/莲-带动作`、`legacy/congyu`、小春「tripo带贴图」、莲「三角面带动作」 |
-| ARP 试验 / 参考素材 | 2 | `_rigcheck/reports/_arp_lian.glb`、`参考AI建模/DeepSeek_Reset` |
+| ARP 试验 / 参考素材 | 2 | `_rigcheck/legacy/lian_graft/_arp_lian.glb`（2026-12-01 迁出 reports/）、`参考AI建模/DeepSeek_Reset` |
 | **自家交付件** | 1 | `koharu_sym_animated.glb` |
 
 5 个 Tripo 件的判词完全一致：`EMPTY_CHAIN:hip` + `TWIST_FED:neck/upperarm/forearm/thigh/calf`

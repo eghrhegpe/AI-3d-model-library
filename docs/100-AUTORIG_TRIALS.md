@@ -181,8 +181,8 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
 
 ```
 python _rigcheck/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
-blender -b --python _rigcheck/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend reports/_arp_lian.blend --out-glb reports/_arp_lian.glb
-blender -b --python _rigcheck/glb_probe.py -- --glb reports/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
+blender -b --python _rigcheck/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend legacy/lian_graft/_arp_lian.blend --out-glb legacy/lian_graft/_arp_lian.glb
+blender -b --python _rigcheck/glb_probe.py -- --glb legacy/lian_graft/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
 ```
 
 ## 七、工具边界（外部口径，2026-11 核对，未在本机逐个实测）
@@ -262,7 +262,28 @@ root.x       → Root 0.56, Hips 0.44           # 见下面第三条坑
 | ARP 67 DEF（原样导出） | **339** | **34/96** | 145.20 mm | 586 | 284 | 6.43 |
 | **ARP 权重 → 自建 24 骨（接回）** | **24** | 44/96 | **46.79 mm** | **390** | **34** | 6.62 |
 
+> 列义变更（2026-12-02）：`导出 joint` 改认探针报告当轮自记的 `bones_deform`，GLB 在盘时只做交叉核对
+> （`graft_summary.py`）。所以 Rigify 行不再是 `—` 而是 **31**；own24 基件（`莲-50k-最终绑定.glb`）已不在盘，
+> 该格 24 来自报告而非二进制——**行不再依赖 417MB 试验件存活**。
+
+**现况补行（2026-12-02 拍板「改指现交付件」）**：上表四行的前提是「同一份网格 + 同一 gate 12.88 mm」，
+而莲的现交付件 `lian_tri_animated.glb` 是**另一份网格**（Tripo 三角面重做线，48,248 面 / 73 根 skin joint）、
+**另一个 gate**（身高 0.9995 m → 9.0 mm）。**不能与前四行同列比**，只作现况读数：
+
+| 版本 | 导出 joint | 超线姿态 | 最坏 | 超线边(峰值) | Σ超线边 | p99 |
+|---|---|---|---|---|---|---|
+| 现交付件（Rigify DEF，切 16 等价骨，不含 `.001` 拉伸链） | 73 | 31/96 | 98.65 mm | 129 | **1,544** | 1.54 |
+
+切片源是交付时固化的全量探针 `reports/ch_lian_deform.json`（438 姿态 = 73 骨 × 6 轴向 ±45°，
+最坏 DEF-spine Z−45 268.47 mm，与 `asset.json` 的 `checks.deform_probe` 同一轮）。
+取 `DEF-{shoulder,upper_arm,forearm,hand,thigh,shin,foot,toe}.{L,R}` 16 根 = 96 姿态，与上表协议同形。
+
+**这条给的是「成对读」的活例**：现交付件峰值 98.65 mm 比当年 graft 实验的 46.79 mm **更坏**，
+但 Σ超线边 1,544 比 own24 基线的 11,985 好 7.8 倍、也比 graft 实验的 2,891 好——
+只看峰值会得出「变差了」，只看超线边会得出「变好了」，两个数一起读才是：**撕裂范围收敛、个别关节峰值仍高**。
+
 四条结论：
+
 
 1. **能接回去，而且接回来比原版好。** 最坏 92.70 → **46.79 mm**（腰斩），超线边 1,674 → **390**（−77%），
    p99 18.42 → 6.62（−64%）。joint 仍是 24，Unity 256 调色板上限、VRChat 的骨预算都不再是问题。
@@ -289,12 +310,13 @@ Unity 单个 skinned mesh 的调色板上限是 256，超出会拆分或报错�
 复现：
 
 ```
-# 注：`莲-50k-最终绑定.blend` 当前已不在盘（莲交付件丢失，见 `run.py status` 红项），
-# 复现前需先找回或回 S2 重出该基线文件。
-blender -b --python _rigcheck/arp_graft.py -- --arp _rigcheck/reports/_arp_lian.blend \
+# 注：`莲-50k-最终绑定.blend` 当前已不在盘（`生成基础建模/` 整目录已随交付线迁移消失；
+# 复现前需先找回或回 S2 重出该基线文件）。dangling-ok
+# 注2：四个试验大件 2026-12-01 从 _rigcheck/reports/ 迁到 _rigcheck/legacy/lian_graft/（省盘 419MB）。
+blender -b --python _rigcheck/arp_graft.py -- --arp _rigcheck/legacy/lian_graft/_arp_lian.blend \
   --base "永不枯萎的世界与终焉之花-莲/生成基础建模/莲-50k-最终绑定.blend" \
-  --out-blend _rigcheck/reports/_graft_lian.blend --out-glb _rigcheck/reports/_graft_lian.glb
-blender -b --python _rigcheck/glb_probe.py -- --glb _rigcheck/reports/_graft_lian.glb \
+  --out-blend _rigcheck/legacy/lian_graft/_graft_lian.blend --out-glb _rigcheck/legacy/lian_graft/_graft_lian.glb
+blender -b --python _rigcheck/glb_probe.py -- --glb _rigcheck/legacy/lian_graft/_graft_lian.glb \
   --out _rigcheck/reports/autorig_lian_graft_glb.json \
   --bones "Shoulder.L,UpperArm.L,ForeArm.L,Hand.L,Shoulder.R,UpperArm.R,ForeArm.R,Hand.R,Thigh.L,Shin.L,Foot.L,Toe.L,Thigh.R,Shin.R,Foot.R,Toe.R"
 python _rigcheck/graft_summary.py        # 四版本一张表 → reports/autorig_graft_summary.json
