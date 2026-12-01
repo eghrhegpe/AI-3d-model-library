@@ -79,12 +79,18 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
 
 不用「拉伸比 p99」当 gate：独角兽资产边长中位数只有 1.55 mm，1 mm 的绝对位移
 就会算出 60%+ 的拉伸比，于是「>5 mm 只有 2 条」和「>2× 有 985 条」同时成立——同一份数据
-两个结论。比值只适合低模横向比较，不适合定阈值。0.9% 这条线在 `README_绑定v33~v38` 里
-试错出来，这里直接继承。
+两个结论。比值只适合低模横向比较，不适合定阈值。0.9% 这条线是当年在 `README_绑定v33~v38`
+里试错出来的——**该文件已随旧版迁出仓库，判据本身沿用**（首版实跑记录见 `100`/`300`）。
 
 四条闸门对应四个事实：结构（GLB 里有没有 skin）、绑定（网格有没有真权重）、
 合成形变（单骨 ±45° 会不会拉爆）、自带动作（文件自带的动画帧会不会拉爆）。
 前两条是布尔，后两条出毫米数。
+
+**第四条（自带动作）读法**（2026-11-29 定）：量 `anim_probe.py` 出的**逐边跨帧最坏增量**
+（`edge_summary.worst_edge_mm` + `edges_over_gate`），不是只看某一帧峰值。
+每条边取它在整段动作里经历过的最坏拉伸/压缩，抓得住单帧读不到的累积形变；
+gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在动作维度的更严版，
+也是形变归因（绑定 vs 动作，`docs/103`）有真值时的主判据——`θ_crit` 只是没真值时的外推定位。
 
 ### 第五条检测：接缝错位（边长增量看不见的那种坏）
 
@@ -385,7 +391,7 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 
 `_rigcheck/`（脚本 + `reports/*.json|png`）和根仓库（`*.md` + `asset.json`）都只收文本。
 12 GB 的 `.blend`/`.glb` 不进 git（全量快照会爆，且本地仓库不构成备份），
-靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数）。
+靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
 
 ```powershell
 $root='D:\GameDev\assets-3d-model'
@@ -393,7 +399,7 @@ $root='D:\GameDev\assets-3d-model'
 # 推荐直接跑 `python _rigcheck\backup_manifest.py`（同口径、无编码/转义坑，2026-11-28 固）。
 # ⚠️ 必须用 pwsh（PowerShell 7）：Windows 默认 powershell 5.1 不认 -Encoding utf8NoBOM，
 #    报 ParameterBindingException 且 Set-Content 已把旧清单截断过一次（2026-11-28 实测）。
-Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' } |
+Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' -and $_.FullName -notmatch '资产工作台改造第二环，重构资产区结构设计，模型备份' } |
   Sort-Object FullName |
   ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(),
                                   $_.FullName.Substring($root.Length+1).Replace('\','/') } |
@@ -409,6 +415,22 @@ Get-Content "$root\_rigcheck\reports\backup_manifest.sha256" | ForEach-Object {
 ```
 
 清单格式与 `sha256sum` 兼容，拷到 Linux 上也能 `sha256sum -c`。
+
+### 陈旧判据：`STALE_FREEZE` 看 sha256，不只看 mtime（2026-11-29 实测后改）
+
+`run.py status` 的「重导过没重固化」黄标**一度全是假警**：2026-11-29 18:29–18:30 有一次批量拷贝
+把 8 件交付件的 mtime 顶到了固化时间之后，`status` 立刻报 10 条 `STALE_FREEZE`；
+但把 `绑定成品/` 的文件逐个 `sha256` 与本清单比对，**8/8 全部一致**——内容一个字节没变，
+只是被拷贝过，固化证据仍然成立。
+
+**判据（现行）**：成品 mtime 新于 `asset.json` 的 `generated` **且** sha256 与
+`backup_manifest.sha256` 不一致 → 才判 `STALE_FREEZE`（真重导）。
+sha256 一致 → 记 `files.<key>.stale = "copy_only"`，**不报警**；
+清单里没有这一条（或读不到清单）→ 退回 mtime 判据并标 `stale = "unverified"`。
+
+**为什么这么判**：只看 mtime = 把「被动过」当「被改过」，黄警一多就疲劳，真陈旧反而被淹没；
+只看 sha256 = 需要一份可信基线清单，`backup_manifest.sha256` 正好是这个角色（备份与校验两用）。
+读数在 `status.json` 的 `files.<key>.stale` 里留痕：`copy_only` / `content_changed` / `unverified`。
 
 ## 第三方样本：PMX 合集（184 个，2026-11-27）
 

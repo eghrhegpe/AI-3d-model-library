@@ -1,4 +1,4 @@
-# 105b — 控制台三教程对照质疑（2026-11-29）
+# 140 — 控制台三教程对照质疑（2026-11-29）
 
 承接 `105-defect_viewer_2026-11-28.md`（A+B 融合定稿、信息流审计、后端审计）。本轮让三个子代理
 分别对照 `010`（贴图阶段）、`011`（rigfit 绑前预检）、`014`（像素对齐贴图）教程，质疑控制台
@@ -37,7 +37,38 @@
 **规矩**：改 index.html 的内联模块后必须过一次 `node --check` 再进浏览器验；「页面停在加载中」
 先怀疑语法错误，别先怀疑网络。
 
-## 终验读数（2026-11-29）
+## 根治：module 抽出为 app.js（同日）
+
+内联 module 是语法工具（`node --check`/tsc/Biome/编辑器）都摸不到的盲区——上述事故的真正根因。
+处置：抽成 `_rigcheck/defect_viewer/app.js`（约 30 KB），index.html 只留
+`<script type="module" src="app.js">`。**仍是零构建**（无打包器无框架，浏览器直接 ESM），
+但从此 `node --check app.js` 一条命令语法把关；`tsc --allowJs --checkJs --noEmit` 也能跑
+（剩余报错全是 DOM 收窄噪音如 `dataset` on `Element`，真手误如 `getElmentById` 照抓）。
+**决定不上 TS**：750 行 DOM 胶水，类型成本值不回，且与仓库「零构建 vanilla」方向冲突。
+拆分后浏览器终验：pills/抽屉/画布/stats 全部正常。
+
+## 数据源下拉混入非缺陷读数（同日补，用户报告「为啥显示 json」）
+
+`/api/datasources` 扩 glob 后 `ref_overlay_*`/`*_peek`/`rigfit` 等 B 层读数也进下拉，但它们没有
+网格快照——`defect_meta` 读出「0姿态·最坏0mm」误导，点开更是白屏（ref_overlay 无 `triangles`，
+`.flat()` 直接炸模块静默死，stats 永远停在「正在加载数据…」）。三层修：
+
+1. **后端 `kind` 标记**：defect / overlay / intake / misc，datasources 每项带 `kind`
+2. **下拉/卡片改标签**：非 defect 项显示「〔轮廓对照读数·不可渲染〕」，不再冒充「0姿态·最坏0mm」；
+   点卡片有 confirm 提示
+3. **前端守卫**：加载后 `positions/triangles/edges/uvs/...` 缺键全归一化为空数组（geometry 代码不再炸），
+   stats 对无网格数据显示「⚠ 这不是缺陷导出…」说明而非一屏 NaN
+
+教训：给下拉扩类目时，「能列出来」≠「能渲染」——schema 不同的 json 进同一个渲染管线必须先分型。
+
+### 衍生 bug：下拉与 3D 信息打架（用户截图实锤）
+
+选资产丛雨后，下拉显示 `ref_overlay_congyu_sym_animated.json`、stats/3D 却是 `unicorn_tripo` 的数据。
+两个根因：①资产→缺陷数据的前缀回退匹配没过滤 kind（overlay 件被当成丛雨的 defect）；②
+`setAsset` 在 URL 恢复（jump=null）时也执行 `srcsel.value = match.file`——**下拉被偷换、DATA 没换**，
+两处信息从此各说各话。修：srcsel 只如实反映已加载 DATA（永不偷换）；匹配只在 kind=defect 里找；
+jump='defect' 才导航，资产卡「缺陷定位」按钮同修。复现场景实测：选丛雨时下拉保持 unicorn_tripo
+如实显示，抽屉点丛雨正确导航到 `defect_congyu_textured.json`。
 
 - pills `PASS 0 | 超标 8 | 缺文件 4 | 红 0`，抽屉 12 项，`window.setAsset` function
 - 数据源卡：`defect_unicorn_tripo.json … 1贴图 · 贴图 4096×4096 · 127.93mm`（tripo 件 pow2 ✓；
@@ -64,10 +95,14 @@ GLB/OBJ/.blend**。角色 = 四闸门质检的定位层，与 shots（观感层�
 | 层 | 局限 |
 |---|---|
 | 数据模型 | 超线边画在 rest 网格、数值是变形态（看不到变形后形态，X光/热力仅缓解）；severity 只覆盖导出 top-N 姿态非全包络；**动作闸门 3D 无落点**（缺 anim 帧级定位，只有资产卡 sparkline）；贴图 >8MB 不内嵌、不上 3D 网格 |
-| 合同 | defect.json 是导出时点快照，换线后过期靠人纪律；资产↔数据源是文件名前缀启发式匹配（仍可能串味）；探针结构耦合（指错 `*_deform.json` 静默 poses=0） |
+| 合同 | defect.json 是导出时点快照，换线后过期仍靠人纪律；R13 已把资产归属改为源路径段 + 同资产完整 GLB stem，并让探针失配显式返回，但 defect/animdefect 仍平铺，跨资产同名覆盖风险未消 |
 | 渲染/服务 | WebGL2 + 必须走 http；8MB 级 JSON fetch+parse 首屏成本；`/api/defect` 只收 .glb 且同步 1–3 分钟 |
 
 真实缺口排序：**动作帧级定位 > 变形态可视化 > 贴图上 3D**，其余是数据新鲜度纪律。
+
+> **2026-11-30 R13 后续**：动作帧级定位已由 `anim_defect_export.py` 接入查看器（`506`）；
+> 资产↔读数匹配、探针失配提示、gate 单源与状态字段富化也已落地。当前剩余边界看
+> `docs/105` §「R13 代码设计修复与剩余边界」，逐条证据看锐评台账，不再沿用本节的旧局限描述。
 
 ## 实现层两洞修复（分析中实锤，同日修 + 终验）
 
@@ -120,3 +155,20 @@ torso_twist ±45° 的真实位移，最偏顶点邻边增量仅 0.2 mm（刚性
 
 边界：快照只覆盖最坏前 N 姿态（非全姿态包络，与 severity 同口径）；数值仍只认 `blender -b`，
 viewer 纯渲染不算指标。
+
+## 资产总览改显基准立绘（2026-11-29 用户权威口径）
+
+用户裁定：资产卡该显示**设计意图**（原始立绘/喂 Tripo 的三视图），不是产出（模型渲图）；且
+「无法快速输入设计图」源于文件存放不规范。盘点实锤：8 件已绑资产 7 件 `asset.json.refs.character_art`
+已登记，4 件未绑资产连 asset.json 都没有、立绘散在 `*三视图/原图/`、`.work/`、`各立绘原图/` 等各处。
+
+**三层解析（后端 `_art_for`，/api/status 每资产带 `art`+`art_reg`）**：
+1. `refs.character_art`（已登记）→ 2. `*三视图*` 目录启发式（「原始立绘」>「原图/」目录 >「原图」> 其余，
+   `.work/` 不参与）→ 3. 模型渲图兜底（原 shots 逻辑）+「未登记」提示。**不依赖 asset.json**——
+   未入库资产（所长/百可花/静羽/蕾娜）启发式也能出图，实测 12/12 资产卡全显真立绘。
+
+**快速登记入口（/api/ref-art）**：进门分析页粘立绘绝对路径 + 点「登记基准立绘」→ 拷入
+`资产目录/基准立绘/` + **外科手术式**更新 `asset.json.refs.character_art`（只动 refs 键，
+不走 manifest.py 整体重生成——manifest 会重建 doc，单传 --ref-art 会洗掉 files/checks 段）。
+无 asset.json 的资产只拷图并返回 manifest.py 登记命令。注意：POST body 必须 UTF-8
+（GBK 控制台 curl 直接 -d 中文路径会 bad json，用 python urllib 或 body 文件）。
