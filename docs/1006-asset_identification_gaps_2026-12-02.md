@@ -150,13 +150,50 @@ python _rigcheck\run.py critique .                               # 台账校验�
 
 ## §四 开放项按杠杆排序（只排识别类）
 
-1. **E1/E2 matchAssetDefect 规则层**（同 stem 全量真值优先）——台账上识别方向最活跃的未结项，
-   前置条件：先确认 196 会话 app.js WIP 归属。
-2. **B4 生成源 UV 读数归口**——解锁 B3 混元选版判别力与「高亏格↔岛爆」验证，是 B 组唯一卡脖子的。
+> 2026-12-02 晚收口：.1/.2/.4 三项已落地（各项内注证据提交号）。
+
+1. ~~**E1/E2 matchAssetDefect 规则层**（同 stem 全量真值优先）~~ **已修**（工具仓 d21890f）：
+   后端 `defect_meta` 透出 `seam_worst_mm` 全量真值标志，前端同 stem 候选里全量件优先、
+   同为全量取 mtime 新；同资产回退也先全量后 mtime（R26-F2 同源）。R27-F2/R26-F2 已销账。
+2. ~~**B4 生成源 UV 读数归口**~~ **已修**（工具仓 ae1cd85 + 93f1046 + 155ddf0）：variant_scan 给全部
+   生成源变体落 UV 读数（OBJ→uv_peek、GLB→glb_uv_peek，`reports/uv/<资产>/`，stem 复用
+   `variant_readout_stem` 防跨源覆盖）；uv_peek 补 `tool_rev`+`src_sha`（freshness 五态门控，
+   旧口径存量已 --force 重算）；variant_select 双键读透出 `uv_islands`+`uv_freshness`（不进
+   ORDER 排序，零 UV 件硬排序会假赢）。**口径修正（同日晚评审）**：岛数判别力只在**同源内**
+   成立——混元 ≈31 面/岛逐面布线 vs Tripo ≈70 面/岛一致布线，跨源比岛数是不同量纲
+   （芦花实测 混元1913岛/2壳/dup0.0% vs Tripo 753岛/63壳，两件都不是焊接碎片）；首版
+   「跨源选版判别力落地」的说法据此作废。`island_inflated` 闸门补岛/壳比通道
+   （混元件 956× 比值在旧 dup≥20% 判据下永不告警，评审 B4-#3）。
+   **rev3 已撤该通道**（`docs/723`）：已焊件一壳多岛是 UV 缝正常形态（v1su 278/26=10.7 被误报），
+   判未焊只看「dup≥20% 且焊后岛数确实下降」；混元 1913 岛不是未焊，判词已改为 >200 闸门提示。
 3. **C5 翻指针责任环节**——5 件 S5 件在盘不进指针，「已出库」与「最好的一版」脱钩；流程活，不是技术活。
-4. **A7 素材/待验收分诊**——4 件新资产进门第一眼就分不清状态，给 `NOT_DELIVERED` 补「标素材」机读出口。
-5. **D2/D13/D15 阈值外标**——找一个非自家产线样本（商用免费 VRoid 皮套同口径复算）把「认得对」定义出来。
-6. **F1/F2 台账结构化**（asset 字段 + 轮次 id 唯一）——识别类挂起项本身没有好用的检索键，收口效率被自己拖住。
+4. ~~**A7 素材/待验收分诊**~~ **已修**（工具仓 402068a+23c5544，主仓 d41c430）：
+   `run.py material --asset X [--reason]` 写 / `--remove` 摘资产根 `素材.json`（唯一写入口）；
+   status_scan 消费 → NOT_DELIVERED 黄旗消音（`rec["material"]` 透出）；docgen 状态列显示
+   「素材」、下一步从「待办」翻「已分诊」；layout 白名单 info 行。所长真机四向实测
+   （标→消音→摘→复挂→重标）。蕾娜/百可花/静羽同款 3 件待人工分诊后逐件标注。
+   **补口（同日晚评审 A7）**：素材.json 进 .gitignore 白名单（分诊决定=账，docs/219 判据，
+   首版漏判「候选台账可再生、分诊决定不可推导」的本质差）；asset.json+素材.json 并存矛盾态
+   报 `MATERIAL_STALE` 黄旗（首版静默以 asset.json 为准，status.json 里 material 谁读谁错）。
+5. ~~**读数指纹契约**（H3 病根泛化收口，2026-12-02 晚）~~ **已修**（工具仓 92b17da+74668d0）：
+   普查定案「写读数最小双键 = `src_sha*`（源件指纹 short=16）+ `*rev*`（判据版本）」——
+   mtime 门控下判据升级前落盘的旧读数永不重算（uv_peek 只是治了一例）。落地：
+   obj_diff 补 `src_sha_a/b+DIFF_TOOL_REV`（Δ 167 份曾全缺指纹）、defect/anim_defect_export 补
+   `src_sha256+DEFECT_TOOL_REV`；全树 --force 重算（151 份 Δ/12 份 _selection 指纹全覆盖）；
+   孤儿 Δ 22 份删除（旧线变体下架/相邻对规则改判后不再生成的合法残留）；toollint 新规则 16
+   `readout-fp`（只管逐件实读数四域 parts/_diff_/uv/defect；聚合台账与点云料豁免），
+   存量白名单 `readout_fp_baseline.py` 83 份只减不增。配套：L1 variant_scan 生成器（8018568）、
+   L3 viewer_serve 缓存双通道指纹+LRU（a822225）、L4/L5/L6 matchAssetDefect 抽纯函数+generated
+   次级键（212d0c0）。
+6. **D2/D13/D15 阈值外标**——找一个非自家产线样本（商用免费 VRoid 皮套同口径复算）把「认得对」定义出来。
+7. ~~**F1/F2 台账结构化**（asset 字段 + 轮次 id 唯一）~~ **已修**（2026-12-02，工具仓同轮）：
+   F1 = `add_finding` 接 `--assets`（此前 CLI 广告、函数丢弃）+ `api_view` 给
+   `assets/assets_source(explicit|inferred)` + 锐评页资产下拉与轮次行点筛；连带修
+   `renderCritQueue` 覆盖同级 `<details>` 致 `critRounds` 恒 null 的老 bug。
+   F2 = `check()` 前缀冲突/裸发现 id 出 info 告警、`api_view` 按 `(date,id)` 排序并暴露
+   `round_id_collisions`、`add_round` 拒绝复用 `R<n>` 前缀（新轮强制日期后缀；存量不改名）。
+   回归见 `test_ledger_metrics.py`（67 条）+ `viewer_contract_check.py` 两条活路径断言；
+   台账 R23-F7/R23-F8 已结清，落地叙事见 `196` §九。
 
 ## 关联文档
 

@@ -2,7 +2,7 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [web-uv-texture](web-uv-texture.md)（S3.5 网页 UV→贴图），或 S5 明确记录为零 UV 重贴特例；
+**前置**：已完成 [s3.5-texture](s3.5-texture.md)（S3.5b 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
 网页版绑骨/动画曲线走 [tripo-rig-animation](tripo-rig-animation.md)（S4.5 外部路线）；

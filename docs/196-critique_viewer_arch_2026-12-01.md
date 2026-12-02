@@ -122,3 +122,29 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 - 「结论·事实」对账视图的前置是探针侧结构化 `metrics`（回填器不做）；
   「覆盖与轮次」的前置是留痕补全（`status_at` 覆盖率）。两者的灰条理由即各自的开工条件。
 - 台账写路径仍只有 `critique_log.py` 一条，界面只读不变。
+
+## 九、2026-12-02 补：R23-F7 / R23-F8 收口（F1/F2）
+
+**F1（资产归属可检索）**：
+
+- 写侧：`add_finding` 收 `--assets` 并落盘（此前 CLI 广告了参数、函数却静默丢弃，只有
+  `--edit-finding` 消费）；显式值优先于读时反解。
+- 读侧：`api_view` 每条 finding 带 `assets` + `assets_source`（`explicit|inferred`），
+  另出 `with_explicit_assets` 覆盖率；界面只给推断值标 ⓘ，显式值不再误标「推断」。
+- 界面：锐评筛选条新增**资产下拉**（`vw-crit-asset`，含「（无资产归属）」哨兵值 `__none__`），
+  销账队列按 `assets[]` 过滤；轮次索引行改为按钮（`vw-crit-round-link`），点击把搜索框设成该轮
+  id（复用搜索通道，不新增筛选维度）。
+- **连带修一个老 bug**：`renderCritQueue` 原先 `$('cViewQueue').innerHTML = …` 把同级的
+  轮次索引 / 分类覆盖两个 `<details>` 一并覆盖掉 → `critRounds` 恒为 null，两张表自 196 起
+  从未真正显示。改为只重渲 `#critQueueTable` 子容器，details 保留。
+
+**F2（轮次 id 唯一性）**：
+
+- `check()` 对 `R<n>` 前缀冲突与裸发现 id（如 R16 的 `F1…F11`）出 **info** 告警，不判红——
+  存量裸 id 是历史事实，改名会断 docs 里大量 finding 引用。
+- `api_view` 轮次按 `(date, id)` 排序（裸 `R14` 11-30 与 `R14-2026-12-01-…` 不再按字符串错序），
+  并暴露机读 `round_id_collisions[]`：按前缀取轮前先精确命中、再按 date 消歧。
+- `add_round` 拒绝复用既有 `R<n>` 前缀的新轮（新轮必须带日期后缀），从写侧止住冲突增长。
+- 回归：`test_ledger_metrics.py` 补 7 条（显式/推断、date 排序、冲突清单、check 告警、
+  `add_finding` 写侧、`add_round` 护栏、`--note` 留痕）+ `viewer_contract_check.py` 补
+  资产筛选与轮次点筛两条**活路径**断言。

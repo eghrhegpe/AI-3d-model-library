@@ -12,7 +12,7 @@ agent_created: true
 
 ## 开工三行（每次都先写）
 
-- **本轮阶段**：S0–S6 中的一个（含 S3.5 网页 UV→贴图桥，下方决策表）；一次只推进一个阶段。
+- **本轮阶段**：S0–S6 中的一个（S3.5 再分 a 展 UV / b 出贴图，下方决策表）；一次只推进一个阶段。
 - **停止条件**：出现什么读数/产物就可以收口。
 - **读取预算**：本轮最多读几份 reference / 几次定向检索；超限拆下一轮。
 
@@ -26,25 +26,38 @@ agent_created: true
 | 接手资产、看现状、建新角色目录、查这活干过没 | S0 接手 | [s0-intake](references/s0-intake.md) |
 | 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离 | S1 参考图 | [s1-reference](references/s1-reference.md) |
 | 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库 | S2 生成 | [s2-generation](references/s2-generation.md) |
-| 检查模型异常、OBJ/GLB/FBX 体检、拓扑读数、选版、FBX 防呆 | S3 体检选版 | [s3-inspection](references/s3-inspection.md) |
-| 白模基准版在手、要在网页版展 UV / 出首版贴图 / 选分辨率 | **S3.5 网页 UV→贴图** | [web-uv-texture](references/web-uv-texture.md) |
-| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件） | **S3.6 拆分→补全** | [mesh-split-complete](references/mesh-split-complete.md) |
+| 检查白模几何、拓扑读数、要不要回生成端 | S3a 白模体检 | [s3-white-model-check](references/s3-white-model-check.md) |
+| FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
+| 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
+| 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S3.5a 网页 UV** | [s3.5-uv](references/s3.5-uv.md) |
+| 整模 UV 已过闸，或**拆分件已完成（跳过 UV）**，要出首版贴图 / PBR | **S3.5b 网页贴图** | [s3.5-texture](references/s3.5-texture.md) |
+| 网页导出件改名归档、四处引用同步 | S3.5c 归档 | [s3.5-export-naming](references/s3.5-export-naming.md) |
+| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S3.6 拆分→补全** | [mesh-split-complete](references/mesh-split-complete.md) |
+| **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S3.6-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP | S4 绑骨 | [s4-rigging](references/s4-rigging.md) |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [tripo-rig-animation](references/tripo-rig-animation.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5 贴图 | [s5-texturing](references/s5-texturing.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-## 全阶段共用的五条硬闸（违反即停）
+## 全阶段共用的八条硬闸（违反即停）
 
 1. **禁止带坏底模往下走**：生成件有问题 → 告知用户局部重绘，不带着缺陷绑骨（S0 死路表）。
 2. **已绑权重的资产禁止焊**：先查权重，有权重不许动拓扑；焊前先确认 0.1mm 口径。
-3. **预算门禁**：PC ≤8 万面、≥60 骨含手指，不过门禁不许开绑。
-4. **Powder：FBX 不是 OBJ**：FBX 是权威几何源，入库前必须经 `fbx_to_obj.py` 转焊后 OBJ；
+3. **预算门禁**：PC ≤8 万面；骨数按 `rigcheck_util.BUDGET_TIERS`（PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链），不过门禁不许开绑。
+4. **FBX 不是 OBJ**：FBX 是权威几何源，入库前必须经 `fbx_to_obj.py` 转焊后 OBJ；
    `part_peek` 遇 `.fbx` 会显式报错，别绕过（docs/714）。
 5. **选版说「基准版」不说「最优」**：推荐 = 判据读数 + 可复核命令 + 留局部重绘出口（docs/717）。
-6. **白模只放行到分支**：S3 出基准版后在 S3.5 网页 UV→贴图 与 S3.6 拆分→补全 之间二选一，
-   禁止直接进 S4 绑骨；两分支按项目口径互斥，换 UV 会丢弃旧贴图（互斥口径待复核）。
+6. **白模只放行到分支**：S3 出基准版后在 **A 整模 UV→贴图** 与 **B 拆分→直接贴图** 之间二选一，
+   禁止直接进 S4 绑骨；UV 与拆分互斥，贴图是两条分支的共同下游。
+7. **白模 → 网页必须有本地读数**：送网页的版本本地落盘 + 同件 `run.py s3gate` 过闸 + 原始件归档；
+   没读数不许开 UV/贴图，网页历史里「看着像」不算（[s3-white-model-check](references/s3-white-model-check.md) §出口硬闸）。
+8. **A 整模 UV → 贴图必须有 UV 件读数**：UV Save 后先导出 UV-only 件跑 `uv_peek` / `glb_uv_peek`；
+   没读数不许点 Texture，不过闸回 Retry（[s3.5-uv](references/s3.5-uv.md) §禁止句）。
+   **未 Save 也能导出，但文件带的是上次已保存的 UV（新导入件=导入默认；实测 3,920 焊后岛、密集细条），不是当前面板预览；`vt>0` 不等于 UV 已保存，必须先 Save 再重导。**
+   **B 拆分件不走 UV**：网页版 Smart UV 面向单网格，多部件模型直接贴图（[docs/730](../../../docs/730-split_skip_uv_2026-12-02.md)）。
+   **选版主观层 AI 必转述**：对称件左右分开 / 非对称件独立成岛 / 花纹连续性优先 / 主体服饰成整块 / **利用率排最后**；
+   数值层（大岛 Top-20 覆盖、唯一覆盖率、焊后岛数）只用来破平手（[s3.5-uv](references/s3.5-uv.md) §选版口径）。
 
 ## 先懂 why，再查 how（教程层）
 
@@ -54,11 +67,13 @@ agent_created: true
 T0 入门    018 → 017 → 009 → 003 → 900   （全仓唯一自产教程 + 词汇 + 拓扑 + 流程 + 速览）
 T1 参考图   tutorial-facing-axis → tutorial-refimg
             （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
-T2 体检选版 s3-inspection + 712 + 714 + 717
+T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717
 T3 绑骨形变 tutorial-rig-mesh-frame → tutorial-binding-routes
             → tutorial-deform-attribution → s4-rigging + 018 第三幕
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
-T4 贴图     web-uv-texture（网页 UV/PBR 操作）→ tutorial-texture-routes → s5-texturing
+T4 贴图     整模：s3.5-uv（展 UV→导出→本地过闸）→ s3.5-texture（贴图/PBR）
+            拆分：mesh-split-complete（拆分补全）→ s3.5-texture（直接贴图，不展 UV）
+            → tutorial-texture-routes → s5-texturing
 T5 出库验收 s6-delivery + 001 + 110
 ```
 
@@ -98,9 +113,17 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s0-intake.md](references/s0-intake.md) — 接手现状 / 建骨架 / 查重
 - [s1-reference.md](references/s1-reference.md) — 立绘导入 / T-pose / 三视图 / 裁图 / 分区核读
 - [s2-generation.md](references/s2-generation.md) — 生成接口 / Tripo / 变体登记 / 多服饰目录
-- [s3-inspection.md](references/s3-inspection.md) — obj_peek / part_peek / FBX / 选版规范
-- [web-uv-texture.md](references/web-uv-texture.md) — **S3.5 网页版技能卡**：白模 → Smart UV → 贴图/PBR / 分辨率与去光照决策
+- [s3-inspection.md](references/s3-inspection.md) — **S3 路由**：白模体检 / 格式 / 选版三张卡
+- [s3-white-model-check.md](references/s3-white-model-check.md) — **S3a 白模体检**：s3gate / 判据 / 三视角对照 / 出口硬闸 / 局部重试决定
+- [s3-format-selection.md](references/s3-format-selection.md) — **S3b 格式**：FBX 防呆 / GLB·OBJ·FBX 三条腿
+- [s3-variant-selection.md](references/s3-variant-selection.md) — **S3c 选版**：基准版五要素 / 焊后口径横评
+- [web-uv-texture.md](references/web-uv-texture.md) — **S3.5 路由**：整模 UV / 拆分件直接贴图两条路线 + 三道硬闸
+- [s3.5-uv.md](references/s3.5-uv.md) — **S3.5a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
+- [s3.5-uv-area-budget.md](references/s3.5-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
+- [s3.5-texture.md](references/s3.5-texture.md) — **S3.5b 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
+- [s3.5-export-naming.md](references/s3.5-export-naming.md) — **S3.5c 归档命名**：规范 stem / 四处引用同步
 - [mesh-split-complete.md](references/mesh-split-complete.md) — **S3.6 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
+- [head-part-texture.md](references/head-part-texture.md) — **S3.6-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
 - [s4-rigging.md](references/s4-rigging.md) — 预算 / rigfit / 绑骨路线 / 形变归因
 - [tripo-rig-animation.md](references/tripo-rig-animation.md) — **S4.5 外部路线**：Tripo 网页绑骨/动画 / 格式冲突 / 动画曲线取用
 - [s5-texturing.md](references/s5-texturing.md) — UV 岛 / 贴图路线 / 烘焙 / 减面

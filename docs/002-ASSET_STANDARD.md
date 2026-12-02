@@ -206,7 +206,9 @@ un.py budget . --tier pc`。
 往「最终产物」（引擎复用现成动画库 / VRM 头像）走，还缺下面五件事，**按依赖排序**：
 
 1. **语义骨名映射（最大一步）**：`DEF-spine/upper_arm.L/...` → 目标规范名。
-   - VRM/VRChat：glTF 里加 `VRMC_humanoid`（或 VRM 0.x `humanBones`）映射，15 必需骨 + 手指链；
+   - VRM/VRChat：glTF 里加 `VRMC_vrm` 扩展（**不是 `VRMC_humanoid`**，1.0 spec 实名；0.x 才叫 `VRM.humanoid`），
+     15 必需骨 + 手指链，`*Twist` 骨不在 1.0 enum（走 `VRMC_node_constraint`）；本仓已落地
+     `run.py` 外的 `vrm_inject.py` 注入器 + 莲样板实测（`docs/728`）；
    - Unity Humanoid / UE IK Retargeter：引擎侧配 Avatar/Profile，骨名可不动但要有连续链；
    - MMD：センター/上半身2/腕捩… 命名表重写（**注意 §一 的 MMD 坑：上半身≠chest**）。
    验收口径现成：映射完重导 GLB 重跑 `glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。

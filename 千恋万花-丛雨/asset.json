@@ -818,16 +818,8 @@
   },
   "status": "PASS_WITH_LIMITS",
   "refs": {
-    "character_art": "常服/参考图/原始立绘/congyu.png",
+    "character_art": "和服/参考图/原始立绘/丛雨-和服-原始立绘.png",
     "outfits": {
-      "常服": {
-        "character_art": "常服/参考图/原始立绘/congyu.png",
-        "views": {
-          "front": "常服/参考图/views/front.png",
-          "back": "常服/参考图/views/back.png",
-          "left": "常服/参考图/views/left.png"
-        }
-      },
       "和服": {
         "character_art": "和服/参考图/原始立绘/丛雨-和服-原始立绘.png",
         "views": {
@@ -837,9 +829,7 @@
         }
       },
       "校服": {
-        "character_art": "校服/参考图/原始立绘/丛雨-校服-原始立绘.png"
-      },
-      "校服.views": {
+        "character_art": "校服/参考图/原始立绘/丛雨-校服-原始立绘.png",
         "views": {
           "front": "校服/参考图/views/front.png",
           "back": "校服/参考图/views/back.png",
@@ -849,9 +839,7 @@
         }
       },
       "居家服": {
-        "character_art": "居家服/参考图/原始立绘/丛雨-居家服-原始立绘.png"
-      },
-      "居家服.views": {
+        "character_art": "居家服/参考图/原始立绘/丛雨-居家服-原始立绘.png",
         "views": {
           "sheet": "居家服/参考图/views/三视图.png",
           "tpose": "居家服/参考图/views/t姿标准版.png"

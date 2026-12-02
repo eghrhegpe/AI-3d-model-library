@@ -68,8 +68,12 @@ python _rigcheck\run.py overlay --asset 千恋万花-朝武芳乃 --outfit 私�
 # 第二套服装的立绘登记（metadata-only，不洗交付段）
 python _rigcheck\manifest.py --asset 千恋万花-朝武芳乃 --out "千恋万花-朝武芳乃\asset.json" `
   --ref-view "私服.character_art=私服\参考图\原始立绘\x.png" `
-  --ref-view "私服.views.sheet=私服\参考图\views\三视图.png"
+  --ref-view "私服.sheet=私服\参考图\views\三视图.png"
 ```
+
+> ⚠️ **别写成 `私服.views.sheet`**（本节 12-02 修正前正是这错样子）——views 是 asset.json 里的内部段名，
+> 不该进参数；manifest 的 `rsplit('.',1)` 会把 `私服.views` 整个当服装名，静默写出 `refs.outfits["私服.views"]`
+> 伪服装键（丛雨校服/居家服中招）。2026-12-02 manifest 已加守卫：服装名含点直接报错并提示正确写法。
 
 ## 四、待决策（结构层，本轮不动）
 

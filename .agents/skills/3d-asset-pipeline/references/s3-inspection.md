@@ -1,102 +1,40 @@
-# S3 · 白模体检 / 拓扑读数 / 选版 / FBX 防呆
+# S3 · 白模体检总入口（路由）
 
-## 入口
+**本卡只做路由**：S3 的活拆成三件，按顺序做，每件一张卡。不要在这一页堆判据。
 
-生成件回来先体检，别直接绑。三条命令按粒度选：
-
-**出口提醒**：白模基准版的下一步在 [web-uv-texture](web-uv-texture.md)（S3.5 网页 UV→贴图）与 [mesh-split-complete](mesh-split-complete.md)（S3.6 拆分→补全）之间二选一，不是 S4 绑骨。
-**进这两条之前先决定要不要局部重试**：网页版 3 次机会在 UV/贴图后作废，窗口关了就回不去（见 web-uv-texture §局部重试窗口闸门）。
-窗口开着也未必值得用：v2 领口重试一次即劣化（盘扣糊掉），已判不可行证据，别默认「有机会就试」（见 §v2 领口重试实测）。
-
-| 目的 | 命令 | 读数 |
+| 顺序 | 卡 | 回答什么 |
 |---|---|---|
-| 整件焊接健康（三数） | `python _rigcheck\obj_peek.py x.obj` | 连通块 / 边界边 / 重合顶点 |
-| 逐件体检（件清单/可疑件/高度带） | `python _rigcheck\part_peek.py x.obj --json out.json` | V/E/F、非流形、绕向、b、χ |
-| 两版对比 | `python _rigcheck\part_peek.py a.obj --compare b.obj` | 逐件 Δ |
+| 1 | [s3-white-model-check](s3-white-model-check.md) | 这版几何能不能当基准版？出口硬闸 5 条 |
+| 2 | [s3-format-selection](s3-format-selection.md) | FBX / OBJ / GLB 各存哪条腿？ |
+| 3 | [s3-variant-selection](s3-variant-selection.md) | 多版里推荐哪版？怎么表述？ |
 
-## 判据口径（docs/001 / 119 / 712）
+## 30 秒命令速查
 
-- **先焊后判**：三数全不为 0 = 输出端没焊 → 焊 0.1mm；三数全 0（单图 PBR）免焊。
-  **已绑权重的资产禁止焊**。
-- **碎≠碎**（docs/712）：`b=1, χ=1` 的细长面片是发丝/裙褶薄壳，不是破洞；
-  旧 `hole_ratio>0.5` 会 74→8 大量误报。可疑件多不等于真缺陷。
-- **b/χ**：χ = V−E+F；b = 边界边按顶点连通分块数。非流形件上 2−b−χ 可能为奇数 → 拓扑不自洽，单独信息位。
-- **可疑标记别用绝对阈值**：`bnd>=8` 会 39/46 全误报；按碎裂占比/非流形占比判（docs/119）。
+```powershell
+python _rigcheck\run.py s3gate x.obj|x.glb   # 一条链出总判定（pass/fail 进退出码）
+python _rigcheck\obj_peek.py x.obj           # 焊接三数
+python _rigcheck\part_peek.py x.obj --json out.json
+python _rigcheck\part_peek.py a.obj --compare b.obj
+```
 
-## FBX 防呆（docs/714，已落地）
+## 出口（硬）
 
-- FBX 是权威几何源，`part_peek.load_mesh` 遇 `.fbx` **显式报错**并给转换命令，不再静默读垃圾。
-- FBX 与原 OBJ 焊后拓扑逐项一致（面数/tri+quad/尺寸/连通块/边界/非流形）；
-  差异仅原 OBJ 多 6k–8k 未焊重合点。FBX 自带焊接，更干净。
-- 入库自动转换已接线 `genintake.py`（见 s2-generation）。
+S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 S4 绑骨**：
 
-**格式选型口径（docs/114，往返实测）**——三条腿各有生态位，别混用：
-- **交付/交换一律 GLB**：PBR 完整、贴图自动内嵌、动画名干净，唯一往返零丢项的格式。
-  glTF 只认三角面 → GLB 导出必然三角化，这是「四边面件不进交付腿」的结构性原因。
-- **OBJ 是素模交换腿**：纯文本、`obj_peek`/`uv_peek`/`objdiff`/`rigfit` 全套工具直接读、贴图外挂不藏旧色。
-- **FBX 只在目标引擎点名要时导**（UE/Unity 传统管线）：有蒙皮和动画但 PBR 降级——
-  Blender FBX 导出器只有 diffuse/normal/specular 映射，PBR 四件套进 FBX 只剩两件；
-  导出旗标必须 `path_mode='COPY'` + `embed_textures=True`（只给 embed 无效，导回空图 `size=[0,0]`），
-  导入后改动画名。
-- **四边面不是换 FBX 的理由**：FBX 与 OBJ 往返 quad 22,377 → 22,377 全无损，打平；
-  tiebreaker 是工具链可读性，OBJ 胜。二进制 FBX 无纯 Python 读取器，每次都得开 Blender。
+- S3.5 整模 UV → 贴图：[s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md)
+- S3.6 拆分 → 补全：[mesh-split-complete](mesh-split-complete.md)
 
-## 选版规范（docs/717，用户拍板）
+**进 S3.5 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
+本地落盘 + 同件 `s3gate` 读数 + 原始件归档 + 局部重试决定 + 分支二选一。
+没有本地读数 = 不许在网页版展 UV。
 
-统一说「**推荐 vN 作为基准版**」，不说「最优/最终」（状态词会过期，docs/148）。
-一条推荐必须五要素：
+## 旧锚点迁移
 
-1. 定性：基准版 = 加工起点，可替换，不对其他资产外推；
-2. 判据分级：先说这是设计级还是拓扑级变体（私服 v1–v4 是拓扑级）；
-3. 读数带口径：读数 + 「同批互比」前提 + 「碎≠碎」注记；
-4. **留局部重绘出口**：未选版本的可用局部（如 v2 领口盘扣）列为候选，单独登记；
-   但**局部重试窗口会关**——一旦目标版本进入智能 UV / 贴图，三次重试机会作废，
-   候选只能记为 known_limits 或重新生成，见 web-uv-texture §局部重试窗口闸门；
-5. 可复核命令：`python _rigcheck\part_peek.py "<vN.obj>" --json out.json`。
-
-私服 v4 完整范例见 `docs/717` §四；读数对比见 `docs/714` §四 / 私服 `对照记录.md`。
-
-## 目检三视角必须对着参考图比（对照闸，2026-12-02 茉子私服 v4 背板误判）
-
-**只看模型自身渲染 = 漏检**。私服 v4 背视渲染出「两臂之间一整片实心横幅」，当时
-先跑了 part_peek 看到最大件 5,271 顶、再对着 `参考图/views/back.png` 才发现：立绘背面
-两袖**垂落、袖与背之间大量镂空**（能看到腰封短裤）——「垂坠宽袖」被生成端把袖间空隙
-用面片桥死了。拓扑读数（连通块大、z 跨 0.70）只说明「连了」，**说明不了「该不该连」**；
-「该不该连」的答案只在参考图里。判定程序：
-
-1. mesh_render 渲 front/back/left（或 right）三视角；
-2. **并排打开 `参考图/views/` 对应视角逐张比**，重点比**背面与侧面**（正面直观、背腹最易藏桥）；
-3. 任何「立绘上镂空/分层、模型上实心/粘连」的区域 = 生成端面桥嫌疑，进壳判读
-   （桥带特征：面密度比两侧低一个量级、删除后巨壳分裂、切口在袖/裙与躯干交界）；
-4. 模型 vs 立绘的形态差异写进选版结论（是缺陷还是设计还原），别只写「目视完整」。
-
-overlay 工具（`run.py overlay`）只接已交付 GLB 指针件；**白模阶段对照靠上述并排目检**，
-白模接入 overlay 是待建能力（2026-12-02 确认缺口）。
-
-**什么时候才真要回生成端补件**（`704` §八，逐版复核三版 GLB 后定的口径）：非流形读数高、边界边多
-都**不是**重生成理由——只有缺肢、缺件、背面空白这类「视觉完整性缺失」才是。
-`704` 的三版非流形 676/695/1,196、Blender 焊后唯一边 204/212/377、边界边 1,248/4,686/4,016，
-三视角目视全完整，判定「都不需要局部重绘」。边界边多为独立薄片/开壳，未必缺面；
-`docs/400` 实测 250–879 条唯一边仍可绑、`docs/118` 删 813 个非流形面即可恢复热权重。
-**先目检渲染确认视觉完整，再决定动不动拓扑数字**——反过来做会白重生成一版。
-
-## 停止条件
-
-- 三数过关 + 逐件可疑件按口径复核（薄壳不算缺陷）+ 灰模正/背目视完整 + **三视角与参考图对照无面桥嫌疑**
-  → 出基准版结论 → S3.5 [web-uv-texture](web-uv-texture.md) 或 S3.6 [mesh-split-complete](mesh-split-complete.md)（二选一）→ S5 / S6；不得直接 S4。
-- 有真缺陷件 → 送生成端局部重建，记「从哪版哪件来 / 重建后件清单与拓扑变化」（docs/119 §五.3）；
-  真缺陷的门槛是**视觉完整性缺失**，不是拓扑读数高（docs/704 §八）。
+原 `s3-inspection.md` 的 `§对照闸` / `§判据口径` 已拆进 [s3-white-model-check](s3-white-model-check.md)
+（`§目检` / `§判据口径`）；`§格式选型口径` → [s3-format-selection](s3-format-selection.md)；
+`§选版规范` → [s3-variant-selection](s3-variant-selection.md)。
 
 ## 详读指针
 
-`docs/001` 闸门手册 · `docs/119` §五判据 · `docs/712` b/χ · `docs/714` FBX 等价与拓扑四版 ·
-`docs/114` FBX/GLB/OBJ 格式选型 · `docs/717` 选版表述规范 · `docs/704` 非流形≠重生成理由 ·
-`_rigcheck/obj_peek.py`、`part_peek.py`。
-
-## 取景工具坑（mesh_render）
-
-`mesh_render.py --box x0,x1,y0,y1,z0,z1` 的特写框是 **Blender 导入后的世界坐标**（90°X 转
-Y-up→Z-up 之后），而 `part_peek` 的 bbox 是 **OBJ 本地 Y-up 口径（z=0 脚→1 头顶）**——直接喂
-本地坐标框落空渲全灰（2026-12-02 茉子忍者服 v4 实测）。全件视角自动取景不受影响；
-要看局部（裙摆/飘带/手）时，先确认框的轴向与 `import_any` 的变换一致，或退回全件三视角
-（front/back/left，壳独立性判读就该用侧视）。
+`docs/001` 闸门手册 · `docs/119` §五判据 · `docs/712` b/χ · `docs/714` FBX ·
+`docs/717` 选版 · `docs/704` §八 非流形≠重生成理由 · `docs/222` s3gate · `docs/223` 白模 overlay 标定。

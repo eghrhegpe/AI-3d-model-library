@@ -1,9 +1,15 @@
 # 茉子动作交付 + Rigify IK 吞 FK 键实锤（2026-11-28）
 
 > 一句话：茉子 idle/walk 交付 + Rigify IK 吞 FK 键实锤（打键前 IK_FK=1.0）
-> 服役：现役
+> 服役：归档
 > 来源：本机实跑
-> 状态：11-28
+> 状态：11-28（被 `176-sleeve_welded_shell_2026-11-30.md` 取代，176 为现值）
+
+<!-- index:topic-wall-pose-channel -->
+> **本主题墙后续判据索引**（R34-F3，2026-12-02）：「在约束骨架上乱拿骨摆姿/打键」同族坑——
+> 本篇（IK_FK 吞 FK 键）→ `docs/175`（腿要用 `c_thigh_b.l`，`c_thigh_fk` 被 IK 覆盖）→
+> `docs/176` §五（`c_shoulder` 是空壳控制骨，摆姿前先跑骨跟随表，全 0 就换通道）。
+> 最新口径在最后一篇；AGENTS 死路表只留一行触发器。
 
 结论先行：**Rigify 骨架给 `*_fk` 控制骨打键前，必须把 `thigh_parent.*` / `upper_arm_parent.*`
 的自定义属性 `IK_FK` 设成 1.0**。默认 0.0 是 IK 模式，IK 目标把腿/臂钉在原地，

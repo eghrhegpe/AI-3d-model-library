@@ -25,8 +25,8 @@
 | 千恋万花-鞍马小春 | PASS_WITH_LIMITS | 59,968 | 73 | `koharu_sym_animated.glb` |
 | 千恋万花-马庭芦花 | PASS_WITH_LIMITS | 52,158 | 73 | `luhua_sym_animated.glb` |
 | 战舰少女-独角兽 | PASS_WITH_LIMITS | 45,824 | 73 | `unicorn_tripo_animated.glb` |
-| 樱花云-所长 | 未出库 | 59,938 | — | — |
-| 永不枯萎的世界与终焉之花-莲 | PASS_WITH_LIMITS | 48,248 | 73 | `lian_tri_animated.glb` |
+| 樱花云-所长 | 素材 | 59,938 | — | — |
+| 永不枯萎的世界与终焉之花-莲 | PASS_WITH_LIMITS | 48,248 | 73 | `lian_tri_atlas_animated.glb` |
 | 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
 | 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
 | 闪耀星骑士-静羽-心愿 | 未出库 | 54,648 | — | — |
@@ -73,6 +73,25 @@
 - **[docs/016-tool_index_2026-11-29.md](docs/016-tool_index_2026-11-29.md)** — 工具全景索引。
 - **[docs/critiques/README.md](docs/critiques/README.md)** — 审计与质疑台账，保留结论、证据和证伪记录。
 
+## 上游参考项目（`upstream/`，本地素材，未进本库）
+
+本项目的许多方法并非原创：**生成链、贴图路由、拆件思路都借鉴了上游项目**。
+它们 clone 在本机 `upstream/` 下（`.gitignore` 已整目录排除，**不随本库分发**），只作对照与参考。
+逐条盘点、许可要点与「被哪些文档引用」的统计见 **[docs/735](docs/735-upstream_inventory_2026-12-02.md)**。
+
+| 上游项目 | 是什么 | 对本项目的用处 | 许可（要点） |
+|---|---|---|---|
+| **openagi-tutorials** | OpenAGI 作者五支演示视频的文字底稿 | **参考最深**：已转录成本库 `docs/010`–`014`；「一体生成、分件上色」「UV 岛即部件」等原话来源 | 无 LICENSE，仅文字整理稿 |
+| **Charakuru** | AI 角色建模套件（立绘 → VRM，含 Agent Skills） | 部件图 → Tripo 候选 → **部件拆分排序 + UV 恢复** → 重贴图 → 权重迁移 → 摇摆物理 | source-available：商用可，**再分发/集成需事先联系作者** |
+| **cxp-character-forge** | 给编码 Agent 的角色制作 skill（DeepSeek 鲸娘真实项目） | **分组件贴图方法表**（Tripo 重贴图 / Codex 投影 / 几何生成 / 平涂）；「头身不要分开生成」 | 无根 LICENSE，上游未声明许可 |
+| **virea** | 可验证的具身 Agent 运行时（VRM / VRChat retarget） | 骨架 retarget 数学（Rest 帧、关节层级、旋转约定、根运动）与可检查执行契约 | 代码许可尚未选定 |
+| **voxel-chibi-character** | Q 版体素角色技能包（出图 → 建模 → 离线预览页） | 完整体素方案（直方肢体、通用配件件型、表情模板）；Apache-2.0 但**排除角色造型数据** | Apache-2.0（代码） |
+| **arknights-character-console** | 明日方舟同人模型本地浏览器控制台 | 「模型条目 / 精确形态 / 人物」三分数据模型 + 单文件离线 HTML 交付形态 | 控制台 MIT；**生成模型 CC BY-NC（非商用）** |
+| **DeepSeek_Reset_4K_Lite** | 一个做好的资产实例（`.blend` + `.glb`） | 表情驱动控制器的**实物样张**（0–1 全套表情） | **无授权声明**，仅本地参考 |
+
+> **各上游许可互不相同，且多数不含再分发授权**：本库只引用其**方法与结论**，不搬运其代码、模型或素材；
+> 引用他人数值时须标明出处（属**外部实测**，不是本项目读数）。
+
 ## 项目组成与本地还原
 
 模型二进制较大，不进入 Git；文档、资产元数据与工具链分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
@@ -98,6 +117,7 @@ AI-3d-model-library/          ← 本仓库（文档 + 每资产 asset.json + �
 ├─ AGENTS.md                  ← AI 协作入口与项目规则
 ├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
+├─ upstream/                  ← 本地上游参考素材（.gitignore 排除，不随本库分发；盘点见 docs/735）
 ├─ <资产名>/                  ← 每资产：asset.json + 说明.md + 绑定成品/ + 生成源（来源）/ + <服装>/参考图/ + .work/
 └─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
 
@@ -107,7 +127,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->153<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->165<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

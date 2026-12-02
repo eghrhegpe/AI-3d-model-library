@@ -19,7 +19,7 @@
 | 朝向判不出 / front 背反了 | `tutorial-facing-axis`（判据）→ `125`、`172`、`184`§一（证据） |
 | 闸门全过却不能动 | `tutorial-rig-mesh-frame`（J1–J4）→ `129`、`503` |
 | 生成端骨能不能用 / 供应商选谁 | `tutorial-binding-routes` → `130`、`132`、`137`、`177`、`173` |
-| FBX/GLB/OBJ 格式选型 | `tutorial-texture-routes` 之外的 `s3-inspection`「格式选型口径」→ `114`、`714` |
+| FBX/GLB/OBJ 格式选型 | `s3-format-selection` → `114`、`714` |
 | 判据/闸门/工具命令 | `001-RIGCHECK.md`、`149` 下沉件、`016-tool_index` |
 | 全流程状态机 S0–S6 / 下一步 | `003-PIPELINE.md`、`900-pipeline_overview` |
 | 术语混淆（交付指针/新鲜度/两个台账） | `017-GLOSSARY.md` |

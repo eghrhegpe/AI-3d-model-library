@@ -43,7 +43,7 @@
 | B8 | 贴图路线（零UV烘焙 / 反投 / 手办图投影 + 岛数闸门 + UV 检查三问） | `404` `405` `104` `602` `119` §三 + `192`/`139`/`106` | ✅ 已抽 → `tutorial-texture-routes.md`（含 UV 三问与错尺子并入） |
 | **B10** | **朝向轴判据**（每件必判、90° 来源、有/无骨架两线、四路互证） | `125` `172` `184` §一、`129` J4 | ✅ 已抽 → `tutorial-facing-axis.md`（本轮；全仓最高频坑，原清单完全漏掉） |
 | **B11** | **骨架×网格相对帧**（闸门全过却不能动、单侧判据的盲区） | `129`（`503` 实例） | ✅ 已抽 → `tutorial-rig-mesh-frame.md`（本轮；方法论级交叉判据） |
-| B6 | FBX/OBJ 白模防呆 + 格式选型 | `714`、`114` | 判据在 `714` 独立成文；`114` 格式口径并入 s3-inspection，**不另写教程** |
+| B6 | FBX/OBJ 白模防呆 + 格式选型 | `714`、`114` | 判据在 `714` 独立成文；`114` 格式口径并入 `s3-format-selection`，**不另写教程** |
 | B9 | 动画真值（IK 吞 FK、死动画闸门） | `102` `133` `134` | `018` 第五幕故事一已讲 IK/FK；死动画闸门属判据，挂 s4，**不必另写** |
 
 **抽取进度（五轮）**：B1 → B4 + B8 → B7 + B10 + B11 → 第四轮并入 → 第五轮并入（均不新起篇）。
@@ -103,10 +103,11 @@
 T0 入门    018 → 017 → 009 → 003 → 900
              (why) (词) (拓扑) (流程) (速览)
 T1 参考图   tutorial-facing-axis → tutorial-refimg   ← 朝向先行（B10/B1）
-T2 体检选版 s3-inspection + 712 + 714 + 717（B5/B6 已独立成文）
+T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717（B5/B6 已独立成文）
 T3 绑骨形变 tutorial-rig-mesh-frame → tutorial-binding-routes
             → tutorial-deform-attribution → s4-rigging + 018 第三幕（B11/B7/B4）
-T4 贴图     tutorial-texture-routes + s5-texturing（B8）
+T4 贴图     整模 s3.5-uv → s3.5-texture；拆分件 mesh-split-complete → s3.5-texture（直接贴图）
+            → tutorial-texture-routes + s5-texturing（B8）
 T5 出库验收 s6-delivery + 001 + 110
 横切        hard-rules（always-on 硬规矩）
 ```

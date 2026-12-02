@@ -1,9 +1,10 @@
-# 白名单：只跟踪文档与每资产的 asset.json，其余一律不进版本库。
+# 白名单：只跟踪文档与每资产的 asset.json/素材.json，其余一律不进版本库。
 # 12 GB 的 .blend/.glb 走备份盘 + _rigcheck/reports/backup_manifest.sha256，不进 git（全量快照会爆）。
 *
 !*/
 !*.md
 !asset.json
+!素材.json
 !.gitignore
 
 # 例外：依赖目录与独立仓库一律不进本库（_rigcheck 自带 git，另有历史）

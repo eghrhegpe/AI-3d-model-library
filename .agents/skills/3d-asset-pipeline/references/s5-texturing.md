@@ -2,7 +2,9 @@
 
 ## 入口（先数岛定路线）
 
-网页版首版 UV/贴图先走 [web-uv-texture](web-uv-texture.md)（S3.5）；本阶段接本地精修/图集/减面，不重复网页操作。
+网页版首版：**整模**走 [s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md)；
+**拆分件**走 [mesh-split-complete](mesh-split-complete.md) → [s3.5-texture](s3.5-texture.md)（直接贴图，不展 UV）。
+本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
