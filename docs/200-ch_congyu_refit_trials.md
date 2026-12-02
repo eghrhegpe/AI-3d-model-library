@@ -100,8 +100,8 @@
 
 - `congyu_animated-v3.blend`（试验版：+ 两条孤岛骨链，`isl1_01..04`、`isl2_01..04`）：文件未保留，用 `add_island_bones.py` 从基线重跑可得
 - `congyu_animated-v4.blend`：v3 + 5,502 个交界顶点的 α=0.4 过渡带，文件未保留
-- 探针：`_rigcheck/reports/ch_congyu_v3_anim.json`、`_rigcheck/reports/ch_congyu_v4_anim.json`
-- 明细：`_rigcheck/reports/ch_congyu_islands_bones.json`（骨链与根骨）、`_rigcheck/reports/ch_congyu_v4_fixw.json`（改了哪些骨各多少点）
+- 探针：`_rigcheck/reports/ch_congyu_v3_anim.json`、`_rigcheck/reports/ch_congyu_v4_anim.json`（机读读数已按 docs/219 出库，文件已删；下表数字即已转述快照，复现需重跑）
+- 明细：`_rigcheck/reports/ch_congyu_islands_bones.json`（骨链与根骨）、`_rigcheck/reports/ch_congyu_v4_fixw.json`（改了哪些骨各多少点）（机读读数已按 docs/219 出库，文件已删；结论按已转述读）
 - 复现命令：`blender -b x.blend --python add_island_bones.py -- --out y.blend --segments 4`；再 `--python fix_weights.py -- --out z.blend --alpha 0.4`；然后 `--python anim_probe.py -- --out r.json --step 4`
 
 ## 已试：放开 TORSO↔ARM 过渡带（v5，2026-11-27）
@@ -134,5 +134,5 @@
 
 ### 产物
 
-- `congyu_animated-v5.blend`（v3 + 三对过渡带，**文件未保留**，用 `fix_weights.py --pairs` 从 v3 重跑可得）；探针 `_rigcheck/reports/ch_congyu_v5_anim.json`；明细 `_rigcheck/reports/ch_congyu_v5_fixw.json`
+- `congyu_animated-v5.blend`（v3 + 三对过渡带，**文件未保留**，用 `fix_weights.py --pairs` 从 v3 重跑可得）；探针 `_rigcheck/reports/ch_congyu_v5_anim.json`；明细 `_rigcheck/reports/ch_congyu_v5_fixw.json`（两项机读读数已按 docs/219 出库，文件已删；上表 v5 数字即已转述快照，复现需重跑）
 - 复现：`blender -b congyu_animated-v3.blend --python fix_weights.py -- --out v5.blend --alpha 0.4 --pairs "ARM-LEG,TORSO-LEG,TORSO-ARM"`

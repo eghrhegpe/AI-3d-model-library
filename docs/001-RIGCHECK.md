@@ -491,7 +491,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 
 ### 对照：商用良好模型在本探针下的样子
 
-数字在 `reports/pmx_roundtrip_vs_ours.json`：
+数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb_probe.py --poses` 出同口径读数）：
 
 | 样本 | 面/骨 | 单骨失败 | 单骨最坏 | 复合失败/48 | 复合最坏 | 超线边 |
 |---|---|---|---|---|---|---|

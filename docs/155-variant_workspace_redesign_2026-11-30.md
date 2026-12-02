@@ -56,7 +56,7 @@
 
 **实测**（同窗口）：页头 121→51px、网格 329→55px、视口起点 **626→262px**、
 视口高 458px 完整可见（262+458=720 < 814 可用底）；矩阵下移到视口下方，滚动即看。
-截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新）。
+截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新；该机读截图已随 `docs/219` 出库、不再在库——同轮存活件为 `reports/variant_redesign_matrix.png`、`reports/variant_redesign_single_panel.png`，可重跑 `python _rigcheck/variant_redesign_check.py` 复核）。
 回归：`variant_redesign_check.py` `VERDICT: PASS`（B/C/A 三项全绿，`__vlog` 无错误）、
 契约闸 0、`node --check` 通过。
 

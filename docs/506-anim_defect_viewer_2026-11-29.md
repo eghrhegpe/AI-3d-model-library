@@ -39,7 +39,7 @@ blender -b --python _rigcheck/anim_defect_export.py -- \
 ```
 
 > 落点现状（2026-11-30）：animdefect 与 defect 读数一律按资产分目录 `reports/defect/<资产目录名>/`（锐评 R13-F2 收尾）。
-> 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`，文件已在搬迁中 `git mv` 进上表路径（sha256 一致，见 `146` §六）。
+> 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`（该平铺位置按 `docs/219` 已清理，文件已搬迁进 `reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json`，sha256 一致，见 `146` §六；同目录另存 `animdefect_fangnai_seamverify.json`）——本节按该现存件读。
 
 口径（与 `anim_probe` / `glb_probe` 一致，不新造指标）：
 - 边长增量 **拉伸为正**，gate = 身高 × 0.9%（芳乃 9.01 mm）；

@@ -25,7 +25,7 @@ v3 迁移改了目录名（`obj智能拓扑模型（tripo3d-p2）/` → `生成�
 - 备份夹：1637 个文件
 - 结果：**1629 个内容已在根目录，8 个内容差异文件**（其中 `参考AI建模/` 整目录属于另案，见 §三）
 
-审计脚本临时放在 `%TEMP%/backup_audit.py`；完整待清理清单落盘 `_rigcheck/reports/backup_file_list.txt`（1637 行）。
+审计脚本临时放在 `%TEMP%/backup_audit.py`；完整待清理清单落盘 `_rigcheck/reports/backup_file_list.txt`（1637 行，该清单已随 `docs/219` 出库、料不进库——它是本次清理的消费性清单，清理已完成即告失效）。
 
 ## 三、8 个差异文件：不是漏迁，是废弃件
 

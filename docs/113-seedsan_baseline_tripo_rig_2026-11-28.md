@@ -21,7 +21,7 @@
 
 ## 探针对比（`glb_probe.py --poses`，同一探针同一口径）
 
-读数：`_rigcheck/reports/seedsan_baseline_probe.json`、`lian_tri_anim_probe_v2.json`。
+读数：`_rigcheck/reports/seedsan_baseline_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --factory-startup --python _rigcheck\glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out <out.json> --poses`）、`lian_tri_anim_probe_v2.json`。
 
 | 指标 | Seed-san（1.58 m，gate 14.2 mm） | 莲 Tripo（1.0 m，gate 9.0 mm） |
 |---|---|---|

@@ -92,7 +92,7 @@ UV 页从「9 列一行表 + 一句固定判词」改成：**顶部主判词条�
 `test_image_size` 12/12、`test_uv_verdict` 13/13、`run.py doctor` 的 table/docslint/viewer_js_syntax/
 viewer_ai_contract/viewer_a11y_contract 全绿（唯二红项 `hy31_bind_lab` 未挂索引 + Blender 路径旁路，
 属并行会话的未登记脚本，非本轮改动）；`uv_hot_check` 6/6、`viewer_contract_check` 16/16、
-`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页）目检三块与岛图渲染正常。
+`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页，该机读截图已随 `docs/219` 出库、不再在库——可重跑 `python _rigcheck/uv_hot_check.py --asset 千恋万花-丛雨` 复核）目检三块与岛图渲染正常。
 
 ## 六、边界与余项
 

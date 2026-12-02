@@ -98,7 +98,7 @@ blend/glb 指针清 null、geometry/rig/checks 整段消失；已修为 metadata
 **文档里的机器数字一律不手抄**（2026-11-29 定）：`run.py table --write` 回填生成块，`doctor` 抓「文档写的 ≠ 机器算的」；手改生成块会被拦、记号别进代码围栏、`说明.md` 阶段指针仍手写（生成会成环）、工具计数认工具仓 HEAD。记号与坑清单见 `docs/149` §二。
 **锐评结论一律进台账**：唯一存放处 `_rigcheck/reports/critique/ledger.json`，人读索引 `docs/critiques/README.md`，校验 `run.py critique .`（已挂进 `doctor`）；**数值类不直接采信**（回 `blender -b` 复核）、**锐评只读**不得改交付件与 `asset.json`；写台账只有 `critique_log.py --add-round/--add-finding`（控制台是只读视图）。四条规矩与八字域分类见 `docs/critiques/README.md` 头部，界面契约见 `docs/194` §七。
 **账仓「已跟踪却不在盘」= 未提交的删除，一律处理掉**（`toollint/accounts-missing` 硬拦，`docs/720` §七）：要么提交删除、要么还原，别红着不管，也别在红的时候跑 `table --write`。
-**文档里的 `reports/` 死指针要在正文自陈**（`docslint` 第 ⑤ 条硬拦）：按 `219` 料不进库，探针读数会连文件一起删 → 文档必须在指针处写明「已出库/已转述」（措辞表见 `_rigcheck/docs_lint.py` 的 `RE_SELF_DECLARED`），**别靠机器侧名单静默豁免**——读者看到的和机器判的必须是同一句话。
+**文档里的 `reports/` 死指针要在正文自陈**（`docslint` 第 ⑤ 条硬拦）：按 `219` 料不进库，探针读数会连文件一起删 → 文档必须在指针处写明「已出库/已转述」（措辞表见 `_rigcheck/docs_lint.py` 的 `RE_SELF_DECLARED`），**别靠机器侧名单静默豁免**——读者看到的和机器判的必须是同一句话。**R37 起机器侧冻结名单已退休**（42 条销完），新增死链接一律出红；未销账查 `run.py dead-evidence .`（退出码 1 = 还欠着）。
 **「重导过没重固化」认 `asset.json` 的冻结指纹（`files.glb_sha/blend_sha`），不认备份清单**（2026-12-01 修正）：五种新鲜度状态（`STALE_FREEZE`/`copy_only`/`STAMPED_BASELINE` 等）的判据与证据见 `docs/194` §二。
 
 **设定图叠模型正视图**：`run.py overlay --asset X`（不给 `--ref` 自动取 `asset.json` 的 `refs.character_art`；

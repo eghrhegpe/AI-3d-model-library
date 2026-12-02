@@ -69,7 +69,7 @@ blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset �
    把循环内的 `fr = act.frame_range` 一起删了，而紧跟的 `print` 还在读 `fr` → **此后该脚本一跑即 NameError**，
    而 `py_compile` 与当时全部 toollint 规则都是绿的（语法没错，只是名字没绑）。
    崩溃点在 `save_as_mainfile`/`export_glb` **之前**，所以没产出半成品件。修复后逐件重跑，
-   **9/9 与本文登记的指纹逐字节相同**（机读件 `reports/tripo_public_scripts_recheck_2026-12-02.json`）——
+   **9/9 与本文登记的指纹逐字节相同**（机读件 `reports/tripo_public_scripts_recheck_2026-12-02.json`，该机读读数按 `docs/219` 已出库、料不进库——探针可重跑 `blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset <资产>` 复核）——
    即补回那行没有改变任何输出，只是让它重新跑得完。**§五 那条纪律这次是自己没被执行**：纪律写了「改公共脚本先跑对拍」，
    但没有闸；现已补成 toollint 规则 12（`unbound_scan.py`，见 `215` §五）。
 2. **现交付件比脚本产物多两段动画**：四件的 `绑定成品/*_sym_animated.glb` 解 `animations[]` 都是 5 段

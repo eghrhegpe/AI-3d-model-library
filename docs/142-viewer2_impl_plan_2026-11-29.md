@@ -136,7 +136,7 @@
 
 - [x] **E1 供给补丁**（2026-11-30，工具仓 `51d0ca7`）：六处全落。实测——py_compile ×7、test_regression 13/13、芳乃 v1 零UV OBJ `uv_peek --json` 出中性判词 JSON、v1↔v2 `objdiff --json` 12 指标、`fangnai_sym_animated.glb` 岛级密度 JSON（4295 岛+worst5 世界坐标）、intake 零UV 件报「0 风险 + · 白模形态正常」；`run.py status` 重跑后 **refs 非 null 8/12 资产、model_dirs 非空 11/12**。
   - 插曲①：docslint 拦住 142 里对未建脚本 `new_asset.py` 的路径式引用（lint 按设计工作，措辞改裸名，E6 建文件后自然解禁）。
-  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照 + `reports/_verify.py`，非本线产物，特此留痕）。
+  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照（该快照按 `docs/219` 已清理，料不进库）+ `reports/_verify.py`，非本线产物，特此留痕）。
   - 遗留小项：`part_color.py:3` docstring 反斜杠转义 SyntaxWarning（旧病，与本次无关，E6 时顺手修）。
 - [x] **E2 批量登记**（2026-11-30，工具仓 `9179474`）：`variant_scan.py` 全树首跑 parts=26/diffs=31/uv=7，12 资产无 error；幂等验证（芳乃二次跑 skip=12）。落盘契约 `reports/part|uv/<资产>/` 已生效。
 - [x] **E3 后端接线**（2026-11-30，工具仓 `5faf82e`）：`/api/partmap`（芳乃 5 变体全 registered、6 diffs、旧图无 meta 不关联）、`/api/uv`（4295 岛+worst5）、`/api/intake` 结构化（读时现算 risk_lines——历史 ⚠无UV 报告归 0、岛数超标真风险保留、asset 归属 3/13）。非法 dir 回 error 不 500；status/refimgs 回归无恙。踩坑记录：Windows 同端口多实例并存截胡请求（须 netstat 找全 PID 杀干净再测）；curl --data-urlencode 在 Git Bash 按 GBK 编码中文（改 urllib 直测）。

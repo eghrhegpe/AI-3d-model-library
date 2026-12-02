@@ -10,7 +10,10 @@ v1/v2 照抄小春模板摆骨，但没验证轴向 → 四肢骨全部没进肢
 
 - 成品：`../千恋万花-丛雨/绑定成品/congyu_animated.blend|glb`（**v3 骨架** + idle/walk）
 - 验收：`../千恋万花-丛雨/asset.json`（known_limits 7 条）
-- 读数：`_rigcheck/reports/ch_congyu_deform_v3.json`、`congyu_seam_v3.json`、`ch_congyu_anim.json`
+- 读数：`_rigcheck/reports/ch_congyu_deform.json`（v3 交付读数，仍在盘，见 §四）；
+  `congyu_seam_v3.json`、`ch_congyu_anim.json`（**两件均已按 `docs/219` 出库、文件已删**——
+  原 `ch_congyu_deform_v3.json` 同样已出库；本文引用的接缝与动作读数结论按**已转述**读，
+  复核见 §四，探针可重跑）
 - 私有脚本：`../千恋万花-丛雨/.work/`（prep_congyu / rig_congyu_v1（错轴废版）/ fix_weights_v2（错轴废版）/
   **rig_congyu_v3（交付）** / anim_congyu）
 - 旧 143 万面存量与改权重试验件全部进 `_rigcheck/legacy/congyu/`
