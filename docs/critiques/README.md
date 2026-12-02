@@ -72,6 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 5 | 5/0/0 | 0/0/0/5 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -142,6 +143,11 @@
 | R33-F7 | 流程 | 已复核 | 挂起 | 三仓设计把'物理路径不变'误认为'系统没有拆分'：版本、提交、恢复和引用关系都拆开了，对 AI 自动操作尤其昂贵 | 计划：收成单工程仓：文档+工具+manifest+测试+轻量验收摘要统一版本管理；大二进制继续外部存储；用 manifest 记录内容哈希；与 ADR-005 合并拍板 |
 | R34-F4 | 文档 | 已复核 | 挂起 | 跨文档重复集中在 5 条高频主题墙（朝向 6 篇/焊接 3 篇/UV岛壳 4 篇/姿态通道 3 篇/ARP分件 4 … | 计划：不重写旧文（违背改判留痕）；在高频主题墙最早一篇头部加「后续判据索引」生成块，由 table --write 回填 |
 | R35-F3 | 文档 | 已复核 | 挂起 | 八件镜像取证的主证据指针已死：docs/125:120/:137 把 _rigcheck/reports/mirro… | 计划：125:120 与 :137 两处已改：证据指针改指现存可点的 reports/mirror_forensics/ 八张对照图，正文明写「机读读数已按 docs/219 出库、结论按已转述读」。余项：八件结论整体复核一次（重跑地标法取证、按 219 判据归档 dump），或明确降级为目视结论——需另开一轮 |
+| R38-F1 | 工具 | 已复核 | 挂起 | write_json 原子写的 tmp 后缀是固定 '.tmp'（rigcheck_util.py:408，无 pi… | — |
+| R38-F2 | 工具 | 已复核 | 挂起 | G10 组的 uv_hot_check.py / vtabs_config_check.py / render_re… | — |
+| R38-F3 | 工具 | 已复核 | 挂起 | frame_worst.py:64 用硬编码 9mm 判超线边（WORST_EDGES over9mm），而项目铁律… | — |
+| R38-F4 | 工具 | 已复核 | 挂起 | viewer_serve 的 POST /api/ref-art 端点：req['rel'] 声称是「仓库内相对路径… | — |
+| R38-F5 | 工具 | 已复核 | 挂起 | e1_gate.py 的闸门②「相对基线不恶化」用 uv_islands（**原始**索引口径）比，而项目铁律是排序… | — |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -156,7 +162,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 67 | 14 |
-| 工具 | 191 | 38 |
+| 工具 | 196 | 43 |
 | 流程 | 23 | 10 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

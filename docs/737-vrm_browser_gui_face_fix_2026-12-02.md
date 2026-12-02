@@ -1,7 +1,7 @@
 # 737 · VRM 浏览器 GUI 端实渲 + 朝向修复 + R33-F3 五态状态语义
 
 > 一句话：拿真实浏览器（three-vrm 渲染栈）加载莲 VRM 件，抓到无头引擎检查结构性抓不到的朝向缺陷（1.0 约定 +Z、本仓交付件朝 −Z → 默认机位看到后脑勺），`vrm_inject.py` 补根节点 180° 刚性旋转修复；顺带把 R33-F3 的 `status_class` 五态派生落进 `status_scan.py`（显示层派生，不写回 `asset.json`）。
-> 服役：证据
+> 服役：现役
 > 来源：本机实跑（`.work/vrm_browser_gui/` 浏览器通道 + `blender -b` 探针复核 + `run.py status` 全树分类）
 > 状态：已收口（工具已改、件已重生成、test 已钉；台账 R33-F3 销项）
 

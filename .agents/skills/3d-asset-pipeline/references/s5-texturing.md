@@ -39,9 +39,26 @@ python _rigcheck\glb_uv_peek.py x.glb      # GLB 数岛 + 材质数分档
 存量网面体素化 / 减面走 docs/109（5 档全 PASS，3cm 档 89KB/2218 面，两个硬前提 + 四个坑）。
 **已绑权重的资产禁止焊/减面前先查权重**（硬规矩）。
 
+## 四视图观感复核（精修落盘后必做）
+
+本地精修（手绘质感叠加、重贴、图集）改变的是**观感层**，读数闸门抓不到。精修版落盘后
+出带材质四视图，与参考图同框，**AI 不出观感结论、逐项问用户**，清单与判据口径同
+[s3.5-texture](s3.5-texture.md) §四视图观感复核（接缝错位 / 颜色跑位 / 串色非对称互叠 /
+糊低密度岛合计面积 / 四视图一致性，五项逐项三态记录）：
+
+```powershell
+python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 单版标准三视图（docs/110 只渲不判）
+blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+  --models v4-2k.glb v4-精修.glb --ref-front 参考图\views\front.png ^
+  --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 改前/改后+参考图同框
+```
+
+多版（改前 vs 精修后）同框对照是这里的关键——精修有没有把观感改坏，只有并排看得清。
+结论写回 `S3.5检查.json` 对应 `fv_*` 项，不替代读数闸门。
+
 ## 停止条件
 
-- 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）→ 进 S6。
+- 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 S6。
 - 贴图一坨（Tripo 直出常见）→ 走重贴，别硬交（docs/403 Tripo 返工账）。
 
 ## 详读指针

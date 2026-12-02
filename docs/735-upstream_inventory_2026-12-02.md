@@ -1,7 +1,7 @@
 # 735 · 上游参考项目盘点（`upstream/` 七个目录，2026-12-02）
 
 > 一句话：本库的方法大量来自上游——openagi、Charakuru、cxp-character-forge、virea、voxel-chibi、arknights-console、DeepSeek_Reset 七个项目躺在本机 `upstream/`（已被 .gitignore 整目录排除、不随本库分发）；本页逐条记「它是什么 / 许可要点 / 借了什么 / 被哪些文档引用」，外部实测与本项目读数严格分开。
-> 服役：证据
+> 服役：现役
 > 来源：本机 `upstream/` 只读盘点（README/LICENSE/THIRD_PARTY_NOTICES/SKILL）+ `docs/`、`AGENTS.md`、`.agents/skills/` 全树引用统计（grep）
 > 状态：12-02 建
 

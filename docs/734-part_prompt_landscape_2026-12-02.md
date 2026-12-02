@@ -1,7 +1,7 @@
 # 734 · 分件生成提示词：上游竞品的做法与本项目的可迁移结论（2026-12-02）
 
 > 一句话：分件从来不靠「分件提示词」解决——上游竞品（Charakuru / cxp-character-forge）的做法是参考图阶段就拆成多部位零件、一体生成后按部件分组分别出图；提示词只写全局描述，起作用的是每个部位的前后参考图。
-> 服役：证据
+> 服役：现役
 > 来源：本机上游 `upstream/Charakuru`（教程 §5）、`upstream/cxp-character-forge`（SKILL + references/component-texturing.md、character-workflow.md）、`upstream/openagi-tutorials`（02/03/05）；联网检索（arXiv 2506.05573 / 2608.20448 / 2212.01558 / 2509.06784 / 2509.08643；Tripo·Meshy·Hunyuan 官方文档）
 > 状态：12-02 建（12-02 晚修订：补上游竞品一节，原「只查了网络」的窄口径作废）
 
