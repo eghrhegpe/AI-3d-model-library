@@ -11,7 +11,8 @@
     "blend_sha": "28c4e83fca60f4e98dc4ded3fc32e3aa710c375c2c4255319d1d42c03d0cfc19",
     "glb_sha": "5cc987106f6f8fed1544c0b004b009d2bcbbf4541bc5d864ace677b665cee03a",
     "sha_src": "stamped",
-    "sha_stamped": "2026-12-01T07:59:16+08:00"
+    "sha_stamped": "2026-12-01T07:59:16+08:00",
+    "stage": "S4"
   },
   "bind": "ok",
   "known_limits": [

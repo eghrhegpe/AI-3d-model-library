@@ -284,7 +284,8 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       },
       "神刀服": {
         "blend": "千恋万花-丛雨/绑定成品/congyu_jindoufu_v4.blend",
@@ -565,9 +566,11 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       }
-    }
+    },
+    "stage": "S5"
   },
   "bind": "ok",
   "known_limits": [

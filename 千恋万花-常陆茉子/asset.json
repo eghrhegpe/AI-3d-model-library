@@ -283,7 +283,8 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       },
       "休闲服": {
         "blend": "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.blend",
@@ -547,9 +548,11 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       }
-    }
+    },
+    "stage": "S5"
   },
   "bind": "ok",
   "known_limits": [

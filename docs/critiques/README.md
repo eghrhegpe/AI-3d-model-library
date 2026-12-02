@@ -66,6 +66,7 @@
 | R28-2026-12-01-viewer-cross-view-consistency | 2026-12-01 | 工具、文档 | 14 | 14/0/0 | 10/0/0/4 |
 | R29-2026-12-01-uv-texture-decoupling-review | 2026-12-01 | 流程 | 1 | 1/0/0 | 0/1/0/0 |
 | R31 | 2026-12-02 | 工具、流程、文档 | 10 | 8/2/0 | 5/0/2/3 |
+| R32-2026-12-02-ledger-evidence-dedump | 2026-12-02 | 工具、文档 | 1 | 1/0/0 | 1/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -147,7 +148,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 52 | 12 |
-| 工具 | 181 | 40 |
+| 工具 | 182 | 40 |
 | 流程 | 20 | 7 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

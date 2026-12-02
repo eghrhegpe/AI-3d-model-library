@@ -378,8 +378,14 @@ GLB 侧（4 骨裁剪、纯 FK 转 DEF 骨）复核 173→70、最坏 22.5→11.
 
 - 每资产在**资产根目录**放一份 `asset.json`，由 `manifest.py` 生成，`status` 由事实推导，不手填；
   子目录旧副本一律删掉。
+- **阶段指针的机读真源在台账、按服装层**：`files.stage`（主服装）/ `files.outfits.<服装>.stage`，
+  写入口 `manifest.py --stage S4 [--outfit 服装]`；`说明.md` 那段只是人读入口，不符时 `status` 报
+  `STAGE_LEDGER_CONFLICT` / `STAGE_LEDGER_MISSING`。旁套读数同样不开第二份 `asset.json`——进 `files.outfits`（`docs/1001`）。
+  候选件另有槽位：`asset_*.json` 由 `status` 报 `POINTER_CANDIDATE`，待拍板 ADR 报 `ADR_PENDING`（`docs/1005 §七`）。
+
 - 每个资产 `说明.md` 的「下一步」必须写**当前处于 S 几 + 下一阶段入口命令**（状态机见 `docs/003`）：
-  这是阶段指针的落点，一个阶段收尾时顺手推进它。
+  这是**人读**的阶段指针落点，一个阶段收尾时顺手推进它；机读真源是 `files.stage`（上一条），两边不一致由 `status` 打红。
+
 - 脚本只进 `_rigcheck/`；**文档一律进 `docs/`**；`_rigcheck/reports/` 只放数据，不再放 `*.md`。
   资产目录里只放资产、`asset.json`、该资产的 `说明.md`。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 个历史件，基线 `reports_root_baseline.py`，`toollint` 规则 14 硬拦新增）：

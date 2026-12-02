@@ -12,7 +12,8 @@
     "glb_sha": "ad315657206aace4825661c585df2fedd50e8578c771e943dfb7903b4a0b7a4f",
     "sha_src": "stamped",
     "sha_stamped": "2026-12-01T07:59:15+08:00",
-    "primary_outfit": "常服"
+    "primary_outfit": "常服",
+    "stage": "S4"
   },
   "bind": "ok",
   "known_limits": [

@@ -301,7 +301,8 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       },
       "居家服": {
         "blend": "千恋万花-朝武芳乃/绑定成品/朝武芳乃-居家服-v4-4k_rigged.blend",
@@ -592,9 +593,11 @@
           "unweighted_vertices": 0,
           "animations": [],
           "morph_targets": 0
-        }
+        },
+        "stage": "S4"
       }
-    }
+    },
+    "stage": "S4"
   },
   "bind": "ok",
   "known_limits": [
