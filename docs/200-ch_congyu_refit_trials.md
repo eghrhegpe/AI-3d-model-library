@@ -1,5 +1,10 @@
 # 丛雨权重改判：三个方向的实测（2026-11-27）
 
+> 一句话：丛雨改判三方向全失败 + 孤岛骨链/中继骨链边际收益
+> 服役：证据
+> 来源：本机实跑
+> 状态：11-27
+
 基线：`congyu_animated.blend`，h=1.000m，gate=9.0mm。
 度量：`anim_probe.py`，Idle 1–100 / Wave 1–75，step 4。
 
@@ -68,7 +73,6 @@
    一次保存后 `actions` 只剩 `['Wave']`，Idle 凭空消失。存盘前 `act.use_fake_user = True`。
 2. **指标作弊**：把大批顶点改判给几乎不动的 spine，Idle/Wave 峰值都会掉，但四肢不再跟骨走。
    改完必须跑 `bone_extent.py` 核对每骨顶点数没归零。
-
 
 ## 已试：补骨 + 过渡带（2026-11-27，`add_island_bones.py` + `fix_weights.py`）
 

@@ -1,5 +1,10 @@
 # 1001 · 多服饰交付 schema：单 `asset.json` + `files.outfits`
 
+> 一句话：**多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；`deliver --outfit`/`--stamp-sha --outfit`/`--primary-outfit` 三个入口；版本链按 `(服装, stem)`
+> 服役：现役
+> 来源：本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树）
+> 状态：12-01 建
+
 日期：2026-12-01　范围：`_rigcheck/manifest.py` / `run.py` / `status_scan.py` / `normalize_asset_paths.py` + 本文档
 前置：`715` §四（D1–D3 待决策）、`716`（参考图串台修复）
 

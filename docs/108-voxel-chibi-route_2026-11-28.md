@@ -1,5 +1,10 @@
 # 108 — 体素 Q 版路线试跑（voxel-chibi-character）
 
+> 一句话：体素 Q 版路线实跑（丛雨配色版真跑通）+ 形变闸门对体素风不适用
+> 服役：现役
+> 来源：本机实跑（Node 24 + Blender 5.2）
+> 状态：11-28
+
 - **日期**：2026-11-28
 - **来源**：B 站 [BV17mykzjEQq](https://www.bilibili.com/video/BV17mykzjEQq)（Douglath，2:18，2026-11）→ 仓库 `github.com/Douglath/voxel-chibi-character`
 - **一句话**：这条路线**本机可跑、零积分、出 GLB 三分钟**，产物是 2,742 三角面 / 43 骨的顶点色体素小人；

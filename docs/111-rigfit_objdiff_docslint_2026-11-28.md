@@ -1,5 +1,10 @@
 # 111 · rigfit + objdiff + docslint — 绑前预检、版本对比、文档 lint
 
+> 一句话：`rigfit`（绑前预检）+ `objdiff`（两版 OBJ Δ表）+ `docslint`（docs 引用检查）
+> 服役：现役
+> 来源：本机实跑
+> 状态：11-28
+
 > 2026-11-28。缺口分析里 brief+shots（`110`）之后的第二批评测工具：★★☆ 的
 > rigfit / docs-lint 与 ★☆☆ 的 obj_diff。共同点：纯 Python 秒级、不开 Blender、
 > 判据全部引自已实测的墙，只判定不动手。

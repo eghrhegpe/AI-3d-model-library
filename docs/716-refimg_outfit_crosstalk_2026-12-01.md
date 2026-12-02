@@ -1,5 +1,10 @@
 # 716 · 参考图页「串素材」事故：主服装未登记进 outfits 时，推测图漏进旁套 tab
 
+> 一句话：**参考图页串素材事故**：主服装在顶层、`refs.outfits` 只登记旁套时，推测图归属只认注册表 → 校服整套图 `outfit=None`；前端按 `outfits.length>1` 判多服装 → 单旁套视图把校服图漏进私服 tab。修：`implicit_main_outfit` 把主服装补成隐式 tab（`_refimgs`/`status_scan` 双端），推测图归属改为「注册过 or 含 `参考图/` 的服装目录」，前端防串台判据改 `has_outfits`。真实资产实跑 `UNOWNED=[]`
+> 服役：现役
+> 来源：本机实跑（合成夹具 + 芳乃实件 `_refimgs`/`scan_asset`）
+> 状态：12-01 建
+
 日期：2026-12-01　范围：`_rigcheck/`（`viewer_serve._refimgs` / `status_scan._dimensions_for` / `defect_viewer/app.js`）+ 本文档
 前置：`138`（refs.outfits 存储 v2）、`159`（服装×生成源二维）、`715`（多服饰断点矩阵）
 

@@ -1,5 +1,10 @@
 # smart_metarig 试点：ARP AI 关节检测自动化 metarig 摆位（2026-11-28 常陆茉子实测）
 
+> 一句话：ARP AI 关节检测自动化 metarig 摆位试点（茉子）+ random_pairs 不可复现
+> 服役：现役
+> 来源：本机实跑
+> 状态：11-28
+
 ## 一句话
 
 ARP 3.79 AI 包（三视图 CNN 关键点）被拆出来当**关节定位器**接入 Rigify metarig

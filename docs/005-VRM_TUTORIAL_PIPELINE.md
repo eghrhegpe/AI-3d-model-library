@@ -1,5 +1,10 @@
 # VRM 角色模型 AI 产线（新时代 VRM 教程 0–15 集）· 逐集手法整理
 
+> 一句话：柳下书 VRM 教程 0–15 集逐集手法整理
+> 服役：现役
+> 来源：B 站 UP「中二少年柳下书」
+> 状态：11-27 落档
+
 > 落档日期：2026-11-27。来源：UP「中二少年柳下书」《新时代vrm角色模型教程》0–15 集（共 16 集；逐集论文级长文档见同仓 `docs/vrm-tutorial/`，2026-11-28 自 bili-duty 挪入，入口 `vrm-tutorial/00-总纲-面数预算与全流程.md`）。
 > 定位：本文是 `006-AI_PIPELINE_NOTES.md` 里**第四条 AI 流水线**的补充（前三条是 Claude娘 / Gemini 4 Neon / GPT6 全家桶）。
 > 不重复 `002-ASSET_STANDARD.md` 已有的「面数/面骨比标准」，只补**这条产线逐集可操作手法（原文级键位/参数/UP 原话）+ 该产线独有认知**，并接到现有闸门。
@@ -156,7 +161,6 @@
 | `blender-rigging` skill | 范式决策表（MMD/ARP/VRM）+ Ctrl+Tab 验跟手 + 一键 VRM↔MMD 转骨骼脚本 + Codex 装 Blender MCP 分 UV | 第 7/10/14 集 |
 | `blender-anim-render` skill | 许愿式约束（Brainstorming Skills+身体避让，多轮迭代）+ IK 垂直屏幕验收（按1线垂直屏幕/Shift 朝前朝后/脚尖朝前）+ 布料骨骼约束修穿模 + Shift+N 面朝向修复链 | 第 9/14/15 集 |
 | `assets-3d-model` 规范 | PT 图层/蒙版/文件夹范式（图层单一色+填充层上叠加绘画层）+ UniVRM 0.131.4 + FBX 预设（-Z朝前Y朝上+应用修改器+平滑法向+只选骨骼网格）+ Warudo/VSeeFace 选型 | 第 9/12/13 集 |
-
 
 ## 4. 「VRM 一键生成」现成工具盘点（2026-11-27 实测检索）
 

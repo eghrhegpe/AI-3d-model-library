@@ -1,5 +1,10 @@
 # 视图工坊（openagi multiview）落地实测 · 2026-11-28
 
+> 一句话：视图工坊（openagi multiview）落地实测（丛雨 945 岛，回投塌）
+> 服役：证据
+> 来源：本机 controlled browser
+> 状态：11-28
+
 > **状态**：已生效（工具评测 + 定位结论）｜**日期**：2026-11-28
 > **来源**：本机 clone `D:\GameDev\sandbox\openagi\openagi-main`（虚幻茅场 openagi），
 > 用 `python -m http.server 8765` 起 `multiview.html`，controlled browser 驱动，

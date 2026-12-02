@@ -1,5 +1,10 @@
 # 221 — 13 份 CDP 样板抽 `cdp_harness.py`（docs/213 §六 欠片的落地）
 
+> 一句话：**213 §六 欠片落地：13 份 CDP 样板抽 `_rigcheck/cdp_harness.py`**（2,861→1,924 行，净 −765）。**「同构度已实测：差异只有 timeout/window」被证伪——实为五轴**（timeout / 窗口 / 起不起临时 serve / serve 命令与 cwd / `ev` 错误语义 value·dict·raise 三族），第⑤轴合并时逐脚本保原语义不越权统一。13/13 实跑全绿，顺带挖出**四处非回归的数据侧漂移**（home_shot 认 testid、dimension 的 hero-basis `.get` + gen 按服装过滤、render_registry 深链 `&outfit=和服`、tab_insights 按表头名定位列）——每处都拿 `15f7ff8` 旧件对今日数据复跑崩在同一行才定案；stdio 兜底回退成每份自带（toollint 规则 6 按单文件文本认，且该文件正被并行改）
+> 服役：现役
+> 来源：13 份逐份实跑 + 四处漂移旧件对照 + `wc -l` 现测
+> 状态：12-02 建
+
 日期：2026-12-02。台账指针：`docs/213` §六「本轮未做、已确认要做的下一片」。
 
 ## 一、动因与那条被证伪的前提
