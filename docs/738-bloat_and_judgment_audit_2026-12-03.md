@@ -537,6 +537,21 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 从「写侧单源」升级成「写侧 + 闸门侧同源」。
 新写的闸门若要判「仓内路径」，**一律从传入的 root 算，不写字面量**。
 
+### 四·补之三、R40 复核后的度量与入口补丁（2026-12-03 第三轮）
+
+> 三组对抗性复核里，第三组（判据链证据）指出三处「守卫在、但没被咬住」的缺口；
+> 落地如下，均不改交付判据、不新增硬红闸。
+
+| 补丁 | 落地物 | 验收 |
+|---|---|---|
+| **量级报告项没有入口** | `run.py magnitude` 子命令（`cmd_magnitude` 懒 import）；此前只有 `python _rigcheck\magnitude.py` 直跑，按「run.py 命令表是唯一入口清单」等于不存在 | `test_magnitude.py` +2 项（子命令存在 / `--help` 含 `--asset`），12 项全过 |
+| **未收编口径」被误读成「没入口」** | `toollint` 新增 `_entry_kind()` 五分：测试 34 / viewer CLI 2 / **Blender 直跑 49** / 独立 CLI 23 / **纯库 5** | 实测 `未收编 113` 的真无入口只有 **5 个**；§二病灶 1 的「纯库件 34」按 bpy 口径重算作废（49 个是 `blender -b --python`，不是无入口） |
+| **假干净守卫零测试** | `rigcheck_util.refused_empty_deform()` 收单源，`defect_export` 调用；新增 `test_defect_guard.py` 6 项（四态 + 调用点单源 + 旧内联式已删） | `test_defect_guard.py` 6/6；`test_deliver_rc.py` 补第 6 个崩溃场景 `crash_deform_glb`（原 `crash == "deform_glb"` 是死分支），7 场景全过 |
+
+> **口径自纠**：本文 §二病灶 1 原写「105 件里 34 件纯库（无入口）」——那是**按 Python `__main__` 判的**；
+> Blender 侧脚本没有 `__main__` 是常态。按「实际怎么跑」重算：纯库只有 5 个，
+> 其余是测试（selftest）、viewer CLI、Blender 直跑、独立 CLI。**「没有入口」这个说法必须带跑法。**
+
 ## 五、不做清单（防过度精简）
 
 | 不做 | 理由 |
