@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 51/0/0/29 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 53/0/0/27 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -153,7 +153,6 @@
 | R38-F19 | 工具 | 已复核 | 挂起 | viewer_serve 的 GET /api/refimgs?dir= 无仓库内路径约束，可越出仓库根扫描图片：h… | — |
 | R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
 | R38-F22 | 工具 | 已复核 | 挂起 | frame_worst.py 的动作编排漏掉 NLA 静音与清姿态，读到的可能是『别的动作残留』而非指定帧：line… | — |
-| R38-F27 | 工具 | 已复核 | 挂起 | file_dedup.collect_refs 漏掉『路径限定文件名』引用 → 副本被活引用却判 A 级可删（误删风… | — |
 | R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
 | R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
 | R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
@@ -169,7 +168,6 @@
 | R38-F68 | 工具 | 已复核 | 挂起 | test_stage_strategies._name_stage 是生产 status_scan._stage_o… | — |
 | R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
 | R38-F69 | 工具 | 已复核 | 挂起 | uv_hot_check.py 的空态检查 F 段：JS 异常被 cdp.ev 吞成 None 后直接下标 → Ty… | — |
-| R38-F70 | 工具 | 已复核 | 挂起 | viewer_contract_check.py 的贴图页 tex_assets 扫描遇 reports/textu… | — |
 | R38-F74 | 工具 | 待复核 | 挂起 | uv_hot_check.py 的 F 段**不等就绪标志**（裸 sleep 2.5s），把『页面未就绪』误判成『… | — |
 | R38-F75 | 工具 | 待复核 | 挂起 | cdp_harness.Cdp.ev 的默认 on_error="value" 把『页面 JS 抛错』与『求值成功但… | — |
 | R38-F78 | 工具 | 已复核 | 挂起 | test_variant_scan 的 5 个候选策略与**服装层化后的资产树不匹配** —— 真树 12 件 × … | — |
@@ -192,7 +190,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 69 |
+| 工具 | 276 | 67 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

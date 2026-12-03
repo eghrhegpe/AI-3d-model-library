@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**51 采纳 / 29 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**53 采纳 / 27 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -202,8 +202,10 @@
 | F55 | `smart_render` 缺必需参数改 `_req()` 收口 + 用法提示 + `sys.exit(2)`（原 `argv.index()` 漏参抛裸 `ValueError` traceback、退出码也不是约定的 2） | `test_smart_render_missing_arg_exits_cleanly` |
 | F61 | `duplicate_variant_scope` 重名改按 `(stem, 扩展名)` 计数（原只按 stem，同变体 `v1.obj` 与 `v1.glb` 被互判重名→加错前缀）；`variant_scan._iter_source_variants` 同 stem 双格式的读数名加 `.obj/.glb` 格式标记（原 obj+glb 落同一个 `<stem>_parts.json`、后扫覆盖先扫）；`variant_select` 与 `viewer_serve`（两处）读侧对称加格式标记，否则找不到文件 | `test_same_stem_obj_and_glb_get_distinct_readout_stems`（obj+glb 出两个不同 stem，带扩展名标记） |
 | F73 | `home_shot` 默认名原 `home_shot_<资产>.png` 不含 `--tab`（同资产切 `tab=ledger` 与 `overview` 互相覆盖），且落 `reports/` 根级触发 toollint 规则 14；改 `reports/home_shot/<资产>_<tab>.png`（文件名区分 tab + 落专用子目录） | `test_home_shot_default_name_includes_tab` |
+| F27 | `file_dedup.collect_refs` 正则**前向断言**原把 `/` `\` 也列入「文件名前不能出现的字符」→路径限定引用 `refs/x.png`（`x` 前是 `/`）判不命中，副本被误判「无引用/可删」（误删风险）；前向字符类移除路径分隔符，后向断言保留（`x.png/` 是目录名、`x.png.bak` 是别的文件前缀都不算文件引用，数字前缀仍拦） | `test_file_dedup_collects_path_qualified_refs` |
+| F70 | `viewer_contract_check` 贴图页 `tex_assets` 扫描原外层 `listdir` 不分目录/文件就当候选，内层 `os.listdir(tex_root, d)` 遇贴图读数根目录下的**松散文件**（非目录）抛 `NotADirectoryError` → 整段贴图页检查崩、跑不到；加 `isdir` 过滤非目录项 | `test_viewer_contract_tex_scan_skips_loose_files` |
 
-本轮累计 15 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。F61 改了 `variant_readout_stem` 的共享判据，`test_ledger_metrics` 的存量命名用例仍全过（单格式件名不变）。
+本轮累计 17 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。F61 改了 `variant_readout_stem` 的共享判据，`test_ledger_metrics` 的存量命名用例仍全过（单格式件名不变）。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
