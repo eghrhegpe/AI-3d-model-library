@@ -97,5 +97,8 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 详读指针
 
+文献对标（动权重/绑骨方案前先查）：`docs/007` 已验 PDF 清单（哪篇对应哪条判据；**论文只验闸门、不给 gate 答案**）·
+`docs/185` 调研范式（分层路线 + 采用边界 + 明确不采用项）· `docs/709` 缺陷判据与文献对照。
+
 `docs/003` S2 · `docs/103` 形变归因 · `docs/100` autorig 对照 · `docs/111` rigfit ·
 `docs/601` 链骨四件套 · `docs/187` 平滑边际趋平与摆位未解决 · `docs/002` 预算 · `AGENTS.md` §新资产绑骨入口。
