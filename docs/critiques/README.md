@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 3/0/0/77 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 8/0/0/72 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -144,7 +144,6 @@
 | R33-F7 | 流程 | 已复核 | 挂起 | 三仓设计把'物理路径不变'误认为'系统没有拆分'：版本、提交、恢复和引用关系都拆开了，对 AI 自动操作尤其昂贵 | 计划：收成单工程仓：文档+工具+manifest+测试+轻量验收摘要统一版本管理；大二进制继续外部存储；用 manifest 记录内容哈希；与 ADR-005 合并拍板 |
 | R34-F4 | 文档 | 已复核 | 挂起 | 跨文档重复集中在 5 条高频主题墙（朝向 6 篇/焊接 3 篇/UV岛壳 4 篇/姿态通道 3 篇/ARP分件 4 … | 计划：不重写旧文（违背改判留痕）；在高频主题墙最早一篇头部加「后续判据索引」生成块，由 table --write 回填 |
 | R35-F3 | 文档 | 已复核 | 挂起 | 八件镜像取证的主证据指针已死：docs/125:120/:137 把 _rigcheck/reports/mirro… | 计划：125:120 与 :137 两处已改：证据指针改指现存可点的 reports/mirror_forensics/ 八张对照图，正文明写「机读读数已按 docs/219 出库、结论按已转述读」。余项：八件结论整体复核一次（重跑地标法取证、按 219 判据归档 dump），或明确降级为目视结论——需另开一轮 |
-| R38-F1 | 工具 | 已复核 | 挂起 | write_json 原子写的 tmp 后缀是固定 '.tmp'（rigcheck_util.py:408，无 pi… | — |
 | R38-F2 | 工具 | 已复核 | 挂起 | G10 组的 uv_hot_check.py / vtabs_config_check.py / render_re… | — |
 | R38-F3 | 工具 | 已复核 | 挂起 | frame_worst.py:64 用硬编码 9mm 判超线边（WORST_EDGES over9mm），而项目铁律… | — |
 | R38-F4 | 工具 | 已复核 | 挂起 | viewer_serve 的 POST /api/ref-art 端点：req['rel'] 声称是「仓库内相对路径… | — |
@@ -174,7 +173,6 @@
 | R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
 | R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
 | R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
-| R38-F33 | 工具 | 已复核 | 挂起 | cmd_deliver 的 manifest 步只拦 rc>=2 → manifest 的**校验类失败**（rc=… | — |
 | R38-F34 | 工具 | 已复核 | 挂起 | flowcheck 单文件 GLB 模式**从不调 check_stage** → 对带骨架 GLB 一行都不判，恒… | — |
 | R38-F35 | 工具 | 已复核 | 挂起 | flowcheck 目录模式优先挑 .work 里的废弃试验 OBJ → S0/S1/S3 的拓扑与 UV 结论下到… | — |
 | R38-F36 | 工具 | 已复核 | 挂起 | flowcheck 的 GLB 闸门读数**不经返回码传导**、且走共享固定名临时文件 → FAIL 事实不生效 +… | — |
@@ -213,12 +211,9 @@
 | R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
 | R38-F69 | 工具 | 已复核 | 挂起 | uv_hot_check.py 的空态检查 F 段：JS 异常被 cdp.ev 吞成 None 后直接下标 → Ty… | — |
 | R38-F70 | 工具 | 已复核 | 挂起 | viewer_contract_check.py 的贴图页 tex_assets 扫描遇 reports/textu… | — |
-| R38-F71 | 工具 | 已复核 | 挂起 | viewer_a11y_check.py 的读数挑选 `seamy[0] or cand[0]` 是**死兜底** … | — |
-| R38-F72 | 工具 | 已复核 | 挂起 | variant_redesign_check.py / parts_tab_check.py 的失败路径把 None… | — |
 | R38-F73 | 工具 | 已复核 | 挂起 | home_shot.py 的输出文件名**不含 --tab** → 同一资产的不同页签截图互相覆盖，且多数资产的文件… | — |
 | R38-F74 | 工具 | 待复核 | 挂起 | uv_hot_check.py 的 F 段**不等就绪标志**（裸 sleep 2.5s），把『页面未就绪』误判成『… | — |
 | R38-F75 | 工具 | 待复核 | 挂起 | cdp_harness.Cdp.ev 的默认 on_error="value" 把『页面 JS 抛错』与『求值成功但… | — |
-| R38-F76 | 工具 | 已复核 | 挂起 | head_split_scan.py 的面面积公式对**所有顶点对**求和 ⇒ 含 n>3 顶点的面面积系统性虚高（… | — |
 | R38-F77 | 工具 | 已复核 | 挂起 | gen3d_fetch.py 在**只含 GLB 的结果**（无 OBJ）时崩溃于 os.path.join(out… | — |
 | R38-F78 | 工具 | 已复核 | 挂起 | test_variant_scan 的 5 个候选策略与**服装层化后的资产树不匹配** —— 真树 12 件 × … | — |
 | R39-F1 | 工具 | 已复核 | 挂起 | 冻结读数不记规则版本，判据一改全部旧读数静默作废，status 查不出。实测：glb_gate.py:432-435… | 计划：落地 docs/738 §四方案 A：manifest 抄 tool_rev/src_sha256；rig_families 加 RIG_FAMILIES_REV 并入 glb_gate 的 tool_rev；probe_deform/anim_probe 加 PROBE_REV；status 出黄旗；toollint 规则 16 扩到 asset.json 的 checks。 |
@@ -240,7 +235,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 117 |
+| 工具 | 276 | 112 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
