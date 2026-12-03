@@ -163,7 +163,7 @@ rigcheck-binding/             ← 绑定工作区（独立，本地石山不上�
 rigcheck-dist/                ← 分发仓（独立）：冻结层清单 + fetch.py，字节在 Release
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->198<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->202<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
