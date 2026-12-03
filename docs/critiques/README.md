@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 47/0/0/33 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 49/0/0/31 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -162,9 +162,7 @@
 | R38-F44 | 工具 | 已复核 | 挂起 | selfint_peek.sweep_pairs 每三角形候选对上限 4000 且**静默丢弃**真实候选 → 自交… | — |
 | R38-F48 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek.overlap_area 的 SAT 分离轴把『共顶点/共边三角形』判为重叠… | — |
 | R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
-| R38-F51 | 工具 | 已复核 | 挂起 | shot_turnaround.py 与 ref_overlay_render.py 的正面轴校验接受 ±Z（up … | — |
 | R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
-| R38-F55 | 工具 | 已复核 | 挂起 | smart_render.py 缺必需参数时 argv.index() 抛 ValueError 裸 traceba… | — |
 | R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
 | R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
 | R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
@@ -196,7 +194,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 73 |
+| 工具 | 276 | 71 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**47 采纳 / 33 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**49 采纳 / 31 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -198,8 +198,10 @@
 | F28 | `critique_log.edit_finding` 证据守卫改判**本调用即将写入的** new_tier 而非旧档位（原线索→已复核无证据静默落库非法组合），并补「线索不能配采纳」组合守卫 | `test_edit_finding_promotion_requires_evidence` + `test_edit_finding_cannot_demote_adopted_to_clue` |
 | F42 | `uv_area_budget` 碎壳判据硬编码 Z 轴当高度（Y-up 件第 3 轴是前后向→「上部碎壳」误标/漏标），改 part_peek 同款动态 up 规则（另一轴 >1.15× 才切换），`centroid_z`→`centroid_up` | `test_uv_area_budget_uses_dynamic_up_axis` |
 | F20 | `variant_select.uv_islands_of` 原只比 `tool_rev` 就判 fresh、漏 `src_sha`（源件被替换后岛数仍标 fresh，违反 `docs/720`），补 `src_sha`+`tool_rev` 同 `readout_freshness` 五态判据；`build()` 传入盘上源件路径 | `test_uv_islands_of_checks_src_sha_not_only_tool_rev`（stale/fresh/unpinned 三态各自断言） |
+| F51 | `shot_turnaround --front-axis` 与 `ref_overlay_render facing_front` 两个**手动**入口加水平轴白名单 `{+X/-X/+Y/-Y}` 拒 ±Z（原用含 ±Z 的 `_AXIS_VEC` 收口表放行了 Z → side/right 退化成零向量、相机落包围盒中心、静默渲废图；报错文案一直自称「只认水平轴」但检查没拦） | `test_front_axis_manual_entrypoints_reject_z` |
+| F55 | `smart_render` 缺必需参数改 `_req()` 收口 + 用法提示 + `sys.exit(2)`（原 `argv.index()` 漏参抛裸 `ValueError` traceback、退出码也不是约定的 2） | `test_smart_render_missing_arg_exits_cleanly` |
 
-本轮新增 11 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。
+本轮新增 13 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
