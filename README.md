@@ -22,7 +22,7 @@
 | 千恋万花-常陆茉子 | PASS_WITH_LIMITS | 49,890 | 73 | `matsuri_tripo_animated.glb` |
 | 千恋万花-朝武芳乃 | PASS_WITH_LIMITS | 48,512 | 73 | `fangnai_sym_animated.glb` |
 | 千恋万花-蕾娜 | 未出库 | 59,854 | — | — |
-| 千恋万花-鞍马小春 | PASS_WITH_LIMITS | 59,968 | 73 | `koharu_sym_animated.glb` |
+| 千恋万花-鞍马小春 | BLOCKED | 59,968 | 73 | `koharu_sym_animated.glb` |
 | 千恋万花-马庭芦花 | PASS_WITH_LIMITS | 52,158 | 73 | `luhua_sym_animated.glb` |
 | 战舰少女-独角兽 | PASS_WITH_LIMITS | 45,824 | 73 | `unicorn_tripo_animated.glb` |
 | 樱花云-所长 | 未出库 | 59,938 | — | — |

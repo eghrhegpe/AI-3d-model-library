@@ -552,6 +552,22 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 > Blender 侧脚本没有 `__main__` 是常态。按「实际怎么跑」重算：纯库只有 5 个，
 > 其余是测试（selftest）、viewer CLI、Blender 直跑、独立 CLI。**「没有入口」这个说法必须带跑法。**
 
+### 四·补之四、R41：8 件 glb_gate 重冻结 + 小春手臂链真缺陷（2026-12-03 第四轮）
+
+> R39 找到「8/8 冻结 `checks.glb_gate` 缺 tool_rev」，R40 修了消费端；本轮做**重冻结**，
+> 顺手抓到两个冻结链路的 bug 和一件真缺陷。判据不改，只让冻结读数重新自证。
+
+| 事 | 结果 | 落地 |
+|---|---|---|
+| 8 件指针 GLB 跑现行 `glb_gate` | 7 件 PASS / 1 件 **FAIL**（小春 `EMPTY_CHAIN:forearm`，CORE 族） | 全部重固化 `checks.glb_gate`（`tool_rev=1`、`rule_deps.rig_families=2026-12-03b`、`src_sha256`）；`sha_src` stamped→freeze |
+| 小春指针件真缺陷 | 73 joints 只有 **28 根**有权重；`DEF-forearm.*`/`DEF-hand.*`/手指骨全 0（逐骨复算 179,874 顶点）→ 肘腕在引擎里不会弯；同目录 `koharu_animated`/`koharu_textured_pbr` 均 PASS（但只有 idle/walk） | status **BLOCKED** + `known_limits` 第 4 条；处置（ADR-004 转正 PBR vs 重刷手臂权重）待拍板，未擅动指针 |
+| 单传 `--gate` 会洗状态 | manifest 的 status 只按本次传入的 `--gate/--probe/--anim` 重算：只刷新 gate 时 `PASS_WITH_LIMITS` 被降成 `PASS`、旧 reasons 丢失 | 无新 probe/anim 时从保留 checks 推导 probe/anim/bind 判词；旧 bind/`known_limits`/reasons 保全；`test_gate_refreeze.py` 5 项 |
+| `checks.glb_gate.tool_rev` 恒 null | manifest 读记录级 `rec.tool_rev`，而 glb_gate 把版本放在**报告顶层**——照原样固化永远清不掉 `RULE_REV_UNKNOWN` | 记录级优先、顶层兜底；同测试断言 `tool_rev=1` |
+
+> 重冻结后 `status`：7 件 PASS_WITH_LIMITS、小春 BLOCKED；`glb_gate` 维度的 `RULE_REV_UNKNOWN`
+> 8/8 消失。`deform_probe`/`deform_pose`/`anim_probe` 三维仍是 `RULE_REV_UNKNOWN`
+> （要重跑 Blender 探针才诚实，本轮不伪造版本号）。
+
 ## 五、不做清单（防过度精简）
 
 | 不做 | 理由 |

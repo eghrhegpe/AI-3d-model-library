@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 全部「挂起」——**锐评只读**，不改交付件与 `asset.json` |
+| 状态 | 分批落地中：**38 采纳 / 42 挂起**（§4.1–4.5；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -169,6 +169,21 @@
 | F3 | `frame_worst` 超线判据改 `gate_mm(身高×0.9%)`，打印 `over_gate/gate/height` | 与 `worst_edges` 同口径 |
 | F16 | `component_audit` 直方图先掩 `dom>=0`，附「无权重顶点 N」 | 无权重件不再 `ValueError` 中断 |
 | F77 | `gen3d_fetch` GLB-only 不再 `join(None)`，按实际件打印体检命令 | 假 `requests` 喂 GLB-only JSON：落件 + 退出 0 |
+
+### 4.5 已落地：第五批（OBJ/UV/动作边界，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F13 | `glb_anim_peek` 认 `sampler.interpolation`：CUBICSPLINE 先取 `quats[1::3]`（入切/值/出切取中位值）再算角度 | 合成 2 键 90° GLB：`frames=2 / max=90.0 / first=0.0` |
+| F17 | `uv_conncomp_probe` 明细键改名 `component_details`，`components` 保留为总组件数 | 全仓 AST 扫「dict 字面量重复键」进 `test_regression` |
+| F41 | `uv_area_budget.face_meta` 改以**面索引**为键的 dict，三角化按 `k` 取 meta；无 vt 面整面跳过 | 合成「无 vt 面夹中间」不再 TypeError/错位 |
+| F47 | 岛标签在所有 union 后一次性解析并存回，删除三角化里的 `isl_lab.get(isl, isl)` 二次解析 | 逐壳 `uv_islands` 之和 == `totals.uv_islands` 守恒 |
+| F43 | `uv_island_stats` 岛口径收编 `uv_peek.uv_island_labels`（坐标键 + welded 双口径），输出 `islands/islands_welded/islands_raw` | 同坐标异 vt 索引缝件：两脚本同报 1 岛（旧版 2） |
+| F45 | `load_obj_faces` 读取时把负索引归一成 1-based（相对当时的 nv）；`weld_shell_count` / `uv_area_budget.parse_obj` 同步 | 负索引合成件：壳数 1（旧版 0）、obj_peek/part_peek 不崩 |
+| F46 | `uv_island_stats` 收进 `main()`（导入不执行）+ 无参 usage + `ensure_utf8_stdio` | 无参 rc=2；`import` 不再执行断言 |
+| F50 | `part_peek` 非流形/绕向冲突边改按**件内唯一边集合**逐边统计，去掉逐面累加 | flip/nm 合成件：part_peek 与 obj_peek 同数（旧版 2~3×） |
+
+`UV_TOOL_REV` 因 F43/F45 改为 4（岛口径收编 + 负索引归一）：旧 UV 读数会按 revision 重算，属预期。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 

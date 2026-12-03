@@ -389,9 +389,12 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
 - **判据版本随读数固化**（2026-12-03，`docs/738` 方案 A）：探针产出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，
   `status` 比对当前判据版本，不一致报 `RULE_REV_OLD` 黄旗（缺版本号报 `RULE_REV_UNKNOWN`）；
   **改判据常量必 bump 对应 `*_REV`**（单源在 `rigcheck_util.RULE_SOURCES`），否则旧读数静默过期——黄旗不是红闸（判词过期、数值仍有效）。
+- **重冻结单传 `--gate` 不洗状态/版本**（2026-12-03，R41，`test_gate_refreeze` 钉）：status 从保留 checks 推导
+  （旧 PASS_WITH_LIMITS 不降 PASS、新 FAIL 升 BLOCKED），旧 bind/`known_limits`/reasons 保全；
+  `glb_gate` 的 `tool_rev`/`rule_deps` 在**报告顶层**不在记录级。证据 `docs/738` 四·补之四。
 - **形变判词看「量级」不看「率」**（2026-12-03，`docs/738` 方案 B）：跨件比 `over_total` 先归一面数（边/千面），
   回归只比**同资产同骨架**的上一版 `peak_mm`；失败率不进验收（`docs/149:33` 量纲禁令），
-  报告项跑 `python _rigcheck\magnitude.py`（不改交付结论）。
+  报告项跑 `python _rigcheck\run.py magnitude`（不改交付结论）。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 个历史件，基线 `reports_root_baseline.py`，`toollint` 规则 14 硬拦新增）：
   新读数只进 `defect/<资产>/ · part/<资产>/ · <资产>_parts/`（S1 分色渲染约定件），跨资产一次性件进 `legacy/`——根级只减不增（`docs/218`）。
 - `AGENTS.md` 只写会改变行为的规则（一行触发器 + 指针），证据细节落 `docs/`。

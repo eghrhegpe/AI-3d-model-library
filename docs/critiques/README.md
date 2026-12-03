@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 30/0/0/50 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 38/0/0/42 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -149,9 +149,7 @@
 | R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
-| R38-F13 | 工具 | 已复核 | 挂起 | glb_anim_peek 遇 CUBICSPLINE 采样器读数错 + 崩溃：glTF 规范里 CUBICSPLI… | — |
 | R38-F15 | 工具 | 已复核 | 挂起 | anim_probe / worst_edges / anim_defect_export / frame_wors… | — |
-| R38-F17 | 工具 | 已复核 | 挂起 | uv_conncomp_probe.py 的 summary 字典有【重复键 components】：行 182 '… | — |
 | R38-F18 | 工具 | 已复核 | 挂起 | frame_worst.py:24 与 pose_check.py:20 用无守卫 next(generator) … | — |
 | R38-F19 | 工具 | 已复核 | 挂起 | viewer_serve 的 GET /api/refimgs?dir= 无仓库内路径约束，可越出仓库根扫描图片：h… | — |
 | R38-F20 | 工具 | 已复核 | 挂起 | variant_select.uv_islands_of 只比 tool_rev 不比 src_sha，把 stal… | — |
@@ -166,16 +164,10 @@
 | R38-F37 | 工具 | 已复核 | 挂起 | docdup 的 SKIP_DIRS 用**子串**匹配路径 → 含 'upstream'/'vendor' 字样的… | — |
 | R38-F39 | 工具 | 已复核 | 挂起 | run.py texture 的【使用错误】与【结构硬伤】同用退出码 1，使用者无法区分。cmd_texture（r… | — |
 | R38-F40 | 工具 | 已复核 | 挂起 | status_scan 的 backup_manifest 清单是**模块级永不变**的缓存 → 同进程内后续的 s… | — |
-| R38-F41 | 工具 | 已复核 | 挂起 | uv_area_budget.py 在含『无 vt 面』的 OBJ 上必崩（TypeError）。两段循环按**不同… | — |
 | R38-F42 | 工具 | 已复核 | 挂起 | uv_area_budget.py 的 FACE_FRAGMENT_SHELL 判据硬编码 Z 轴 → Y-up 件… | — |
-| R38-F43 | 工具 | 已复核 | 挂起 | uv_island_stats.py 的岛数按 vt **索引**判等，与权威口径 uv_peek（坐标键）分叉，同… | — |
 | R38-F44 | 工具 | 已复核 | 挂起 | selfint_peek.sweep_pairs 每三角形候选对上限 4000 且**静默丢弃**真实候选 → 自交… | — |
-| R38-F45 | 工具 | 已复核 | 挂起 | obj_peek / part_peek / uv_peek 对 OBJ 的**负顶点索引**处理不一致：obj_p… | — |
-| R38-F46 | 工具 | 已复核 | 挂起 | uv_island_stats.py 无参数运行抛 IndexError，且整脚本是**模块级执行**（无 main… | — |
-| R38-F47 | 工具 | 已复核 | 挂起 | uv_area_budget.py 的岛标签被**二次解析** → 面被归错岛。face_meta 在 :190 已… | — |
 | R38-F48 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek.overlap_area 的 SAT 分离轴把『共顶点/共边三角形』判为重叠… | — |
 | R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
-| R38-F50 | 工具 | 已复核 | 挂起 | part_peek 与 obj_peek 对同一网格的**绕向冲突边数与非流形边数不一致**（2~3 倍差），同族脚… | — |
 | R38-F51 | 工具 | 已复核 | 挂起 | shot_turnaround.py 与 ref_overlay_render.py 的正面轴校验接受 ±Z（up … | — |
 | R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
 | R38-F53 | 工具 | 已复核 | 挂起 | crop_turnaround.py 的 --height-px 裁掉的是**头顶**而不是脚底，与注释意图相反。:… | — |
@@ -213,7 +205,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 90 |
+| 工具 | 276 | 82 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

@@ -91,16 +91,16 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 <!-- auto:assets-overview -->
 | 资产 | 阶段 | asset_id | 面/骨 | 交付指针 | 下一步（派生） |
 |---|---|---|---|---|---|
-| 千恋万花-丛雨 | S5 | congyu_tripo | 49,777/73 | `congyu_sym_animated.*` | S5 → 进 S6；服装层 校服 S4、神刀服 S4 |
-| 千恋万花-常陆茉子 | S5 | matsuri_tripo | 49,890/73 | `matsuri_tripo_animated.*` | S5 → 进 S6；服装层 休闲服 S4、忍者服 S4 |
+| 千恋万花-丛雨 | S5 | 千恋万花-丛雨 | 49,777/73 | `congyu_sym_animated.*` | S5 → 进 S6；服装层 校服 S4、神刀服 S4 |
+| 千恋万花-常陆茉子 | S5 | 千恋万花-常陆茉子 | 49,890/73 | `matsuri_tripo_animated.*` | S5 → 进 S6；服装层 休闲服 S4、忍者服 S4 |
 | 千恋万花-朝武芳乃 | S4 | 千恋万花-朝武芳乃 | 48,512/73 | `fangnai_sym_animated.*` | S4 → 进 S5；ADR-003 待拍板；服装层 居家服 S4、私服 S4 |
 | 千恋万花-蕾娜 | S1 | 千恋万花-蕾娜 | 59,854/— | 未绑骨，无 `asset.json` | S1 → 进 S2 |
 | 千恋万花-鞍马小春 | S4 | 千恋万花-鞍马小春 | 59,968/73 | `koharu_sym_animated.*` | S4 → 进 S5；ADR-004 待拍板 |
-| 千恋万花-马庭芦花 | S5 | luhua_tripo | 52,158/73 | `luhua_sym_animated.*` | S5 → 进 S6 |
-| 战舰少女-独角兽 | S4 | unicorn_ijn | 45,824/73 | `unicorn_tripo_animated.*` | S4 → 进 S5 |
+| 千恋万花-马庭芦花 | S5 | 千恋万花-马庭芦花 | 52,158/73 | `luhua_sym_animated.*` | S5 → 进 S6 |
+| 战舰少女-独角兽 | S4 | 战舰少女-独角兽 | 45,824/73 | `unicorn_tripo_animated.*` | S4 → 进 S5 |
 | 樱花云-所长 | S1 | 樱花云-所长 | 59,938/— | 未绑骨，无 `asset.json` | S1 → 进 S2 |
-| 永不枯萎的世界与终焉之花-莲 | S4 | ch_lian | 48,248/73 | `lian_tri_atlas_animated.*` | S4 → 进 S5 |
-| 碧蓝航线-独角兽 | S4 | unicorn | 51,239/73 | `unicorn_animated.*` | S4 → 进 S5 |
+| 永不枯萎的世界与终焉之花-莲 | S4 | 永不枯萎的世界与终焉之花-莲 | 48,248/73 | `lian_tri_atlas_animated.*` | S4 → 进 S5 |
+| 碧蓝航线-独角兽 | S4 | 碧蓝航线-独角兽 | 51,239/73 | `unicorn_animated.*` | S4 → 进 S5 |
 | 闪耀星骑士-百可花 | S1 | 闪耀星骑士-百可花 | 59,996/— | 未绑骨，无 `asset.json` | S1 → 进 S2 |
 | 闪耀星骑士-静羽-心愿 | S1 | 闪耀星骑士-静羽-心愿 | 54,648/— | 未绑骨，无 `asset.json` | S1 → 进 S2 |
 

@@ -2,7 +2,7 @@
  "asset": "千恋万花-鞍马小春",
  "kind": "character",
  "source": "",
- "generated": "2026-12-03T18:27:57+08:00",
+ "generated": "2026-12-03T18:29:23+08:00",
  "files": {
   "blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.blend",
   "glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.glb",
@@ -42,7 +42,8 @@
  "known_limits": [
   "ARP深度修复对称重绑线(koharu_sym_animated):ARP对小春整体检测失败(肩贴地z0.0186/骨盆挤头顶z0.9476,左右全错非单侧),镜像法无效;改用顶点云几何量测重建joints_geom(绕开ARP),全对称PASS;idle 0.96mm/walk 3.85mm/afraid 0.0mm 全0超线",
   "2026-11-29 帧错位已修复(docs/503):原指针件网格相对骨架差一个反射(网格面朝+X/骨架脚趾+Y),已对平面x=y反射网格顶点并翻法线后重导;复位后手/指骨离网格347→112mm,idle 0.96mm/walk 3.85mm 全0超线,idle逐帧曲线由锯齿变呼吸正弦",
-  "复位后仍存(另活):指骨未落在手心(112mm);DEF-breast.*/DEF-pelvis.* 偏身后107-154mm;DEF-thigh.* 权重覆盖6.2万顶点;DEF-f_* 无>=0.9权重点"
+  "复位后仍存(另活):指骨未落在手心(112mm);DEF-breast.*/DEF-pelvis.* 偏身后107-154mm;DEF-thigh.* 权重覆盖6.2万顶点;DEF-f_* 无>=0.9权重点",
+  "2026-12-03 复检：指针件 forearm/hand 整族 0 权重（73 骨里 28 根有权重、两链全空；179,874 顶点逐骨复算），glb_gate 判 FAIL EMPTY_CHAIN(CORE)，肘/腕在引擎里不会弯。候选处置待拍板：①转正 koharu_textured_pbr（glb_gate PASS，但动作只有 idle/walk）②对 sym 件重刷手臂权重（73 骨、5 动作保得住）；ADR-004 拍板前不定"
  ],
  "refs": {
   "character_art": "和服/参考图/权威源立绘/鞍马小春-原立绘.png",
