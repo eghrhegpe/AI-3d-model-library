@@ -11,8 +11,9 @@
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
-**资产档已迁至独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（2026-12-03 六仓迁移，
-本仓只留方法文档）。实时状态表、逐资产 `说明.md` 与 `asset.json` 都在那里维护：
+**资产档已迁至独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**
+（2026-12-03 六仓迁移，本仓只留方法文档）；**权威台账与绑定成品在 [`rigcheck-dist`](https://github.com/eghrhegpe/rigcheck-dist)**
+（2026-12-04 成品区定稿，`docs/740`）。实时状态表由 `run.py status` 推导：
 
 ```bash
 git clone https://github.com/eghrhegpe/rigcheck-assets
@@ -38,10 +39,10 @@ python _rigcheck/run.py status
 
 资产档已迁至 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
 
-1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步。
-2. **`asset.json`** — 当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
-3. **`绑定工作区（<生成线>）/`** — 各生成线的最终指针对（`.blend`/GLB）。
-4. **生成源目录** — 智能网格、高模、贴图，用于对照成品，反查生成端或重绘侧的问题。
+1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步（按阶段拆两本：生成侧在资源区、绑定侧在成品区）。
+2. **`asset.json`** — 权威台账（在成品区）：当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
+3. **`绑定工作区（<生成线>）/`** — 各生成线的最终指针对（`.blend`/GLB，在成品区）。
+4. **生成源目录** — 智能网格、高模、贴图，用于对照成品，反查生成端或重绘侧的问题（在资源区）。
 
 过程材料不在资产仓：试验脚本与逐版本试验件在 `rigcheck-binding` 的 `绑定过程石山/`，
 冻结分发在 `rigcheck-dist`。目录与命名约定见 [AGENTS.md](AGENTS.md)。
@@ -80,17 +81,17 @@ python _rigcheck/run.py status
 
 模型二进制较大，不进入 Git；文档、资产元数据、工具链与读数分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
-**六仓协同**（2026-12-03 定稿）：文档/账/料/工具/不变量/分发各归其位。
-本仓现只收**方法文档**——资产账已迁 `rigcheck-assets`，模型与工作区不进任何 git。
+**六仓协同**（2026-12-04 定稿，`docs/740`）：文档/账/料/工具/资源/成品各归其位。
+本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`，模型与工作区不进任何 git。
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
-| **资产仓**（`rigcheck-assets`） | **资产根**：参考图、生成源、每资产 `asset.json` + `说明.md`（不变量层，`.invar-only`） | https://github.com/eghrhegpe/rigcheck-assets |
+| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
-| **绑定工作区**（`rigcheck-binding`） | 绑定过程件与试验脚本（`绑定过程石山/`），本地石山不上云端 | https://github.com/eghrhegpe/rigcheck-binding |
-| **分发仓**（`rigcheck-dist`） | 冻结层分发：清单在 git、字节在 Release（参考图/生成源/UV；成品不进） | https://github.com/eghrhegpe/rigcheck-dist |
+| **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编（2026-12-04 起） | https://github.com/eghrhegpe/rigcheck-binding |
+| **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定成品字节（Release 挂回）+ `asset.json` + S4–S6 日记同址；分发包清单在 git、字节在 Release | https://github.com/eghrhegpe/rigcheck-dist |
 
 本地开发时，按目录语义克隆到对应位置（资产仓是独立根，不嵌套）：
 
@@ -99,8 +100,9 @@ git clone https://github.com/eghrhegpe/AI-3d-model-library.git
 cd AI-3d-model-library
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
-# 资产仓与工作区单独 clone（与主仓平级）：
+# 资源区、成品区与工作区单独 clone（与主仓平级）：
 git clone https://github.com/eghrhegpe/rigcheck-assets.git ../rigcheck-assets
+git clone https://github.com/eghrhegpe/rigcheck-dist.git   ../rigcheck-dist
 git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
 ```
 
@@ -148,19 +150,21 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
 └─ rigcheck-*/                ← 其余四仓（各自独立 git，与主仓平级 clone 或平级目录均可）
 
-rigcheck-assets/              ← 资产仓（独立，仓根=资产根）
-├─ <资产名>/                  ← asset.json + 说明.md + 参考图/ + 生成源（来源）/
-└─ README.md                  ← 状态表由 `run.py status` 实时生成（六仓迁移后主仓不再持有资产档）
+rigcheck-assets/              ← 资源区（独立，仓根=资产生成侧根）
+├─ <资产名>/                  ← 说明.md（S0–S3.5）+ 参考图/ + 生成源（来源）/
+└─ README.md                  ← 权威 asset.json 在成品区 rigcheck-dist（docs/740 日记拆书）
 
 rigcheck-tools/               ← 工具链仓库（独立）
 ├─ run.py                     ← 出库 / 闸门 / 预算 / brief / shots / overlay / docslint 编排入口
 ├─ *.py                       ← 探针与工具（见 docs/016-tool_index）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 
-rigcheck-binding/             ← 绑定工作区（独立，本地石山不上云端）
-└─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（不进 git）
+rigcheck-binding/             ← 绑定工作区（独立）：石山大字节排除、试验脚本收编
+└─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（大字节不进 git）
 
-rigcheck-dist/                ← 分发仓（独立）：冻结层清单 + fetch.py，字节在 Release
+rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4–S6 日记 + 绑定成品目录
+├─ <资产>/asset.json          ← 权威台账（status/brief 从它取数）
+└─ <资产>/<服装>/绑定工作区（<生成线>）/ ← 成品对 blend+glb（字节挂 Release）
 ```
 
 `_rigcheck/` 下共 <!--auto:tool-count-short-->202<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。

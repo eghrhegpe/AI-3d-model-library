@@ -188,4 +188,4 @@ defect/animdefect 读数按资产分目录 `reports/defect/<资产目录名>/`�
 
 ## Sandbox 纪律（资产内 `.work/`）
 
-- 资产实验全部走 `资产目录/.work/`（中央沙箱按日期/拼音建目录已废除），`.work/` 在 `.gitignore` 排除；**动手前先 ls 该资产的 `.work/`** 看有无可复用脚本/报告，公共设施不复制（探针、Blender 在原处）；最终 .blend/.glb 复制进 `绑定成品/`，asset.json files 指向仓库内相对路径。
+- 资产实验全部走 `资产目录/.work/`（中央沙箱按日期/拼音建目录已废除），`.work/` 在 `.gitignore` 排除；**动手前先 ls 该资产的 `.work/`** 看有无可复用脚本/报告，公共设施不复制（探针、Blender 在原处）；最终 .blend/.glb 落成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`（落点算 `deliver_layout.py`，`docs/740`），asset.json files 指向仓库内相对路径。
