@@ -1,0 +1,17 @@
+# 全仓行尾契约：工作区一律 LF，提交时归一为 LF（与 rigcheck-tools 同一份口径）。
+# 目的：Windows 上 core.autocrlf=true 的 clone 不会把 237 篇 md 转成 CRLF，
+# 免得 table/docslint 的生成块按行比对整块误报（2026-12-03 补，起因：主仓缺这一份而工具仓有）。
+* text=auto eol=lf
+
+# 二进制：禁止任何行尾转换与 diff 文本化（本仓白名单不跟踪模型，留着防将来例外）。
+*.blend binary
+*.blend1 binary
+*.glb binary
+*.gltf binary
+*.obj binary
+*.fbx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.zip binary

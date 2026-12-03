@@ -94,21 +94,51 @@
 
 ## 项目组成与本地还原
 
-模型二进制较大，不进入 Git；文档、资产元数据与工具链分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+模型二进制较大，不进入 Git；文档、资产元数据、工具链与读数分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+
+**三个仓库缺一不可**：本仓只收文档与 `asset.json`；工具仓是纯代码；读数与锐评台账在账仓里，
+`status`、生成块与 `doctor` 都从账仓取数——少 clone 一个，`table` 会直接判「真源塌缩」并拒绝写入。
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
-| **本仓库**（`AI-3d-model-library`） | 项目文档 `docs/`、入口规则 `AGENTS.md`、每资产 `asset.json` + `说明.md` | https://github.com/eghrhegpe/AI-3d-model-library |
-| **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排）+ `reports/` 读数（`*.json` / `*.png`） | https://github.com/eghrhegpe/rigcheck-tools |
+| **本仓库**（`AI-3d-model-library`） | 文档 `docs/`、入口规则 `AGENTS.md`、每资产 `asset.json` + `说明.md` | https://github.com/eghrhegpe/AI-3d-model-library |
+| **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
+| **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
 
-本地开发时，把 `rigcheck-tools` clone 到本仓库根目录下的 `_rigcheck/`：
+本地开发时，把两个仓库分别 clone 到本仓库根目录下的 `_rigcheck/` 与 `_rigcheck/reports/`：
 
 ```bash
 git clone https://github.com/eghrhegpe/AI-3d-model-library.git
-cd AI-3d-model-library && git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+cd AI-3d-model-library
+git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
 ```
 
-根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以它作为嵌套仓库不会被误提交。
+根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以两个嵌套仓库都不会被误提交。
+
+## 公开 clone 的预期红项（不是仓库坏了）
+
+公开 clone 里没有模型二进制与 `.work/`，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
+因此 `run.py doctor` 在无件 clone 上有四项**结构性红**：
+
+| 检查 | 红在哪 | 性质 |
+|---|---|---|
+| `status` / `docslint` | `DELIVERABLE_MISSING`、目录表指向的 `.blend/.glb` 不在盘 | 二进制不进库 |
+| `table` | 三角面数、动作段数等「二进制派生事实」算不出 | 同上 |
+| `critique` | 台账证据指向被 ignore 的料 | 账/料分治 |
+
+这些红与真回归混在一起时，闸门就没有信号。所以有专门的**公开形态判据**：
+
+```bash
+python _rigcheck/run.py doctor --public
+```
+
+它把**已登记**的缺件条降级成 `·` 并标注 `[public] 预期缺件：原因`，单列豁免数量；
+**没登记的 red 一律照红**——例如文档编号缺失、跨仓引用断裂，以及账仓没 clone 到位时的
+「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
+
+口径与实测边界见 [docs/143](docs/143-distribution_test_2026-11-30.md)；
+`backup_manifest.sha256` 在公开 clone 上为 0 行属预期（模型不进库，复原只在作者备份盘）。
 
 ## 目录约定
 
