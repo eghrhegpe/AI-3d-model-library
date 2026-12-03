@@ -91,7 +91,7 @@
 | R7-F18 | 文档 | 已复核 | 挂起 | AGENTS.md 395 行违反自己「只写会改变行为的规则，细节引到 docs/」的约定（:376），成了技术细节… | 计划：AGENTS.md 顶部加「目录 + 每节对应 docs 编号」，重复条目标「权威在 docs/00x」，长段落收缩为「见 docs/xxx」 |
 | R7-F19 | 流程 | 已复核 | 挂起 | ADR 验收口径不齐：ADR-003-芳乃眼部AB.md 完全无「验收口径」（decisions/README.md… | 计划：ADR-003 补「## 验收口径（拍板后必跑）」（选 B 走 run.py shots + glb_uv_peek；选 A 走 deliver 全链 + 四条闸门）；ADR-001 拆出独立段 |
 | R7-F20 | 文档 | 已复核 | 挂起 | 12 份资产说明.md 章节骨架互不一致（丛雨「现状/下一步（阶段指针）」、茉子「阶段指针」、莲「known_lim… | 计划：docs/003-PIPELINE.md 给一份 说明.md 标准骨架（机读现状/目录/阶段指针(S几+入口命令)/known_limits/历史），并把 4 份缺「阶段指针」段落的补齐 |
-| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | 计划：_animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档 |
+| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | 计划：_animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档（2026-12-03 该件随清仓删除，证据灭失，改为仅 catalog.md 待办） |
 | R7-F22 | 工具 | 已复核 | 挂起 | docs/505 把 `.work/anim_bone_attrib.py`/`edge_weights.py`/`… | 计划：把被文档引为「新工具/公共方法」的 .work/*.py 收敛进 _rigcheck/（precedent: worst_edges.py），docs/505 的「新工具」表改指 _rigcheck/ |
 | R7-F23 | 文档 | 已复核 | 挂起 | 面数口径混用：docs/002:80 手写「45–60k 面 / 73 骨 / 面骨比 628–821」（非生成块）… | 计划：002:80 改引用 900 生成块不手写区间；116 表头标「底模 tri（导出前）」并加「交付面数以 asset.json 为准」；108:13 标旧线 |
 | R7-F24 | 流程 | 已复核 | 挂起 | docs/900 §四 的「下一步」列是手写判断（900:99 自认「不生成」），必然随资产推进腐坏——S1 四件写… | 计划：doctor 增一条「说明.md / 900 的下一步与 status 阶段不匹配」告警（只提示不自动改写，因为下一步含决策依赖） |
