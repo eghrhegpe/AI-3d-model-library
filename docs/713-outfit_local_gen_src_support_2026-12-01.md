@@ -1,5 +1,10 @@
 # 713 · 服装层内生成源支持（B 方案：多服饰资产的模型归属）
 
+> 一句话：**服装层内生成源支持（B 方案，多服饰模型归属）**：`status_scan` 三处（_mesh_files 进服装层只收生成源子树 / _has_mesh_dirs 归组键=最后一级生成源 / _dimensions_for 递归扫+outfit 字段+完整路径计数防同名串）+ `app.js` visibleGens 双维过滤。同名 `生成源（tripo3d-p2）` 在顶层与服装层可共存不撞名；存量所有源 `outfit:null` 零行为差
+> 服役：现役
+> 来源：本机实跑（合成 fixture + 17 项回归 + dimension_check 9/9 + status.json 12 资产零读数漂移）
+> 状态：12-01 建
+
 日期：2026-12-01　范围：`_rigcheck/` 独立仓（status_scan / app.js / test_regression）+ 本文档
 前置：138（refs.outfits schema）、148（生成源命名）、159（服装×生成源二维）、710（参考图 SOP）
 

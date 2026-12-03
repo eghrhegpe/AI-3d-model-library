@@ -1,5 +1,10 @@
 # 零 UV 生成件的底色烘焙管线（104，2026-11-28 丛雨实测）
 
+> 一句话：零 UV 生成件底色烘焙管线（S5，丛雨跑通，三坑）
+> 服役：现役
+> 来源：本机实跑
+> 状态：11-28
+
 结论先行：**VAST/quad-remesh 零 UV 件的外观可以全程不动拓扑/权重补齐**——Smart UV → 分区顶点色 →
 Emit+AO 烘焙 → pack，蒙皮读数逐项不变（丛雨 438/136、DEF-spine 129.93mm 与无贴图版一致）。
 手法源自芳乃（`千恋万花-朝武芳乃/.work/uv_unwrap.py` + `bake_basecolor_v2.py`），本次丛雨跑通并踩到两条新坑。
@@ -41,6 +46,6 @@ Emit+AO 烘焙 → pack，蒙皮读数逐项不变（丛雨 438/136、DEF-spine 
 
 ## 读数
 
-- `_rigcheck/reports/ch_congyu_textured_probe.json`（438 poses / 136 failed / blocked 0，与 v3 交付逐项一致）
-- `_rigcheck/reports/ch_congyu_textured_anim.json`（idle 0.89 / walk 8.33mm）
+- `_rigcheck/reports/ch_congyu_textured_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/glb_probe.py -- --glb 千恋万花-丛雨\绑定成品\congyu_textured.glb --out <out.json> --poses`）（438 poses / 136 failed / blocked 0，与 v3 交付逐项一致）
+- `_rigcheck/reports/ch_congyu_textured_anim.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-丛雨\绑定成品\congyu_textured.glb --out <out.json> --step 2`）（idle 0.89 / walk 8.33mm）
 - 目检渲染 `_rigcheck/reports/congyu_tex/v5/`（front/side/back）

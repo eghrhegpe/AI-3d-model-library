@@ -1,5 +1,10 @@
 # 152 — 查看器的「AI 操作契约」：让脚本能寻址、能读数、能落位（2026-11-30）
 
+> 一句话：**查看器 AI 操作契约**：无障碍审计结论（无 ARIA/键盘/focus）+ 第一轮落地（`contract.json` 清单 84/7/5、姿态与图层进 URL、超线边读数表文本出口、`__V.snapshot()` 快照、静态+运行时双闸门）+ 顺带修掉 TDZ 致 `?asset=` 深链必崩的既有缺陷
+> 服役：证据
+> 来源：本机实跑（headless Edge CDP 8/8 绿 + 深链截图）
+> 状态：11-30
+
 > **哈希失效注（2026-12-02 实测）**：本文引用的工具仓提交 `e52d50a` 经 `git -C _rigcheck cat-file -t` 全部不可解析（2026-11-30 那次工具仓历史重写所致，处置同 `docs/151` 对 `197ceac` 的说明）。改动**内容仍在 HEAD 可验**——按文件名/函数名 grep 现版源码即可；哈希只记当时顺序，别当可追的出处。
 
 > 主问题：**本项目自制的查看器（资产控制台）是否专为「AI 操作浏览器控制」设计？**
@@ -152,10 +157,10 @@ const gateAsset = () => curAsset || _urlAsset;
 - 运行时验证（`python _rigcheck/viewer_contract_check.py`，headless Edge + CDP）**8/8 全绿**：
   静态 84 个 testid 在活 DOM 里一个不少；`?pose=3` → `sel_pose == 3`；`?off=tHeat` → `layers.tHeat == false`
   且 `layers.tDef == true`；读数表 29912 字符可读；`vw-edge-row` 400 行；`__V.setPose(0)` 后 URL 出现 `pose=0`。
-  报告落 `_rigcheck/reports/viewer_contract_check.json`。
+  报告落 `_rigcheck/reports/viewer_contract_check.json`（该机读读数按 `docs/219` 已出库、料不进库——可重跑 `python _rigcheck/viewer_contract_check.py --json out.json` 复核）。
 - 静态闸门：`run.py doctor` 的 `viewer_ai_contract` 绿（清单 84/7/5 对齐）。
 - 观感：`_rigcheck/reports/home_shot_congyu_defect.png`（缺陷页，3D 出模型 + 橙色超线边叠加 +
-  展开的读数表 + 右侧检查器读数），`_rigcheck/reports/dbg_defect_panel.png`（同页全幅）。
+  展开的读数表 + 右侧检查器读数），全幅调试件 `_rigcheck/reports/dbg_defect_panel.png` 已随 `docs/219` 出库、不再在库（它仅由手动 CDP 会话截图产出、无脚本可重跑，「同页全幅」观感以该存活件为参照）。
 
 ## 五、下一轮（未做）：无障碍
 

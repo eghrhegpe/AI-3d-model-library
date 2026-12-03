@@ -1,5 +1,10 @@
 # 194 — 台账显示可靠性：峰值口径 / 冻结指纹 / 报警进界面（2026-12-01）
 
+> 一句话：**台账显示可靠性三轮：峰值口径 / 冻结指纹 / 报警进界面 / 坏台账连坐 / 锐评台账进控制台**：①`docs/181` 那族只修了边数，**峰值 mm 仍在低报**——`worst` 按 `gt_edge` 排序截断，`worst[0].max_mm` 是「撕边最多姿态的峰值」，8 件复算 7 件低报（芳乃 64.87 显示 vs 139.31 真值，2.15×；归因骨也从 DEF-spine 错到上臂），×gate 倍数跟着骗人 → 固化 `peak_*`（`peak_of(all_poses)`），界面拆「形变峰值 / 撕边最多」两个数，存量件 `--backfill-over` 已补全 8 件；②**新鲜度基准是自证的**：`copy_only` 比的是 `backup_manifest.sha256`，而它被 `doctor` 全树重算覆盖、`manifest` 从不记交付件指纹 → 判据只到「上次重算以来」，真重导跑一次 doctor 就永久洗白（实测 8 件 mtime 晚于冻结 1.3~16.3h，仓内最早快照已晚于该 mtime，不可证伪）→ 改比 `files.*_sha`（随读数冻结，`sha_src=freeze`），清单退为兜底并记 `stale_baseline`，只有清单可比发 `STALE_NO_FROZEN_SHA`、事后补写发 `STAMPED_BASELINE`（当前 12 条即此，消它要重跑 deliver）；③`status_scan.flags` 决定退出码却在 viewer **零消费**（卡片只显聚合黄数），后端 `status_stale` 无人读 → 报警条进卡片与首页（`vw-asset-flag-row`，红■/黄▲双通道）+ 分类计数 + `超线姿态 N/M`（探针 `failed_poses` 语义是超线姿态数不是跑失败，另带 `over_line_poses`；实测 141~333/438）；④**坏台账连坐**：`ledger.json` 截断一个字节 → `critique_log.load` 的 SystemExit 让整条 `run.py table`（check 与 --write）退出、其余生成块同时不刷新 → `load(strict=False)` 双模式 + `docgen._ledger_for()` 降级成明确警告块，`check` 先报病因再说连坐；⑤**锐评台账进控制台**（只读）：`GET /api/critique` = `critique_log.api_view`，台账第五子页 `?tab=ledger&sec=crit`，筛选（域/档位/状态/关键词/只看未结清）+ **证据变可点链接** + `snapshot().crit`；截图抓出 `<td>${cell()}` 嵌套导致整行列位左移（「结论」列显示状态值），`viewer_contract_check` 补 3 项（真取到数 / 每行 7 格 / 筛选行数==快照 open）；端点契约只认 `fetch(`，`cachedJson(…,'/api/x')` 扫不到 → 补 `_RE_JS_API_LITERAL`，前端 13/后端 13 对齐
+> 服役：证据
+> 来源：工具仓 `517185d`+`673f690`+本轮；`test_ledger_metrics.py` 25/25、全套 42 项（1 红为存量 PNG 忽略）、viewer_js_syntax/ai_contract(146 静态)/a11y_contract 全绿 + 运行时 contract 19/19、a11y 13/13 + `home_shot --q` 实测截图
+> 状态：12-01
+
 **缘起**：`docs/193` 从「形变页」三维评估了 defect_viewer，本轮按同一条问法换靶子——
 **台账（资产总览 + 首页指标）那几个数到底是什么**。结论：`docs/180/181` 修的「超线边子集和」
 这一族只补了**边数**那一半，**峰值 mm 那一半仍在低报**；另外新鲜度判据的基准是自证的

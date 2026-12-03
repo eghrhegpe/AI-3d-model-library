@@ -1,5 +1,10 @@
 # PIPELINE — 3D 资产全流程状态机（2026-11-28 落档）
 
+> 一句话：**全流程状态机 S0–S6** + 各资产当前阶段 + 推进规则（说明.md 承载阶段指针）
+> 服役：现役
+> 来源：本机实跑汇总
+> 状态：11-28 落档
+
 **为什么会有这份文档**：实测 AI 绑完骨就停——各阶段知识分散在五份文档里，
 `asset.json` 只有 status 没有 next 指针，AI（和人）看不到「下一步」就不推进。
 本文把全流程串成一个状态机：每个阶段干什么、出入口是什么、卡在哪该读哪篇。
@@ -77,7 +82,8 @@
   标记脚尖/武器尖端，按名字读数。比逐帧截图省 token 且不受遮挡骗。
 - **现状（段数由 GLB 现算，别手抄）**：8 件指针 GLB 的动作段数/轨道见下表（`docs/135` 已收口）。
   验真口径 = GLB 轨道 span（`docs/102`）；旧版没设 IK_FK 的假动画（腿臂被 IK 钉住、轨道恒定 1.3°）已全树修掉。
-<!-- auto:anim-summary -->
+  （**2026-12-03 起此表退役**：资产迁入 `rigcheck-assets`，本块真源塌缩；下表为迁移前快照，实时读数以 `rigcheck-assets` 仓为准。）
+
 | 资产 | 指针 GLB | 段数 | 轨道 |
 |---|---|---|---|
 | 千恋万花-丛雨 | `congyu_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
@@ -85,12 +91,10 @@
 | 千恋万花-朝武芳乃 | `fangnai_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 千恋万花-鞍马小春 | `koharu_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 千恋万花-马庭芦花 | `luhua_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
-| 战舰少女-独角兽 | `unicorn_tripo_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
-| 永不枯萎的世界与终焉之花-莲 | `lian_tri_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
-| 碧蓝航线-独角兽 | `unicorn_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
-| **合计** | 8 件 | **5 段**（全树一致） | — |
-<!-- src: */asset.json=8 */*/*/asset.json=0 -->
-<!-- /auto -->
+| 战舰少女-独角兽 | — | **缺件** | — |
+| 永不枯萎的世界与终焉之花-莲 | `lian_tri_atlas_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| 碧蓝航线-独角兽 | — | **缺件** | — |
+| **合计** | 6 件 | **5 段**（全树一致） | — |
 
 ## S5 贴图 / UV
 

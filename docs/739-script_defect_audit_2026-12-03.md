@@ -1,0 +1,266 @@
+# 739 · 脚本代码级缺陷审计（R38 轮，2026-12-03）
+
+> 一句话：**11 组 / 171 件脚本的代码级审计查出 78 条缺陷，其中 17 条崩溃、19 条假绿、6 条读数错**——且 **52/62（首批口径）逃出全部现有机器闸门**：doctor/toollint/selftest/docslint/docgen/critique-check 同时全绿时这些缺陷照样成立；**最贵的不是崩溃，是「闸门说绿、其实没量」**
+> 服役：现役
+> 来源：11 个只读子代理分组审 + 主代理逐条独立复算复现（每条带可跑复现）+ `run.py critique .`（0 个问题）
+> 状态：12-03 建
+
+> 本轮主问题只有一个：**代码层面有哪些缺陷会让闸门判错、让读数算错、让脚本崩在半路。**
+> 与 `738`（臃肿与判据有效性盘点）分工：`738` 查「层的重复与判据的判别力」，本轮查「单件脚本的具体错误」；
+> 与 `220`（代码设计审计）分工：`220` 查「件与件的接口」，本轮查「单件内部的错误实现」。
+> **本文不含任何形变数值类结论**——那类只认 `blender -b`（AGENTS 硬规矩）。
+> **锐评台账是唯一存放处**：`_rigcheck/reports/critique/ledger.json`，轮次 `R38-2026-12-03-script-defect-audit`。
+> 本文只做人读索引与根因归纳，**不重复抄 78 条全文**（抄一遍就漂一遍）。
+
+## 一、总体口径
+
+| 项 | 数 |
+|---|---|
+| 审计范围 | 11 组 / 171 件 `.py` + `defect_viewer` 前端 JS |
+| 报出缺陷 | **78 条**（R38-F0 元结论 + R38-F1..F77） |
+| 已复核 / 待复核 | 74 / 4 |
+| 危害分布 | 崩溃 17 · 假绿 19 · 读数错 6 · 其它 35 · 元结论 1 |
+| **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
+| **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
+| **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
+| 状态 | 分批落地中：**53 采纳 / 27 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
+
+**闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
+结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
+⇒ **闸门不是漏检，是根本没测到那一层**（详见 §三）。
+
+## 二、最贵的不是崩溃，是假绿
+
+崩溃会立刻暴露（traceback + 非零退出码），人一定会去查。
+**假绿不会**——它报「通过」，人就不查了，直到某天数字不对劲。
+
+### 2.1 selftest 的假绿（`docs/220` 记的那句「测试全绿」）
+
+- **R38-F63**：`test_variant_scan` / `test_stage_strategies` / `test_anim_side` / `test_layout_names` 四个测试的
+  `__main__` 块**只调 `run(...)` 而不接返回值、不 `sys.exit`** ⇒ 失败计数丢失、退出码恒 0。
+  实测（真树，四个测试真实 rc **全是 0**）：`test_stage_strategies` 输出「S1 名字链(现行) **9/13**」、
+  `test_variant_scan` 输出「S1 rglob全收=**3/12**、S2 **3/12**、S3 **4/12**、S4 **3/12**、S5 **3/12**」。
+  ⇒ `run.py selftest` 只认 `rc==0` ⇒ 对「判据漂移」**零判别力**：它只证明测试跑完了，不证明测试过了。
+  **失败读数与 ✓ 印在同一屏上**（selftest 取 stdout 最后一行当摘要，那行本身就是失败读数）。
+- **R38-F64**：`test_anim_side` 找的 GLB 侧报告按三仓分治（`docs/219`「料不进库」）**永远不在盘**
+  ⇒ 恒「0/0 覆盖率 + S1 判定 PASS + S2 判定 PASS」——**要量的东西从未被量过，而闸门显示 PASS**。
+- **R38-F68**：`test_stage_strategies._name_stage` 是生产 `status_scan._stage_of` 的**未同步副本**（不 import、不断言两者一致）
+  ⇒ 改生产不会让测试红，副本过期也不红。
+
+### 2.2 判据自身的假绿
+
+- **R38-F59 / F66 / F67（`rig_families.py`）**：
+  - `F66` TWIST_FED 阈值代码写 `hlp > 0`、**口径文档写 `>5%`**；且 verdict 对**所有族**发 FAIL，
+    而判词表明写该 FAIL 只属 CORE 铰链（upperarm/forearm/thigh/calf）—— 实测 head 族也被发 FAIL。
+  - `F67` 头颈回退规则被「名为 head/neck 的**辅助骨**」（`head_ik` 之类）误触发失效
+    ⇒ Rigify 头颈整段判不出来（DEF-spine.005/.006 仍留 spine 族）。
+  - `F59` 颈/头的族归属依赖**输入顺序**（`Spine01` 不匹配 `[._](\d+)$` 正则）。
+- **R38-F23**：`docgen` 行内生成块的闭合记号写成块级形态（`<!-- /auto -->` 带空格）⇒ **整块不受检**，
+  `table --write` 改不动、doctor 也不拦。
+- **R38-F11 / F24**：`docs_lint` 死证据闸门的「点名豁免」判据恒真——同一句里有两个死指针、只自陈了其中一个时，
+  另一个照样放行；第二条路径是集合词（均已/都已/全部/上述）绕过小句作用域。
+- **R38-F26**：`docs_lint` 悬空引用正则不认 4 位编号 ⇒ **36 处 `docs/1000+` 裸引用从不被检查**。
+- **R38-F38**：`run.py` 探针调用只看 `returncode == 0` ⇒ 探针 rc=1（业务 FAIL）时**不触发告警**。
+
+### 2.3 读数口径的错
+
+- **R38-F14（最贵的一条）**：`pose_edge_by_obj.py` 全程把 Blender 的**米**当**毫米**读数与判超线
+  ⇒ 50mm 的真实拉伸被判 0 超线边。**这是量纲错，不是阈值错**——阈值再对也没用。
+- **R38-F5**：`e1_gate` 的闸门②「相对基线不恶化」用 `uv_islands`（**原始**索引口径）比，
+  而铁律是排序只认**焊后**口径（`uv_islands_welded`）⇒ 基线与实测不同口径，比出来的「不恶化」无意义。
+- **R38-F76**：`head_split_scan` 的面积公式对**全部顶点对**求和 ⇒ 含 n>3 顶点的面面积系统性虚高
+  （quad **1.5×**、五边形 **2.17×**）⇒ 所有面积占比字段与碎壳判据一起失真。
+- **R38-F66 / F67** 见 §2.2。
+
+## 三、根因收敛：四条主根
+
+78 条不是 78 个独立的坑。抽出来是**四条主根**，每条派生一批：
+
+| 主根 | 机制 | 派生条数 | 代表 |
+|---|---|---|---|
+| **A. 异常吞噬** | 底层把「页面/文件坏了」降级成 `None` / `0` / 空集，上层拿它当业务值继续算 | ~15 | R38-F75（`cdp_harness.ev` 默认 `on_error="value"` → JS 抛错返回 `None`）→ F69 / F72 |
+| **B. 口径分叉** | 同一件事在两处各算一遍，副本不 import 生产实现 | ~12 | R38-F68（测试副本）、R38-F66（代码 vs 口径文档） |
+| **C. 静默降级** | 判据不成立时**不报错、不产出**，只留一条「PASS」 | ~14 | R38-F63 / F64（测试恒 0） |
+| **D. 拷贝即真源** | 写侧与读侧不成对（相对化、冻结指纹、路径基准） | ~12 | R38-F1（`write_json` 固定 `.tmp` 后缀）、R38-F25（`relocate_paths --root` 改了扫描目录不改基准） |
+
+**A 的危害被低估**：R38-F75 是 G10 组 4 个脚本崩溃的**共同根因**，且 `cdp.wait` 内部用 `ev` 做轮询谓词
+⇒ JS 抛错时谓词恒 falsy ⇒ **超时被误判成业务 FAIL**（不是崩溃，是说谎）。
+
+**D 的危害被低估**：写侧单源 `rigcheck_util.repo_rel`、读侧对偶 `resolve` 是一对；破一处就静默漂移，
+而**仓内绝对路径 0 份**（toollint 规则 13）只保证「没写在盘上」，保证不了「基准算对了」。
+
+## 四、机器闸门为什么抓不到（这才是本轮最该改的）
+
+> 结论：**78 条里 52/62 逃出全部闸门**（首批口径）。闸门不是漏检，是**没测到那一层**——
+> 它们测的是「格式对不对、路径写没写、指纹在不在」，不是「算出来的数对不对、失败时说不说话」。
+
+可补的 toollint 规则 **10 条**（候选，能覆盖 **46/62**）：
+
+1. 退出码契约：脚本式测试必须 `sys.exit(main())`（覆盖 F63 / F65）
+2. 死兜底模式：`a[0] or b[0]` / `x or {}` / `.get(k, {})` 后直接下标
+3. `write_json` 原子写后缀必须含 pid
+4. 相对化写侧/读侧配对检查（`repo_rel` ↔ `resolve`）
+5. 探针调用必须对 rc≥1 有处理分支
+6. 数量口径配对：同一概念在两处必须同字段名（`uv_islands` vs `uv_islands_welded`）
+7. 生产实现的测试副本必须 import 生产
+8. `None` 传播：可空返回值必须有守卫
+9. 面积/几何算式：多边形面积必须用三角扇或 shoelace
+10. 生成块闭合记号：行内与块级记号都认
+
+### 4.1 已落地：规则 18–23（2026-12-03 收尾轮）
+
+实现体 `_rigcheck/toollint_rules.py`，接入 `toollint.py` 的 `run()`，存量按**文件计数**冻结
+（`toollint_rules_baseline.py`，只减不增——行号会随无关编辑漂移，逐行名单一漂就误报新增）。
+
+| 规则 | 抓什么 | 对应缺陷 | 存量 |
+|---|---|---|---|
+| 18 exit-code | `SystemExit(字符串)` ⇒ rc=1，而 run.py 只拦 rc≥2 | F33（deliver 假绿） | 0（manifest 29 处改走 `_die` → rc=2） |
+| 19 test-exit | `test_*.py` 的 `__main__` 不传失败码 | F63/F65（selftest 假绿） | 0（4 个测试已修） |
+| 20 dead-fallback | `seq[0] or cand[0]` / `.get(k, {}).get(x)` 不防 None | F71/F72 | 26（两处确认会崩的已修；其余潜伏冻结） |
+| 21 polygon-fan | 多边形面积按全部顶点对求和 | F76（quad 1.5× / 五边形 2.17×） | 0（`head_split_scan` 改三角扇） |
+| 22 atomic-tmp | 原子写临时名是定值 | F1（并发 397 次 PermissionError） | 0（6 处已带 pid/uuid） |
+| 23 asset-ptr | `files.*` 写成资产目录相对（规范 = 仓根相对） | F79（独角兽；status 三态容错把它藏住） | 0（指针已修） |
+
+每条规则都用**合成负例**验过区分力（合成缺陷必被抓、合法写法不误报）。仍开放：候选表第 4–7、10 条
+（相对化写读配对 / 探针 rc≥1 分支 / 数量口径配对 / 测试副本 import 生产 / 生成块闭合记号）。
+
+> 收尾期台账又补两条（不在上面 78 条的审计口径内）：**F78** = `test_variant_scan` 在服装层化后的真树上
+> 12 件 × 5 策略 = 60 格全 0、而测试一直退 0（已加「全 0 ⇒ 退 1」护栏；变体计数的 per-asset/per-outfit
+> 语义留人拍板）；**F79** = `碧蓝航线-独角兽` 的 `files.*` 被迁移剥掉资产前缀写成资产目录相对
+> （已修，规则 23 防复发）。
+
+### 4.2 已落地：第二批（读数正确性 + 闸门盲区，2026-12-03）
+
+按「先修会写错数字的、再修会假绿的」顺序修了 9 条，全部带回归：
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F14 | `pose_edge_by_obj` 的米→mm 换算补齐（`d` 与 `jump` 都 ×1000） | 原先把 50mm 撕裂显示成 0.05mm |
+| F9 | `manifest` 顶层 `files` 保全 `stage/archived/vrm/vrm_mb/vrm_sha/sha_stamped`；不重算 `vrm_sha`（保留旧值才能抓到 stamp 后漂移） | — |
+| F12 | `glb_gate` 逐 primitive 判 JOINTS_0/WEIGHTS_0，不再文件级 OR | `test_regression` 3 用例（多 primitive 缺 J/缺 W/齐备） |
+| F11 | `docs_lint` 点名豁免改小句作用域 + 指针跨度屏蔽，删恒真的 `_strip_other_pointer_paths` | `test_docs_lint_evidence` +1；收紧后当场抓出 `docs/200` 四条真实未自陈死指针 |
+| F24 | 集合词先剥括号再认，括号内「均已出库」不再豁免括号外名字 | +2 用例 |
+| F26 | 悬空引用收 `1\d{3}` 编号（排除 8123/日期） | +4 用例 |
+| F23 | `docgen.INLINE_RE` 收带空格形态；护栏只屏蔽行内代码、不屏蔽围栏 | `test_adr_table` +2 用例 |
+| F63 | 四个对照测试补真实退出码（全 0 退 1、0 件报告退 1） | selftest 现在如实报 32/34 |
+| F65 | 两个脚本式测试收 `main()` + `sys.exit(main())` | 导入不再执行断言 |
+
+### 4.3 已落地：第三批（判据口径 + 单 GLB 通道，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F5 | `e1_gate._comparable_islands` 基线优先 `uv_islands_welded`（无 welded 键的 GLB 读数才用 raw——其岛键按世界坐标建，重复坐标已合并）；`docgen` UV 表改「焊后优先」同口径 | 单元三态（welded 优先 / GLB 回落 / None） |
+| F34 | `flowcheck.check_stage` 允许 `obj_st=None`：单 GLB 模式跳过 OBJ 行、**GLB 侧照判**；显式路径不存在退 1；中间件改系统临时文件（不再往 `reports/` 根写散件） | 真跑 `lian_tri_atlas_animated.glb`：4 行真判（joints=73…） |
+| F38 | `run()` 的 keep 0 命中告警去掉 `rc==0` 条件 | — |
+| F59 | `_suffix` 收无分隔符编号（`Spine01`）；头颈回退不再依赖传入顺序 | `test_regression` 正序/倒序同指派 |
+| F66 | TWIST_FED 阈值对齐口径 `>5%`；FAIL 只发 CORE；verdict 按 findings 级别算硬伤 | 0.9% 不判 / head 只 WARN 两钉 |
+| F67 | 头颈回退只被**非辅助** head/neck 命名骨抑制（`head_ik`/`neck_ik` 不再挡路） | `head_ik` 在场时 `.005=neck/.006=head` |
+
+`RIG_FAMILIES_REV` 因 F59/F66/F67 改为 `2026-12-03b`：旧冻结读数会报 `RULE_REV_UNKNOWN/OLD` 黄旗，属预期（数值仍有效，重跑探针即换判据版本）。
+
+### 4.4 已落地：第四批（读数口径 + 崩溃点，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F57 | `rigfit` 数岛传 `weld_remap`，闸门按焊后口径判 | 合成未焊条带：`焊后 1（原始 250）`，不再与 `uv_peek` 结论相反 |
+| F58 | `NeckTwist01/02`（整族唯一颈骨）提升为非辅助；有真 `neck` 时仍按 twist 辅助 | `test_regression` 两态（只有 NeckTwist / 混合） |
+| F35 | `flowcheck` 目录模式优先**非 `.work`** OBJ | 丛雨实测选 `和服/生成源…/丛雨-和服1.obj` |
+| F36 | `glb_gate` 调用直接取 rc：`rc>=2` 单独 FAIL 行；临时文件 `mkstemp` 唯一名 + 读完即删 | 删掉吞非零的 `sh()` |
+| F3 | `frame_worst` 超线判据改 `gate_mm(身高×0.9%)`，打印 `over_gate/gate/height` | 与 `worst_edges` 同口径 |
+| F16 | `component_audit` 直方图先掩 `dom>=0`，附「无权重顶点 N」 | 无权重件不再 `ValueError` 中断 |
+| F77 | `gen3d_fetch` GLB-only 不再 `join(None)`，按实际件打印体检命令 | 假 `requests` 喂 GLB-only JSON：落件 + 退出 0 |
+
+### 4.5 已落地：第五批（OBJ/UV/动作边界，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F13 | `glb_anim_peek` 认 `sampler.interpolation`：CUBICSPLINE 先取 `quats[1::3]`（入切/值/出切取中位值）再算角度 | 合成 2 键 90° GLB：`frames=2 / max=90.0 / first=0.0` |
+| F17 | `uv_conncomp_probe` 明细键改名 `component_details`，`components` 保留为总组件数 | 全仓 AST 扫「dict 字面量重复键」进 `test_regression` |
+| F41 | `uv_area_budget.face_meta` 改以**面索引**为键的 dict，三角化按 `k` 取 meta；无 vt 面整面跳过 | 合成「无 vt 面夹中间」不再 TypeError/错位 |
+| F47 | 岛标签在所有 union 后一次性解析并存回，删除三角化里的 `isl_lab.get(isl, isl)` 二次解析 | 逐壳 `uv_islands` 之和 == `totals.uv_islands` 守恒 |
+| F43 | `uv_island_stats` 岛口径收编 `uv_peek.uv_island_labels`（坐标键 + welded 双口径），输出 `islands/islands_welded/islands_raw` | 同坐标异 vt 索引缝件：两脚本同报 1 岛（旧版 2） |
+| F45 | `load_obj_faces` 读取时把负索引归一成 1-based（相对当时的 nv）；`weld_shell_count` / `uv_area_budget.parse_obj` 同步 | 负索引合成件：壳数 1（旧版 0）、obj_peek/part_peek 不崩 |
+| F46 | `uv_island_stats` 收进 `main()`（导入不执行）+ 无参 usage + `ensure_utf8_stdio` | 无参 rc=2；`import` 不再执行断言 |
+| F50 | `part_peek` 非流形/绕向冲突边改按**件内唯一边集合**逐边统计，去掉逐面累加 | flip/nm 合成件：part_peek 与 obj_peek 同数（旧版 2~3×） |
+
+`UV_TOOL_REV` 因 F43/F45 改为 4（岛口径收编 + 负索引归一）：旧 UV 读数会按 revision 重算，属预期。
+
+### 4.6 已落地：第六批（崩溃兜底 + 假绿守卫 + stale 读数，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F18 | `frame_worst`/`pose_check` 裸 `next()` 找骨架/大网格改 `next(gen, None)` + 缺件 `SystemExit` | `test_frame_worst_and_pose_check_guard_next`（断源码含守卫，两探针同族口径） |
+| F54 | `bl_bridge.main` 的 except 元组补 `RuntimeError`（`call()` deadline 超时抛的不被接住=裸 traceback / 退出码错） | `test_bl_bridge_catches_runtime_error` |
+| F53 | `crop_turnaround` `--height-px` 裁剪写反（px 第 0 行是**底**行，旧 `px[0:y_end]` 保留底部切掉头顶），改 `px[y_begin:h]` 保留上部 | `test_crop_turnaround_keeps_upper_rows` |
+| F37 | `docdup` SKIP_DIRS 从整条路径**子串**匹配改按路径段 `split('/')` 比（`docs/735`「上游清单」这类文件名含 upstream/vendor 字样的文档被整篇误排除、漏扫近重复） | `test_docdup_skips_by_path_segment` |
+| F60 | `blender_path` 版本目录按字典序取最大（`Blender 4.10 < 4.9` 字典序，跨 10 版本压不赢旧版），加 `_ver_key` 数字段降序 | `test_blender_path_version_sort`（喂 Path 对象测排序键，不在测试里拼 `Blender…blender.exe` 字面量——否则踩 `toollint/blender-path` 规则自红） |
+| F29 | `docs_meta` 三处 `write_text` 改 `_write_preserve_eol` 按原主导行尾还原（Windows 上 LF 文件被整体改写 CRLF = 全文假 diff，同 `docgen._dominant_eol`；就地实现不 import docgen 避免循环） | `test_docs_meta_write_preserves_eol` + `test_docs_meta_preserves_crlf_on_roundtrip` |
+| F28 | `critique_log.edit_finding` 证据守卫改判**本调用即将写入的** new_tier 而非旧档位（原线索→已复核无证据静默落库非法组合），并补「线索不能配采纳」组合守卫 | `test_edit_finding_promotion_requires_evidence` + `test_edit_finding_cannot_demote_adopted_to_clue` |
+| F42 | `uv_area_budget` 碎壳判据硬编码 Z 轴当高度（Y-up 件第 3 轴是前后向→「上部碎壳」误标/漏标），改 part_peek 同款动态 up 规则（另一轴 >1.15× 才切换），`centroid_z`→`centroid_up` | `test_uv_area_budget_uses_dynamic_up_axis` |
+| F20 | `variant_select.uv_islands_of` 原只比 `tool_rev` 就判 fresh、漏 `src_sha`（源件被替换后岛数仍标 fresh，违反 `docs/720`），补 `src_sha`+`tool_rev` 同 `readout_freshness` 五态判据；`build()` 传入盘上源件路径 | `test_uv_islands_of_checks_src_sha_not_only_tool_rev`（stale/fresh/unpinned 三态各自断言） |
+| F51 | `shot_turnaround --front-axis` 与 `ref_overlay_render facing_front` 两个**手动**入口加水平轴白名单 `{+X/-X/+Y/-Y}` 拒 ±Z（原用含 ±Z 的 `_AXIS_VEC` 收口表放行了 Z → side/right 退化成零向量、相机落包围盒中心、静默渲废图；报错文案一直自称「只认水平轴」但检查没拦） | `test_front_axis_manual_entrypoints_reject_z` |
+| F55 | `smart_render` 缺必需参数改 `_req()` 收口 + 用法提示 + `sys.exit(2)`（原 `argv.index()` 漏参抛裸 `ValueError` traceback、退出码也不是约定的 2） | `test_smart_render_missing_arg_exits_cleanly` |
+| F61 | `duplicate_variant_scope` 重名改按 `(stem, 扩展名)` 计数（原只按 stem，同变体 `v1.obj` 与 `v1.glb` 被互判重名→加错前缀）；`variant_scan._iter_source_variants` 同 stem 双格式的读数名加 `.obj/.glb` 格式标记（原 obj+glb 落同一个 `<stem>_parts.json`、后扫覆盖先扫）；`variant_select` 与 `viewer_serve`（两处）读侧对称加格式标记，否则找不到文件 | `test_same_stem_obj_and_glb_get_distinct_readout_stems`（obj+glb 出两个不同 stem，带扩展名标记） |
+| F73 | `home_shot` 默认名原 `home_shot_<资产>.png` 不含 `--tab`（同资产切 `tab=ledger` 与 `overview` 互相覆盖），且落 `reports/` 根级触发 toollint 规则 14；改 `reports/home_shot/<资产>_<tab>.png`（文件名区分 tab + 落专用子目录） | `test_home_shot_default_name_includes_tab` |
+| F27 | `file_dedup.collect_refs` 正则**前向断言**原把 `/` `\` 也列入「文件名前不能出现的字符」→路径限定引用 `refs/x.png`（`x` 前是 `/`）判不命中，副本被误判「无引用/可删」（误删风险）；前向字符类移除路径分隔符，后向断言保留（`x.png/` 是目录名、`x.png.bak` 是别的文件前缀都不算文件引用，数字前缀仍拦） | `test_file_dedup_collects_path_qualified_refs` |
+| F70 | `viewer_contract_check` 贴图页 `tex_assets` 扫描原外层 `listdir` 不分目录/文件就当候选，内层 `os.listdir(tex_root, d)` 遇贴图读数根目录下的**松散文件**（非目录）抛 `NotADirectoryError` → 整段贴图页检查崩、跑不到；加 `isdir` 过滤非目录项 | `test_viewer_contract_tex_scan_skips_loose_files` |
+
+本轮累计 17 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。F61 改了 `variant_readout_stem` 的共享判据，`test_ledger_metrics` 的存量命名用例仍全过（单格式件名不变）。
+
+## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
+
+把危害最高的 9 条（A 级假绿档）交给独立复核者重判，**9 条全部裁定「证实」，无一条证伪**。
+其中 3 条的数字要订正、2 条要补强——**这本身就是「不能采信 agent 数字」的证据**：
+
+| ID | 裁定 | 订正 / 补强 |
+|---|---|---|
+| F33 | 证实 | 行号 608 → **623**（按符号名 `if p.returncode >= 2` 重定位） |
+| F34 | 证实 | 触发面只有「直接给 `.glb` 路径」；给目录会走 `check_stage`，不受影响 |
+| F63 | 证实 | 「20/20」是快照，当前 HEAD 报 **24/24**；结论只依赖「失败读数与 ✓ 同屏」 |
+| F64 | 证实 | 三层假绿链：报告不在盘 + 0 覆盖判 PASS + rc=0 |
+| F23 | 证实（**潜伏**） | 全仓 **0 处**带空格行内块 ⇒ 机制成立但**未活跃**；触发条件 = 有人写成带空格形 |
+| F11 | 证实（**更强**） | 不是「只自陈其一」，而是**任何**自陈措辞豁免**同行全部**指针（不点名/点名别的/点名另一个，三种都豁免） |
+| F24 | 证实 | 根因在 `docs_lint.py:496` 整行兜底，不看集合词挂在哪个名字的括号里 |
+| F9 | 证实 | 键数按**真实调用形态** = **6 键**（复核报 7 键是复现形态不对，详见下） |
+| F12 | 证实 | 只在「≥2 primitive 且其一缺 JOINTS_0/WEIGHTS_0」时触发；真件是单 primitive 故不红 |
+
+### 5.1 F9 这条值得单说：**两个 agent 都算错了，而且错的方向相反**
+
+- **保全名单依赖 `--out` 已存在**：`manifest.py:595-599` 的 `old_doc` 是从 `args.out` 读旧文件的。
+  ⇒ `--out` 指向**新**文件名时 `old_doc={}` ⇒ 保全名单整个失效（那是「新建 asset.json」，不是「重导」）。
+- **deliver 的真实形态是 `--out` 覆盖已存在的 asset.json**。按该形态复验（真件拷到临时目录，不碰仓库 `asset.json`）：
+  丢 **6 键** = `archived` / `sha_stamped` / `stage` / `vrm` / `vrm_mb` / `vrm_sha`，`sha_src` `stamped`→`freeze`，
+  **`primary_outfit` 保住**（走 `manifest.py:659` 三段回退的第二段）。
+- ⇒ **主代理的「6 键」是对的，复核的「7 键」是复现形态不对**；但复核的**行号定位与根因分析全部有效**。
+  **教训：复现形态不对时，结论数出来的键数也不对——先验形态再验数字。**
+
+## 六、待复核 4 条（不标已复核的原因写在台账里）
+
+| ID | 为什么待复核 |
+|---|---|
+| R38-F62 | `animlib_extract` 的 `action_slot` 赋值在 `try/except: pass` 里 ⇒ 静默跳过，需 Blender 复现 |
+| R38-F74 | `uv_hot_check` F 段裸 `sleep(2.5)` 不等就绪 ⇒ 需真浏览器慢机场景 |
+| R38-F75 | 根因链静态确认，完整演示需真浏览器触发 JS 异常 |
+| R38-F68 | 当前无漂移故不标已复核（要等夹具漂移才显形） |
+
+**复核方法逐条写在台账 claim 的「【复核方法】」段**，可直接复制粘贴跑。
+
+## 七、给下一轮的挑法
+
+`run.py critique .` 提示：**分类表里从未被锐评覆盖过的域 = `绑定` / `动作` / `贴图`**。
+本轮 78 条几乎全在「工具 / 流程」域 ⇒ **下一轮优先挑这三个空域**，别在工具域里继续加条数。
+
+## 八、本文的纪律位
+
+- **锐评只读**：本轮**未改任何交付件、未改 `asset.json`**（AGENTS 明文）。
+- **每条都自己复算过**：子代理报的数字**一律不采信**，逐条重跑复现后才入账。
+- **数值类结论不直接采信**：涉及形变的部分回 `blender -b` 复核（本轮因此排除了几条无法回验的条目）。
+- **子代理快照不是事实**：报告里的「文件:行号」是写作时快照，动手前按符号名 grep 重定位
+  （本轮实测：F33 行号 608→623、F63 「20/20」→「24/24」——**快照漂了但结论没漂**，这才是正常情况）。
+- **复现形态要先验，再验数字**：F9 复核报「7 键」、我初稿写「6 键」，两边都对了一半——
+  差异全在「`--out` 指向新文件（新建）还是已存在的 asset.json（重导）」。
+  **形态错了，键数必然错**；先确认形态，再比数字。
+- **独立复核的价值不在于「推翻」，在于「标出哪条需要改写」**：9 条全证实，但 3 条要改数字、2 条要补根因——
+  没有这一轮，台账里就留着「20/20」「6 键」这种**当时对、现在错**的表述。
+- **并发写盘**：本轮遵守 AGENTS 的「每轮最多同时排 3 个写入 agent」；台账写入一律走
+  `critique_log.py --add-finding`（唯一入口），不手改 JSON。

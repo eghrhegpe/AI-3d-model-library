@@ -1,5 +1,10 @@
 # 715 · 多服饰断点矩阵与首轮修复（同角色第二套服装进门）
 
+> 一句话：**多服饰断点矩阵与首轮修复**：同一角色第二套服装进门时，五条链（参考图/叠加、变体读数、状态/闸门、交付、绑定）各自的单服装假设逐条列清。本轮修：`overlay --outfit` 取服装基准；`refs` 登记补 `sheet` 并明确 `--ref-art` 只写顶层、第二套走 `--ref-view`；资产卡/S0 改「顶层主指针优先、outfits 兜底」（旧逻辑把旁套当主服装）；跨生成源同名件读数/Δ 加源前缀，变体页显示资产相对路径。**纠正**：服装层内 `生成源（…）` 在 `glb_gate` 仍是 `zone=source`，不计交付。交付指针/`known_limits` 分区/版本链键的落地见 `1001`
+> 服役：现役
+> 来源：本机实跑（`test_ledger_metrics` 全套 + 合成双源夹具）
+> 状态：12-01 建
+
 日期：2026-12-01　范围：`_rigcheck/`（`run.py` overlay / `manifest.py` refs / `status_scan.py` / `variant_scan.py` / `viewer_serve.py`）+ 本文档
 前置：`138`（refs.outfits 存储 v2）、`148`（生成源命名）、`159`（服装×生成源二维）、`174`/`182`/`186`（多套服装绑定）、`713`（服装层内生成源 B 方案）
 
@@ -63,8 +68,12 @@ python _rigcheck\run.py overlay --asset 千恋万花-朝武芳乃 --outfit 私�
 # 第二套服装的立绘登记（metadata-only，不洗交付段）
 python _rigcheck\manifest.py --asset 千恋万花-朝武芳乃 --out "千恋万花-朝武芳乃\asset.json" `
   --ref-view "私服.character_art=私服\参考图\原始立绘\x.png" `
-  --ref-view "私服.views.sheet=私服\参考图\views\三视图.png"
+  --ref-view "私服.sheet=私服\参考图\views\三视图.png"
 ```
+
+> ⚠️ **别写成 `私服.views.sheet`**（本节 12-02 修正前正是这错样子）——views 是 asset.json 里的内部段名，
+> 不该进参数；manifest 的 `rsplit('.',1)` 会把 `私服.views` 整个当服装名，静默写出 `refs.outfits["私服.views"]`
+> 伪服装键（丛雨校服/居家服中招）。2026-12-02 manifest 已加守卫：服装名含点直接报错并提示正确写法。
 
 ## 四、待决策（结构层，本轮不动）
 

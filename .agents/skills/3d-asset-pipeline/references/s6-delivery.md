@@ -34,7 +34,7 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资�
 ## 验收与观感
 
 - 数字出门：`docs/001` 判据 + `_rigcheck/reports/*.json` 读数。
-- 观感固定图：`python _rigcheck\run.py shots --glb x.glb`（docs/110，用法与渲染坑）。
+- 观感固定图：`python _rigcheck\run.py shots --glb x.glb`（docs/110，用法与渲染坑；产物 `<outdir>\<glb文件名>_grid.png` 三联拼图，不带 `--outdir` 默认落 `_rigcheck\reports\shots_<glb文件名>\`）。
 - 缺陷定位：`docs/105` defect_export 三条命令 + 三叠加页，X 光看超线边挂哪根骨。
 - 控制台：`python _rigcheck\run.py serve` → http://127.0.0.1:8123。
 

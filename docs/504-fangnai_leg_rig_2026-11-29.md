@@ -1,5 +1,10 @@
 # 504 — 芳乃骨架：左右标注不一致的根因与腿骨重摆修复
 
+> 一句话：芳乃骨架左右标注不一致的根因（几何非命名）与腿骨重摆（已修并提升）
+> 服役：证据
+> 来源：本机实跑（无头）
+> 状态：11-29
+
 日期：2026-11-29　模型：ZCode MiniMax-M3.1-Flash　状态：**已修并提升进交付件**（`fangnai_sym_animated.blend/.glb`）
 
 起点是 `docs/125` §四 L3b 附带结论 3：**芳乃骨架左右标注内部不一致**
@@ -11,8 +16,8 @@
 ## 一、现象复现（先量，不猜）
 
 工具：`千恋万花-朝武芳乃/.work/side_audit.py`（本轮修，见 §五 的映射坑）。
-读数：`_rigcheck/reports/fangnai_side_audit_old.json`（旧交付件备份）与
-`fangnai_side_audit_fixed.json`（修后指针件）。
+读数：`_rigcheck/reports/fangnai_side_audit_old.json`（旧交付件备份，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——旧备份件在盘，复核可重跑 `blender -b --python 千恋万花-朝武芳乃/.work/side_audit.py -- 千恋万花-朝武芳乃/.work/backup_pre_legfix_20261129/fangnai_sym_animated.glb r.json`）与
+`fangnai_side_audit_fixed.json`（修后指针件，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——指针件在盘，复核可重跑 `blender -b --python 千恋万花-朝武芳乃/.work/side_audit.py -- 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.glb r.json`）。
 
 | 骨 | 旧件 head_x | 旧件所在侧 | 新件 head_x | 新件所在侧 |
 |---|---|---|---|---|
@@ -37,7 +42,7 @@
 
 三步取证：
 
-1. **网格下半身偏置**（`_rigcheck/reports/fangnai_leg_paths.json`）：
+1. **网格下半身偏置**（`_rigcheck/reports/fangnai_leg_paths.json`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——指针件在盘，复核可重跑 `blender -b --python 千恋万花-朝武芳乃/.work/measure_leg_paths.py -- 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.blend r.json`）：
    对踝部顶点（z<0.12）做 1D 2-means，两条腿的横向中心是 **x=+0.0119 与 x=+0.1045**
    ——**两条腿都在身体中线的 +X 一侧**，彼此相距 9.2 cm。这件是**动态站姿**（重心偏一侧的站姿），
    不是对称 T-pose。
@@ -61,7 +66,7 @@
 
 | 步 | 脚本 | 作用 |
 |---|---|---|
-| 1 | `measure_leg_paths.py` | 只测不改：网格两条腿分簇 + 逐高度带质心 → `_rigcheck/reports/fangnai_leg_paths.json` |
+| 1 | `measure_leg_paths.py` | 只测不改：网格两条腿分簇 + 逐高度带质心 → `_rigcheck/reports/fangnai_leg_paths.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——指针件在盘，复核可重跑 `blender -b --python 千恋万花-朝武芳乃/.work/measure_leg_paths.py -- 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.blend r.json`） |
 | 2 | `fix_fangnai_legs.py` | **改 metarig**（不是改 DEF 骨——DEF 带 COPY_TRANSFORMS，改了会被覆盖）：把 thigh/shin/foot/toe/heel.02 按量到的路径重摆，保持链条首尾相连 → `stageA_sym_legs.blend`；默认 dry-run，`--apply` 才落盘 |
 | 3 | `_rigcheck/tripo_stageb.py` | 公共 stageB：清场 → `rigify_generate()` → 逐岛 heat → 合并 → ≤4 影响 → 只导形变骨 |
 | 4 | `_rigcheck/fix_anim_modes.py` | 新骨的旋转模式是 Euler，而搬过来的动作是四元数键 → **Euler 骨上的四元数键被静默吞掉**，动作整段变恒定。统一成 QUATERNION |

@@ -1,5 +1,10 @@
 # 217 · 读数路径口径切换：writer 全量相对化 + 存量迁移 + 回归闸（2026-12-02）
 
+> 一句话：**读数路径口径切换**：writer 全量改 `repo_rel`（含 `seam_slip` 漏掉的 else 分支、Blender 侧 `bpy.data.filepath`、`_resolve_ptr` 连预哈希键一起改）+ 读侧对偶 `resolve()` 接 manifest/variant_scan/两个 API + `relocate_paths.py` 迁存量 **259 份/519 处**（仓外 206 处按语义保留绝对；往返测试不过就 SKIP、改写保留 mtime）+ 迁移连锁重推 37 组白模缓存 + toollint 规则 13 硬拦「读数含仓内绝对路径」
+> 服役：现役
+> 来源：干跑数=独立量数 519、复扫 0；接缝归属 7→7、`assets[].status` 差异 {}、red 0/yellow 16；闸扫描 1.69s
+> 状态：12-02 建
+
 **触发**：`215` §落地把 P3 收在「writer 切了、存量没动」。本轮补完剩下的两步——
 **存量读数迁移**（519 处）和**回归闸**（否则下次谁写一句 `os.path.abspath` 就回到原样）。
 口径规矩本体是 AGENTS「路径只写仓库相对路径」；`docs/183` 的遗留项（51% 读数含绝对路径）到本篇清账。

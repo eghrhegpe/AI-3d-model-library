@@ -1,5 +1,10 @@
 # 155 — 变体工作区重做：四版同看 / 全版矩阵 / 白模专用查看器（2026-11-30）
 
+> 一句话：**变体工作区重做（C→A→B）**：白模专用面板（不借形变页 10 开关）、四版同看（单 renderer + scissor 四象限 + 共享相机同步转/缩）、全版矩阵（y_band 五档 × 变体，suspect 占比三色，勾选制废除）；打分=分色可视化不新增指标
+> 服役：证据
+> 来源：本机实跑（CDP 三截图 + 契约闸 + a11y 13/13）
+> 状态：11-30
+
 > 主问题：用户对变体页提三条质疑——① 四变体应该同时看到、同步转/缩，现状只有单张 PNG 或单版 3D；
 > ② 「选入 Δ 对比」要勾选才能比两版，为什么不全部显示、按部位用颜色标识好坏；
 > ③ 弹出的 3D 查看器借了形变页整套 10 开关，不像人看的。
@@ -51,7 +56,7 @@
 
 **实测**（同窗口）：页头 121→51px、网格 329→55px、视口起点 **626→262px**、
 视口高 458px 完整可见（262+458=720 < 814 可用底）；矩阵下移到视口下方，滚动即看。
-截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新）。
+截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新；该机读截图已随 `docs/219` 出库、不再在库——同轮存活件为 `reports/variant_redesign_matrix.png`、`reports/variant_redesign_single_panel.png`，可重跑 `python _rigcheck/variant_redesign_check.py` 复核）。
 回归：`variant_redesign_check.py` `VERDICT: PASS`（B/C/A 三项全绿，`__vlog` 无错误）、
 契约闸 0、`node --check` 通过。
 

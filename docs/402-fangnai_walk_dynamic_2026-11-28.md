@@ -1,5 +1,10 @@
 # 朝武芳乃 walk 动态观感验证（2026-11-28）
 
+> 一句话：芳乃 walk 动画引擎侧观感验证（Godot headless，两坑）
+> 服役：证据
+> 来源：本机实跑（Godot headless）
+> 状态：11-28
+
 目的：确认「mm 数字之外，walk 动画在引擎里播起来到底像不像走路」。渲染帧在
 `千恋万花-朝武芳乃/.work/walk2_0..5.png`（Godot 4.7.2 headless + opengl3）。
 

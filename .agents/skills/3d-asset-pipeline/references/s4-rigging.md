@@ -2,7 +2,7 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [web-uv-texture](web-uv-texture.md)（S3.5 网页 UV→贴图），或 S5 明确记录为零 UV 重贴特例；
+**前置**：已完成 [s3.5-texture](s3.5-texture.md)（S3.5b 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
 网页版绑骨/动画曲线走 [tripo-rig-animation](tripo-rig-animation.md)（S4.5 外部路线）；
@@ -19,7 +19,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 
 | 路线 | 适用 | 三步 |
 |---|---|---|
-| **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
+| **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图，产物 `<outdir>\{front,side,top}.jpg`——**JPG 不是 PNG**，给 `smart_joints` 推理用，不是给用户看的图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
 | 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典（AGENTS §新资产绑骨入口 7 条踩坑） |
 
 实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
@@ -30,6 +30,41 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 件边界对齐单骨域（硬质附件/解剖拆件）→ 件→骨 1.0；跨关节长壳（裙摆/大袖/长发）→ 先拆壳，
 独立壳建 2 级骨链 + 分层 smoothstep（`docs/173-175`），焊合壳只能 band 内平滑（`docs/176`，
 判据从「位移=0」换成「边长拉伸倍数 >2× 红线」）。不判就整件 heat = 被最近骨分食，必撕。
+
+### 长壳手术（`long_shell_chain.py`）：三步走
+
+```powershell
+# ① 先列候选，不手术——默认 z 窗口常切不到高位长壳（头发 z≈0.98 > zmax 0.85）
+blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
+  --blend stageB.blend --out _tmp.blend --list-candidates
+# ② 按全表挑出真长壳的 z 带，再精确圈定（长发 z 0.61~0.98 → --zmin 0.55 --zmax 0.99）
+#    挂点按语义给：长发挂头骨 DEF-spine.006（挂 DEF-spine = 头发跟躯干转）
+blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
+  --blend stageB.blend --out stageC.blend \
+  --zmin 0.55 --zmax 0.99 --anchor DEF-spine.006 --report chain.json
+```
+
+**别靠自动启发式挑裙摆**：该工具的「被 ≥2 根 hostile 骨分食」判据对腿（4,843v）和
+躯干（6,433v）同样命中——它们**本来就该**被 spine/breast 主导，对它们做链骨手术
+= 把腿拆成链条，比不做更糟。z 窗口的作用正是排除这类壳，**要人判**。
+
+**链骨必须是 `DEF-` 前缀**：`rig_fixup.py:42` 的补权与空骨清理按 `DEF-` 前缀筛骨，
+无前缀的链骨会被漏掉（工具已默认 `DEF-shell`，`--prefix` 可改）。
+
+### 骨架原理：同一角色换装 ≠ 可复用骨架（2026-12-02 茉子忍者服 v4 实测）
+
+新服装**不能**套主线骨架。本例两脚分布轴差 90°（忍者沿 Y、骨架沿 X）、
+躯干中线偏 7cm，双足对齐残差仅 0.5mm 但躯干/头顶映射后差 190–250mm → **无刚性变换可解**。
+正解是重摆 metarig 重生成骨架，别去试相似变换（ICP/Kabsch 对两套不同衣服无效——顶点无点对应）。
+
+### 验收两条要放在 GLB 侧做
+
+`.blend` 里转 `DEF-*` 会被 FK 约束当场覆盖 → 骨跟随表在 `.blend` 侧读数恒为 0
+（`docs/102`/`175`/`176` 同族）。读数一律走导出的 GLB。
+
+**`pose_bone.matrix` 已含全局位姿**（rest 时 == `bone.matrix_local`），再乘一次
+`matrix_local` 会让 rest/posed 两侧口径不一致 → **假残差上千毫米**（实测 1003mm，
+修正后 0.00016mm）。正确写法：`arm.matrix_world @ pb.matrix`。
 
 ## 判据与归因（docs/103 / 017）
 
@@ -47,16 +82,23 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 部分顶点拿不到权重 | 最近骨补权（已内联资产 .work/） | docs/201 |
 | GLB 看着没事但 .blend 判 BLOCKED | 信 .blend，GLB 会骗人 | docs/201 |
 | .L 标签非 canonical | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
+| 长壳手术 0 候选 | z 窗口切掉了高位长壳 → `--list-candidates` 看全表 | 本卡 §长壳手术 |
+| 链骨在 GLB 里没权重 | 骨名缺 `DEF-` 前缀 → `rig_fixup.py:42` 漏掉 | 本卡 §长壳手术 |
+| 头发转头时跟躯干转 / 抬肩被带走 | 链骨挂点写死 `DEF-spine` → `--anchor DEF-spine.006` | 本卡 §长壳手术 |
+| 换装后怎么对都歪 | 刚性变换无解 → 重摆 metarig（顶点无点对应，ICP 必塌） | 本卡 §骨架原理 |
 
 ## 停止条件
 
-- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核 → 进 S5。
+- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核（产物 `<outdir>\<glb文件名>_grid.png` 三联拼图；不带 `--outdir` 默认落 `_rigcheck\reports\shots_<glb文件名>\`，复核图建议显式 `--outdir <资产>\.work\shots`）→ 进 S5。
 - 绑不动（Rigify/ARP 都试过）→ 看 `docs/100` / `docs/200` 死路记录，别死磕。
 - **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
   64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
   改善形变 ≠ 骨架已进肢体（`187` 腿骨仍报 outside），别把平滑当摆位修复。
 
 ## 详读指针
+
+文献对标（动权重/绑骨方案前先查）：`docs/007` 已验 PDF 清单（哪篇对应哪条判据；**论文只验闸门、不给 gate 答案**）·
+`docs/185` 调研范式（分层路线 + 采用边界 + 明确不采用项）· `docs/709` 缺陷判据与文献对照。
 
 `docs/003` S2 · `docs/103` 形变归因 · `docs/100` autorig 对照 · `docs/111` rigfit ·
 `docs/601` 链骨四件套 · `docs/187` 平滑边际趋平与摆位未解决 · `docs/002` 预算 · `AGENTS.md` §新资产绑骨入口。

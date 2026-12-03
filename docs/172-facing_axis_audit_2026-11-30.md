@@ -1,5 +1,10 @@
 # 172 · 朝向轴审计：OBJ 那个 90° 与「引擎正面」到底是哪个轴（2026-11-30）
 
+> 一句话：**朝向轴审计**：OBJ 导入的 90°X 是导入器默认轴转换（只负责站直）；Tripo 源本身朝 **+X**（obj/fbx 一致，FBX 进来 rot=0 也朝 +X）；六种 forward 实测，`NEGATIVE_X` 一步 = 用户手工 `X=90,Z=−90`；**8/8 交付件实测朝 +Y（=引擎 −Z，VRM 0.x）→ §七 已拍板选 A：改判据不改件，`002` 第 23 行已划掉旧「朝 +Z」，`facing.py` 的 `canonical_facing` 认 `+Y`（口径已定稿，索引旧写「待拍板」是只读到 §三 的陈述）**
+> 服役：现役
+> 来源：`facing.py` 批量 + 四向渲图（`.work/arp73/axis_cross/`）
+> 状态：11-30 定稿
+
 **触发**：用户导入 Tripo 的 OBJ 发现对象带 `旋转 X=90°`，再手补 `Z=−90°` 才"正"，
 问「是不是导出就带 90、必须手动 −90 才是引擎正面」。
 
@@ -130,11 +135,15 @@ blender -b --python .work/arp73/facing_verify.py
 | 位置 | 改动 |
 |---|---|
 | `002` 第 23 行 | 「朝 **+Z**（VRM 0.x 是 −Z）」→「朝 **−Z**（VRM 0.x 口径 = Blender 里朝 **+Y**）」，并留删除线记录原判据与改判理由 |
-| `_rigcheck/facing.py` | `canonical_facing` 由 `facing == "-Y"` 改为 **`facing == "+Y"`**；头部注释补基准说明 |
+| `_rigcheck/facing.py` | `canonical_facing` 由 `facing == "-Y"` 改为 **`facing == "+Y"`**；头部注释补基准说明。**2026-12-02 起该字段改名 `facing_spec_ok`**（旧名保留为别名）——它判的是**朝向轴**，与 `docs/125` 的「左右 canonical（`l_side`）」是两个正交量，同名会互搏（R35-F1） |
 | `facing.py` 骨名表 | 补 ARP 的 `toes_01.*` / `toe_01.*`（原来遇到 ARP 件直接判「找不到脚趾骨」，`173` 实测发现） |
 
-改完复验：8 件交付件 `facing=+Y` / `canonical_facing=true` 全绿；用户手工绑的
-`ARP绑骨成品.blend` 实测 `facing=-Y` / `canonical_facing=false` → **交付前需偏航 180°**。
+改完复验：8 件交付件 `facing=+Y` / `facing_spec_ok=true` 全绿（旧字段 `canonical_facing=true` 同值）；用户手工绑的
+`ARP绑骨成品.blend` 实测 `facing=-Y` / `facing_spec_ok=false` → **交付前需偏航 180°**。
+
+> **读法提醒（R35-F1，2026-12-02）**：`facing_spec_ok=true`（朝向轴合规）
+> **不等于**「左右标注 canonical」。8 件指针件里 7 件 `l_side` = 非canonical
+> （`docs/125` L2）——两个字段都是真值，别当成一个。
 
 > 判据翻转的代价：以后新件若朝 −Y，`facing.py` 会直接判不合规。这是对的——
 > 反向件与存量混放，比"指标差一点"难查得多。

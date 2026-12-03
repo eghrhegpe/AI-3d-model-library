@@ -1,5 +1,10 @@
 # 506 — 动作撕裂在查看器里看得见：anim_defect_export + 资产控制台接线
 
+> 一句话：动作撕裂在资产控制台里看得见（`anim_defect_export.py` + viewer 接线）
+> 服役：证据
+> 来源：本机实跑（无头 + 浏览器）
+> 状态：11-29
+
 日期：2026-11-29　资产：`千恋万花-朝武芳乃`（指针件 `fangnai_sym_animated.glb`，本轮**未改动**）
 起因：用户问「这一轮的数据在本项目的查看器里能看到吗」。
 答：**之前只能看到一半**（资产卡里有数字，看不到「哪条边、哪根骨」），本轮补上。
@@ -34,7 +39,7 @@ blender -b --python _rigcheck/anim_defect_export.py -- \
 ```
 
 > 落点现状（2026-11-30）：animdefect 与 defect 读数一律按资产分目录 `reports/defect/<资产目录名>/`（锐评 R13-F2 收尾）。
-> 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`，文件已在搬迁中 `git mv` 进上表路径（sha256 一致，见 `146` §六）。
+> 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`（该平铺位置按 `docs/219` 已清理，文件已搬迁进 `reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json`，sha256 一致，见 `146` §六；同目录另存 `animdefect_fangnai_seamverify.json`）——本节按该现存件读。
 
 口径（与 `anim_probe` / `glb_probe` 一致，不新造指标）：
 - 边长增量 **拉伸为正**，gate = 身高 × 0.9%（芳乃 9.01 mm）；

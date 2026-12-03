@@ -2,11 +2,14 @@
 
 ## 入口（先数岛定路线）
 
-网页版首版 UV/贴图先走 [web-uv-texture](web-uv-texture.md)（S3.5）；本阶段接本地精修/图集/减面，不重复网页操作。
+网页版首版：**整模**走 [s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md)；
+**拆分件**走 [mesh-split-complete](mesh-split-complete.md) → [s3.5-texture](s3.5-texture.md)（直接贴图，不展 UV）。
+本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
-python _rigcheck\glb_uv_peek.py x.glb      # GLB 数岛 + 材质数分档
+python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.json --uvmap _rigcheck\reports\uv\<资产>\x_uv.png
+   # GLB 数岛 + 材质数分档；--json/--uvmap 落 reports/uv/<资产>/，控制台 UV 页直接可见
 ```
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
@@ -37,9 +40,28 @@ python _rigcheck\glb_uv_peek.py x.glb      # GLB 数岛 + 材质数分档
 存量网面体素化 / 减面走 docs/109（5 档全 PASS，3cm 档 89KB/2218 面，两个硬前提 + 四个坑）。
 **已绑权重的资产禁止焊/减面前先查权重**（硬规矩）。
 
+## 四视图观感复核（精修落盘后必做）
+
+本地精修（手绘质感叠加、重贴、图集）改变的是**观感层**，读数闸门抓不到。精修版落盘后
+出带材质四视图，与参考图同框，**AI 不出观感结论、逐项问用户**，清单与判据口径同
+[s3.5-texture](s3.5-texture.md) §四视图观感复核（接缝错位 / 颜色跑位 / 串色非对称互叠 /
+糊低密度岛合计面积 / 四视图一致性，五项逐项三态记录）：
+
+```powershell
+python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 单版标准三视图（docs/110 只渲不判）
+blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+  --models v4-2k.glb v4-精修.glb --ref-front 参考图\views\front.png ^
+  --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 改前/改后+参考图同框
+```
+
+**期望产物（给用户看的是这两张并排）**：`<资产>\.work\shots\<glb文件名>_grid.png`（shots 三联拼图；不带 `--outdir` 默认 `_rigcheck\reports\shots_<glb文件名>\`）＋ `<资产>\.work\viewcompare\view_compare_grid.png`（改前/改后+参考图同框总拼图）。出图后 `dir` 两个 outdir 确认落盘。
+
+多版（改前 vs 精修后）同框对照是这里的关键——精修有没有把观感改坏，只有并排看得清。
+结论写回 `S3.5检查.json` 对应 `fv_*` 项，不替代读数闸门。
+
 ## 停止条件
 
-- 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）→ 进 S6。
+- 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 S6。
 - 贴图一坨（Tripo 直出常见）→ 走重贴，别硬交（docs/403 Tripo 返工账）。
 
 ## 详读指针

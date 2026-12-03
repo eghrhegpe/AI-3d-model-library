@@ -1,5 +1,10 @@
 # 108 — 体素 Q 版路线试跑（voxel-chibi-character）
 
+> 一句话：体素 Q 版路线实跑（丛雨配色版真跑通）+ 形变闸门对体素风不适用
+> 服役：现役
+> 来源：本机实跑（Node 24 + Blender 5.2）
+> 状态：11-28
+
 - **日期**：2026-11-28
 - **来源**：B 站 [BV17mykzjEQq](https://www.bilibili.com/video/BV17mykzjEQq)（Douglath，2:18，2026-11）→ 仓库 `github.com/Douglath/voxel-chibi-character`
 - **一句话**：这条路线**本机可跑、零积分、出 GLB 三分钟**，产物是 2,742 三角面 / 43 骨的顶点色体素小人；
@@ -76,10 +81,10 @@ node skills/voxel-chibi-character/scripts/scaffold.mjs <新工程> <slug> <角�
 
 闸门读数（都是本机跑出来的，不是估的）：
 
-- `python _rigcheck/glb_gate.py .../cong-rigged.glb` → **PASS**（`_rigcheck/reports/voxel_congyu_rig_gate.json`）
+- `python _rigcheck/glb_gate.py .../cong-rigged.glb` → **PASS**（`_rigcheck/reports/voxel_congyu_rig_gate.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`python _rigcheck\glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb`）
 - `python _rigcheck/run.py budget .../budget-input.json` → **BONES_LOW**：2,742 面（≤8 万 ✅）、面骨比 64（顺 ✅）、**43 骨 < 90（mobile）/ 150（pc）** ❌
 - `blender -b --python _rigcheck/glb_probe.py -- --poses` → 48 个命名姿态 **19 个超线**；单骨最坏 `coat_L` X+45° **643.74 mm**（p99 578.68，超线边 89）；
-  `hair_L_1` 84.27 mm / 77 边；`hand.L` 150.6 mm（`_rigcheck/reports/voxel_congyu_probe.json`）
+  `hair_L_1` 84.27 mm / 77 边；`hand.L` 150.6 mm（`_rigcheck/reports/voxel_congyu_probe.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck\glb_probe.py -- --glb 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb --out <out.json> --poses`）
 
 ## 三、三个坑（都踩了，各花 5–15 分钟）
 

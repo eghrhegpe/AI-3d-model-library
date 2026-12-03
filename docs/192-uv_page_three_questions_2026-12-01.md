@@ -1,5 +1,10 @@
 # 192 · UV 检查到底验证什么：三问拆轨、错尺子修正与 UV 页重排（2026-12-01）
 
+> 一句话：**UV 检查验证什么：三问拆轨 + 错尺子修正 + UV 页重排**：Tripo 四张 PBR 进 GLB 只剩三张（metallic/roughness 打包同图两通道），「必须应用才能导出」不丢原图、丢的是单通道可调；检查分三问互不覆盖——①方法（岛数 vs 200，只决定能否本地采样取色）②观感（低密度岛**合计占表面面积**与大岛最糊，决定扩 UV/写 known_limits）③成本（材质数 draw call / texel→显存 / 2 的幂）。旧 verdict 由岛数单条件决定 → 16/16 同一句红字（含对已带生成端贴图件喊「禁采样」），页面等于零信息；改面积口径后全树低密度岛最多占表面 0.081%，「N 个会糊岛」从未对应可见裂口；极差 6.9~11.7× 人人都有，故意不进主判词防常量病复发。新主判词分档 9 PASS/5 BLUR_MINOR/1 DRAWCALL_BAD。尺子修正与普查表见 `139` 四/五轮
+> 服役：现役
+> 来源：工具仓 `b4b94e3`+`98888f8`+R3；test_image_size 12/12、test_uv_verdict 13/13、uv_hot 6/6、contract 16/16、a11y 13/13、doctor 全绿（2 红为并行会话未登记脚本）
+> 状态：12-01
+
 > 缘起：用户两问——「tripo 给 4 张贴图但必须应用后才能导出，不知道 UV 贴图与实际贴上角色的区别」
 > 与「UV 图的检查看啥呢，查看器界面让人一头雾水，不知道验证什么」。
 > 第二问查下去发现**页面本身在给错数**，所以这轮实际做了三件事：修尺子 → 重定判据 → 重排页面。
@@ -27,6 +32,11 @@ UV 岛密度不均（同一张图各部位清晰度差 20 倍，`139` §二/§�
 | **① 方法** | `vt`、`uv_islands` vs 200 | 进不进得了贴图阶段；本地能不能做采样型取色 | AGENTS 岛数闸门、`602` 四条取色路线全灭 |
 | **② 观感** | 低密度岛**合计占表面面积**、大岛（≥0.5% 面积）最糊 px/m、极差 | 要不要给该部位扩 UV / 写不写 `known_limits` | `rigcheck_util` 阈值（屏幕 px/m 推导）、`165` 热区 |
 | **③ 成本** | 材质数（≈draw call）、总 texel→显存(RGBA8)、2 的幂 | 回生成端合图集 / 重出 2 的幂尺寸 | AGENTS 单图集口径、`139` §首轮 |
+
+> **①轨的岛数口径（2026-12-02 补）**：OBJ 侧 `uv_peek` rev3 起同时报 `uv_islands`（原始导出）
+> 与 `uv_islands_welded`（0.1mm 虚拟焊后）。跨版比较**只认焊后口径**：原始数会被同坐标重复顶点
+> 切碎虚高（茉子私服 v2/v3/v4 原始 2,257/2,207/2,039 → 焊后 562/630/629，排序会翻）。
+> GLB 交付件（`glb_uv_peek`）无 weld 概念，仍是单一 `uv_islands`；不要把 OBJ 焊后数与 GLB 数并排比。
 
 三条纪律性结论：
 
@@ -82,7 +92,7 @@ UV 页从「9 列一行表 + 一句固定判词」改成：**顶部主判词条�
 `test_image_size` 12/12、`test_uv_verdict` 13/13、`run.py doctor` 的 table/docslint/viewer_js_syntax/
 viewer_ai_contract/viewer_a11y_contract 全绿（唯二红项 `hy31_bind_lab` 未挂索引 + Blender 路径旁路，
 属并行会话的未登记脚本，非本轮改动）；`uv_hot_check` 6/6、`viewer_contract_check` 16/16、
-`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页）目检三块与岛图渲染正常。
+`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页，该机读截图已随 `docs/219` 出库、不再在库——可重跑 `python _rigcheck/uv_hot_check.py --asset 千恋万花-丛雨` 复核）目检三块与岛图渲染正常。
 
 ## 六、边界与余项
 

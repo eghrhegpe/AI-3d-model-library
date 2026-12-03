@@ -1,5 +1,10 @@
 # 1001 · 多服饰交付 schema：单 `asset.json` + `files.outfits`
 
+> 一句话：**多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；`deliver --outfit`/`--stamp-sha --outfit`/`--primary-outfit` 三个入口；版本链按 `(服装, stem)`
+> 服役：现役
+> 来源：本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树）
+> 状态：12-01 建
+
 日期：2026-12-01　范围：`_rigcheck/manifest.py` / `run.py` / `status_scan.py` / `normalize_asset_paths.py` + 本文档
 前置：`715` §四（D1–D3 待决策）、`716`（参考图串台修复）
 
@@ -11,6 +16,9 @@
 - 顶层 `files.blend/glb` 保留为**兼容主指针**（旧读取链、`brief`/`docgen`/`flowcheck` 不改也能跑）；
 - `files.primary_outfit` 声明顶层指针属于哪套服装；
 - `files.outfits.<服装>` 存旁套的完整交付块：`blend/glb/mb/指纹 + bind/status/generated + checks/known_limits/geometry/rig/reasons`；
+- **阶段指针按服装层**（2026-12-02 补，判据出处 `docs/1005 §七之二`）：`files.stage` = 主服装当前 S 几，
+  `files.outfits.<服装>.stage` = 该套自己的 S 几。`说明.md` 的阶段指针段降级为**人读入口**，
+  与台账不一致时 `status` 报 `STAGE_LEDGER_CONFLICT`，台账没写时报 `STAGE_LEDGER_MISSING`；
 - 顶层 `checks`/`known_limits` 只属于主服装；全资产 `status` 取各服装最坏值（`BLOCKED > PASS_WITH_LIMITS > PASS`）。
 
 服装名与 `refs.outfits.<服装>` 共用一套名字；登记立绘走 `--ref-view`，交付走 `deliver --outfit`，两轴不混。
@@ -24,6 +32,7 @@
   "blend_mb": 2.9, "glb_mb": 4.4,
   "blend_sha": "...", "glb_sha": "...", "sha_src": "freeze",
   "primary_outfit": "私服",
+  "stage": "S4",
   "outfits": {
     "校服": {
       "blend": "<资产目录>/校服/绑定成品/<文件名>.blend",
@@ -31,6 +40,7 @@
       "blend_mb": 2.8, "glb_mb": 4.1,
       "blend_sha": "...", "glb_sha": "...", "sha_src": "freeze",
       "bind": "ok", "status": "PASS_WITH_LIMITS",
+      "stage": "S4",
       "generated": "2026-12-01T...",
       "checks": {"glb_gate": {}, "deform_probe": {}, "deform_pose": {}, "anim_probe": {}},
       "known_limits": ["该套自己的超线项"],
@@ -77,11 +87,23 @@ python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stamp-sh
 
 只往 `files.outfits.校服` 的 `blend_sha/glb_sha` 写，标 `sha_src=stamped`；顶层主服装指纹不动。
 
+### 4. 固化阶段指针（按服装层）
+
+```powershell
+python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stage S4
+python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --outfit 校服 --stage S3.5
+```
+
+metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如 `S4`/`S3.5`（`S` 可省）。
+带任何交付/重建参数会拒绝（与 `--primary-outfit` 同纪律）；`--outfit` 指向不存在的块也拒绝——
+先 `deliver --outfit` 建块再写阶段，别凭空造一个只有 stage 的服装。
+重跑 `deliver` 不会洗掉 `stage`：`_file_block` 的保全键集已含它（与 `gen_*`、冻结指纹同律）。
+
 ## 四、读入口
 
 | 位置 | 行为 |
 |---|---|
-| `status_scan.scan_asset` | `files.outfits.*` 逐块验存在 + 新鲜度（冻结指纹优先）；`outfit_files` 机读；`outfit_limits_n` 记每套限制数 |
+| `status_scan.scan_asset` | `files.outfits.*` 逐块验存在 + 新鲜度（冻结指纹优先）；`outfit_files` 机读；`outfit_limits_n` 记每套限制数；`outfit_stages` 记每套 S 几，顶层 `stage_ledger` 记主服装 S 几，与 `说明.md` 手写指针不符报 `STAGE_LEDGER_CONFLICT`、缺键报 `STAGE_LEDGER_MISSING` |
 | 版本链 | `(服装, stem)` 归属：顶层 `绑定成品/` 归 `primary_outfit`，`<服装>/绑定成品/` 归该服装；`referenced` 按同名块判定，不再把两套同名件串成一条 |
 | S5 UV 覆盖 | 版本链带 `dir`，贴图件按实际服装目录找读数；缺失提示里的 GLB 路径不再硬编码顶层 |
 | `_dimensions_for` | 每套服装带 `delivered`：主服装看顶层 `files.glb`，旁套看 `files.outfits.<服装>.glb` |
@@ -95,6 +117,10 @@ python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stamp-sh
   `_overlay_ref` 主服装基准优先级。
 - `VariantReadoutNaming` 增 B4 两例：源内子目录重名 stem 判定 + `scan_asset` 真跑 v1/x、v2/x 两份读数不覆盖。
 - `test_deliver_rc.py` 通过：`--outfit` 报告命名不影响崩溃不固化的既有契约。
+- `test_stage_ledger.py` 10 项（12-02 加，阶段指针进台账那一批）：写入口三条护栏（归一化 `s3.5→S3.5`、
+  带交付参数拒、块不存在拒）+ 旁套写不脏顶层 + `_file_block` 保住 `stage` + 读出口四态
+  （缺键 / 一致不响 / 不一致 `STAGE_LEDGER_CONFLICT` / **半阶段不误红**：`说明.md` 的「当前 S 几」模板只吃整数，
+  台账写 S3.5 属手写侧表达力缺口，只出行动提示）。
 - 全树 `python _rigcheck\run.py status .` 跑通，存量无 `files.outfits` 的资产读数不变。
 
 ## 六、边界

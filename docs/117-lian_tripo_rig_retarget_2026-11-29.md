@@ -1,5 +1,10 @@
 # 117 · 莲 Tripo 三角面件：剥骨重绑 + 库存动作重定向全链实录（2026-11-29）
 
+> 一句话：莲 Tripo 三角面件全链实录：103 碎件剥骨重绑 + 三动作重定向一次跑通
+> 服役：现役
+> 来源：本机实跑（无头全链）
+> 状态：11-29
+
 **触发**：用户确认路线（重定向而非交付 Tripo 坏绑定），并问「100 个部件能绑骨吗」——本文用全链实测回答：**能，且比预想干净**。
 
 ## 链路（全在 `.work/bind_tripo/`，可复用于其余 5 资产）
@@ -49,7 +54,6 @@
 #   weld_clean.py → stageB_rigify.py → rtt_lian.py → retexture.py
 # 验收: _rigcheck/reports/{lian_rigged_probe,lian_rtt_anim_probe,lian_seam_slip,ch_lian_anim}.json
 ```
-
 
 ## 附：岛骨链试验（v2，2026-11-29 同日）——「咋加、咋检查」的完整答案
 

@@ -1,5 +1,10 @@
 # 142 — 资产控制台 2.0 施工计划书（各环节）
 
+> 一句话：**控制台 2.0 施工计划与记录**：E1–E6 环节 + D1–D5 决策点；R13 修复补记
+> 服役：证据
+> 来源：子代理调研×3 + 汇总
+> 状态：11-30 已实施
+
 > **哈希失效注（2026-12-02 实测）**：本文引用的工具仓提交 `51d0ca7` / `9179474` / `5faf82e` / `f7f058b` / `8965771` / `2db897b` 经 `git -C _rigcheck cat-file -t` 全部不可解析（2026-11-30 那次工具仓历史重写所致，处置同 `docs/151` 对 `197ceac` 的说明）。改动**内容仍在 HEAD 可验**——按文件名/函数名 grep 现版源码即可；哈希只记当时顺序，别当可追的出处。
 
 - **状态**：**已实施**（2026-11-30 E1–E5 全落；E4 工具仓 `8965771`+热修 `2db897b`，E5 走查收口进 141 §七）；施工顺序 **E1→E2→E3→E6→E4→E5**（E6 前端并入 E4 一次提交）
@@ -131,7 +136,7 @@
 
 - [x] **E1 供给补丁**（2026-11-30，工具仓 `51d0ca7`）：六处全落。实测——py_compile ×7、test_regression 13/13、芳乃 v1 零UV OBJ `uv_peek --json` 出中性判词 JSON、v1↔v2 `objdiff --json` 12 指标、`fangnai_sym_animated.glb` 岛级密度 JSON（4295 岛+worst5 世界坐标）、intake 零UV 件报「0 风险 + · 白模形态正常」；`run.py status` 重跑后 **refs 非 null 8/12 资产、model_dirs 非空 11/12**。
   - 插曲①：docslint 拦住 142 里对未建脚本 `new_asset.py` 的路径式引用（lint 按设计工作，措辞改裸名，E6 建文件后自然解禁）。
-  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照 + `reports/_verify.py`，非本线产物，特此留痕）。
+  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照（该快照按 `docs/219` 已清理，料不进库）+ `reports/_verify.py`，非本线产物，特此留痕）。
   - 遗留小项：`part_color.py:3` docstring 反斜杠转义 SyntaxWarning（旧病，与本次无关，E6 时顺手修）。
 - [x] **E2 批量登记**（2026-11-30，工具仓 `9179474`）：`variant_scan.py` 全树首跑 parts=26/diffs=31/uv=7，12 资产无 error；幂等验证（芳乃二次跑 skip=12）。落盘契约 `reports/part|uv/<资产>/` 已生效。
 - [x] **E3 后端接线**（2026-11-30，工具仓 `5faf82e`）：`/api/partmap`（芳乃 5 变体全 registered、6 diffs、旧图无 meta 不关联）、`/api/uv`（4295 岛+worst5）、`/api/intake` 结构化（读时现算 risk_lines——历史 ⚠无UV 报告归 0、岛数超标真风险保留、asset 归属 3/13）。非法 dir 回 error 不 500；status/refimgs 回归无恙。踩坑记录：Windows 同端口多实例并存截胡请求（须 netstat 找全 PID 杀干净再测）；curl --data-urlencode 在 Git Bash 按 GBK 编码中文（改 urllib 直测）。

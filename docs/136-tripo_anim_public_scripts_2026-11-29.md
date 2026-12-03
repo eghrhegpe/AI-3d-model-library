@@ -1,5 +1,10 @@
 # 136 · Tripo 线动画公共脚本：9 份手抄收敛成 2 份（哈希逐字节验过）
 
+> 一句话：Tripo 线动画公共脚本：9 份手抄收敛成 2 份（sha256 逐字节验等价）
+> 服役：现役
+> 来源：本机实跑（无头 ×9）
+> 状态：11-29
+
 > **起因**：`120` 说「5 份 `anim_*_tripo.py` 只差 6 行常量、stageB 三抄、weld_clean 多抄」——
 > 本文把其中**两组能量化收敛的**做掉，并给出**可复制的验收方法**（不是"看着一样"，是 sha256 逐字节相同）。
 
@@ -64,7 +69,7 @@ blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset �
    把循环内的 `fr = act.frame_range` 一起删了，而紧跟的 `print` 还在读 `fr` → **此后该脚本一跑即 NameError**，
    而 `py_compile` 与当时全部 toollint 规则都是绿的（语法没错，只是名字没绑）。
    崩溃点在 `save_as_mainfile`/`export_glb` **之前**，所以没产出半成品件。修复后逐件重跑，
-   **9/9 与本文登记的指纹逐字节相同**（机读件 `reports/tripo_public_scripts_recheck_2026-12-02.json`）——
+   **9/9 与本文登记的指纹逐字节相同**（机读件 `reports/tripo_public_scripts_recheck_2026-12-02.json`，该机读读数按 `docs/219` 已出库、料不进库——探针可重跑 `blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset <资产>` 复核）——
    即补回那行没有改变任何输出，只是让它重新跑得完。**§五 那条纪律这次是自己没被执行**：纪律写了「改公共脚本先跑对拍」，
    但没有闸；现已补成 toollint 规则 12（`unbound_scan.py`，见 `215` §五）。
 2. **现交付件比脚本产物多两段动画**：四件的 `绑定成品/*_sym_animated.glb` 解 `animations[]` 都是 5 段
@@ -72,7 +77,6 @@ blender -b --factory-startup --python _rigcheck\tripo_anim_apply.py -- --asset �
    多出的 `afraid_retarget`/`agree_retarget` 来自 `134`/`135` 的补齐轮，那两轮**没回头更新本脚本的配置表**。
    所以本表指纹认的是 `.work/tripo_redo/` 的 3 段产物，**与现交付指针必然不等**（丛雨 `567508f2728d` vs `ed005377a8b0`，
    芳乃/小春/芦花同形）。要一键复现现交付件得再走追加动画那两步。
-
 
 ## 四、还剩哪些手抄（下一批候选，同一套方法）
 

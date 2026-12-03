@@ -19,7 +19,7 @@
 | 朝向判不出 / front 背反了 | `tutorial-facing-axis`（判据）→ `125`、`172`、`184`§一（证据） |
 | 闸门全过却不能动 | `tutorial-rig-mesh-frame`（J1–J4）→ `129`、`503` |
 | 生成端骨能不能用 / 供应商选谁 | `tutorial-binding-routes` → `130`、`132`、`137`、`177`、`173` |
-| FBX/GLB/OBJ 格式选型 | `tutorial-texture-routes` 之外的 `s3-inspection`「格式选型口径」→ `114`、`714` |
+| FBX/GLB/OBJ 格式选型 | `s3-format-selection` → `114`、`714` |
 | 判据/闸门/工具命令 | `001-RIGCHECK.md`、`149` 下沉件、`016-tool_index` |
 | 全流程状态机 S0–S6 / 下一步 | `003-PIPELINE.md`、`900-pipeline_overview` |
 | 术语混淆（交付指针/新鲜度/两个台账） | `017-GLOSSARY.md` |
@@ -41,6 +41,9 @@
 ## 收录纪律
 
 - 经验/报告/决策一律 `docs/*.md`；`_rigcheck/reports/` 只放 json/png；资产 `说明.md` 留在资产目录。
-- 新文档落档必须在 `docs/README.md` 全量清单加一行 + 「按用途读」挂一句，索引行 ≤2 句。
+- **新文档在文件头写四行元数据，不要手写索引行**（2026-12-02 改，ADR-006 选 A）：
+  `> 一句话 / > 服役：现役|证据|归档 / > 来源 / > 状态` 紧跟 H1；`docs/README.md` 的全量清单是
+  `auto:docs-index` 生成块，由这四行拼出来（`run.py table --write` 刷）。「按用途读」仍人手写——
+  那是任务入口，不是清单副本。缺头部或在生成块外塞索引行，`docslint` 判红。
 - 历史文档里的旧名/旧结论保留原文，顶部加注记（如 708/710/711/181 的「居家服→私服」更名注记）。
 - 改完跑 `python _rigcheck\docs_lint.py`（0 问题才算收口）。

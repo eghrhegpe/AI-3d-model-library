@@ -58,14 +58,23 @@
 | R21 | 2026-11-30 | 工具、文档、流程 | 10 | 6/4/0 | 7/0/0/3 |
 | R14-2026-12-01-viewer-deform-reliability | 2026-12-01 | 工具、文档 | 12 | 12/0/0 | 12/0/0/0 |
 | R22-2026-12-01-ledger-display-reliability | 2026-12-01 | 工具、形变、文档 | 7 | 6/1/0 | 5/0/1/1 |
-| R23 | 2026-12-01 | 工具、文档、流程 | 10 | 10/0/0 | 0/0/0/10 |
+| R23 | 2026-12-01 | 工具、文档、流程 | 10 | 10/0/0 | 2/0/0/8 |
 | R24 | 2026-12-01 | 工具 | 4 | 4/0/0 | 4/0/0/0 |
 | R25 | 2026-12-01 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
-| R26 | 2026-12-01 | 工具 | 3 | 3/0/0 | 2/0/0/1 |
-| R27 | 2026-12-01 | 工具 | 2 | 2/0/0 | 1/0/0/1 |
+| R26 | 2026-12-01 | 工具 | 3 | 3/0/0 | 3/0/0/0 |
+| R27 | 2026-12-01 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
 | R28-2026-12-01-viewer-cross-view-consistency | 2026-12-01 | 工具、文档 | 14 | 14/0/0 | 10/0/0/4 |
 | R29-2026-12-01-uv-texture-decoupling-review | 2026-12-01 | 流程 | 1 | 1/0/0 | 0/1/0/0 |
 | R31 | 2026-12-02 | 工具、流程、文档 | 10 | 8/2/0 | 5/0/2/3 |
+| R32-2026-12-02-ledger-evidence-dedump | 2026-12-02 | 工具、文档 | 1 | 1/0/0 | 1/0/0/0 |
+| R33-2026-12-02-external-review | 2026-12-02 | 文档、工具、流程 | 7 | 7/0/0 | 3/0/0/4 |
+| R34-2026-12-02-doc-bloat | 2026-12-02 | 文档、流程 | 5 | 5/0/0 | 3/0/1/1 |
+| R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
+| R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
+| R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 53/0/0/27 |
+| R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
+| R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -82,7 +91,7 @@
 | R7-F18 | 文档 | 已复核 | 挂起 | AGENTS.md 395 行违反自己「只写会改变行为的规则，细节引到 docs/」的约定（:376），成了技术细节… | 计划：AGENTS.md 顶部加「目录 + 每节对应 docs 编号」，重复条目标「权威在 docs/00x」，长段落收缩为「见 docs/xxx」 |
 | R7-F19 | 流程 | 已复核 | 挂起 | ADR 验收口径不齐：ADR-003-芳乃眼部AB.md 完全无「验收口径」（decisions/README.md… | 计划：ADR-003 补「## 验收口径（拍板后必跑）」（选 B 走 run.py shots + glb_uv_peek；选 A 走 deliver 全链 + 四条闸门）；ADR-001 拆出独立段 |
 | R7-F20 | 文档 | 已复核 | 挂起 | 12 份资产说明.md 章节骨架互不一致（丛雨「现状/下一步（阶段指针）」、茉子「阶段指针」、莲「known_lim… | 计划：docs/003-PIPELINE.md 给一份 说明.md 标准骨架（机读现状/目录/阶段指针(S几+入口命令)/known_limits/历史），并把 4 份缺「阶段指针」段落的补齐 |
-| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | 计划：_animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档 |
+| R7-F21 | 文档 | 已复核 | 挂起 | 孤儿文档两篇：`_animlib/catalog.md`（被 docs/131 引用为用法+读数+禁忌，但没进 do… | 计划：_animlib/catalog.md 进 docs/README.md 清单并标「唯一不可再生资产」；unicorn_girl_rig_QC.md 迁 docs/ 编号存档（2026-12-03 该件随清仓删除，证据灭失，改为仅 catalog.md 待办） |
 | R7-F22 | 工具 | 已复核 | 挂起 | docs/505 把 `.work/anim_bone_attrib.py`/`edge_weights.py`/`… | 计划：把被文档引为「新工具/公共方法」的 .work/*.py 收敛进 _rigcheck/（precedent: worst_edges.py），docs/505 的「新工具」表改指 _rigcheck/ |
 | R7-F23 | 文档 | 已复核 | 挂起 | 面数口径混用：docs/002:80 手写「45–60k 面 / 73 骨 / 面骨比 628–821」（非生成块）… | 计划：002:80 改引用 900 生成块不手写区间；116 表头标「底模 tri（导出前）」并加「交付面数以 asset.json 为准」；108:13 标旧线 |
 | R7-F24 | 流程 | 已复核 | 挂起 | docs/900 §四 的「下一步」列是手写判断（900:99 自认「不生成」），必然随资产推进腐坏——S1 四件写… | 计划：doctor 增一条「说明.md / 900 的下一步与 status 阶段不匹配」告警（只提示不自动改写，因为下一步含决策依赖） |
@@ -120,12 +129,8 @@
 | R23-F4 | 工具 | 已复核 | 挂起 | 写路径两处小缺口：add_finding不校验证据路径存在性(critique_log.py:518只判已复核必须挂… | 计划：写时逐条os.path.exists(剥:行号后)校验evidence;加next-id助手或让--id可选自动分配 |
 | R23-F5 | 工具 | 已复核 | 挂起 | 正在跑的8123服务不含台账页：curl /api/critique实测404,进程启动早于viewer_serve… | 计划：重启8123即解(页面靠viewer.sha自述新旧,docs/146设计);AI走既定契约撞404前应先读/api/status比对sha |
 | R23-F6 | 工具 | 已复核 | 挂起 | "数值类锐评需回blender复核"在UI缺位：台账页只有tier档位(已复核/待复核/线索),无针对待复核+数值类… | 计划：给tier=待复核的数值类finding加警示标记/tooltip,呼应F1结构化后自动识别 |
-| R23-F7 | 工具 | 已复核 | 挂起 | 跨资产检索只能全文搜：api_view产出的finding无asset字段(critique_log.py:366注… | 计划：finding按evidence/landed路径反解asset名补字段,UI加资产下拉筛选,轮次行可点筛该轮 |
-| R23-F8 | 工具 | 已复核 | 挂起 | 轮次id前缀不唯一+裸id混用：23轮中6轮裸R14/R16/R18-21(无日期后缀),R14与R14-2026-… | 计划：排序认独立date字段(23/23齐全,R14两轮date分别11-30/12-01可区分);check增前缀冲突告警或统一带日期后缀 |
 | R23-F9 | 工具 | 已复核 | 挂起 | a11y运行时校验零覆盖台账页：grep crit/ledger在viewer_a11y_check.py命中0(同… | 计划：给a11y脚本补crit页检查(筛选select可达性/搜索框label/表格语义) |
 | R23-F10 | 流程 | 已复核 | 挂起 | AGENTS两条成文规矩零工具化：数值类锐评不直接采信须回blender-b复核、锐评只读不得改交付件——grep … | 计划：R6-F5同族悬案:是否在写路径加数值类须blender证据的软提示,待拍板(不自动拦截,属决策依赖) |
-| R26-F2 | 工具 | 已复核 | 挂起 | 形变页『指针件↔所读读数』系统性漂移 + 8/8 全 sample-only：reports/defect/ 实盘仅… | 计划：① 8 件按指针 GLB 逐件重出 defect 全量真值读数（本轮已收口莲 543.7mm / 芳乃 313.5mm 两件指针线）；② matchAssetDefect 的 mtime 最新回退加『指针件优先』硬规则（需查 196 会话是否已在改匹配链，避免撞 WIP）；③ defect_ 前缀排除 animdefect_ 导致全量真值不可见的口径问题单列 |
-| R27-F2 | 工具 | 已复核 | 挂起 | matchAssetDefect 的『精确指针 stem 优先』规则会把某件钉死在旧 sample-only 读数上… | 计划：matchAssetDefect 加『指针件 + 全量真值（seam_worst_mm 在场）优先』硬规则：同 stem 精确匹配里再比 caliber（全量 > sample-only），否则旧 sample-only 精确 stem 件永远压住新全量件。前置：196 会话 app.js WIP 已 idle 但其改动未提交，需先确认 196 是否已提交/放弃，再动 app.js（R26-F2 plan② 同源） |
 | R28-F2 | 文档 | 已复核 | 挂起 | 阶段轴三套口径并存：台账帮助写「素材S0→变体S1→形变S2–S3→动作S4→UV S5」，rail 与 PAGE_… | 计划：帮助文案按 STAGE_MIN 生成或改为引用教程层单一事实源。 |
 | R28-F4 | 工具 | 已复核 | 挂起 | 处置优先级两套编码：app.js 手写 PART_ACTION_WEIGHT 4/3/2/1/1/0，生成件 rea… | 计划：排序权重由 FLAG_SPEC.rank 派生，别再手抄第二张优先级表。 |
 | R28-F5 | 工具 | 已复核 | 挂起 | UV 热区身高带标签按 k*20+2% 等分排布，而同页 BAND_EDGES=[0,.20,.45,.70,.85… | 计划：标签 bottom 由 BAND_EDGES 中点而非等分索引计算。 |
@@ -133,6 +138,44 @@
 | R31-F5 | 工具 | 已复核 | 挂起 | stdout 仍是编排层的摘要通道：1,043 处 print / 0 处 logging，DIGEST+keep … | 计划：给探针定结果 schema（单一 writer + 版本字段），同时收掉 DIGEST/keep 与各写各的落盘；工作量比本轮三件大一个量级，另开一轮 |
 | R31-F6 | 工具 | 待复核 | 挂起 | 编排台账覆盖率 10%：TOOLS 登记 15 / 盘上 144 件（未收编 88、疑似重复 1）；142 件平铺仓… | 计划：先收编 run.py 实际驱动的常用件再谈包化；包化要把 142 件全搬一遍，收益不抵本轮成本——规则 15 已把「宿主可见性」这个真痛点先接住 |
 | R31-F7 | 工具 | 待复核 | 挂起 | 查看器模块化只搬走 14.4%：app.js 4,035 行 vs js/*.js 合计 681 行，顶层 let/… | 计划：按渲染域再切（形变页/变体页/UV 页），每切一块把 curAsset/D/stat 等顶层可变状态收进显式 store；前置条件是 defect_viewer 契约闸随迁移更新 |
+| R33-F4 | 流程 | 已复核 | 挂起 | S6=0 是产品定义缺口，不是普通待办；继续扩 S0-S1 供给只会扩大中间件库存 | 计划：先做垂直样板：一个角色+一个平台+一套动作+完整通过；建议 VRM 单角色样板补齐 Humanoid/blink/物理/单图集/引擎验收；与 ADR-001 合并拍板 |
+| R33-F5 | 工具 | 已复核 | 挂起 | 验收体系容易形成'自制尺子、自己判卷、自己解释成绩'：单骨极限旋转测试多但真实动作覆盖不足，极限姿态不合格可写进 k… | 计划：验收分三类：结构完整性 / 用途适配性 / 质量回归；增加真实动作集、典型镜头视觉检查、外部商用样本、目标引擎运行验收 |
+| R33-F6 | 工具 | 已复核 | 挂起 | 工具链是'脚本群岛'：大量 Python 平铺、每个脚本自己处理 sys.path、上千处 print 无统一 lo… | 计划：先做三个基础抽象：ProbeResult / ReportWriter / AssetRelease；按领域拆目录 probe/pipeline/release/viewer/governance/tests；保留 run.py 作为薄 CLI；与 docs/220 既有 backlog 合并 |
+| R33-F7 | 流程 | 已复核 | 挂起 | 三仓设计把'物理路径不变'误认为'系统没有拆分'：版本、提交、恢复和引用关系都拆开了，对 AI 自动操作尤其昂贵 | 计划：收成单工程仓：文档+工具+manifest+测试+轻量验收摘要统一版本管理；大二进制继续外部存储；用 manifest 记录内容哈希；与 ADR-005 合并拍板 |
+| R34-F4 | 文档 | 已复核 | 挂起 | 跨文档重复集中在 5 条高频主题墙（朝向 6 篇/焊接 3 篇/UV岛壳 4 篇/姿态通道 3 篇/ARP分件 4 … | 计划：不重写旧文（违背改判留痕）；在高频主题墙最早一篇头部加「后续判据索引」生成块，由 table --write 回填 |
+| R35-F3 | 文档 | 已复核 | 挂起 | 八件镜像取证的主证据指针已死：docs/125:120/:137 把 _rigcheck/reports/mirro… | 计划：125:120 与 :137 两处已改：证据指针改指现存可点的 reports/mirror_forensics/ 八张对照图，正文明写「机读读数已按 docs/219 出库、结论按已转述读」。余项：八件结论整体复核一次（重跑地标法取证、按 219 判据归档 dump），或明确降级为目视结论——需另开一轮 |
+| R38-F2 | 工具 | 已复核 | 挂起 | G10 组的 uv_hot_check.py / vtabs_config_check.py / render_re… | — |
+| R38-F4 | 工具 | 已复核 | 挂起 | viewer_serve 的 POST /api/ref-art 端点：req['rel'] 声称是「仓库内相对路径… | — |
+| R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
+| R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
+| R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
+| R38-F15 | 工具 | 已复核 | 挂起 | anim_probe / worst_edges / anim_defect_export / frame_wors… | — |
+| R38-F19 | 工具 | 已复核 | 挂起 | viewer_serve 的 GET /api/refimgs?dir= 无仓库内路径约束，可越出仓库根扫描图片：h… | — |
+| R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
+| R38-F22 | 工具 | 已复核 | 挂起 | frame_worst.py 的动作编排漏掉 NLA 静音与清姿态，读到的可能是『别的动作残留』而非指定帧：line… | — |
+| R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
+| R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
+| R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
+| R38-F39 | 工具 | 已复核 | 挂起 | run.py texture 的【使用错误】与【结构硬伤】同用退出码 1，使用者无法区分。cmd_texture（r… | — |
+| R38-F40 | 工具 | 已复核 | 挂起 | status_scan 的 backup_manifest 清单是**模块级永不变**的缓存 → 同进程内后续的 s… | — |
+| R38-F44 | 工具 | 已复核 | 挂起 | selfint_peek.sweep_pairs 每三角形候选对上限 4000 且**静默丢弃**真实候选 → 自交… | — |
+| R38-F48 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek.overlap_area 的 SAT 分离轴把『共顶点/共边三角形』判为重叠… | — |
+| R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
+| R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
+| R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
+| R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
+| R38-F64 | 工具 | 已复核 | 挂起 | test_anim_side 恒「0/0 覆盖率 + S1 判定 PASS」——它要的 GLB 侧报告**永远不在盘… | — |
+| R38-F68 | 工具 | 已复核 | 挂起 | test_stage_strategies._name_stage 是生产 status_scan._stage_o… | — |
+| R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
+| R38-F69 | 工具 | 已复核 | 挂起 | uv_hot_check.py 的空态检查 F 段：JS 异常被 cdp.ev 吞成 None 后直接下标 → Ty… | — |
+| R38-F74 | 工具 | 待复核 | 挂起 | uv_hot_check.py 的 F 段**不等就绪标志**（裸 sleep 2.5s），把『页面未就绪』误判成『… | — |
+| R38-F75 | 工具 | 待复核 | 挂起 | cdp_harness.Cdp.ev 的默认 on_error="value" 把『页面 JS 抛错』与『求值成功但… | — |
+| R38-F78 | 工具 | 已复核 | 挂起 | test_variant_scan 的 5 个候选策略与**服装层化后的资产树不匹配** —— 真树 12 件 × … | — |
+| R39-F1 | 工具 | 已复核 | 挂起 | 冻结读数不记规则版本，判据一改全部旧读数静默作废，status 查不出。实测：glb_gate.py:432-435… | 计划：落地 docs/738 §四方案 A：manifest 抄 tool_rev/src_sha256；rig_families 加 RIG_FAMILIES_REV 并入 glb_gate 的 tool_rev；probe_deform/anim_probe 加 PROBE_REV；status 出黄旗；toollint 规则 16 扩到 asset.json 的 checks。 |
+| R39-F2 | 形变 | 已复核 | 挂起 | 形变闸门判据零判别力：8/8 交付件全红，超线率 32.19%–76.03%（丛雨 61.19/茉子 59.36/芳… | 计划：落地 docs/738 §四方案 B：量级横向比（面数归一）+ 同资产 vs 上一版 peak_mm 报告项；known_limits 门槛不动（否则 LIMITS_WASHED 假红）；与 R33-F3 五态分解合并拍板，不另起相对阈值。 |
+| R39-F3 | 工具 | 已复核 | 挂起 | budget 闸门口径自相矛盾：(a) 重复计数——run.py:62 用 root.rglob('asset.js… | 计划：rglob 排除 _rigcheck/.work/（或只认资产根的 asset.json）；对齐退出码与文案：要么 budget 明确不是闸门（退出码 0 + 黄旗），要么升格为闸门并写清口径。 |
+| R39-F4 | 工具 | 已复核 | 挂起 | E 层「存档层」永不退役：docs/016 E 层点名 46 个、盘上在 35 个、已死 11 个（1 个脚本 db… | 计划：按 docs/738 §四方案 C 分档处置：A 档进 run.py 子命令 / B 档进 TOOLS 台账 / C 档退役进 legacy；016 的 E 层改写成已退役清单 + docs 编号；toollint tools-registry 改硬红防复发。 |
+| R39-F5 | 流程 | 已复核 | 挂起 | 产物目录的「维」没分开（前四个病灶都量不到的第五类臃肿）：8/8 交付件的 绑定成品/ 全是平铺，合计 107 个文… | 计划：按 docs/738 §四方案 F 分阶段：先立目录规约 + status 出黄旗 LAYOUT_FLAT；deliver 新件默认写 绑定成品/<服装>/<线>/ 且新件不经过平铺；存量只在『该资产要出第二套服装』时按需迁并同步改指针（迁移动机=业务需要，不是大扫除）；ARP 遗留移进该资产 .work/。不做一次性全迁 8 件。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -143,12 +186,12 @@
 |---|---|---|
 | 结构 | 3 | 0 |
 | 绑定 | 0 | 0 |
-| 形变 | 1 | 0 |
+| 形变 | 4 | 1 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 52 | 12 |
-| 工具 | 181 | 40 |
-| 流程 | 20 | 7 |
+| 文档 | 68 | 14 |
+| 工具 | 276 | 67 |
+| 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 

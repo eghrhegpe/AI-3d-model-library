@@ -1,5 +1,10 @@
 # 214 · reports/ 盘上清理账与子代理读数证伪（2026-12-01 深夜 — 12-02）
 
+> 一句话：**reports/ 盘上清理账（1.44GB→604MB）**：删零引用 `.blend1` 162MB、删**已合成**的 5 组帧序列 200.8MB、ARP/graft 四个大件 417MB 迁 `legacy/lian_graft/`（有活读取方，只能迁不能删）。附子代理读数证伪三条（14组→5组、`e1/` 非空是别人在制品、layout 两 json 已不存在）与一条证据链断裂待拍板（`own24` 基件目录已丢，JSON 已还原不擅自重算）
+> 服役：现役
+> 来源：逐组同名 gif/mp4 校验 + `graft_summary` 重跑 joint 数一致 + `git ls-files` 509 不变
+> 状态：12-02 建
+
 ## 一、结论先给：1.44 GB → 604 MB
 
 `_rigcheck/reports/` 盘上 **1.44 GB / 1,645 文件**，git 只跟踪 509 个 ≈9 MB——
@@ -33,7 +38,7 @@
 | 分片说 | 实测 | 后果 |
 |---|---|---|
 | 「anim_video 14 组已合成，帧序列 ≈219 MB」 | **5 组 / 200.8 MB**（逐组按同名 gif+mp4 判） | 若照抄，会删掉 9 组**唯一**视觉证据 |
-| 「根 `reports/e1/` 是空目录」 | **非空**：`fixcheck.json` / `fixcheck_parts.json` / `fixcheck_front.png`（610 KB，mtime 当日 00:33） | 属并行会话在制品；差点被当垃圾 rmdir |
+| 「根 `reports/e1/` 是空目录」 | **非空**：`fixcheck.json`（该件已按 `docs/219` 出库、**文件已删**）/ `fixcheck_parts.json`（**文件已删**，同因）/ `fixcheck_front.png`（610 KB，mtime 当日 00:33，仍在盘） | 属并行会话在制品；差点被当垃圾 rmdir。**结论仍成立**（`e1/` 至今非空，PNG 还在），只是那两份 JSON 已被清出 |
 | 「`layout_final.json` 与 `layout_now.json` md5 相同」 | **两文件已不存在**，盘上只剩 `layout_20261128.json` | 该项作废；并行会话在这一小时内自己动过 |
 | 「`_graft_lian.blend1` 162 MB 零引用」 | 属实（169,428,810 B，grep 零命中） | 已删 |
 
@@ -47,7 +52,7 @@
 重跑 `graft_summary.py` 时发现 `own24` 行 `joints` 由 24 变 `null`：
 `CASES` 里 `../../永不枯萎的世界与终焉之花-莲/生成基础建模/莲-50k-最终绑定.glb` **整个目录已不在盘** <!--dangling-ok-->
 （该资产现有 `常服/`、`生成源（tripo3d-p2）/`、`绑定成品/`，无 `生成基础建模/`）。
-即 HEAD 版本早就是死路径，只是 `reports/autorig_graft_summary.json` 冻结着迁移前的读数没暴露。
+即 HEAD 版本早就是死路径，只是 `reports/autorig_graft_summary.json`（该机读读数已按 219 清理、不再在库）冻结着迁移前的读数没暴露。
 
 当轮处置：**不把 JSON 留在重算结果上**——把该字段还原成 HEAD 内容（`git diff` 对该文件为空），
 不拿「文件被挪走」当理由悄悄改掉一张进过文档的对照表；拍板留给下一轮。

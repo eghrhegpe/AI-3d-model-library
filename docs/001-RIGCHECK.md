@@ -1,5 +1,10 @@
 # rigcheck — 3D 资产出库闸门
 
+> 一句话：**闸门手册**：三步用法、判据口径、五条检测、`.blend` vs GLB、`run.py` 各子命令
+> 服役：现役
+> 来源：本机工具链实测
+> 状态：11-28 从 `_rigcheck/README.md` 迁入
+
 **本文是这份手册的唯一位置**（2026-11-28 从 `_rigcheck/README.md` 迁来；那里现在只剩 10 行指针）。
 工具本体在 `D:\GameDev\assets-3d-model\_rigcheck\`（就在资产树里，进 3D 目录就能跑；自带 git）。
 本文提到的 `reports/xxx.json`、`reports/xxx.png` 都是 `_rigcheck/reports/` 下的数据；
@@ -144,8 +149,6 @@ gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在
 **尚未并入 `run.py` 的 pass/fail**：阈值还没标定。现在能确定的是量级分档——
 同壳错位：丛雨 384 / 独角兽 38 / 耀星与莲 0；跨件错位：68–96 mm 对分件资产是常态。
 先把「同壳 > gate」当红线、「跨件 > gate」当待看图项，等阈值定了再进 `deliver`。
-
-
 
 ## 量哪个文件：`.blend` 还是 GLB
 
@@ -386,7 +389,6 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 其余：零 UV、零材质（`mtllib` 指向的 `.mtl` 一个都不在）、绕向冲突边 71–228、焊后非流形 250–879。
 完整读数与修复顺序见 `docs/400-honami_obj_health_2026-11-28.md`。
 
-
 ## 备份与校验（不进 git 的那部分）
 
 `_rigcheck/`（脚本 + `reports/*.json|png`）和根仓库（`*.md` + `asset.json`）都只收文本。
@@ -489,7 +491,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 
 ### 对照：商用良好模型在本探针下的样子
 
-数字在 `reports/pmx_roundtrip_vs_ours.json`：
+数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb_probe.py --poses` 出同口径读数）：
 
 | 样本 | 面/骨 | 单骨失败 | 单骨最坏 | 复合失败/48 | 复合最坏 | 超线边 |
 |---|---|---|---|---|---|---|

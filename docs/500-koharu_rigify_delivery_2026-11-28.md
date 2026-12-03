@@ -1,5 +1,10 @@
 # 鞍马小春 · Rigify 绑骨交付实测（2026-11-28）
 
+> 一句话：小春绑骨交付实测：5.2 metarig 无 neck/head + 链式摆位 + 删 face 子树
+> 服役：证据
+> 来源：本机实跑
+> 状态：11-28
+
 `ch_koharu` 从生成件到 `PASS_WITH_LIMITS` 的完整记录。手法沿用 `300-matsuri_rigify_trial_2026-11-27.md`
 （逐骨摆位）与 `400-honami_obj_health_2026-11-28.md`（OBJ 入场），本篇只记**新增的、会改变下一步做法的结论**。
 

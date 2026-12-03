@@ -1,10 +1,12 @@
-# 白名单：只跟踪文档与每资产的 asset.json，其余一律不进版本库。
+# 白名单：只跟踪文档与每资产的 asset.json/素材.json，其余一律不进版本库。
 # 12 GB 的 .blend/.glb 走备份盘 + _rigcheck/reports/backup_manifest.sha256，不进 git（全量快照会爆）。
 *
 !*/
 !*.md
 !asset.json
+!素材.json
 !.gitignore
+!.gitattributes
 
 # 例外：依赖目录与独立仓库一律不进本库（_rigcheck 自带 git，另有历史）
 # .zcode/ 必须写在这里：白名单的 !*.md 会放行任意层级的 .md，ZCode 计划书正好命中
@@ -25,3 +27,9 @@ upstream/
 # 备份夹内含每件资产的旧 asset.json/说明.md，若进库 = 同一资产两份互相矛盾状态（AGENTS 目录约定），
 # 故整夹退出版本控制；物理保留在盘上当快照，12 GB 模型也不该进 git。
 资产工作台改造第二环，重构资产区结构设计，模型备份/
+
+# 六仓嵌套仓（2026-12-03）：各自独立 git，不进主仓索引
+rigcheck-assets/
+rigcheck-binding/
+rigcheck-dist/
+rigcheck-open/

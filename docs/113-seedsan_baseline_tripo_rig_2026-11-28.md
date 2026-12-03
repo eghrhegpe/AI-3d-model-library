@@ -1,5 +1,10 @@
 # 112 — 权威基线 Seed-san 实测 + Tripo 自带绑定的探针判词
 
+> 一句话：权威形变基线 Seed-san（探针口径被校准）+ Tripo 自带绑定判词
+> 服役：现役
+> 来源：本机实跑（Blender 5.2）
+> 状态：11-28
+
 - **日期**：2026-11-28
 - **背景**：莲走「Tripo 三角面 → 部件拆分 → 逐件贴图」重生成，产物 `_带动作.glb` 自带 42 骨 + 3 条动画。
   用户问「绑权重会不会对着错误的数据狂奔，有没有权威模型做参考」→ 引入 VRM 联盟官方 CC0 样本
@@ -16,7 +21,7 @@
 
 ## 探针对比（`glb_probe.py --poses`，同一探针同一口径）
 
-读数：`_rigcheck/reports/seedsan_baseline_probe.json`、`lian_tri_anim_probe_v2.json`。
+读数：`_rigcheck/reports/seedsan_baseline_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --factory-startup --python _rigcheck\glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out <out.json> --poses`）、`lian_tri_anim_probe_v2.json`。
 
 | 指标 | Seed-san（1.58 m，gate 14.2 mm） | 莲 Tripo（1.0 m，gate 9.0 mm） |
 |---|---|---|

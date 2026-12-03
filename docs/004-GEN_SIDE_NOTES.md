@@ -1,5 +1,10 @@
 # WorkBuddy 内置 3D 生成 · 接口实测记录
 
+> 一句话：生成侧入口实测：输入互斥、ViewType 白名单、多视图限制
+> 服役：现役
+> 来源：本机调用 WorkBuddy 3D 接口
+> 状态：11-28 迁入
+
 日期：2026-11-27　任务：鞍马小春 T 姿势资产生成
 工具：`C:\Users\zhujieling11\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\resources\plugins\workbuddy-builtin\skills\buddy-multimodal-generation\scripts\buddy-multimodal-generation.py`
 

@@ -1,5 +1,10 @@
 # smart_metarig 试点：ARP AI 关节检测自动化 metarig 摆位（2026-11-28 常陆茉子实测）
 
+> 一句话：ARP AI 关节检测自动化 metarig 摆位试点（茉子）+ random_pairs 不可复现
+> 服役：现役
+> 来源：本机实跑
+> 状态：11-28
+
 ## 一句话
 
 ARP 3.79 AI 包（三视图 CNN 关键点）被拆出来当**关节定位器**接入 Rigify metarig
@@ -32,7 +37,7 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- --in <obj> --joint
 
 - 中位误差 30–45mm；骨盆 24 / 颈 21 / 肩 30 / 肘 43 / 腕 42 / 大腿 25 / 踝 48mm
 - **侧别必须交换**：ARP 的 `left_*` 读数落在 stageA 帧 −X（对应 GT `.R`）。
-  直配误差 100–600mm，交换后 30–45mm（两种都算过，见 `_rigcheck/reports/smart_metarig_matsuri_joints.json`）
+  直配误差 100–600mm，交换后 30–45mm（两种都算过，见 `_rigcheck/reports/smart_metarig_matsuri_joints.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`smart_joints.py --views <smart_render 输出目录> --out joints.json` 出关节读数）
 - **膝与踝的「大误差」其实是 GT 错**：GT 膝 z=0.42（裙下大腿）、踝 z=0.10（靴筒），
   AI 膝 z=0.31 才是真实膝弯（股骨:胫骨≈1:1，侧视图画线目检 `side_kneelines.png` 裁决）。
   修长靴/长裙角色时**不要**拿关节级误差去"修正" AI 读数——先画线目检
