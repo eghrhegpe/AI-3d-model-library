@@ -4,8 +4,8 @@
   "source": "",
   "generated": "2026-11-29T17:42:24+08:00",
   "files": {
-    "blend": "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.blend",
-    "glb": "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb",
+    "blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.blend",
+    "glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.glb",
     "blend_mb": 3.1,
     "glb_mb": 9.9,
     "blend_sha": "8ed1a103d30f9654d32eecb6259ec3bf16fc59bbc11955f96e5d43d20707842d",
@@ -13,7 +13,23 @@
     "sha_src": "stamped",
     "sha_stamped": "2026-12-01T07:59:15+08:00",
     "primary_outfit": "和服",
-    "stage": "S4"
+    "stage": "S4",
+    "archived": {
+      "千恋万花-鞍马小春/绑定成品/koharu_animated.blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_animated.blend",
+      "千恋万花-鞍马小春/绑定成品/koharu_animated.glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_animated.glb",
+      "千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_rigged_v2.blend",
+      "千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_rigged_v2.glb",
+      "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.blend",
+      "千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_sym_animated.glb",
+      "千恋万花-鞍马小春/绑定成品/koharu_textured_pbr.blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_textured_pbr.blend",
+      "千恋万花-鞍马小春/绑定成品/koharu_textured_pbr.glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_textured_pbr.glb",
+      "千恋万花-鞍马小春/绑定成品/koharu_tripo_animated.blend": "千恋万花-鞍马小春/和服/绑定成品/koharu_tripo_animated.blend",
+      "千恋万花-鞍马小春/绑定成品/koharu_tripo_animated.glb": "千恋万花-鞍马小春/和服/绑定成品/koharu_tripo_animated.glb",
+      "千恋万花-鞍马小春/参考图/": "千恋万花-鞍马小春/和服/参考图/",
+      "千恋万花-鞍马小春/生成源（tripo3d-p2）/": "千恋万花-鞍马小春/和服/生成源（tripo3d-p2）/",
+      "千恋万花-鞍马小春/生成源（混元3d-3.1）/": "千恋万花-鞍马小春/和服/生成源（混元3d-3.1）/",
+      "千恋万花-鞍马小春/绑定成品/": "千恋万花-鞍马小春/和服/绑定成品/"
+    }
   },
   "bind": "ok",
   "known_limits": [

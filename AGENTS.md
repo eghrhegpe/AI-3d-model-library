@@ -379,6 +379,15 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
 
 - 脚本只进 `_rigcheck/`；**文档一律进 `docs/`**；`_rigcheck/reports/` 只放数据，不再放 `*.md`。
   资产目录里只放资产、`asset.json`、该资产的 `说明.md`。
+- **新交付件落 `绑定成品/<服装>/<生成线>/`**（2026-12-03，`docs/738` 方案 F）：平铺目录把「服装 × 生成线 × 版本」三维压在一层，
+  是「文件名 ≠ 指针」那条硬规矩的来源；`status` 报 `LAYOUT_FLAT` 黄旗，**老件不迁**（指针逐位不动），
+  只在要出第二套服装时按需搬 + 同步改指针；落点算 `python _rigcheck\deliver_layout.py --asset X --outfit Y --line Z`。
+- **判据版本随读数固化**（2026-12-03，`docs/738` 方案 A）：探针产出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，
+  `status` 比对当前判据版本，不一致报 `RULE_REV_OLD` 黄旗（缺版本号报 `RULE_REV_UNKNOWN`）；
+  **改判据常量必 bump 对应 `*_REV`**（单源在 `rigcheck_util.RULE_SOURCES`），否则旧读数静默过期——黄旗不是红闸（判词过期、数值仍有效）。
+- **形变判词看「量级」不看「率」**（2026-12-03，`docs/738` 方案 B）：跨件比 `over_total` 先归一面数（边/千面），
+  回归只比**同资产同骨架**的上一版 `peak_mm`；失败率不进验收（`docs/149:33` 量纲禁令），
+  报告项跑 `python _rigcheck\magnitude.py`（不改交付结论）。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 个历史件，基线 `reports_root_baseline.py`，`toollint` 规则 14 硬拦新增）：
   新读数只进 `defect/<资产>/ · part/<资产>/ · <资产>_parts/`（S1 分色渲染约定件），跨资产一次性件进 `legacy/`——根级只减不增（`docs/218`）。
 - `AGENTS.md` 只写会改变行为的规则（一行触发器 + 指针），证据细节落 `docs/`。

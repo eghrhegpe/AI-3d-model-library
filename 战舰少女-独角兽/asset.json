@@ -4,8 +4,8 @@
   "source": "",
   "generated": "2026-11-29T10:20:24+08:00",
   "files": {
-    "blend": "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.blend",
-    "glb": "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.glb",
+    "blend": "战舰少女-独角兽/常服/绑定成品/unicorn_tripo_animated.blend",
+    "glb": "战舰少女-独角兽/常服/绑定成品/unicorn_tripo_animated.glb",
     "blend_mb": 5.8,
     "glb_mb": 5.4,
     "blend_sha": "46c9f983e8c6c306526398371cc365c58fa7032987990bac0de94487a5280d5e",
@@ -13,7 +13,21 @@
     "sha_src": "stamped",
     "sha_stamped": "2026-12-01T07:59:15+08:00",
     "primary_outfit": "常服",
-    "stage": "S4"
+    "stage": "S4",
+    "archived": {
+      "战舰少女-独角兽/绑定成品/unicorn_girl_animated.blend": "战舰少女-独角兽/常服/绑定成品/unicorn_girl_animated.blend",
+      "战舰少女-独角兽/绑定成品/unicorn_girl_animated.glb": "战舰少女-独角兽/常服/绑定成品/unicorn_girl_animated.glb",
+      "战舰少女-独角兽/绑定成品/unicorn_girl_rigged.blend": "战舰少女-独角兽/常服/绑定成品/unicorn_girl_rigged.blend",
+      "战舰少女-独角兽/绑定成品/unicorn_girl_rigged.glb": "战舰少女-独角兽/常服/绑定成品/unicorn_girl_rigged.glb",
+      "战舰少女-独角兽/绑定成品/unicorn_girl_rigged_v7.blend": "战舰少女-独角兽/常服/绑定成品/unicorn_girl_rigged_v7.blend",
+      "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.blend": "战舰少女-独角兽/常服/绑定成品/unicorn_tripo_animated.blend",
+      "战舰少女-独角兽/绑定成品/unicorn_tripo_animated.glb": "战舰少女-独角兽/常服/绑定成品/unicorn_tripo_animated.glb",
+      "战舰少女-独角兽/参考图/": "战舰少女-独角兽/常服/参考图/",
+      "战舰少女-独角兽/生成源（tripo3d-p2）/": "战舰少女-独角兽/常服/生成源（tripo3d-p2）/",
+      "战舰少女-独角兽/生成源（混元3d-3.1）/": "战舰少女-独角兽/常服/生成源（混元3d-3.1）/",
+      "战舰少女-独角兽/生成源（混元3d-图生低模 - V3.0）/": "战舰少女-独角兽/常服/生成源（混元3d-图生低模 - V3.0）/",
+      "战舰少女-独角兽/绑定成品/": "战舰少女-独角兽/常服/绑定成品/"
+    }
   },
   "bind": "ok",
   "known_limits": [
