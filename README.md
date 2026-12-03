@@ -157,7 +157,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->176<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->177<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
