@@ -25,7 +25,7 @@
 | 千恋万花-鞍马小春 | PASS_WITH_LIMITS | 59,968 | 73 | `koharu_sym_animated.glb` |
 | 千恋万花-马庭芦花 | PASS_WITH_LIMITS | 52,158 | 73 | `luhua_sym_animated.glb` |
 | 战舰少女-独角兽 | PASS_WITH_LIMITS | 45,824 | 73 | `unicorn_tripo_animated.glb` |
-| 樱花云-所长 | 素材 | 59,938 | — | — |
+| 樱花云-所长 | 未出库 | 59,938 | — | — |
 | 永不枯萎的世界与终焉之花-莲 | PASS_WITH_LIMITS | 48,248 | 73 | `lian_tri_atlas_animated.glb` |
 | 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
 | 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
@@ -157,7 +157,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->175<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->176<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

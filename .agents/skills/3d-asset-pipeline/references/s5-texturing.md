@@ -8,7 +8,8 @@
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
-python _rigcheck\glb_uv_peek.py x.glb      # GLB 数岛 + 材质数分档
+python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.json --uvmap _rigcheck\reports\uv\<资产>\x_uv.png
+   # GLB 数岛 + 材质数分档；--json/--uvmap 落 reports/uv/<资产>/，控制台 UV 页直接可见
 ```
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。

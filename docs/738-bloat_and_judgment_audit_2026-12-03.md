@@ -522,6 +522,15 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 | **R38-F10** | `toollint` 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量** ⇒ 仓 clone 到别处后，仓内绝对路径**全体漏检** | 删常量，改 `_repo_prefixes(root)` **运行时算**（含 Windows 短名/长名两形态；`resolve()` 与原样各一份） | `test_path_portability.py` |
 | **R38-F25** | `relocate_paths.py --root` 只改**扫描目录**、不改**相对化基准** ⇒ 拿别的仓跑时干跑全 0、`--write` 静默不动 | `_in_repo`/`_rel`/`walk_transform`/`_has_in_repo` 全部带 root 基准；**字符串前缀判**（`Path.relative_to` 对短名/大小写敏感 ⇒ 同一处目录会判成「不在仓内」） | 同上（端到端：假仓 `--root` ⇒ 仓内绝对路径被改写） |
 
+**顺带挖出的第三处（同族，更硬）**：`bend_probe.py` 把工具仓目录写死成
+`RIG = r"D:\GameDev\assets-3d-model\_rigcheck"` ⇒ **换机后脚本直接崩**
+（这不是「闸门漏检」，是「脚本压根跑不起来」）。改成
+`os.path.dirname(os.path.abspath(__file__))`（与本仓其它 Blender 脚本同款）。
+
+**复发防线**：`test_path_portability.py` 用 AST 取**代码里的字符串字面量**
+（注释与 docstring 里的路径示例不算），全量扫 `_rigcheck/*.py`，
+**指向本仓根的绝对路径字面量一律红**；仓外绝对路径（`C:/Windows/Fonts/…`）是系统事实，不算。
+
 **可移植性闸门自己被绑死**这件事本身的教训，比这两条修复更值钱：
 写侧单源是 `rigcheck_util.repo_rel()`（运行时按 `__file__` 算），
 **闸门侧现在也同源**——「路径只写仓库相对路径」这条规矩，
