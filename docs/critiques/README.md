@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 5 | 5/0/0 | 0/0/0/5 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 10 | 10/0/0 | 0/0/0/10 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -148,6 +148,11 @@
 | R38-F3 | 工具 | 已复核 | 挂起 | frame_worst.py:64 用硬编码 9mm 判超线边（WORST_EDGES over9mm），而项目铁律… | — |
 | R38-F4 | 工具 | 已复核 | 挂起 | viewer_serve 的 POST /api/ref-art 端点：req['rel'] 声称是「仓库内相对路径… | — |
 | R38-F5 | 工具 | 已复核 | 挂起 | e1_gate.py 的闸门②「相对基线不恶化」用 uv_islands（**原始**索引口径）比，而项目铁律是排序… | — |
+| R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
+| R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
+| R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
+| R38-F9 | 工具 | 已复核 | 挂起 | manifest.py 重写 asset.json 的 files 块时，保全名单只含 gen_*（manifest… | — |
+| R38-F10 | 工具 | 已复核 | 挂起 | toollint 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量**：toollint.py:… | — |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -162,7 +167,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 67 | 14 |
-| 工具 | 196 | 43 |
+| 工具 | 201 | 48 |
 | 流程 | 23 | 10 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
