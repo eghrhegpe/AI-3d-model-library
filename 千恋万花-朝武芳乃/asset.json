@@ -28,7 +28,9 @@
       "千恋万花-朝武芳乃/校服/参考图/三视图输入源/朝武芳乃_T姿势_front.png": "千恋万花-朝武芳乃/校服/参考图/三视图输入源/front.png",
       "千恋万花-朝武芳乃/校服/参考图/三视图输入源/朝武芳乃_T姿势_side.png": "千恋万花-朝武芳乃/校服/参考图/三视图输入源/left.png",
       "千恋万花-朝武芳乃/私服/参考图/三视图输入源/t-pose.png": "千恋万花-朝武芳乃/私服/参考图/三视图输入源/tpose.png",
-      "千恋万花-朝武芳乃/私服/参考图/三视图输入源/三视图2.png": "千恋万花-朝武芳乃/私服/参考图/整件三视图/三视图2.png"
+      "千恋万花-朝武芳乃/私服/参考图/三视图输入源/三视图2.png": "千恋万花-朝武芳乃/私服/参考图/整件三视图/三视图2.png",
+      "千恋万花-朝武芳乃/绑定成品/fangnai_rigged_tex.blend": "千恋万花-朝武芳乃/_待分线（无服装token）/fangnai_rigged_tex.blend",
+      "千恋万花-朝武芳乃/绑定成品/fangnai_rigged_tex.glb": "千恋万花-朝武芳乃/_待分线（无服装token）/fangnai_rigged_tex.glb"
     },
     "blend": "千恋万花-朝武芳乃/校服/绑定工作区（tripo-p2.0）/fangnai_sym_animated.blend",
     "glb": "千恋万花-朝武芳乃/校服/绑定工作区（tripo-p2.0）/fangnai_sym_animated.glb",
@@ -38,10 +40,10 @@
     "glb_sha": "b9d896a9a681d73407af3a1e9d662a8ba4f2e05b4697478dbe5b5e2bdc2dcb9e",
     "sha_src": "stamped",
     "sha_stamped": "2026-12-01T07:59:15+08:00",
-    "gen_outfit": "私服",
+    "gen_outfit": "校服",
     "gen_version": "v4",
-    "gen_fbx": "千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.fbx",
-    "gen_obj": "千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.obj",
+    "gen_fbx": "千恋万花-朝武芳乃/校服/生成源（tripo3d-p2）/智能网格/朝武芳乃-校服-动作带贴图.fbx",
+    "gen_obj": "千恋万花-朝武芳乃/校服/生成源（tripo3d-p2）/智能网格/朝武芳乃-v4.obj",
     "primary_outfit": "校服",
     "outfits": {
       "私服": {
