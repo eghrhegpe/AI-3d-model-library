@@ -1,12 +1,12 @@
-# assets-3d-model — 3D 资产共享区
+# assets-3d-model — 3D 资产全平台共享区
 
 **新 AI 入口：`.agents/skills/3d-asset-pipeline/SKILL.md`（项目级 skill，随仓库走；ZCode/兼容 agent 原生发现）。**
-任何建模资产任务先加载它——它判阶段、给命令、按一层深 references 指到 `docs/`，禁止逐篇翻 `docs/` 全树。
+任何建模资产任务先加载它——它判阶段、给命令、按一层深 references 指到 `docs/`。
 本文件以下保留 always-on 硬规矩与快速上手表；证据与详细流程归 skill 的 references。
 
 进这个目录做任何交付前，**先读 `docs/`（经验全在那，索引 `docs/README.md`）**，再动 `_rigcheck/`（只放工具与数据）。
 文档分工：经验/报告/决策记录一律 `docs/*.md`；`_rigcheck/` 只留脚本 + `reports/*.json|png` 读数与渲染。
-**三仓库分治（2026-11-29 定，2026-12-02 账/料判据 + reports 分家，入口见根 `README.md`）**：本仓库（`AI-3d-model-library`）只收文档与 `asset.json`；且所有仓库均开放共享，尽可能让查看者能复现本项目的局限性。
+本仓库（`AI-3d-model-library`）只收文档与 `asset.json`；且所有仓库均开放共享，提高跨平台复现能力。
 `_rigcheck/`（`rigcheck-tools`）= **纯代码库**，账与料都不进；`_rigcheck/reports/` = **独立账仓**（嵌套分家，路径不变，
 viewer/docs/相对路径引用零改动），账（唯一存放处/小读数/点名例外）进它、料（探针可重跑 dump）任何库都不进——
 判据与例外见 `docs/219`；改脚本在 `_rigcheck/` 提交，数据读数在 `reports/` 里提交，别指望互相带走。
@@ -39,18 +39,6 @@ viewer/docs/相对路径引用零改动），账（唯一存放处/小读数/点
 | 开控制台看 GUI | `python _rigcheck\run.py serve` → http://127.0.0.1:8123 | `§资产控制台` |
 
 读法：**本表 → 对应阶段章节 → 章节末尾的 `docs/*.md` 指针**。表里没有的再 Grep 关键词，别整树全量展开。
-
-# 文件路径
-
-工程文件需分类存储，参考如下：
-
-`千恋万花-朝武芳乃\`
-├─ `asset.json` ← 骨骼信息
-├─ `说明.md` ← 开发进度
-├─ `绑定成品\` ← 存储各个绑定环节中较好的一版模型，一般为 .blend/.glb
-├─ `生成源（tripo3d-p2）\` ← 保存原始模型，用于反查tripo3d生成侧是否输出异常
-├─ `xx服-三视图\` ← 保存获取的原始立绘，生成的三视图，裁剪出的三张单图。
-└─ `.work\` ← 裁好的视图\脚本、dbg_*、废版、报告
 
 ## 开新活先读死路表（2026-11-27 四个方向各跑一遍的代价）
 
