@@ -5,6 +5,7 @@
 
 进目录做任何交付前先读 `docs/`（索引 `docs/README.md`），再动 `_rigcheck/`（工具与数据）。
 分仓：`docs/`=经验/报告/决策；`_rigcheck/`=纯代码库；`_rigcheck/reports/`=独立账仓（账进它、料不进任何库，`docs/219`）；
+`rigcheck-dist/`=**成品区**（绑定成品字节+权威 `asset.json`+S4–S6 日记同址，`docs/740`）；`rigcheck-assets/`=资源区（生成侧不变量+S0–S3.5 日记，**禁塞成品/状态/交付日记**）；
 主仓只收 `*.md` 与 `asset.json`（根 `.gitignore` 白名单），成品资产用用户语言文件名（搜索工具因此不可靠）。
 开工按 `docs/README.md`「每轮注意力预算」：一轮一个主问题，先写范围、停止条件、读取预算，按需 Read/Grep，不整树/大文件全量展开；
 一轮最多 3 个写入 agent。对照试验要留证据。
@@ -166,9 +167,9 @@ defect/animdefect 读数按资产分目录 `reports/defect/<资产目录名>/`�
 
 ## 目录约定
 
-- 每资产在**资产根目录**放一份 `asset.json`（`manifest.py` 生成、`status` 由事实推导、不手填），子目录旧副本删。**阶段指针机读真源在台账、按服装层**：`files.stage`/`files.outfits.<服装>.stage`，入口 `manifest.py --stage S4 [--outfit 服装]`；`说明.md`「下一步」只写当前 S 几+下一阶段命令（状态机 `docs/003`），不符报 `STAGE_LEDGER_CONFLICT`/`MISSING`；旁套读数进 `files.outfits` 不开第二份 `asset.json`（`docs/1001`）；候选件 `asset_*.json` 报 `POINTER_CANDIDATE`、待拍板 ADR 报 `ADR_PENDING`（`docs/1005` §七）。
+- **权威 `asset.json` 在成品区 `rigcheck-dist/<资产>/`**（日记同址规则，`docs/740`）；资源区/主仓不留第二份状态台账。每资产在**资产根目录**放一份 `asset.json`（`manifest.py` 生成、`status` 由事实推导、不手填），子目录旧副本删。**阶段指针机读真源在台账、按服装层**：`files.stage`/`files.outfits.<服装>.stage`，入口 `manifest.py --stage S4 [--outfit 服装]`；`说明.md`「下一步」只写当前 S 几+下一阶段命令（状态机 `docs/003`），不符报 `STAGE_LEDGER_CONFLICT`/`MISSING`；旁套读数进 `files.outfits` 不开第二份 `asset.json`（`docs/1001`）；候选件 `asset_*.json` 报 `POINTER_CANDIDATE`、待拍板 ADR 报 `ADR_PENDING`（`docs/1005` §七）。
 - 脚本只进 `_rigcheck/`、文档只进 `docs/`（`_rigcheck/reports/` 只放数据不放 `*.md`）；资产目录只放资产、`asset.json`、该资产的 `说明.md`；`dbg_*`/`diag_*` 属中间件不进交付目录，同资产多版本用 `-vN` 不覆盖。
-- **新交付件落 `绑定成品/<服装>/<生成线>/`**（`docs/738` 方案 F）：平铺目录把「服装×生成线×版本」压一层，是「文件名≠指针」的来源；`status` 报 `LAYOUT_FLAT` 黄旗，**老件不迁**，出第二套服装时按需搬+同步改指针；落点算 `python _rigcheck\deliver_layout.py --asset X --outfit Y --line Z`。**绑定工作区按生成线分目录** `<资产>/<服装>/绑定工作区（<生成线>）/`；`生成源*/高精度/` 只作烘焙/参考不作绑定输入（`layout_audit` B3）。
+- **新交付件落成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`**（`docs/740`，取代旧 `绑定成品/` 平铺，`docs/738` 方案 F）：平铺目录把「服装×生成线×版本」压一层，是「文件名≠指针」的来源；`status` 报 `LAYOUT_FLAT` 黄旗，**老件不迁**，出第二套服装时按需搬+同步改指针；落点算 `python _rigcheck\deliver_layout.py --asset X --outfit Y --line Z`。资源区禁放绑定成品；`生成源*/高精度/` 只作烘焙/参考不作绑定输入（`layout_audit` B3）。
 - **判据版本随读数固化**（`docs/738` 方案 A）：探针出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，`status` 比对不一致报 `RULE_REV_OLD`（缺版本 `RULE_REV_UNKNOWN`）；**改判据常量必 bump 对应 `*_REV`**（单源 `rigcheck_util.RULE_SOURCES`）。**重冻结单传 `--gate` 不洗状态/版本**（R41，`test_gate_refreeze` 钉）：从保留 checks 推导，旧 bind/`known_limits`/reasons 保全；`glb_gate` 的 `tool_rev`/`rule_deps` 在报告顶层。**形变判词看量级不看率**（`docs/738` 方案 B）：跨件比 `over_total` 先归一面数，回归只比同资产同骨架上一版 `peak_mm`，失败率不进验收（`docs/149:33`），报告项跑 `run.py magnitude`。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 历史件，`toollint` 规则 14 硬拦新增）：新读数只进 `defect/<资产>/`·`part/<资产>/`·`<资产>_parts/`，跨资产一次性件进 `legacy/`，根级只减不增（`docs/218`）。
 - 资产随迁后依赖资产扫描的生成块要退役不硬留（README `assets-status`、`docs/900` `assets-overview`、`docs/003` `anim-summary`）；嵌套 `rigcheck-*` 仓文档不进主仓 table 检查（`docs/1008`）。
