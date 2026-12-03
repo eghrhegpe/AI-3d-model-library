@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->171<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->175<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -247,6 +247,7 @@
 | [`736-eye_pixel_budget_hair_face_split_2026-12-02.md`](736-eye_pixel_budget_hair_face_split_2026-12-02.md) | 茉子实测「脸能看、眼睛糊」（4K 虹膜仅 58×33 px、无高光），但反例**独角兽**同 4K 一次生成、UV 更乱（771 岛）、虹膜像素只多 1.5× 却有渐变+高光+锐利睫毛 → **糊的主因是绘制质量而非像素/UV 布局**；… | 现役 | 本项目实测（新增 `eye_px.py` 虹膜掩膜量像素；`glb_uv_peek` 读两件交付 GLB 的岛数与 texel density；`docs/732` §九 拆头面积账；`docs/727` texel density 等比证据）；上游 `upstream/cxp-character-forge`（自展 UV + 按三角形重心写回 UV）、`upstream/Charakuru`（hair/head 纹理分组） | 12-02 建（晚修订：补独角兽反例一节，§二 目标降级为下限条件） |
 | [`737-vrm_browser_gui_face_fix_2026-12-02.md`](737-vrm_browser_gui_face_fix_2026-12-02.md) | 拿真实浏览器（three-vrm 渲染栈）加载莲 VRM 件，抓到无头引擎检查结构性抓不到的朝向缺陷（1.0 约定 +Z、本仓交付件朝 −Z → 默认机位看到后脑勺），`vrm_inject.py` 补根节点 180° 刚性旋转修复；… | 现役 | 本机实跑（`.work/vrm_browser_gui/` 浏览器通道 + `blender -b` 探针复核 + `run.py status` 全树分类） | 已收口（工具已改、件已重生成、test 已钉；台账 R33-F3 销项） |
 | [`738-bloat_and_judgment_audit_2026-12-03.md`](738-bloat_and_judgment_audit_2026-12-03.md) | **臃肿在「层」不在「件」**：未归类试验/渲染尾 79 件占 29.8%，E 层存档 35 件永不退役；**「未收编 105」是口径虚高**（22 件本有入口、71 件是命令入口）；**另有一条量不到的结构臃肿：8/8 资产 `绑定成品/` 平铺压着「服装×生成线×版本」三维（107 件）**；… | 现役 | 静态测量（`git ls-files` / AST 行数 / 锚定 grep）+ 实跑（`run.py doctor` 18.4s、`gate .`、`budget .`、`selftest` 20/20、`toollint .`、`docdup`、`docslint`） | 12-03 建 |
+| [`739-script_defect_audit_2026-12-03.md`](739-script_defect_audit_2026-12-03.md) | **11 组 / 171 件脚本的代码级审计查出 78 条缺陷，其中 17 条崩溃、19 条假绿、6 条读数错**——且 **52/62（首批口径）逃出全部现有机器闸门**：doctor/toollint/selftest/docslint/docgen/critique-check 同时全绿时这些缺陷照样成立；… | 现役 | 11 个只读子代理分组审 + 主代理逐条独立复算复现（每条带可跑复现）+ `run.py critique .`（0 个问题） | 12-03 建 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -256,8 +257,8 @@
 | [`1005-project_limitations_census_2026-12-02.md`](1005-project_limitations_census_2026-12-02.md) | **项目局限性普查**：六层盘点——验收口径（8/8 峰值是 gate 的 9.3~30.2×、尺子无外部对照系）/ 交付物形态（73 骨同名 5 段、morph=0、7/8 只有 baseColor）/ 产能（4 件新件全卡 S1、… | 现役 | 本机实跑（status + asset.json + glb_gate + ledger.json + reports git） | 12-02 建，同日 §七 根植 |
 | [`1006-asset_identification_gaps_2026-12-02.md`](1006-asset_identification_gaps_2026-12-02.md) | **资产识别缺口汇总**（与 1005 分工：1005 答「做不到」，本篇答「认错/认不出」）：A–F 六组 60 条按环节分组——进门归属 / 变体选版 / 指针台账 / 几何朝向判据 / 读数归属与跨资产误读 / 台账文档自身，每条带证据指针与三档状态；… | 现役 | 4 子代理分片检索 docs/ + 台账机读核验（R26-F2/R27-F2=挂起）+ status 实跑 | 12-02 建 |
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
-| **合计** | 205 篇 | 现役 143 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=205 -->
+| **合计** | 206 篇 | 现役 144 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=206 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -281,7 +282,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->171<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->175<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）

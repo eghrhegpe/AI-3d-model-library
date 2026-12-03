@@ -42,6 +42,9 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
   --mode gray --views front,back,side --outdir <资产>\.work\viewcompare
 ```
 
+**期望产物**：总拼图 `<outdir>\view_compare_grid.png`（参考图顶行 + 每版一行，给用户看的就是这张）＋ 每版每视角 `{tag}_{view}.png`。跑完 `dir <outdir>` 确认 grid 落盘再让用户看；缺 grid = 没跑成功。
+（S3a 白模体检与本卡选版是**同一张图**——同一渲染器 + 同一批版本 + 同一参考图 + 同一 outdir，别当成两套各渲一遍。）
+
 ### 逐部位可勾选清单（对着参考图同框问用户）
 
 | # | 部位 | 问什么 |

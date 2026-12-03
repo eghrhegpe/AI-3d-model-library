@@ -39,7 +39,7 @@ OBJ 导入器默认 `forward_axis='NEGATIVE_Z', up_axis='Y'`（Y-up → Blender 
 | 资产状态 | 判据 | 工具 |
 |---|---|---|
 | **有骨架** | 正面轴 = 脚踝→脚趾的世界水平分量（脚趾指哪 = 面朝哪，无 toe 用 shin 兜底）；**左右 canonical**（= 左右骨标注是否正确）= 面朝 `f`、上为 +Z 时检查 `*.L` 是否落在 `L = up × f` 侧 | `facing.py --json`，看 `facing` / `facing_spec_ok`（朝向轴是否合规） / `l_side`（左右标注是否 canonical） |
-| **无骨架白模** | 左右轴 = 体素点云自镜像 IoU 峰值（矢状面 ⊥ 该轴）；符号 = 头带+大腿带的「前后平侧」投票（**凸出较小的一侧为正面**：长发/和服背面被披发盖成整壳） | `obj_facing.py`，低置信走 `--render` 双候选目检 |
+| **无骨架白模** | 左右轴 = 体素点云自镜像 IoU 峰值（矢状面 ⊥ 该轴）；符号 = 头带+大腿带的「前后平侧」投票（**凸出较小的一侧为正面**：长发/和服背面被披发盖成整壳） | `obj_facing.py`，低置信走 `--render` 双候选目检：`python _rigcheck\run.py objface x.obj --render <绝对outdir>`，出 `<outdir>\<件名>_cand_a.png` + `_cand_b.png` 两张候选正脸（520px，Blender 沿拟合轴渲），哪张脸正朝前 = 符号取哪个 |
 
 无骨架件的关键纪律：
 
@@ -63,7 +63,7 @@ OBJ 导入器默认 `forward_axis='NEGATIVE_Z', up_axis='Y'`（Y-up → Blender 
 
 `172` 的朝向结论用五条互不依赖的路径复核：交付 GLB 骨判据 / `.blend` 源文件 / 渲图目检 /
 原始 GLB 字节解 `inverseBindMatrices` / 转换规则单测。前两条都经 Blender，后两条不经——
-**互相独立才叫互证**，同一判据跑十遍不算。
+**互相独立才叫互证**，同一判据跑十遍不算。「渲图目检」的落地命令 = `run.py objface x.obj --render <outdir>`（无骨架件，§四）或 `run.py shots --glb x.glb`（交付件，带材质三视图看脸朝向），别即兴造渲染器。
 
 ## 七、停手条件与纪律
 

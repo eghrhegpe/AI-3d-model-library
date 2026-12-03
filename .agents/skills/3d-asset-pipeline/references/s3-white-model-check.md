@@ -39,6 +39,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 ```
 
 一行参考图置顶、各版三视角行内并排、多版纵向堆叠。GUI 端也可走控制台 `compare-shots` 端点（4 模同框，`docs/110`）。**只渲不判**——判词归用户。
+**期望产物**：总拼图 `<outdir>\view_compare_grid.png`（给用户的就这一张；参考图顶行 + 每版一行）＋ 每版每视角 `{tag}_{view}.png`。出图后先 `dir <outdir>` 确认 grid 落盘再让用户看，缺图 = 没跑成功，别拿旧目录里的图糊弄。
 
 ### 可勾选清单（逐项问用户，别跳过）
 
@@ -55,7 +56,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 每项回三态之一：**完整 / 有嫌疑 / 不确定**。「有嫌疑」项记入选版结论与 `known_limits`；「不确定」标出来留给用户或对照其他版再定。
 
 overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref views/back.png --view back --front +X`
-（Tripo p2 线 = +X）。判桥看**躯干带宽度误差**，别拿整体 IoU 当判别器；只认同批横向比值
+（Tripo p2 线 = +X；产物 = `_rigcheck\reports\ref_overlay_<stem>.png` 轮廓叠加图 + 同名 `.json` 分带读数）。判桥看**躯干带宽度误差**，别拿整体 IoU 当判别器；只认同批横向比值
 （绝对地板会被姿势差假触发，docs/223 §七）。辅助尺子，不进闸门。
 
 **什么时候才真回生成端**：只有缺肢、缺件、背面空白这类**视觉完整性缺失**才是重生成理由；

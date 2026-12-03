@@ -53,6 +53,8 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
   --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 改前/改后+参考图同框
 ```
 
+**期望产物（给用户看的是这两张并排）**：`<资产>\.work\shots\<glb文件名>_grid.png`（shots 三联拼图；不带 `--outdir` 默认 `_rigcheck\reports\shots_<glb文件名>\`）＋ `<资产>\.work\viewcompare\view_compare_grid.png`（改前/改后+参考图同框总拼图）。出图后 `dir` 两个 outdir 确认落盘。
+
 多版（改前 vs 精修后）同框对照是这里的关键——精修有没有把观感改坏，只有并排看得清。
 结论写回 `S3.5检查.json` 对应 `fv_*` 项，不替代读数闸门。
 

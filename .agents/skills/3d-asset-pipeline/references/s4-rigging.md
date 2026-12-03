@@ -19,7 +19,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 
 | 路线 | 适用 | 三步 |
 |---|---|---|
-| **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
+| **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图，产物 `<outdir>\{front,side,top}.jpg`——**JPG 不是 PNG**，给 `smart_joints` 推理用，不是给用户看的图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
 | 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典（AGENTS §新资产绑骨入口 7 条踩坑） |
 
 实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
@@ -89,7 +89,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 停止条件
 
-- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核 → 进 S5。
+- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核（产物 `<outdir>\<glb文件名>_grid.png` 三联拼图；不带 `--outdir` 默认落 `_rigcheck\reports\shots_<glb文件名>\`，复核图建议显式 `--outdir <资产>\.work\shots`）→ 进 S5。
 - 绑不动（Rigify/ARP 都试过）→ 看 `docs/100` / `docs/200` 死路记录，别死磕。
 - **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
   64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
