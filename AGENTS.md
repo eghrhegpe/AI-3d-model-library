@@ -386,6 +386,7 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
 - **新交付件落 `绑定成品/<服装>/<生成线>/`**（2026-12-03，`docs/738` 方案 F）：平铺目录把「服装 × 生成线 × 版本」三维压在一层，
   是「文件名 ≠ 指针」那条硬规矩的来源；`status` 报 `LAYOUT_FLAT` 黄旗，**老件不迁**（指针逐位不动），
   只在要出第二套服装时按需搬 + 同步改指针；落点算 `python _rigcheck\deliver_layout.py --asset X --outfit Y --line Z`。
+- **绑定工作区按生成线分目录**（2026-12-03）：`<资产>/<服装>/绑定工作区（<生成线>）/`；`生成源*/高精度/` 只作烘焙/参考，**不建工作区、不作绑定输入**，绑定只从智能网格/图生低模进（`layout_audit` 的 B3 抓无线名目录）。
 - **判据版本随读数固化**（2026-12-03，`docs/738` 方案 A）：探针产出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，
   `status` 比对当前判据版本，不一致报 `RULE_REV_OLD` 黄旗（缺版本号报 `RULE_REV_UNKNOWN`）；
   **改判据常量必 bump 对应 `*_REV`**（单源在 `rigcheck_util.RULE_SOURCES`），否则旧读数静默过期——黄旗不是红闸（判词过期、数值仍有效）。
