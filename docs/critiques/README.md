@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 38/0/0/42 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 47/0/0/33 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -150,31 +150,22 @@
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
 | R38-F15 | 工具 | 已复核 | 挂起 | anim_probe / worst_edges / anim_defect_export / frame_wors… | — |
-| R38-F18 | 工具 | 已复核 | 挂起 | frame_worst.py:24 与 pose_check.py:20 用无守卫 next(generator) … | — |
 | R38-F19 | 工具 | 已复核 | 挂起 | viewer_serve 的 GET /api/refimgs?dir= 无仓库内路径约束，可越出仓库根扫描图片：h… | — |
-| R38-F20 | 工具 | 已复核 | 挂起 | variant_select.uv_islands_of 只比 tool_rev 不比 src_sha，把 stal… | — |
 | R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
 | R38-F22 | 工具 | 已复核 | 挂起 | frame_worst.py 的动作编排漏掉 NLA 静音与清姿态，读到的可能是『别的动作残留』而非指定帧：line… | — |
 | R38-F27 | 工具 | 已复核 | 挂起 | file_dedup.collect_refs 漏掉『路径限定文件名』引用 → 副本被活引用却判 A 级可删（误删风… | — |
-| R38-F28 | 工具 | 已复核 | 挂起 | critique_log.edit_finding 的『已复核必须挂证据』守卫读到旧档位 → 无证据也能升档，坏状态… | — |
-| R38-F29 | 工具 | 已复核 | 挂起 | docs_meta 的 reclass/archive/seed 用 Path.write_text 写回 → Wi… | — |
 | R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
 | R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
 | R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
-| R38-F37 | 工具 | 已复核 | 挂起 | docdup 的 SKIP_DIRS 用**子串**匹配路径 → 含 'upstream'/'vendor' 字样的… | — |
 | R38-F39 | 工具 | 已复核 | 挂起 | run.py texture 的【使用错误】与【结构硬伤】同用退出码 1，使用者无法区分。cmd_texture（r… | — |
 | R38-F40 | 工具 | 已复核 | 挂起 | status_scan 的 backup_manifest 清单是**模块级永不变**的缓存 → 同进程内后续的 s… | — |
-| R38-F42 | 工具 | 已复核 | 挂起 | uv_area_budget.py 的 FACE_FRAGMENT_SHELL 判据硬编码 Z 轴 → Y-up 件… | — |
 | R38-F44 | 工具 | 已复核 | 挂起 | selfint_peek.sweep_pairs 每三角形候选对上限 4000 且**静默丢弃**真实候选 → 自交… | — |
 | R38-F48 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek.overlap_area 的 SAT 分离轴把『共顶点/共边三角形』判为重叠… | — |
 | R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
 | R38-F51 | 工具 | 已复核 | 挂起 | shot_turnaround.py 与 ref_overlay_render.py 的正面轴校验接受 ±Z（up … | — |
 | R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
-| R38-F53 | 工具 | 已复核 | 挂起 | crop_turnaround.py 的 --height-px 裁掉的是**头顶**而不是脚底，与注释意图相反。:… | — |
-| R38-F54 | 工具 | 已复核 | 挂起 | bl_bridge.py 的 call() 超时抛 RuntimeError 不被 main() 捕获 → 裸 tr… | — |
 | R38-F55 | 工具 | 已复核 | 挂起 | smart_render.py 缺必需参数时 argv.index() 抛 ValueError 裸 traceba… | — |
 | R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
-| R38-F60 | 工具 | 已复核 | 挂起 | blender_path.py 的 Blender 版本目录按**字典序**取最大，跨 10 的版本号会让旧版压过新… | — |
 | R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
 | R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
 | R38-F64 | 工具 | 已复核 | 挂起 | test_anim_side 恒「0/0 覆盖率 + S1 判定 PASS」——它要的 GLB 侧报告**永远不在盘… | — |
@@ -205,7 +196,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 82 |
+| 工具 | 276 | 73 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**38 采纳 / 42 挂起**（§4.1–4.5；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**47 采纳 / 33 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -184,6 +184,22 @@
 | F50 | `part_peek` 非流形/绕向冲突边改按**件内唯一边集合**逐边统计，去掉逐面累加 | flip/nm 合成件：part_peek 与 obj_peek 同数（旧版 2~3×） |
 
 `UV_TOOL_REV` 因 F43/F45 改为 4（岛口径收编 + 负索引归一）：旧 UV 读数会按 revision 重算，属预期。
+
+### 4.6 已落地：第六批（崩溃兜底 + 假绿守卫 + stale 读数，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F18 | `frame_worst`/`pose_check` 裸 `next()` 找骨架/大网格改 `next(gen, None)` + 缺件 `SystemExit` | `test_frame_worst_and_pose_check_guard_next`（断源码含守卫，两探针同族口径） |
+| F54 | `bl_bridge.main` 的 except 元组补 `RuntimeError`（`call()` deadline 超时抛的不被接住=裸 traceback / 退出码错） | `test_bl_bridge_catches_runtime_error` |
+| F53 | `crop_turnaround` `--height-px` 裁剪写反（px 第 0 行是**底**行，旧 `px[0:y_end]` 保留底部切掉头顶），改 `px[y_begin:h]` 保留上部 | `test_crop_turnaround_keeps_upper_rows` |
+| F37 | `docdup` SKIP_DIRS 从整条路径**子串**匹配改按路径段 `split('/')` 比（`docs/735`「上游清单」这类文件名含 upstream/vendor 字样的文档被整篇误排除、漏扫近重复） | `test_docdup_skips_by_path_segment` |
+| F60 | `blender_path` 版本目录按字典序取最大（`Blender 4.10 < 4.9` 字典序，跨 10 版本压不赢旧版），加 `_ver_key` 数字段降序 | `test_blender_path_version_sort`（喂 Path 对象测排序键，不在测试里拼 `Blender…blender.exe` 字面量——否则踩 `toollint/blender-path` 规则自红） |
+| F29 | `docs_meta` 三处 `write_text` 改 `_write_preserve_eol` 按原主导行尾还原（Windows 上 LF 文件被整体改写 CRLF = 全文假 diff，同 `docgen._dominant_eol`；就地实现不 import docgen 避免循环） | `test_docs_meta_write_preserves_eol` + `test_docs_meta_preserves_crlf_on_roundtrip` |
+| F28 | `critique_log.edit_finding` 证据守卫改判**本调用即将写入的** new_tier 而非旧档位（原线索→已复核无证据静默落库非法组合），并补「线索不能配采纳」组合守卫 | `test_edit_finding_promotion_requires_evidence` + `test_edit_finding_cannot_demote_adopted_to_clue` |
+| F42 | `uv_area_budget` 碎壳判据硬编码 Z 轴当高度（Y-up 件第 3 轴是前后向→「上部碎壳」误标/漏标），改 part_peek 同款动态 up 规则（另一轴 >1.15× 才切换），`centroid_z`→`centroid_up` | `test_uv_area_budget_uses_dynamic_up_axis` |
+| F20 | `variant_select.uv_islands_of` 原只比 `tool_rev` 就判 fresh、漏 `src_sha`（源件被替换后岛数仍标 fresh，违反 `docs/720`），补 `src_sha`+`tool_rev` 同 `readout_freshness` 五态判据；`build()` 传入盘上源件路径 | `test_uv_islands_of_checks_src_sha_not_only_tool_rev`（stale/fresh/unpinned 三态各自断言） |
+
+本轮新增 11 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
