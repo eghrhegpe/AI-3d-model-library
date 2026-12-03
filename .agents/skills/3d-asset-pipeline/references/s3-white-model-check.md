@@ -38,7 +38,8 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
   --mode gray --views front,back,side --outdir <资产>\.work\viewcompare
 ```
 
-一行参考图置顶、各版三视角行内并排、多版纵向堆叠。GUI 端也可走控制台 `compare-shots` 端点（4 模同框，`docs/110`）。**只渲不判**——判词归用户。
+一行参考图置顶、各版三视角行内并排、多版纵向堆叠。控制台 `compare-shots` 端点是**另一口径、不能替代**：
+走 `mesh_render.py` 单版三视角（front/back/left）落 `reports/compare/<资产>/`，不出 grid、不收多版（`docs/110`）。**只渲不判**——判词归用户。
 **期望产物**：总拼图 `<outdir>\view_compare_grid.png`（给用户的就这一张；参考图顶行 + 每版一行）＋ 每版每视角 `{tag}_{view}.png`。出图后先 `dir <outdir>` 确认 grid 落盘再让用户看，缺图 = 没跑成功，别拿旧目录里的图糊弄。
 
 ### 可勾选清单（逐项问用户，别跳过）
