@@ -257,6 +257,7 @@ python _rigcheck\run.py budget .              # --tier mobile / pc / vrchat-pc /
 - **路径只写仓库相对路径。** 绝对路径换机即废；写侧单源 `rigcheck_util.repo_rel`、读侧对偶 `resolve`（三个真消费点见 `docs/217` §三）。
   存量已于 2026-12-02 迁完（259 份 / 519 处，重跑 `python _rigcheck\relocate_paths.py --write`；仓外件按语义仍存绝对），
   复发由 `toollint/readout-abs-path` 硬拦；`docs/` 与提交信息里的引用一律仓库相对形式（原账 `docs/183`）。
+- **闸门判「仓内路径」不许把仓根写死成字面量。** 写死 ⇒ 仓 clone 到别处后该闸门对仓内绝对路径**全体漏检**（一条为可移植性而设的闸门自己成了断链）⇒ 一律从传入的 root **运行时算**；`--root` 之类参数要**同时**驱动扫描范围与相对化基准。两条实例 + 回归见 `docs/738` §四·补之二。
 - **判「路径死不死」先量它的基准目录，再谈退役脚本。** 扫描器按仓库根解析，而脚本配置表常存**资产内相对路径**：
   `tripo_move_to_sym.py` 因此被误判「6 条路径全死→退役」，实测 8 条前置件全在盘；真病是 R16 收敛删了 `fr` 赋值而 print 仍读
   → 一跑即 NameError（`py_compile` 抓不到，已补 toollint 规则 12 `unbound_scan`；修后 9/9 命中 `docs/136` 指纹）。`docs/215` §四/§五。

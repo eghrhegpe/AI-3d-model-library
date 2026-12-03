@@ -20,7 +20,24 @@
       "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.blend": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.blend",
       "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.glb": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.glb",
       "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.blend": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.blend",
-      "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.glb": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.glb"
+      "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.glb": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.glb",
+      "千恋万花-常陆茉子/休闲服/参考图/原始立绘/": "千恋万花-常陆茉子/休闲服/参考图/权威源立绘/",
+      "千恋万花-常陆茉子/休闲服/参考图/views/": "千恋万花-常陆茉子/休闲服/参考图/三视图输入源/",
+      "千恋万花-常陆茉子/忍者服/参考图/原始立绘/": "千恋万花-常陆茉子/忍者服/参考图/权威源立绘/",
+      "千恋万花-常陆茉子/忍者服/参考图/views/": "千恋万花-常陆茉子/忍者服/参考图/三视图输入源/",
+      "千恋万花-常陆茉子/校服/参考图/原始立绘/": "千恋万花-常陆茉子/校服/参考图/权威源立绘/",
+      "千恋万花-常陆茉子/校服/参考图/views/": "千恋万花-常陆茉子/校服/参考图/三视图输入源/",
+      "千恋万花-常陆茉子/私服/参考图/原始立绘/": "千恋万花-常陆茉子/私服/参考图/权威源立绘/",
+      "千恋万花-常陆茉子/私服/参考图/views/": "千恋万花-常陆茉子/私服/参考图/三视图输入源/",
+      "千恋万花-常陆茉子/休闲服/参考图/三视图输入源/t-pose.png": "千恋万花-常陆茉子/休闲服/参考图/三视图输入源/tpose.png",
+      "千恋万花-常陆茉子/休闲服/参考图/三视图输入源/常陆茉子-休闲服-三视图.png": "千恋万花-常陆茉子/休闲服/参考图/整件三视图/常陆茉子-休闲服-三视图.png",
+      "千恋万花-常陆茉子/忍者服/参考图/三视图输入源/t-pose.png": "千恋万花-常陆茉子/忍者服/参考图/三视图输入源/tpose.png",
+      "千恋万花-常陆茉子/忍者服/参考图/三视图输入源/常陆茉子-忍者服-三视图.png": "千恋万花-常陆茉子/忍者服/参考图/整件三视图/常陆茉子-忍者服-三视图.png",
+      "千恋万花-常陆茉子/校服/参考图/三视图输入源/常陆茉子-校服-Tpose-三视图.png": "千恋万花-常陆茉子/校服/参考图/整件三视图/常陆茉子-校服-Tpose-三视图.png",
+      "千恋万花-常陆茉子/校服/参考图/三视图输入源/常陆茉子-校服-Tpose-侧面.png": "千恋万花-常陆茉子/校服/参考图/三视图输入源/left.png",
+      "千恋万花-常陆茉子/校服/参考图/三视图输入源/常陆茉子-校服-Tpose-正面.png": "千恋万花-常陆茉子/校服/参考图/三视图输入源/front.png",
+      "千恋万花-常陆茉子/校服/参考图/三视图输入源/常陆茉子-校服-Tpose-背面.png": "千恋万花-常陆茉子/校服/参考图/三视图输入源/back.png",
+      "千恋万花-常陆茉子/私服/参考图/三视图输入源/常陆茉子-私服-三视图.png": "千恋万花-常陆茉子/私服/参考图/整件三视图/常陆茉子-私服-三视图.png"
     },
     "blend": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.blend",
     "glb": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.glb",
@@ -857,35 +874,39 @@
     "文件自带动作本身超线：afraid_retarget 帧 9 达 173mm（gate 8.9mm）"
   ],
   "refs": {
-    "character_art": "校服/参考图/原始立绘/常陆茉子-原立绘.png",
+    "character_art": "校服/参考图/权威源立绘/常陆茉子-原立绘.png",
     "outfits": {
       "休闲服": {
-        "character_art": "休闲服/参考图/原始立绘/常陆茉子-休闲服-原始立绘.png",
+        "character_art": "休闲服/参考图/权威源立绘/常陆茉子-休闲服-原始立绘.png",
         "views": {
-          "front": "休闲服/参考图/views/front.png",
-          "right": "休闲服/参考图/views/right.png",
-          "back": "休闲服/参考图/views/back.png",
-          "tpose": "休闲服/参考图/views/t-pose.png",
-          "sheet": "休闲服/参考图/views/常陆茉子-休闲服-三视图.png"
+          "back": "休闲服/参考图/三视图输入源/back.png",
+          "front": "休闲服/参考图/三视图输入源/front.png",
+          "right": "休闲服/参考图/三视图输入源/right.png",
+          "tpose": "休闲服/参考图/三视图输入源/tpose.png"
         }
       },
       "忍者服": {
-        "character_art": "忍者服/参考图/原始立绘/常陆茉子-忍者服-原始立绘.png",
+        "character_art": "忍者服/参考图/权威源立绘/常陆茉子-忍者服-原始立绘.png",
         "views": {
-          "front": "忍者服/参考图/views/front.png",
-          "right": "忍者服/参考图/views/right.png",
-          "back": "忍者服/参考图/views/back.png",
-          "tpose": "忍者服/参考图/views/t-pose.png",
-          "sheet": "忍者服/参考图/views/常陆茉子-忍者服-三视图.png"
+          "back": "忍者服/参考图/三视图输入源/back.png",
+          "front": "忍者服/参考图/三视图输入源/front.png",
+          "right": "忍者服/参考图/三视图输入源/right.png",
+          "tpose": "忍者服/参考图/三视图输入源/tpose.png"
         }
       },
       "私服": {
-        "character_art": "私服/参考图/原始立绘/常陆茉子-私服-原始立绘.png",
+        "character_art": "私服/参考图/权威源立绘/常陆茉子-私服-原始立绘.png",
         "views": {
-          "front": "私服/参考图/views/front.png",
-          "back": "私服/参考图/views/back.png",
-          "left": "私服/参考图/views/left.png",
-          "sheet": "私服/参考图/views/常陆茉子-私服-三视图.png"
+          "back": "私服/参考图/三视图输入源/back.png",
+          "front": "私服/参考图/三视图输入源/front.png",
+          "left": "私服/参考图/三视图输入源/left.png"
+        }
+      },
+      "校服": {
+        "views": {
+          "left": "校服/参考图/三视图输入源/left.png",
+          "front": "校服/参考图/三视图输入源/front.png",
+          "back": "校服/参考图/三视图输入源/back.png"
         }
       }
     }
