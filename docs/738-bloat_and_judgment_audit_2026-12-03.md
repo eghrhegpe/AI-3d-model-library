@@ -561,8 +561,10 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 |---|---|---|
 | 8 件指针 GLB 跑现行 `glb_gate` | 7 件 PASS / 1 件 **FAIL**（小春 `EMPTY_CHAIN:forearm`，CORE 族） | 全部重固化 `checks.glb_gate`（`tool_rev=1`、`rule_deps.rig_families=2026-12-03b`、`src_sha256`）；`sha_src` stamped→freeze |
 | 小春指针件真缺陷 | 73 joints 只有 **28 根**有权重；`DEF-forearm.*`/`DEF-hand.*`/手指骨全 0（逐骨复算 179,874 顶点）→ 肘腕在引擎里不会弯；同目录 `koharu_animated`/`koharu_textured_pbr` 均 PASS（但只有 idle/walk） | status **BLOCKED** + `known_limits` 第 4 条；处置（ADR-004 转正 PBR vs 重刷手臂权重）待拍板，未擅动指针 |
-| 单传 `--gate` 会洗状态 | manifest 的 status 只按本次传入的 `--gate/--probe/--anim` 重算：只刷新 gate 时 `PASS_WITH_LIMITS` 被降成 `PASS`、旧 reasons 丢失 | 无新 probe/anim 时从保留 checks 推导 probe/anim/bind 判词；旧 bind/`known_limits`/reasons 保全；`test_gate_refreeze.py` 5 项 |
+| 单传 `--gate` 会洗状态 | manifest 的 status 只按本次传入的 `--gate/--probe/--anim` 重算：只刷新 gate 时 `PASS_WITH_LIMITS` 被降成 `PASS`、旧 reasons 丢失 | 无新 probe/anim 时从保留 checks 推导 probe/anim/bind 判词；旧 bind/`known_limits`/reasons 保全；`test_gate_refreeze.py` 8 项 |
 | `checks.glb_gate.tool_rev` 恒 null | manifest 读记录级 `rec.tool_rev`，而 glb_gate 把版本放在**报告顶层**——照原样固化永远清不掉 `RULE_REV_UNKNOWN` | 记录级优先、顶层兜底；同测试断言 `tool_rev=1` |
+| `--outfit` 子块 reasons 未同步（R41 审计） | 顶层的「剔失效 GLB 判词再拼旧 reasons」只做了一半：服装块仍用旧逻辑，gate 刷新成 PASS 后 `reasons` 里还留着「GLB 结构性错误」，自相矛盾 | 服装块套用同一合并（旧未重跑维度保留、已重跑 gate 的失效判词剔除），测试⑥ |
+| 形变超线只进 status 不进 reasons（R41 审计） | `PASS_WITH_LIMITS` 可能 `reasons` 为空或只剩动作判词，读者无法从台账看出是形变超线 | 重跑 probe 且 `failed_poses>0` 时写一条「形变超线：N 个单骨姿态超 gate」，测试⑧；沿用旧读数仍由保留逻辑负责 |
 
 > 重冻结后 `status`：7 件 PASS_WITH_LIMITS、小春 BLOCKED；`glb_gate` 维度的 `RULE_REV_UNKNOWN`
 > 8/8 消失。`deform_probe`/`deform_pose`/`anim_probe` 三维仍是 `RULE_REV_UNKNOWN`
