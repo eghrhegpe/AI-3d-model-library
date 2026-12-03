@@ -49,15 +49,15 @@
 
 ## 如何浏览一件资产
 
-每件资产目录都是一份独立档案，建议按以下顺序阅读：
+资产档已迁至 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
 
 1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步。
 2. **`asset.json`** — 当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
-3. **`绑定成品/`** — 各绑定环节中较好的 `.blend` / GLB 版本。
-4. **原始模型与参考图目录** — 用于对照成品，反查生成端或重绘侧的问题。
-5. **`.work/`** — 该资产私有的试验脚本、中间件与过程材料，不作为交付件。
+3. **`绑定工作区（<生成线>）/`** — 各生成线的最终指针对（`.blend`/GLB）。
+4. **生成源目录** — 智能网格、高模、贴图，用于对照成品，反查生成端或重绘侧的问题。
 
-目录与命名约定见 [AGENTS.md](AGENTS.md)；当前全树阶段与文件状态可运行 `python _rigcheck/run.py status .` 刷新。
+过程材料不在资产仓：试验脚本与逐版本试验件在 `rigcheck-binding` 的 `绑定过程石山/`，
+冻结分发在 `rigcheck-dist`。目录与命名约定见 [AGENTS.md](AGENTS.md)。
 
 ## 项目文档：方法与经验档案
 
@@ -93,16 +93,37 @@
 
 模型二进制较大，不进入 Git；文档、资产元数据、工具链与读数分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
-**三个仓库缺一不可**：本仓只收文档与 `asset.json`；工具仓是纯代码；读数与锐评台账在账仓里，
-`status`、生成块与 `doctor` 都从账仓取数——少 clone 一个，`table` 会直接判「真源塌缩」并拒绝写入。
+**六仓协同**（2026-12-03 定稿）：文档/账/料/工具/不变量/分发各归其位。
+本仓现只收**方法文档**——资产账已迁 `rigcheck-assets`，模型与工作区不进任何 git。
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
-| **本仓库**（`AI-3d-model-library`） | 文档 `docs/`、入口规则 `AGENTS.md`、每资产 `asset.json` + `说明.md` | https://github.com/eghrhegpe/AI-3d-model-library |
+| **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出，下方表格为历史快照） | https://github.com/eghrhegpe/AI-3d-model-library |
+| **资产仓**（`rigcheck-assets`） | **资产根**：参考图、生成源、每资产 `asset.json` + `说明.md`（不变量层，`.invar-only`） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
+| **绑定工作区**（`rigcheck-binding`） | 绑定过程件与试验脚本（`绑定过程石山/`），本地石山不上云端 | https://github.com/eghrhegpe/rigcheck-binding |
+| **分发仓**（`rigcheck-dist`） | 冻结层分发：清单在 git、字节在 Release（参考图/生成源/UV；成品不进） | https://github.com/eghrhegpe/rigcheck-dist |
 
-本地开发时，把两个仓库分别 clone 到本仓库根目录下的 `_rigcheck/` 与 `_rigcheck/reports/`：
+本地开发时，按目录语义克隆到对应位置（资产仓是独立根，不嵌套）：
+
+```bash
+git clone https://github.com/eghrhegpe/AI-3d-model-library.git
+cd AI-3d-model-library
+git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
+# 资产仓与工作区单独 clone（与主仓平级）：
+git clone https://github.com/eghrhegpe/rigcheck-assets.git ../rigcheck-assets
+git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
+```
+
+`rigcheck-assets` 仓根即资产根，工具链直接以它为工作目录跑 `status`：
+
+```bash
+cd ../rigcheck-assets
+git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+python _rigcheck/run.py status
+```
 
 ```bash
 git clone https://github.com/eghrhegpe/AI-3d-model-library.git
@@ -140,18 +161,26 @@ python _rigcheck/run.py doctor --public
 ## 目录约定
 
 ```
-AI-3d-model-library/          ← 本仓库（文档 + 每资产 asset.json + 说明.md）
+AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ AGENTS.md                  ← AI 协作入口与项目规则
 ├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
-├─ upstream/                  ← 本地上游参考素材（.gitignore 排除，不随本库分发；盘点见 docs/735）
-├─ <资产名>/                  ← 每资产：asset.json + 说明.md + 绑定成品/ + 生成源（来源）/ + <服装>/参考图/ + .work/
-└─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
+├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
+└─ rigcheck-*/                ← 其余四仓（各自独立 git，与主仓平级 clone 或平级目录均可）
+
+rigcheck-assets/              ← 资产仓（独立，仓根=资产根）
+├─ <资产名>/                  ← asset.json + 说明.md + 参考图/ + 生成源（来源）/
+└─ README.md                  ← 实时资产状态表（本仓 README 那张表已冻结为历史快照）
 
 rigcheck-tools/               ← 工具链仓库（独立）
 ├─ run.py                     ← 出库 / 闸门 / 预算 / brief / shots / overlay / docslint 编排入口
 ├─ *.py                       ← 探针与工具（见 docs/016-tool_index）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
+
+rigcheck-binding/             ← 绑定工作区（独立，本地石山不上云端）
+└─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（不进 git）
+
+rigcheck-dist/                ← 分发仓（独立）：冻结层清单 + fetch.py，字节在 Release
 ```
 
 `_rigcheck/` 下共 <!--auto:tool-count-short-->198<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
