@@ -145,6 +145,19 @@
 | F63 | 四个对照测试补真实退出码（全 0 退 1、0 件报告退 1） | selftest 现在如实报 32/34 |
 | F65 | 两个脚本式测试收 `main()` + `sys.exit(main())` | 导入不再执行断言 |
 
+### 4.3 已落地：第三批（判据口径 + 单 GLB 通道，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F5 | `e1_gate._comparable_islands` 基线优先 `uv_islands_welded`（无 welded 键的 GLB 读数才用 raw——其岛键按世界坐标建，重复坐标已合并）；`docgen` UV 表改「焊后优先」同口径 | 单元三态（welded 优先 / GLB 回落 / None） |
+| F34 | `flowcheck.check_stage` 允许 `obj_st=None`：单 GLB 模式跳过 OBJ 行、**GLB 侧照判**；显式路径不存在退 1；中间件改系统临时文件（不再往 `reports/` 根写散件） | 真跑 `lian_tri_atlas_animated.glb`：4 行真判（joints=73…） |
+| F38 | `run()` 的 keep 0 命中告警去掉 `rc==0` 条件 | — |
+| F59 | `_suffix` 收无分隔符编号（`Spine01`）；头颈回退不再依赖传入顺序 | `test_regression` 正序/倒序同指派 |
+| F66 | TWIST_FED 阈值对齐口径 `>5%`；FAIL 只发 CORE；verdict 按 findings 级别算硬伤 | 0.9% 不判 / head 只 WARN 两钉 |
+| F67 | 头颈回退只被**非辅助** head/neck 命名骨抑制（`head_ik`/`neck_ik` 不再挡路） | `head_ik` 在场时 `.005=neck/.006=head` |
+
+`RIG_FAMILIES_REV` 因 F59/F66/F67 改为 `2026-12-03b`：旧冻结读数会报 `RULE_REV_UNKNOWN/OLD` 黄旗，属预期（数值仍有效，重跑探针即换判据版本）。
+
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
 把危害最高的 9 条（A 级假绿档）交给独立复核者重判，**9 条全部裁定「证实」，无一条证伪**。

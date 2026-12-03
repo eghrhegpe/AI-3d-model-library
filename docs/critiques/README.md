@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 17/0/0/63 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 23/0/0/57 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -147,7 +147,6 @@
 | R38-F2 | 工具 | 已复核 | 挂起 | G10 组的 uv_hot_check.py / vtabs_config_check.py / render_re… | — |
 | R38-F3 | 工具 | 已复核 | 挂起 | frame_worst.py:64 用硬编码 9mm 判超线边（WORST_EDGES over9mm），而项目铁律… | — |
 | R38-F4 | 工具 | 已复核 | 挂起 | viewer_serve 的 POST /api/ref-art 端点：req['rel'] 声称是「仓库内相对路径… | — |
-| R38-F5 | 工具 | 已复核 | 挂起 | e1_gate.py 的闸门②「相对基线不恶化」用 uv_islands（**原始**索引口径）比，而项目铁律是排序… | — |
 | R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
@@ -166,11 +165,9 @@
 | R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
 | R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
 | R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
-| R38-F34 | 工具 | 已复核 | 挂起 | flowcheck 单文件 GLB 模式**从不调 check_stage** → 对带骨架 GLB 一行都不判，恒… | — |
 | R38-F35 | 工具 | 已复核 | 挂起 | flowcheck 目录模式优先挑 .work 里的废弃试验 OBJ → S0/S1/S3 的拓扑与 UV 结论下到… | — |
 | R38-F36 | 工具 | 已复核 | 挂起 | flowcheck 的 GLB 闸门读数**不经返回码传导**、且走共享固定名临时文件 → FAIL 事实不生效 +… | — |
 | R38-F37 | 工具 | 已复核 | 挂起 | docdup 的 SKIP_DIRS 用**子串**匹配路径 → 含 'upstream'/'vendor' 字样的… | — |
-| R38-F38 | 工具 | 已复核 | 挂起 | run() 的 DIGEST keep 告警只在 returncode==0 时触发 → 探针判 FAIL（rc=1… | — |
 | R38-F39 | 工具 | 已复核 | 挂起 | run.py texture 的【使用错误】与【结构硬伤】同用退出码 1，使用者无法区分。cmd_texture（r… | — |
 | R38-F40 | 工具 | 已复核 | 挂起 | status_scan 的 backup_manifest 清单是**模块级永不变**的缓存 → 同进程内后续的 s… | — |
 | R38-F41 | 工具 | 已复核 | 挂起 | uv_area_budget.py 在含『无 vt 面』的 OBJ 上必崩（TypeError）。两段循环按**不同… | — |
@@ -191,13 +188,10 @@
 | R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
 | R38-F57 | 工具 | 已复核 | 挂起 | rigfit.py 的 UV 岛数闸门用**原始（未焊）口径**，与 uv_peek / AGENTS 的『闸门认焊… | — |
 | R38-F58 | 工具 | 已复核 | 挂起 | rig_families.py 的 is_helper 判据把 Tripo 的 NeckTwist 真颈骨判成代偿骨… | — |
-| R38-F59 | 工具 | 已复核 | 挂起 | rig_families.py 的 _suffix 正则要求分隔符，匹配不到无分隔符数字后缀（Spine01）→ 头… | — |
 | R38-F60 | 工具 | 已复核 | 挂起 | blender_path.py 的 Blender 版本目录按**字典序**取最大，跨 10 的版本号会让旧版压过新… | — |
 | R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
 | R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
 | R38-F64 | 工具 | 已复核 | 挂起 | test_anim_side 恒「0/0 覆盖率 + S1 判定 PASS」——它要的 GLB 侧报告**永远不在盘… | — |
-| R38-F66 | 工具 | 已复核 | 挂起 | rig_families 的 TWIST_FED 判据**阈值与自家口径文档不符**（代码 `hlp > 0`，口径… | — |
-| R38-F67 | 工具 | 已复核 | 挂起 | rig_families.classify_all 的头颈回退被『名为 head/neck 的**辅助骨**』误触发… | — |
 | R38-F68 | 工具 | 已复核 | 挂起 | test_stage_strategies._name_stage 是生产 status_scan._stage_o… | — |
 | R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
 | R38-F69 | 工具 | 已复核 | 挂起 | uv_hot_check.py 的空态检查 F 段：JS 异常被 cdp.ev 吞成 None 后直接下标 → Ty… | — |
@@ -226,7 +220,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 103 |
+| 工具 | 276 | 97 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
