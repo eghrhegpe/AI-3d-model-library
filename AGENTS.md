@@ -406,7 +406,8 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
 - **外来脚手架不进本库**：OfficeAce governance pack 会注入 `BACKLOG.md`/`SOP.md`/`features/` 等，
   **再被注入就再删**（判据见锐评台账 R7-F36）。
-- 已绑定资产：8 件（千恋五人 + 莲 + 碧蓝/战舰独角兽）全部 PASS_WITH_LIMITS，指针均出自 Tripo 重做线。
+- 已绑定资产：8 件（千恋五人 + 莲 + 碧蓝/战舰独角兽）；**7 件 PASS_WITH_LIMITS，鞍马小春 2026-12-03 复检 BLOCKED**
+  （指针件 forearm/hand 整族 0 权重，处置待拍板），指针均出自 Tripo 重做线。证据 `docs/738` 四·补之四。
   **别按文件名猜指针，认 `run.py status .` 的 `files.glb.raw`**；指针族谱与旧线存档见 `docs/116` 与 `docs/149` §二。
 
 ## 提交纪律（2026-11-29 定：全交，不犹豫）
