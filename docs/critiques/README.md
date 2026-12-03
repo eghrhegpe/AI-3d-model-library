@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 49/0/0/31 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 51/0/0/29 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -164,14 +164,12 @@
 | R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
 | R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
 | R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
-| R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
 | R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
 | R38-F64 | 工具 | 已复核 | 挂起 | test_anim_side 恒「0/0 覆盖率 + S1 判定 PASS」——它要的 GLB 侧报告**永远不在盘… | — |
 | R38-F68 | 工具 | 已复核 | 挂起 | test_stage_strategies._name_stage 是生产 status_scan._stage_o… | — |
 | R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
 | R38-F69 | 工具 | 已复核 | 挂起 | uv_hot_check.py 的空态检查 F 段：JS 异常被 cdp.ev 吞成 None 后直接下标 → Ty… | — |
 | R38-F70 | 工具 | 已复核 | 挂起 | viewer_contract_check.py 的贴图页 tex_assets 扫描遇 reports/textu… | — |
-| R38-F73 | 工具 | 已复核 | 挂起 | home_shot.py 的输出文件名**不含 --tab** → 同一资产的不同页签截图互相覆盖，且多数资产的文件… | — |
 | R38-F74 | 工具 | 待复核 | 挂起 | uv_hot_check.py 的 F 段**不等就绪标志**（裸 sleep 2.5s），把『页面未就绪』误判成『… | — |
 | R38-F75 | 工具 | 待复核 | 挂起 | cdp_harness.Cdp.ev 的默认 on_error="value" 把『页面 JS 抛错』与『求值成功但… | — |
 | R38-F78 | 工具 | 已复核 | 挂起 | test_variant_scan 的 5 个候选策略与**服装层化后的资产树不匹配** —— 真树 12 件 × … | — |
@@ -194,7 +192,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 71 |
+| 工具 | 276 | 69 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
