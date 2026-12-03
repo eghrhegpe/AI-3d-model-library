@@ -27,3 +27,9 @@ upstream/
 # 备份夹内含每件资产的旧 asset.json/说明.md，若进库 = 同一资产两份互相矛盾状态（AGENTS 目录约定），
 # 故整夹退出版本控制；物理保留在盘上当快照，12 GB 模型也不该进 git。
 资产工作台改造第二环，重构资产区结构设计，模型备份/
+
+# 六仓嵌套仓（2026-12-03）：各自独立 git，不进主仓索引
+rigcheck-assets/
+rigcheck-binding/
+rigcheck-dist/
+rigcheck-open/
