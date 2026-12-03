@@ -55,7 +55,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 
 每项回三态之一：**完整 / 有嫌疑 / 不确定**。「有嫌疑」项记入选版结论与 `known_limits`；「不确定」标出来留给用户或对照其他版再定。
 
-overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref views/back.png --view back --front +X`
+overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考图/三视图输入源/back.png --view back --front +X`
 （Tripo p2 线 = +X；产物 = `_rigcheck\reports\ref_overlay_<stem>.png` 轮廓叠加图 + 同名 `.json` 分带读数）。判桥看**躯干带宽度误差**，别拿整体 IoU 当判别器；只认同批横向比值
 （绝对地板会被姿势差假触发，docs/223 §七）。辅助尺子，不进闸门。
 
