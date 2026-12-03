@@ -18,12 +18,12 @@
 |---|---|
 | 审计范围 | 11 组 / 171 件 `.py` + `defect_viewer` 前端 JS |
 | 报出缺陷 | **78 条**（R38-F0 元结论 + R38-F1..F77） |
-| 已复核 / 待复核 | 74 / 4 |
+| 已复核 / 待复核 | 78 / 2 |
 | 危害分布 | 崩溃 17 · 假绿 19 · 读数错 6 · 其它 35 · 元结论 1 |
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**53 采纳 / 27 挂起**（§4.1–4.6；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**57 采纳 / 23 挂起**（§4.1–4.7；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -207,6 +207,18 @@
 
 本轮累计 17 项回归进 `test_regression`（`TestBatch6CrashAndStaleness`）；selftest 35/36（唯一红仍是 `test_anim_side` 的既有 F64 故意红，待拍板）。F20 会让「源件已换」的旧 UV 岛数从 fresh 转标 stale/unpinned，属预期修正。F61 改了 `variant_readout_stem` 的共享判据，`test_ledger_metrics` 的存量命名用例仍全过（单格式件名不变）。
 
+### 4.7 已落地：第十批（CDP 族：异常语义 + 就绪判据 + 根级落点，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F75 | `cdp_harness.Cdp.ev` 默认 `on_error="value"` 原把 JS 抛错**静默**降级成 `None`——与「求值成功但值为空」同一个返回值，上层只能靠崩在哪一行反推（F69/F72 全是这条派生）。返回值不动（改它会连环改判据），改为吞异常时 ①落 `cdp.last_error` + `error_count` ②往 stderr 打一行 `[cdp] JS 异常已吞（on_error="value" → None）`；`wait()` 超时若谓词抛过异常再补一行「超时≠业务失败」（原把「页面坏了」读成「业务没达成」） | `test_cdp_ev_swallowed_error_is_loud_and_recorded` + `test_cdp_ev_dict_and_raise_modes_still_work` + `test_cdp_wait_timeout_flags_predicate_crash` |
+| F69 | `uv_hot_check` F 段原 `empty = await ev(...)` 后直接 `empty["ready"]` 下标——JS 抛错时 ev 返回 None ⇒ `TypeError: NoneType is not subscriptable`，`asyncio.run` 抛异常、无 JSON 无 VERDICT。判据抽 `judge_empty_state(env_ready, sample)` 三态（未就绪 / 取值异常 / 业务隐藏），取值改 `on_error="dict"` 判 `__error__` | `test_uv_hot_empty_state_judge` |
+| F74 | 同段原裸 `sleep(2.5)` 不等就绪（同文件 A 段却用 `cdp.wait` 带 `__viewerReady`）⇒ 慢机/冷首载读到 `ready=false`，被当成「面板该隐藏却没隐藏」的**业务假红**。改等 `__viewerReady`（30s），并把「环境未就绪」单列为 `verdict=UNKNOWN` + 退出码 2（PASS 0 / FAIL 1），不混进业务 FAIL | `test_uv_hot_empty_state_judge`（`env_blocked` 三态） |
+| F2 | 五支 CDP 脚本把读数写进 `reports/` 根级，其中 4 个产物名不在 `reports_root_baseline.FROZEN`（`uv_hot.png`、`variant_redesign_quad.png`、`variant_selection_fail.png`、`vtabs_config_check.json`）⇒ 跑一次脚本 toollint 规则 14 就转红退出 1。按「加条目需写明理由」并入冻结名单（`uv_hot.png`/`variant_redesign_quad.png` 本就在账仓 `.gitignore` 用 `!` 点名放行、`165`/`192`/`155` 按根级路径引用，改落点要连带动 docs 与 viewer），并加**防复发扫描**：根级脚本里写死的 `reports/` 产物名必须在名单里，名单外即红 | `test_reports_root_baseline_covers_cdp_outputs` |
+
+本轮累计 **22 项**回归（`TestBatch6CrashAndStaleness` 17 → 22）；selftest **36/36**，doctor 除既有的两支 `DELIVERABLE_MISSING`（战舰少女/碧蓝航线独角兽，字节真丢等 Release 挂回）外无新增红，toollint 规则 14 新增 0 / 名单缺项 4（= 4 件产物当前不在盘，跑一次脚本即补齐）、critique-check 0 问题。
+`F2` 的 4 个名字当下的效果是「名单已备、盘上未生」——**不算绿，算待跑**：这几支脚本要真浏览器 + 在跑的 serve，本批不代跑（`739` §八 纪律位：脚本读数不代填）。
+
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
 把危害最高的 9 条（A 级假绿档）交给独立复核者重判，**9 条全部裁定「证实」，无一条证伪**。
@@ -234,13 +246,11 @@
 - ⇒ **主代理的「6 键」是对的，复核的「7 键」是复现形态不对**；但复核的**行号定位与根因分析全部有效**。
   **教训：复现形态不对时，结论数出来的键数也不对——先验形态再验数字。**
 
-## 六、待复核 4 条（不标已复核的原因写在台账里）
+## 六、待复核 2 条（不标已复核的原因写在台账里）
 
 | ID | 为什么待复核 |
 |---|---|
 | R38-F62 | `animlib_extract` 的 `action_slot` 赋值在 `try/except: pass` 里 ⇒ 静默跳过，需 Blender 复现 |
-| R38-F74 | `uv_hot_check` F 段裸 `sleep(2.5)` 不等就绪 ⇒ 需真浏览器慢机场景 |
-| R38-F75 | 根因链静态确认，完整演示需真浏览器触发 JS 异常 |
 | R38-F68 | 当前无漂移故不标已复核（要等夹具漂移才显形） |
 
 **复核方法逐条写在台账 claim 的「【复核方法】」段**，可直接复制粘贴跑。
