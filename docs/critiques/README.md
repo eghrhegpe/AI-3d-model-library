@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 56 | 54/2/0 | 0/0/0/56 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 62 | 59/3/0 | 0/0/0/62 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -201,6 +201,12 @@
 | R38-F54 | 工具 | 已复核 | 挂起 | bl_bridge.py 的 call() 超时抛 RuntimeError 不被 main() 捕获 → 裸 tr… | — |
 | R38-F55 | 工具 | 已复核 | 挂起 | smart_render.py 缺必需参数时 argv.index() 抛 ValueError 裸 traceba… | — |
 | R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
+| R38-F57 | 工具 | 已复核 | 挂起 | rigfit.py 的 UV 岛数闸门用**原始（未焊）口径**，与 uv_peek / AGENTS 的『闸门认焊… | — |
+| R38-F58 | 工具 | 已复核 | 挂起 | rig_families.py 的 is_helper 判据把 Tripo 的 NeckTwist 真颈骨判成代偿骨… | — |
+| R38-F59 | 工具 | 已复核 | 挂起 | rig_families.py 的 _suffix 正则要求分隔符，匹配不到无分隔符数字后缀（Spine01）→ 头… | — |
+| R38-F60 | 工具 | 已复核 | 挂起 | blender_path.py 的 Blender 版本目录按**字典序**取最大，跨 10 的版本号会让旧版压过新… | — |
+| R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
+| R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
 | R39-F1 | 工具 | 已复核 | 挂起 | 冻结读数不记规则版本，判据一改全部旧读数静默作废，status 查不出。实测：glb_gate.py:432-435… | 计划：落地 docs/738 §四方案 A：manifest 抄 tool_rev/src_sha256；rig_families 加 RIG_FAMILIES_REV 并入 glb_gate 的 tool_rev；probe_deform/anim_probe 加 PROBE_REV；status 出黄旗；toollint 规则 16 扩到 asset.json 的 checks。 |
 | R39-F2 | 形变 | 已复核 | 挂起 | 形变闸门判据零判别力：8/8 交付件全红，超线率 32.19%–76.03%（丛雨 61.19/茉子 59.36/芳… | 计划：落地 docs/738 §四方案 B：量级横向比（面数归一）+ 同资产 vs 上一版 peak_mm 报告项；known_limits 门槛不动（否则 LIMITS_WASHED 假红）；与 R33-F3 五态分解合并拍板，不另起相对阈值。 |
 | R39-F3 | 工具 | 已复核 | 挂起 | budget 闸门口径自相矛盾：(a) 重复计数——run.py:62 用 root.rglob('asset.js… | 计划：rglob 排除 _rigcheck/.work/（或只认资产根的 asset.json）；对齐退出码与文案：要么 budget 明确不是闸门（退出码 0 + 黄旗），要么升格为闸门并写清口径。 |
@@ -220,7 +226,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 254 | 97 |
+| 工具 | 260 | 103 |
 | 流程 | 25 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->

@@ -14,10 +14,16 @@
       "千恋万花-常陆茉子/绑定成品/matsuri_rigged_v6.blend": "千恋万花-常陆茉子/绑定成品/_待分线（无服装token）/matsuri_rigged_v6.blend",
       "千恋万花-常陆茉子/绑定成品/matsuri_rigged_v6.glb": "千恋万花-常陆茉子/绑定成品/_待分线（无服装token）/matsuri_rigged_v6.glb",
       "千恋万花-常陆茉子/绑定成品/matsuri_rigged_v7.blend": "千恋万花-常陆茉子/绑定成品/_待分线（无服装token）/matsuri_rigged_v7.blend",
-      "千恋万花-常陆茉子/绑定成品/matsuri_rigged_v7.glb": "千恋万花-常陆茉子/绑定成品/_待分线（无服装token）/matsuri_rigged_v7.glb"
+      "千恋万花-常陆茉子/绑定成品/matsuri_rigged_v7.glb": "千恋万花-常陆茉子/绑定成品/_待分线（无服装token）/matsuri_rigged_v7.glb",
+      "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.blend": "千恋万花-常陆茉子/休闲服/绑定工作区（tripo-p2.0）/matsuri_casual_tripo.blend",
+      "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.glb": "千恋万花-常陆茉子/休闲服/绑定工作区（tripo-p2.0）/matsuri_casual_tripo.glb",
+      "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.blend": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.blend",
+      "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.glb": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.glb",
+      "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.blend": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.blend",
+      "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.glb": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.glb"
     },
-    "blend": "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.blend",
-    "glb": "千恋万花-常陆茉子/绑定成品/matsuri_tripo_animated.glb",
+    "blend": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.blend",
+    "glb": "千恋万花-常陆茉子/校服/绑定工作区（tripo-p2.0）/matsuri_tripo_animated.glb",
     "blend_mb": 10.0,
     "glb_mb": 9.2,
     "blend_sha": "2db98d1e41997aee13776da0d0af46f96b50a4d2b57273769cc2b644ee6b6ea6",
@@ -27,8 +33,8 @@
     "primary_outfit": "校服",
     "outfits": {
       "忍者服": {
-        "blend": "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.blend",
-        "glb": "千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.glb",
+        "blend": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.blend",
+        "glb": "千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.glb",
         "blend_mb": 1.9,
         "glb_mb": 18.5,
         "blend_sha": "9bde1eaff17293260315c0464b6c5a6429ecff4b3ea11ad22f898c32c1ca20da",
@@ -299,8 +305,8 @@
         "stage": "S4"
       },
       "休闲服": {
-        "blend": "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.blend",
-        "glb": "千恋万花-常陆茉子/绑定成品/matsuri_casual_tripo.glb",
+        "blend": "千恋万花-常陆茉子/休闲服/绑定工作区（tripo-p2.0）/matsuri_casual_tripo.blend",
+        "glb": "千恋万花-常陆茉子/休闲服/绑定工作区（tripo-p2.0）/matsuri_casual_tripo.glb",
         "blend_mb": 2.0,
         "glb_mb": 14.0,
         "blend_sha": "4c65379e3e402c498af99abec5289efcbf6826736429a375b4da8ddbd4304ccc",
