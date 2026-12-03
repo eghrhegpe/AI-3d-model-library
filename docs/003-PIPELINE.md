@@ -92,8 +92,8 @@
 | 千恋万花-马庭芦花 | `luhua_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 战舰少女-独角兽 | `unicorn_tripo_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 永不枯萎的世界与终焉之花-莲 | `lian_tri_atlas_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
-| 碧蓝航线-独角兽 | — | **缺件** | — |
-| **合计** | 7 件 | **5 段**（全树一致） | — |
+| 碧蓝航线-独角兽 | `unicorn_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
+| **合计** | 8 件 | **5 段**（全树一致） | — |
 <!-- src: _rigcheck/reports/status.json=1 */asset.json=12 -->
 <!-- /auto -->
 
