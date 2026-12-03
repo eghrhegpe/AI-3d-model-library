@@ -11,27 +11,14 @@
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
-> **以下为六仓迁移（2026-12-03）前的历史快照，不再由 `table --write` 刷新**——
-> 资产账已迁至独立仓 `rigcheck-assets`（`.invar-only` 层），其 `README.md` 维护实时状态。
-> 本表仅供历史对照，新增资产请以 `rigcheck-assets` 为准。
+**资产档已迁至独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（2026-12-03 六仓迁移，
+本仓只留方法文档）。实时状态表、逐资产 `说明.md` 与 `asset.json` 都在那里维护：
 
-| 资产 | 状态 | 三角面 | 骨数 | 交付 GLB 指针 |
-|---|---|---|---|---|
-| 千恋万花-丛雨 | PASS_WITH_LIMITS | 49,777 | 73 | `congyu_sym_animated.glb` |
-| 千恋万花-常陆茉子 | PASS_WITH_LIMITS | 49,890 | 73 | `matsuri_tripo_animated.glb` |
-| 千恋万花-朝武芳乃 | PASS_WITH_LIMITS | 48,512 | 73 | `fangnai_sym_animated.glb` |
-| 千恋万花-蕾娜 | 未出库 | 59,854 | — | — |
-| 千恋万花-鞍马小春 | BLOCKED | 59,968 | 73 | `koharu_sym_animated.glb` |
-| 千恋万花-马庭芦花 | PASS_WITH_LIMITS | 52,158 | 73 | `luhua_sym_animated.glb` |
-| 战舰少女-独角兽 | PASS_WITH_LIMITS | 45,824 | 73 | `unicorn_tripo_animated.glb` |
-| 樱花云-所长 | 未出库 | 59,938 | — | — |
-| 永不枯萎的世界与终焉之花-莲 | PASS_WITH_LIMITS | 48,248 | 73 | `lian_tri_atlas_animated.glb` |
-| 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
-| 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
-| 闪耀星骑士-静羽-心愿 | 未出库 | 54,648 | — | — |
-
-`PASS_WITH_LIMITS` = 过闸门但存在写进 `asset.json.known_limits` 的已知形变限制（多为躯干骨 ±45° 的几何必然）。
-「未出库」= 有生成件但尚未过闸门 / 未生成 `asset.json`。
+```bash
+git clone https://github.com/eghrhegpe/rigcheck-assets
+cd rigcheck-assets && git clone https://github.com/eghrhegpe/rigcheck-tools _rigcheck
+python _rigcheck/run.py status
+```
 
 ## 收录标准：四道闸门
 
@@ -98,7 +85,7 @@
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
-| **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出，下方表格为历史快照） | https://github.com/eghrhegpe/AI-3d-model-library |
+| **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
 | **资产仓**（`rigcheck-assets`） | **资产根**：参考图、生成源、每资产 `asset.json` + `说明.md`（不变量层，`.invar-only`） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
@@ -123,13 +110,6 @@ git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
 cd ../rigcheck-assets
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 python _rigcheck/run.py status
-```
-
-```bash
-git clone https://github.com/eghrhegpe/AI-3d-model-library.git
-cd AI-3d-model-library
-git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
-git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
 ```
 
 根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以两个嵌套仓库都不会被误提交。
@@ -170,7 +150,7 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 
 rigcheck-assets/              ← 资产仓（独立，仓根=资产根）
 ├─ <资产名>/                  ← asset.json + 说明.md + 参考图/ + 生成源（来源）/
-└─ README.md                  ← 实时资产状态表（本仓 README 那张表已冻结为历史快照）
+└─ README.md                  ← 状态表由 `run.py status` 实时生成（六仓迁移后主仓不再持有资产档）
 
 rigcheck-tools/               ← 工具链仓库（独立）
 ├─ run.py                     ← 出库 / 闸门 / 预算 / brief / shots / overlay / docslint 编排入口
