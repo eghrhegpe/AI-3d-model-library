@@ -82,7 +82,8 @@
   标记脚尖/武器尖端，按名字读数。比逐帧截图省 token 且不受遮挡骗。
 - **现状（段数由 GLB 现算，别手抄）**：8 件指针 GLB 的动作段数/轨道见下表（`docs/135` 已收口）。
   验真口径 = GLB 轨道 span（`docs/102`）；旧版没设 IK_FK 的假动画（腿臂被 IK 钉住、轨道恒定 1.3°）已全树修掉。
-<!-- auto:anim-summary -->
+  （**2026-12-03 起此表退役**：资产迁入 `rigcheck-assets`，本块真源塌缩；下表为迁移前快照，实时读数以 `rigcheck-assets` 仓为准。）
+
 | 资产 | 指针 GLB | 段数 | 轨道 |
 |---|---|---|---|
 | 千恋万花-丛雨 | `congyu_sym_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
@@ -94,8 +95,6 @@
 | 永不枯萎的世界与终焉之花-莲 | `lian_tri_atlas_animated.glb` | 5 | afraid_retarget / agree_retarget / angry_01_retarget / idle / walk_cycle |
 | 碧蓝航线-独角兽 | — | **缺件** | — |
 | **合计** | 6 件 | **5 段**（全树一致） | — |
-<!-- src: _rigcheck/reports/status.json=1 */asset.json=12 -->
-<!-- /auto -->
 
 ## S5 贴图 / UV
 

@@ -79,16 +79,10 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 
 ## 四、各资产现状（2026-11-29 机读，`status.json` + `asset.json`）
 
-> **整表是生成块**（`assets-overview`）：改动任何资产后，先跑
-> `python _rigcheck\run.py status .`，再跑 `python _rigcheck\run.py table --write`
-> 刷回来——**手改生成块会被 `run.py doctor` 拦下**。
-> 「下一步（派生）」列 2026-12-02 起也生成（`docgen._next_of`：`files.stage` +
-> `files.outfits.<服装>.stage` + `ADR_PENDING` + `POINTER_CANDIDATE` 拼出来的投影）。
-> 这列原来是手写、且本文件自认「不生成，跟着决策走」——于是每推进一个资产它就悄悄变假，
-> 正是锐评台账 **R7-F24** 挂起项的正身（本次随 ADR-006 选 A 一起结）。
-> **备注列仍是人工**：那是人对着实物写的判断（哪次 refit 补了手指、哪版降存档），没有机读源。
+> **以下为六仓迁移（2026-12-03）前的历史快照，不再由 `table --write` 刷新**——
+> 资产账已迁至独立仓 `rigcheck-assets`，其 `README.md` 维护实时状态。
+> 原表由 `assets-overview` 生成块驱动（R7-F24 结项形态），块已随资产迁出而退役；本表仅供历史对照。
 
-<!-- auto:assets-overview -->
 | 资产 | 阶段 | asset_id | 面/骨 | 交付指针 | 下一步（派生） |
 |---|---|---|---|---|---|
 | 千恋万花-丛雨 | S5 | 千恋万花-丛雨 | 49,777/73 | `congyu_sym_animated.*` | S5 → 进 S6；服装层 校服 S4、神刀服 S4 |
@@ -105,8 +99,6 @@ S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 �
 | 闪耀星骑士-静羽-心愿 | S1 | 闪耀星骑士-静羽-心愿 | 54,648/— | 未绑骨，无 `asset.json` | S1 → 进 S2 |
 
 > 全树级待拍板（不点名到件，任何资产的行里都不会出现）：`ADR-005`
-<!-- src: _rigcheck/reports/status.json=1 -->
-<!-- /auto -->
 
 **每件的额外备注**（人写的判断，随决策变，**不生成**；「下一步」看上面的派生列）：
 

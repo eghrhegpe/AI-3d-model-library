@@ -60,7 +60,7 @@ PY
 
 | 规范词 | 真源 | 人读 | 界面 |
 |---|---|---|---|
-| **资产与读数台账** | `_rigcheck/reports/status.json`（`run.py status`） | `README.md` 现状表（生成块 `auto:assets-status`） | 控制台「台账 → 资产总览」 |
+| **资产与读数台账** | `_rigcheck/reports/status.json`（`run.py status`） | `rigcheck-assets` 仓 README 现状表（2026-12-03 起，原 `README.md` 的 `auto:assets-status` 块随资产迁出而退役，表体留为历史快照） | 控制台「台账 → 资产总览」 |
 | ↳ 别名 | **「状态台账」**（`AGENTS.md` 用） | 指同一东西 | 说「状态台账」= 本行「资产与读数台账」，别另造 |
 | **锐评结论台账** | `_rigcheck/reports/critique/ledger.json` | `docs/critiques/README.md`（`auto:critique-*`） | 控制台「台账 → 锐评台账」（**只读**，`/api/critique`） |
 

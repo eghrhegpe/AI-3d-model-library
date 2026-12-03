@@ -398,6 +398,9 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
   报告项跑 `python _rigcheck\run.py magnitude`（不改交付结论）。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 个历史件，基线 `reports_root_baseline.py`，`toollint` 规则 14 硬拦新增）：
   新读数只进 `defect/<资产>/ · part/<资产>/ · <资产>_parts/`（S1 分色渲染约定件），跨资产一次性件进 `legacy/`——根级只减不增（`docs/218`）。
+- **资产账迁出后，依赖资产扫描的生成块要退役、不硬留**：主仓 `README.md` 的 `assets-status`、`docs/900` 的 `assets-overview`、
+  `docs/003` 的 `anim-summary` 随资产迁入 `rigcheck-assets`（2026-12-03）退役——块标记摘掉、GENERATORS/SOURCES 同步摘除、表体留快照；
+  嵌套独立仓（`rigcheck-*`）的文档不进主仓 table 检查，否则主仓扫不到资产时跨界假红。判据与清仓见 `docs/1008`。
 - `AGENTS.md` 只写会改变行为的规则（一行触发器 + 指针），证据细节落 `docs/`。
 - git 只收 `*.md` 与 `asset.json`（白名单在根 `.gitignore`）。`.blend/.glb/.fbx` 不进库，
   改完资产重跑 `backup_manifest.sha256`。`_rigcheck/` 是嵌套独立仓库，改脚本去那里单独提交推送。
@@ -407,9 +410,10 @@ Rigify 是 Blender 5.2 内置，`metarigs/human.py` 自带全手指链；论文�
 - 同资产多版本用 `-vN` 后缀，不覆盖旧版；`dbg_*` / `diag_*` 属中间件，不放在交付目录。
 - **外来脚手架不进本库**：OfficeAce governance pack 会注入 `BACKLOG.md`/`SOP.md`/`features/` 等，
   **再被注入就再删**（判据见锐评台账 R7-F36）。
-- 已绑定资产：8 件（千恋五人 + 莲 + 碧蓝/战舰独角兽）；**7 件 PASS_WITH_LIMITS，鞍马小春 2026-12-03 复检 BLOCKED**
+- 已绑定资产：8 件（千恋五人 + 莲 + 碧蓝/战舰独角兽），账已迁入 `rigcheck-assets`（2026-12-03）；
+  **7 件 PASS_WITH_LIMITS，鞍马小春 2026-12-03 复检 BLOCKED**
   （指针件 forearm/hand 整族 0 权重，处置待拍板），指针均出自 Tripo 重做线。证据 `docs/738` 四·补之四。
-  **别按文件名猜指针，认 `run.py status .` 的 `files.glb.raw`**；指针族谱与旧线存档见 `docs/116` 与 `docs/149` §二。
+  **别按文件名猜指针，认 `rigcheck-assets` 内 `run.py status . --layer invar` 的 `files.glb.raw`**；指针族谱与旧线存档见 `docs/116` 与 `docs/149` §二。
 
 ## 提交纪律（2026-11-29 定：全交，不犹豫）
 

@@ -11,11 +11,10 @@
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
-> 下表由 `python _rigcheck/run.py table --write` 从 `status.json` 生成并内嵌
-> （`assets-status` 块）。**不要手改这个块**——改了会被 `run.py doctor` 拦下。
-> 状态为**快照**，与 `status.json` 冲突时以重跑为准。
+> **以下为六仓迁移（2026-12-03）前的历史快照，不再由 `table --write` 刷新**——
+> 资产账已迁至独立仓 `rigcheck-assets`（`.invar-only` 层），其 `README.md` 维护实时状态。
+> 本表仅供历史对照，新增资产请以 `rigcheck-assets` 为准。
 
-<!-- auto:assets-status -->
 | 资产 | 状态 | 三角面 | 骨数 | 交付 GLB 指针 |
 |---|---|---|---|---|
 | 千恋万花-丛雨 | PASS_WITH_LIMITS | 49,777 | 73 | `congyu_sym_animated.glb` |
@@ -30,8 +29,6 @@
 | 碧蓝航线-独角兽 | PASS_WITH_LIMITS | 51,239 | 73 | `unicorn_animated.glb` |
 | 闪耀星骑士-百可花 | 未出库 | 59,996 | — | — |
 | 闪耀星骑士-静羽-心愿 | 未出库 | 54,648 | — | — |
-<!-- src: _rigcheck/reports/status.json=1 -->
-<!-- /auto -->
 
 `PASS_WITH_LIMITS` = 过闸门但存在写进 `asset.json.known_limits` 的已知形变限制（多为躯干骨 ±45° 的几何必然）。
 「未出库」= 有生成件但尚未过闸门 / 未生成 `asset.json`。
