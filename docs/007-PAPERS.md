@@ -36,3 +36,8 @@ PDF 本体放在 `..\_rigcheck\papers\`（二进制，跟着工具目录走）�
 3. SelfPenetrationRepair 那篇正好补你探针的盲区（自穿插）—— 想加强闸门可以从这篇下手。
 
 原始探针读数在 `_rigcheck/reports/`，每资产状态在资产根目录 `asset.json`。
+
+## 其他环节的论文侧
+
+本文档只管「绑骨」环节的 5 篇 PDF。全流程各环节（生成侧 / 表情物理重定向 / 质检交付）
+的论文 landscape 见 `docs/741`；UV 生成专题见 `docs/727`；自动绑定调研范式见 `docs/185`。

@@ -248,6 +248,7 @@
 | [`737-vrm_browser_gui_face_fix_2026-12-02.md`](737-vrm_browser_gui_face_fix_2026-12-02.md) | 拿真实浏览器（three-vrm 渲染栈）加载莲 VRM 件，抓到无头引擎检查结构性抓不到的朝向缺陷（1.0 约定 +Z、本仓交付件朝 −Z → 默认机位看到后脑勺），`vrm_inject.py` 补根节点 180° 刚性旋转修复；… | 现役 | 本机实跑（`.work/vrm_browser_gui/` 浏览器通道 + `blender -b` 探针复核 + `run.py status` 全树分类） | 已收口（工具已改、件已重生成、test 已钉；台账 R33-F3 销项） |
 | [`738-bloat_and_judgment_audit_2026-12-03.md`](738-bloat_and_judgment_audit_2026-12-03.md) | **臃肿在「层」不在「件」**：未归类试验/渲染尾 79 件占 29.8%，E 层存档 35 件永不退役；**「未收编 105」是口径虚高**（22 件本有入口、71 件是命令入口）；**另有一条量不到的结构臃肿：8/8 资产 `绑定成品/` 平铺压着「服装×生成线×版本」三维（107 件）**；… | 现役 | 静态测量（`git ls-files` / AST 行数 / 锚定 grep）+ 实跑（`run.py doctor` 18.4s、`gate .`、`budget .`、`selftest` 20/20、`toollint .`、`docdup`、`docslint`） | 12-03 建 |
 | [`739-script_defect_audit_2026-12-03.md`](739-script_defect_audit_2026-12-03.md) | **11 组 / 171 件脚本的代码级审计查出 78 条缺陷，其中 17 条崩溃、19 条假绿、6 条读数错**——且 **52/62（首批口径）逃出全部现有机器闸门**：doctor/toollint/selftest/docslint/docgen/critique-check 同时全绿时这些缺陷照样成立；… | 现役 | 11 个只读子代理分组审 + 主代理逐条独立复算复现（每条带可跑复现）+ `run.py critique .`（0 个问题） | 12-03 建 |
+| [`741-papers_landscape_full_pipeline_2026-12-03.md`](741-papers_landscape_full_pipeline_2026-12-03.md) | 三路并行检索（生成侧 / 绑定动画 / 质检交付）补齐 `007`/`185`/`727` 未覆盖环节的论文对标，含采用边界 | 现役 | arXiv API/页面直取（三路子代理，PDF 逐篇验证 HTTP 200） | 2026-12-03 初版；**数值类对标结论未实测，引用前按硬规矩复核** |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -257,8 +258,8 @@
 | [`1005-project_limitations_census_2026-12-02.md`](1005-project_limitations_census_2026-12-02.md) | **项目局限性普查**：六层盘点——验收口径（8/8 峰值是 gate 的 9.3~30.2×、尺子无外部对照系）/ 交付物形态（73 骨同名 5 段、morph=0、7/8 只有 baseColor）/ 产能（4 件新件全卡 S1、… | 现役 | 本机实跑（status + asset.json + glb_gate + ledger.json + reports git） | 12-02 建，同日 §七 根植 |
 | [`1006-asset_identification_gaps_2026-12-02.md`](1006-asset_identification_gaps_2026-12-02.md) | **资产识别缺口汇总**（与 1005 分工：1005 答「做不到」，本篇答「认错/认不出」）：A–F 六组 60 条按环节分组——进门归属 / 变体选版 / 指针台账 / 几何朝向判据 / 读数归属与跨资产误读 / 台账文档自身，每条带证据指针与三档状态；… | 现役 | 4 子代理分片检索 docs/ + 台账机读核验（R26-F2/R27-F2=挂起）+ status 实跑 | 12-02 建 |
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
-| **合计** | 206 篇 | 现役 144 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=206 -->
+| **合计** | 207 篇 | 现役 145 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=207 -->
 <!-- /auto -->
 
 ## 按用途读
