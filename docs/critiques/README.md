@@ -72,7 +72,9 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 10 | 10/0/0 | 0/0/0/10 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 56 | 54/2/0 | 0/0/0/56 |
+| R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
+| R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -151,8 +153,59 @@
 | R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
-| R38-F9 | 工具 | 已复核 | 挂起 | manifest.py 重写 asset.json 的 files 块时，保全名单只含 gen_*（manifest… | — |
+| R38-F9 | 工具 | 已复核 | 挂起 | manifest.py 顶层重建 asset.json 的 files 块时，保全名单只含 gen_*（manife… | — |
 | R38-F10 | 工具 | 已复核 | 挂起 | toollint 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量**：toollint.py:… | — |
+| R38-F11 | 工具 | 已复核 | 挂起 | docs_lint 死证据闸门的「点名豁免」判据恒真：同一行有两个死指针、只自陈了其中一个时，另一个被静默豁免（假绿… | — |
+| R38-F12 | 工具 | 已复核 | 挂起 | glb_gate 按【文件级 OR】判 has_j/has_w：任一 primitive 有 JOINTS_0、另一… | — |
+| R38-F13 | 工具 | 已复核 | 挂起 | glb_anim_peek 遇 CUBICSPLINE 采样器读数错 + 崩溃：glTF 规范里 CUBICSPLI… | — |
+| R38-F14 | 工具 | 已复核 | 挂起 | pose_edge_by_obj.py 全程把 Blender 的【米】当【毫米】读数与判超线：edge_lengt… | — |
+| R38-F15 | 工具 | 已复核 | 挂起 | anim_probe / worst_edges / anim_defect_export / frame_wors… | — |
+| R38-F16 | 工具 | 已复核 | 挂起 | component_audit.py 对无权重顶点（dom=-1）直接喂 np.bincount 抛 ValueEr… | — |
+| R38-F17 | 工具 | 已复核 | 挂起 | uv_conncomp_probe.py 的 summary 字典有【重复键 components】：行 182 '… | — |
+| R38-F18 | 工具 | 已复核 | 挂起 | frame_worst.py:24 与 pose_check.py:20 用无守卫 next(generator) … | — |
+| R38-F19 | 工具 | 已复核 | 挂起 | viewer_serve 的 GET /api/refimgs?dir= 无仓库内路径约束，可越出仓库根扫描图片：h… | — |
+| R38-F20 | 工具 | 已复核 | 挂起 | variant_select.uv_islands_of 只比 tool_rev 不比 src_sha，把 stal… | — |
+| R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
+| R38-F22 | 工具 | 已复核 | 挂起 | frame_worst.py 的动作编排漏掉 NLA 静音与清姿态，读到的可能是『别的动作残留』而非指定帧：line… | — |
+| R38-F23 | 工具 | 已复核 | 挂起 | docgen 行内生成块的闭合记号写成块级形态（`<!--/auto -->` 带空格）→ 整块不受检，table … | — |
+| R38-F24 | 工具 | 已复核 | 挂起 | docs_lint 死证据闸门有**第二条**假绿路径：集合词（『均已/都已/全部/上述』）绕过小句作用域，把未点名… | — |
+| R38-F25 | 工具 | 已复核 | 挂起 | relocate_paths.py 的 --root 只改扫描目录、不改相对化基准 → 干跑全 0、--write … | — |
+| R38-F26 | 工具 | 已复核 | 挂起 | docs_lint 悬空引用正则不认 4 位编号 → 36 处 docs/1000+ 裸引用从不被检查。RE_REF… | — |
+| R38-F27 | 工具 | 已复核 | 挂起 | file_dedup.collect_refs 漏掉『路径限定文件名』引用 → 副本被活引用却判 A 级可删（误删风… | — |
+| R38-F28 | 工具 | 已复核 | 挂起 | critique_log.edit_finding 的『已复核必须挂证据』守卫读到旧档位 → 无证据也能升档，坏状态… | — |
+| R38-F29 | 工具 | 已复核 | 挂起 | docs_meta 的 reclass/archive/seed 用 Path.write_text 写回 → Wi… | — |
+| R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
+| R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
+| R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
+| R38-F33 | 工具 | 已复核 | 挂起 | cmd_deliver 的 manifest 步只拦 rc>=2 → manifest 的**校验类失败**（rc=… | — |
+| R38-F34 | 工具 | 已复核 | 挂起 | flowcheck 单文件 GLB 模式**从不调 check_stage** → 对带骨架 GLB 一行都不判，恒… | — |
+| R38-F35 | 工具 | 已复核 | 挂起 | flowcheck 目录模式优先挑 .work 里的废弃试验 OBJ → S0/S1/S3 的拓扑与 UV 结论下到… | — |
+| R38-F36 | 工具 | 已复核 | 挂起 | flowcheck 的 GLB 闸门读数**不经返回码传导**、且走共享固定名临时文件 → FAIL 事实不生效 +… | — |
+| R38-F37 | 工具 | 已复核 | 挂起 | docdup 的 SKIP_DIRS 用**子串**匹配路径 → 含 'upstream'/'vendor' 字样的… | — |
+| R38-F38 | 工具 | 已复核 | 挂起 | run() 的 DIGEST keep 告警只在 returncode==0 时触发 → 探针判 FAIL（rc=1… | — |
+| R38-F39 | 工具 | 已复核 | 挂起 | run.py texture 的【使用错误】与【结构硬伤】同用退出码 1，使用者无法区分。cmd_texture（r… | — |
+| R38-F40 | 工具 | 待复核 | 挂起 | status_scan 的 backup_manifest 清单是**模块级永不变**的缓存 → doctor 重算… | — |
+| R38-F41 | 工具 | 已复核 | 挂起 | uv_area_budget.py 在含『无 vt 面』的 OBJ 上必崩（TypeError）。两段循环按**不同… | — |
+| R38-F42 | 工具 | 已复核 | 挂起 | uv_area_budget.py 的 FACE_FRAGMENT_SHELL 判据硬编码 Z 轴 → Y-up 件… | — |
+| R38-F43 | 工具 | 已复核 | 挂起 | uv_island_stats.py 的岛数按 vt **索引**判等，与权威口径 uv_peek（坐标键）分叉，同… | — |
+| R38-F44 | 工具 | 已复核 | 挂起 | selfint_peek.sweep_pairs 每三角形候选对上限 4000 且**静默丢弃**真实候选 → 自交… | — |
+| R38-F45 | 工具 | 已复核 | 挂起 | obj_peek / part_peek / uv_peek 对 OBJ 的**负顶点索引**处理不一致：obj_p… | — |
+| R38-F46 | 工具 | 已复核 | 挂起 | uv_island_stats.py 无参数运行抛 IndexError，且整脚本是**模块级执行**（无 main… | — |
+| R38-F47 | 工具 | 已复核 | 挂起 | uv_area_budget.py 的岛标签被**二次解析** → 面被归错岛。face_meta 在 :190 已… | — |
+| R38-F48 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek.overlap_area 的 SAT 分离轴把『共顶点/共边三角形』判为重叠… | — |
+| R38-F49 | 工具 | 已复核 | 挂起 | glb_uv_overlap_peek 的 utilization 不按 bbox 归一，却自称『相对 [0,1]²… | — |
+| R38-F50 | 工具 | 已复核 | 挂起 | part_peek 与 obj_peek 对同一网格的**绕向冲突边数与非流形边数不一致**（2~3 倍差），同族脚… | — |
+| R38-F51 | 工具 | 已复核 | 挂起 | shot_turnaround.py 与 ref_overlay_render.py 的正面轴校验接受 ±Z（up … | — |
+| R38-F52 | 工具 | 已复核 | 挂起 | anim_defect_export.py 的 --posed-frames 是无效参数：posed_positio… | — |
+| R38-F53 | 工具 | 已复核 | 挂起 | crop_turnaround.py 的 --height-px 裁掉的是**头顶**而不是脚底，与注释意图相反。:… | — |
+| R38-F54 | 工具 | 已复核 | 挂起 | bl_bridge.py 的 call() 超时抛 RuntimeError 不被 main() 捕获 → 裸 tr… | — |
+| R38-F55 | 工具 | 已复核 | 挂起 | smart_render.py 缺必需参数时 argv.index() 抛 ValueError 裸 traceba… | — |
+| R38-F56 | 工具 | 待复核 | 挂起 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | — |
+| R39-F1 | 工具 | 已复核 | 挂起 | 冻结读数不记规则版本，判据一改全部旧读数静默作废，status 查不出。实测：glb_gate.py:432-435… | 计划：落地 docs/738 §四方案 A：manifest 抄 tool_rev/src_sha256；rig_families 加 RIG_FAMILIES_REV 并入 glb_gate 的 tool_rev；probe_deform/anim_probe 加 PROBE_REV；status 出黄旗；toollint 规则 16 扩到 asset.json 的 checks。 |
+| R39-F2 | 形变 | 已复核 | 挂起 | 形变闸门判据零判别力：8/8 交付件全红，超线率 32.19%–76.03%（丛雨 61.19/茉子 59.36/芳… | 计划：落地 docs/738 §四方案 B：量级横向比（面数归一）+ 同资产 vs 上一版 peak_mm 报告项；known_limits 门槛不动（否则 LIMITS_WASHED 假红）；与 R33-F3 五态分解合并拍板，不另起相对阈值。 |
+| R39-F3 | 工具 | 已复核 | 挂起 | budget 闸门口径自相矛盾：(a) 重复计数——run.py:62 用 root.rglob('asset.js… | 计划：rglob 排除 _rigcheck/.work/（或只认资产根的 asset.json）；对齐退出码与文案：要么 budget 明确不是闸门（退出码 0 + 黄旗），要么升格为闸门并写清口径。 |
+| R39-F4 | 工具 | 已复核 | 挂起 | E 层「存档层」永不退役：docs/016 E 层点名 46 个、盘上在 35 个、已死 11 个（1 个脚本 db… | 计划：按 docs/738 §四方案 C 分档处置：A 档进 run.py 子命令 / B 档进 TOOLS 台账 / C 档退役进 legacy；016 的 E 层改写成已退役清单 + docs 编号；toollint tools-registry 改硬红防复发。 |
+| R39-F5 | 流程 | 已复核 | 挂起 | 产物目录的「维」没分开（前四个病灶都量不到的第五类臃肿）：8/8 交付件的 绑定成品/ 全是平铺，合计 107 个文… | 计划：按 docs/738 §四方案 F 分阶段：先立目录规约 + status 出黄旗 LAYOUT_FLAT；deliver 新件默认写 绑定成品/<服装>/<线>/ 且新件不经过平铺；存量只在『该资产要出第二套服装』时按需迁并同步改指针（迁移动机=业务需要，不是大扫除）；ARP 遗留移进该资产 .work/。不做一次性全迁 8 件。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -163,12 +216,12 @@
 |---|---|---|
 | 结构 | 3 | 0 |
 | 绑定 | 0 | 0 |
-| 形变 | 1 | 0 |
+| 形变 | 4 | 1 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 67 | 14 |
-| 工具 | 201 | 48 |
-| 流程 | 23 | 10 |
+| 文档 | 68 | 14 |
+| 工具 | 254 | 97 |
+| 流程 | 25 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
