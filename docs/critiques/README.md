@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 8/0/0/72 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 76/4/0 | 17/0/0/63 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
@@ -151,11 +151,7 @@
 | R38-F6 | 工具 | 已复核 | 挂起 | deliver 链的形变步固化的是 .blend 侧 probe_deform 读数，而 AGENTS 硬规矩是「交… | — |
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F8 | 工具 | 已复核 | 挂起 | toollint 规则 16（reports/ 读数最小指纹契约）的判据版本键用通用名 'rev' 兜底（tooll… | — |
-| R38-F9 | 工具 | 已复核 | 挂起 | manifest.py 重建 asset.json 的顶层 files 块时，保全名单只含 gen_* / prim… | — |
-| R38-F11 | 工具 | 已复核 | 挂起 | docs_lint 死证据闸门的「点名豁免」判据恒真：同一句（甚至同一行）里有两个死指针、只自陈了其中一个时，另一个… | — |
-| R38-F12 | 工具 | 已复核 | 挂起 | glb_gate 按【文件级 OR】判 has_j/has_w：任一 primitive 有 JOINTS_0、另一… | — |
 | R38-F13 | 工具 | 已复核 | 挂起 | glb_anim_peek 遇 CUBICSPLINE 采样器读数错 + 崩溃：glTF 规范里 CUBICSPLI… | — |
-| R38-F14 | 工具 | 已复核 | 挂起 | pose_edge_by_obj.py 全程把 Blender 的【米】当【毫米】读数与判超线：edge_lengt… | — |
 | R38-F15 | 工具 | 已复核 | 挂起 | anim_probe / worst_edges / anim_defect_export / frame_wors… | — |
 | R38-F16 | 工具 | 已复核 | 挂起 | component_audit.py 对无权重顶点（dom=-1）直接喂 np.bincount 抛 ValueEr… | — |
 | R38-F17 | 工具 | 已复核 | 挂起 | uv_conncomp_probe.py 的 summary 字典有【重复键 components】：行 182 '… | — |
@@ -164,9 +160,6 @@
 | R38-F20 | 工具 | 已复核 | 挂起 | variant_select.uv_islands_of 只比 tool_rev 不比 src_sha，把 stal… | — |
 | R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
 | R38-F22 | 工具 | 已复核 | 挂起 | frame_worst.py 的动作编排漏掉 NLA 静音与清姿态，读到的可能是『别的动作残留』而非指定帧：line… | — |
-| R38-F23 | 工具 | 已复核 | 挂起 | docgen 行内生成块的闭合记号写成块级形态（`<!-- /auto -->` 带空格）→ 整块不受检，table… | — |
-| R38-F24 | 工具 | 已复核 | 挂起 | docs_lint 死证据闸门有**第二条**假绿路径：集合词（『均已/都已/全部/上述』）绕过小句作用域，把未点名… | — |
-| R38-F26 | 工具 | 已复核 | 挂起 | docs_lint 悬空引用正则不认 4 位编号 → 36 处 docs/1000+ 裸引用从不被检查。RE_REF… | — |
 | R38-F27 | 工具 | 已复核 | 挂起 | file_dedup.collect_refs 漏掉『路径限定文件名』引用 → 副本被活引用却判 A 级可删（误删风… | — |
 | R38-F28 | 工具 | 已复核 | 挂起 | critique_log.edit_finding 的『已复核必须挂证据』守卫读到旧档位 → 无证据也能升档，坏状态… | — |
 | R38-F29 | 工具 | 已复核 | 挂起 | docs_meta 的 reclass/archive/seed 用 Path.write_text 写回 → Wi… | — |
@@ -202,9 +195,7 @@
 | R38-F60 | 工具 | 已复核 | 挂起 | blender_path.py 的 Blender 版本目录按**字典序**取最大，跨 10 的版本号会让旧版压过新… | — |
 | R38-F61 | 工具 | 已复核 | 挂起 | rigcheck_util.duplicate_variant_scope 不区分扩展名：同一目录里同一变体的 .o… | — |
 | R38-F62 | 工具 | 待复核 | 挂起 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | — |
-| R38-F63 | 工具 | 已复核 | 挂起 | run.py selftest 报的『全绿』是**假绿**：4 个对照测试在真树上已检出真实漂移，却因 __main… | — |
 | R38-F64 | 工具 | 已复核 | 挂起 | test_anim_side 恒「0/0 覆盖率 + S1 判定 PASS」——它要的 GLB 侧报告**永远不在盘… | — |
-| R38-F65 | 工具 | 已复核 | 挂起 | test_status_class.py / test_brief_reads.py 是**脚本式测试却无 __ma… | — |
 | R38-F66 | 工具 | 已复核 | 挂起 | rig_families 的 TWIST_FED 判据**阈值与自家口径文档不符**（代码 `hlp > 0`，口径… | — |
 | R38-F67 | 工具 | 已复核 | 挂起 | rig_families.classify_all 的头颈回退被『名为 head/neck 的**辅助骨**』误触发… | — |
 | R38-F68 | 工具 | 已复核 | 挂起 | test_stage_strategies._name_stage 是生产 status_scan._stage_o… | — |
@@ -235,7 +226,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 276 | 112 |
+| 工具 | 276 | 103 |
 | 流程 | 27 | 11 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
