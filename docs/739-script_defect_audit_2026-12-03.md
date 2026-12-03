@@ -158,6 +158,18 @@
 
 `RIG_FAMILIES_REV` 因 F59/F66/F67 改为 `2026-12-03b`：旧冻结读数会报 `RULE_REV_UNKNOWN/OLD` 黄旗，属预期（数值仍有效，重跑探针即换判据版本）。
 
+### 4.4 已落地：第四批（读数口径 + 崩溃点，2026-12-03）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F57 | `rigfit` 数岛传 `weld_remap`，闸门按焊后口径判 | 合成未焊条带：`焊后 1（原始 250）`，不再与 `uv_peek` 结论相反 |
+| F58 | `NeckTwist01/02`（整族唯一颈骨）提升为非辅助；有真 `neck` 时仍按 twist 辅助 | `test_regression` 两态（只有 NeckTwist / 混合） |
+| F35 | `flowcheck` 目录模式优先**非 `.work`** OBJ | 丛雨实测选 `和服/生成源…/丛雨-和服1.obj` |
+| F36 | `glb_gate` 调用直接取 rc：`rc>=2` 单独 FAIL 行；临时文件 `mkstemp` 唯一名 + 读完即删 | 删掉吞非零的 `sh()` |
+| F3 | `frame_worst` 超线判据改 `gate_mm(身高×0.9%)`，打印 `over_gate/gate/height` | 与 `worst_edges` 同口径 |
+| F16 | `component_audit` 直方图先掩 `dom>=0`，附「无权重顶点 N」 | 无权重件不再 `ValueError` 中断 |
+| F77 | `gen3d_fetch` GLB-only 不再 `join(None)`，按实际件打印体检命令 | 假 `requests` 喂 GLB-only JSON：落件 + 退出 0 |
+
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
 把危害最高的 9 条（A 级假绿档）交给独立复核者重判，**9 条全部裁定「证实」，无一条证伪**。
