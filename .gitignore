@@ -6,6 +6,7 @@
 !asset.json
 !素材.json
 !.gitignore
+!.gitattributes
 
 # 例外：依赖目录与独立仓库一律不进本库（_rigcheck 自带 git，另有历史）
 # .zcode/ 必须写在这里：白名单的 !*.md 会放行任意层级的 .md，ZCode 计划书正好命中
