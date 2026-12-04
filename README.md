@@ -11,9 +11,8 @@
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
-**资产档已迁至独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**
-（2026-12-03 六仓迁移，本仓只留方法文档）；**权威台账与绑定成品在 [`rigcheck-dist`](https://github.com/eghrhegpe/rigcheck-dist)**
-（2026-12-04 成品区定稿，`docs/740`）。实时状态表由 `run.py status` 推导：
+**资产档在独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（本仓只留方法文档）；**权威台账与绑定成品在 [`rigcheck-dist`](https://github.com/eghrhegpe/rigcheck-dist)**
+（`docs/740`）。实时状态表由 `run.py status` 推导：
 
 ```bash
 git clone https://github.com/eghrhegpe/rigcheck-assets
@@ -37,7 +36,7 @@ python _rigcheck/run.py status
 
 ## 如何浏览一件资产
 
-资产档已迁至 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
+资产档在 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
 
 1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步（按阶段拆两本：生成侧在资源区、绑定侧在成品区）。
 2. **`asset.json`** — 权威台账（在成品区）：当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
@@ -79,10 +78,10 @@ python _rigcheck/run.py status
 
 ## 项目组成与本地还原
 
-模型二进制较大，不进入 Git；文档、资产元数据、工具链与读数分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+模型二进制按区分流：**生成源与参考图字节进资源区仓**（clone 即得）；**交付成品字节挂成品区 GitHub Release**（`fetch.py` 按清单取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
-**六仓协同**（2026-12-04 定稿，`docs/740`）：文档/账/料/工具/资源/成品各归其位。
-本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`，模型与工作区不进任何 git。
+**六仓协同**：文档/账/料/工具/资源/成品各归其位（`docs/740`）。
+本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`。
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
