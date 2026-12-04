@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**60 采纳 / 20 挂起**（§4.1–4.9；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**62 采纳 / 18 挂起**（§4.1–4.10；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -247,6 +247,29 @@
 2. **值比对仍不在规则 16 能力内**：`eye_px_4k.json` 记 `rev=1`、而 `eye_px.py` 已 `rev=2`，规则 16 只看「rev 有没有归属」，比不出前后版本——那要读生产者**内联字面量**（`{"tool": "eye_px.py", "rev": 2}` 里的字面量，不是模块级常量），超出本闸。旧读数的**判词过期**仍由 `status_scan` 的 `RULE_REV_OLD`（黄旗）与「重跑」两条路兜，别把规则 16 当版本闸用。
 
 本轮累计 **33 项**回归（§4.8 的 27 → 33）；selftest **38/38**，`run.py critique` 0 问题，docslint 0 问题，toollint 全绿（含规则 16 三桶归零）。
+
+### 4.10 已落地：第十三批（viewer 参考图两个端点的路径边界，2026-12-04）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F4 | `POST /api/ref-art` 的 `rel`（推测图晋升）原来 `join(ROOT, rel)` 后只判 `isfile` + 扩展名——同端点的 `adir`/`outfit` 都过了 `_path_component_ok`，只有 `rel` 漏了 ⇒ `rel=../仓外/x.png` 能把仓外图登记成该资产参考图。修法：新增 `_repo_path_ok`（解析成**绝对路径**后判「在 ROOT 内」，Windows 走 `normcase`；比字符串前缀检查可靠——`assetsX/../outside` 也挡得住）+ `_ref_art_src`（源图解析单源，两条入口边界分开：`path` 是用户粘贴的**本机绝对路径**，设计允许；`rel` 必须落在该资产**物理根**内） | `test_repo_path_ok_rejects_escape` + `test_ref_art_src_requires_inside_asset` + `test_viewer_ref_endpoints_use_single_guard` |
+| F19 | `GET /api/refimgs?dir=` 把 query 直接交给 `_refimgs`（只判 `isdir`）——`partmap`/`uv`/`obj-three`/`render-variant`/`compare-shots` 全都先过 `_asset_dir_ok`，refimgs 是唯一漏网，`dir=../仓外` 能越根扫图并泄露目录存在性。修法两层：`do_GET` 分支先过 `_asset_dir_ok` 并回 **400**（不再静默回 `{}`，否则前端把「被拒」读成「这资产没参考图」）；`_refimgs` 自己做第二层兜底 | `test_refimgs_rejects_traversal_dir` + 同上 |
+
+**顺带抽 `_asset_bases()`**：主仓根 → `rigcheck-assets` → `rigcheck-dist` 三物理根原来是 `_asset_file` 里写死的字面量，`_ref_art_src` 也要用同一套顺序，抽成一处（否则「账本搬家后 ref 晋升又被判越界」）。
+
+实机复核（起 serve 后 curl）：`dir=../_audit_outside_tmp` 改前返回仓外目录内容、改后 **400**；本机绝对 `path` 入口照旧可用。
+
+#### 同函数另有一条**真断链**，已单列 `R42-F1` 待拍板（不在本批改）
+
+查证 `_refimgs` 时实测到：`curl /api/refimgs?dir=千恋万花-丛雨` 返回 `{}` —— **全部 12 个资产**的参考图页都是空的，三个成因同源（路径规范改了、消费方没跟）：
+
+1. `_refimgs` 仍按 `ROOT/<资产>/` 单根解析，资产已搬进 `rigcheck-assets/` ⇒ `isdir` 为假直接 `return None`；
+2. 它认的槽位目录名是 `参考图/{原始立绘,手办图,views}`，盘上已改成 `{权威源立绘,三视图输入源,整件三视图}`（`e34d2aa` 对齐实测）⇒ 即使根改对，槽位判定仍全落空；
+3. `POST /api/ref-art` 的 `dest_dir` 同病：会在**主仓根新建同名目录**把图拷进去，图与 `refs` 指针分家。
+
+修它要先定一件架构级的事：**资产相对 URL 带不带 `rigcheck-assets/` 前缀**（静态路由实测 `/千恋万花-丛雨/…`=404、`/rigcheck-assets/千恋万花-丛雨/…`=200）。这牵动 `refimgs`/`ref-art`/前端 refs 渲染/`asset.json` 里的 `rels` 语义四处，且参考图目录正在被并行会话改名 ⇒ 本轮只把边界修好，不动规范。
+
+本轮累计 **37 项**回归（§4.9 的 33 → 37）；selftest 全绿，`run.py critique` 0 问题，docslint 0 问题。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
