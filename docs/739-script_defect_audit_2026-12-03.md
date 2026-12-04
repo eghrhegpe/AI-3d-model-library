@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**59 采纳 / 21 挂起**（§4.1–4.8；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**60 采纳 / 20 挂起**（§4.1–4.9；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -231,6 +231,22 @@
 影响面实测：冻结台账里 `checks.anim_probe.tool_rev` 全为 `None`（存量普遍缺），所以这次 bump **不新增红**、也不新增 `RULE_REV_OLD` 黄——旧读数的「数值」不变，「判词」在下次重跑时按新口径给。**要不要重跑动作读数由下一轮定**：口径改了，压缩侧读数会变差（只会更严），重跑是必要的，但要排 Blender 档期。
 
 本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `test_s3gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
+
+### 4.9 已落地：第十二批（规则 16 的 `rev` 归属，2026-12-04）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F8 | 规则 16 的 rev 兜底 `"rev" in d` 把「键在」当「判据版本有效」：**任意值放行**。而裸 `rev` 的值本身多源（`"2026-12-01b"`=`glb_uv_peek.REV`、整数 `1`/`2`=各一次性脚本自己的 rev），46 份靠它过闸的读数**没有一处能答「这份读数是哪版判据算的」**。判据抽到 `rigcheck_util.judge_readout_fingerprint`（单源，返 `ok`/`no_sha`/`no_rev`/`rev_unattributed`），`toollint` 规则 16 改调它：裸 `rev` 必须与 `tool`（自报生产者）或 `glb_sha256`（`glb_uv_peek` 键对）**成对**才归属；只剩 `src_sha`+裸 `rev` 的判 `rev_unattributed`，单列一桶并给改名指引（不混进「缺指纹」，否则看不出该补什么） | `test_readout_fp_rejects_bare_rev_without_owner` + `test_readout_fp_accepts_attributed_forms` + `test_readout_fp_reports_missing_half` + `test_toollint_rule16_uses_single_source` + `test_rule16_flags_unattributed_end_to_end` |
+| F8 写侧 | `glb_uv_peek` 补写具名 `tool_rev`（`rev` 保留——viewer 贴图UV页照旧读它），新读数不再依赖「键对」归属 | `test_glb_uv_peek_writes_named_tool_rev` |
+
+**盘上实测（改判据前后各跑一次规则 16）**：46 份靠裸 `rev` 过闸的读数里 **44 份可归属**——31 份 `glb_sha256`+`rev`（`glb_uv_peek` 键对）、13 份带 `tool`（一次性脚本自报 `tool: "eye_px.py"` 这类）；剩 2 份 `island_stats_{A,B}_20261202.json` 是 `{file,…,src_sha,rev}` 无 `tool` 无 `note`，生产者已归档进 `绑定过程石山/`，**值不代填**，按存量进 `readout_fp_baseline` 冻结（名单只减不增；重跑 uv 读数后删条目）。改后：`新增缺指纹 0 / 裸 rev 无归属 0 / 名单缺项 0`。
+
+**两条边界，写清楚免得下一轮误读**：
+
+1. claim 里「对 `samecheck` 这类顶层无指纹键的真读数误红」**半条不成立**：`samecheck` 的 `obj`/`glb` 只记 `path` 不记 sha，顶层确实**没有任何指纹**——红是对的（它该补指纹，不是闸该放宽）；且它的读数全落在 `legacy/samecheck_20261202/`，本就在 scope 之外，从未被拦过。
+2. **值比对仍不在规则 16 能力内**：`eye_px_4k.json` 记 `rev=1`、而 `eye_px.py` 已 `rev=2`，规则 16 只看「rev 有没有归属」，比不出前后版本——那要读生产者**内联字面量**（`{"tool": "eye_px.py", "rev": 2}` 里的字面量，不是模块级常量），超出本闸。旧读数的**判词过期**仍由 `status_scan` 的 `RULE_REV_OLD`（黄旗）与「重跑」两条路兜，别把规则 16 当版本闸用。
+
+本轮累计 **33 项**回归（§4.8 的 27 → 33）；selftest **38/38**，`run.py critique` 0 问题，docslint 0 问题，toollint 全绿（含规则 16 三桶归零）。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
