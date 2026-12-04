@@ -92,23 +92,28 @@ python _rigcheck/run.py status
 | **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
 | **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定成品字节（Release 挂回）+ `asset.json` + S4–S6 日记同址；分发包清单在 git、字节在 Release | https://github.com/eghrhegpe/rigcheck-dist |
 
-本地开发时，按目录语义克隆到对应位置（资产仓是独立根，不嵌套）：
+本地开发时，按目录语义克隆到对应位置。**两种布局工具都认**（`auto_bind_root` 同时探测兄弟目录 `../rigcheck-*` 与子目录 `rigcheck-*/`，见 `_rigcheck/rigcheck_util.py`）——照哪种 clone 都跑得起来，别混着放：
+
+**布局 A（平级，公开读者推荐）**——三仓与主仓平级，`git clone` 到主仓外：
 
 ```bash
 git clone https://github.com/eghrhegpe/AI-3d-model-library.git
 cd AI-3d-model-library
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
-# 资源区、成品区与工作区单独 clone（与主仓平级）：
+# 资源区、成品区与工作区 clone 到主仓**平级**目录：
 git clone https://github.com/eghrhegpe/rigcheck-assets.git ../rigcheck-assets
 git clone https://github.com/eghrhegpe/rigcheck-dist.git   ../rigcheck-dist
 git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
 ```
 
+**布局 B（嵌套，本机开发现用）**——三仓 clone 进主仓内当子目录（`assets-3d-model/rigcheck-*`）。
+两种布局 `status`/`brief`/`deliver` 都按仓根自动发现，不受影响；**同一批仓选一种放，别一半平级一半嵌套**（会让 `auto_bind_root` 的探测结果因 root 不同而漂）。
+
 `rigcheck-assets` 仓根即资产根，工具链直接以它为工作目录跑 `status`：
 
 ```bash
-cd ../rigcheck-assets
+cd ../rigcheck-assets          # 布局 A；布局 B 用 cd rigcheck-assets
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 python _rigcheck/run.py status
 ```
@@ -148,7 +153,7 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
 ├─ _animlib/                  ← Tripo 库存动画固化区：`catalog.md` 进库，`clips/`+`src/` 本机本地不可再生（换机先确认在盘；见 docs/README 库存动画条）
 ├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
-└─ rigcheck-*/                ← 其余三仓（资源区/绑定工作区/成品区，各自独立 git，与主仓平级 clone 或平级目录均可）
+└─ rigcheck-*/                ← 其余三仓（资源区/绑定工作区/成品区，各自独立 git；平级或嵌套见上方「布局 A/B」——本行画的是平级形态，嵌套时这三仓落在 AI-3d-model-library/ 内）
 
 rigcheck-assets/              ← 资源区（独立，仓根=资产生成侧根）
 ├─ <资产名>/                  ← 说明.md（S0–S3.5）+ 参考图/ + 生成源（来源）/

@@ -22,7 +22,7 @@
 
 **跨仓红线**（子代理最易踩，证据见 `docs/740`/`AGENTS`）：资源区禁塞成品与交付日记；账仓不放 `*.md`；绑定工作区不放交付成品。**日记按阶段拆两本**（`docs/740`）：生成侧 agent 只看 assets 的 S0–S3.5，绑定 agent 只看 dist 的 S4–S6，两本互设指针。
 
-> **本机布局与 README 措辞的差异**：README 写「资源区/成品区/工作区与主仓平级 clone（`../rigcheck-*`）」，但本机实测三仓是**嵌套在 `assets-3d-model/rigcheck-*`**（`D:\GameDev\` 下无平级三仓）。两种布局都支持（README 目录约定亦列嵌套为可选），`run.py status`/`status_scan.py` 按仓根自动发现，不受影响；换机时按 README clone 步骤二选一即可，别混用。
+> **布局对齐（12-04 同日补）**：README 写的 clone 步骤是**平级布局**（三仓 `../rigcheck-*` 与主仓平级），但本机实测三仓**嵌套在 `assets-3d-model/rigcheck-*`**。工具侧 `auto_bind_root`/`asset_dir_candidates`（`rigcheck_util.py`）**两种布局都探测**（兄弟目录 + 子目录），`status`/`brief`/`deliver` 均按仓根自动发现，不受影响。README 已改：clone 步骤拆「布局 A 平级 / 布局 B 嵌套」两段、目录树行补注，消除「照平级措辞 clone 到错位置」的歧义；换机时二选一，别混放。
 
 ## 三、跨机/多会话开发的既有纪律（汇总）
 
@@ -46,4 +46,4 @@
 
 - 本篇只汇总不新增判据；六仓职责的**权威口径**仍是 README 六仓表 + `docs/740`，两者冲突以 `docs/740`（较新）为准。
 - 成品字节 Release 层未建立 → 跨机取回交付件尚不能只靠 clone（`docs/740` §一.5 既定红）。
-- 本机嵌套 vs README 平级的布局差异已在 §二留痕，未改 README（属措辞级，两种布局都支持）。
+- 本机嵌套 vs README 平级的布局差异已在 §二留痕；README 的 clone 步骤与目录树已对齐（§「布局 A/B」，明写两种布局工具都认、本机现用布局 B 嵌套），消除「照平级措辞 clone 到错位置」的歧义。工具侧 `auto_bind_root`/`asset_dir_candidates` 原本就两种都探测，无需改代码。
