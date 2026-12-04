@@ -1,6 +1,6 @@
 # 755 · 小春换 Tripo 拆件：原生拆件绑定能力实测与三路线代价（12-05）
 
-> 一句话：小春从无手指混元件换 Tripo 拆件——实测源件自带 41 骨已蒙皮但 twist 分权过不了闸；C 路线（sym metarig 模板重绑+手指刚性绑 hand）已落地转正，峰值 124.7mm 逐版改善，手指不单独屈伸（稀顶点指壳 heat 盖不住，指骨链空转假通过）
+> 一句话：小春从无手指混元件换 Tripo 拆件——实测源件自带 41 骨已蒙皮但 twist 分权过不了闸；C 路线（sym metarig 模板重绑+手指刚性绑 hand+idle/walk 动画）已落地转正，峰值 124.7mm 逐版改善、walk 缩幅 0.42× 过闸，手指不单独屈伸（稀顶点指壳 heat 盖不住，指骨链空转假通过）
 > 服役：现役
 > 来源：本机实跑（源件骨/网格对齐量测 + 41 骨导出 glb_gate/glb_probe + 73 骨废案 bone_dump 诊断）
 > 状态：2026-12-05
@@ -117,7 +117,17 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 - `glb_probe --poses`：peak **124.7mm**（DEF-spine，docs/300 几何必然同族；sym 线 169mm、41 骨源件 172mm、废案 442mm——逐版改善）；failed 152/210；hand outside **0**（指骨版 5/5 max 600mm → 刚性绑后清零）；toe/breast/shoulder/pelvis outside 为 metarig 模板骨位偏差（sym 线同款，known_limits 已记）。
 - deliver 判 **PASS_WITH_LIMITS**，小春 0/3 红旗；known_limits 已固化（C 路线做法+峰值归因+无动画待接）。
 
-**遗留**：① 无动画——`tripo_anim_apply.py` 待接（需把动画键映射到新 35 骨）；② 手指刚性跟 hand，不单独屈伸；③ DEF-spine 峰值为几何必然，不再试第五种改法（docs/300 死路）。
+**遗留**：① 手指刚性跟 hand，不单独屈伸（要真手指须逐指骨手工摆位+刷权重，稀顶点指壳 heat 盖不住）；② DEF-spine 峰值为几何必然，不再试第五种改法（docs/300 死路）。
+
+## 7.1 动画已接（12-05 续）
+
+**做法**（`.work/tripo_redo/stageD_anim.py` + `stageD_walk_scale.py`）：新 rig 控制骨齐全，**直接给新 rig 打键**（`riglib.idlewalk_keys`，IK_FK=1.0 防 FK 键被 IK 吞），NLA 叠放导出。**不走旧 rig 约束方案**——动作挂旧 rig 导出时会被丢（GLB 动画轨来自被导出骨架的求值），第一版试过白做。
+
+**两个坑**：
+1. **旧 FBX retarget 常量动作混进 GLB**：源 blend 里旧 rig 的 afraid/agree/angry_01 retarget 动作（105/108 通道全 ≤2 帧，引擎里不动）被一起导出 → `glb_gate` **ANIM_CONSTANT FAIL** → BLOCKED。修：stageD 开头清场删这些 action + 旧 NLA 轨。
+2. **walk 幅度在裙摆上拉拽超线**：idlewalk_keys 标准幅度（大腿 ±30°/膝 50°）walk 22.85mm/372 边超线。幅度缩放试错：0.5×→11.75mm/2 边、0.45×→10.58mm/2 边、**0.42×→9.88mm/0 边过闸**。裙摆长壳对步态幅度敏感（docs/1003 §五同族），幅度是唯一可调旋钮。
+
+**读数**：idle 0.95mm、walk_cycle 9.88mm 全过闸（gate 10.51mm）；deliver **PASS_WITH_LIMITS** 0/3 红旗；指针件 `koharu_tripo_refit_final_anim.glb`（35 DEF 骨 + idle/walk 两动作）。
 
 # 复现
 
