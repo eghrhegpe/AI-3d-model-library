@@ -158,6 +158,18 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 
 **回退**：v2 试验件已删，交付件不变。docs/755 §7.3/7.4 合并结论：裙骨链在 Rigify DEF 骨系可行但成本高（三层），裙物理推荐引擎布料。
 
+## 7.5 裙骨链 v3（12-05 续，第三轮）：动画键通了，但 gate 硬闸判死路
+
+**v3 做法**：v2 骨架（父 root）+ 给 8 根 skirt_01 骨按 walk 步态相位键（±6° 小摆幅、滞后 thigh 90°、不改 riglib.idlewalk_keys 共享代码、stageD 层追加键）。**动画驱动验证通过**：walk 帧 0 vs 帧 30 裙摆动 11,453 点 max 39.1mm（±6° 对应尾端 ~39mm，设计一致），躯干带对照 0.0mm。
+
+**坑（新）**：新建骨 rotation_mode 默认 XYZ，`MODE` 从 thigh_fk.L 取的是 QUATERNION——赋 `rotation_quaternion` 无效、键插成单位四元数（v3 第一版翻车：sample 全 1.0 误读为零旋转，实为 w 通道；x 通道 -0.026 才是真键值）。修：键前 `pb.rotation_mode = MODE` 对齐。
+
+**但 gate 硬闸判死路**：glb_probe 单骨 45° 极限扫描，skirt 骨峰值 **263-277mm**（链长 0.37m × sin45° ≈ 260mm，物理必然）。本仓 gate 口径 = `over_line_poses`（单骨 ±45° 超线姿态数 >0 即 FAIL），skirt 7 条超线 → **deliver 必 BLOCKED**。转正无门：①链缩短到 45° 不超线须 ≤15mm（gate/sin45°），太短无意义；②裙骨 use_deform=False 则不驱动顶点（白做）；③超线进 known_limits 但 gate 是硬闸 FAIL 即 BLOCKED，known_limits 只救 PASS_WITH_LIMITS。
+
+**最终结论（三轮合并）**：裙骨链路线**技术可行但转正无门**——父骨（root）、驱动（动画键）、通道（顶点位移）全验证通过，唯独 **gate 硬闸 + 链长物理** 判死：deform 裙骨 45° 极限必然超线，而本仓验收口径认单骨极限不认动画摆幅。**裙物理落地 = 引擎布料**（运行时算，不进 gate 口径），或接受「裙摆无独立物理、靠 thigh/spine 带」的现状（基线 walk 9.88mm/0 超线边已达标）。
+
+**回退**：v3 试验件已删，交付件保持 `koharu_tripo_refit_final_anim.glb` 不变。
+
 # 复现
 
 ```powershell
