@@ -76,7 +76,7 @@
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 | R41-2026-12-04-phase-linkage | 2026-12-04 | 流程、工具、贴图、绑定、文档 | 6 | 1/5/0 | 3/0/0/3 |
-| R42-2026-12-04-ref-chain | 2026-12-04 | 工具、流程 | 4 | 3/1/0 | 3/0/0/1 |
+| R42-2026-12-04-ref-chain | 2026-12-04 | 工具、流程 | 5 | 3/2/0 | 4/0/0/1 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -163,7 +163,8 @@
 | R41-F4 | 绑定 | 待复核 | 采纳 | S4形变判据版本未随读数固化：docs/738方案A只覆盖glb_gate，deform_probe/deform_… | redo_weld.py 焊接入口 WELD／BLOCKED／SKINNED_INPUT exit 2（R41-F4，commit f700aac）；三探针 RULE_SOURCES/tool_rev 已在 R39 落库（probe_deform/anim_probe/glb_probe 均有 REV+manifest 固化），存量 asset.json 缺版本属未重跑数据非代码缺口 |
 | R41-F5 | 工具 | 待复核 | 挂起 | 正面清单（真的共享了思维的机制）：known_limits抗洗（manifest merge_limits默认保留+… | — |
 | R41-F6 | 工具 | 已复核 | 挂起 | flowcheck 不能直接默认接 doctor：实测枚举 8 个有交付指针的资产 → 0/10 全绿，全是假红。根… | — |
-| R42-F3 | 工具 | 待复核 | 挂起 | test_variant_scan 的 GROUND_TRUTH（整模变体数）与生产 obj_count（输入侧 o… | 计划：拍板口径后重建真值表（逐服装层或逐策略），并让 _src_dirs 走 status_scan._mesh_files 同一发现实现；在此之前本文件只保留出口护栏与合成 fixture，真树判定段显式标「口径待定、仅供参考」 |
+| R42-F3 | 工具 | 待复核 | 采纳 | test_variant_scan 的 GROUND_TRUTH（整模变体数）与生产 obj_count（输入侧 o… | docs/739-script_defect_audit_2026-12-03.md §4.20（真值表退役）+ test_variant_scan.py 改绑 status_scan._mesh_files、8 合成 case、--selfcheck |
+| R42-F5 | 工具 | 待复核 | 挂起 | obj_count 该不该有对外语义，尚无裁定（R42-F3 退役真值表时浮出）。事实：全仓 0 处业务消费方——前… | 计划：裁定前不动代码。若保留：先写明口径（建议 ①逐服装层计、status 按 outfit 分组呈现），再让 status_scan 输出 outfit 分组的 obj_count，最后把 test_regression 两条断言改成按分组断言。若判定为诊断量：status.json 该字段旁加 _diag 标注、docs/016 注明「仅供排查、勿引用」。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -178,7 +179,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 283 | 50 |
+| 工具 | 284 | 51 |
 | 流程 | 29 | 13 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
