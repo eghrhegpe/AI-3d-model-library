@@ -44,8 +44,8 @@ python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.
 
 本地精修（手绘质感叠加、重贴、图集）改变的是**观感层**，读数闸门抓不到。精修版落盘后
 出带材质四视图，与参考图同框，**AI 不出观感结论、逐项问用户**，清单与判据口径同
-[s3.5-texture](s3.5-texture.md) §四视图观感复核（接缝错位 / 颜色跑位 / 串色非对称互叠 /
-糊低密度岛合计面积 / 四视图一致性，五项逐项三态记录）：
+[s3.5-texture](s3.5-texture.md) §四视图观感复核（**五项 id 与判据只在那一处维护**，
+本卡不复制清单，防两处口径漂移；逐项三态记录）：
 
 ```powershell
 python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 单版标准三视图（docs/110 只渲不判）

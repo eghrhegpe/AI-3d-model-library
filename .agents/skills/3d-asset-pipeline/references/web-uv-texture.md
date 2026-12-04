@@ -40,7 +40,7 @@ UV Retry 窗口已关、积分已烧。
 ## 三道硬闸（违反即停）
 
 1. **白模 → 任一路线**：送网页的版本必须**本地落盘 + 同件 `run.py s3gate` 读数过闸 + 原始件归档 + 局部重试决定已做**。
-   网页历史里「看着像」不算；测过的字节才算。详见 [s3-white-model-check](s3-white-model-check.md) §出口硬闸。
+   网页历史里「看着像」不算；测过的字节才算。第 0 条（自带 UV+PBR 短路）在分支决定前先判，见 [s3-white-model-check](s3-white-model-check.md) §出口硬闸。
 2. **A 整模 UV → 贴图**：UV Save 后必须**先导出 UV-only 件**并跑 `uv_peek` / `glb_uv_peek`；
    没有读数 → 禁止点 Texture / PBR；不过 → 回 Retry。详见 [s3.5-uv](s3.5-uv.md) §禁止句。
 3. **B 拆分 → 贴图**：不要给多部件模型展 Smart UV（入口不可用/易灰，docs/730）；拆分补全后直接贴图。
