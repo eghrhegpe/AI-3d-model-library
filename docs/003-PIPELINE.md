@@ -9,6 +9,12 @@
 `asset.json` 只有 status 没有 next 指针，AI（和人）看不到「下一步」就不推进。
 本文把全流程串成一个状态机：每个阶段干什么、出入口是什么、卡在哪该读哪篇。
 
+> **编号分治（ADR-007，2026-12-04）**：生成侧与绑定侧状态**不共用一条线**。
+> 生成侧用 **G0–G4**（G0 参考图 / G1 白模 / G2 贴图 / G3 焊死 / G4 选版入库=旧 S3.5），
+> 机读真源 `files.stage_gen`（资源区台账）；绑定侧沿用 **S4–S6**，真源 `files.stage`（成品区台账）。
+> 两条线独立推进，GUI/brief 分行显示；存量 S0–S3.5 标注读取时映射（S0→G0、S1→G1、S3.5→G4），不批量改写。
+> 下表 S0–S3 行的历史编号按此理解。
+
 ## 教程 → 阶段分发表（`010`–`014` 的唯一分发点）
 
 > 教程正文只在 `docs/010`–`014`；**本表是它们进流程的唯一入口**。别处不再复制结论，只引节号。
@@ -43,7 +49,7 @@
 
 ## S2 绑骨（OBJ → rigged GLB）
 
-- **入口**：过预算门禁（`run.py budget . --tier pc`：PC ≤8 万面、≥60 骨含手指）。
+- **入口**：过预算门禁（`run.py budget . --tier pc`：面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`，PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链）。
 - **做法（两条路，2026-11-28 起）**：
   - **自动摆位（首选，茉子试点）**：ARP AI 关节检测三步出 stageA.blend——
     `blender -b -P _rigcheck/smart_render.py`（三视图）→ `python -I _rigcheck/smart_joints.py`（exe 推理反解）
@@ -55,7 +61,7 @@
     （AGENTS §新资产绑骨入口 7 条，全部是实测踩坑：
   5.2 无 neck/head 骨、connect chain 链式走、删 face 子树、heat 全零查零面积面、
   链骨 GLB 四连坑、祖先保护）。长裙长袖加二级骨链（`_rigcheck/rig_fixup.py` 四件套）。
-- **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out asset.json --poses`
+- **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses`
   （`--poses` 必带；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉）。
   产物 = DEF-* 命名的**通用中间件** rigged GLB（刻意不是任何引擎即用成品）。
 - **状态**：PASS / PASS_WITH_LIMITS（超线姿态必须写进 known_limits）/ BLOCKED。
@@ -99,7 +105,7 @@
 ## S5 贴图 / UV
 
 - **入口**：绑骨稳定后（拓扑不再动）。
-- **路线先分流（`603`，动手前必做）**：原始件有 UV + PBR → 直用路线（小春先例，零投影）；零 UV → 才进下面取色/投影链。
+- **路线先分流（动手前必做）**：原始件有 UV + PBR → 直用路线（小春先例，零投影）；**零 UV 单网格 → S3.5a 网页 Smart UV（Save 后导出 UV-only 件、本地读数过闸）→ S3.5b 贴图；拆分件 → 直接 S3.5b**（skill `s3.5-uv`、`docs/730`）；只有不走网页时才进下面取色/投影链（受岛数闸卡）。
 - **做法**：基础底色分区顶点色×AO 烘 2048px（芳乃先例，git log 8640c57；**丛雨 2026-11-28 跑通并补上正式 Smart UV**，
   管线+三坑见 `104-appearance_bake_2026-11-28.md`）。
 - **S5-T（贴图试验子阶段，2026-11-28 加）**：手办图 → 结构线稿 → 拼 2×2 → 反投，六步+验收在

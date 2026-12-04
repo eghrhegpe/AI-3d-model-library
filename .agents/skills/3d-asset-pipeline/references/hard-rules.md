@@ -4,8 +4,9 @@
 
 ## 宪法级（违反即回滚）
 
-- **两仓库分治**：主仓收文档 + `asset.json`；`_rigcheck/` 是独立 git（rigcheck-tools），
-  脚本和 `reports/*.json|png` 只在独立仓 commit。改工具代码必须在 `_rigcheck/` 单独提交。
+- **六仓分治**：主仓只收方法文档 `*.md`；`_rigcheck/`（rigcheck-tools）脚本与 `_rigcheck/reports/`
+  （rigcheck-data）读数各自独立 git，改工具代码必须在 `_rigcheck/` 单独提交；资源区收生成侧不变量
+  字节（生成源/参考图），成品区收权威台账+Release 成品，绑定石山收试验脚本。
 - **文档分工**：经验/报告/决策一律 `docs/*.md`；`_rigcheck/reports/` 只放 json/png 读数与渲染。
   同一结论只写一处，冲突时以 `docs/README.md` 索引指向的那份为准。
 - **写法规矩**：新坑只写「一行触发器 + 指针」，证据叙事落 `docs/`；条目超过 3 行就下沉（`docs/149`）。
@@ -26,13 +27,14 @@
   `status.json.generations[].outfit` 表达（docs/713 B 方案）。
 - 四变体放 `{v1,v2,v3,v4}/`，**不把某版改名成「最优/最终」**——状态词会过期。
 - 选版结论写进 `asset.json.files.gen_version/gen_fbx/gen_obj`（docs/714/717），可替换。
-- 交付物进 `绑定成品/`；成品 `asset.json.files` 指仓库内相对路径。
+- 交付件落成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`，权威 `asset.json` 同址；
+  `files` 指成品区仓内相对路径（docs/740）。
 
 ## 闸门速查（docs/001、149）
 
 | 闸 | 判据 | 不过的处置 |
 |---|---|---|
-| 面数/骨预算 | PC ≤8 万面、≥60 骨含手指 | 减面或改档，不许开绑 |
+| 面数/骨预算 | 面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`（PC 150/移动 90/VRChat-PC·Quest 75，含手指链） | 减面或改档，不许开绑 |
 | 焊接 | `obj_peek` 连通块/边界边/重合顶点三数；全不为 0 → 焊 0.1mm；三数全 0（单图 PBR）免焊 | 先焊再谈其他 |
 | 权重保护 | 已绑权重的资产禁止焊 | 停，问用户是否接受重绑 |
 | 形变 | 最坏 mm + 超线边数双口径 | 看 docs/103 归因，先判绑定问题还是动作问题 |

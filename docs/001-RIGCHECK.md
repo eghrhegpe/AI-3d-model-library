@@ -32,9 +32,9 @@ python _rigcheck\run.py gate .
 
 # 2) 一个资产走完 结构→绑定→形变→动作→asset.json（715k 顶点约 80 s）
 python _rigcheck\run.py deliver --asset ch_congyu `
-  --blend 千恋万花-丛雨\模型输出\congyu_animated.blend `
-  --glb   千恋万花-丛雨\模型输出\congyu_animated.glb `
-  --out   千恋万花-丛雨\asset.json --note "已知限制写这里"
+  --blend rigcheck-dist\千恋万花-丛雨\和服\绑定工作区（tripo-p2.0）\congyu_sym_animated.blend `
+  --glb   rigcheck-dist\千恋万花-丛雨\和服\绑定工作区（tripo-p2.0）\congyu_sym_animated.glb `
+  --out   rigcheck-dist\千恋万花-丛雨\asset.json --note "已知限制写这里"
 
 # 3) 不合格但不知道为什么
 python _rigcheck\run.py audit --blend a.blend                      # 硬分段？错绑到哪根骨？
@@ -55,8 +55,9 @@ python _rigcheck\run.py budget .          # --tier quest / vrchat-pc / mobile / 
 标准与出处：`..\002-ASSET_STANDARD.md`。
 
 > **`BONES_LOW` 的读法（2026-11-28 鞍马小春）**：`BUDGET_TIERS` 里 pc=150 / mobile=90 / vrchat-pc=quest=75
-> 取的是 `002-ASSET_STANDARD.md` 各档区间的**上沿当底线**，且自述「工程取值，非外标」。硬门槛只有
-> 「≥60 且含手指链」。删掉 Rigify face 表情子树的卡通资产（表情走贴图）会正常落在 70–90 骨，
+> 取的是 `002-ASSET_STANDARD.md` 各档区间的**上沿当底线**，且自述「工程取值，非外标」。**硬门槛即
+> `BUDGET_TIERS` 分档（PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链）；旧口径「≥60」已作废**。
+> 删掉 Rigify face 表情子树的卡通资产（表情走贴图）会正常落在 70–90 骨，
 > **别为过 budget 回填零权重表情骨凑数**——那是把噪声当合规；偏差写 `known_limits`，交付以 `deliver` 的 status 为准。
 > 真要凑骨，正当做法是补肢体内中继 twist 骨（`100-AUTORIG_TRIALS.md` §八）。
 
@@ -391,9 +392,10 @@ blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-�
 
 ## 备份与校验（不进 git 的那部分）
 
-`_rigcheck/`（脚本 + `reports/*.json|png`）和根仓库（`*.md` + `asset.json`）都只收文本。
-12 GB 的 `.blend`/`.glb` 不进 git（全量快照会爆，且本地仓库不构成备份），
-靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
+`_rigcheck/`（脚本）与 `_rigcheck/reports/`（`*.json|png` 读数）各自独立仓；主仓只收 `*.md`。
+生成源与参考图字节在资源区仓（clone 即得），交付成品字节挂成品区 GitHub Release（`docs/740`）。
+只有 `.blend` 与石山大字节不进任何 git（全量快照会爆，且本地仓库不构成备份），
+靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（清单口径 `.blend/.glb/.fbx/.npz`，既覆盖资源区在库生成源、也覆盖不在任何库的石山/成品大字节；2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
 
 ```powershell
 $root='D:\GameDev\assets-3d-model'

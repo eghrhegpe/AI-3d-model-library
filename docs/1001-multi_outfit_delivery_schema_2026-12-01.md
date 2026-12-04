@@ -27,16 +27,16 @@
 
 ```json
 "files": {
-  "blend": "<资产目录>/绑定成品/<文件名>.blend",
-  "glb": "<资产目录>/绑定成品/<文件名>.glb",
+  "blend": "rigcheck-dist/<资产>/私服/绑定工作区（<生成线>）/<文件名>.blend",
+  "glb": "rigcheck-dist/<资产>/私服/绑定工作区（<生成线>）/<文件名>.glb",
   "blend_mb": 2.9, "glb_mb": 4.4,
   "blend_sha": "...", "glb_sha": "...", "sha_src": "freeze",
   "primary_outfit": "私服",
   "stage": "S4",
   "outfits": {
     "校服": {
-      "blend": "<资产目录>/校服/绑定成品/<文件名>.blend",
-      "glb": "<资产目录>/校服/绑定成品/<文件名>.glb",
+      "blend": "rigcheck-dist/<资产>/校服/绑定工作区（<生成线>）/<文件名>.blend",
+      "glb": "rigcheck-dist/<资产>/校服/绑定工作区（<生成线>）/<文件名>.glb",
       "blend_mb": 2.8, "glb_mb": 4.1,
       "blend_sha": "...", "glb_sha": "...", "sha_src": "freeze",
       "bind": "ok", "status": "PASS_WITH_LIMITS",
@@ -59,9 +59,9 @@
 
 ```powershell
 python _rigcheck\run.py deliver --asset 角色 --outfit 校服 `
-  --blend 角色\校服\绑定成品\校服_v2.blend `
-  --glb 角色\校服\绑定成品\校服_v2.glb `
-  --out 角色\asset.json --poses --note "校服自己的超线项"
+  --blend rigcheck-dist\角色\校服\绑定工作区（tripo-p2.0）\校服_v2.blend `
+  --glb rigcheck-dist\角色\校服\绑定工作区（tripo-p2.0）\校服_v2.glb `
+  --out rigcheck-dist\角色\asset.json --poses --note "校服自己的超线项"
 ```
 
 - `run.py` 的 gate/deform/anim 报告文件名自动加 `_<服装>` 后缀，第二套不会覆盖第一套的读数；
@@ -104,11 +104,11 @@ metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如
 | 位置 | 行为 |
 |---|---|
 | `status_scan.scan_asset` | `files.outfits.*` 逐块验存在 + 新鲜度（冻结指纹优先）；`outfit_files` 机读；`outfit_limits_n` 记每套限制数；`outfit_stages` 记每套 S 几，顶层 `stage_ledger` 记主服装 S 几，与 `说明.md` 手写指针不符报 `STAGE_LEDGER_CONFLICT`、缺键报 `STAGE_LEDGER_MISSING` |
-| 版本链 | `(服装, stem)` 归属：顶层 `绑定成品/` 归 `primary_outfit`，`<服装>/绑定成品/` 归该服装；`referenced` 按同名块判定，不再把两套同名件串成一条 |
+| 版本链 | `(服装, stem)` 归属：顶层 `files.glb` 归 `primary_outfit`，`files.outfits.<服装>.glb` 归该服装；`referenced` 按同名块判定，不再把两套同名件串成一条 |
 | S5 UV 覆盖 | 版本链带 `dir`，贴图件按实际服装目录找读数；缺失提示里的 GLB 路径不再硬编码顶层 |
 | `_dimensions_for` | 每套服装带 `delivered`：主服装看顶层 `files.glb`，旁套看 `files.outfits.<服装>.glb` |
 | `overlay` | `files.primary_outfit` 优先取对应 `refs.outfits.<服装>.character_art`；主服装在顶层时回退 `refs.character_art` |
-| `glb_gate` | 无需改：`生成源（…）` 在任意深度都是 `source`，服装层 `绑定成品/` 是 delivery |
+| `glb_gate` | 无需改：`生成源（…）` 在任意深度都是 `source`，服装层交付目录（`绑定工作区（…）/`，旧名 `绑定成品/`）是 delivery |
 
 ## 五、回归与实跑
 

@@ -5,6 +5,15 @@
 **前置**：已完成 [s3.5-texture](s3.5-texture.md)（S3.5b 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
+**S3 出口证据固化**（R41-F2）：S3 基准件过 `s3gate` 后把 `--json` 报告登记进 asset.json，
+S4 入口才有机器证据「S3 已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
+
+```powershell
+python _rigcheck\run.py s3gate <S3基准件> --json reports\s3gate\<件名>.json
+python _rigcheck\manifest.py --asset X --out ...\asset.json --s3gate reports\s3gate\<件名>.json
+# ↑ 单传 = 外科式只写 checks.s3gate，不动 files/bind/known_limits；deliver 可 --s3gate 随交付透传
+```
+
 网页版绑骨/动画曲线走 [tripo-rig-animation](tripo-rig-animation.md)（S4.5 外部路线）；
 本项目交付骨架仍按本卡本地路线，详见该卡的格式冲突表与分工口径。
 
@@ -13,7 +22,7 @@ python _rigcheck\run.py rigfit x.obj|x.glb     # BLOCKED 就别开绑
 python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 ```
 
-预算：PC ≤8 万面、≥60 骨含手指。不过门禁不许开绑。
+预算：面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`（PC 150/移动 90/VRChat-PC·Quest 75，含手指链）。不过门禁不许开绑。
 
 ## 两条摆位路线（docs/003 S2）
 

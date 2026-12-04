@@ -1,5 +1,7 @@
 # AI 3D 角色资产档案馆
 
+> **云端 AI / 子代理开工第一读：[REPO_MAP.md](REPO_MAP.md)**——六仓落点表 + 工程源只认 `.blend`（glb 是派生产物不入库）+ 提交前 `git check-ignore` 自检。模型字节提交到主仓必被忽略，先看这一页再动手。
+
 这里收录用 AI（Tripo / 混元 / WorkBuddy）生成、在本机 Blender 5.2 中完成重绑骨与动画重定向的二次元角色资产。
 每件资产以 **GLB + `.blend` 模型、`asset.json` 机读档案、`说明.md` 制作记录** 共同归档，
 并保留从原始立绘、生成网格到绑定成品的过程材料。
@@ -11,8 +13,8 @@
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
-**资产档已迁至独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（2026-12-03 六仓迁移，
-本仓只留方法文档）。实时状态表、逐资产 `说明.md` 与 `asset.json` 都在那里维护：
+**资产档在独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（本仓只留方法文档）；**权威台账与绑定成品在 [`rigcheck-dist`](https://github.com/eghrhegpe/rigcheck-dist)**
+（`docs/740`）。实时状态表由 `run.py status` 推导：
 
 ```bash
 git clone https://github.com/eghrhegpe/rigcheck-assets
@@ -36,12 +38,12 @@ python _rigcheck/run.py status
 
 ## 如何浏览一件资产
 
-资产档已迁至 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
+资产档在 `rigcheck-assets` 仓（`<资产名>/`），建议按以下顺序阅读：
 
-1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步。
-2. **`asset.json`** — 当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
-3. **`绑定工作区（<生成线>）/`** — 各生成线的最终指针对（`.blend`/GLB）。
-4. **生成源目录** — 智能网格、高模、贴图，用于对照成品，反查生成端或重绘侧的问题。
+1. **`说明.md`** — 制作进度、当前阶段、版本链、已知限制与下一步（按阶段拆两本：生成侧在资源区、绑定侧在成品区）。
+2. **`asset.json`** — 权威台账（在成品区）：当前交付文件、骨骼与动画信息、验收读数和限制的机读来源。
+3. **`绑定工作区（<生成线>）/`** — 各生成线的最终指针对（`.blend`/GLB，在成品区）。
+4. **生成源目录** — 智能网格、高模、贴图，用于对照成品，反查生成端或重绘侧的问题（在资源区）。
 
 过程材料不在资产仓：试验脚本与逐版本试验件在 `rigcheck-binding` 的 `绑定过程石山/`，
 冻结分发在 `rigcheck-dist`。目录与命名约定见 [AGENTS.md](AGENTS.md)。
@@ -78,50 +80,56 @@ python _rigcheck/run.py status
 
 ## 项目组成与本地还原
 
-模型二进制较大，不进入 Git；文档、资产元数据、工具链与读数分仓管理。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+模型二进制按区分流：**生成源与参考图字节进资源区仓**、**绑定工程 `.blend` 进成品区仓**（均 clone 即得）；glb 等派生产物不入库，按需走 Release（`fetch.py` 取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
-**六仓协同**（2026-12-03 定稿）：文档/账/料/工具/不变量/分发各归其位。
-本仓现只收**方法文档**——资产账已迁 `rigcheck-assets`，模型与工作区不进任何 git。
+**六仓协同**：文档/账/料/工具/资源/成品各归其位（`docs/740`）。
+本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`。
 
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
-| **资产仓**（`rigcheck-assets`） | **资产根**：参考图、生成源、每资产 `asset.json` + `说明.md`（不变量层，`.invar-only`） | https://github.com/eghrhegpe/rigcheck-assets |
+| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
-| **绑定工作区**（`rigcheck-binding`） | 绑定过程件与试验脚本（`绑定过程石山/`），本地石山不上云端 | https://github.com/eghrhegpe/rigcheck-binding |
-| **分发仓**（`rigcheck-dist`） | 冻结层分发：清单在 git、字节在 Release（参考图/生成源/UV；成品不进） | https://github.com/eghrhegpe/rigcheck-dist |
+| **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
+| **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定工程 `.blend`、`asset.json`、S4–S6 日记同址（clone 即得）；glb 等派生产物不入库，按需挂 Release | https://github.com/eghrhegpe/rigcheck-dist |
 
-本地开发时，按目录语义克隆到对应位置（资产仓是独立根，不嵌套）：
+本地开发时，按目录语义克隆到对应位置。**两种布局工具都认**（`auto_bind_root` 同时探测兄弟目录 `../rigcheck-*` 与子目录 `rigcheck-*/`，见 `_rigcheck/rigcheck_util.py`）——照哪种 clone 都跑得起来，别混着放：
+
+**布局 A（平级，公开读者推荐）**——资源区/成品区/绑定工作区与主仓平级，`git clone` 到主仓外（工具仓与账仓按下面命令嵌在主仓内）：
 
 ```bash
 git clone https://github.com/eghrhegpe/AI-3d-model-library.git
 cd AI-3d-model-library
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
-# 资产仓与工作区单独 clone（与主仓平级）：
+# 资源区、成品区与工作区 clone 到主仓**平级**目录：
 git clone https://github.com/eghrhegpe/rigcheck-assets.git ../rigcheck-assets
+git clone https://github.com/eghrhegpe/rigcheck-dist.git   ../rigcheck-dist
 git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
 ```
+
+**布局 B（嵌套，本机开发现用）**——五个独立仓全部 clone 进主仓内当子目录（`assets-3d-model/rigcheck-*`，含 `_rigcheck` 与 `_rigcheck/reports`）。
+两种布局 `status`/`brief`/`deliver` 都按仓根自动发现，不受影响；**同一批仓选一种放，别一半平级一半嵌套**（会让 `auto_bind_root` 的探测结果因 root 不同而漂）。
 
 `rigcheck-assets` 仓根即资产根，工具链直接以它为工作目录跑 `status`：
 
 ```bash
-cd ../rigcheck-assets
+cd ../rigcheck-assets          # 布局 A；布局 B 用 cd rigcheck-assets
 git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 python _rigcheck/run.py status
 ```
 
-根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以两个嵌套仓库都不会被误提交。
+根 `.gitignore` 已把 `_rigcheck/` 及其下的 `reports/` 排除出本仓库，两个嵌套仓库都不会被误提交。
 
 ## 公开 clone 的预期红项（不是仓库坏了）
 
-公开 clone 里没有模型二进制与 `.work/`，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
-因此 `run.py doctor` 在无件 clone 上有四项**结构性红**：
+公开 clone 里生成源与参考图在资源区仓、绑定工程 `.blend` 在成品区仓，均随 clone 到位；glb 等派生产物按需走 Release（`fetch.py` 取回前不在盘）、`.work/` 与石山大字节不进 git，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
+因此 `run.py doctor` 在未取回成品字节的 clone 上有四项**结构性红**：
 
 | 检查 | 红在哪 | 性质 |
 |---|---|---|
-| `status` / `docslint` | `DELIVERABLE_MISSING`、目录表指向的 `.blend/.glb` 不在盘 | 二进制不进库 |
+| `status` / `docslint` | `DELIVERABLE_MISSING`、目录表指向的 `.blend/.glb` 不在盘 | `.blend` 缺失=字节真丢/装错（已入库仓，不属预期）；glb 缺席=派生产物未取回 |
 | `table` | 三角面数、动作段数等「二进制派生事实」算不出 | 同上 |
 | `critique` | 台账证据指向被 ignore 的料 | 账/料分治 |
 
@@ -136,7 +144,7 @@ python _rigcheck/run.py doctor --public
 「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
 
 口径与实测边界见 [docs/143](docs/143-distribution_test_2026-11-30.md)；
-`backup_manifest.sha256` 在公开 clone 上为 0 行属预期（模型不进库，复原只在作者备份盘）。
+`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
 
 ## 目录约定
 
@@ -145,30 +153,33 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ AGENTS.md                  ← AI 协作入口与项目规则
 ├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
+├─ _animlib/                  ← Tripo 库存动画固化区：`catalog.md` 进库，`clips/`+`src/` 本机本地不可再生（换机先确认在盘；见 docs/README 库存动画条）
 ├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
-└─ rigcheck-*/                ← 其余四仓（各自独立 git，与主仓平级 clone 或平级目录均可）
+└─ rigcheck-*/                ← 其余三仓（资源区/绑定工作区/成品区，各自独立 git；平级或嵌套见上方「布局 A/B」——本行画的是平级形态，嵌套时它们落在 AI-3d-model-library/ 内；连同工具仓/账仓共五个独立仓）
 
-rigcheck-assets/              ← 资产仓（独立，仓根=资产根）
-├─ <资产名>/                  ← asset.json + 说明.md + 参考图/ + 生成源（来源）/
-└─ README.md                  ← 状态表由 `run.py status` 实时生成（六仓迁移后主仓不再持有资产档）
+rigcheck-assets/              ← 资源区（独立，仓根=资产生成侧根）
+├─ <资产名>/                  ← 说明.md（S0–S3.5）+ 参考图/ + 生成源（来源）/
+└─ README.md                  ← 权威 asset.json 在成品区 rigcheck-dist（docs/740 日记拆书）
 
 rigcheck-tools/               ← 工具链仓库（独立）
 ├─ run.py                     ← 出库 / 闸门 / 预算 / brief / shots / overlay / docslint 编排入口
 ├─ *.py                       ← 探针与工具（见 docs/016-tool_index）
 └─ reports/                   ← *.json 读数 + *.png 渲染（不进主仓库）
 
-rigcheck-binding/             ← 绑定工作区（独立，本地石山不上云端）
-└─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（不进 git）
+rigcheck-binding/             ← 绑定工作区（独立）：石山大字节排除、试验脚本收编
+└─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（大字节不进 git）
 
-rigcheck-dist/                ← 分发仓（独立）：冻结层清单 + fetch.py，字节在 Release
+rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4–S6 日记 + 绑定成品目录
+├─ <资产>/asset.json          ← 权威台账（status/brief 从它取数）
+└─ <资产>/<服装>/绑定工作区（<生成线>）/ ← `.blend` 入 git（clone 即得）；glb 派生产物按需挂 Release / 从 blend 重建
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->202<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->216<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
 ```bash
-python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录/asset.json --poses
+python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist/ch_x/asset.json --poses
 ```
 
 `--poses` **必带**（否则形变步只跑 `.blend` 侧、Rigify 约束挡住时空跑判过，正是「`.blend` ≠ GLB」要防的事）。

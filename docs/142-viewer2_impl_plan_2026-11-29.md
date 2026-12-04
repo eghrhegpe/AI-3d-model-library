@@ -62,7 +62,7 @@
 | E1c | `glb_uv_peek.py`/`uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
 | E1d | `obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `obj_diff.py`+`run.py` | ~15 行 |
 | E1e | `part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
-| E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类） | ~L55-67 | ~8 行 |
+| E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S3.5a 网页 Smart UV（Save 后导出，skill `s3.5-uv`） | ~L55-67 | ~8 行 |
 
 **验收**：`python _rigcheck\test_regression.py -v`（13/13）+ 单文件冒烟（各脚本 `--json` 出一条可读 JSON）+ `run.py status` 重跑后 status.json 出现 refs/model_dirs。
 
@@ -108,6 +108,7 @@
 
 - 新脚本 `new_asset.py`（放 `_rigcheck` 工具仓；纯 Python，~60 行）：`run.py` 无此子命令，直跑 `new_asset.py 千恋万花-蕾娜 [--series 千恋万花] [--outfit 和服]`
   - 落点=**仓库根**（位置定案见 §四 D6），校验目录名格式 `<系列>-<角色>`，已存在则拒绝不覆盖；
+  - **12-04 口径更新**：默认落点已改资源区仓 `rigcheck-assets`（`default_asset_root()` 自动探测嵌套 B / 平级 A，不用手传 `--root`），`run.py` 已挂 `new-asset` 子命令；「仓库根」为历史定案，当前权威见 `docs/740` / `REPO_MAP`。
   - 骨架=138 槽位目录（`参考图/{原始立绘,views/{front,left,right,back,tpose},手办图}/`，`--outfit` 走服装层）+ `obj原始模型（待命名-按124）/` + `绑定成品/` + `.work/`；
   - 生成 `说明.md` 模板（S0 指针 + 目录表骨架，供 docslint 目录表检查认账）与空 `asset.json` 种子（仅 `status:"INTAKE"` 占位，真状态仍由 manifest 推导——测量不可写）。
 - 后端：`POST /api/new-asset {name, series, outfit}` 薄包装调脚本（样板照 `/api/analyze`），返回 `{ok,dir}`；目录名非法/已存在返回 400 不 500。
@@ -123,7 +124,7 @@
 | D3 | 分件页**不自动出绑定路线判词** | 页面只呈现 suspect 标记 + 119 §四规则原文 + 可复制任务卡；「件→骨域」判定留给脚本与人工（红线① viewer 不算指标） |
 | D4 | 置灰只认 `a.pointer`（不引入新 stage 字段） | status_scan 的 pointer 解析已区分「已达/下一个」，够用 |
 | D5 | 变体九宫格缩略图缺件时**不自动开 Blender 渲** | 显示复制命令，按需渲（上荧幕原则 + 秒级打开体验不被 2min 渲染拖死） |
-| D6 | **资产库位置**（2026-11-29 用户拍板「暂时按你的改」）：查看器获得**出生权**（E6 脚手架）而非搬家；`new_asset.py` 放工具仓 `_rigcheck/`，产物进主仓库根——两仓分治不破 | 参考项目「资产塞进 app 目录」是 App 独占资产形态；本仓指挥链=路径参数+`directory=ROOT`，嵌套零收益。红线④同步精确化为「结构可写、测量不可写」（见 141） |
+| D6 | **资产库位置**（2026-11-29 用户拍板「暂时按你的改」）：查看器获得**出生权**（E6 脚手架）而非搬家；`new_asset.py` 放工具仓 `_rigcheck/`，产物进主仓库根——两仓分治不破 | 参考项目「资产塞进 app 目录」是 App 独占资产形态；本仓指挥链=路径参数+`directory=ROOT`，嵌套零收益。红线④同步精确化为「结构可写、测量不可写」（见 141）。**12-04 更新**：D6 落点已被六仓口径覆盖（产物进资源区 `rigcheck-assets`），见 `docs/740` / `REPO_MAP`；原决策留痕不改 |
 
 ## 五、风险登记
 

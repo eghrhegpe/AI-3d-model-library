@@ -497,7 +497,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 方案 | 落地物 | 状态 |
 |---|---|---|
-| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`test_rule_rev.py` 12 项全过 |
+| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `s3gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`test_rule_rev.py` 12 项全过 |
 | **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`test_magnitude.py` 10 项全过 |
 | **C** 只拦增量 | `scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
 | **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`test_glb_cloud.py` 24 项全过 |

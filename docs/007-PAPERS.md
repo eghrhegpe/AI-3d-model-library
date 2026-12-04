@@ -35,7 +35,7 @@ PDF 本体放在 `..\_rigcheck\papers\`（二进制，跟着工具目录走）�
 2. 丛雨 Wave 973 mm 那条：算法只会告诉你「手骨带 1.8 万顶点」，修法（判头骨还是胸骨）是美术决策。
 3. SelfPenetrationRepair 那篇正好补你探针的盲区（自穿插）—— 想加强闸门可以从这篇下手。
 
-原始探针读数在 `_rigcheck/reports/`，每资产状态在资产根目录 `asset.json`。
+原始探针读数在 `_rigcheck/reports/`，每资产权威状态在成品区 `rigcheck-dist/<资产>/asset.json`（`docs/740`）。
 
 ## 其他环节的论文侧
 

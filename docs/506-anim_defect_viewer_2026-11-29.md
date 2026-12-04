@@ -42,7 +42,9 @@ blender -b --python _rigcheck/anim_defect_export.py -- \
 > 11-29 当天这条命令写的是平铺 `reports/animdefect_fangnai.json`（该平铺位置按 `docs/219` 已清理，文件已搬迁进 `reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json`，sha256 一致，见 `146` §六；同目录另存 `animdefect_fangnai_seamverify.json`）——本节按该现存件读。
 
 口径（与 `anim_probe` / `glb_probe` 一致，不新造指标）：
-- 边长增量 **拉伸为正**，gate = 身高 × 0.9%（芳乃 9.01 mm）；
+- 边长增量 **绝对增量**（拉伸与压缩都计正），gate = 身高 × 0.9%（芳乃 9.01 mm）；
+  2026-12-04 订正：本节原写「拉伸为正」，与 `AGENTS` 主指标「边长绝对增量(mm)」相悖，
+  也让压缩型撕裂（裙摆夹腿/握拳/发丝）整类漏报（`R38-F15`，`739` §4.8）；
 - 在**导出的 GLB** 上量（`export_influence_nb=4` 裁过的权重才是交付权重）；
 - 双重形变中和（`parent_type='ARMATURE'` 会把顶点搬两次）；
 - 逐 action：NLA 静音 + `riglib.bind_action` 挑对 slot。
