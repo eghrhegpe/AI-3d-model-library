@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**70 采纳 / 10 挂起**（§4.1–4.11、§4.13–4.15；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**72 采纳 / 8 挂起**（§4.1–4.11、§4.13–4.16；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -402,6 +402,26 @@
 **F44 在盘上无活体（如实记）**：8 件交付 GLB 全扫一遍（`triangulate → tri_aabb → sweep_pairs`，不动 GPU 也不跑严格穿透），候选对 43.7 万–88.4 万，**`truncated` 全 0**。`selfint_peek` 真跑一件（莲 48 273 三角、61.5 s）得 172 674 候选对 / 4 245 对严格穿透 / 最大穿出 38.9 mm，同样未撞上限。也就是说：**F44 是机制缺陷已修、但当前盘面没有现成触发的资产** —— 与 `R38-F6` 那次「31 份 deform 报告 0 份带非导出修改器」同性质。标记位就位后，撞限会显式喊，而不是继续静默。
 
 **回归**：新文件 `test_geo_readout.py` **14 项**（F44 六项 / F48 四项 / F49 四项），**手写 GLB** 不依赖真树、不开 Blender。`test_regression` 105 项不动，selftest **40 → 41/41**，toollint 0 红（工具索引 207 → 208，`test_geo_readout` 已挂 `016`），docslint 0 问题，`glb_uv_overlap_peek --selftest` 9 例仍全绿。
+
+### 4.16 已落地：第十九批（退出码语义 + 进程内缓存泄漏，2026-12-04）
+
+两条都在「读数通道」上：一条让**调用方分不清哪类失败**，一条让**同进程第二轮读到上一轮的世界**。第三条是本批顺带撞出来的。
+
+| 条目 | 病根（实测） | 改法 |
+|---|---|---|
+| `R38-F39` `run.py texture` | 「用法错误」与「结构硬伤」同为 rc=1。实测三种用法错误全部 rc=1：默认路径 `.` → `不是 GLB: .（Permission denied）`；`texture nope.glb`；`texture README.md`（探针 `SystemExit`）—— 与 `NON_POT` 的 rc=1 在 CI 里不可区分 | 三档：**0** 通过（含纯提示档）/ **1** 结构硬伤（`NO_IMAGE`/`EXTERNAL_IMG`/`NON_POT`）/ **2** 用法错误。用法错误走 stderr，前缀统一「用法错误：」并给一条正确用法样例；探针的 `SystemExit` 被捕获后转 2（不是件坏了） |
+| `R38-F40` `_load_sha_manifest` | 缓存判据只有 `if _SHA_MANIFEST is not None: return`，**永不失效**；`scan_tree` 只清 `_LISTING`。同进程第二次 status（`run.py status` 接 `brief`、循环里反复扫）会拿第一次的清单判 `stale_baseline=manifest` 分支 | 缓存键改为 `(清单绝对路径, mtime_ns, size)` —— **跟数据源走**；读不到时不写缓存（旧实现把「读不到 ⇒ `{}`」也永久缓存了，清单后出现永远读不到）；`scan_tree` 开头一并置 `None` |
+| `R42-F4` `PBR_SLOTS` normal 槽（顺带发现） | 路径写的是 `normalMap`（自家早期写法），glTF 2.0 规范键是 `normalTexture` → 带法线贴图的件被报「假缺失」。实测百可花 / 静羽各 3 张图（baseColor+metalRough+normal），材质顶层确有 `normalTexture`，probe 仍报 `slot_missing.normal = 1`；8 件交付里 **2 件**带此键 | `slot_path` 支持候选路径列表，normal 用 `[["normalTexture"], ["normalMap"]]`（规范名优先、旧名兼容）；`_slot_at` 两种形式都吃 |
+
+**F40 的影响面（如实记，比 claim 初判窄）**：`_check_file_staleness` 优先比 `asset.json` 的冻结指纹，sha 清单只在**无冻结指纹**的槽参与判据；doctor 又是 status 在前、`backup_manifest` 在 subprocess 在后，单趟不触发。真正的触发路径是**同进程多次 status/brief**。但这仍是缺陷：修完之后「缓存一律按数据源失效」，就不再需要靠调用顺序躲它。
+
+**F40 的反证（旧代码下三条断言全红）**：清单改写后仍返回旧 sha / 清单稍后创建读不到 / `scan_tree` 后哨兵缓存还在。真实树同进程跑两趟 `scan_tree`：12 资产结果一致，缓存按需重建 **310 条**。
+
+**F39 的三档实测**：`texture <目录>` / `<不存在>` / `<非 .glb>` → **2**（stderr 打用法错误）；合成 `64×48` PNG（非 2 幂）→ **1** 且判词 `NON_POT`；合成 `128×128` + 五槽齐全 → **0** 且判词 `OK`。三种结局的取值集合必须等于 `{0, 1, 2}` —— 这就是 F39 的全部要求，由 `test_cli_json` 直接断言。
+
+**R42-F4 是怎么被撞出来的**：改 F39 必须真跑 `texture`，第一次拿真实件跑就看到「3 张图却报 2 个槽缺失」。修后百可花/静羽 `slot_missing.normal` **1 → 0**，`emissive`/`occlusion` 仍如实报缺（这两件确实没有）。主判词不受影响（`PBR_INCOMPLETE` 只看 baseColor/metalRough），所以这条从没被闸门抓到 —— 又是一次「读数字段说错了但判词对，所以没人发现」。
+
+**回归**：`test_regression` 105 → **109**（`TestBatch19StatusCache` +4），`test_cli_json` 14 → **28**（texture 三档 11 项 + normal 槽键名 3 项），selftest **41/41**，toollint 0 红，docslint 0 问题，doctor 仍只卡 status 的 4 条既有 `DELIVERABLE_MISSING` 红（两个独角兽交付字节不在盘）。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
