@@ -76,7 +76,7 @@
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 | R41-2026-12-04-phase-linkage | 2026-12-04 | 流程、工具、贴图、绑定、文档 | 6 | 1/5/0 | 3/0/0/3 |
-| R42-2026-12-04-ref-chain | 2026-12-04 | 工具、流程 | 5 | 3/2/0 | 4/0/0/1 |
+| R42-2026-12-04-ref-chain | 2026-12-04 | 工具、流程 | 5 | 3/2/0 | 5/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -164,7 +164,7 @@
 | R41-F5 | 工具 | 待复核 | 挂起 | 正面清单（真的共享了思维的机制）：known_limits抗洗（manifest merge_limits默认保留+… | — |
 | R41-F6 | 工具 | 已复核 | 挂起 | flowcheck 不能直接默认接 doctor：实测枚举 8 个有交付指针的资产 → 0/10 全绿，全是假红。根… | — |
 | R42-F3 | 工具 | 待复核 | 采纳 | test_variant_scan 的 GROUND_TRUTH（整模变体数）与生产 obj_count（输入侧 o… | docs/739-script_defect_audit_2026-12-03.md §4.20（真值表退役）+ test_variant_scan.py 改绑 status_scan._mesh_files、8 合成 case、--selfcheck |
-| R42-F5 | 工具 | 待复核 | 挂起 | obj_count 该不该有对外语义，尚无裁定（R42-F3 退役真值表时浮出）。事实：全仓 0 处业务消费方——前… | 计划：裁定前不动代码。若保留：先写明口径（建议 ①逐服装层计、status 按 outfit 分组呈现），再让 status_scan 输出 outfit 分组的 obj_count，最后把 test_regression 两条断言改成按分组断言。若判定为诊断量：status.json 该字段旁加 _diag 标注、docs/016 注明「仅供排查、勿引用」。 |
+| R42-F5 | 工具 | 待复核 | 采纳 | obj_count 该不该有对外语义，尚无裁定（R42-F3 退役真值表时浮出）。事实：全仓 0 处业务消费方——前… | docs/739-script_defect_audit_2026-12-03.md §4.21（口径拍板：逐服装层各算）+ status_scan.py 抽出 _mesh_files_by_outfit 单源（_mesh_files 改为其 flatten）、rec.obj_by_outfit 分组计数、status 打印多组展开；test_regression 服装层用例 +2 断言（分组逐项相等、分组之和==合计）；docs/016 status 行同步 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
