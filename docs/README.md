@@ -252,6 +252,7 @@
 | [`741-papers_landscape_full_pipeline_2026-12-03.md`](741-papers_landscape_full_pipeline_2026-12-03.md) | 三路并行检索（生成侧 / 绑定动画 / 质检交付）补齐 `007`/`185`/`727` 未覆盖环节的论文对标，含采用边界 | 现役 | arXiv API/页面直取（三路子代理，PDF 逐篇验证 HTTP 200） | 2026-12-03 初版；**数值类对标结论未实测，引用前按硬规矩复核** |
 | [`742-repo_ownership_crossmachine_2026-12-04.md`](742-repo_ownership_crossmachine_2026-12-04.md) | 把六仓「哪类子代理该进哪个仓」的职责边界，与「同一批仓如何在多机/多会话之间安全流转」的既有纪律收进一篇——职责靠路径语义划（子代理按任务读对应仓，不改越界仓），… | 现役 | README 六仓表 + `docs/740` 定稿 + `docs/143` 分发测试 + `docs/222/221` 跨会话混交记账 + `docs/189` 同工作区 A/B 纪律；本机六仓 `status --porcelain` 实测（六仓全干净、远端全在） | 12-04 建 |
 | [`743-rail_phase_grouping_locked_feedback_2026-12-04.md`](743-rail_phase_grouping_locked_feedback_2026-12-04.md) | rail 八个平级 tab 扫过难辨前后半场、灰牌被原生 `disabled` 吞掉点击零反馈——加「生成侧 S0–S3.5 / 绑定侧 S4–S6」分组标签立分界，灰牌改 `aria-disabled`+`.locked` 门控、点击/回车 toast 出灰因+解锁命令；… | 现役 | 用户锐评对话（2026-12-04，magpie/autoclaw）；`docs/149` §一闸门分类表；`docs/195`/`docs/210` 门控认读数不认指针；`docs/161` 导航收缩先例；`docs/163` 改名+副标题治「看不懂」先例；R12-F2 灰牌带解锁命令决定 | 12-04 建 |
+| [`744-defect_dmode_single_choice_dyn_legend_2026-12-04.md`](744-defect_dmode_single_choice_dyn_legend_2026-12-04.md) | 形变页「显示图层」的 `tHeat`/`tComp`/`tSus` 三个复选框争同一个顶点色槽，靠 `applySurface` 的 `sus>comp>heat` 静默优先级——两个亮着只有一个生效（162 在变体页判过的骗人态）；… | 现役 | 用户锐评「渲染勾选项有冲突，要不要页内多 tab 分渲染」→ 锐评定调**不做多 tab**（冲突面只有 3 个开关，tab 是为 3 个开关引入一层导航，且 163 先例治「看不懂」靠显式化不靠再分层）；`docs/162` vMode 单选先例（同库同病同药）；`docs/154` 图例冗余编码原则；`docs/152` AI 操作契约（testid/URL 参数单源清单） | 12-04 建 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -262,8 +263,8 @@
 | [`1006-asset_identification_gaps_2026-12-02.md`](1006-asset_identification_gaps_2026-12-02.md) | **资产识别缺口汇总**（与 1005 分工：1005 答「做不到」，本篇答「认错/认不出」）：A–F 六组 60 条按环节分组——进门归属 / 变体选版 / 指针台账 / 几何朝向判据 / 读数归属与跨资产误读 / 台账文档自身，每条带证据指针与三档状态；… | 现役 | 4 子代理分片检索 docs/ + 台账机读核验（R26-F2/R27-F2=挂起）+ status 实跑 | 12-02 建 |
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
-| **合计** | 211 篇 | 现役 149 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=211 -->
+| **合计** | 212 篇 | 现役 150 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=212 -->
 <!-- /auto -->
 
 ## 按用途读
