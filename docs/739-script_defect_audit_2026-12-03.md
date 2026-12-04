@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**62 采纳 / 18 挂起**（§4.1–4.10；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**63 采纳 / 17 挂起**（§4.1–4.11；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -270,6 +270,25 @@
 修它要先定一件架构级的事：**资产相对 URL 带不带 `rigcheck-assets/` 前缀**（静态路由实测 `/千恋万花-丛雨/…`=404、`/rigcheck-assets/千恋万花-丛雨/…`=200）。这牵动 `refimgs`/`ref-art`/前端 refs 渲染/`asset.json` 里的 `rels` 语义四处，且参考图目录正在被并行会话改名 ⇒ 本轮只把边界修好，不动规范。
 
 本轮累计 **37 项**回归（§4.9 的 33 → 37）；selftest 全绿，`run.py critique` 0 问题，docslint 0 问题。
+
+### 4.11 已落地：第十四批（`frame_worst` 归队 + Blender 5.2 实测，2026-12-04）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F22 | `frame_worst` 是四支边探针里**唯一漏网**的：动作编排只有 `bind_action + frame_set`，既不静音其它 NLA track、也不 `clear_pose` ⇒ 交付资产把动作挂在 NLA 轨（glTF 导出的常规形态）时读到的是**叠加姿态**，最坏边指错位置。按同族口径整篇归队：`riglib.solo_action` + `nla_action_map` 编排、`clear_pose(keep_mode=True)` 后再取 rest 边长、`pick_armature` + `mesh_children` 挑骨架/网格、`neutralize_double_deform` 中和双重形变、坐标一律世界系 | `test_frame_worst_reuses_family_pose_orchestration` + `test_frame_worst_handles_missing_action` |
+| F22 连带 | Blender **5.2 上这脚本原本完全不可用**：`Action` 已无 `.fcurves` 属性（不是返回空），打印通道那一行直接 `AttributeError`。新增 `riglib.iter_fcurves`（4.x `act.fcurves` / 5.x `layers→strips→channelbags`；同族散在 `fbx_rig_dump._iter_fcurves`、`fix_anim_modes.all_fcurves`、`action_probe` 内联三处，此处先收一个公共口） | `test_iter_fcurves_handles_both_blender_apis` |
+
+**实证方法（合成件，旧 vs 新同 fixture 对照）**：`blender -b --factory-startup --python <fixture> --python frame_worst.py -- --action Idle --frame 10`。fixture = 2 骨（root/upper）+ 1490 顶点球（>1000 才进 `body`）+ `parent_type=ARMATURE`（双重形变）+ `Idle` 只给 upper 打 25°、`Walk` 给 **root** 打 60° 并推进**未静音** NLA 轨 + 打开时 upper 预转 20°（rest 不是 rest）。
+
+| 读数 | 旧实现 | 新实现 |
+|---|---|---|
+| 姿态 | root **60°**（被 Walk 顶起）+ upper 25° | 只有 upper 25°（通道=action） |
+| 最坏边 | **1153.55mm**，mid z≈**0.975**（下半身） | **393.17mm**，mid z≈**1.971**（Upper/root 交界） |
+| 双重形变 | 未中和（同 fixture 单看这一项：801.74 vs 393.17 ≈ 2.04×，与 `docs` 1.85× 同源） | 已中和（打印 `DOUBLE_DEFORM 已中和: Body`） |
+
+读数差 2.9 倍、最坏边的**位置**都换了半身——这就是「定位指错位置」的量化形态。fixture 是临时件（跑完即删），重建要点即上段括注，五分钟能复现。
+
+本轮累计 **40 项**回归（§4.10 的 37 → 40）；selftest 全绿，`run.py critique` 0 问题，docslint 0 问题，toollint 全绿（含临时件归零）。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
