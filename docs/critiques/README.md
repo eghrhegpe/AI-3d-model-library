@@ -72,7 +72,7 @@
 | R35-2026-12-02-left-right-logic | 2026-12-02 | 文档、流程、工具 | 9 | 9/0/0 | 8/0/0/1 |
 | R36-2026-12-02-dead-evidence-reap | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
 | R37-2026-12-02-baseline-retire | 2026-12-02 | 文档、工具 | 3 | 3/0/0 | 3/0/0/0 |
-| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 78/2/0 | 74/0/0/6 |
+| R38-2026-12-03-script-defect-audit | 2026-12-03 | 工具、流程 | 80 | 78/2/0 | 76/0/0/4 |
 | R39-2026-12-03-bloat-judgment-audit | 2026-12-03 | 工具、形变、文档、流程 | 5 | 5/0/0 | 0/0/0/5 |
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 | R41-2026-12-04-phase-linkage | 2026-12-04 | 流程、工具、贴图、绑定、文档 | 6 | 1/5/0 | 3/0/0/3 |
@@ -149,8 +149,6 @@
 | R38-F7 | 工具 | 已复核 | 挂起 | rig_families.family_of() 的骨名→族映射只认本项目自己的命名（upperarm/thigh/… | — |
 | R38-F21 | 工具 | 已复核 | 挂起 | genintake 自动补号与显式 -vN 撞 tag，同批两个 v1 → .work/variants/v1_pa… | — |
 | R38-F30 | 工具 | 已复核 | 挂起 | backup_manifest 指纹范围与目的相反：第三方 upstream 大文件被收进清单，账仓内该指纹的件反而… | — |
-| R38-F31 | 工具 | 已复核 | 挂起 | viewer 对照视图的前端缓存键漏掉 outfit 维度 → 多服装资产显示错套服装的参考图。后端 /api/co… | — |
-| R38-F32 | 工具 | 已复核 | 挂起 | 动作页同一行里『最坏 mm 的颜色档』与『vs gate 倍数』用两套 gate 真值源，色阶与倍数互相打架。app… | — |
 | R38-F56 | 工具 | 待复核 | 采纳 | anim_render.py 的正面轴默认**硬编码 +Y**，对 ±X 朝向的资产默认渲出侧视图。:62 `axi… | 第二十批：默认轴不再硬编码 +Y。抽 facing.resolve_front（--axis 覆盖 → detect_facing 脚趾骨 → 交付基准 +Y 回退并打印原因）+ front_cam_offset / front_ortho_width 两个纯函数；布光 key/fill 改为跟 front 走（原先写死 ±Y，±X 件等于侧光）；打印 CAM front/source/loc/ortho。Blender 5.2 合成夹具（脚踝→脚趾指 +X、肩宽 Y=2.0）：旧默认相机 (0,6) ortho 1.8（侧视图当正面 + 裁掉 2.0 肩宽）→ 新默认 (6,0) ortho 2.4；--axis Y 覆盖仍回 (0,6)；--face back → (-6,0)；端到端真渲一次通过。test_anim_readout +10 |
 | R38-F62 | 工具 | 待复核 | 采纳 | animlib_extract.py 盲取 action 的 slots[0] 并吞掉异常 → 多 slot 源件上… | 第二十批：盲取 slots[0] 改走 riglib.bind_action（OB+骨架名精确匹配；单 slot 且未绑到别人时兜底）；匹配不到 SKIP_SLOT 跳过、全骨恒等 CLIP_EMPTY 不写盘；clip 记 slot 出处；退出码 0/2。端到端（相机动画+骨架动画导出 GLB 再抽）：旧版写 CamSwing.json bones={} bones_moved=0 且 rc=0 无报错 → 新版 CLIP_EMPTY 未写盘 + WARN。顺带撞出第三病根：5.2 里 slot 绑错时 frame_set 不重算骨架，骨停在上一条动作末帧的姿势（实测读到 (0.924,0,0,0.383) 而非 rest）→ 每换动作先 clear_pose(keep_mode=True)，绑错必读成恒等。非回归：3 个真实源重抽与库里 clip 逐值比最大分量差 0.0；7 个源实测全 1 slot（FBX OBSlot / GLB OBArmature）。test_anim_readout +8 |
 | R38-F0 | 流程 | 已复核 | 挂起 | 【本轮元结论 · 闸门覆盖度（2026-12-03 定稿，78 条口径）】R38 的 78 条代码级缺陷里，**52… | — |
@@ -181,7 +179,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 68 | 14 |
-| 工具 | 283 | 53 |
+| 工具 | 283 | 51 |
 | 流程 | 29 | 13 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
