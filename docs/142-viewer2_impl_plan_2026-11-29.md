@@ -62,7 +62,7 @@
 | E1c | `glb_uv_peek.py`/`uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
 | E1d | `obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `obj_diff.py`+`run.py` | ~15 行 |
 | E1e | `part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
-| E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 注**：这条 neutral 文案里的「贴图由生成端给」是旧口径，单网格零 UV 的现行下一步是 S3.5a 网页 Smart UV（Save 后导出），不要读成「UV 阶段不返还 UV」 | ~L55-67 | ~8 行 |
+| E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S3.5a 网页 Smart UV（Save 后导出，skill `s3.5-uv`） | ~L55-67 | ~8 行 |
 
 **验收**：`python _rigcheck\test_regression.py -v`（13/13）+ 单文件冒烟（各脚本 `--json` 出一条可读 JSON）+ `run.py status` 重跑后 status.json 出现 refs/model_dirs。
 

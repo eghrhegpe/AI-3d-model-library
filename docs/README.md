@@ -88,7 +88,7 @@
 | [`116-tripo_mesh_redo_line_2026-11-29.md`](116-tripo_mesh_redo_line_2026-11-29.md) | Tripo 网格重做线定调 + 芦花全链试点，当晚五件千恋资产全量入库 | 现役 | 本机实跑（Blender 5.2.3 全链 + deliver） | 11-29 |
 | [`117-lian_tripo_rig_retarget_2026-11-29.md`](117-lian_tripo_rig_retarget_2026-11-29.md) | 莲 Tripo 三角面件全链实录：103 碎件剥骨重绑 + 三动作重定向一次跑通 | 现役 | 本机实跑（无头全链） | 11-29 |
 | [`118-route_c_unicorn_2026-11-29.md`](118-route_c_unicorn_2026-11-29.md) | 独角兽路线C实录：FBX 底模 + GLB 高模烘焙 → 自家绑骨 → 重定向 | 现役 | 本机实跑 | 11-29 |
-| [`119-route_generation_part_policy_2026-11-29.md`](119-route_generation_part_policy_2026-11-29.md) | **生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一「UV 只认生成端 / 本地补不了」2026-12-04 已删除，改认 skill `s3.5-uv` 的网页 Smart UV（Save → 导出 UV-only 件） | 现役 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
+| [`119-route_generation_part_policy_2026-11-29.md`](119-route_generation_part_policy_2026-11-29.md) | **生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一按现行口径写 S3.5a 网页 Smart UV（Save → 导出 UV-only 件，skill `s3.5-uv`） | 现役 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
 | [`120-isomorphic_redo_sop_2026-11-29.md`](120-isomorphic_redo_sop_2026-11-29.md) | 同构模型重做链 SOP（手抄收敛成公共脚本，人看分叉点显式标出） | 现役 | 本机收敛实跑 | 11-29 |
 | [`121-unicorn_ijn_tripo_redo_2026-11-29.md`](121-unicorn_ijn_tripo_redo_2026-11-29.md) | 战舰少女-独角兽 Tripo 重做线（素材盘点只看文件名是盲区的反例） | 现役 | 本机实跑 | 11-29 |
 | [`122-shared_pipeline_tools_2026-11-29.md`](122-shared_pipeline_tools_2026-11-29.md) | Tripo 重做线共享管线工具收拢账（第三份 copy 出现即收拢） | 现役 | 本机实跑 | 11-29 |
@@ -281,7 +281,7 @@
 - **看 yuuki64 小克那篇 VRChat 教程到底能抄多少** → `015`（原文完整落档，不背书判据）+ `006` 第六条（能搬三条 / 存疑四条，全挂证据）。**不进 `003` 分发表**：它没有新数值判据；结构图 + PS 蒙版对齐那两条搬进 `405`/`106`，Tripo 分件贴图那步先数 UV 岛再决定。
 - **智能网格（quad remesh）OBJ 进门** → `400-honami_obj_health_2026-11-28.md`（另见 `600-luhua_obj_health_2026-11-28.md` 的独立复现）；**单图 PBR 路径进门**（obj_peek 三数全 0 免焊）→ `500-koharu_rigify_delivery_2026-11-28.md` §一
 - **立绘重出参考图喂生成端补缺件（手指/发丝/眼窝）** → `502-koharu_refit_aposeless_2026-11-28.md`（提示词两坑 + 新旧顶点对比 + 拓扑变了必须重绑）
-- **零 UV 单网格先走 S3.5a 网页 Smart UV（Save → 导出 UV-only GLB/OBJ → `uv_peek`/`glb_uv_peek` 过闸）再 S3.5b 贴图；拆分件直接 S3.5b** → 3d-asset-pipeline skill 的 `s3.5-uv` / `s3.5-texture` / `docs/730`；**S5 历史本地取色证据**（不是零 UV 的唯一出口，岛>200 禁的是采样型取色）→ `404`（反投实测）+ `405`（手办图输入）+ `104`（零 UV 底色烘焙）+ `602`（芦花五版对照）；数岛命令 `uv_peek.py x.obj` / `glb_uv_peek.py x.glb`。
+- **零 UV 单网格先走 S3.5a 网页 Smart UV（Save → 导出 UV-only GLB/OBJ → `uv_peek`/`glb_uv_peek` 过闸）再 S3.5b 贴图；拆分件直接 S3.5b** → 3d-asset-pipeline skill 的 `s3.5-uv` / `s3.5-texture` / `docs/730`；**S5 历史本地取色证据**（岛>200 禁的是采样型取色）→ `404`（反投实测）+ `405`（手办图输入）+ `104`（零 UV 底色烘焙）+ `602`（芦花五版对照）；数岛命令 `uv_peek.py x.obj` / `glb_uv_peek.py x.glb`。
 - **判断某个形变超线是绑定问题还是动作问题** → `103` §形变归因（三探针 + 折算标签 + 实测：idle 全安全 / afraid-angry 才崩）；**先查有没有现成做法（指标撞在哪、折算为什么不建议继续投入、临界角怎么用、现成工具能不能替）** → `123-deform_attribution_prior_art_2026-11-29.md`
 - **要不要上 autorig / ARP / Rigify** → `100-AUTORIG_TRIALS.md`；绑不动时先看 `200-ch_congyu_refit_trials.md`
 - **Rigify metarig 怎么摆不炸（5.2 骨名 / connect chain / 关节反推）** → `500-koharu_rigify_delivery_2026-11-28.md` §二三；**抄模板前量本件轴向（VAST 件每件朝向不同）** → `201-congyu_rigify_redo_2026-11-28.md` §一
