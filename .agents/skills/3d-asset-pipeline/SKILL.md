@@ -22,6 +22,10 @@ agent_created: true
 成品区台账与 Release 成品、绑定石山各自独立仓。改脚本要在 `_rigcheck/` 单独 commit。
 详见 [硬规矩](references/hard-rules.md)。
 
+**写/提交任何模型字节前先读仓库根 `REPO_MAP.md`**：六仓落点表一字不差按它选；工程源只认
+成品区的 `.blend`，glb 是从 blend 重建的派生产物不入库，模型放主仓必被 `.gitignore` 吃掉。
+云端 AI 生成完模型提交进不去，九成是落错仓——提交前跑 `git check-ignore -v <路径>` 自检。
+
 ## 阶段决策表（新 AI 先对号入座）
 
 | 用户想做的事 | 阶段 | 先读 |
