@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**63 采纳 / 17 挂起**（§4.1–4.11；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**64 采纳 / 16 挂起**（§4.1–4.11、§4.13；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -319,6 +319,35 @@
 余下 3 条 404 不是链路问题：`碧蓝航线-独角兽` 的 `refs` 本身指向不存在的文件（`独角兽_换装8.jpg`、`front.jpg`、`back.jpg`，盘上是 `正视图/后视图/left`），已单列 **`R42-F2` 挂起**——守卫能报出来正是修通后的收益，值不代填。
 
 本轮 +5 项回归（`TestBatch6CrashAndStaleness` 40 → 45）；selftest **39/39**，toollint 0 红，docslint 0 问题，`run.py critique` 0 问题。
+
+### 4.13 已落地：第十六批（交付形变读数的「出处」，2026-12-04）
+
+`R38-F6` 的 claim 是「deliver 固化的是 .blend 侧读数，而硬规矩只认 GLB」。查下去发现**两只脚**，缺哪一只都照旧能出乐观读数：
+
+1. **触发条件太窄**：`run.py` 原逻辑是 `if a.poses:` 里判 `skipped or blocked`——只有「复合姿态空跑」才改量 GLB。带 `CORRECTIVE_SMOOTH` / `SUBSURF` 的工程，复合姿态跑得挺好，于是 .blend 侧读数直接成为交付数字。更窄的是外层 `if a.poses`：**不带 `--poses` 的单骨扫描路径连补跑的机会都没有**。
+2. **固化时把证据丢了**：`probe_deform` 采集了 `non_exported_modifiers`，stdout 也明写「引擎里没有，读数偏乐观，交付看 glb_probe」，但 `manifest.py` 的 `checks_new["deform_probe"]` 整段不抄这个字段。全链路 grep：改前 `non_exported_modifiers` 只有探针自己两处（print + 写报告），**零消费者**。asset.json 固化后，读者无从知道这份 `over_total` / `peak_mm` 量的是工程还是交付件。
+
+| 位置 | 改法 |
+|---|---|
+| `run.py` | 抽纯函数 `deform_needs_glb(pd)`：空跑 **或** 有非骨架修改器 → `(True, 原因)`；补跑块从 `if a.poses:` 里提出来（`--poses` 只决定透传参数，不决定要不要补跑）；日志把原因打全（`skipped=… blocked=…` 或 `N 个非骨架修改器不随 GLB 走（类型）`） |
+| `probe_deform.py` | 报告加 `measured_from: "blend"`；**不 bump `PROBE_DEFORM_REV`**——这只记出处、不改变任何数字，bump 会让 8 件读数集体标「判据漂移」 |
+| `glb_probe.py` | 包装器把 `measured_from` 改写为 `"glb"`（它就是「量交付件」那条路） |
+| `manifest.py` | `checks.deform_probe` 增加 `measured_from`、`non_exported_modifiers`（截 8 条）、`double_deform_fixed`、`readout_caveat: "blend_side_optimistic"`（仅当 .blend 侧 + 有非导出修改器）；存量报告没有 `measured_from` 时按 `blend` 路径判（`.glb` 结尾 = GLB 侧），判不出就留 `None` 不猜 |
+| `status_scan.py` | `deform_summary` 带出三项；新增 **红** `DEFORM_BLEND_SIDE_OPTIMISTIC`（偏乐观读数不能用）与 **黄** `DEFORM_SOURCE_UNRECORDED`（看不出出处，重跑 deliver 即补） |
+
+**实测（改前盘面）**：
+
+| 指标 | 值 |
+|---|---|
+| 8 件已交付 `asset.json` 有 `measured_from` | **0/8**（出处全部不可证） |
+| 盘上 31 份 `*_deform.json` 里有非骨架修改器 | **0/31**（当前没有「修改器型偏乐观」的活体，但这是运气不是机制） |
+| `non_exported_modifiers` 消费者（改前 grep） | **0 处** |
+
+所以修后盘面是 **+8 黄、0 新增红**：没有资产因为修改器被判红（本来就没有），但 8 件的「交付数字到底量的是谁」被显式挂出来了——这正是 F6 要的「揭穿通道」。
+
+**回归**：`TestBatch16DeformProvenance` +5（触发两条腿 / 不再依赖 `--poses` / 探针自报出处 / 红黄两档与 `deform_summary`）；`test_deliver_rc` 新增 `deform_nonexport` 场景（旧逻辑固化 111 + 标偏乐观、现行逻辑改量 GLB 得 260 且无 caveat，SCENARIOS 7→8）；`test_gate_refreeze` +1（manifest 真跑：blend 报告落 `measured_from=blend` + caveat + 修改器清单，glb 报告落 `glb` 且无 caveat）。`test_regression` 95 → 100，selftest **40/40**，toollint 0 红，docslint 0 问题。
+
+**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
