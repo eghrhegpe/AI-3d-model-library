@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**72 采纳 / 8 挂起**（§4.1–4.11、§4.13–4.16；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**74 采纳 / 6 挂起**（§4.1–4.11、§4.13–4.17；§4.12 属 R42 轮，另计；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -422,6 +422,40 @@
 **R42-F4 是怎么被撞出来的**：改 F39 必须真跑 `texture`，第一次拿真实件跑就看到「3 张图却报 2 个槽缺失」。修后百可花/静羽 `slot_missing.normal` **1 → 0**，`emissive`/`occlusion` 仍如实报缺（这两件确实没有）。主判词不受影响（`PBR_INCOMPLETE` 只看 baseColor/metalRough），所以这条从没被闸门抓到 —— 又是一次「读数字段说错了但判词对，所以没人发现」。
 
 **回归**：`test_regression` 105 → **109**（`TestBatch19StatusCache` +4），`test_cli_json` 14 → **28**（texture 三档 11 项 + normal 槽键名 3 项），selftest **41/41**，toollint 0 红，docslint 0 问题，doctor 仍只卡 status 的 4 条既有 `DELIVERABLE_MISSING` 红（两个独角兽交付字节不在盘）。
+
+### 4.17 已落地：第二十批（动画两条通道的「默认值 / 盲取」，2026-12-04）
+
+两条同族：**参数默认写死、失败被吞**，于是错得没有声音——一条把侧视图当正面交出去，一条把空动作写进动画库。
+
+| 条目 | 病根（实测） | 改法 |
+|---|---|---|
+| `R38-F56` `anim_render.setup_camera` | 正面轴默认硬编码 `+Y`（`axis = o.get('axis', 'Y')`），脸朝 ±X 的资产不带 `--axis` 直接跑 → 相机在 +Y 侧，**从侧方拍「正面」且不报错**。对照 `pose_render` / `shot_turnaround` 早已走 `detect_facing` | 抽 `facing.resolve_front`（`--axis` 覆盖 → 脚趾骨判据 → 交付基准 +Y 回退，回退带原因）与 `front_cam_offset` / `front_ortho_width` 纯函数；布光从「跟着 front」走（原先 key/fill 写死在 ±Y，±X 件等于侧光）；打印 `CAM front=… source=… loc=…` |
+| `R38-F62` `animlib_extract` | 盲取 `act.slots[0]` 且 `except Exception: pass` → 多 slot 源（骨架 + 相机 / 别的骨架）可能抢到别人的 slot | 改走 `riglib.bind_action`（`OB`+骨架名精确匹配）；匹配不到 `SKIP_SLOT` 跳过；全骨恒等 `CLIP_EMPTY` **不写盘**；clip 记 `slot` 出处；退出码统一「0=至少抽出一条 / 2=没产出」 |
+
+**F56 实机实测（Blender 5.2，合成夹具：脚踝→脚趾指向 +X、肩宽在 Y=2.0）**
+
+| 跑法 | 相机位置 | `ortho_scale` | 后果 |
+|---|---|---|---|
+| 旧版默认 | `(0, 6)` | 1.800 | 从 +Y 侧拍 +X 朝向的件 = **侧视图当正面**；1.8 还会裁掉 2.0 的肩宽 |
+| 旧版 `--axis X` | `(6, 0)` | 1.800 | 只有人记得加参数才对 |
+| 新版默认 | `(6, 0)` | **2.400** | 自动判到 `rig(+X via DEF-toe.L)` |
+| 新版 `--axis Y` | `(0, 6)` | 1.800 | 显式覆盖仍优先（判据是默认值，不是最终裁决） |
+| 新版 `--face back` | `(-6, 0)` | 2.400 | 背视同理 |
+
+端到端另跑一次真渲（`--action Idle --frames 1 --size 64`）：打印 `CAM front=(1.0, 0.0) source=rig(+X via DEF-toe.L)`，PNG 正常落盘。
+
+**F62 端到端实测（多动作源：相机动画 + 骨架动画，导出 GLB 再抽）**
+
+| 版本 | 输出 |
+|---|---|
+| 旧版 | `CLIP CamSwing 10 帧 0/3 骨有动 → CamSwing.json`（`bones={}`、`bones_moved=0`），**rc=0，无任何报错**；这份空 clip 装到骨架上会「装成功但一动不动」 |
+| 新版 | `CLIP_EMPTY CamSwing：3 骨全恒等（slot=OBCam），未写盘` + `WARN 部分 clip 未产出`；只写 `Idle.json`（`slot=OBRig`） |
+
+**顺带撞出的第三个病根（同批修）**：Blender 5.2 里 **slot 绑错时 `frame_set` 不重算骨架** —— 骨停在上一条动作最后一帧的姿势上。实测：盲取相机 slot 后读 `Spine` 得 `(0.924,0,0,0.383)`（上一动作第 10 帧的值），而不是 rest。也就是说「绑错 slot」的最坏后果不是空 clip（一眼能看出），而是**冻结的旧姿态**——逐帧都有数、全是假的。修法：每换一条动作先 `clear_pose(arm, keep_mode=True)`，绑错就读成恒等，交给 `CLIP_EMPTY` 拦。
+
+**F62 非回归（旧 clip 逐值对比）**：用新版重抽三个真实源（丛雨 FBX / 芳乃 FBX / 莲 GLB），与库里的 `angry_01` / `afraid` / `agree` 逐值比：骨数 23/23 全同，**最大分量差 0.0**；新记 `slot` 出处 = `OBSlot`（FBX）/ `OBArmature`（GLB）。7 个动画源实测全是 1 slot（FBX 的 slot 名是 `OBSlot`、`target_id=None` —— 正是 `bind_action` 单 slot 兜底要保住的历史路径）。
+
+**回归**：新增 `test_anim_readout.py` **18 项**（F56 十 / F62 八，含结构钉「不许再出现 `o.get("axis","Y")` / `act.slots[0]`」）；selftest **41 → 42/42**；toollint 0 红（索引 208 → 209）；docslint 0 问题。`test_regression` 109 项不动。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
