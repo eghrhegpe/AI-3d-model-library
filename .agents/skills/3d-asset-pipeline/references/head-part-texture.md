@@ -11,6 +11,8 @@
 > 详见 [docs/736](../../../../docs/736-eye_pixel_budget_hair_face_split_2026-12-02.md)、
 > [docs/732](../../../../docs/732-head_part_texture_pilot_2026-12-02.md) §七/§八/§九。
 
+> 词汇：本卡「壳」= 0.1mm 焊后 3D 连通块（`weld_shells`），与 UV 岛是两个量纲，别互译；「抽卡」= 重出同一件结果随机、不可复现。
+
 ## 这张卡解决什么
 
 AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目已实测出三条叠加原因（证据见 [docs/727](../../../../docs/727-uv_generation_design_survey_2026-12-02.md) 与 [docs/721](../../../../docs/721-face_crosstalk_shell_fragmentation_2026-12-02.md)）：

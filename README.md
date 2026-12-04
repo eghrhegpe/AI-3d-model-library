@@ -148,7 +148,7 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
 ├─ _animlib/                  ← Tripo 库存动画固化区：`catalog.md` 进库，`clips/`+`src/` 本机本地不可再生（换机先确认在盘；见 docs/README 库存动画条）
 ├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
-└─ rigcheck-*/                ← 其余四仓（各自独立 git，与主仓平级 clone 或平级目录均可）
+└─ rigcheck-*/                ← 其余三仓（资源区/绑定工作区/成品区，各自独立 git，与主仓平级 clone 或平级目录均可）
 
 rigcheck-assets/              ← 资源区（独立，仓根=资产生成侧根）
 ├─ <资产名>/                  ← 说明.md（S0–S3.5）+ 参考图/ + 生成源（来源）/
@@ -172,7 +172,7 @@ rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4
 ## 一条命令出库
 
 ```bash
-python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录/asset.json --poses
+python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist/ch_x/asset.json --poses
 ```
 
 `--poses` **必带**（否则形变步只跑 `.blend` 侧、Rigify 约束挡住时空跑判过，正是「`.blend` ≠ GLB」要防的事）。

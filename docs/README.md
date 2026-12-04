@@ -298,7 +298,7 @@
 - **生成件绑骨前预检会不会撞墙（面数/面骨比/焊接/UV/材质）** → `python _rigcheck\run.py rigfit x.obj|x.glb`；**两版生成件改了什么** → `objdiff a.obj b.obj`；**多变体逐件体检数字（件清单/健康/高度带/可疑件）** → `part_peek.py x.obj`（`--compare` 出两版 Δ）；**逐件纯色可视化（件切分/跨件错位一眼看）** → `part_color.py`（Blender 渲）；**docs 引用悬空/忘挂索引** → `docslint .`（判据与误报教训见 `111`，part_peek/color 与 §五登记规范见 `119`）
 - **要不要换工具/换格式** → `101-vrmify_contrast_2026-11-27.md`、`006-AI_PIPELINE_NOTES.md` 的待验清单
 - **看到模之屋/群里的插件：有没有 git 源、能不能钉版本** → `144-plugin_repos_survey_2026-11-30.md`（分流表 + `git ls-remote` 实测 + 落盘纪律）；**这功能是什么机制、该不该搬** → `145-plugin_concepts_2026-11-30.md`（概念台账 + 抖骨/材质传递两条待验）
-- **要库存动画（afraid / angry / agree 等 Tripo 库存 clip）** → `_animlib/catalog.md`（**全项目唯一无法再生的生成端资产**，换机/重装前先确认它还在）；用法与读数见 `131`，提取/应用见 `_rigcheck/animlib_extract.py` / `animlib_apply.py`
+- **要库存动画（afraid / angry / agree 等 Tripo 库存 clip）** → `_animlib/catalog.md`（索引进库；`clips/` 与 `src/` 里的动画字节与 FBX/GLB 源是**本机本地、不可再生**，换机/重装前先确认整个目录还在盘）；用法与读数见 `131`，提取/应用见 `_rigcheck/animlib_extract.py` / `animlib_apply.py`
 
 ## 收录规则
 

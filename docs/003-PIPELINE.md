@@ -49,7 +49,7 @@
 
 ## S2 绑骨（OBJ → rigged GLB）
 
-- **入口**：过预算门禁（`run.py budget . --tier pc`：PC ≤8 万面、≥60 骨含手指）。
+- **入口**：过预算门禁（`run.py budget . --tier pc`：面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`，PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链）。
 - **做法（两条路，2026-11-28 起）**：
   - **自动摆位（首选，茉子试点）**：ARP AI 关节检测三步出 stageA.blend——
     `blender -b -P _rigcheck/smart_render.py`（三视图）→ `python -I _rigcheck/smart_joints.py`（exe 推理反解）
@@ -61,7 +61,7 @@
     （AGENTS §新资产绑骨入口 7 条，全部是实测踩坑：
   5.2 无 neck/head 骨、connect chain 链式走、删 face 子树、heat 全零查零面积面、
   链骨 GLB 四连坑、祖先保护）。长裙长袖加二级骨链（`_rigcheck/rig_fixup.py` 四件套）。
-- **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out asset.json --poses`
+- **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses`
   （`--poses` 必带；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉）。
   产物 = DEF-* 命名的**通用中间件** rigged GLB（刻意不是任何引擎即用成品）。
 - **状态**：PASS / PASS_WITH_LIMITS（超线姿态必须写进 known_limits）/ BLOCKED。

@@ -12,18 +12,23 @@
 
 散件/zip 待认领（归属未定先扫一眼）：`python _rigcheck\run.py intake [--file x.zip]`（docs/122）。
 
-## 目录形状（docs/138 v2 / 002）
+## 目录形状（docs/138 v2 / 002 / 740）
+
+资产拆两个根：**资源区**（`rigcheck-assets`，生成侧不变量）+ **成品区**（`rigcheck-dist`，S4 起日记与权威台账）。
 
 ```
-X-角色名/
-├─ asset.json              ← 交付指针 + 阶段指针 + refs.outfits
-├─ 说明.md                 ← 目录摘要 + 指向 docs 的报告
+资源区 rigcheck-assets/X-角色名/
+├─ 说明.md                 ← S0–S3.5 日记 + 指向 docs 的报告
 ├─ 主服装/ (如 校服/)       ← character_art 顶层主服装
 ├─ 旁套服装/ (如 私服/)     ← refs.outfits.<服装> 登记
 │   ├─ 参考图/{权威源立绘,三视图输入源,整件三视图,分件图,补充参考,选稿池}
 │   └─ 生成源（tripo3d-p2）/智能网格/v1..v4/
-├─ 绑定成品/               ← .blend/.glb
 └─ .work/                  ← 脚本/废版/报告，不进 git
+
+成品区 rigcheck-dist/X-角色名/
+├─ asset.json              ← 唯一权威台账：交付指针 + 阶段指针 + refs.outfits
+├─ 说明.md                 ← S4–S6 日记
+└─ <服装>/绑定工作区（<生成线>）/ ← .blend/.glb（字节挂 Release）
 ```
 
 ## 多服饰特别提醒

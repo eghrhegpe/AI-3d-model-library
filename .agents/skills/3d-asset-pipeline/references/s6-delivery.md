@@ -3,12 +3,13 @@
 ## 入口（一条命令）
 
 ```
-python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资产目录\asset.json --poses
+python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigcheck-dist\X\asset.json --poses
 ```
 
 `--poses` **必带**；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉（docs/003 S2）。
 `--s3gate reports\s3gate\<件名>.json` 可选透传：把 S3 判定随交付冻结进 `checks.s3gate`（R41-F2，见 S4 卡入口）。
-交付物 `.blend/.glb` 复制进 `绑定成品/`，`asset.json.files` 指仓库内相对路径。
+交付件 `.blend/.glb` 放成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`（落点 `deliver_layout.py` 算），
+`asset.json` 同址，`files` 指成品区仓内相对路径（docs/740）。
 
 ## asset.json 指针（别被洗掉）
 

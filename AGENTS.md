@@ -23,7 +23,7 @@
 | 散件/zip 落 Downloads 待认领 | `python _rigcheck\run.py intake [--file x.zip]` | `docs/122` |
 | 建全新角色目录骨架（S0，别手搓 mkdir） | `python _rigcheck\run.py new-asset X [--source tripo3d-p2] [--dry]` | `docs/142` E6 |
 | 绑骨前预检（BLOCKED 就别开绑） | `python _rigcheck\run.py rigfit x.obj\|x.glb` | `docs/111` |
-| 出库交付 | `python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out 资产目录\asset.json --poses` | `§出库路径` |
+| 出库交付 | `python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigcheck-dist\<资产>\asset.json --poses` | `§出库路径` |
 | 接手/全树现状（秒级不开 Blender） | `python _rigcheck\run.py status`；单件 `run.py brief . --asset X` | `docs/003` |
 | **多服饰** | 先读断点矩阵 `docs/715`；叠加 `run.py overlay --asset X --outfit 服装 --glb y.glb`；二套交付 `run.py deliver --outfit 服装`（写 `files.outfits`）；立绘 `manifest.py --ref-view 服装.character_art=REL`。**生成源目录形状看 genintake 的 `dst`，别猜版本子目录**（`docs/713` §二.2） | `docs/1001`；串台 `docs/716` |
 | 贴图阶段数岛（>200 禁采样取色） | `python _rigcheck\uv_peek.py x.obj`（原始+焊后双口径，闸门认焊后）；GLB 用 `glb_uv_peek.py x.glb` | `§贴图阶段入口` |
@@ -49,7 +49,7 @@
 ## 出库路径（一条命令）
 
 ```powershell
-python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out 资产目录\asset.json --poses
+python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses
 ```
 
 坑（`docs/149` §二、`docs/181` §四⑤）：**`--poses` 必带**（否则 .blend 读数冒充 GLB）；**重跑 deliver 洗掉 known_limits**（带 `--note` 或事后 `manifest.py --gate/--probe/--anim` 固化，不必重跑探针）；
@@ -168,7 +168,7 @@ defect/animdefect 读数按资产分目录 `reports/defect/<资产目录名>/`�
 
 ## 目录约定
 
-- **权威 `asset.json` 在成品区 `rigcheck-dist/<资产>/`**（日记同址规则，`docs/740`）；资源区/主仓不留第二份状态台账。每资产在**资产根目录**放一份 `asset.json`（`manifest.py` 生成、`status` 由事实推导、不手填），子目录旧副本删。**阶段指针机读真源在台账、按服装层**：`files.stage`/`files.outfits.<服装>.stage`，入口 `manifest.py --stage S4 [--outfit 服装]`；`说明.md`「下一步」只写当前 S 几+下一阶段命令（状态机 `docs/003`），不符报 `STAGE_LEDGER_CONFLICT`/`MISSING`；旁套读数进 `files.outfits` 不开第二份 `asset.json`（`docs/1001`）；候选件 `asset_*.json` 报 `POINTER_CANDIDATE`、待拍板 ADR 报 `ADR_PENDING`（`docs/1005` §七）。
+- **权威 `asset.json` 在成品区 `rigcheck-dist/<资产>/`**（日记同址规则，`docs/740`）；资源区/主仓不留第二份状态台账。每资产在其**成品区资产目录**（`rigcheck-dist/<资产>/`）放一份 `asset.json`（`manifest.py` 生成、`status` 由事实推导、不手填），子目录旧副本删。**阶段指针机读真源在台账、按服装层**：`files.stage`/`files.outfits.<服装>.stage`，入口 `manifest.py --stage S4 [--outfit 服装]`；`说明.md`「下一步」只写当前 S 几+下一阶段命令（状态机 `docs/003`），不符报 `STAGE_LEDGER_CONFLICT`/`MISSING`；旁套读数进 `files.outfits` 不开第二份 `asset.json`（`docs/1001`）；候选件 `asset_*.json` 报 `POINTER_CANDIDATE`、待拍板 ADR 报 `ADR_PENDING`（`docs/1005` §七）。
 - 脚本只进 `_rigcheck/`、文档只进 `docs/`（`_rigcheck/reports/` 只放数据不放 `*.md`）；资产目录只放资产、`asset.json`、该资产的 `说明.md`；`dbg_*`/`diag_*` 属中间件不进交付目录，同资产多版本用 `-vN` 不覆盖。
 - **新交付件落成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`**（`docs/740`，取代旧 `绑定成品/` 平铺，`docs/738` 方案 F）：平铺目录把「服装×生成线×版本」压一层，是「文件名≠指针」的来源；`status` 报 `LAYOUT_FLAT` 黄旗，**老件不迁**，出第二套服装时按需搬+同步改指针；落点算 `python _rigcheck\deliver_layout.py --asset X --outfit Y --line Z`。资源区禁放绑定成品；`生成源*/高精度/` 只作烘焙/参考不作绑定输入（`layout_audit` B3）。
 - **判据版本随读数固化**（`docs/738` 方案 A）：探针出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，`status` 比对不一致报 `RULE_REV_OLD`（缺版本 `RULE_REV_UNKNOWN`）；**改判据常量必 bump 对应 `*_REV`**（单源 `rigcheck_util.RULE_SOURCES`）。**重冻结单传 `--gate` 不洗状态/版本**（R41，`test_gate_refreeze` 钉）：从保留 checks 推导，旧 bind/`known_limits`/reasons 保全；`glb_gate` 的 `tool_rev`/`rule_deps` 在报告顶层。**形变判词看量级不看率**（`docs/738` 方案 B）：跨件比 `over_total` 先归一面数，回归只比同资产同骨架上一版 `peak_mm`，失败率不进验收（`docs/149:33`），报告项跑 `run.py magnitude`。
