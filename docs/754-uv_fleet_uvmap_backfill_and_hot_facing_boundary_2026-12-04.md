@@ -86,10 +86,16 @@ python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 
 热区可投影件 **5 → 14**（本轮补 9）。11 件死读数（GLB 已从盘消失：8 缺 front + 3 缺 sidecar）永久退回 2D 身高带——符合"GLB 不在盘就无法定位"的物理边界，不硬补。
 
-验证链路（in-process，权威口径）：`_uv_hot_view` 对 14 件全返回非 None，圆点全落画布内（px/py ∈ [0,100]）。`unicorn_girl`/`独角兽_幸福乐章`/`鞍马小春`/`莲`/`百可花` 等走 `proj_axis=z`（±X facing），sym 系列走 `proj_axis=x`（±Z），四向投影口径各自正确。HTTP `/api/uv` 因运行中服务（并行会话 12-04 起的旧进程）按生成源过滤返回空，未在浏览器实测——in-process 读数即权威。
+验证链路（in-process + HTTP，权威口径）：`_uv_hot_view` 对 14 件全返回非 None，圆点全落画布内（px/py ∈ [0,100]）。`unicorn_girl`/`独角兽_幸福乐章`/`鞍马小春`/`莲`/`百可花` 等走 `proj_axis=z`（±X facing），sym 系列走 `proj_axis=x`（±Z），四向投影口径各自正确。12-05 起 HTTP `/api/uv` 抽验两资产：战舰独角兽 `unicorn_girl` 出 `hot_view`（proj=z mirror=-1 inb=5/5）、丛雨 `congyu_sym_animated` 出 `hot_view`（proj=x mirror=-1 inb=5/5），与 in-process 一致。
+
+## 镜像纠错回归（12-05，本轮发现）
+
+投影表落地的过程中钉死一个**存量件的错向 bug**：`_uv_hot_view` 旧代码对 sym 系列（blender +Y = glTF −Z）用无镜像的 `x` 轴投影，而正确推导（相机在 facing 对侧朝内看、视向量 v、屏幕右 r=v×u）是 **r=(−1,0,0) → x 轴需镜像**。即存量 5 件里 4 件 +Y（丛雨/芳乃/芦花/茉子）的圆点此前一直左右颠倒，只是无非对称岛比对所以没暴露。新投影表 `{(0,1):(0,-1), (0,-1):(0,1), (1,0):(2,-1), (-1,0):(2,1)}` 已纠，`test_uv_hot_view.py` 四向用例 + 符号断言钉死。
+
+> 数学口径（glTF Y-up，blender/glTF 绕 X 互换 y-z、x 同向）：blender +Y(=glTF −Z) v=(0,0,1) r=v×u=(−1,0,0) → 投影 x、mirror=−1；blender −Y(=glTF +Z) r=(+1,0,0) → x、mirror=+1；blender ±X → 投影 z、mirror=∓1。
 
 # 边界与后续
 
-- uvmap PNG 是账仓明确排除的"料"（`reports/.gitignore:16`），不进 git；可重跑脚本 `uvmap_backfill.py` 已入库，换机器跑一次即恢复。
-- 低置信 facing（LOW/MEDIUM）本身不可当尺子；热区投影的 `scale_note` 已披露"未逐件 facing，仅目视定位"，本轮结论与之一致。
-- 后续任务：① `_uv_hot_view` 支持按 facing 选投影平面 + 镜像纠正；② 补图脚本纳入 `flowcheck`/`doctor` 覆盖率检查，防止新三问件再缺图。
+- uvmap PNG 是账仓明确排除的"料"（`reports/.gitignore:16`），不进 git；可重跑脚本 `uvmap_backfill.py` 已入库，换机器跑一次即恢复。facing sidecar 同理是料（`reports/shots_*/`），可由 `shot_turnaround.py`/`hot_sidecar_backfill.py` 重跑恢复。
+- 低置信 facing（LOW/MEDIUM）本身不可当尺子；热区投影的 `scale_note` 现披露逐件正面轴与投影轴/镜像，仍只作「糊岛在身体哪里」的目视定位，不作像素尺。
+- 后续任务：① ~~`_uv_hot_view` 支持按 facing 选投影平面 + 镜像纠正~~（12-04 收口，§二/§三）；② 补图脚本纳入 `flowcheck`/`doctor` 覆盖率检查，防止新三问件再缺图；③ `obj_facing` 对白模的系统性误判（§三 坑 2）值得单独审——矢状面 IoU 判据对无骨架/简单件不可靠，可能影响所有依赖自动 facing 的下游（三视图/overlay）。
