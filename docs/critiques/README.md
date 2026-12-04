@@ -77,6 +77,7 @@
 | R40-2026-12-03-plan-ab-review | 2026-12-03 | 工具、形变、文档、流程 | 8 | 8/0/0 | 8/0/0/0 |
 | R41-2026-12-04-phase-linkage | 2026-12-04 | 流程、工具、贴图、绑定、文档 | 6 | 1/5/0 | 3/0/0/3 |
 | R42-2026-12-04-ref-chain | 2026-12-04 | 工具、流程 | 5 | 3/2/0 | 5/0/0/0 |
+| R43-2026-12-05-codedesign | 2026-12-05 | 工具、流程、文档 | 8 | 8/0/0 | 3/0/0/5 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -161,6 +162,11 @@
 | R41-F6 | 工具 | 已复核 | 挂起 | flowcheck 不能直接默认接 doctor：实测枚举 8 个有交付指针的资产 → 0/10 全绿，全是假红。根… | — |
 | R42-F3 | 工具 | 待复核 | 采纳 | test_variant_scan 的 GROUND_TRUTH（整模变体数）与生产 obj_count（输入侧 o… | docs/739-script_defect_audit_2026-12-03.md §4.20（真值表退役）+ test_variant_scan.py 改绑 status_scan._mesh_files、8 合成 case、--selfcheck |
 | R42-F5 | 工具 | 待复核 | 采纳 | obj_count 该不该有对外语义，尚无裁定（R42-F3 退役真值表时浮出）。事实：全仓 0 处业务消费方——前… | docs/739-script_defect_audit_2026-12-03.md §4.21（口径拍板：逐服装层各算）+ status_scan.py 抽出 _mesh_files_by_outfit 单源（_mesh_files 改为其 flatten）、rec.obj_by_outfit 分组计数、status 打印多组展开；test_regression 服装层用例 +2 断言（分组逐项相等、分组之和==合计）；docs/016 status 行同步 |
+| R43-F1 | 工具 | 已复核 | 挂起 | _rigcheck 不是 Python 包：221 个顶层 .py、0 个 __init__.py，174 个文件靠… | 计划：长期：把 _rigcheck 改成包（相对 import）。短期护栏：toollint 加「顶层模块名黑名单」防未来与 stdlib/三方撞名。 |
+| R43-F2 | 工具 | 已复核 | 挂起 | run.py 仍是「编排+领域规则」混合的 god module（R8-F1 未结）：现 2626 行、35 个 c… | 计划：抽 layout_scan.py 与 stage_docs.py，cmd_* 保持薄壳；subparser 注册改数据表驱动（同 rigcheck_tools 思路）。 |
+| R43-F4 | 文档 | 已复核 | 挂起 | 元/过程工具体量已与引擎持平，改一次 schema 触发多点同步：纯治理文档/锐评工具 ≈ 核心探针——docgen… | 计划：把 docgen/docs_lint/docdup/critique 的公共「扫 docs + 解析生成块」抽一层；合并过度细分的规则种类。 |
+| R43-F5 | 工具 | 已复核 | 挂起 | 163 处 except Exception 的静默降级与「读数可信」目标冲突：全仓 163 处（viewer_se… | 计划：关键路径（探针/闸门/台账读）未知异常必须落 flag 或 raise，禁止裸降级；toollint 加统计规则 + 白名单。 |
+| R43-F7 | 工具 | 已复核 | 挂起 | 跨进程接口押在 print/stdout 子串上：全仓 1497 处 print()；run.py 的 DIGEST… | 计划：关键探针默认 --json/--out，stdout 由结构派生；digest 改读结构化字段。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -174,9 +180,9 @@
 | 形变 | 4 | 1 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 68 | 14 |
-| 工具 | 284 | 48 |
-| 流程 | 29 | 12 |
+| 文档 | 69 | 15 |
+| 工具 | 290 | 52 |
+| 流程 | 30 | 12 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
