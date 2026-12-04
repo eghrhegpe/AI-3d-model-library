@@ -86,7 +86,7 @@ python _rigcheck/run.py status
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
-| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
+| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
 | **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编（2026-12-04 起） | https://github.com/eghrhegpe/rigcheck-binding |
@@ -113,16 +113,16 @@ git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
 python _rigcheck/run.py status
 ```
 
-根 `.gitignore` 已把 `_rigcheck/` 排除出本仓库，所以两个嵌套仓库都不会被误提交。
+根 `.gitignore` 已把 `_rigcheck/` 及其下的 `reports/` 排除出本仓库，两个嵌套仓库都不会被误提交。
 
 ## 公开 clone 的预期红项（不是仓库坏了）
 
-公开 clone 里没有模型二进制与 `.work/`，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
-因此 `run.py doctor` 在无件 clone 上有四项**结构性红**：
+公开 clone 里生成源与参考图在资源区仓随 clone 到位；**交付成品字节**挂成品区 Release（`fetch.py` 取回前不在盘）、`.work/` 与石山大字节不进 git，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
+因此 `run.py doctor` 在未取回成品字节的 clone 上有四项**结构性红**：
 
 | 检查 | 红在哪 | 性质 |
 |---|---|---|
-| `status` / `docslint` | `DELIVERABLE_MISSING`、目录表指向的 `.blend/.glb` 不在盘 | 二进制不进库 |
+| `status` / `docslint` | `DELIVERABLE_MISSING`、目录表指向的 `.blend/.glb` 不在盘 | 成品字节挂 Release，未取回 |
 | `table` | 三角面数、动作段数等「二进制派生事实」算不出 | 同上 |
 | `critique` | 台账证据指向被 ignore 的料 | 账/料分治 |
 
@@ -137,7 +137,7 @@ python _rigcheck/run.py doctor --public
 「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
 
 口径与实测边界见 [docs/143](docs/143-distribution_test_2026-11-30.md)；
-`backup_manifest.sha256` 在公开 clone 上为 0 行属预期（模型不进库，复原只在作者备份盘）。
+`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/Release 取回 + 本清单校验）。
 
 ## 目录约定
 
