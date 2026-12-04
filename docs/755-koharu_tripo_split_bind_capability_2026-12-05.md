@@ -101,7 +101,7 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 - **误转正已回退**：本轮曾把 §2.1 废案 `koharu_tripo_animated` deliver 成指针（BLOCKED），已回退 asset.json 至 sym 件稳定态（PASS_WITH_LIMITS）并删除成品区废案副本；废案源头仍在石山 `tripo_redo/koharu_tripo_rigged/afraid.blend`、`.work/tripo_redo/` 可重产（sha256 `1db025c3640da49c` 已验证逐字节一致）。
 - **C 路线已落地转正（12-05 用户拍板「重绑试试」）**：见 §七。指针件现为 `koharu_tripo_refit_final.glb`（PASS_WITH_LIMITS，0/3 红旗）。
 - **对称/朝向教训**：`docs/503` 帧错位（网格反射、骨-网格轴不一致）在小春反复出现——绑前务必 `facing.py` + 骨-网格对齐量测，别信「全对称 PASS」的关节重建。**本轮新证**：sym 线做过网格镜像（y 反射）但 metarig 没跟着镜像，导致 hand.L 骨在右手上——复用 metarig 模板前必须量骨-手网格侧向一致性。
-- 读数留档（均在 `part/千恋万花-鞍马小春/`）：`koharu_src41_probe.json`（41 骨基线）、`koharu_tripo_bones.json`（废案骨坐标诊断）、`鞍马小春-带贴图_parts.json`（53 件逐件）、`千恋万花-鞍马小春_{anim,bind,gate}.json`（C 路线转正读数）。
+- 读数留档：`part/千恋万花-鞍马小春/`（`koharu_src41_probe.json` 41 骨基线、`koharu_tripo_bones.json` 废案骨坐标诊断、`鞍马小春-带贴图_parts.json` 53 件逐件）；C 路线转正读数 `legacy/千恋万花-鞍马小春_{anim,bind,deform,gate}.json`——**deliver 链读数落点已从根级修为 legacy/**（run.py，docs/218 根级冻结：此前每轮 deliver 触发 reports-root-frozen 红、事后手搬；matsuri 先例同在 legacy/）。
 
 # 七、C 路线落地记录（12-05，用户拍板后执行）
 
