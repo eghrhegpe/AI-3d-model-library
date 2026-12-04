@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->206<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->207<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -253,7 +253,7 @@
 | [`742-repo_ownership_crossmachine_2026-12-04.md`](742-repo_ownership_crossmachine_2026-12-04.md) | 把六仓「哪类子代理该进哪个仓」的职责边界，与「同一批仓如何在多机/多会话之间安全流转」的既有纪律收进一篇——职责靠路径语义划（子代理按任务读对应仓，不改越界仓），… | 现役 | README 六仓表 + `docs/740` 定稿 + `docs/143` 分发测试 + `docs/222/221` 跨会话混交记账 + `docs/189` 同工作区 A/B 纪律；本机六仓 `status --porcelain` 实测（六仓全干净、远端全在） | 12-04 建 |
 | [`743-rail_phase_grouping_locked_feedback_2026-12-04.md`](743-rail_phase_grouping_locked_feedback_2026-12-04.md) | rail 八个平级 tab 扫过难辨前后半场、灰牌被原生 `disabled` 吞掉点击零反馈——加「生成侧 S0–S3.5 / 绑定侧 S4–S6」分组标签立分界，灰牌改 `aria-disabled`+`.locked` 门控、点击/回车 toast 出灰因+解锁命令；… | 现役 | 用户锐评对话（2026-12-04，magpie/autoclaw）；`docs/149` §一闸门分类表；`docs/195`/`docs/210` 门控认读数不认指针；`docs/161` 导航收缩先例；`docs/163` 改名+副标题治「看不懂」先例；R12-F2 灰牌带解锁命令决定 | 12-04 建 |
 | [`744-defect_dmode_single_choice_dyn_legend_2026-12-04.md`](744-defect_dmode_single_choice_dyn_legend_2026-12-04.md) | 形变页「显示图层」的 `tHeat`/`tComp`/`tSus` 三个复选框争同一个顶点色槽，靠 `applySurface` 的 `sus>comp>heat` 静默优先级——两个亮着只有一个生效（162 在变体页判过的骗人态）；… | 现役 | 用户锐评「渲染勾选项有冲突，要不要页内多 tab 分渲染」→ 锐评定调**不做多 tab**（冲突面只有 3 个开关，tab 是为 3 个开关引入一层导航，且 163 先例治「看不懂」靠显式化不靠再分层）；`docs/162` vMode 单选先例（同库同病同药）；`docs/154` 图例冗余编码原则；`docs/152` AI 操作契约（testid/URL 参数单源清单） | 12-04 建 |
-| [`745-defect_toggles_visual_regroup_2026-12-04.md`](745-defect_toggles_visual_regroup_2026-12-04.md) | 744 把着色三选一改单选组后，左栏「显示图层」仍是 11 行平铺（4 radio 一排圆点 + 7 checkbox 混排）——**纯视觉重组，语义/契约零改动**：dmode 四 radio 套分段 pill（radio 视觉隐藏但 DOM/键盘/读屏/checked 全保留，… | 现役 | 用户「继续优化互斥项的 ui 交互，当前左栏 ui 挺复杂」；`docs/744`（dmode 单选组前置决定）；变体页 `#vModes` 分段 pill 既有形态（162，同库复用不发明新控件）；`docs/154` 读屏/键盘契约（radio 原生语义是 a11y 地基，不许为美观牺牲） | 12-04 建 |
+| [`745-defect_toggles_visual_regroup_2026-12-04.md`](745-defect_toggles_visual_regroup_2026-12-04.md) | 744 把着色三选一改单选组后，左栏「显示图层」仍是 11 行平铺（4 radio 一排圆点 + 7 checkbox 混排）——**纯视觉重组，语义/契约零改动**：dmode 四 radio 套分段 pill（radio 视觉隐藏但 DOM/键盘/读屏/checked 全保留，… | 现役 | 用户「继续优化互斥项的 ui 交互，当前左栏 ui 挺复杂」；`docs/744`（dmode 单选组前置决定）；变体页 `#vModes` 分段 pill 既有形态（162，同库复用不发明新控件）；`docs/154` 读屏/键盘契约（radio 原生语义是 a11y 地基，不许为美观牺牲）；用户「不太想建新文档，完善旧文档即可」（746 续记本篇，不另开文档） | 12-04 建；746 同日续记 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -289,7 +289,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->206<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->207<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）

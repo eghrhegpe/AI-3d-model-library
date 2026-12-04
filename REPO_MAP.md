@@ -61,7 +61,22 @@ git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
 
 完整 clone 说明与各仓职责见 [README「项目组成与本地还原」](README.md#项目组成与本地还原)。
 
-## 五、历史表述退役声明
+## 五、云端第二跳：拿到 blend 后重建 glb 跑探针
+
+clone 完手里只有 `.blend`，但 `gate` / `glb_probe` / `shots` / `overlay` 全吃 glb。**别去 Release 找、也别重跑 `deliver`**（全链重跑会洗掉 `known_limits`，AGENTS 出库坑清单明写）。用轻导出就地重建：
+
+```bash
+python _rigcheck/run.py glb_export "rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/<工程>.blend" \
+  --out /tmp/<资产>.glb
+```
+
+- `--out` 省略则落在 blend 同目录同名 `.glb`（成品区 ignore，不会误入库）；已有同名件要重建加 `--force`。
+- 只导 glb：按 DEF- 骨最多挑骨架、顶点最多挑蒙皮网格，导出参数复用 `riglib.export_glb`；**不写 `asset.json`、不碰 `known_limits`、不跑闸门**。
+- 导完即可跑 `run.py gate <glb>` / `shots --glb` / `glb_probe`；要数值验收时按 AGENTS「只认 GLB」口径。
+- **需要 Blender**：云端主机先装（`apt install blender` 或 `winget install BlenderFoundation.Blender`），`blender_path.py` 认 `/usr/bin/blender` 和 `RIGCHECK_BLENDER`。没装就全盲——这不是设计缺陷，是环境初始化。
+- 换机后能秒跑的只有纯 Python 命令（`status` / `brief` / `gate` / `genintake`）；其余命令离不开 Blender + 本机 glb。
+
+## 六、历史表述退役声明
 
 - **六仓是现行结构**（`docs/740` 成品区定稿 + `docs/742` 职责表），取代此前的三仓/两仓分治。
 - 历史文档（`docs/220`、`docs/725`、`docs/739`、`docs/critiques/README`、`ADR-005` 等）里的"三仓分治""Release 挂回"是当时的真实结构，**作为证据保留、不重写**；读它们时按本页口径换算，别当现行规则执行。

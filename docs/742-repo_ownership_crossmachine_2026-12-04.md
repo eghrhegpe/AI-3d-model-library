@@ -29,7 +29,7 @@
 跨机不是「把目录拷走」——本仓字节分层决定**不同仓换机后能恢复的东西不同**（README「公开 clone 的预期红项」）：
 
 1. **字节按区分流**：生成源/参考图进资源区仓（clone 即得）；**绑定工程 `.blend` 直进成品区仓**（12-04 拍板推翻清单-only：blend 是云端开发的工程源，单件 2–11MB 直接入库；glb 等派生产物不入库防双源分歧，按需挂 Release，`pack_stage.py`/`fetch.py` 保留为发布通道）；过程石山与 `.work/` 不进 git，靠 `backup_manifest.sha256` 留指纹。
-2. **换机后能跑什么**：纯逻辑脚本已过可分发性验收（`docs/143`）——不依赖盘符、CWD、`PYTHONUTF8`；空格+中文路径无障碍；无二进制 clone 下 `table/docslint` 部分项红属**结构性预期**（缺二进制派生事实），不是路径 bug。
+2. **换机后能跑什么**：纯逻辑脚本已过可分发性验收（`docs/143`）——不依赖盘符、CWD、`PYTHONUTF8`；空格+中文路径无障碍；无二进制 clone 下 `table/docslint` 部分项红属**结构性预期**（缺二进制派生事实），不是路径 bug。**Blender 系命令（`rigfit`/`deliver`/`shots`/`glb_probe`）必须先装 Blender**；glb 不入库，clone 到 blend 后用 `run.py glb_export <blend>` 就地重建一份再跑探针——这条轻通道不重跑 `deliver`、不洗 `known_limits`（12-04，`REPO_MAP` §五）。
 3. **同工作区多会话（多子代理并行的现实约束）**：
    - **性能/口径改动先取基线，基线从 HEAD 来**：同工作区多会话并行，就地替换会盖别人未提交改动——一律 `git show HEAD:path` exec 成新模块或 `git archive` 解临时目录；A/B 只认「整入口+新进程+双向交替」（`docs/189`，同进程换序给过反号结论）。
    - **全量提交不撤销**：`git add -A` 一次全交、不挑文件；**多人改动允许一个提交装下并列要点**（AGENTS 提交纪律）。跨会话混交发生过且被记账（`docs/222/221`：兄弟会话 `add -A` 卷入本线脚本 → 提交归属特此留痕），处置靠「不 `git checkout --` 恢复现场」（会撤掉同文件未提交真改动）。
