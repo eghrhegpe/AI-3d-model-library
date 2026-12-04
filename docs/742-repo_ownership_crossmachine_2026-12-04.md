@@ -28,7 +28,7 @@
 
 跨机不是「把目录拷走」——本仓字节分层决定**不同仓换机后能恢复的东西不同**（README「公开 clone 的预期红项」）：
 
-1. **字节按区分流**：生成源/参考图进资源区仓（clone 即得）；**交付成品字节挂成品区 Release**（清单进 git、字节挂 Release，`fetch.py` 取回校验；Release 未建前 dist 的 `DELIVERABLE_MISSING` 是既定红）；过程石山与 `.work/` 不进 git，靠 `backup_manifest.sha256` 留指纹。
+1. **字节按区分流**：生成源/参考图进资源区仓（clone 即得）；**绑定工程 `.blend` 直进成品区仓**（12-04 拍板推翻清单-only：blend 是云端开发的工程源，单件 2–11MB 直接入库；glb 等派生产物不入库防双源分歧，按需挂 Release，`pack_stage.py`/`fetch.py` 保留为发布通道）；过程石山与 `.work/` 不进 git，靠 `backup_manifest.sha256` 留指纹。
 2. **换机后能跑什么**：纯逻辑脚本已过可分发性验收（`docs/143`）——不依赖盘符、CWD、`PYTHONUTF8`；空格+中文路径无障碍；无二进制 clone 下 `table/docslint` 部分项红属**结构性预期**（缺二进制派生事实），不是路径 bug。
 3. **同工作区多会话（多子代理并行的现实约束）**：
    - **性能/口径改动先取基线，基线从 HEAD 来**：同工作区多会话并行，就地替换会盖别人未提交改动——一律 `git show HEAD:path` exec 成新模块或 `git archive` 解临时目录；A/B 只认「整入口+新进程+双向交替」（`docs/189`，同进程换序给过反号结论）。
@@ -45,5 +45,5 @@
 ## 五、遗留（如实）
 
 - 本篇只汇总不新增判据；六仓职责的**权威口径**仍是 README 六仓表 + `docs/740`，两者冲突以 `docs/740`（较新）为准。
-- 成品字节 Release 层未建立 → 跨机取回交付件尚不能只靠 clone（`docs/740` §一.5 既定红）。
+- ~~成品字节 Release 层未建立 → 跨机取回交付件尚不能只靠 clone~~ **12-04 已解**：绑定工程 `.blend` 直接入库（dist 仓 `6df1f43`，17 件 62MB），clone 即得工程源；glb 派生产物仍走 Release 按需取（原 `docs/740` §一.5 既定红随之销账）。
 - 本机嵌套 vs README 平级的布局差异已在 §二留痕；README 的 clone 步骤与目录树已对齐（§「布局 A/B」，明写两种布局工具都认、本机现用布局 B 嵌套），消除「照平级措辞 clone 到错位置」的歧义。工具侧 `auto_bind_root`/`asset_dir_candidates` 原本就两种都探测，无需改代码。

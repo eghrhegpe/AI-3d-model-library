@@ -11,7 +11,7 @@
 2. **资源区 = `rigcheck-assets`**：只留生成侧不变量（生成源、参考图、S0–S3.5 日记）。**禁止**：绑定成品字节、`asset.json` 状态、S4–S6 交付日记。
 3. **日记同址规则**（工具侧已实现，`status_scan.py`）：权威阶段指针认**账本旁边的说明.md**——`ledger_path` 所在目录≠资产目录时读 `<账本目录>/说明.md`，status 渲染 `说明.md（成品区）→S{n}`；未登记台账的资产（蕾娜/所长/百可花/静羽）仍读资源区日记，无回归。
 4. **拆书分界线**：S3.5（选版/入库完成）归 assets，S4（绑骨开工）起归 dist。两本互设一行指针（TO_DIST / TO_ASSETS），任何一侧接手都一跳到达另一侧。
-5. **字节交付层**：glb/blend 走 GitHub Release 挂回（清单进 git、字节挂 Release）**尚未建立**——战舰/碧蓝独角兽字节已真丢，hub `status` 报 `DELIVERABLE_MISSING` 红为既定事实，Release 建立后挂回。
+5. **字节交付层**：~~glb/blend 走 GitHub Release 挂回（清单进 git、字节挂 Release）尚未建立~~ **12-04 拍板改道**：绑定工程 `.blend` 直接入 dist 仓（工程源，clone 即得，`6df1f43` 17 件 62MB）；glb 等派生产物不入库防双源分歧，按需走 Release（`pack_stage.py`/`fetch.py`）。战舰/碧蓝独角兽字节已真丢的部分不受影响——无 blend 可入库的仍报 `DELIVERABLE_MISSING`。
 
 ## 二、为什么「说明与 glb」最难、以及解法
 
