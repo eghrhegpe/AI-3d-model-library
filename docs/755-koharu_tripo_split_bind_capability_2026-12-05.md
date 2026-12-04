@@ -123,9 +123,10 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 
 **做法**（`.work/tripo_redo/stageD_anim.py` + `stageD_walk_scale.py`）：新 rig 控制骨齐全，**直接给新 rig 打键**（`riglib.idlewalk_keys`，IK_FK=1.0 防 FK 键被 IK 吞），NLA 叠放导出。**不走旧 rig 约束方案**——动作挂旧 rig 导出时会被丢（GLB 动画轨来自被导出骨架的求值），第一版试过白做。
 
-**两个坑**：
+**三个坑**：
 1. **旧 FBX retarget 常量动作混进 GLB**：源 blend 里旧 rig 的 afraid/agree/angry_01 retarget 动作（105/108 通道全 ≤2 帧，引擎里不动）被一起导出 → `glb_gate` **ANIM_CONSTANT FAIL** → BLOCKED。修：stageD 开头清场删这些 action + 旧 NLA 轨。
 2. **walk 幅度在裙摆上拉拽超线**：idlewalk_keys 标准幅度（大腿 ±30°/膝 50°）walk 22.85mm/372 边超线。幅度缩放试错：0.5×→11.75mm/2 边、0.45×→10.58mm/2 边、**0.42×→9.88mm/0 边过闸**。裙摆长壳对步态幅度敏感（docs/1003 §五同族），幅度是唯一可调旋钮。
+3. **glTF 导出器把 NLA strip influence 写 0.00**：NLA 叠放导出的 GLB 重导入后 `frame_set` 时 DEF 骨不 blend（q≈1.0 不动，`nla_struct.py` 复现：STRIP influence=0.00）。**glTF 动画数据本身完好**——mute NLA 只留 active action 时 walk_cycle 实测 15° 抬腿（q=0.964,-0.264），引擎侧（three.js/Unity）按名驱动正常；只是 Blender 导入器重建的 NLA 轨 influence=0 不自动播。**修**：导出时 walk 设 active action、不建 NLA 轨（idle 留 fake_user 备用），导入器按 active action 重建动画轨。`tripo_anim_apply` 的 NLA 叠放只服务 .blend 工程侧，GLB 交付侧用 active action 口径。
 
 **读数**：idle 0.95mm、walk_cycle 9.88mm 全过闸（gate 10.51mm）；deliver **PASS_WITH_LIMITS** 0/3 红旗；指针件 `koharu_tripo_refit_final_anim.glb`（35 DEF 骨 + idle/walk 两动作）。
 
