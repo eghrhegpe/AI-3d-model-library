@@ -59,7 +59,34 @@ python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 
 `shot_turnaround.py` 按 `obj_facing` 自动选 front 轴（独角兽判 +X，`FRONT_DIR (1,0,0)`），而 `_uv_hot_view` 硬编码用 glTF x/y 平面投影（假定正面朝 ±Z）。给 +X 件补底图会得到"底图是对的、圆点是错的"——比当前"退化为 2D 身高带"更误导。试点渲染的 `shots_unicorn_girl` 已删除，确认 `_uv_hot_view` 返回 None、退回原身高带。
 
-结论：**热区底图不进本轮补图范围**。要补必须先让 `_uv_hot_view` 按逐件 facing 选投影平面（±Z 用 x/y，±X 用 z/y 并处理镜像），这是独立课题，另立任务。现有 5 条热区（±Z 件）保持不动。
+> **12-04 晚更新（facing-aware 已收口）**：本节写的"未改代码、待另立课题"已由并行会话落地——`_uv_hot_view` 现已按逐件 facing sidecar 选投影平面（±Z 用 x、±X 用 z，含镜像系数），`shot_turnaround.py` 渲图时自动落 `<stem>_facing.json`。缺 sidecar 时才退回 2D 身高带，不再硬套 x/y。回归测试 `test_uv_hot_view.py` 钉住四向 facing。数据侧补齐见 §三。
+
+结论（12-04 上半，已被上面更新取代）：**热区底图不进本轮补图范围**。要补必须先让 `_uv_hot_view` 按逐件 facing 选投影平面（±Z 用 x/y，±X 用 z/y 并处理镜像），这是独立课题，另立任务。现有 5 条热区（±Z 件）保持不动。
+
+# 三、热区底图数据侧补齐（12-05，facing-aware 收口的料）
+
+§二 的投影逻辑落地后，缺口只剩纯数据侧：哪些件缺 `shots_<stem>/<stem>_front.png` 底图 + `<stem>_facing.json` sidecar。盘点 25 件热区读数（有 `worst_islands_world` 的 GLB 件）分三类：
+
+| 状态 | 件数 | 处置 |
+|---|---|---|
+| 已完整（front+sidecar，可投影） | 5（并行会话存量） | 不动 |
+| 有 front 缺 sidecar | 3 | `hot_sidecar_backfill.py`，但 GLB 已不在盘 → 死读数，无法补 |
+| 缺 front 底图 | 17 | 其中 9 件 GLB 在盘可渲，8 件 GLB 已消失 |
+
+## 工具
+
+`batch_shots_backfill.py`（可重跑，默认 dry-run，`--apply` 才渲）：批量调 `shot_turnaround.py` 出 front/side/back/grid + facing sidecar，渲完按读数 stem 重命名输出（应对 GLB 文件名≠读数 stem，如 `朝武芳乃-私服-v4-2k` vs GLB `-v4_2K`）。
+
+## 两个渲染坑（实测踩过）
+
+1. **相对 `--outdir` 被 Blender 解析到 C: 盘根**：`blender -b` 的 cwd 不在 D:，`--outdir reports/shots_X` 会写到 `C:\reports\...`。必须传绝对路径。
+2. **`obj_facing` 对白模/简单材质件系统性误判**：9 件里 4 件（独角兽_幸福乐章、鞍马小春、莲×2、百可花）`obj_facing` 判 LOW/AMBIGUOUS（镜像 IoU<0.3）→ 脚本静默沿用 `-Y` 惯例 → front.png 实为侧视图 → 圆点错位（正是 §二 警告的"比没图更误导"）。目检真值全是 +X，用 `--front-axis +X` 重渲纠正。**教训**：`obj_facing` 的矢状面 IoU 判据对无骨架/简单件不可靠，批量补 facing sidecar 后必须目检 front.png 是正脸还是侧/背。
+
+## 结果
+
+热区可投影件 **5 → 14**（本轮补 9）。11 件死读数（GLB 已从盘消失：8 缺 front + 3 缺 sidecar）永久退回 2D 身高带——符合"GLB 不在盘就无法定位"的物理边界，不硬补。
+
+验证链路（in-process，权威口径）：`_uv_hot_view` 对 14 件全返回非 None，圆点全落画布内（px/py ∈ [0,100]）。`unicorn_girl`/`独角兽_幸福乐章`/`鞍马小春`/`莲`/`百可花` 等走 `proj_axis=z`（±X facing），sym 系列走 `proj_axis=x`（±Z），四向投影口径各自正确。HTTP `/api/uv` 因运行中服务（并行会话 12-04 起的旧进程）按生成源过滤返回空，未在浏览器实测——in-process 读数即权威。
 
 # 边界与后续
 
