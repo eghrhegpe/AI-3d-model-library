@@ -1,0 +1,118 @@
+# 755 · 小春换 Tripo 拆件：原生拆件绑定能力实测与三路线代价（12-05）
+
+> 一句话：小春要从无手指的混元指针件换到带手指的 Tripo 拆件，实测发现「重摆 metarig」前提是错的——源件自带 41 根合理骨架且 118 拆件已各自蒙皮，但 twist 分权过不了本仓闸、形变 172mm 不达标；带手指可用件没有免费解，三条路代价见下表
+> 服役：现役
+> 来源：本机实跑（源件骨/网格对齐量测 + 41 骨导出 glb_gate/glb_probe + 73 骨废案 bone_dump 诊断）
+> 状态：2026-12-05
+
+# 背景与起因
+
+小春当前指针件 `koharu_sym_animated.glb`（混元 OBJ 线，ARP 对称重绑）是 **PASS_WITH_LIMITS 但无手指**——指骨离手心 112mm、手指骨零权重（`docs/603`、asset.json known_limits 第 3 条）。用户要求换到带手指的 Tripo 拆件版，并借此研究「脚本对原生拆件模型的绑定能力」。
+
+带手指网格的来源是 `生成源（tripo3d-p2）/智能网格/鞍马小春-带贴图.glb`（`docs/502` refit 件，五指成形 467/539 顶点）。本文回答一个问题：**这个原生拆件源件，脚本能不能直接绑成可用交付件**。
+
+# 一、关键事实：源件不是「白模待绑」，是「已绑待调优」
+
+## 1.1 源件自带 41 根骨架，且 118 拆件已各自蒙皮
+
+`鞍马小春-带贴图.glb`（57,804 顶点 / 119 mesh / 50,801 三角）实测：
+
+- **自带 1 套 `Armature`，41 根 deform 骨**：Root / Hip / Pelvis / Waist / Spine01 / Spine02 / NeckTwist01-02 / Head / L-R_Clavicle / Upperarm / Forearm / Hand + 各 LimbTwist01-02 + CalfTwist——**Mixamo/Tripo 标准骨架**，骨位置合理（Hip z=0.568、Head z=0.807、L_Hand y=0.328）。
+- **118 个 `tripo_part_N` 拆件全部已蒙皮**（都有 vertex_groups 绑到这 41 骨）。
+- **手骨对得上手网格**：`L_Hand` 0.15m 半径内有 2,759 个顶点；手指网格（tripo_part_25/46/47/57/86/89/94/95，y=±0.33..0.39、z=0.69..0.73 手部高度带）也在 Hand 附近。
+- `run.py s3gate` 判 **PASS_WITH_LIMITS**，并明确标 `RIGGED_NOTE 已绑（skin 1 / joints 41）`——工具承认它已绑。
+
+**这推翻了一个想当然的前提**：源件不是「零骨架白模、要从头摆 metarig」，而是「生成端已绑好 41 骨、只差调优」。
+
+## 1.2 唯一缺的是手指骨链
+
+41 骨只到 `L_Hand`/`R_Hand`，**没有指骨**（无 f_index / f_middle / f_ring / f_pinky / thumb / palm）。手指网格存在、也蒙了皮，但只能就近绑到 Hand/躯干大骨——所以手指不会单独屈伸。这是「带手指可用件」真正要补的一层。
+
+# 二、两条已走过的弯路（别重复踩）
+
+## 2.1 73 骨 metarig 废案（11-29，本轮曾误当交付件转正）
+
+石山 `tripo_redo/koharu_tripo_rigged/afraid.blend` 里那套 `RIG-Koharu_Tripo_Rig`（73 形变骨、带手指链）是 **11-29 另摆的 metarig，摆位错乱**，bone_dump 实测铁证：
+
+| 骨 | head 世界坐标 | 错在哪 |
+|---|---|---|
+| `DEF-hand.L` | (0.571, 0.324, **0.019**) | x=0.571 离 Body 网格（x≤0.12）0.45m；z=0.019 在**脚底高度** |
+| `DEF-hand.R` | (-0.108, 0.324, **0.488**) | 左右手 z 差 0.47m（一个脚底一个腰） |
+| `DEF-shoulder.R` | tail (**-0.578**, …) | 右肩 tail 甩到 x=-0.578 |
+| `DEF-spine` | head z=**0.948** | 脊柱根在 0.948（该在髋 ~0.5），**整条脊柱倒着摆** |
+
+后果：`bone_axis_outside` 指骨族 outside 5/5、max 600mm；`glb_probe` 单骨最坏 **442mm（DEF-thigh.R）**、walk_cycle **532mm**；deliver 判 **BLOCKED**。
+
+**根因不是权重，是 metarig 逐骨摆位乱**（ARP 对小春整体检测失败后，`build_joints_geom.py` 重建的关节虽「全对称 PASS」，但 generate 出的 DEF 骨继承姿态错乱）。这套件**不可救**，只能弃。本轮一度把它 `deliver` 转正成指针，属误操作，需回退（见 §四）。
+
+## 2.2 「重摆 metarig」前提是错的
+
+既然源件自带合理 41 骨，「从源件重摆一套 Rigify 73 骨 metarig」就是**重复 2.1 的弯路**——大工程、易错、上一版就是摆错的废案。不要走。
+
+# 三、源件 41 骨直接导出的实测（不是免费路径）
+
+把源件 41 骨原样导出 GLB（`koharu_src41_base.glb`，deform-only、无动画）跑本仓两道闸：
+
+## 3.1 glb_gate：FAIL（twist 分权）
+
+```
+FAIL  EMPTY_CHAIN, TWIST_FED×3
+  - TWIST_FED: upperarm 主骨自身 0.0%，同族 twist 子骨吃 17.55%
+  - TWIST_FED: thigh   主骨自身 0.0%，同族 twist 子骨吃 14.16%
+  - TWIST_FED: calf    主骨自身 0.0%，同族 twist 子骨吃 7.63%
+```
+
+源件用 **Twist 骨分担旋转、主骨自身零权重**——这是 Tripo/Mixamo 骨架的绑定风格，但**不符合本仓口径**（本仓认主骨驱动、twist 只做铰链过渡，`TWIST_FED` 判 FAIL）。要过闸得把 twist 权重归并回主骨。
+
+## 3.2 glb_probe：形变不达标
+
+```
+height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
+  R_CalfTwist01 X-45°  max=172mm     knee_bend X-45°  max=252mm
+  Root outside 5/5 max=412mm         Hip  outside 5/5 max=271mm
+  walk 最坏 141mm / over_gate 1514
+```
+
+- **twist 骨吃权重** → 主骨空转、铰链无过渡（同 3.1）。
+- **Root/Hip outside 5/5**（412/271mm）→ 源件在 ±1 单位空间、根骨位置偏。
+- 形变最坏 172mm，远超 gate。
+
+**结论：源件 41 骨「合理但未调优」，直接导出过不了闸**。要达标需：twist 权重归并 + Root/Hip 校准 + 补指骨链——这套调优的工作量，与「重绑成 Rigify DEF 骨」相当，没有免费午餐。
+
+# 四、三条路线代价对照（给拍板用）
+
+| 路线 | 做法 | 代价 | 风险 | 结果 |
+|---|---|---|---|---|
+| **A 回退 sym 件** | 指针退回 `koharu_sym_animated`（PASS_WITH_LIMITS），tripo 拆件登记候选不转正 | 零 | 无 | 立刻恢复 PASS，但**仍无手指**（用户原始不满没解决） |
+| **B 调优源件 41 骨** | twist 权重归并主骨 + Root/Hip 校准 + 给手指网格补指骨链，重测过闸 | 中（权重手术 + 补骨链） | 中（twist 归并可能引入新超线） | 有望拿到**带手指可用件**，且保留源件已蒙皮的 118 拆件 |
+| **C 重绑 Rigify** | 从源件重摆 Rigify metarig（含手指链）+ heat + 动画 | 大 | 高（2.1 废案就是这条摆错的） | 得到本仓标准 DEF 骨口径，但易重蹈 2.1 |
+
+**推荐 B**：它是唯一既解决「带手指」、又不推翻源件已蒙皮成果、且不重蹈 2.1 覆辙的路。补指骨链正是 `docs/1003` §四「拆件绑定四路」里「自由拆件 → heat+吸附 / 刚性附件 → 直接 1.0」的落点，也是本文「研究拆件绑定能力」的核心结论。
+
+# 五、拆件绑定能力研究结论（本文要交付的认知）
+
+1. **原生拆件 ≠ 白模**：Tripo 拆件源件可能**生成端已自带骨架 + 逐件蒙皮**（小春 118 件全蒙皮到 41 骨）。进门先 `s3gate` 看 `RIGGED_NOTE`、再量骨-网格对齐度，别默认要重摆。
+2. **已蒙皮的拆件，绑定能力体现在「调优」而非「从零绑」**：twist 分权、根骨偏移、缺指骨是三类典型待调优点；`glb_gate` 的 `TWIST_FED`/`EMPTY_CHAIN` 与 `glb_probe` 的 `bone_axis_outside` 就是这三类的探测器。
+3. **补指骨链是拆件绑定四路的落点**：手指网格作为「跨多骨域的自由拆件」，按 `docs/1003` §四走 heat+零权重吸附，或按解剖边界直接 1.0；长壳（裙摆/大袖）另走 §五骨链/平滑。
+4. **摆错的 metarig 不可救**：骨-网格轴朝向对不上时（2.1 脊柱倒摆、手骨在脚底），调权重无意义，只能弃件重摆——但先确认源件有没有自带骨架，别急着摆。
+
+# 六、当前状态与待办
+
+- **误转正已回退**：本轮曾把 §2.1 废案 `koharu_tripo_animated` deliver 成指针（BLOCKED），已回退 asset.json 至 sym 件稳定态（PASS_WITH_LIMITS）并删除成品区废案副本；废案源头仍在石山 `tripo_redo/koharu_tripo_rigged/afraid.blend`、`.work/tripo_redo/` 可重产（sha256 `1db025c3640da49c` 已验证逐字节一致）。
+- **带手指版待拍板**：三条路线（A 回退 sym 保 PASS 但无手指 / B 调优源件 41 骨+补指骨 / C 重绑 Rigify）代价见 §四，推荐 B，等用户拍板后执行。
+- **对称/朝向教训**：`docs/503` 帧错位（网格反射、骨-网格轴不一致）在小春反复出现——绑前务必 `facing.py` + 骨-网格对齐量测，别信「全对称 PASS」的关节重建。
+- 读数留档（均在 `part/千恋万花-鞍马小春/`）：`koharu_src41_probe.json`（41 骨基线）、`koharu_tripo_bones.json`（废案骨坐标诊断）、`鞍马小春-带贴图_parts.json`（53 件逐件）。
+
+# 复现
+
+```powershell
+# 源件结构闸门（看 RIGGED_NOTE 已绑）
+python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb"
+# 41 骨导出 + 两道闸（.work 里 koharu_src41_base.glb）
+python _rigcheck\glb_gate.py <导出glb>
+blender -b --python _rigcheck\glb_probe.py -- --glb <导出glb> --out r.json --poses
+# 废案骨坐标诊断（bone_dump）
+blender -b <废案blend> --python _rigcheck\bone_dump.py -- --out bones.json --step 8 --deform-only 1
+```
+
+证据指针：`docs/502`（refit 补手指）· `docs/503`（帧错位）· `docs/603`（无手指死结）· `docs/1003` §四/五（拆件绑定四路 + 长壳三件套）· `docs/117`（莲 103 件 heat 全链）。
