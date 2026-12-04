@@ -40,9 +40,28 @@
 2. **我在哪个仓的工作目录？** 主仓只收 md，放模型进去等于没提交；先 `git rev-parse --show-toplevel` 认仓。
 3. **这个仓的 `.gitignore` 收不收？** `git check-ignore -v <路径>` 一验便知——有输出就是被吃，`git add` 再多次也进不去。
 
-六仓 clone 布局（平级 A / 嵌套 B，工具两种都认）见 [README「项目组成与本地还原」](README.md#项目组成与本地还原)。
+## 四、云端第一跳：六仓 bootstrap（`--recursive` 无效）
 
-## 四、历史表述退役声明
+**六仓是六个独立 git，主仓没有 `.gitmodules`、没有 submodule。** `git clone --recursive` 只会拉到主仓，一个附属仓都不会来——这就是"云端拉了 6 次拿不到工程文件"的结构性原因。必须逐仓 clone：
+
+```bash
+git clone https://github.com/eghrhegpe/AI-3d-model-library.git
+cd AI-3d-model-library
+git clone https://github.com/eghrhegpe/rigcheck-tools.git _rigcheck
+git clone https://github.com/eghrhegpe/rigcheck-data.git  _rigcheck/reports
+# 平级布局 A（公开读者推荐）：业务仓放主仓外
+git clone https://github.com/eghrhegpe/rigcheck-assets.git ../rigcheck-assets
+git clone https://github.com/eghrhegpe/rigcheck-dist.git   ../rigcheck-dist
+git clone https://github.com/eghrhegpe/rigcheck-binding.git ../rigcheck-binding
+```
+
+嵌套布局 B（本机开发现用）：把上面后三条的 `../` 去掉、clone 进主仓目录即可；工具仓与账仓位置不变。**同一批仓别一半平级一半嵌套**——工具按仓根探测，混放会漂。
+
+到达自检：`ls rigcheck-dist/*/asset.json` 见台账、`find rigcheck-dist -name '*.blend' | head` 见工程源（17 件 62 MB），两者都在才算拿到完整工程。只读台账不读 blend 就是双源分歧的起点。
+
+完整 clone 说明与各仓职责见 [README「项目组成与本地还原」](README.md#项目组成与本地还原)。
+
+## 五、历史表述退役声明
 
 - **六仓是现行结构**（`docs/740` 成品区定稿 + `docs/742` 职责表），取代此前的三仓/两仓分治。
 - 历史文档（`docs/220`、`docs/725`、`docs/739`、`docs/critiques/README`、`ADR-005` 等）里的"三仓分治""Release 挂回"是当时的真实结构，**作为证据保留、不重写**；读它们时按本页口径换算，别当现行规则执行。
