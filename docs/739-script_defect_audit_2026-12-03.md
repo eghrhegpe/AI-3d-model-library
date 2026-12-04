@@ -23,7 +23,7 @@
 | **逃出全部机器闸门** | **52/62**（首批 62 条口径；后 16 条同批验证） |
 | **A 级 9 条 × 6 闸门覆盖度矩阵** | **9/9 逃出**（实测，非估计） |
 | **A 级 9 条独立复核裁定** | **9 条全「证实」，0 条证伪**；3 条改写 + 2 条补强 |
-| 状态 | 分批落地中：**57 采纳 / 23 挂起**（§4.1–4.7；锐评只读，不改交付件与 `asset.json`） |
+| 状态 | 分批落地中：**59 采纳 / 21 挂起**（§4.1–4.8；锐评只读，不改交付件与 `asset.json`） |
 
 **闸门覆盖度的测法**：把每条缺陷的触发条件写成「现有闸门会不会红」，逐条判。
 结果：doctor / toollint / selftest / docslint / docgen / critique-check **六个闸门同时全绿**时，78 条里绝大多数照样成立。
@@ -218,6 +218,19 @@
 
 本轮累计 **22 项**回归（`TestBatch6CrashAndStaleness` 17 → 22）；selftest **36/36**，doctor 除既有的两支 `DELIVERABLE_MISSING`（战舰少女/碧蓝航线独角兽，字节真丢等 Release 挂回）外无新增红，toollint 规则 14 新增 0 / 名单缺项 4（= 4 件产物当前不在盘，跑一次脚本即补齐）、critique-check 0 问题。
 `F2` 的 4 个名字当下的效果是「名单已备、盘上未生」——**不算绿，算待跑**：这几支脚本要真浏览器 + 在跑的 serve，本批不代跑（`739` §八 纪律位：脚本读数不代填）。
+
+### 4.8 已落地：第十一批（读数口径：绝对增量 + 形态快照真写入，2026-12-04）
+
+| ID | 修法 | 回归 |
+|---|---|---|
+| F15 | 四支动作/逐边探针（`anim_probe` / `frame_worst` / `worst_edges` / `anim_defect_export`）原用**带符号**增量 `(ln-rest)*1000`：压缩型撕裂 `delta<0` 恒不 `> gate` ⇒ 裙摆夹腿、握拳、发丝压缩**整类漏报**（实测 rest 100mm→posed 85mm、gate 8.91mm：`probe_deform` 报 over=1/max=15.00，四支报 over=0/max=-15.00）。口径收成 `rigcheck_util.edge_delta_mm`（`np.abs`，numpy **延迟 import** 以保住 `run.py` 这类纯 python 侧可 import），四支全改调用；`frame_worst`/`worst_edges` 只保留符号用于**显示方向**，排序与 `over` 走 `|Δ|` | `test_edge_delta_mm_counts_compression` + `test_probes_share_absolute_delta_helper` |
+| F52 | `anim_defect_export` 的 `--posed-frames` 是**死参数**：全文件只有 `r.pop("posed_positions")`、从无赋值（对照 `defect_export`:237 有写入）⇒ viewer 判 `D.poses.some(p => p.posed_positions)` 恒假，动作读数的「变形形态」层**永久置灰且无告警**。抽 `rigcheck_util.keep_posed_positions`（前 N 条挂快照、其余剥掉；`build` 拿不到就返回 `None`，不挂空壳——半张快照会让 viewer 顶点序错位）+ 主流程按最终排序**二次摆帧采样**（`to_gltf` 同 Y-up，只采 N 帧，不把每帧坐标留内存）；NLA 静音/绑定抽 `bind_for_action` 供主循环与二次采样共用 | `test_posed_positions_attached_and_pruned` + `test_anim_defect_export_wires_posed_positions` |
+| F15 连带 | 包装器 `glb_probe` 原无条件 `d["tool_rev"] = GLB_PROBE_REV` **覆盖内层探针的判据版本** ⇒ 改 anim 判据时旧 anim 读数仍「看起来新鲜」，而连 deform 一起 bump 又让没变的形变读数集体标旧。改 `setdefault`（版本跟着「谁判的」走） | `test_glb_probe_keeps_inner_tool_rev` |
+
+**三个版本号一次 bump**（同一批改动，不各 bump 一次）：`ANIM_PROBE_REV` 2026-12-03→**2026-12-04**、`anim_defect_export.DEFECT_TOOL_REV` 1→**2**、`GLB_PROBE_REV` 1→**2**。
+影响面实测：冻结台账里 `checks.anim_probe.tool_rev` 全为 `None`（存量普遍缺），所以这次 bump **不新增红**、也不新增 `RULE_REV_OLD` 黄——旧读数的「数值」不变，「判词」在下次重跑时按新口径给。**要不要重跑动作读数由下一轮定**：口径改了，压缩侧读数会变差（只会更严），重跑是必要的，但要排 Blender 档期。
+
+本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `test_s3gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
 
 ## 五、A 级 9 条的独立复核结果（2026-12-03 二轮）
 
