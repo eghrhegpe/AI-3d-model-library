@@ -59,8 +59,7 @@
 1. **几何**：生成端直出（Tripo/VAST/WorkBuddy），可能自带坏权重（`113` 判词：结构像样权重是坏的→剥骨，
    别在坏权重上增量修补）；件数不限（103 碎件实测可绑，`117`）。
 2. **姿态**：站立 A/T-pose（`103` smart_metarig 的输入前提；坐姿走手写 stageA 回退路）。
-3. **贴图**：生成端 UV+PBR 直出件→直用（`603` PBR 直用判据）；零 UV 件→先数岛（`glb_uv_peek`），
-   >200 岛只做结构型平涂（`602` 闸门）；单图集需求→`702` 的货架打包（draw call 103→1，糊点原样）。
+3. **贴图**：生成端 UV+PBR 直出件→直用（`603` PBR 直用判据）；**零 UV 单网格 → S3.5a 网页展 UV，Save 后导出 UV-only 件，再跑 `glb_uv_peek`/`uv_peek` 数岛**（零 UV 件直接数岛只会 `BLOCKED [NO_UV]`）；拆分件直接 S3.5b、不展 UV（`docs/730`）；>200 岛只禁采样型取色与岛选拆件（`602` 闸门）；单图集需求→`702` 的货架打包（draw call 103→1，糊点原样）。
 4. **动画**：有库存 FBX/GLB 动作→`rtt_tripo` 重定向 + `redo_idlewalk` 补 idle/walk；
    验收成对读 anim_probe mm + GLB 轨道 span（`102` 假动画判据）。
 
