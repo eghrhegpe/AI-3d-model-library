@@ -20,6 +20,7 @@
 | **先查这活干过没**（接手第一步） | `python _rigcheck\run.py brief . --asset X`——「已登记」= 生成批登记跑过，别重跑 | `docs/705` §四 |
 | 生成批登记（多变体/zip/纯 GLB） | `python _rigcheck\run.py genintake <资产目录> --zip <包/文件/通配>` | `docs/705` |
 | **单件 S3 总判定** | `python _rigcheck\run.py s3gate x.obj\|x.glb`（三数+逐件+UV+预算，pass/fail 进退出码；未焊/碎件不上闸，目视人工出口） | `docs/222`、`704` §八 |
+| **原生多部件 GLB/OBJ 逐件审计** | `python _rigcheck\run.py multipart x.glb\|x.obj --out 读数.json`（L0 引用闭合+逐件 UV/岛/贴图/POT/小图/draw call；GLB 直读不转 OBJ，观感密度仍归 `glb_uv_peek`） | `docs/751` |
 | 散件/zip 落 Downloads 待认领 | `python _rigcheck\run.py intake [--file x.zip]` | `docs/122` |
 | 建全新角色目录骨架（S0，别手搓 mkdir） | `python _rigcheck\run.py new-asset X [--source tripo3d-p2] [--dry]` | `docs/142` E6 |
 | 绑骨前预检（BLOCKED 就别开绑） | `python _rigcheck\run.py rigfit x.obj\|x.glb` | `docs/111` |
