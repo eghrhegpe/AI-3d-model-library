@@ -81,8 +81,14 @@ GLB 版能把材料/贴图内嵌闭合，OBJ 版反而暴露了 2 条悬空贴�
 
 - 不是 Khronos glTF-Validator 的替代品：不查 KHR 扩展语义、shader、法线/切线合法性、draco 解码；
   要「规范全量合法」仍需外部 validator。本工具定位是**项目自有闸 + 逐件读数聚合**。
-- 展示方式（`docs/141` F3「分件预期」tab）现在可以接 `parts[]`：逐件名/岛/贴图尺寸/flags 已齐，
-  UV 页的密度轨仍走 `glb_uv_peek`，两页按件名 join 即可；本轮**未改 viewer**。
+- 展示方式（`docs/141` F3「分件预期」tab）**已接**（2026-12-04 第二批）：后端 `viewer_serve._multipart_for`
+  按变体 stem 挂 `<stem>_multipart.json` / `<stem>_obj_multipart.json`（候选按扩展名对齐，OBJ 变体
+  先试 obj 契约——同名 stem 双契约并存时错序会让 OBJ 挂上 GLB 读数）到 `/api/partmap` 的
+  `variants[].multipart` **独立键**（白模 `parts[]` 是 part_peek 口径，两套判词别混）；前端
+  `js/multipart_join.js` 纯函数按**件号** join 白模表与 multipart 表，跨表行带**顶点数守卫**
+  （顶点数对不上显式「件序未对齐」，别把别件的 UV/贴图当本件读）。汇总头含判词/L0/rev/源件。
+  UV 页密度轨仍走 `glb_uv_peek`，本块只组装不判。实测：莲贴图 GLB（DRAWCALL_BAD/6,569 岛）与
+  OBJ 图集版（L0_ERROR/6,571 岛）各自挂对、判词独立。
 - 若后续要给莲这类件定「拆分质量分」，先拍口径：语义件（103）还是几何连通块（67）；
   本工具的 `parts[]` 只提供读数，不替这个决定（同 `docs/139` 三问分治）。
 
@@ -91,8 +97,13 @@ GLB 版能把材料/贴图内嵌闭合，OBJ 版反而暴露了 2 条悬空贴�
 `_rigcheck/test_multipart_audit.py` 合成 2 部件 GLB（A 带 UV+32² 贴图、B 裸件）钉：
 逐件岛数=1 / drawcall=primitive 数 / `TINY_TEX` / `NO_UV` / `NO_TEX` / 材质越界出 `L0_ERROR` /
 索引≥顶点数出 `INDEX_GE_VERTS` / 坏头退出码 1 / 合法件退出码 0；OBJ 侧另钉 `o` 分件、
-逐件岛数、`MISSING_TEX_FILE` 与 32² 小图。18 项全过；
-`run.py selftest --only multipart` 亦通过。
+逐件岛数、`MISSING_TEX_FILE` 与 32² 小图；两路 summary 均带 `rev`/`file` 溯源（2026-12-04 第二批，
+顺带钉住一个真 bug：PBR 槽循环 `for slot, path, _desc in PBR_SLOTS` 曾把函数参数 `path`（输入
+文件路径）遮蔽成槽路径，summary.file 被写成 `['occlusionTexture']`——循环变量已改 `slot_path`）。
+挂接侧：`test_regression.py` 钉 `_multipart_for` 的 stem/扩展名候选序/独立键（OBJ 变体不得挂上
+同名 GLB 读数）、`_partmap` 必须写 `e["multipart"]`；`defect_viewer/js/multipart_join.test.mjs`
+钉件号 join 三口径（对齐/顶点数不等/单侧缺件）、chip 渲染与汇总头，进 selftest 的 viewer JS 闸。
+全量 selftest 48/48 通过（2026-12-04 第二批后）。
 
 ## 参考
 
