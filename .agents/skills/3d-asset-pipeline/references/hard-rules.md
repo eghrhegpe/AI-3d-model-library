@@ -4,8 +4,9 @@
 
 ## 宪法级（违反即回滚）
 
-- **两仓库分治**：主仓收文档 + `asset.json`；`_rigcheck/` 是独立 git（rigcheck-tools），
-  脚本和 `reports/*.json|png` 只在独立仓 commit。改工具代码必须在 `_rigcheck/` 单独提交。
+- **六仓分治**：主仓只收方法文档 `*.md`；`_rigcheck/`（rigcheck-tools）脚本与 `_rigcheck/reports/`
+  （rigcheck-data）读数各自独立 git，改工具代码必须在 `_rigcheck/` 单独提交；资源区收生成侧不变量
+  字节（生成源/参考图），成品区收权威台账+Release 成品，绑定石山收试验脚本。
 - **文档分工**：经验/报告/决策一律 `docs/*.md`；`_rigcheck/reports/` 只放 json/png 读数与渲染。
   同一结论只写一处，冲突时以 `docs/README.md` 索引指向的那份为准。
 - **写法规矩**：新坑只写「一行触发器 + 指针」，证据叙事落 `docs/`；条目超过 3 行就下沉（`docs/149`）。

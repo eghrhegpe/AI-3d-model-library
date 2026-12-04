@@ -1,5 +1,5 @@
-# 白名单：只跟踪文档与每资产的 asset.json/素材.json，其余一律不进版本库。
-# 12 GB 的 .blend/.glb 走备份盘 + _rigcheck/reports/backup_manifest.sha256，不进 git（全量快照会爆）。
+# 白名单：主仓只跟踪 `*.md` 方法文档；资产账在资源区/成品区仓，本仓不留状态文件。
+# 本仓目录下的 .blend/.glb 一律不进 git（全量快照会爆）；生成源字节走资源区仓、成品字节走成品区 Release。
 *
 !*/
 !*.md
@@ -28,8 +28,7 @@ upstream/
 # 故整夹退出版本控制；物理保留在盘上当快照，12 GB 模型也不该进 git。
 资产工作台改造第二环，重构资产区结构设计，模型备份/
 
-# 六仓嵌套仓（2026-12-03）：各自独立 git，不进主仓索引
+# 六仓兄弟仓：各自独立 git，不进主仓索引
 rigcheck-assets/
 rigcheck-binding/
 rigcheck-dist/
-rigcheck-open/

@@ -4,9 +4,10 @@
 任何建模资产任务先加载它——它判阶段、给命令、按一层深 references 指到 `docs/`。本文件只留 always-on 硬规矩与快速上手表，证据归 skill 的 references。
 
 进目录做任何交付前先读 `docs/`（索引 `docs/README.md`），再动 `_rigcheck/`（工具与数据）。
-分仓：`docs/`=经验/报告/决策；`_rigcheck/`=纯代码库；`_rigcheck/reports/`=独立账仓（账进它、料不进任何库，`docs/219`）；
-`rigcheck-dist/`=**成品区**（绑定成品字节+权威 `asset.json`+S4–S6 日记同址，`docs/740`）；`rigcheck-assets/`=资源区（生成侧不变量+S0–S3.5 日记，**禁塞成品/状态/交付日记**）；
-主仓只收 `*.md` 与 `asset.json`（根 `.gitignore` 白名单），成品资产用用户语言文件名（搜索工具因此不可靠）。
+分仓（六仓，`docs/740`）：`docs/`=经验/报告/决策；`_rigcheck/`=纯代码库；`_rigcheck/reports/`=独立账仓（账进它、料不进任何库，`docs/219`）；
+`rigcheck-dist/`=**成品区**（成品字节挂 Release+权威 `asset.json`+S4–S6 日记同址）；`rigcheck-assets/`=资源区（生成侧不变量含生成源/参考图字节+S0–S3.5 日记，**禁塞成品/状态/交付日记**）；
+`rigcheck-binding/`=绑定过程石山（大字节排除、试验 `*.py`+`*.md` 进库）；
+主仓只收 `*.md`（根 `.gitignore` 白名单），成品资产用用户语言文件名（搜索工具因此不可靠）。
 开工按 `docs/README.md`「每轮注意力预算」：一轮一个主问题，先写范围、停止条件、读取预算，按需 Read/Grep，不整树/大文件全量展开；
 一轮最多 3 个写入 agent。对照试验要留证据。
 **写法规矩**：本文件只写会改变行为的规则（一行触发器 + 指针），超过 3 行就下沉 `docs/`（归档 `docs/149`）。
@@ -173,7 +174,7 @@ defect/animdefect 读数按资产分目录 `reports/defect/<资产目录名>/`�
 - **判据版本随读数固化**（`docs/738` 方案 A）：探针出 `tool_rev`/`rule_deps`，`manifest` 抄进 `checks`，`status` 比对不一致报 `RULE_REV_OLD`（缺版本 `RULE_REV_UNKNOWN`）；**改判据常量必 bump 对应 `*_REV`**（单源 `rigcheck_util.RULE_SOURCES`）。**重冻结单传 `--gate` 不洗状态/版本**（R41，`test_gate_refreeze` 钉）：从保留 checks 推导，旧 bind/`known_limits`/reasons 保全；`glb_gate` 的 `tool_rev`/`rule_deps` 在报告顶层。**形变判词看量级不看率**（`docs/738` 方案 B）：跨件比 `over_total` 先归一面数，回归只比同资产同骨架上一版 `peak_mm`，失败率不进验收（`docs/149:33`），报告项跑 `run.py magnitude`。
 - **`_rigcheck/reports/` 根级散件已冻结**（328 历史件，`toollint` 规则 14 硬拦新增）：新读数只进 `defect/<资产>/`·`part/<资产>/`·`<资产>_parts/`，跨资产一次性件进 `legacy/`，根级只减不增（`docs/218`）。
 - 资产随迁后依赖资产扫描的生成块要退役不硬留（README `assets-status`、`docs/900` `assets-overview`、`docs/003` `anim-summary`）；嵌套 `rigcheck-*` 仓文档不进主仓 table 检查（`docs/1008`）。
-- git 只收 `*.md` 与 `asset.json`（根 `.gitignore` 白名单），`.blend/.glb/.fbx` 不进库、改完资产重跑 `backup_manifest.sha256`；`_rigcheck/` 是嵌套独立仓，改脚本去那里单独提交推送。
+- 主仓 git 只收 `*.md`（根 `.gitignore` 白名单）；生成源/参考图字节进资源区仓、交付成品字节进成品区 Release、`.blend` 与石山大字节不进任何库，改完资产重跑 `backup_manifest.sha256`；`_rigcheck/` 是嵌套独立仓，改脚本去那里单独提交推送。
 - 探针共用 `_rigcheck\riglib.py`：新写先看它；**导入模型一律 `riglib.import_model(path)`**（工厂重置+按扩展名分发+对象分类唯一实现，别再手写 `read_factory_settings+import_scene`，漏重置=场景残留假读数，旧件触碰顺手迁）。
 - **外来脚手架不进本库**：OfficeAce governance pack 注入的 `BACKLOG.md`/`SOP.md`/`features/` 再注入再删（锐评台账 R7-F36）。
 - 已绑定资产 8 件（千恋五人+莲+碧蓝/战舰独角兽），7 件 PASS_WITH_LIMITS、鞍马小春 12-03 复检 BLOCKED（指针件 forearm/hand 整族 0 权重，待拍板）；**认 `rigcheck-assets` 内 `run.py status . --layer invar` 的 `files.glb.raw`，别按文件名猜指针**（`docs/738` 四·补之四、`docs/116`、`docs/149` §二）。
@@ -183,7 +184,7 @@ defect/animdefect 读数按资产分目录 `reports/defect/<资产目录名>/`�
 
 - **工作区有改动就一次性全交**：`git add -A`+一个提交，不挑文件、不问「要不要提交」；一次改动一个提交，message 写清改了什么，多人改动允许一个提交装下并列要点。
 - **改动是为提交而生的：不撤销、不重做、交全量**；验证要改文件先复制备份、用完从备份还原，**别用 `git checkout --` 恢复现场**（会撤掉同文件未提交真改动）。
-- 两仓库各自 `git add -A`，先工具仓后主仓库；push 前 `git pull --rebase`，只有真冲突才停，不 `--force`。
+- 六仓各自独立 git：生成源/参考图字节在资源区仓、交付成品字节在成品区 Release、`.blend` 与过程石山大字节不进任何 git（指纹走 `_rigcheck/reports/backup_manifest.sha256`，改完资产重跑）；主仓只收 `*.md`（根 `.gitignore` 白名单）。各仓改动分别 commit，先工具/数据仓后主仓，push 前 `git pull --rebase`，只有真冲突才停，不 `--force`。
 - 提交前跑 `table`/`critique`/`toollint`（各秒级）；**红了也交**，红项写进汇报——提交不是质量门，检查才是。**动了判据或编排代码再加 `run.py selftest`**（23s，`doctor --tests` 才一起跑，`docs/220`）。
 
 ## Sandbox 纪律（资产内 `.work/`）

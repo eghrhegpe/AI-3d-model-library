@@ -89,7 +89,7 @@ python _rigcheck/run.py status
 | **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
-| **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编（2026-12-04 起） | https://github.com/eghrhegpe/rigcheck-binding |
+| **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
 | **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定成品字节（Release 挂回）+ `asset.json` + S4–S6 日记同址；分发包清单在 git、字节在 Release | https://github.com/eghrhegpe/rigcheck-dist |
 
 本地开发时，按目录语义克隆到对应位置（资产仓是独立根，不嵌套）：
@@ -146,6 +146,7 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 ├─ AGENTS.md                  ← AI 协作入口与项目规则
 ├─ README.md                  ← 本文件：档案馆介绍与浏览入口
 ├─ docs/                      ← 项目知识库（索引 docs/README.md）
+├─ _animlib/                  ← Tripo 库存动画固化区：`catalog.md` 进库，`clips/`+`src/` 本机本地不可再生（换机先确认在盘；见 docs/README 库存动画条）
 ├─ _rigcheck/                 ← 嵌套仓库（clone 自 rigcheck-tools）：脚本 + reports/ 读数
 └─ rigcheck-*/                ← 其余四仓（各自独立 git，与主仓平级 clone 或平级目录均可）
 
@@ -166,7 +167,7 @@ rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4
 └─ <资产>/<服装>/绑定工作区（<生成线>）/ ← 成品对 blend+glb（字节挂 Release）
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->202<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->203<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

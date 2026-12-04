@@ -16,8 +16,9 @@ agent_created: true
 - **停止条件**：出现什么读数/产物就可以收口。
 - **读取预算**：本轮最多读几份 reference / 几次定向检索；超限拆下一轮。
 
-两仓库纪律常驻：`docs/` + `asset.json` 在主仓；`_rigcheck/` 脚本与 `reports/` 是独立仓，
-改脚本要在 `_rigcheck/` 单独 commit。详见 [硬规矩](references/hard-rules.md)。
+六仓纪律常驻：主仓只收 `*.md` 方法文档；`_rigcheck/` 脚本、`reports/` 读数、资源区生成源、
+成品区台账与 Release 成品、绑定石山各自独立仓。改脚本要在 `_rigcheck/` 单独 commit。
+详见 [硬规矩](references/hard-rules.md)。
 
 ## 阶段决策表（新 AI 先对号入座）
 
@@ -109,7 +110,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [tutorial-binding-routes.md](references/tutorial-binding-routes.md) — **教程·绑骨路线**：只取动画曲线 / 供应商分工 / ARP 前提 / 判据升闸门
 - [tutorial-deform-attribution.md](references/tutorial-deform-attribution.md) — **教程·形变归因**：先例普查三层结论 / 真值优先 / θ_crit 指向修法
 - [tutorial-texture-routes.md](references/tutorial-texture-routes.md) — **教程·贴图路线**：岛数闸门 / 前提先评估 / UV 三问 / 单轮结论不能平移
-- [hard-rules.md](references/hard-rules.md) — 死路表、闸门、目录约定、两仓分治、命名法规
+- [hard-rules.md](references/hard-rules.md) — 死路表、闸门、目录约定、六仓分治、命名法规
 - [s0-intake.md](references/s0-intake.md) — 接手现状 / 建骨架 / 查重
 - [s1-reference.md](references/s1-reference.md) — 立绘导入 / T-pose / 三视图 / 裁图 / 分区核读
 - [s2-generation.md](references/s2-generation.md) — 生成接口 / Tripo / 变体登记 / 多服饰目录
