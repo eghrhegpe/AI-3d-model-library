@@ -5,13 +5,15 @@
 
 进目录做任何交付前先读 `docs/`（索引 `docs/README.md`），再动 `_rigcheck/`（工具与数据）。
 分仓（六仓，`docs/740`）：`docs/`=经验/报告/决策；`_rigcheck/`=纯代码库；`_rigcheck/reports/`=独立账仓（账进它、料不进任何库，`docs/219`）；
-`rigcheck-dist/`=**成品区**（绑定工程 `.blend` 直接入库=工程源、权威 `asset.json`+S4–S6 日记同址；glb 等派生产物不入库防双源，按需挂 Release）；`rigcheck-assets/`=资源区（生成侧不变量含生成源/参考图字节+S0–S3.5 日记，**禁塞成品/状态/交付日记**）；
+`rigcheck-dist/`=**成品区**（绑定工程 `.blend` 直接入库=工程源、权威 `asset.json`+S4–S6 日记同址；glb 等派生产物不入库防双源，按需挂 Release）；
+`rigcheck-assets/`=资源区（生成侧不变量含生成源/参考图字节+S0–S3.5 日记，**禁塞成品/状态/交付日记**）；
 `rigcheck-binding/`=绑定过程石山（大字节排除、试验 `*.py`+`*.md` 进库）；
 主仓只收 `*.md`（根 `.gitignore` 白名单），成品资产用用户语言文件名（搜索工具因此不可靠）。
 开工按 `docs/README.md`「每轮注意力预算」：一轮一个主问题，先写范围、停止条件、读取预算，按需 Read/Grep，不整树/大文件全量展开；
 一轮最多 3 个写入 agent。对照试验要留证据。
 **写法规矩**：本文件只写会改变行为的规则（一行触发器 + 指针），超过 3 行就下沉 `docs/`（归档 `docs/149`）。
 **新建 docs 必带四行头部**（`> 一句话 / > 服役 / > 来源 / > 状态`）；索引是 `auto:docs-index` 生成块，手写索引行/漏头部由 `docslint` 判红；回填跑 `_rigcheck\docs_meta.py --seed / --reclass`（`docs/decisions/ADR-006`）。
+请尽可能避免往`App.js`塞代码，采用工厂编排更佳。
 
 ## 快速上手（先照这张表跑，别一上来遍历 docs）
 
