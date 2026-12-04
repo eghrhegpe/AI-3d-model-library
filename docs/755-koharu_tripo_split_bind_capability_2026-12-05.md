@@ -1,6 +1,6 @@
 # 755 · 小春换 Tripo 拆件：原生拆件绑定能力实测与三路线代价（12-05）
 
-> 一句话：小春要从无手指的混元指针件换到带手指的 Tripo 拆件，实测发现「重摆 metarig」前提是错的——源件自带 41 根合理骨架且 118 拆件已各自蒙皮，但 twist 分权过不了本仓闸、形变 172mm 不达标；带手指可用件没有免费解，三条路代价见下表
+> 一句话：小春从无手指混元件换 Tripo 拆件——实测源件自带 41 骨已蒙皮但 twist 分权过不了闸；C 路线（sym metarig 模板重绑+手指刚性绑 hand）已落地转正，峰值 124.7mm 逐版改善，手指不单独屈伸（稀顶点指壳 heat 盖不住，指骨链空转假通过）
 > 服役：现役
 > 来源：本机实跑（源件骨/网格对齐量测 + 41 骨导出 glb_gate/glb_probe + 73 骨废案 bone_dump 诊断）
 > 状态：2026-12-05
@@ -99,9 +99,25 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 # 六、当前状态与待办
 
 - **误转正已回退**：本轮曾把 §2.1 废案 `koharu_tripo_animated` deliver 成指针（BLOCKED），已回退 asset.json 至 sym 件稳定态（PASS_WITH_LIMITS）并删除成品区废案副本；废案源头仍在石山 `tripo_redo/koharu_tripo_rigged/afraid.blend`、`.work/tripo_redo/` 可重产（sha256 `1db025c3640da49c` 已验证逐字节一致）。
-- **带手指版待拍板**：三条路线（A 回退 sym 保 PASS 但无手指 / B 调优源件 41 骨+补指骨 / C 重绑 Rigify）代价见 §四，推荐 B，等用户拍板后执行。
-- **对称/朝向教训**：`docs/503` 帧错位（网格反射、骨-网格轴不一致）在小春反复出现——绑前务必 `facing.py` + 骨-网格对齐量测，别信「全对称 PASS」的关节重建。
-- 读数留档（均在 `part/千恋万花-鞍马小春/`）：`koharu_src41_probe.json`（41 骨基线）、`koharu_tripo_bones.json`（废案骨坐标诊断）、`鞍马小春-带贴图_parts.json`（53 件逐件）。
+- **C 路线已落地转正（12-05 用户拍板「重绑试试」）**：见 §七。指针件现为 `koharu_tripo_refit_final.glb`（PASS_WITH_LIMITS，0/3 红旗）。
+- **对称/朝向教训**：`docs/503` 帧错位（网格反射、骨-网格轴不一致）在小春反复出现——绑前务必 `facing.py` + 骨-网格对齐量测，别信「全对称 PASS」的关节重建。**本轮新证**：sym 线做过网格镜像（y 反射）但 metarig 没跟着镜像，导致 hand.L 骨在右手上——复用 metarig 模板前必须量骨-手网格侧向一致性。
+- 读数留档（均在 `part/千恋万花-鞍马小春/`）：`koharu_src41_probe.json`（41 骨基线）、`koharu_tripo_bones.json`（废案骨坐标诊断）、`鞍马小春-带贴图_parts.json`（53 件逐件）、`千恋万花-鞍马小春_{anim,bind,gate}.json`（C 路线转正读数）。
+
+# 七、C 路线落地记录（12-05，用户拍板后执行）
+
+**做法**（三步，脚本在 `.work/tripo_redo/stage{1,2B,3C}_*.py`）：
+1. **stage1 换网格**：sym .blend 基底（metarig 手指链摆位正确），删旧 sym 网格/rig/WGT，导入 refit 网格（实测与 sym 同帧 Z-up，无需旋转），删 91 根 facial 骨（白名单保留肢体+手指，metarig 67 骨）。
+2. **stageB 重绑**：LR 镜像修正（11 对 .L/.R 骨位置+roll 交换，hand.L 回到 +x）→ 删 38 根指骨（见下）→ rigify generate（35 DEF 骨）→ heat 全覆盖 29,912/29,912 → ≤4 影响。
+3. **stageC 手指刚性绑**：手指网格 |x|>0.395 且手高度带的 1,088 顶点 → DEF-hand.L/R 直接 1.0（`docs/1003` 刚性附件路线）。
+
+**指骨链为什么删**（拆件绑定能力的新结论）：手指网格是**稀顶点细管壳**（x>0.40 手指带仅 ~600 顶点，指径 ~2cm），heat 自动权重盖不住——首绑实测指骨只有 32 顶点有 weights（f_pinky.01 碰巧沾上），其余指骨 0 权重，摆姿全 0mm 是**空转假通过**（AGENTS 死路表「控制骨空转」同族）。指骨链要真生效须逐指骨手工摆位+刷权重，本轮按刚性附件路线让手指跟 hand 走，**手指不单独屈伸**（写进 known_limits）。
+
+**读数**（`part/千恋万花-鞍马小春/`）：
+- `glb_gate` PASS（仅 EMPTY_CHAIN WARN）。
+- `glb_probe --poses`：peak **124.7mm**（DEF-spine，docs/300 几何必然同族；sym 线 169mm、41 骨源件 172mm、废案 442mm——逐版改善）；failed 152/210；hand outside **0**（指骨版 5/5 max 600mm → 刚性绑后清零）；toe/breast/shoulder/pelvis outside 为 metarig 模板骨位偏差（sym 线同款，known_limits 已记）。
+- deliver 判 **PASS_WITH_LIMITS**，小春 0/3 红旗；known_limits 已固化（C 路线做法+峰值归因+无动画待接）。
+
+**遗留**：① 无动画——`tripo_anim_apply.py` 待接（需把动画键映射到新 35 骨）；② 手指刚性跟 hand，不单独屈伸；③ DEF-spine 峰值为几何必然，不再试第五种改法（docs/300 死路）。
 
 # 复现
 
