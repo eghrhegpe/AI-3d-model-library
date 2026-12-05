@@ -47,8 +47,10 @@ python3 _rigcheck/run.py splitgate <blend|glb>
 2. **取景必须是这一段**：`foot/toe` 只框脚，`shin/calf` 框小腿到脚，`thigh` 才整条腿。拿全身缩略图当验收图＝没验收。
 3. **空转要认**：输出 `MODE ctrl(...)` 是控制骨真带动；`RAW ... 空转(xx mm) → 改在 DEF-...` 说明控制层没通
    （Rigify IK 时 FK 空转、DEF 被 COPY_TRANSFORMS 覆盖），这段的控制骨现在还不可用，别当成「形变没问题」。
-4. **`CONTAM` = 本腿之外的骨被带动**（`LIMB_CONTAM` 退 1）：先查是不是对侧/裙骨/约束串了，再继续。
-5. **`probe_deform` 对 Rigify 骨架常常整段 `blocked_by_constraints` 跳过**——只报毫米数不算通过，
+4. **控制层真空转就修它**：`blender -b 件.blend -P _rigcheck/ikfk_wire.py -- --out 新件.blend --bone foot.L`，
+   把成对 FK/IK 拷贝归一（FK=1、IK=0）并双模验证；修完再跑 limbprobe，`MODE ctrl` 才算通过。
+5. **`CONTAM` = 本腿之外的骨被带动**（`LIMB_CONTAM` 退 1）：先查是不是对侧/裙骨/约束串了，再继续。
+6. **`probe_deform` 对 Rigify 骨架常常整段 `blocked_by_constraints` 跳过**——只报毫米数不算通过，
    它给的是数字读数，部位图给的是「到底长什么样」，两者都要。
 
 # S3 骨与皮的包含关系：必须隔离，只量一个区间

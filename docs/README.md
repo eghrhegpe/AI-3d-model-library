@@ -306,6 +306,7 @@
 | [`794-doc_audit_2026-12-06.md`](794-doc_audit_2026-12-06.md) | 对 `789`–`793` 与 `rig-binding` 八件做四层审计（引用 / 命令 / 数字 / 结论），引用层 13 文件 0 断链、53 条命令 0 漏登记；… | 现役 | 本机实测（`/tmp/sl/docaudit.py` 引用校验、53 命令 `--help` 冒烟、`split`/`splitgate`/`status` 实跑、`reports/split/*.json` 对账） | 已落地 |
 | [`795-authority_map_2026-12-06.md`](795-authority_map_2026-12-06.md) | 判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。 | 现役 | 本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`gates.md` 已改为零数值） | 已落地 |
 | [`796-guard_orchestration_2026-12-06.md`](796-guard_orchestration_2026-12-06.md) | `status` 是按资产一行的（红/黄也是资产属性），而文档 lint、入口收敛、口径复述是**全仓属性**；硬接进红黄列会变成「每行都一样的列」，第二次就得为它写特判。所以单开 `guard`：注册表 → 逐个跑 → 一张总表 → 聚合退出码，`status` 页脚只读它的缓存。 | 现役 | 用户「接入的指令有点恐怖、缺编排流思路」；本机实跑（`guard` 全量 30s，`status` 页脚读缓存） | 已落地 |
+| [`797-script_count_semantics_2026-12-06.md`](797-script_count_semantics_2026-12-06.md) | `toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `__init__.py` 和 `_`/`.` 前缀的临时件）；… | 现役 | 用户「生成加绑定应该用不上 260 个脚本，怎么统计的」；本机实测（`_scripts()` 读源码、按 `TOOLS`/`__main__`/import 分桶） | 已落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -330,8 +331,8 @@
 | [`1020-入口收敛_单一事实源_2026-12-05.md`](1020-入口收敛_单一事实源_2026-12-05.md) | AGENTS.md 长到 196 行、与 skill 和 docs 三处各写一份操作，改一条要同步三处——现在定死三层（skill=操作 / docs=证据 / AGENTS=≤70 行红线），并加 `run.py entrycheck` 防它长回去。 | 现役 | 用户「收敛单一事实源、优先看技能包」；实测 AGENTS 196 行、skill 34 件全入库但住隐藏目录、README 只指 REPO_MAP | 已落地 |
 | [`1021-pose_list_pure_core_2026-12-06.md`](1021-pose_list_pure_core_2026-12-06.md) | `renderPoseList` 里「排序 / 分档 / 行字段」是纯算术，却混在 innerHTML 与事件绑定之间——改一个阈值就得开浏览器肉眼对齐；把这三件事外移到 `js/pose_rows.js`，阈值边界由 node 单测钉住，DOM 装配原地不动。 | 证据 | 本机实测（`pose_rows.test.mjs` 16 条 + `viewer_contract_check.py --fixture` 全通过） | 已落地 |
 | [`1022-技能工具对账_部位特写探针_2026-12-05.md`](1022-技能工具对账_部位特写探针_2026-12-05.md) | 技能包里的 56 个子命令全部对得上（22 个在用），但**旧渲染工具全是全身取景**——「绑脚看到全身」不是错觉；补 `run.py limbprobe` 与 `skill_cmd_check.py` 两道对账。 | 现役 | 用户「去看看技能与工具对得上吗，别用的时候 AI 一个图都出不来、明明在绑脚他连发全身」 | 已落地 |
-| **合计** | 278 篇 | 现役 192 · 证据 85 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=278 -->
+| **合计** | 279 篇 | 现役 193 · 证据 85 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=279 -->
 <!-- /auto -->
 
 ## 按用途读
