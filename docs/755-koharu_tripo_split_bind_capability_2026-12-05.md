@@ -293,30 +293,34 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 **留档**：`koharu_skirt_spring3_vrm.glb` 的 inside 配置**作废**（吸附语义锁死裙骨），和服风格应改外部-only。参数联调待用正确测试法（父骨突停测过冲）重做。
 
-### 7.6.8 VRM 登记进 asset.json + 三参联调 v2（12-05 续）
+### 7.6.8 VRM 登记 + 三参联调 v2 + 重力方向翻案（12-05 续）
 
-**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/和服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：
-- `vrm`: 路径（仓库相对）
-- `vrm_mb`: 38.0
-- `vrm_sha`: `0dd2133c25873589eb1fd3fc494c0e7a3731e7ce5da24313f283806fd7e57ae5`
+**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/和服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：`vrm`（路径）/ `vrm_mb`（38.0）/ `vrm_sha`（`0dd2133c25873589e…`）。**登记口径澄清**：成品区仓 `.gitignore` 排除 `*.glb`（12-04 拍板：glb 是 blend 派生物不入库防双源），莲的 vrm 同样未入库——所以是「台账记路径+指纹、文件按需重产」口径，`vrm_inject.py` 一条命令可重跑。spring bone 版暂不登记（配置待定稿），纯 humanoid 版先转正。
 
-**登记口径**：VRM 是 GLB 的派生形态（`vrm_inject.py` 一条命令可重产），但跟莲先例（ADR-001 样板件）走「入库+指纹」口径——VRM 文件进成品区仓、`asset.json` 记指纹，`manifest.py` 的 `files_sha()` 已支持 `vrm` 参数（工具侧已备）。spring bone 版（带裙骨链）暂不登记（inside 配置作废、参数待联调），纯 humanoid 版先转正。
+**三参联调 v2**（正确测试法，外部-only collider）：按 §7.6.7 翻案结论用三测法（滞后/过冲/重力下垂），stiffness×dragForce 12 组（gravity 固定 1.5）：
+- **滞后（lag）**：0.1°-7.8°（stiffness 越大滞后越大）——惯性响应正常。
+- **过冲（overshoot）**：1.4°-4.0°（drag 越小过冲越大）——惯性响应正常。
+- **重力下垂（sag）**：恒 0.0°——曾误判「被 collider 锁死」（见下翻案）。
 
-**三参联调 v2**（正确测试法，外部-only collider）：按 §7.6.7 翻案结论，用「父骨匀速转测滞后 + 父骨突停测过冲 + 静止测重力下垂」三测法，stiffness×dragForce 12 组参数扫描（gravity 固定 1.5 行业口径）。
+**重力 sag=0 翻案（第二次翻案，方向测试法）**：怀疑 sag=0 是物理必然不是 bug——three-vrm 最终姿态 = `(nextTail − position).normalize()`，**骨轴平行的力被归一化整段吃掉**。裙骨静止方向是 +Y 垂直向上（v3 按 mesh 局部 Y 建的链、朝上长），重力 (0,−1,0) 恰好反平行 → 归一化后方向不变 → sag 恒 0 是**恒等式不是约束**。5 组方向变体实测（`gvec_test.mjs`，只调 springMgr.update 避免双更）：
 
-**结果**：
-- **滞后（lag）**：父骨每帧 +1°×30 帧到 30°，裙骨滞后角 0.1°-7.8°（stiffness 越大滞后越大，drag 越大滞后越小）——spring 惯性响应正常。
-- **过冲（overshoot）**：父骨停在 30° 后 60 帧，裙骨最大偏离 1.4°-4.0°（drag 越小过冲越大）——spring 惯性响应正常。
-- **重力下垂（sag）**：**恒 0.0°**——gravityPower=1.5 静止 120 帧裙骨零位移。
+| gravityDir | 8 链平均转角 | 平均方向 | 判读 |
+|---|---|---|---|
+| (0,−1,0) 向下 | 45°（0/180 双值） | — | 反平行骨：0 或 180° 二值（180°=数值退化） |
+| (0,0,±1) | **78.7°** | 精确甩向 ±Z | 垂直到达 |
+| (1,0,0) | **78.6°** | 精确甩向 +X | 垂直到达 |
+| (0,+1,0) 向上 | 0.2° | — | 平行=不动，对照确认 |
 
-**重力失效诊断**：
-- gravityPower=20 时裙骨 180° 翻转（quaternion [0,0,0,1]→[0,0,0,-1]），证明重力力在生效。
-- gravityPower=2/3/5/8 时 sag 仍 0.0°——重力位移被某个约束完全抵消。
-- 外部-only collider 剩 3 个：sphere@node50（r=0.07）+ capsule@node5/11（腿，r=0.055）。裙骨带（z 0.29-0.64）与腿 capsule 空间重叠，重力拉裙骨向下=进球内→collision 推出→抵消。**裙骨初始位置就在 collider 边界上，重力位移太小（0.025/帧）顶不过 collision 回推**。
+**结论三连**：
+1. **重力物理完全正常**，参数生效、方向语义正确（世界空间、不随骨旋转）。sag=0 的根因是**裙骨朝上长**——重力反平行于骨轴。
+2. **v3 裙骨链建向反了**：mesh 局部 Y 向上，链应朝下（重力方向）长。建向修对后 sag 测试才有意义。**这是「裙骨链是死骨」的又一变体：骨在、通道通、参数对，但几何建向与物理语义相反**。
+3. **v2/v3 的 lag/overshoot 读数是四元数点积口径**（`abs(dot)`，转角>90° 时点积失真，78.7° 甩动在点积下会读成别的值）——引擎侧真验收要看网格顶点位移或 world direction 夹角，别用四元数点积读大角度。**跟 `docs/178` gt_2x「两口径分叉」同族**。
 
-**结论**：spring 物理的惯性响应（滞后/过冲）正常，但**重力下垂在和服贴腿设定下被 collider 约束锁死**——裙骨初始就在腿 capsule 边界，重力拉不动。和服风格要裙摆微垂，须：①collider 半径收小/下移（给裙骨留重力空间）②或 gravityPower 提到 20+（但会翻转，不现实）③或接受「和服贴腿无下垂、靠动画驱动摆动」的现状（GLB 侧 walk 已达标，VRM 侧 spring 惯性响应已验证）。
+**双更 bug（测试方法修正）**：`vrm.update()` 内部会调 `springBoneManager.update()`（源码 line 3200），测试里两个都调 = 双倍步长。v2 联调的 12 组读数带了双更（定性结论不变、数值偏大），此后测试只调 `springMgr.update()`。
 
-**留档**：`spring_tune2/` 12 组参数件（外部-only）、`spring_tune_v2.py`（正确测试法脚本）、`spring_tune_v2_test.mjs`（三测法引擎测试）。
+**和服贴腿的正解路线**：裙骨链建向朝下（重力方向）→ sag 自然生效（裙摆贴体重垂感）→ 惯性 lag/overshoot 已在 §7.6.4 A/B 组验证 → 外部 capsule 防穿（§7.6.7）。建向修复 = v3 骨架重导出时把链头尾顺序倒转（skirt_01 在腰、skirt_02 在下摆），动画键跟着换骨名。
+
+**留档**：`spring_tune2/`（12 组参数件）、`gvec_*.glb`（5 组方向探针）、`gvec_test.mjs`（方向测试，world direction 口径）、`spring_tune_v2.py`。
 
 # 复现
 
