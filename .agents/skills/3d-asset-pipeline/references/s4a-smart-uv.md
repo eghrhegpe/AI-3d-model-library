@@ -11,6 +11,8 @@
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
   在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
 - **拆分件 / 多部件模型不走本卡**：网页版 Smart UV 面向单网格，多部件模型入口不可用/易灰
+- **「拆过的件」仍带 UV**：本地分离（连通域 / 按材质）保留 UV 层，只是整模图集按件摊薄、单件有效 texel 变低；
+  「拆分件不展 UV」说的是 S4b 云拆件（入口不给多部件展 UV，见 docs/730），不是「拆开就没有 UV」。
   （用户实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；S4b 拆分补全后
   **直接进 [s5a-texture-first](s5a-texture-first.md) 贴图**，不要为了「补 UV 闸」合并回整模重走一遍。
 
