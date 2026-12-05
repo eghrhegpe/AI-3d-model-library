@@ -304,7 +304,7 @@
 | [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
 | [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | **同一件事只留一个判据**——`split_audit` 曾自带一套阈值（4 件/3 材质/0.40）与 `split_gate` 的 G1–G6（8 件/3 材质/0.45）打架，现已改为薄封装；… | 现役 | 本机实跑（四件 `split` 重测、链接校验脚本） | 12-06 建 |
 | [`794-doc_audit_2026-12-06.md`](794-doc_audit_2026-12-06.md) | 对 `789`–`793` 与 `rig-binding` 八件做四层审计（引用 / 命令 / 数字 / 结论），引用层 13 文件 0 断链、53 条命令 0 漏登记；… | 现役 | 本机实测（`/tmp/sl/docaudit.py` 引用校验、53 命令 `--help` 冒烟、`split`/`splitgate`/`status` 实跑、`reports/split/*.json` 对账） | 已落地 |
-| [`795-authority_map_2026-12-06.md`](795-authority_map_2026-12-06.md) | 判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。 | 现役 | 本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`gates.md` 已改为零数值） | 已落地 |
+| [`795-authority_map_2026-12-06.md`](795-authority_map_2026-12-06.md) | 判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。 | 现役 | 本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`u1-split-gates.md` 已改为零数值） | 已落地 |
 | [`796-guard_orchestration_2026-12-06.md`](796-guard_orchestration_2026-12-06.md) | `status` 是按资产一行的（红/黄也是资产属性），而文档 lint、入口收敛、口径复述是**全仓属性**；硬接进红黄列会变成「每行都一样的列」，第二次就得为它写特判。所以单开 `guard`：注册表 → 逐个跑 → 一张总表 → 聚合退出码，`status` 页脚只读它的缓存。 | 现役 | 用户「接入的指令有点恐怖、缺编排流思路」；本机实跑（`guard` 全量 30s，`status` 页脚读缓存） | 已落地 |
 | [`797-script_count_semantics_2026-12-06.md`](797-script_count_semantics_2026-12-06.md) | `toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `__init__.py` 和 `_`/`.` 前缀的临时件）；… | 现役 | 用户「生成加绑定应该用不上 260 个脚本，怎么统计的」；本机实测（`_scripts()` 读源码、按 `TOOLS`/`__main__`/import 分桶） | 已落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
@@ -332,8 +332,9 @@
 | [`1021-pose_list_pure_core_2026-12-06.md`](1021-pose_list_pure_core_2026-12-06.md) | `renderPoseList` 里「排序 / 分档 / 行字段」是纯算术，却混在 innerHTML 与事件绑定之间——改一个阈值就得开浏览器肉眼对齐；把这三件事外移到 `js/pose_rows.js`，阈值边界由 node 单测钉住，DOM 装配原地不动。 | 证据 | 本机实测（`pose_rows.test.mjs` 16 条 + `viewer_contract_check.py --fixture` 全通过） | 已落地 |
 | [`1022-技能工具对账_部位特写探针_2026-12-05.md`](1022-技能工具对账_部位特写探针_2026-12-05.md) | 技能包里的 56 个子命令全部对得上（22 个在用），但**旧渲染工具全是全身取景**——「绑脚看到全身」不是错觉；补 `run.py limbprobe` 与 `skill_cmd_check.py` 两道对账。 | 现役 | 用户「去看看技能与工具对得上吗，别用的时候 AI 一个图都出不来、明明在绑脚他连发全身」 | 已落地 |
 | [`1023-stats_rows_pure_core_2026-12-06.md`](1023-stats_rows_pure_core_2026-12-06.md) | `renderStats` 的 12 行里有 5 个判据（结构模式后缀 / gate 口径差 0.05 / 接缝最坏「全量 vs 仅样本」/ 清单有却 0 跑成 / `posed_positions` 计数）夹在 innerHTML 模板里，只能开浏览器比对；… | 证据 | 本机实测（`stats_rows.test.mjs` 26 条 + `viewer_contract_check.py --fixture` 全通过） | 已落地 |
-| **合计** | 280 篇 | 现役 193 · 证据 86 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=280 -->
+| [`1024-anonymous_asset_guard_2026-12-06.md`](1024-anonymous_asset_guard_2026-12-06.md) | 主仓根冒出一个未跟踪的 `work/`（三只临时 `.blend`），`_is_asset_dir` 见顶层有模型文件就判成资产，于是账里多了一条 `{dir:'work', asset_id:'-', status:null}`——它同时弄红 schema 快照两条，并把短名 `work` 塞进规则 25 名字表，… | 证据 | 本机实测（`run.py status .` 复现 + `test_snapshot_has_no_anonymous_asset` 守卫 + 回归 239 条） | 已落地 |
+| **合计** | 281 篇 | 现役 193 · 证据 87 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=281 -->
 <!-- /auto -->
 
 ## 按用途读
