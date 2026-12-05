@@ -74,9 +74,33 @@ python _rigcheck/viewer_a11y_check.py          # 期望默认 丛雨
 
 另外 10 个脚本都跑了 `--help`（argparse 构造期就会求值默认值，等于把派生链真跑了一遍），全部 rc=0。
 
-## 六、验收与余量
+## 六、歧义与跨工程：这三处现在会「说出来」
 
-- `toollint/hardcoded-asset-name：新增 0 / 存量 43`（54 → 43）
-- `toollint/index：254 个脚本 / 未挂 0`（新增 `target_pick.py` 已挂 `016`）
-- 回归 226 → **230**
+派生目标 + 数据搬家带来两个真实风险，都在这一轮补了守卫：
+
+**① 歧义（同一性质有两件满足）**。`max_parts` 原来直接 `max()` 取第一个，两件零件数一样多时默认目标会无声漂移。现在并列就拒绝：
+
+```
+SystemExit: 零件数并列最多：甲、乙 —— 有歧义，请显式 `--asset`
+```
+
+`first_multi_outfit` 仍然带顺序依赖（取 `assets[]` 里第一件），这是**有意的**：`status_scan` 的输出顺序稳定，且 `--explain` 会把「共 N 件满足、选了第一件」打出来，换库后第一件事就是跑它看。
+
+**② 跨工程/跨 cwd（选到另一个库的资产）**。根定位顺序固定，且每一步都写明：
+
+```
+RIGCHECK_ROOT=<资产库根>   →  工具仓所在库（<lib>/_rigcheck/target_pick.py）  →  从 cwd 往上找
+```
+
+第二顺位是关键：工具仓住在库里时，从任意 cwd（CI、计划任务、别的目录）调用都落在同一个库——不会因为 cwd 换了就换库。派生不出时错误里列出「找过：…」并提示 `RIGCHECK_ROOT`，不猜。
+
+**③ 配置键随改名失效（跨工程最阴的一种）**。`configs/tripo_pipeline.json` 的键是资产全名，脚本按 `--asset <全名>` 取配置：改名之后旧键**永远不会被读到**——那件资产看着还在表里，其实每次都被跳过，不报错也没有读数。新增 `toollint/tripo-config：漂移 N`：键不在当前 `status.json` 里就红。
+
+**④ 顺带修了规则 25 本身的「判据随数据变」**。名字表从 `status.json` 派生，数据一加名字（今天兄弟会话把 `和服` 等旧名写进资产），存量代码里**一行没动**的字面量会突然多匹配——按「每文件 N 处」冻结就会假红。改成**按字面量计数**冻结（`name_lint_baseline.FROZEN`：`{文件: {字面量: 允许次数}}`）：同一行原地不动永不红，多写一遍、改一个字、新写一条才算新增。
+
+## 七、验收与余量
+
+- `toollint/hardcoded-asset-name：新增 0 / 冻结 45`（口径改为按字面量；`toollint/tripo-config：漂移 0`）
+- `toollint/index：258 个脚本 / 未挂 0`（`target_pick` / `name_lint_baseline` / 兄弟会话的 `split_audit` 三件均已挂 `016`）
+- 回归 226 → **237**
 - 余下 43 处 / 13 文件：`batch_shots_backfill`(16，退役前先跑它自己的 dry-run：默认不渲图，逐件看 `shots_<stem>/<stem>_front.png` 在不在盘上，全 SKIP 才叫补完了。**别看账仓**——账仓 `.gitignore` 是 `*.png`，位图工件本来就不入库，「库里没有」推不出「没渲」)、`asset_facing_sheets`(4)、`vtabs_config_check`(5)、`uv_hot_check`(2)、`graft_summary`(2)、`hy31_bind_lab`(2)、`inspect_koharu`(3)、`batch_*` 之外的一次性件若干、以及 `run.py` 的 `ASSET_SEG`（资产短名 → 文档百位段，属于文档编号惯例，暂时保留）。
