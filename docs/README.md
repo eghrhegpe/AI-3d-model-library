@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->252<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->253<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -295,7 +295,7 @@
 | [`784-arm_segment_density_2026-12-05.md`](784-arm_segment_density_2026-12-05.md) | 把骨轴 85mm 内的顶点按「上臂 / 前臂 / 手」分开数，丛雨上臂 433（L）/929（R）、前臂 **29/52**、手 34 起；方位桶显示上臂只占半边（`[##........##]`），右侧 0.92、左侧 0.33——**手臂不是没有，是只建到肘，且只建了一半方位**。 | 现役 | 本机实测（Blender 5.2.5 headless；`run.py cover --profile` 桶串 + 分段染色渲染） | 现役 |
 | [`785-arm_repair_playbook_2026-12-05.md`](785-arm_repair_playbook_2026-12-05.md) | 丛雨 `DEF-hand` 骨长 **198.7mm**，芦花只有 **57.0mm**——差 3.5 倍，这才是「手周围没点」和「借来的手变大 3.5 倍」的同一个根因；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror.py`、`transfer.py`、`export_hand.py`；补件件 `/tmp/sl/congyu_mir.blend`、`congyu_borrow.blend`） | 现役 |
 | [`786-self_repair_no_borrow_2026-12-05.md`](786-self_repair_no_borrow_2026-12-05.md) | 只用丛雨本件，把右上臂镜像到左边（`upper_arm.L` 0.33→**0.92**），并用「五指骨质心」重摆 `DEF-hand`（198.7mm→**107.7mm**、方向转了 **61.7°**、缩放 0.542），`hand.L` 0.42→**0.67**，EXPOSED 12→**9**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/selfrepair.py`，产物 `/tmp/sl/congyu_self.blend`） | 现役 |
-| [`787-leg_mirror_and_floor_2026-12-05.md`](787-leg_mirror_and_floor_2026-12-05.md) | 右腿镜像（55mm 内 1,429 顶点）让 `shin.L`/`foot.L` 0.42→**1.00**，EXPOSED 9→**6**；剩下只有两条前臂（本件双侧无线）+ 两节被前襟半包的 spine。本件自修终点。 | 现役 | 本机实测（`mirror_leg.py`，产物 `congyu_self_leg.blend`） | 现役 |
+| [`787-leg_mirror_and_floor_2026-12-05.md`](787-leg_mirror_and_floor_2026-12-05.md) | 把右腿（`thigh/shin/foot/toe` 轴 55mm 内，1,429 顶点 / 2,355 面）镜像到左侧，`shin.L` 0.42→**1.00**、`foot.L` 0.42→**1.00**，EXPOSED 从 9 降到 **6**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror_leg.py`，产物 `/tmp/sl/congyu_self_leg.blend`） | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -313,8 +313,8 @@
 | [`1013-autorig_unirig_skintokens_eval_2026-12-05.md`](1013-autorig_unirig_skintokens_eval_2026-12-05.md) | 这两套都不是 p2 交付件的直接产地（产出是变形骨架+权重，没有 IK/控制器，骨名也不属 73 DEF 家族）；但它们**唯一有价值的部位是骨架预测**——可以顶掉 ARP 那一步 AI，把「关节摆在哪」从付费 exe 换成开源模型。… | 现役 | HuggingFace 文件清单与 Space 运行时 API 实测 + 两个仓库 README + 本机环境读数 | 12-05 建；仅完成可行性判定，未在真实 GPU 上跑过（见 §七 置信度） |
 | [`1014-hardcoded_asset_name_gate_2026-12-05.md`](1014-hardcoded_asset_name_gate_2026-12-05.md) | `docs/773` 轴 2 的病根不是「有人写了名字」，而是**没有一条能自动判「这个文件该不该出现具体名字」的规则**——于是官方设定集推翻服装名时，只能靠人搜一遍（`docs/772` 就是这么过的）。现在这条规则有了：判据从 `status.json` 派生，只罚增量。 | 证据 | 本机实测（`toollint` 全量扫 + 注入反证 + 215 条回归） | 已落地（规则 25，`toollint/hardcoded-asset-name`） |
 | [`1015-tripo_exception_table_2026-12-05.md`](1015-tripo_exception_table_2026-12-05.md) | `docs/1014` 把「写死名字」的闸门立起来了，但那 77 处不是垃圾，是**一张还没搬进数据的资产例外表**。这一步把最大的一块（Tripo 线的 `anim` / `sym` 两腿，17 处）搬进 `configs/tripo_pipeline.json`，并用快照测试把「一个字符都不许变」钉住。 | 证据 | 本机实测（重构前 AST 抽表 + 快照测试 + bpy 桩跑通路径 + 253 脚本 toollint + 221 条回归） | 已落地（第一块；余下 59 处见 §四） |
-| **合计** | 261 篇 | 现役 181 · 证据 80 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=261 -->
+| **合计** | 262 篇 | 现役 182 · 证据 80 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=262 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -338,7 +338,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->252<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->253<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
