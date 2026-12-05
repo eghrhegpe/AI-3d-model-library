@@ -40,7 +40,7 @@
 | Retopo 重拓扑（可选） | 用户 | **默认跳过**：动拓扑 = 换网格；除非面数超 Smart UV 上限 |
 | 智能展 UV + Retry | 用户 | Retry 布局最多 3 次（付费档；免费 2 次，2026-12 当期政策以页面为准）；Save 前盯「超宽袖 / 长裙内侧与身体是否糊成一块 UV」 |
 | **Save 后导出 UV-only 件** | 用户 | **本卡硬性动作**：导出 GLB（优先）或 OBJ，文件名带 `-uv`；**不要点 Texture** |
-| 归档 / 命名 / 四同步 | AI | 见 [s3.5-export-naming](s3.5-export-naming.md) |
+| 归档 / 命名 / 四同步 | AI | 见 [export-naming](export-naming.md) |
 | `uv_peek` / `glb_uv_peek` 读数 | AI | 布局验收的**正式判据**；截图只作史料 |
 | 下游交接 | AI | 读数过闸后才把用户送去 [s5a-texture-first](s5a-texture-first.md) |
 
@@ -181,7 +181,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 - **UV-only 件已落盘本地**（GLB/OBJ，文件名带 `-uv`）；
 - **本地读数过闸**：`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0`，overlap/岛数已记录并解释；
 - 读数 JSON 路径已写进资产 `说明.md` / `S3.5检查.json`；
-- 归档命名已按 [s3.5-export-naming](s3.5-export-naming.md) 处理。
+- 归档命名已按 [export-naming](export-naming.md) 处理。
 
 四项缺一 → 留在本卡，**不得进入贴图**。
 

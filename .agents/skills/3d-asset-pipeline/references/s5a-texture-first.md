@@ -28,7 +28,7 @@
 | Edit / Magic Brush | 用户 | 只作用于当前视角覆盖的表面；背面要转过去单独修 |
 | Remove Lighting | 用户 | 按用途选开/关；两版都想要就出两版 |
 | 导出模型 + 贴图 | 用户 | GLB 优先；素模交换用 OBJ；FBX 只在引擎点名时导 |
-| 归档 / 命名 / 四同步 | AI | 见 [s3.5-export-naming](s3.5-export-naming.md) |
+| 归档 / 命名 / 四同步 | AI | 见 [export-naming](export-naming.md) |
 | 本地复读 | AI | `glb_uv_peek` + `glb_texture_peek`；贴图 PBR 槽位/尺寸/2 的幂/外链闭合 |
 
 ## 出发前 AI 必须确认的三件事
@@ -51,7 +51,7 @@
 3. 需要 PBR 就生成四件套：**Base Color / Normal / Roughness / Metallic**。
 4. **Edit / Magic Brush** 只作用于当前视角覆盖的表面；背面要转过去单独修，不能指望一次刷完整圈。
 5. 保留 **Remove Lighting 开 / 关两版**贴图：前者作平整底色，后者补回细节，供 S5 叠加手绘质感。
-6. 导出模型 + 贴图，按 [s3.5-export-naming](s3.5-export-naming.md) 归档改名。
+6. 导出模型 + 贴图，按 [export-naming](export-naming.md) 归档改名。
 7. **本地复读**（落盘后立刻跑，别等用户催；读数与岛分色图落 `reports/uv/<资产>/`，控制台 UV 页直接可见）：
    （`<资产>` = 资产目录名，如 `千恋万花-丛雨`；下同——反引号围栏内照抄替换，别在 shell 里保留尖括号）
    ```cmd

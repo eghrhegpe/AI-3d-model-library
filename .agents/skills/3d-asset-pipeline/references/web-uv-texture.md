@@ -33,7 +33,7 @@ UV Retry 窗口已关、积分已烧。
 | **A 整模** | [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md) | 单网格；白模出口硬闸 5 条 | UV 读数过闸 + UV 件落盘 → 贴图落盘 |
 | **B 拆分** | [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md) | 部件清单/边界/封闭检查过 | 贴图落盘；**不要求 UV 读数** |
 
-共用：[s3.5-export-naming](s3.5-export-naming.md)（归档命名四同步）。
+共用：[export-naming](export-naming.md)（归档命名四同步）。
 上游：[s3-white-model-check](s3-white-model-check.md)（白模出口硬闸）。
 本地精修 / 图集 / 反投 / 减面：[s5b-texture-patch](s5b-texture-patch.md)。
 
@@ -62,7 +62,7 @@ UV Retry 窗口已关、积分已烧。
 | 硬前提 | 按段拆；UV 级在 UV 卡，贴图级在贴图卡 |
 | 逐步操作 | 按段拆 |
 | 多版 UV 包对比 / 截图回复口径 | [s4a-smart-uv](s4a-smart-uv.md) |
-| 下载归档命名闸门 | [s3.5-export-naming](s3.5-export-naming.md) |
+| 下载归档命名闸门 | [export-naming](export-naming.md) |
 | 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
 | 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s5a-texture-first](s5a-texture-first.md) |
 | 拆分件与 UV 的关系 | [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) + [s4b-cloud-split](s4b-cloud-split.md) |

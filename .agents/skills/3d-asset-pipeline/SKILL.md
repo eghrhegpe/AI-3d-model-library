@@ -45,7 +45,7 @@ agent_created: true
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S4a 网页 UV** | [s4a-smart-uv](references/s4a-smart-uv.md) |
 | 整模 UV 已过闸，或**拆分件已完成（跳过 UV）**，要出首版贴图 / PBR | **S5a 网页贴图** | [s5a-texture-first](references/s5a-texture-first.md) |
-| 网页导出件改名归档、四处引用同步 | S3.5c 归档 | [s3.5-export-naming](references/s3.5-export-naming.md) |
+| 网页导出件改名归档、四处引用同步（UV 件/贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
 | 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
@@ -57,7 +57,9 @@ agent_created: true
 > **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）、修补卡 → `S5b`。
 > 正文里裸写的 `S3.5` 指迁移前阶段，映射见 `docs/003`。规矩：数字＝顺序，字母＝并列，不再出现小数号。
 > **U 车道（2026-12-06 已迁）**：`S2 拆件 → U1`、`S3 绑骨 / S4 权重 → U2`、`S5 动作 → U3/U4`、`S6 验收不变`、`S4.5 → 外线 Tripo`。
-> **仍未迁**：裸写 `S3.5` 190 处、`S3.5c 归档` 3 处（待并入 S6）。
+> **横切卡不带号**：导出归档命名原 `S3.5c`，既不属 UV 也不属贴图，改 `export-naming.md` 放进横切。
+> **仍未迁**：裸写 `S3.5` 190 处。
+> **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 
 ## 全阶段共用的八条硬闸（违反即停）
 
@@ -146,7 +148,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s4a-smart-uv.md](references/s4a-smart-uv.md) — **S4a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
 - [s4a-uv-area-budget.md](references/s4a-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
 - [s5a-texture-first.md](references/s5a-texture-first.md) — **S5a 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
-- [s3.5-export-naming.md](references/s3.5-export-naming.md) — **S3.5c 归档命名**：规范 stem / 四处引用同步
+- [export-naming.md](references/export-naming.md) — **导出归档命名（横切，不带号）**：规范 stem / 四处引用同步
 - [s4b-cloud-split.md](references/s4b-cloud-split.md) — **S4b 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
 - [head-part-texture.md](references/head-part-texture.md) — **S4b-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
 - [u2-bind-pointer.md](references/u2-bind-pointer.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/u2-bind-core](../rig-binding/references/u2-bind-core.md)
