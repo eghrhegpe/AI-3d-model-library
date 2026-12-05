@@ -292,7 +292,7 @@
 | [`781-generated_block_gate_2026-12-05.md`](781-generated_block_gate_2026-12-05.md) | 今天三次 CI 红里两次是「生成块漂了」——`docs/README.md` 的索引、`docs/016` 的工具计数、根 `README` 的计数。它们全是 `<!-- auto:xxx -->` 生成物，却一直只在本机 `doctor` 里拦。… | 证据 | 本机实测（argparse 报错复现 + 干净树五仓复验 + 210 条回归 + CI 47526151279 之后的实测漂移） | 已落地 |
 | [`782-bone_cover_azimuth_2026-12-05.md`](782-bone_cover_azimuth_2026-12-05.md) | `bone_inside` 判丛雨 `DEF-hand.L` 在皮内 −231.4mm→OK，而同一根骨半径 50mm 内 0 顶点、26 向射线 19 向打空；… | 现役 | 本机实测（Blender 5.2.5 headless；`run.py cover`，四件 73 根 DEF 骨，细骨跳过） | 现役（`inside` 的距离判定降级为参考） |
 | [`783-arm_skin_patch_and_walkfix_2026-12-05.md`](783-arm_skin_patch_and_walkfix_2026-12-05.md) | 脚本沿骨链扫一个椭圆管（72 顶点）补上去，丛雨左臂 cover 从 0.42/0.08 变 1.00/0.92/1.00、`--walk arm` 的 w 从 0 变 **0.92–0.99**；… | 现役 | 本机实测（Blender 5.2.5 headless；`_rigcheck/bone_solid.py` 修正 + `/tmp/sl/patch.py` 合成管；补皮件 `/tmp/sl/congyu_patch.blend`） | 现役 |
-| [`784-arm_segment_density_2026-12-05.md`](784-arm_segment_density_2026-12-05.md) | 「看起来有手臂」是对的但只到肘：上臂 433/929 点、前臂 **29/52**、手 34 起；方位桶 `[##........##]` 显示左上臂只剩两条边。结论收窄为 left_upper_arm_half_shell / both_forearms_missing / hands_lowpoly 三条。 | 现役 | 本机实测（`run.py cover --profile` 桶串 + 分段染色） | 现役 |
+| [`784-arm_segment_density_2026-12-05.md`](784-arm_segment_density_2026-12-05.md) | 把骨轴 85mm 内的顶点按「上臂 / 前臂 / 手」分开数，丛雨上臂 433（L）/929（R）、前臂 **29/52**、手 34 起；方位桶显示上臂只占半边（`[##........##]`），右侧 0.92、左侧 0.33——**手臂不是没有，是只建到肘，且只建了一半方位**。 | 现役 | 本机实测（Blender 5.2.5 headless；`run.py cover --profile` 桶串 + 分段染色渲染） | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -308,8 +308,9 @@
 | [`1011-asset_library_gaps_2026-12-05.md`](1011-asset_library_gaps_2026-12-05.md) | 服装目录名与参考图文件名已经对齐官方设定集，剩下的问题分两类——**素材缺口**（官方有、库里没有）和**台账缺口**（有目录、没登记），都不是改名能解决的。 | 现役 | `docs/1010`（命名对照）、六份 `设定集/服装对照.md`、`run.py layout` / `ref_audit` / `doctor` 当次读数 | 12-05 建 |
 | [`1012-unicorn_rebind_p2_runbook_2026-12-05.md`](1012-unicorn_rebind_p2_runbook_2026-12-05.md) | 交付件字节已在 12-03 清仓时真丢，必须重出；p2 线素材齐全、45.8k 底模与 `121` 读数逐项对上，重跑即可，高精度线（1.43M tri）弃用。 | 现役 | Linux 云主机实跑（Blender 5.3 bpy 模块，无头）+ `docs/121` 基线 | 12-05 建；metarig 摆位需 ARP AI，当前环境缺，见 §二 |
 | [`1013-autorig_unirig_skintokens_eval_2026-12-05.md`](1013-autorig_unirig_skintokens_eval_2026-12-05.md) | 这两套都不是 p2 交付件的直接产地（产出是变形骨架+权重，没有 IK/控制器，骨名也不属 73 DEF 家族）；但它们**唯一有价值的部位是骨架预测**——可以顶掉 ARP 那一步 AI，把「关节摆在哪」从付费 exe 换成开源模型。… | 现役 | HuggingFace 文件清单与 Space 运行时 API 实测 + 两个仓库 README + 本机环境读数 | 12-05 建；仅完成可行性判定，未在真实 GPU 上跑过（见 §七 置信度） |
-| **合计** | 256 篇 | 现役 178 · 证据 78 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=256 -->
+| [`1014-hardcoded_asset_name_gate_2026-12-05.md`](1014-hardcoded_asset_name_gate_2026-12-05.md) | `docs/773` 轴 2 的病根不是「有人写了名字」，而是**没有一条能自动判「这个文件该不该出现具体名字」的规则**——于是官方设定集推翻服装名时，只能靠人搜一遍（`docs/772` 就是这么过的）。现在这条规则有了：判据从 `status.json` 派生，只罚增量。 | 证据 | 本机实测（`toollint` 全量扫 + 注入反证 + 215 条回归） | 已落地（规则 25，`toollint/hardcoded-asset-name`） |
+| **合计** | 258 篇 | 现役 179 · 证据 79 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=258 -->
 <!-- /auto -->
 
 ## 按用途读
