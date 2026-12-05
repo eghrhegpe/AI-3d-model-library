@@ -63,10 +63,21 @@ root 下再补 `--no-sandbox --disable-dev-shm-usage`。加完后本机实测四
 | 步骤 | 内容 | 判红条件 |
 |---|---|---|
 | 前端依赖 | `npm pack three@0.187.0` → 拷 `three.module.js` + `three.core.js` + `OrbitControls.js` 到 vendor/ | 解包缺件 |
-| 真浏览器冒烟 | `pip install -r requirements-ci.txt` + `viewer_contract_check.py --boot-only` | 四项任一红（runner 自带 chrome，`find_browser` 从 PATH 命中） |
+| 真浏览器冒烟 | `pip install -r requirements-ci.txt` + `viewer_contract_check.py --boot-only` | 四项任一红（runner 自带 chrome，候选表命中） |
 | JS 单测 | `for f in defect_viewer/js/*.test.mjs; do node "$f"; done` | 任一测试件非 0 |
 
 r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增），漏拷的表现是**静默无 window error**——这是本机踩过的第一个坑，写进 CI 注释。
+
+### 5.1 四轮实跑：每一轮都只暴露一个问题（12-05）
+
+| 轮 | 结果 | 暴露的事实 | 处置 |
+|---|---|---|---|
+| #1 | 红在 boot，注解只有 `exit code 1` | stderr 走 `DEVNULL`，日志要登录才看得到——**报错不指路**，正是本仓一直在骂的那种 | stderr 落盘 + 报错带路径/版本/末 20 行；CI 步骤失败时把末 30 行 `::error::` 钉进注解 |
+| #2 | 同上，但注解说清了 | runner 上 `find_browser` 命中 `/usr/bin/microsoft-edge 158.0.4370.45`：dbus 刷屏、CDP 20s 不就绪。**Edge 不该排第一** | 候选表改为「全部候选逐个尝试」，Chrome 系优先、Edge 垫底；全失败时聚合归因 |
+| #3 | boot **过**，toollint 红 | `docs/756` 悬空 + `docs/016` 未挂 `pack_textures` —— 因为**只推了工具仓**，CI 的 `main/` 拉的是旧主仓 | 主仓一并推到 `c2d2f36`；`pack_textures` 补登 `rigcheck_tools.TOOLS` |
+| #4 | 见下 | 布局 B 的第一个真实副作用：**工具仓绿 ≠ 组合绿** | 跨仓引用（docs 编号、TOOLS 台账）必须两边一起推 |
+
+**#3 的教训值得单列**：CI 验的是「四仓组成的那棵树」，不是「工具仓这一个仓」。任何跨仓指针（`docs/NNN` 引用、`TOOLS` 台账 ↔ `docs/016`）只要主仓没推，CI 就会红在看似无关的地方。这也解释了为什么 #3 之前本地 `toollint` 一直是绿的——本地那棵树的 `docs/` 早就有了。
 
 ## 六、留白（明确没做）
 
