@@ -382,6 +382,27 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 **留档**：`koharu_skirt_chain_v6.glb`、`reparent_v6.py`（含翻车版逆矩阵已修）、`spine_motion.mjs`/`spine_rot.mjs`（驱动源量测）、`v5_swing.mjs`（摆动极差读数）。
 
+### 7.6.12 坐姿穿模专项（12-05 续，#1464 盲区销账）
+
+**方法**（`sitting_clip.mjs`，three-vrm 无头）：摆坐姿（thigh 绕本地 X −90° 前抬、shin +90° 相对下折，shinL 世界高度 0.329→0.557 确认生效）→ spring 180 帧稳定 → **CPU 蒙皮**采样裙带 50,494 顶点（`skinIndex`/`skinWeight` + `skeleton.boneInverses`，别用引擎蒙皮——headless 下 GPU 采样拿不到），逐点量到腿 capsule（thigh 头→shin 头 r=0.06、shin 头→foot 头 r=0.055）的点到线段距离，<r−5mm 判穿入。
+
+**读数**：
+
+| 姿态 | 穿入顶点数 | 最大穿入 |
+|---|---|---|
+| 站姿（裙摆裹腿基线） | 5,068 | 3.15cm（calfR） |
+| **坐姿** | **0** | **0** |
+
+**判读**：
+1. **坐姿 0 穿入 = #1464 盲区销账**：倒挂链（§7.6.9）+ 外部 capsule 防穿（§7.6.7）+ 链根挂 DEF-spine（§7.6.11）三件套下，坐下时裙摆垂进两腿之间、不穿腿。这是 three-vrm #1464 报告的场景（坐姿裙摆穿模），本件没复现。
+2. **站姿 5,068 点「穿入」不是缺陷**：和服长裙摆静止时就裹在腿外（capsule 是腿的粗化包络），3.15cm 最大穿入=面料贴腿的常态，量级也合理（裙摆带宽 ~15cm vs 腿包络 r=5.5cm）。**别把裹腿误读成穿模**——判据应是「面料面穿进腿面内部」，capsule 包络测的是「顶点进腿骨影响域」。
+3. **CPU 蒙皮坑（新）**：three 的 GLTFLoader 蒙皮属性名是 `skinIndex`/`skinWeight`（不是 joint/weight）；headless 下没有渲染 pass，顶点要手算 `Σ w_i · boneWorld_i · IBM_i · rest`；未加权的裙带顶点算出来在原点（`[0,0,0]` 样本），量测前先过滤权重和>0 的顶点。
+4. **v6 重挂后 skin 一致性**：v6 把 skirt_01 从 armature root 重挂到 DEF-spine（§7.6.11），skin 的 inverseBindMatrices 是 v3 绑定态算的——**rest 姿态下逐骨世界矩阵不变=蒙皮结果不变**（已验证），但**引擎侧蒙皮跟 spring 物理是两套读数**：本表 CPU 蒙皮只测「骨姿态带动面料」，spring 的裙骨惯性摆动不进蒙皮链（skirt_01/02 有权重顶点会被 CPU 蒙皮带走，但物理态下的额外甩动要 GPU 蒙皮+渲染才能看见）——**观感级验证仍归用户渲染确认，AI 不出观感结论**（`docs/1007` 口径）。
+
+**待办清空**：v6 正稿的四层（链几何/防穿/真动画/驱动源）+ 引擎验收 + 坐姿专项全通。asset.json 已登记 `vrm_spring` 三键（§7.6.11 用户拍板落地）。
+
+**留档**：`sitting_clip.mjs`（坐姿穿模量测）、`pose_diag.mjs`（姿态生效确认）。
+
 # 复现
 
 ```powershell
