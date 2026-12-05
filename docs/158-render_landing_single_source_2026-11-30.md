@@ -28,7 +28,7 @@
 | S1 变体 | `reports/<资产>_parts/` | part_color 分色 front/q34/right/back + meta | 封面主图 `cover`、变体页、分件页 |
 | S1–S2 分件 | `reports/part/<资产>/` | `*_parts.json` | 分件页 |
 | S2–S3 形变 | `reports/defect/<资产>/` | `defect_*.json` + 超线边 | 形变页 |
-| S4 动作 | 无独立落点（不改） | 逐帧读数在 `anim_summary`；序列帧在 `reports/anim_video/`（非「最坏形变专图」） | 动作页 |
+| S4 动作 | 无独立落点（不改） | 逐帧读数在 `anim_summary`；序列帧在 `reports/anim_video/`（已出库，按 docs/219 料不进库）（非「最坏形变专图」） | 动作页 |
 | S5 贴图 | `reports/uv/<资产>/` | `*_uv.json`；预览为运行时 canvas 绘制，无 PNG | 贴图页 |
 | S6 出库 | 资产目录内 | 交付 GLB，不走 reports | 台账指针 |
 

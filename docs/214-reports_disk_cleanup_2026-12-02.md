@@ -13,7 +13,7 @@
 | 动作 | 量 | 判据（动手前实测） |
 |---|---|---|
 | 删 `reports/_graft_lian.blend1` | 162 MB | Blender 崩溃自动备份，全仓 grep 零引用；`.gitignore` 早有 `*.blend1` |
-| 删 `reports/anim_video/` 5 组帧序列 | 200.8 MB | 逐组校验**同名 `.gif` 与 `.mp4` 都在盘**才删；247 MB → 54 MB |
+| 删 `reports/anim_video/`（已出库，按 docs/219 料不进库） 5 组帧序列 | 200.8 MB | 逐组校验**同名 `.gif` 与 `.mp4` 都在盘**才删；247 MB → 54 MB |
 | 迁 4 个 ARP/graft 大件 → `legacy/lian_graft/` | 417 MB 移出 reports | 有工具链依赖（`graft_summary.py` 的 `glb_skin()` 真读 GLB 容器），不能删只能迁 |
 
 **为什么是 5 组而不是 14 组**：见 §三。留下的 11 组（`fangnai_legs_walk_frames` 41png、
@@ -38,7 +38,7 @@
 | 分片说 | 实测 | 后果 |
 |---|---|---|
 | 「anim_video 14 组已合成，帧序列 ≈219 MB」 | **5 组 / 200.8 MB**（逐组按同名 gif+mp4 判） | 若照抄，会删掉 9 组**唯一**视觉证据 |
-| 「根 `reports/e1/` 是空目录」 | **非空**：`fixcheck.json`（该件已按 `docs/219` 出库、**文件已删**）/ `fixcheck_parts.json`（**文件已删**，同因）/ `fixcheck_front.png`（610 KB，mtime 当日 00:33，仍在盘） | 属并行会话在制品；差点被当垃圾 rmdir。**结论仍成立**（`e1/` 至今非空，PNG 还在），只是那两份 JSON 已被清出 |
+| 「根 `reports/e1/` 是空目录」 | **非空**：`fixcheck.json`（该件已按 `docs/219` 出库、**文件已删**）/ `fixcheck_parts.json`（**文件已删**，同因）/ `fixcheck_front.png`（610 KB，mtime 当日 00:33，**当时**仍在盘，此后已出库） | 属并行会话在制品；差点被当垃圾 rmdir。**结论仍成立**（该目录当日非空，PNG 当时在盘），只是那两份 JSON 已被清出 |
 | 「`layout_final.json` 与 `layout_now.json` md5 相同」 | **两文件已不存在**，盘上只剩 `layout_20261128.json` | 该项作废；并行会话在这一小时内自己动过 |
 | 「`_graft_lian.blend1` 162 MB 零引用」 | 属实（169,428,810 B，grep 零命中） | 已删 |
 
@@ -71,7 +71,7 @@
 
 - `joints` ← 报告的 `bones_deform`，GLB 在盘时只作交叉核对（不等则打印告警）；JSON 另存 `joints_glb`。
   **四行历史数逐列不变**（92.70/1,674/479 等全部复核一致），Rigify 行由 `—` 补成 **31**。
-- 新增第 5 行 `current`：数据切片自交付时固化的 `reports/ch_lian_deform.json`（438 = 73 骨 × 6 轴向 ±45°，
+- 新增第 5 行 `current`：数据切片自交付时固化的 `reports/ch_lian_deform.json`（已出库，按 docs/219 料不进库；438 = 73 骨 × 6 轴向 ±45°，
   最坏 DEF-spine Z−45 268.47 mm，与 `asset.json` 同一轮），取 `DEF-{shoulder,upper_arm,forearm,hand,
   thigh,shin,foot,toe}.{L,R}` 16 根 → 96 姿态，**不含 `.001` 拉伸链**（含进去等于换实验）。
 - `fail` 列改从姿态记录现算 `Σ(gt_edge>0)`：先实测四行历史报告的 `failed_poses` 与此式**完全等值**
@@ -91,4 +91,4 @@ _rigcheck/reports/         1.44 GB  →  604 MB
 _rigcheck/legacy/           781 MB  →  1.19 GB   （整目录 gitignore，不进库）
 ```
 git 侧无变化：被删/被迁的四类文件本就被 `reports/*.blend`、`reports/*.glb`、`*.blend1`、
-`reports/anim_video/`、`legacy/` 排除；`git ls-files reports` 前后都是 509 个，无跟踪丢失。
+`reports/anim_video/`（已出库，按 docs/219 料不进库）、`legacy/` 排除；`git ls-files reports` 前后都是 509 个，无跟踪丢失。

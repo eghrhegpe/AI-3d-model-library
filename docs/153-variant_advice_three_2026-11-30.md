@@ -68,7 +68,7 @@
   变体页 4 卡 × 🧊3D 按钮 → 点击后 URL 切到 `tab=defect&data=/api/obj-three?...`、
   缺陷页渲出白模 3D（连通件分色 + 可疑件高亮）；勾两版 → Δ 表 + 建议面板
   （丛雨-和服1 可疑 16/42 件逐件列出，件#3/4 腿-臀非流形 37%/41%、件#23-26 头顶负体积）。
-  截图：`reports/variant_advice_cards.png` / `variant_advice_panel.png` / `variant_three_3d.png`。
+  截图：`reports/variant_advice_cards.png`（已出库，按 docs/219 料不进库） / `variant_advice_panel.png`（已出库，按 docs/219 料不进库） / `variant_three_3d.png`（已出库，按 docs/219 料不进库）。
 - **运行时日记**（`docs/152` 引入的 `window.__vlog`）：本轮最后一条"点击没触发 switchData"
   是**探测方式错误**（`window.D` 在 module 作用域探不到），不是代码问题——用 `location.search`
   复跑全动线即通。这正是 152 加 `__vlog` 的理由：纯前端失败必须有一行可读的日记。

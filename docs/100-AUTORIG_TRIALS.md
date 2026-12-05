@@ -279,7 +279,7 @@ root.x       → Root 0.56, Hips 0.44           # 见下面第三条坑
 |---|---|---|---|---|---|---|
 | 现交付件（Rigify DEF，切 16 等价骨，不含 `.001` 拉伸链） | 73 | 31/96 | 98.65 mm | 129 | **1,544** | 1.54 |
 
-切片源是交付时固化的全量探针 `reports/ch_lian_deform.json`（438 姿态 = 73 骨 × 6 轴向 ±45°，
+切片源是交付时固化的全量探针 `reports/ch_lian_deform.json`（已出库，按 docs/219 料不进库；438 姿态 = 73 骨 × 6 轴向 ±45°，
 最坏 DEF-spine Z−45 268.47 mm，与 `asset.json` 的 `checks.deform_probe` 同一轮）。
 取 `DEF-{shoulder,upper_arm,forearm,hand,thigh,shin,foot,toe}.{L,R}` 16 根 = 96 姿态，与上表协议同形。
 

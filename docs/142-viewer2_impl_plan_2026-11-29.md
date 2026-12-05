@@ -24,7 +24,7 @@
 | 逐件体检 | `part_peek.py`（有 `--json` 旗） | **0 份 JSON**，从未跑过落盘 |
 | 两版 Δ | `obj_diff.py`（run.py `objdiff`，纯文本无 JSON） | **0 份** |
 | UV 读数 | `glb_uv_peek.py`/`uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
-| 逐件渲染 | `part_color.py`（PNG×13 在 `reports/honami_parts/`、`koharu_tripo_parts/`） | 有图**无 meta JSON** |
+| 逐件渲染 | `part_color.py`（PNG×13 原在 `reports/honami_parts/`、`koharu_tripo_parts/`，均已出库，按 docs/219） | 有图**无 meta JSON** |
 | 阶段链 | `status.json`（12 资产，含 pointer/files/versions） | **`refs` 恒 null**（`status_scan.py` 全文不读 refs——一行缺口）；白模目录只有计数 `obj_count` 无路径 |
 | 变体登记 | `119` §五规范 | **零资产执行**；芳乃 4 版平铺 `obj智能拓扑模型（tripo3d-p2）/`，非规范目录 |
 
@@ -149,9 +149,9 @@
   - 治 P4：分件预期页独立（F3）；动作页（F5）段数/最坏 mm 从 `asset.json.anim_probe` 现读＋animdefect 逐帧入口（`gotoDefect` 换数据）；贴图UV 页（F6）`/api/uv` 岛级读数表（UV 岛/texel 中位/最糊岛/2 的幂/判词）＋UV 预览画布迁出 defect（D1 豁免：语义从「defect 辅助」变「贴图主屏」，defect 页去掉 `tUv` 浮层，只留表+画布）。
   - F7 台账合并：总览/进门/数据源/口径 4 子页（ltabs），进门按 `asset` 字段分组（未归属兜底「（未归属资产）」）＋flags/neutral 分色。
   - F10 抽屉「＋新建」：填目录名→`POST /api/new-asset`→`/api/status?force=1`→`?asset=新目录&tab=refimg` 重载直跳素材页（缺槽虚线立刻显示要补什么图）。
-  - `node --check app.js` 过；浏览器走查截图 4 张（素材首屏/变体Δ/分件件表/台账进门分组，`_rigcheck/reports/e4_walkthrough/`）；回归 17/17、doctor（仓库根）docslint/table 0 硬。
+  - `node --check app.js` 过；浏览器走查截图 4 张（素材首屏/变体Δ/分件件表/台账进门分组，`_rigcheck/reports/e4_walkthrough/`（已出库，按 docs/219 料不进库））；回归 17/17、doctor（仓库根）docslint/table 0 硬。
   - 踩坑：① 模块函数没挂 window，走查时只能走真实 rail 点击（`renderUVPane` 直接调会 ReferenceError）；② 中文 URL 手敲 percent-encoding 必翻车，统一 Python urllib 直测；③ part 页路径曾误用资产目录当白模目录，OBJ 实际落 `v.dir`（model_dirs 子目录），已改 `v.dir\\v.name`。
-- [x] **E5 芳乃试点五问走查 + 收口**（2026-11-30）：芳乃 S4 走 S0→S5 全程，五问逐条在页面内得答案或命令（详见 141 §七）。**走查出真堵点**：资产↔defect 匹配断链——芳乃/小春 `asset_id` 是中文目录名（千恋万花-朝武芳乃），与拼音 defect 文件名（`fangnai_*`）互不含 → 旧 `asset_id` 匹配永远落空 → 点形变/动作时 3D 静默残留默认 congyu 数据、animdefect 入口 0 条。热修（工具仓 `2db897b`）：模块级 `matchAssetDefect` 改认**指针 GLB 文件名首段**（`fangnai_sym_animated`→`fangnai`，全树 12 资产实测=defect 前缀），rail 形变点击走 `setAsset(dir,'defect')` 自动载本资产数据；修后点形变 `srcsel=defect_fangnai_obj`、动作页 animdefect 85 帧出数。收口：`run.py doctor`（仓库根）+ 回归 17/17 全绿；141 加 §七、README 两行改「已实施」、走查截图 4 张进 `_rigcheck/reports/e4_walkthrough/`。
+- [x] **E5 芳乃试点五问走查 + 收口**（2026-11-30）：芳乃 S4 走 S0→S5 全程，五问逐条在页面内得答案或命令（详见 141 §七）。**走查出真堵点**：资产↔defect 匹配断链——芳乃/小春 `asset_id` 是中文目录名（千恋万花-朝武芳乃），与拼音 defect 文件名（`fangnai_*`）互不含 → 旧 `asset_id` 匹配永远落空 → 点形变/动作时 3D 静默残留默认 congyu 数据、animdefect 入口 0 条。热修（工具仓 `2db897b`）：模块级 `matchAssetDefect` 改认**指针 GLB 文件名首段**（`fangnai_sym_animated`→`fangnai`，全树 12 资产实测=defect 前缀），rail 形变点击走 `setAsset(dir,'defect')` 自动载本资产数据；修后点形变 `srcsel=defect_fangnai_obj`、动作页 animdefect 85 帧出数。收口：`run.py doctor`（仓库根）+ 回归 17/17 全绿；141 加 §七、README 两行改「已实施」、走查截图 4 张进 `_rigcheck/reports/e4_walkthrough/`（已出库，按 docs/219 料不进库）。
 - **全环节（E1–E5）完工**：工具仓 `51d0ca7`→`9179474`→`5faf82e`→`f7f058b`→`8965771`→`2db897b`；主仓 141/142/README 收口。四条病症 P1–P4 全消解，红线①（viewer 不算指标）③（认 raw 指针）④（结构可写、测量不可写）⑤（置灰显示原因不报错）均守住。
 
 ## 七、R13 代码设计修复补记（2026-11-30）

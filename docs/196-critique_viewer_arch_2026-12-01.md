@@ -114,7 +114,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
   （commit `70e69b8`，`docs/192`），与本轮无关。
 - `viewer_a11y_check.py`：全绿（exit 0）。
 - 浏览器实测：`home_shot.py --tab ledger --q "tab=ledger&sec=crit"` 截图存证
-  `_rigcheck/reports/critique_queue_2026-12-01.png`——队列、筛选、11 列、销账按钮渲染确认。
+  `_rigcheck/reports/critique_queue_2026-12-01.png`（已出库，按 docs/219 料不进库）——队列、筛选、11 列、销账按钮渲染确认。
 
 ## 八、边界与下一轮
 

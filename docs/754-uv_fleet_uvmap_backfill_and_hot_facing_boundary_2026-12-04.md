@@ -45,7 +45,7 @@ python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 
 - API：`/api/uv` 四个资产的新读数均带 `uvmap`；缺图的两条正是白模，符合预期。
 - three：`/api/uvmesh` 抽 3 件（芳乃 4k 33,263 顶点、独角兽 120,000、百可花 65,675）全部出几何。
-- 实机 CDP 1024×768：补图件切到判读行后 uvmap `<img>` 从 null 变 1024×1024 已加载；截图确认 3D 彩色模型 + 岛号圆点正常渲染。截图属料不入库（docs/219），现落点 `_rigcheck/reports/legacy/outfit_scope/uv_fill_verify.png`（12-04 根级散件冻结时移入 legacy）。
+- 实机 CDP 1024×768：补图件切到判读行后 uvmap `<img>` 从 null 变 1024×1024 已加载；截图确认 3D 彩色模型 + 岛号圆点正常渲染。截图属料不进库（docs/219）：原落点 `_rigcheck/reports/legacy/outfit_scope/uv_fill_verify.png`（12-04 根级散件冻结时移入 legacy），现已出库。
 
 # 二、热区底图不能盲目补（边界，未改代码）
 

@@ -159,7 +159,7 @@ const gateAsset = () => curAsset || _urlAsset;
   且 `layers.tDef == true`；读数表 29912 字符可读；`vw-edge-row` 400 行；`__V.setPose(0)` 后 URL 出现 `pose=0`。
   报告落 `_rigcheck/reports/viewer_contract_check.json`（该机读读数按 `docs/219` 已出库、料不进库——可重跑 `python _rigcheck/viewer_contract_check.py --json out.json` 复核）。
 - 静态闸门：`run.py doctor` 的 `viewer_ai_contract` 绿（清单 84/7/5 对齐）。
-- 观感：`_rigcheck/reports/home_shot_congyu_defect.png`（缺陷页，3D 出模型 + 橙色超线边叠加 +
+- 观感：`_rigcheck/reports/home_shot_congyu_defect.png`（已出库，按 docs/219 料不进库；缺陷页，3D 出模型 + 橙色超线边叠加 +
   展开的读数表 + 右侧检查器读数），全幅调试件 `_rigcheck/reports/dbg_defect_panel.png` 已随 `docs/219` 出库、不再在库（它仅由手动 CDP 会话截图产出、无脚本可重跑，「同页全幅」观感以该存活件为参照）。
 
 ## 五、下一轮（未做）：无障碍
