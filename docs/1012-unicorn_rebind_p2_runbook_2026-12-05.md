@@ -86,7 +86,7 @@ blender -b --factory-startup -P _rigcheck\tripo_finale.py -- ^
 
 ## 七、云主机环境备注（bpy 模块模式）
 
-- 跑法：`python -c "exec(open('_rigcheck/xxx.py').read())" -- <args>`；直接 `python xxx.py` 会触发 Blender 的 glog 双初始化崩溃（`InitGoogleLogging() twice`）。
+- 跑法：`python -c "exec(open('_rigcheck/<脚本>.py').read())" -- <args>`；直接 `python xxx.py` 会触发 Blender 的 glog 双初始化崩溃（`InitGoogleLogging() twice`）。
 - 别把 `addon_enable('io_scene_fbx')` 和 `wm.read_factory_settings` 混用（同样会炸）；`fbx_to_obj.py` 自带 factory-reset + 直接 import 是安全组合。
 - 无 GPU 时渲染走 CPU，日志里 `Unable to initialize a Vulkan 1.1 instance` 可忽略，三视图正常出图。
 - 该机内存 4GB / 2 核，只适合前段（认源/出图/bbox），stageB 的 heat、rigify generate 不要放这里跑。
