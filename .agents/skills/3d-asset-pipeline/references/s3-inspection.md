@@ -21,10 +21,10 @@ python _rigcheck\part_peek.py a.obj --compare b.obj
 
 S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 U2 绑骨**：
 
-- S3.5 整模 UV → 贴图：[s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)
+- 整模 UV → 贴图（S4a → S5a）：[s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)
 - S4b 拆分 → 补全：[s4b-cloud-split](s4b-cloud-split.md)
 
-**进 S3.5 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
+**进 S4a/S4b 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
 本地落盘 + 同件 `s3gate` 读数 + 原始件归档 + 局部重试决定 + 分支二选一。
 没有本地读数 = 不许在网页版展 UV。
 

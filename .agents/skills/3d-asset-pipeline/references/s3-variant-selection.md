@@ -3,7 +3,7 @@
 ## 这张卡解决什么
 
 多版生成件里选**加工起点**。选版是 S3 的出口动作，**必须在进 UV 前完成**——
-进了 UV 再换版 = 新版本要重走 S3 → S3.5，旧 UV/贴图作废。
+进了 UV 再换版 = 新版本要重走 S3 → S4a/S4b，旧 UV/贴图作废。
 
 ## 表述规范（docs/717，用户拍板）
 
@@ -62,7 +62,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 
 - 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_fbx / gen_obj`；
 - 未选版版本的可用局部已登记为候选或 `known_limits`；
-- 选版结论定下后才进 S3.5；进 UV 后不再改基准版。
+- 选版结论定下后才进 S4a/S4b；进 UV 后不再改基准版。
 
 ## 详读指针
 

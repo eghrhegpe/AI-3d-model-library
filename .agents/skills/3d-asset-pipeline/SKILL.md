@@ -21,7 +21,7 @@ agent_created: true
 
 ## 开工三行（每次都先写）
 
-- **本轮阶段**：S0–S6 中的一个（S3.5 再分 a 展 UV / b 出贴图，下方决策表）；一次只推进一个阶段。
+- **本轮阶段**：S0–S6 中的一个（S4a 展 UV 与 S4b 拆件二选一，S5a/S5b 是贴图，下方决策表）；一次只推进一个阶段。
 - **停止条件**：出现什么读数/产物就可以收口。
 - **读取预算**：本轮最多读几份 reference / 几次定向检索；超限拆下一轮。
 
@@ -55,10 +55,10 @@ agent_created: true
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
 > **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）、修补卡 → `S5b`。
-> 正文里裸写的 `S3.5` 指迁移前阶段，映射见 `docs/003`。规矩：数字＝顺序，字母＝并列，不再出现小数号。
+> 旧号 `S3.5` 已拆为 `S4a`（整模 UV）/ `S4b`（云端拆件）/ `S5a`（首版贴图），历史文档里的 `S3.5` 按 `docs/003` 的映射读。规矩：数字＝顺序，字母＝并列，不再出现小数号。
 > **U 车道（2026-12-06 已迁）**：`S2 拆件 → U1`、`S3 绑骨 / S4 权重 → U2`、`S5 动作 → U3/U4`、`S6 验收不变`、`S4.5 → 外线 Tripo`。
 > **横切卡不带号**：导出归档命名原 `S3.5c`，既不属 UV 也不属贴图，改 `export-naming.md` 放进横切。
-> **仍未迁**：裸写 `S3.5` 190 处。
+> **遗留**：产物文件名 `S3.5检查.json` 仍是旧号（改名要动资产目录与 viewer/测试，单列）；docs 里的历史文档不改，保留原编号当档案。
 > **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 
 ## 全阶段共用的八条硬闸（违反即停）
@@ -144,7 +144,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s3-white-model-check.md](references/s3-white-model-check.md) — **S3a 白模体检**：s3gate / 判据 / 三视角对照 / 出口硬闸 / 局部重试决定
 - [s3-format-selection.md](references/s3-format-selection.md) — **S3b 格式**：FBX 防呆 / GLB·OBJ·FBX 三条腿
 - [s3-variant-selection.md](references/s3-variant-selection.md) — **S3c 选版**：基准版五要素 / 焊后口径横评
-- [web-uv-texture.md](references/web-uv-texture.md) — **S3.5 路由**：整模 UV / 拆分件直接贴图两条路线 + 三道硬闸
+- [web-uv-texture.md](references/web-uv-texture.md) — **UV/贴图路由**：整模 UV / 拆分件直接贴图两条路线 + 三道硬闸
 - [s4a-smart-uv.md](references/s4a-smart-uv.md) — **S4a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
 - [s4a-uv-area-budget.md](references/s4a-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
 - [s5a-texture-first.md](references/s5a-texture-first.md) — **S5a 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
