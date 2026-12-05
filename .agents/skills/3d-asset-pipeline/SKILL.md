@@ -15,7 +15,7 @@ agent_created: true
 三者冲突时**以本 skill 为准**——发现不一致就改本 skill 或删掉另外两处，不许两处各写一份。
 
 本 skill 是 `assets-3d-model` 仓库的**单一入口**，住在隐藏目录 `.agents/skills/`（列目录默认看不到，
-直接 Read 即可；`git ls-files .agents` 可见 34 个文件全部入库）。职责只有两件：
+直接 Read 即可；`git ls-files .agents` 可见 36 个文件全部入库）。职责只有两件：
 ① 判定当前任务处于哪个阶段；② 给出该阶段的一条命令 + 一份 reference 指针。
 **不要在本文件堆证据**——`docs/` 全量按主题住在 references 指向的索引里，按需读，禁止整树遍历。
 
