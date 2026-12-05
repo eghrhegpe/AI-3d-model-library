@@ -282,6 +282,7 @@
 | [`771-walk_arm_bind_and_strip_2026-12-05.md`](771-walk_arm_bind_and_strip_2026-12-05.md) | 把动作渲成侧面连拍才看出——四件的 **bind 肘角差 60°**（63.1 / 34.6 / 7.2 / 1.7），莲的 **rest 手高 762mm = 肩高 758mm**（T-pose 绑定），同一套参数套上去就是「一件掰直、一件折着、一件僵尸直伸」。… | 证据 | 本机实测（Blender 5.2.5 headless；workbench 正交侧面，每 2 帧一张） | 现役 |
 | [`772-outfit_rename_resilience_2026-12-05.md`](772-outfit_rename_resilience_2026-12-05.md) | 数据侧把 `和服→私服 / 校服→制服 / 居家服→寝間着 / 神刀服→刀服` 改完之后，`dimension_check` 与 `render_registry_check` 的九条判据里有一半变红——**红的是判据不是功能**。… | 证据 | 本机实测（改名后磁盘/status 实况 + 两条检查实跑 + 197 条回归） | 现役 |
 | [`773-variability_maintainability_2026-12-05.md`](773-variability_maintainability_2026-12-05.md) | 这套东西的维护成本不在「代码写得烂」，而在**可变量太多、且每个可变量都没有机器守卫**——资产、服装名、数据 schema、文档编号、生成物、多仓布局，六条轴各自能独立变，而路面上只有零星几条测试。改名那一轮已经用一个下午证明了账单：两条检查整段判红，根因是三个字符串字面量。 | 证据 | 本机实测（AST 函数长度分布 / 名字命中统计 / 60 天 churn / status.json 结构 / 测试点名率） | 12-05 建，待排期 |
+| [`774-weight_probe_dynamic_2026-12-05.md`](774-weight_probe_dynamic_2026-12-05.md) | 权重体检的老判据（顶点到**主导骨**的**欧氏**距离）在 T-pose 上**结构性放行**：手伸出去，双马尾/袖口/裙片欧氏上就在手 5–10cm 内。换成「转一根控制骨 20°，看谁真的动」——丛雨 `hand.L` 带动 2404 顶点、主导骨是 `thigh.L` 的有 1039 个，purity **40.8%**；莲 100%。同一张表把三件病因分开：丛雨就近刷权重、芳乃 `DEF-hand` 只有 22.3mm、莲是 T-pose 几何。 | 证据 | 本机实测（Blender 5.2.5 headless；`run.py weights` 四件读数落 `reports/weights/*.json`） | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -294,8 +295,9 @@
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
 | [`1010-outfit_naming_official_vs_guess_2026-12-05.md`](1010-outfit_naming_official_vs_guess_2026-12-05.md) | 千恋六角色的服装目录名有 7/13 不是官方名（「和服」类名盖住了私服/刀服），先逐件钉死官方标签与对应关系，再分批改名。 | 现役 | 官方设定集扫描 11 页（`rigcheck-assets/*/设定集/`，标签 3× 放大逐条核对）+ 各服装权威源立绘逐件比对 | 12-05 建 |
-| **合计** | 243 篇 | 现役 172 · 证据 71 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=243 -->
+| [`1011-asset_library_gaps_2026-12-05.md`](1011-asset_library_gaps_2026-12-05.md) | 服装目录名与参考图文件名已经对齐官方设定集，剩下的问题分两类——**素材缺口**（官方有、库里没有）和**台账缺口**（有目录、没登记），都不是改名能解决的。 | 现役 | `docs/1010`（命名对照）、六份 `设定集/服装对照.md`、`run.py layout` / `ref_audit` / `doctor` 当次读数 | 12-05 建 |
+| **合计** | 244 篇 | 现役 173 · 证据 71 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=245 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -328,6 +330,7 @@
 - **改 `_rigcheck` 工具代码前先翻债务台账**：`docs/147`（Python 工具链审计：P1×5 + A/B/C 档优化项排序，worst_edges/anim_rot_probe/gate 护栏/manifest checks 保全/目录名校验五处正确性缺口）；改前端先看 `docs/160`。
 - **多服饰交付/旁套读数/版本链归属** → `1001-multi_outfit_delivery_schema_2026-12-01.md`（`files.outfits`、`deliver --outfit`、`primary_outfit`）
 - **服装目录名跟官方对不上 / 设定集里叫什么、我们目录叫什么** → `1010-outfit_naming_official_vs_guess_2026-12-05.md`（六角色逐件对照 + 每个资产 `设定集/服装对照.md` + P1 改名工作单）
+- **改名之后还缺什么 / 哪些素材没建模 / 哪些资产没台账** → `1011-asset_library_gaps_2026-12-05.md`（素材缺口 + 台账缺口 + P1.5/P2 建议）
 - **接手资产先看现状（阶段/版本链/known_limits/该读什么/.work 有什么）** → `python _rigcheck\run.py brief . --asset X`；**观感裁定/交付验收要每次一样的图** → `python _rigcheck\run.py shots --glb x.glb`（用法与渲染坑都见 `110`）
 - **拿到一个「生成端直出贴图」的分件三角面件，想知道能不能直接交付/能不能绑** → `700-lian_triangle_pipeline_review_2026-11-28.md`（拆分是否无损、贴图是否绕过岛数闸门、开洞/浮空件怎么判、**朝向必须先量**）；**已绑交付件想消除 103 碎图 draw call（货架打包成单图集、不重画不重采样糊点）** → `702-lian_atlas_delivery_2026-11-29.md`（Blender 5.2 四坑 + 与 v1 逐毫对照）
 - **生成件绑骨前预检会不会撞墙（面数/面骨比/焊接/UV/材质）** → `python _rigcheck\run.py rigfit x.obj|x.glb`；**两版生成件改了什么** → `objdiff a.obj b.obj`；**多变体逐件体检数字（件清单/健康/高度带/可疑件）** → `part_peek.py x.obj`（`--compare` 出两版 Δ）；**逐件纯色可视化（件切分/跨件错位一眼看）** → `part_color.py`（Blender 渲）；**docs 引用悬空/忘挂索引** → `docslint .`（判据与误报教训见 `111`，part_peek/color 与 §五登记规范见 `119`）
