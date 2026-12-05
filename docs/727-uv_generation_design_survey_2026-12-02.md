@@ -55,7 +55,7 @@
    - 若 A/B 差异明显，后续再考虑 PartUV 式「语义部件 + 连通壳」分解；若差异不明显，说明 Tripo 导入时已焊接，应转攻选缝策略/部件语义；
    - 本地若要复现 PartUV，需要 PyTorch/CUDA + PartField checkpoint，属于独立实验轮，不在当前 S3.5 网页 UV 链路内。
 
-**2026-12-02 补（拆分件路线）**：Tripo 网页版的「部件分解」入口是 **S3.6 拆分**，不是 UV 模块；
+**2026-12-02 补（拆分件路线）**：Tripo 网页版的「部件分解」入口是 **S4b 拆分**，不是 UV 模块；
 模型拆成多部件后 Smart UV 入口不可用/易灰，拆分件直接贴图。因此 PartUV 的「先分解、再展 UV」
 在本项目网页链路里对应的是「拆分 → 直接贴图」，不是「拆分 → Smart UV」。证据与流程见 `docs/730`。
 
@@ -142,7 +142,7 @@ B 反而更少；覆盖率、大岛数、最大岛占比全同）。B 的原始�
   单独出图或单独材质（Tripo 官方：裁头单独生成、眼睛单独材质与分辨率预算），或本地重展时按重要度分配像素；
   碎壳是**几何属性**，别指望 UV 阶段修（同族死路 `docs/721`）。
 - 读数：`_rigcheck/reports/uv/千恋万花-常陆茉子/area_budget_{A,B}_20261202.json` + `.png`（连通件渲染图）。
-- 判据与流程已进 skill 新卡 [s3.5-uv-area-budget](../.agents/skills/3d-asset-pipeline/references/s3.5-uv-area-budget.md)。
+- 判据与流程已进 skill 新卡 [s4a-uv-area-budget](../.agents/skills/3d-asset-pipeline/references/s4a-uv-area-budget.md)。
 
 ## 贴图版实测（2026-12-02 19:18 导出，A/B 各一张 2048 basecolor）——**"脸小就糊"被证伪**
 

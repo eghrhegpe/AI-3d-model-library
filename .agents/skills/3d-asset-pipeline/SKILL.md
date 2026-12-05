@@ -1,6 +1,6 @@
 ---
 name: 3d-asset-pipeline
-description: 本项目 3D 角色资产的**生成侧**入口（不含绑定）。当用户要做立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、拆分与补全、UV、贴图/PBR、格式选型、交付出库与 asset.json 指针、多服饰归属、查看器与文档索引时加载；给出 S0–S3.6 的阶段导航与可复制命令。**绑定相关（S4 起）一律走 rig-binding**——本 skill 的 S4 卡已迁走只剩指针，这里没有绑定口径。用户只说「接手某资产」「检查模型有没有问题」「选哪一版」而未指明阶段时，也用它先定位阶段。
+description: 本项目 3D 角色资产的**生成侧**入口（不含绑定）。当用户要做立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、拆分与补全、UV、贴图/PBR、格式选型、交付出库与 asset.json 指针、多服饰归属、查看器与文档索引时加载；给出 S0–S4b 的阶段导航与可复制命令。**绑定相关（S4 起）一律走 rig-binding**——本 skill 的 S4 卡已迁走只剩指针，这里没有绑定口径。用户只说「接手某资产」「检查模型有没有问题」「选哪一版」而未指明阶段时，也用它先定位阶段。
 agent_created: true
 ---
 
@@ -43,16 +43,19 @@ agent_created: true
 | 检查白模几何、拓扑读数、要不要回生成端 | S3a 白模体检 | [s3-white-model-check](references/s3-white-model-check.md) |
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
-| 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S3.5a 网页 UV** | [s3.5-uv](references/s3.5-uv.md) |
-| 整模 UV 已过闸，或**拆分件已完成（跳过 UV）**，要出首版贴图 / PBR | **S3.5b 网页贴图** | [s3.5-texture](references/s3.5-texture.md) |
+| 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S4a 网页 UV** | [s4a-smart-uv](references/s4a-smart-uv.md) |
+| 整模 UV 已过闸，或**拆分件已完成（跳过 UV）**，要出首版贴图 / PBR | **S5a 网页贴图** | [s5a-texture-first](references/s5a-texture-first.md) |
 | 网页导出件改名归档、四处引用同步 | S3.5c 归档 | [s3.5-export-naming](references/s3.5-export-naming.md) |
-| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S3.6 拆分→补全** | [mesh-split-complete](references/mesh-split-complete.md) |
-| **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S3.6-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
+| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
+| **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | S4 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/s4-rigging.md` 已改为指针） |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5 贴图 | [s5-texturing](references/s5-texturing.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
+
+> **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）。
+> 正文里裸写的 `S3.5` 指迁移前阶段，映射见 `docs/003`。规矩：数字＝顺序，字母＝并列，不再出现小数号。
 
 ## 全阶段共用的八条硬闸（违反即停）
 
@@ -67,11 +70,11 @@ agent_created: true
 7. **白模 → 网页必须有本地读数**：送网页的版本本地落盘 + 同件 `run.py s3gate` 过闸 + 原始件归档；
    没读数不许开 UV/贴图，网页历史里「看着像」不算（[s3-white-model-check](references/s3-white-model-check.md) §出口硬闸）。
 8. **A 整模 UV → 贴图必须有 UV 件读数**：UV Save 后先导出 UV-only 件跑 `uv_peek` / `glb_uv_peek`；
-   没读数不许点 Texture，不过闸回 Retry（[s3.5-uv](references/s3.5-uv.md) §禁止句）。
+   没读数不许点 Texture，不过闸回 Retry（[s4a-smart-uv](references/s4a-smart-uv.md) §禁止句）。
    **未 Save 也能导出，但文件带的是上次已保存的 UV（新导入件=导入默认；实测 3,920 焊后岛、密集细条），不是当前面板预览；`vt>0` 不等于 UV 已保存，必须先 Save 再重导。**
    **B 拆分件不走 UV**：网页版 Smart UV 面向单网格，多部件模型直接贴图（[docs/730](../../../docs/730-split_skip_uv_2026-12-02.md)）。
    **选版主观层 AI 必转述**：对称件左右分开 / 非对称件独立成岛 / 花纹连续性优先 / 主体服饰成整块 / **利用率排最后**；
-   数值层（大岛 Top-20 覆盖、唯一覆盖率、焊后岛数）只用来破平手（[s3.5-uv](references/s3.5-uv.md) §选版口径）。
+   数值层（大岛 Top-20 覆盖、唯一覆盖率、焊后岛数）只用来破平手（[s4a-smart-uv](references/s4a-smart-uv.md) §选版口径）。
 
 9. **部件拆分形态是出口硬条件**：绑定件（`.blend`）与成品（`.glb`）都必须过
    `python _rigcheck/run.py splitgate <file>`——G1 件数≥8 / G2 最大件顶点≤45% / G3 材质≥3 /
@@ -91,8 +94,8 @@ T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-sele
 T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame → tutorial-binding-routes
             → tutorial-deform-attribution；操作卡见 rig-binding，不读 s4-rigging 原文
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
-T4 贴图     整模：s3.5-uv（展 UV→导出→本地过闸）→ s3.5-texture（贴图/PBR）
-            拆分：mesh-split-complete（拆分补全）→ s3.5-texture（直接贴图，不展 UV）
+T4 贴图     整模：s4a-smart-uv（展 UV→导出→本地过闸）→ s5a-texture-first（贴图/PBR）
+            拆分：s4b-cloud-split（拆分补全）→ s5a-texture-first（直接贴图，不展 UV）
             → tutorial-texture-routes → s5-texturing
 T5 出库验收 s6-delivery + 001 + 110
 ```
@@ -138,12 +141,12 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s3-format-selection.md](references/s3-format-selection.md) — **S3b 格式**：FBX 防呆 / GLB·OBJ·FBX 三条腿
 - [s3-variant-selection.md](references/s3-variant-selection.md) — **S3c 选版**：基准版五要素 / 焊后口径横评
 - [web-uv-texture.md](references/web-uv-texture.md) — **S3.5 路由**：整模 UV / 拆分件直接贴图两条路线 + 三道硬闸
-- [s3.5-uv.md](references/s3.5-uv.md) — **S3.5a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
-- [s3.5-uv-area-budget.md](references/s3.5-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
-- [s3.5-texture.md](references/s3.5-texture.md) — **S3.5b 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
+- [s4a-smart-uv.md](references/s4a-smart-uv.md) — **S4a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
+- [s4a-uv-area-budget.md](references/s4a-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
+- [s5a-texture-first.md](references/s5a-texture-first.md) — **S5a 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
 - [s3.5-export-naming.md](references/s3.5-export-naming.md) — **S3.5c 归档命名**：规范 stem / 四处引用同步
-- [mesh-split-complete.md](references/mesh-split-complete.md) — **S3.6 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
-- [head-part-texture.md](references/head-part-texture.md) — **S3.6-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
+- [s4b-cloud-split.md](references/s4b-cloud-split.md) — **S4b 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
+- [head-part-texture.md](references/head-part-texture.md) — **S4b-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
 - [s4-rigging.md](references/s4-rigging.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/s3-bind-core](../rig-binding/references/s3-bind-core.md)
 - [tripo-rig-animation.md](references/tripo-rig-animation.md) — **已迁** → [rig-binding/route-tripo](../rig-binding/references/route-tripo.md)
 - [s5-texturing.md](references/s5-texturing.md) — UV 岛 / 贴图路线 / 烘焙 / 减面

@@ -89,7 +89,7 @@
 | [`116-tripo_mesh_redo_line_2026-11-29.md`](116-tripo_mesh_redo_line_2026-11-29.md) | Tripo 网格重做线定调 + 芦花全链试点，当晚五件千恋资产全量入库 | 现役 | 本机实跑（Blender 5.2.3 全链 + deliver） | 11-29 |
 | [`117-lian_tripo_rig_retarget_2026-11-29.md`](117-lian_tripo_rig_retarget_2026-11-29.md) | 莲 Tripo 三角面件全链实录：103 碎件剥骨重绑 + 三动作重定向一次跑通 | 现役 | 本机实跑（无头全链） | 11-29 |
 | [`118-route_c_unicorn_2026-11-29.md`](118-route_c_unicorn_2026-11-29.md) | 独角兽路线C实录：FBX 底模 + GLB 高模烘焙 → 自家绑骨 → 重定向 | 现役 | 本机实跑 | 11-29 |
-| [`119-route_generation_part_policy_2026-11-29.md`](119-route_generation_part_policy_2026-11-29.md) | **生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一按现行口径写 S3.5a 网页 Smart UV（Save → 导出 UV-only 件，skill `s3.5-uv`） | 现役 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
+| [`119-route_generation_part_policy_2026-11-29.md`](119-route_generation_part_policy_2026-11-29.md) | **生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一按现行口径写 S4a 网页 Smart UV（Save → 导出 UV-only 件，skill `s4a-smart-uv`） | 现役 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
 | [`120-isomorphic_redo_sop_2026-11-29.md`](120-isomorphic_redo_sop_2026-11-29.md) | 同构模型重做链 SOP（手抄收敛成公共脚本，人看分叉点显式标出） | 现役 | 本机收敛实跑 | 11-29 |
 | [`121-unicorn_ijn_tripo_redo_2026-11-29.md`](121-unicorn_ijn_tripo_redo_2026-11-29.md) | 战舰少女-独角兽 Tripo 重做线（素材盘点只看文件名是盲区的反例） | 现役 | 本机实跑 | 11-29 |
 | [`122-shared_pipeline_tools_2026-11-29.md`](122-shared_pipeline_tools_2026-11-29.md) | Tripo 重做线共享管线工具收拢账（第三份 copy 出现即收拢） | 现役 | 本机实跑 | 11-29 |
@@ -315,7 +315,7 @@
 | [`1004-redo_weld_textured_input_2026-12-02.md`](1004-redo_weld_textured_input_2026-12-02.md) | 65 行只删空槽，清材质在 finale 单图集回接；110 Icosphere 崩溃已修+双输入复跑数 | 现役 | 本机实跑 | — |
 | [`1005-project_limitations_census_2026-12-02.md`](1005-project_limitations_census_2026-12-02.md) | **项目局限性普查**：六层盘点——验收口径（8/8 峰值是 gate 的 9.3~30.2×、尺子无外部对照系）/ 交付物形态（73 骨同名 5 段、morph=0、7/8 只有 baseColor）/ 产能（4 件新件全卡 S1、… | 现役 | 本机实跑（status + asset.json + glb_gate + ledger.json + reports git） | 12-02 建，同日 §七 根植 |
 | [`1006-asset_identification_gaps_2026-12-02.md`](1006-asset_identification_gaps_2026-12-02.md) | **资产识别缺口汇总**（与 1005 分工：1005 答「做不到」，本篇答「认错/认不出」）：A–F 六组 60 条按环节分组——进门归属 / 变体选版 / 指针台账 / 几何朝向判据 / 读数归属与跨资产误读 / 台账文档自身，每条带证据指针与三档状态；… | 现役 | 4 子代理分片检索 docs/ + 台账机读核验（R26-F2/R27-F2=挂起）+ status 实跑 | 12-02 建 |
-| [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
+| [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S5a·S5 贴图观感三处空白 | 12-03 建 |
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
 | [`1010-outfit_naming_official_vs_guess_2026-12-05.md`](1010-outfit_naming_official_vs_guess_2026-12-05.md) | 千恋六角色的服装目录名有 7/13 不是官方名（「和服」类名盖住了私服/刀服），先逐件钉死官方标签与对应关系，再分批改名。 | 现役 | 官方设定集扫描 11 页（`rigcheck-assets/*/设定集/`，标签 3× 放大逐条核对）+ 各服装权威源立绘逐件比对 | 12-05 建 |
@@ -348,7 +348,7 @@
 - **看 yuuki64 小克那篇 VRChat 教程到底能抄多少** → `015`（原文完整落档，不背书判据）+ `006` 第六条（能搬三条 / 存疑四条，全挂证据）。**不进 `003` 分发表**：它没有新数值判据；结构图 + PS 蒙版对齐那两条搬进 `405`/`106`，Tripo 分件贴图那步先数 UV 岛再决定。
 - **智能网格（quad remesh）OBJ 进门** → `400-honami_obj_health_2026-11-28.md`（另见 `600-luhua_obj_health_2026-11-28.md` 的独立复现）；**单图 PBR 路径进门**（obj_peek 三数全 0 免焊）→ `500-koharu_rigify_delivery_2026-11-28.md` §一
 - **立绘重出参考图喂生成端补缺件（手指/发丝/眼窝）** → `502-koharu_refit_aposeless_2026-11-28.md`（提示词两坑 + 新旧顶点对比 + 拓扑变了必须重绑）
-- **零 UV 单网格先走 S3.5a 网页 Smart UV（Save → 导出 UV-only GLB/OBJ → `uv_peek`/`glb_uv_peek` 过闸）再 S3.5b 贴图；拆分件直接 S3.5b** → 3d-asset-pipeline skill 的 `s3.5-uv` / `s3.5-texture` / `docs/730`；**S5 历史本地取色证据**（岛>200 禁的是采样型取色）→ `404`（反投实测）+ `405`（手办图输入）+ `104`（零 UV 底色烘焙）+ `602`（芦花五版对照）；数岛命令 `uv_peek.py x.obj` / `glb_uv_peek.py x.glb`。
+- **零 UV 单网格先走 S4a 网页 Smart UV（Save → 导出 UV-only GLB/OBJ → `uv_peek`/`glb_uv_peek` 过闸）再 S5a 贴图；拆分件直接 S5a** → 3d-asset-pipeline skill 的 `s4a-smart-uv` / `s5a-texture-first` / `docs/730`；**S5 历史本地取色证据**（岛>200 禁的是采样型取色）→ `404`（反投实测）+ `405`（手办图输入）+ `104`（零 UV 底色烘焙）+ `602`（芦花五版对照）；数岛命令 `uv_peek.py x.obj` / `glb_uv_peek.py x.glb`。
 - **判断某个形变超线是绑定问题还是动作问题** → `103` §形变归因（三探针 + 折算标签 + 实测：idle 全安全 / afraid-angry 才崩）；**先查有没有现成做法（指标撞在哪、折算为什么不建议继续投入、临界角怎么用、现成工具能不能替）** → `123-deform_attribution_prior_art_2026-11-29.md`
 - **要不要上 autorig / ARP / Rigify** → `100-AUTORIG_TRIALS.md`；绑不动时先看 `200-ch_congyu_refit_trials.md`
 - **Rigify metarig 怎么摆不炸（5.2 骨名 / connect chain / 关节反推）** → `500-koharu_rigify_delivery_2026-11-28.md` §二三；**抄模板前量本件轴向（VAST 件每件朝向不同）** → `201-congyu_rigify_redo_2026-11-28.md` §一

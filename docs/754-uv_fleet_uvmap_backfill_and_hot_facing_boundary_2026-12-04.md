@@ -32,7 +32,7 @@ python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 | 资产 | 补图件 |
 |---|---|
 | 千恋万花-常陆茉子 | `uv_peek_delivered_20261202`（matsuri 同源，按各自 JSON 名出图） |
-| 千恋万花-朝武芳乃 | `fangnai_sifu_v4`（私服 S3.5b 智能 UV） |
+| 千恋万花-朝武芳乃 | `fangnai_sifu_v4`（私服 S5a 智能 UV） |
 | 千恋万花-鞍马小春 | `koharu_sym_animated`、`鞍马小春-带贴图` |
 | 战舰少女-独角兽 | `unicorn_girl` |
 | 永不枯萎的世界与终焉之花-莲 | `莲-水手服三角面_带动作`、`莲-水手服三角面_贴图` |

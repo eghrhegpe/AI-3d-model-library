@@ -8,14 +8,14 @@ S3.5 不是一条「UV 然后贴图」的单线，而是**两条互斥的前置�
 S3 白模（本地 s3gate 过闸 + 同件归档 + 局部重试决定）
   │
   ├─ A 整模 / 单网格
-  │    S3.5a 展 UV ─ Save ─ 导出 UV-only 件 ─ 本地 uv_peek/glb_uv_peek 过闸
+  │    S4a 展 UV ─ Save ─ 导出 UV-only 件 ─ 本地 uv_peek/glb_uv_peek 过闸
   │         │  不过 → 回网页 Retry（仍在 UV 阶段）
   │         └─ 过
-  │    S3.5b 贴图 / PBR ─ 导出 ─ 本地复读 → S5
+  │    S5a 贴图 / PBR ─ 导出 ─ 本地复读 → S5
   │
   └─ B 拆分 / 多部件
-       S3.6 Segment + Fill Parts（部件清单/封闭检查）
-       → S3.5b 贴图 / PBR（直接贴，不展 UV）─ 导出 ─ 本地复读 → S5
+       S4b Segment + Fill Parts（部件清单/封闭检查）
+       → S5a 贴图 / PBR（直接贴，不展 UV）─ 导出 ─ 本地复读 → S5
 ```
 
 **为什么 A 要分段**：本地 UV 验收工具只吃**已下载的文件**。UV 和贴图写在同一张卡里，用户 Save 后
@@ -30,8 +30,8 @@ UV Retry 窗口已关、积分已烧。
 
 | 路线 | 卡 | 前置 | 出口 |
 |---|---|---|---|
-| **A 整模** | [s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md) | 单网格；白模出口硬闸 5 条 | UV 读数过闸 + UV 件落盘 → 贴图落盘 |
-| **B 拆分** | [mesh-split-complete](mesh-split-complete.md) → [s3.5-texture](s3.5-texture.md) | 部件清单/边界/封闭检查过 | 贴图落盘；**不要求 UV 读数** |
+| **A 整模** | [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md) | 单网格；白模出口硬闸 5 条 | UV 读数过闸 + UV 件落盘 → 贴图落盘 |
+| **B 拆分** | [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md) | 部件清单/边界/封闭检查过 | 贴图落盘；**不要求 UV 读数** |
 
 共用：[s3.5-export-naming](s3.5-export-naming.md)（归档命名四同步）。
 上游：[s3-white-model-check](s3-white-model-check.md)（白模出口硬闸）。
@@ -42,15 +42,15 @@ UV Retry 窗口已关、积分已烧。
 1. **白模 → 任一路线**：送网页的版本必须**本地落盘 + 同件 `run.py s3gate` 读数过闸 + 原始件归档 + 局部重试决定已做**。
    网页历史里「看着像」不算；测过的字节才算。第 0 条（自带 UV+PBR 短路）在分支决定前先判，见 [s3-white-model-check](s3-white-model-check.md) §出口硬闸。
 2. **A 整模 UV → 贴图**：UV Save 后必须**先导出 UV-only 件**并跑 `uv_peek` / `glb_uv_peek`；
-   没有读数 → 禁止点 Texture / PBR；不过 → 回 Retry。详见 [s3.5-uv](s3.5-uv.md) §禁止句。
+   没有读数 → 禁止点 Texture / PBR；不过 → 回 Retry。详见 [s4a-smart-uv](s4a-smart-uv.md) §禁止句。
 3. **B 拆分 → 贴图**：不要给多部件模型展 Smart UV（入口不可用/易灰，docs/730）；拆分补全后直接贴图。
-   只有要「整模单图集 UV」时才在 DCC 合并回整模、重走 S3a→S3.5a——这是例外，不是默认。
+   只有要「整模单图集 UV」时才在 DCC 合并回整模、重走 S3a→S4a——这是例外，不是默认。
 
 ## AI 说话红线
 
 - A：收到 UV-only 落盘件并跑出读数**之前**，不得说「可以继续生成贴图 / PBR / 直接出图」。
 - A：用户只发 uv-layout 截图 → 截图无 UV 坐标，不能当验收；请用户导出模型。
-- B：**不要**让用户「先展个 UV 再过闸」——多部件模型网页版不给 UV；直接按 S3.6 完成件进贴图。
+- B：**不要**让用户「先展个 UV 再过闸」——多部件模型网页版不给 UV；直接按 S4b 完成件进贴图。
 - B：若贴图模块页面要求 UV，按页面的逐部件提示处理，不要回到整模 Smart UV 重走一遍。
 
 ## 原长卡内容去哪了
@@ -58,14 +58,14 @@ UV Retry 窗口已关、积分已烧。
 | 原节 | 现在位置 |
 |---|---|
 | 上游/下游/禁止旁路 | 本页 + 两张卡开头 |
-| AI×用户分工 | 按段拆进 [s3.5-uv](s3.5-uv.md) / [s3.5-texture](s3.5-texture.md) |
+| AI×用户分工 | 按段拆进 [s4a-smart-uv](s4a-smart-uv.md) / [s5a-texture-first](s5a-texture-first.md) |
 | 硬前提 | 按段拆；UV 级在 UV 卡，贴图级在贴图卡 |
 | 逐步操作 | 按段拆 |
-| 多版 UV 包对比 / 截图回复口径 | [s3.5-uv](s3.5-uv.md) |
+| 多版 UV 包对比 / 截图回复口径 | [s4a-smart-uv](s4a-smart-uv.md) |
 | 下载归档命名闸门 | [s3.5-export-naming](s3.5-export-naming.md) |
 | 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
-| 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s3.5-texture](s3.5-texture.md) |
-| 拆分件与 UV 的关系 | [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) + [mesh-split-complete](mesh-split-complete.md) |
+| 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s5a-texture-first](s5a-texture-first.md) |
+| 拆分件与 UV 的关系 | [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) + [s4b-cloud-split](s4b-cloud-split.md) |
 
 ## 编号说明
 

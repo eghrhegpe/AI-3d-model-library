@@ -15,7 +15,7 @@
 
 | 方向 | 指针 | 交接物 |
 |---|---|---|
-| 上游 | [s4-rigging](../../3d-asset-pipeline/references/s4-rigging.md) 预检 + [s3.5-texture](../../3d-asset-pipeline/references/s3.5-texture.md) S3.5b | T/A-pose 整模、预算过闸 |
+| 上游 | [s4-rigging](../../3d-asset-pipeline/references/s4-rigging.md) 预检 + [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md) S5a | T/A-pose 整模、预算过闸 |
 | 本卡 | S4.5 网页绑骨/动画 | 预览骨架、动画曲线、候选 FBX/GLB |
 | 下游 | 回 S4 形变闸门 → S6 | 重定向到自家骨架的动画；生成端骨架只作参照 |
 

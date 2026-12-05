@@ -106,7 +106,7 @@ T1 参考图   tutorial-facing-axis → tutorial-refimg   ← 朝向先行（B10
 T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717（B5/B6 已独立成文）
 T3 绑骨形变 tutorial-rig-mesh-frame → tutorial-binding-routes
             → tutorial-deform-attribution → s4-rigging + 018 第三幕（B11/B7/B4）
-T4 贴图     整模 s3.5-uv → s3.5-texture；拆分件 mesh-split-complete → s3.5-texture（直接贴图）
+T4 贴图     整模 s4a-smart-uv → s5a-texture-first；拆分件 s4b-cloud-split → s5a-texture-first（直接贴图）
             → tutorial-texture-routes + s5-texturing（B8）
 T5 出库验收 s6-delivery + 001 + 110
 横切        hard-rules（always-on 硬规矩）

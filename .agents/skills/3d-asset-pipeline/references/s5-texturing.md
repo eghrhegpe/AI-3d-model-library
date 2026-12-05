@@ -2,8 +2,8 @@
 
 ## 入口（先数岛定路线）
 
-网页版首版：**整模**走 [s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md)；
-**拆分件**走 [mesh-split-complete](mesh-split-complete.md) → [s3.5-texture](s3.5-texture.md)（直接贴图，不展 UV）。
+网页版首版：**整模**走 [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)；
+**拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV）。
 本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
@@ -44,7 +44,7 @@ python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.
 
 本地精修（手绘质感叠加、重贴、图集）改变的是**观感层**，读数闸门抓不到。精修版落盘后
 出带材质四视图，与参考图同框，**AI 不出观感结论、逐项问用户**，清单与判据口径同
-[s3.5-texture](s3.5-texture.md) §四视图观感复核（**五项 id 与判据只在那一处维护**，
+[s5a-texture-first](s5a-texture-first.md) §四视图观感复核（**五项 id 与判据只在那一处维护**，
 本卡不复制清单，防两处口径漂移；逐项三态记录）：
 
 ```powershell

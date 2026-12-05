@@ -5,7 +5,7 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [s3.5-texture](../../3d-asset-pipeline/references/s3.5-texture.md)（S3.5b 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
+**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（S5a 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
 **S3 出口证据固化**（R41-F2）：S3 基准件过 `s3gate` 后把 `--json` 报告登记进 asset.json，

@@ -1,9 +1,9 @@
-# S3.5a · 网页 UV（只展 UV，不出贴图）
+# S4a · 网页 UV（只展 UV，不出贴图）
 
 ## 这张卡解决什么
 
 在 **Tripo Studio 网页版**把白模展成可用 UV，**只做 UV**。
-贴图 / PBR 是**下一张卡** [s3.5-texture](s3.5-texture.md)；本卡结束前**不许点 Texture**。
+贴图 / PBR 是**下一张卡** [s5a-texture-first](s5a-texture-first.md)；本卡结束前**不许点 Texture**。
 
 **两条不走本卡的入口（先判，别硬走）**：
 
@@ -11,8 +11,8 @@
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
   在 A/B 分支决定之前就该判；直接按 [s5-texturing](s5-texturing.md) 接 Principled BSDF 导出。
 - **拆分件 / 多部件模型不走本卡**：网页版 Smart UV 面向单网格，多部件模型入口不可用/易灰
-  （用户实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；S3.6 拆分补全后
-  **直接进 [s3.5-texture](s3.5-texture.md) 贴图**，不要为了「补 UV 闸」合并回整模重走一遍。
+  （用户实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；S4b 拆分补全后
+  **直接进 [s5a-texture-first](s5a-texture-first.md) 贴图**，不要为了「补 UV 闸」合并回整模重走一遍。
 
 本卡的硬闸只约束「需要网页展 UV 的单网格件」。
 
@@ -28,7 +28,7 @@
 2. 同一文件跑过 `python _rigcheck\run.py s3gate <file>`，退出码 0（未过项已写 `known_limits` 并经用户确认）；
 3. 原始件已归档 + sha256 已记；重试件不覆盖原始件；
 4. 局部重试决定已做（补 / 不补 / 接受缺失）。**进 S3.5（UV 或贴图任一）后窗口关闭**，证据见 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；
-5. 已二选一：走本卡（整模 UV）还是 S3.6 [mesh-split-complete](mesh-split-complete.md)（拆分→直接贴图）。
+5. 已二选一：走本卡（整模 UV）还是 S4b [s4b-cloud-split](s4b-cloud-split.md)（拆分→直接贴图）。
 
 **没有第 1–2 条 = 禁止开 UV**。网页历史里「看着像」不算；测过的字节才算。
 
@@ -42,7 +42,7 @@
 | **Save 后导出 UV-only 件** | 用户 | **本卡硬性动作**：导出 GLB（优先）或 OBJ，文件名带 `-uv`；**不要点 Texture** |
 | 归档 / 命名 / 四同步 | AI | 见 [s3.5-export-naming](s3.5-export-naming.md) |
 | `uv_peek` / `glb_uv_peek` 读数 | AI | 布局验收的**正式判据**；截图只作史料 |
-| 下游交接 | AI | 读数过闸后才把用户送去 [s3.5-texture](s3.5-texture.md) |
+| 下游交接 | AI | 读数过闸后才把用户送去 [s5a-texture-first](s5a-texture-first.md) |
 
 ## 出发前 AI 必须确认的四件事
 
@@ -57,7 +57,7 @@
 - **本卡只适用于单网格**：多部件/拆分件不展 UV，直接贴图（见上方两条入口）。
 - **换 UV 会丢弃已有贴图** → 顺序只能 UV → 贴图，不可逆。
 - 已绑权重的资产**禁止重展 UV**（等同禁止焊拓扑）。
-- 分支互斥：同一版本不要同时走 S3.6 拆分/补全；拆分件直接贴图，只有要整模单图集时才合并回整模重走 S3a→S3.5a（例外）。
+- 分支互斥：同一版本不要同时走 S4b 拆分/补全；拆分件直接贴图，只有要整模单图集时才合并回整模重走 S3a→S4a（例外）。
 - 分辨率救不了几何：非流形 / 翻面 / 缺件在 S3 解决，UV 阶段只解决布局。
 
 ## 网页版逐步操作
@@ -81,12 +81,12 @@
    - OBJ：`python _rigcheck\uv_peek.py x-uv.obj`
 
    读数必须齐：`vt` / `uv_bbox_area` / `uv_overlap` / `degenerate_vt` / `uv_islands` / `uv_islands_welded` / `weld_shells` / `textures_found`。
-   （口径：「焊后」= 0.1mm 虚拟焊合并同坐标顶点后的计数，定义在 s3.5-uv-area-budget 卡；原始/焊后混比会翻选版，docs/723）
+   （口径：「焊后」= 0.1mm 虚拟焊合并同坐标顶点后的计数，定义在 s4a-uv-area-budget 卡；原始/焊后混比会翻选版，docs/723）
    过闸线：**`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0`**；`uv_overlap>0.05` 与岛数>200 **记录并解释**，不直接判死
    （对称件镜像叠放是常态；岛数>200 只禁采样型取色与岛选拆件，不阻塞生成端直出贴图）。
    **先对布局量级**：预览是大块岛、导出却是数千密集细岛 → 视为未保存的默认 UV，回网页 Save 重导，别拿它过闸。
 7. **不过闸 → 回网页版 Retry**（此时仍停留在 UV 阶段，窗口还开），**绝对不要点 Texture**。
-   过闸 → 归档 + 记读数路径 → 才进入 [s3.5-texture](s3.5-texture.md)。
+   过闸 → 归档 + 记读数路径 → 才进入 [s5a-texture-first](s5a-texture-first.md)。
 
 ## 选版口径：主观层 + 数值层（AI 必须先转述，再让用户选）
 
@@ -97,7 +97,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 `python _rigcheck\uv_area_budget.py x.obj --png _rigcheck\reports\uv\<资产>\area_budget_<服装>.png --json _rigcheck\reports\uv\<资产>\area_budget_<服装>.json`
 （**json+png 同 stem 落 `reports/uv/<资产>/`，否则控制台 UV 页判缺图**），
 把图和表给用户，再问三句（脸要不要更清楚 / 哪些是主角件 / 看不到的地方能不能少给像素）。
-口径与实测见 [s3.5-uv-area-budget](s3.5-uv-area-budget.md)。
+口径与实测见 [s4a-uv-area-budget](s4a-uv-area-budget.md)。
 
 ### 主观层：五条看图清单（顺序 = 优先级）
 
@@ -146,7 +146,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 1. 解包遇到乱码文件名：OBJ/MTL 按包版本号规范改名 `常陆茉子-<服装>-vN.obj`；MTL 的 `newmtl` 是 UUID 不用管。
 2. 每版跑 `uv_peek` 同口径横评（vt / 覆盖率 / 重叠比 / 岛数），别目视 uv-layout 截图。
    要比"哪个部位更清楚"再加跑 `uv_area_budget.py`（面积预算表 + 连通件渲染图，见
-   [s3.5-uv-area-budget](s3.5-uv-area-budget.md)）与 `uv_island_stats.py`（大岛 Top-N 覆盖）。
+   [s4a-uv-area-budget](s4a-uv-area-budget.md)）与 `uv_island_stats.py`（大岛 Top-N 覆盖）。
    岛数取 **`uv_islands_welded`（焊后口径）**；原始 `uv_islands` 只作对账，不参与跨版排序。
 3. **Tripo 智能 UV 的 overlap≈1.0 是常态，不直接判死刑**：对称件（左右袖/腿/发绺）镜像叠放同一 UV 区
    是常规做法，64×64 栅格法把对称叠也算重叠。真要防的是**非对称件互相叠**（等贴图回来目检串色，`docs/721`）。

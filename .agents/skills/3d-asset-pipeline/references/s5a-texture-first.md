@@ -1,17 +1,17 @@
-# S3.5b · 网页贴图 / PBR（整模 UV 后，或拆分件直接贴图）
+# S5a · 网页贴图 / PBR（整模 UV 后，或拆分件直接贴图）
 
 ## 这张卡解决什么
 
 在 Tripo Studio 网页版给**已验收的整模 UV**或**已封闭的拆分件**生成首版贴图 / PBR，落盘后交给 S5 本地精修。
-**本卡不展 UV**——整模的 UV 来自上一张卡 [s3.5-uv](s3.5-uv.md)；拆分件按 [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) 直接贴图。
+**本卡不展 UV**——整模的 UV 来自上一张卡 [s4a-smart-uv](s4a-smart-uv.md)；拆分件按 [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) 直接贴图。
 生成端已直出贴图的件（自带 UV + PBR）不走本卡（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5-texturing](s5-texturing.md) 处理。
 
 ## 入口（两条，按分支对号）
 
 | 入口 | 前置 | 要不要 UV 读数 |
 |---|---|---|
-| **A 整模** | [s3.5-uv](s3.5-uv.md) 停止条件四项全满足 | **要**：UV-only 件已落盘 + 本地读数过闸 |
-| **B 拆分件** | [mesh-split-complete](mesh-split-complete.md) 完成：部件清单/边界/封闭检查过 | **不要**：网页版 Smart UV 面向单网格，多部件直接贴图（[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)） |
+| **A 整模** | [s4a-smart-uv](s4a-smart-uv.md) 停止条件四项全满足 | **要**：UV-only 件已落盘 + 本地读数过闸 |
+| **B 拆分件** | [s4b-cloud-split](s4b-cloud-split.md) 完成：部件清单/边界/封闭检查过 | **不要**：网页版 Smart UV 面向单网格，多部件直接贴图（[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)） |
 
 - A 手里没有 UV 读数路径 → **回 UV 卡**，不要在这里「顺手补一个 UV」。
 - B **不需要 UV 读数**，但需要部件清单 + 封闭检查；按页面的逐部件/整体提示贴图，**不要回到整模 Smart UV**。
@@ -103,7 +103,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 - `view_compare` → `<资产>\.work\viewcompare\view_compare_grid.png`（多版+参考图同框总拼图）。
 出图后 `dir` 两个 outdir 确认 grid 落盘，缺图 = 没跑成功。
 
-### 可勾选清单（判据收口自 head-part-texture / tutorial-texture-routes / s3.5-uv-area-budget）
+### 可勾选清单（判据收口自 head-part-texture / tutorial-texture-routes / s4a-uv-area-budget）
 
 **这张表是五项观感的唯一清单**（`s5-texturing` 只引用不复制；改判据只改这里，R41-F1）。
 
@@ -116,7 +116,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 
 | 5 | 四视图一致性 | `fv_fourview_consist` | 整圈四视图拼起来部件、花纹、分色是否同一版，防单视图碰巧过得去 |
 
-> 糊/串色的分流判别：**布局性**（岛碎、利用率低）→ 回 [s3.5-uv](s3.5-uv.md) 重展；**几何性**（碎壳脸，docs/721）→ [head-part-texture](head-part-texture.md) 或回生成端局部重绘。先跑 3D 连通壳计数再选路，别直接重出整件（抽卡）。
+> 糊/串色的分流判别：**布局性**（岛碎、利用率低）→ 回 [s4a-smart-uv](s4a-smart-uv.md) 重展；**几何性**（碎壳脸，docs/721）→ [head-part-texture](head-part-texture.md) 或回生成端局部重绘。先跑 3D 连通壳计数再选路，别直接重出整件（抽卡）。
 
 「有嫌疑」项写回对应 id 的 `status=partial` + `detail` + `how`；「不确定」标 `partial` 留用户再定。
 数值侧（岛数、材质数、外链闭合）仍只认 `glb_uv_peek` / `glb_texture_peek` 读数——目视清单是观感层，不替代读数闸门。

@@ -59,7 +59,7 @@
 
 ## 六、执行卡
 
-已写进 skill：`.agents/skills/3d-asset-pipeline/references/head-part-texture.md`（S3.6-补）。
+已写进 skill：`.agents/skills/3d-asset-pipeline/references/head-part-texture.md`（S4b-补）。
 工具：`_rigcheck/head_split_scan.py`（头身分离可行性扫描）、`_rigcheck/uv_area_budget.py`（面积预算表 + 连通件渲染图）。
 
 ## 七、修订（2026-12-02 晚，贴图版实测后）

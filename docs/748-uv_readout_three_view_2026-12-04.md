@@ -61,5 +61,5 @@ js/uv3d.js  BufferGeometry + uvmap 纹理（MeshBasicMaterial，flipY=false）
 ## 五、边界与后续
 
 - 3D 卡只服务 `uvReadKind=threeq` 的读数；OBJ 源读数仍在「源选版」tab，只有岛数/vt，不给 3D 热力图（无贴图/密度字段）。
-- 零 UV 白模无 `TEXCOORD_0`，`/api/uvmesh` 返回明确错误；按现行路线单网格走 S3.5a 网页 Smart UV（Save 后导出）再回本页读数。
+- 零 UV 白模无 `TEXCOORD_0`，`/api/uvmesh` 返回明确错误；按现行路线单网格走 S4a 网页 Smart UV（Save 后导出）再回本页读数。
 - 顶点上限 120,000；超限截断并在返回体标 `truncated`，前端 note 当前不展开该标志，后续若出现超大件再补显著提示。

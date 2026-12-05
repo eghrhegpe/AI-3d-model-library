@@ -69,12 +69,12 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 
 | # | 条件 | 怎么证 |
 |---|---|---|
-| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 S3.5 网页链 | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5-texturing](s5-texturing.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s3.5-uv 卡才发现不用进 |
+| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 S3.5 网页链 | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5-texturing](s5-texturing.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s4a-smart-uv 卡才发现不用进 |
 | 1 | **送网页的那一版已落盘本地**（A 送 UV / B 送贴图），版本号与网页版将选的一致 | 本地有同名 `vN.obj/.glb`；不是「网页历史里有」 |
 | 2 | **同一文件有本地 QC 读数且过闸** | `run.py s3gate <file>` 退出码 0；未过的项写进 `known_limits` 并经用户确认。**读数冻结进 `checks.s3gate`**（`manifest.py --s3gate`），S4 入口才有机器证据「S3 已过」 |
 | 3 | **原始件已归档 + sha256 已记** | 归档在 `智能网格/vN/` 或生成源目录；重试件进 `局部重试实验/`，绝不覆盖原始件。变体页 3D 摘要的「源件 sha」可当场与归档件比对 |
 | 4 | **局部重试决定已做**（补 / 不补 / 接受 known_limits） | 见下节；做了重试就重跑第 1–3 条 |
-| 5 | **分支已二选一**：A 整模 UV→贴图 / B 拆分→直接贴图（B 不走 UV） | 同一版本不并走；A 见 [s3.5-uv](s3.5-uv.md)，B 见 [mesh-split-complete](mesh-split-complete.md) |
+| 5 | **分支已二选一**：A 整模 UV→贴图 / B 拆分→直接贴图（B 不走 UV） | 同一版本不并走；A 见 [s4a-smart-uv](s4a-smart-uv.md)，B 见 [s4b-cloud-split](s4b-cloud-split.md) |
 
 两条路线的总览与三道硬闸汇总见 [web-uv-texture](web-uv-texture.md)（S3.5 路由卡）。
 
@@ -83,7 +83,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 
 ## 局部重试窗口：在 S3 做决定，不要拖到 UV
 
-- 网页版局部重试每个版本 **3 次**（Tripo 2026-12 当期政策，免费档更少，以页面显示为准），只在白模阶段可用；**进入 S3.5（UV 或贴图任一）即作废**，回不去。这是「S3 局部重试」（回生成端改件），与 s3.5-uv 里的「UV Retry」（重排布局）是两个概念，别混。
+- 网页版局部重试每个版本 **3 次**（Tripo 2026-12 当期政策，免费档更少，以页面显示为准），只在白模阶段可用；**进入 S3.5（UV 或贴图任一）即作废**，回不去。这是「S3 局部重试」（回生成端改件），与 s4a-smart-uv 里的「UV Retry」（重排布局）是两个概念，别混。
 - **默认不重试**：芳乃私服三组实测全判负（小件修不了、全选非流形 3.8 倍、中等件拆东墙补西墙）。
 - 缺件可接受 → 记 `known_limits`，别再写「留作局部重绘出口」；必须补 → 回生成端重做一版，重走 S3。
 
@@ -94,7 +94,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 - 三数过关 + 可疑件按口径复核（薄壳不算缺陷）+ 三视角与参考图对照无面桥嫌疑；
 - 出口硬闸 5 条全打勾；
 - 出「推荐 vN 作为基准版」结论（措辞见 [s3-variant-selection](s3-variant-selection.md)）；
-- → A：[s3.5-uv](s3.5-uv.md)（整模 UV→贴图）；B：[mesh-split-complete](mesh-split-complete.md)（拆分→**直接贴图，不展 UV**）。
+- → A：[s4a-smart-uv](s4a-smart-uv.md)（整模 UV→贴图）；B：[s4b-cloud-split](s4b-cloud-split.md)（拆分→**直接贴图，不展 UV**）。
   **不得直接 S4**。
 
 ## 详读指针
