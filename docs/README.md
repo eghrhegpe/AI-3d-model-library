@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->244<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->246<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -286,6 +286,7 @@
 | [`775-status_schema_2026-12-05.md`](775-status_schema_2026-12-05.md) | `status.json` 是六条可变性轴的共同出口（资产增减、服装改名、阶段推进、判据换版、跨仓指针，最后都落在它的字段上），而它此前没有 schema——消费者取一个字段，只能靠读代码或 dump 一眼猜。现在它有一份从产物反推、带「未知键即违规」的字段契约。 | 证据 | 本机实测（12 件资产键并集统计 + strict 首跑抓漏 + 204 条回归 + doctor `status_schema` 步骤） | 已落地（工具仓 + 主仓，接进 doctor 与 `run.py check`） |
 | [`776-bone_inside_measure_2026-12-05.md`](776-bone_inside_measure_2026-12-05.md) | 这份资产**一个闭合壳都没有**（48 个壳全带边界边：领口/袖口/踝口/裙摆），所以在合并体上做射线奇偶会穿 6 层、在单壳上直接失效——拆件后反而**不能**用经典的「点在体内」测试。… | 证据 | 本机实测（Blender 5.2.5 headless；`run.py inside` 四件读数落 `reports/weights/*_inside.json`；工具 `_rigcheck/bone_inside.py` + `test_bone_inside.py` 18 项） | 现役 |
 | [`777-整件生成模型的表情预算与眼部准入_2026-12-05.md`](777-整件生成模型的表情预算与眼部准入_2026-12-05.md) | 整件生成（单网格 + 单 atlas）的资产，表情只能做到「口型 + 盖出来的假眨眼」；要真开合眼，准入时就要求独立眼部 UV 岛，`run.py eyeprobe` 一条命令验 | 现役 | 小春 obj-8K 绑定实测（`docs/755`）+ 探针回归 | 12-05 建 |
+| [`778-winding_number_bone_inside_2026-12-05.md`](778-winding_number_bone_inside_2026-12-05.md) | 用户提的「隐藏其余部件、逐件算包含」在数学上就是缠绕数的可加性（w = Σ w_piece），不必真 hide；换成 GWN 后四件差别一下就出来了——芦花手骨 w=0.89（袖里有手），丛雨 −0.03、芳乃 −0.34、莲 −0.02（手骨在所有几何**之外**），丛雨脚 0.01。 | 证据 | 本机实测（Blender 5.2.5 headless；`run.py solid` 四件读数落 `reports/weights/*_solid.json`；工具 `_rigcheck/bone_solid.py` + `test_bone_solid.py` 17 项）；方法据 Jacobson/Kavan/Sorkine-Hornung 2013、Barill et al. 2018 | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -299,8 +300,9 @@
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
 | [`1010-outfit_naming_official_vs_guess_2026-12-05.md`](1010-outfit_naming_official_vs_guess_2026-12-05.md) | 千恋六角色的服装目录名有 7/13 不是官方名（「和服」类名盖住了私服/刀服），先逐件钉死官方标签与对应关系，再分批改名。 | 现役 | 官方设定集扫描 11 页（`rigcheck-assets/*/设定集/`，标签 3× 放大逐条核对）+ 各服装权威源立绘逐件比对 | 12-05 建 |
 | [`1011-asset_library_gaps_2026-12-05.md`](1011-asset_library_gaps_2026-12-05.md) | 服装目录名与参考图文件名已经对齐官方设定集，剩下的问题分两类——**素材缺口**（官方有、库里没有）和**台账缺口**（有目录、没登记），都不是改名能解决的。 | 现役 | `docs/1010`（命名对照）、六份 `设定集/服装对照.md`、`run.py layout` / `ref_audit` / `doctor` 当次读数 | 12-05 建 |
-| **合计** | 248 篇 | 现役 174 · 证据 74 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=248 -->
+| [`1012-unicorn_rebind_p2_runbook_2026-12-05.md`](1012-unicorn_rebind_p2_runbook_2026-12-05.md) | 交付件字节已在 12-03 清仓时真丢，必须重出；p2 线素材齐全、45.8k 底模与 `121` 读数逐项对上，重跑即可，高精度线（1.43M tri）弃用。 | 现役 | Linux 云主机实跑（Blender 5.3 bpy 模块，无头）+ `docs/121` 基线 | 12-05 建；metarig 摆位需 ARP AI，当前环境缺，见 §二 |
+| **合计** | 250 篇 | 现役 175 · 证据 75 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=250 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -324,7 +326,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->244<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->246<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
@@ -334,6 +336,7 @@
 - **多服饰交付/旁套读数/版本链归属** → `1001-multi_outfit_delivery_schema_2026-12-01.md`（`files.outfits`、`deliver --outfit`、`primary_outfit`）
 - **服装目录名跟官方对不上 / 设定集里叫什么、我们目录叫什么** → `1010-outfit_naming_official_vs_guess_2026-12-05.md`（六角色逐件对照 + 每个资产 `设定集/服装对照.md` + P1 改名工作单）
 - **改名之后还缺什么 / 哪些素材没建模 / 哪些资产没台账** → `1011-asset_library_gaps_2026-12-05.md`（素材缺口 + 台账缺口 + P1.5/P2 建议）
+- **战舰少女-独角兽交付件丢了怎么重出 / p2 线从头跑** → `1012-unicorn_rebind_p2_runbook_2026-12-05.md`（认源读数 + Windows 逐条命令 + 判据 + 台账回写）
 - **接手资产先看现状（阶段/版本链/known_limits/该读什么/.work 有什么）** → `python _rigcheck\run.py brief . --asset X`；**观感裁定/交付验收要每次一样的图** → `python _rigcheck\run.py shots --glb x.glb`（用法与渲染坑都见 `110`）
 - **拿到一个「生成端直出贴图」的分件三角面件，想知道能不能直接交付/能不能绑** → `700-lian_triangle_pipeline_review_2026-11-28.md`（拆分是否无损、贴图是否绕过岛数闸门、开洞/浮空件怎么判、**朝向必须先量**）；**已绑交付件想消除 103 碎图 draw call（货架打包成单图集、不重画不重采样糊点）** → `702-lian_atlas_delivery_2026-11-29.md`（Blender 5.2 四坑 + 与 v1 逐毫对照）
 - **生成件绑骨前预检会不会撞墙（面数/面骨比/焊接/UV/材质）** → `python _rigcheck\run.py rigfit x.obj|x.glb`；**两版生成件改了什么** → `objdiff a.obj b.obj`；**多变体逐件体检数字（件清单/健康/高度带/可疑件）** → `part_peek.py x.obj`（`--compare` 出两版 Δ）；**逐件纯色可视化（件切分/跨件错位一眼看）** → `part_color.py`（Blender 渲）；**docs 引用悬空/忘挂索引** → `docslint .`（判据与误报教训见 `111`，part_peek/color 与 §五登记规范见 `119`）
