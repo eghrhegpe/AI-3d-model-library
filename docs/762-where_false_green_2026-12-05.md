@@ -97,15 +97,15 @@ export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 cd _rigcheck
 
 # 会判死（退出码 3）
-python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
+python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
   --bone DEF-upper_arm.L --axis X --deg -45
 
 # 交付口径（摆控制骨，必要时自动切 IK_FK=1）
-python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
+python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
   --bone DEF-upper_arm.L --axis X --deg -45 --via-controls
 
 # 权重口径（复现台账 95.35mm）
-python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
+python3 run.py where --blend "../rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
   --bone DEF-upper_arm.L --axis X --deg -45 --pure-weights
 ```
 

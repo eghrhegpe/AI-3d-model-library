@@ -48,7 +48,7 @@
 ```bash
 export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 cd _rigcheck
-blender -b "../rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
+blender -b "../rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.blend" \
   --python deform_controls_sweep.py -- --out /tmp/sweep_congyu.json
 # 只测脊柱段
 blender -b <件.blend> --python deform_controls_sweep.py -- --out /tmp/s.json --bones spine

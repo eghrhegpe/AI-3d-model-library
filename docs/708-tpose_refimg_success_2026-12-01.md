@@ -9,7 +9,7 @@
 
 **触发**：用户拍板「不用 A-pose，一律 T-pose」，并要求把成功提示词记入文档。
 **证据链**：`docs/502`（小春 T 姿补缺件实测）v1/v2 打回、v3 成功 → 本轮照 v3 复现成功。
-**本轮产物**：`千恋万花-朝武芳乃/居家服/参考图/views/{front,right,back,tpose,sheet}.png`。
+**本轮产物**：`千恋万花-朝武芳乃/寝衣装/参考图/views/{front,right,back,tpose,sheet}.png`。
 
 ## 一、成功提示词（原文，可直接抄）
 
