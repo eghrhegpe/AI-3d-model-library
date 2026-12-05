@@ -28,7 +28,7 @@
 
 | 命令 | 判据 | 判词 | 权威 |
 |---|---|---|---|
-| `weights --deg 20 --thr 2` | 转控制骨 20°，谁真的动了 | `moved` / `pure` / `purity` | `docs/774` |
+| `weights --deg 20 --thr 2` | 转一根控制骨，看谁真的动了 | `moved` / `pure` / `purity` | `docs/774` |
 | 同上 | 非本区主导骨占比 | `LEAK` | `docs/774` |
 | `normals --blend` | 法线朝外性 | `FLIPPED` / `DOUBLE` | `docs/780` |
 | `controls --blend` | 控制骨口径整轮复测 | 失败率读数（不设阈值） | `docs/763` |

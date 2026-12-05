@@ -53,7 +53,7 @@ docs/795 + run.py spec  ←  唯一口径表（数值由 AST 生成，不手写�
 |---|---|---|
 | `docs/1018` | 讲同一套 G1–G6，与 `793` 并行 | 顶部降级为设计记录，口径指 `793` |
 | `docs/016` 工具索引 | 表里带阈值 | 篇头加「阈值见 `run.py spec`」；索引本身保留（它是检索入口，不是判据） |
-| `docs/README.md` | 收 794/795 时摘要带了 0.45 | 摘要改为不复述数值 |
+| `docs/README.md` | 793 摘要曾带 8 件/0.45 | 已改为不复述数值 |
 | `rig-binding/references/gates.md` | 曾整表复述 8/0.45/3/0.6/0.2 | 已重写为零数值，只留判据名与判词 |
 | `rigcheck_tools.TOOLS` | `split_gate`/`split_audit` 的 `doc` 指 1018/789 | 已统一到 `793` |
 
@@ -65,7 +65,7 @@ python3 _rigcheck/run.py spec --md      # markdown，贴回本表
 python3 _rigcheck/run.py spec --check   # 非权威文档里出现阈值字面量 → 列出，退出码 1
 ```
 
-`--check` 现在还剩若干条（`docs/016`、`README`、`794` 自身的复述），属「索引/审计记录」性质，可容忍；判据正文里的复述必须清零。
+`--check` 已编进 `run.py guard`（`warn` 级，`docs/796`）：全仓体检时一起跑，不进 `status` 的资产表。剩的 8 条数值复述全在 `README`/`016`/`788`/`779` 的叙述摘要里，属历史记录；判据正文已清零。
 
 ## 六、可执行性实跑（丛雨 `congyu_walkik.blend`）
 
