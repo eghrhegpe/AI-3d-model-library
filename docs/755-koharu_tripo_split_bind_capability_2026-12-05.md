@@ -340,6 +340,46 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 **留档**：`koharu_skirt_chain_v4_down.glb`、`v4_grav_zpos.glb`（+Z 重力探针）、`skirt_flip_v4.py`（含权重搬运的完整版，权重步骤已被证伪留档）、`skirt_flip_v4_simple.py`（实际采用的简化版）、`v4_test.mjs`。
 
+### 7.6.10 动画被洗成静态占位：v5 真动画移植（12-05 续，「符号核对」实为洗动画案）
+
+**症状**：v4 里播 walk_cycle，thigh 恒定 73.87° 不动、裙骨 hem 恒 (0,1,0) 朝上（倒挂被每帧覆盖）。
+
+**根因（不是「键符号反了」，是动画被整体洗掉）**：帧数分布对照——
+- 原始 `koharu_tripo_refit_final_anim.glb` walk：105 通道、分布 **{61 键: 24 条, 2 键: 81 条}**（24 条真步态通道）
+- spring3/v4 walk：153 通道、分布 **{2 键: 153}**——**全部 2 键相同值=静态占位**（thigh 两键恒等 174.8°）。洗动画的是 **v3 spring 注入生成步骤**（静态键打进 153 通道），`vrm_inject` 纯 humanoid 版不受影响（{61:24, 2:81} 完好）
+
+**v5 修法**（`skirt_v5_anim.py`）：原始真动画按骨名重映射进 v4（v4 节点表 53=原 37+16 裙骨、35 种 target 骨全覆盖），bufferView/accessor **显式索引映射**（统一平移在只追加子集时会错位），binary 只拼动画占用段（0.07MB，几何不重复）→ **39.9MB**（首版整段 bin 拼接 79.7MB 已弃）。
+
+**v5 三测**（three-vrm + AnimationMixer 播 walk_cycle，thigh 读 X 轴摆角）：
+- thigh：**1.7°→51.9°→4.4° 完整步周期**（v4 的 73.87° 恒定已修）
+- hem 方向：恒 **(0,−1,0) 朝下**（倒挂生效、无静态键覆盖）
+- spring 物理叠在真动画上：裙骨随步态滞后/过冲由引擎算（§7.6.9 已验机制）
+
+**口径警示（新坑）**：①给 spring 件打静态键时**别把 153 通道全打 2 键占位**——真动画件上直接追加 spring 扩展即可（vrm_inject 不动动画，spring3 的洗动画是 v3 生成脚本自己干的事）；②GLB 动画采样器重映射必须带 bufferView 段拼接，**只改 JSON 不拼 bin 段=悬空 accessor**；③thigh 摆角读 X 轴，读错轴（Y 公式）会误判「腿不动」（§7.6.8 双更 bug 同族：测试脚本 bug 先查自己再怀疑数据）。
+
+**正稿候选升级**：`koharu_skirt_chain_v5.glb`（倒挂链+外部 capsule+真动画+spring）为 spring bone 版 VRM 正稿候选；**剩余待办**：①v5 E1-E7 引擎验收（walk retarget 通道活否）②坐姿穿模专项（#1464）③asset.json 登记 `vrm_spring` 键（用户拍板）。
+
+**留档**：`koharu_skirt_chain_v5.glb`、`skirt_v5_anim.py`、`walk_check.mjs`（真动画+spring 叠加测试，thigh X 轴口径）。
+
+### 7.6.11 链根重挂 DEF-spine（v6，12-05 续）：§7.6.5 ① 违规点实锤 + 自写逆矩阵翻车一次
+
+**v5 的 walk 里裙摆纹丝不动**（skirt_01 横向偏摆极差 0、hem 世界高度恒 0.059）——根因：spring 链根 `DEF-skirt_01.k` 挂在**静态 armature root**（vrm_inject 把 root 控制骨合并后裙骨直挂 `Koharu_Tripo_Refit_Rig`），而 walk 里 armature root 不动、真动的 thigh 摆 38–45° 但裙链不是其后代。**这正是 §7.6.5 ①「链根必须挂在动画师真动的骨」的违规点**（v2/v3 挂 `root.x` 的 ARP 口径在 VRM 注入后失效）。
+
+**量驱动源**（`spine_rot.mjs`，three-vrm 去点号口径）：walk 60 帧里 DEF-spine 局部 X 摆 **5.94°**、thigh 摆 38–45°——链根改挂 DEF-spine 即得 5.9° 驱动源（spine 是腰，和服裙摆跟腰摆物理合理；thigh 驱动的是单侧腿，不选）。
+
+**v6 重挂**（`reparent_v6.py`，矩阵级保世界坐标）：`new_local = inv(world(DEF-spine)) @ world(skirt_01)`，8 根从 armature root 摘到 DEF-spine children。
+- **自写逆矩阵翻车一次**：`[R|t]⁻¹` 的平移项 `-Rᵀt` 写成 `Σ m[k][i]²`（把 t 当 1），裙尾世界高度掉到 −0.33（地面以下）；修成 `Σ R[k][i]·t[k]` 后本地 T 归位（skirt_01.0 在 spine 局部 (−0.0002, −0.287, 0.103)＝腰下 28.7cm）、hem 世界高度回到 0.054–0.064。
+- **教训（新坑）**：①自写 4×4 矩阵工具先拿「已知世界坐标」往返验证（world→local→world 应等值）再用；②three-vrm 骨名去点号口径第三次踩（`DEF-spine.001`→`DEF-spine001`），量任何 bone 前先查 engine 侧名。
+
+**v6 三测**（three-vrm + AnimationMixer 播 walk_cycle + springMgr.update）：
+- 静止：裙摆垂直（倒挂+重力正确静止态，§7.6.9）
+- walk：skirt_01 链根 **Z 向方向余弦摆幅 0.098**（≈6° 侧摆，spine 5.94° 驱动+spring 滞后放大）、X 向 0.003（对称步态前后摆小）——**裙摆被 walk 驱动起来，spring 物理叠在真动画上**
+- hem 世界高度 0.054–0.064（不穿地、不飞）
+
+**正稿候选再升级**：`koharu_skirt_chain_v6.glb`（倒挂链 + 外部 capsule 防穿 + 真动画 + spring + 链根挂 DEF-spine）为 spring bone 版 VRM 正稿候选。**待办不变**：①v6 E1-E7 引擎验收 ②坐姿穿模专项（#1464）③asset.json 登记 `vrm_spring` 键（用户拍板）。
+
+**留档**：`koharu_skirt_chain_v6.glb`、`reparent_v6.py`（含翻车版逆矩阵已修）、`spine_motion.mjs`/`spine_rot.mjs`（驱动源量测）、`v5_swing.mjs`（摆动极差读数）。
+
 # 复现
 
 ```powershell
