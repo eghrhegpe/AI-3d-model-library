@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->227<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->239<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -269,13 +269,14 @@
 | [`758-dead_evidence_recurrence_2026-12-05.md`](758-dead_evidence_recurrence_2026-12-05.md) | 12-02 销完的 42 条死指针，12-05 再扫**还是 42 条**（同数纯属巧合）；这次不只重新归零，还把 `docs_lint` 本身搬进了 CI，并修掉它两个「哑巴」缺陷。 | 证据 | 本机实跑 + GitHub Actions | 现役 |
 | [`759-verdict_no_bare_pass_2026-12-05.md`](759-verdict_no_bare_pass_2026-12-05.md) | `run.py status` / `brief` 的第一行改成 `判定 ｜ 结构 ｜ 形变超线` 三段；8 件交付件全部从 `PASS_WITH_LIMITS` 的读法改为 `DEFORM_FAIL_KNOWN`，S1 件的 S3 闸 PASS 不再冒充交付判词。… | 现役 | 本机实跑（status / brief / table / selftest）+ 45 轮锐评与 docs/1005 的读数 | 12-05 建 |
 | [`760-manifest_main_anatomy_2026-12-05.md`](760-manifest_main_anatomy_2026-12-05.md) | `manifest.main` 是仓库最大单函数、也是交付账本的**唯一写入口**；它今天连一份真输入都重放不了（输入全已出库），所以正确的顺序是**先造网、再拆**——造网当天就抓到两个自己写进去的 bug（首写被自家契约锁死）。 | 证据 | 本机实测（AST 解剖 + 真 gate 读数 + 首写端到端） | 现役（拆函数本身尚未开工，本文件是施工图） |
-| [`767-viewer_post_dispatch_2026-12-05.md`](767-viewer_post_dispatch_2026-12-05.md) | `_do_POST_inner` 375 行其实是**八个端点同居**（只共用一个 `self._json`）；先织「拒绝路径表 + 未知端点必须有 body」的网，再用 AST 机械切成 8 个 `_post_*(h, req)` + 派发表，main 留 15 行，拆前拆后探针逐字节一致。 | 证据 | 本机实测（AST 解剖 + 假请求驱动 + 全量回归） | 现役 |
 | [`761-deform_edge_forensics_2026-12-05.md`](761-deform_edge_forensics_2026-12-05.md) | 新增 `deform_edge_forensics.py` + `run.py forensics`，**不开 Blender、直读 GLB**，把「哪条边超线」变成「两端顶点 / top3 权重 / 权重缺口 / 壳归属」；… | 现役 | 本机实跑（`run.py forensics`）+ docs/1005 的 8 件交付读数 | 12-05 建 |
 | [`762-where_false_green_2026-12-05.md`](762-where_false_green_2026-12-05.md) | Blender **在盘但不在 PATH**（`/home/user/opt/blender-5.2.5-linux-x64/blender`，`RIGCHECK_BLENDER` 指过去即可）。… | 现役 | 本机实跑（Blender 5.2.5 LTS）+ 8 件 `asset.json` 的 `deform_probe.peak` | 12-05 建 |
 | [`763-controls_sweep_2026-12-05.md`](763-controls_sweep_2026-12-05.md) | 新增 `deform_controls_sweep.py`，按设计摆**驱动骨**（`DEF-x → x_fk`，必要时切 `IK_FK=1`）重跑同一套 ±45° 单骨姿态。… | 现役 | 本机实跑（Blender 5.2.5）+ 6 件 `asset.json` 的 `deform_probe` | 12-05 建 |
-| [`764-anim_playback_no_lift_2026-12-05.md`](764-anim_playback_no_lift_2026-12-05.md) | 新增 `anim_playback.py`，按存盘状态把 idle/walk 真播一遍再量腿/臂/脚摆：`IK_FK=1.0` 的茉子/小春/莲脚摆 86~131mm，`IK_FK=0.0` 的丛雨/芳乃/芦花脚摆 **0.0mm**（手在摆、腿站桩）。… | 现役 | 本机实跑（Blender 5.2.5）+ 6 件交付 `.blend` | 12-05 建 |
-| [`765-anim_limits_usability_2026-12-05.md`](765-anim_limits_usability_2026-12-05.md) | 新增 `anim_limits.py`，按 rest 基准量关节屈曲/相位/骨长/幅度：6 件的 `afraid/agree/angry` 全是**幅度 0.0mm 的定格姿势**，`idle` 只 3~12mm 整体微晃，只有 `walk` 是真动作；修好 IK_FK 后膝 0..25°、髋 -34..32°、相位 -0.68、骨长 0%，**无角度限定问题**。… | 现役 | 本机实跑（Blender 5.2.5）+ 6 件交付 `.blend` | 12-05 建 |
-| [`766-walk_regen_ik_2026-12-05.md`](766-walk_regen_ik_2026-12-05.md) | 新增 `anim_walkgen.py`：脚按世界轨迹走 + 3 自由度数值 IK + 膝方向约束 + 脚掌压平 + 圆周平滑。四件 Rigify 件脚掌俯仰 **64.4° → 0.5°**、膝 0..40°（无一次反折）、骨长 0.00%、脚离地 51~57mm；残留：速度 CV 9~38%、左右脚触地差 10mm、无 root motion。… | 现役 | 本机实跑（Blender 5.2.5）+ 4 件 `.blend` | 12-05 建 |
+| [`764-anim_playback_no_lift_2026-12-05.md`](764-anim_playback_no_lift_2026-12-05.md) | 新增 `anim_playback.py`，**按存盘状态把 idle/walk 真播一遍**再量腿/臂/脚摆。六件交付件恰好对半分：`IK_FK=1.0` 的茉子/小春/莲，`walk_cycle` 脚摆 **86~131mm**（脚真抬了）；… | 现役 | 本机实跑（Blender 5.2.5）+ 6 件交付 `.blend` | 12-05 建 |
+| [`765-anim_limits_usability_2026-12-05.md`](765-anim_limits_usability_2026-12-05.md) | 新增 `anim_limits.py`，按 rest 基准逐帧量膝/肘/髋/踝的屈曲增量、左右腿相位、骨长变化与整段幅度。… | 现役 | 本机实跑（Blender 5.2.5）+ 6 件交付 `.blend` | 12-05 建 |
+| [`766-walk_regen_ik_2026-12-05.md`](766-walk_regen_ik_2026-12-05.md) | 新增 `anim_walkgen.py`（`run.py walkgen`），给脚一条世界轨迹（支撑相匀速后移、摆动相抬 60mm 前移），用 3 自由度 Gauss-Newton 反解 `thigh_fk/shin_fk`，再压平脚掌、圆周平滑。… | 现役 | 本机实跑（Blender 5.2.5）+ 丛雨/芳乃/芦花/莲 四件 | 12-05 建 |
+| [`767-viewer_post_dispatch_2026-12-05.md`](767-viewer_post_dispatch_2026-12-05.md) | `_do_POST_inner` 375 行不是「一个函数太大」，是**八个端点住在一起**（只共用一个 `self._json`）——所以先织「拒绝路径 + 未知端点必须有 body」的网，再用 AST 机械切成 8 块，拆前拆后 12 条探针逐字节一致。 | 证据 | 本机实测（AST 解剖 + 假请求对象驱动 + 探针前后对比 + 全量回归） | 现役（成功路径仍零测试，见 §五） |
+| [`768-walk_common_ground_2026-12-05.md`](768-walk_common_ground_2026-12-05.md) | 四件 Rigify 资产的 rest 姿态**左脚比右脚靠后 78–103mm、高 29–75mm**（放松站姿），照各自 rest 生成步态 = 天生一脚高一脚低；… | 证据 | 本机实测（Blender 5.2.5 headless，四件 `.work/animfix/*_walkik.blend`） | 现役（仍是原地循环，无 root motion，见 §五） |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -287,8 +288,8 @@
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
-| **合计** | 232 篇 | 现役 168 · 证据 64 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=232 -->
+| **合计** | 237 篇 | 现役 171 · 证据 66 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=237 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -312,7 +313,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->227<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->239<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
