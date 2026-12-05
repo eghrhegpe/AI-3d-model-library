@@ -313,8 +313,9 @@
 | [`1013-autorig_unirig_skintokens_eval_2026-12-05.md`](1013-autorig_unirig_skintokens_eval_2026-12-05.md) | 这两套都不是 p2 交付件的直接产地（产出是变形骨架+权重，没有 IK/控制器，骨名也不属 73 DEF 家族）；但它们**唯一有价值的部位是骨架预测**——可以顶掉 ARP 那一步 AI，把「关节摆在哪」从付费 exe 换成开源模型。… | 现役 | HuggingFace 文件清单与 Space 运行时 API 实测 + 两个仓库 README + 本机环境读数 | 12-05 建；仅完成可行性判定，未在真实 GPU 上跑过（见 §七 置信度） |
 | [`1014-hardcoded_asset_name_gate_2026-12-05.md`](1014-hardcoded_asset_name_gate_2026-12-05.md) | `docs/773` 轴 2 的病根不是「有人写了名字」，而是**没有一条能自动判「这个文件该不该出现具体名字」的规则**——于是官方设定集推翻服装名时，只能靠人搜一遍（`docs/772` 就是这么过的）。现在这条规则有了：判据从 `status.json` 派生，只罚增量。 | 证据 | 本机实测（`toollint` 全量扫 + 注入反证 + 215 条回归） | 已落地（规则 25，`toollint/hardcoded-asset-name`） |
 | [`1015-tripo_exception_table_2026-12-05.md`](1015-tripo_exception_table_2026-12-05.md) | `docs/1014` 把「写死名字」的闸门立起来了，但那 77 处不是垃圾，是**一张还没搬进数据的资产例外表**。这一步把最大的一块（Tripo 线的 `anim` / `sym` 两腿，17 处）搬进 `configs/tripo_pipeline.json`，并用快照测试把「一个字符都不许变」钉住。 | 证据 | 本机实测（重构前 AST 抽表 + 快照测试 + bpy 桩跑通路径 + 253 脚本 toollint + 221 条回归） | 已落地（第一块；余下 59 处见 §四） |
-| **合计** | 262 篇 | 现役 182 · 证据 80 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=262 -->
+| [`1016-joints_sym_scan_2026-12-05.md`](1016-joints_sym_scan_2026-12-05.md) | `joints_symcheck.py` 原来写死 5 条 `…/.work/tripo_redo/joints.json`。名单不会跟着资产长，于是新件/换了 `.work` 子目录的件**永远不被查**——而输出看起来完全正常。改成扫盘后，读数一落盘就自动进检查，原来那 5 条一条不丢。 | 证据 | 本机实测（磁盘扫描 + 夹具等价测试 5 条 + toollint 253 脚本 + 226 条回归） | 已落地（P2 第二档试点，规则 25 存量 59 → 54） |
+| **合计** | 263 篇 | 现役 182 · 证据 81 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=263 -->
 <!-- /auto -->
 
 ## 按用途读
