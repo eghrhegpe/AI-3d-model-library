@@ -58,7 +58,7 @@
   S3 体检选版在查看器里没有独立页——它做的是 obj_peek/part_peek/选版，产物（基准版 OBJ）在变体页承载。
 - **贴图 UV 的 S3.5 与 S5 双层**：skill 决策表里 UV 出现两次——S3.5「白模→网页 UV→首版贴图」是绑骨前的桥
   （web-uv-texture.md + 硬规矩⑥「白模通过只解锁 UV，不解锁绑骨，禁止直接进 S4」）；S5 是本地精修判据
-  （`glb_uv_peek` 岛数/texel/材质分档，s5-texturing.md）。2026-12-01 三次修正：rail 把贴图 UV 从
+  （`glb_uv_peek` 岛数/texel/材质分档，s5b-texture-patch.md）。2026-12-01 三次修正：rail 把贴图 UV 从
   形变/动作之后**前移到变体之后、形变之前**，阶段码 `S5 → S3.5`（流程位置），tooltip/副标题写明判据属 S5。
   `STAGE_MIN.uv` 同步标 3.5，但 applyGating 对 uv 走独立分支（认 `uv_reports`，docs/195），
   S4 指针件有读数的资产照常可进——浏览器实测芳乃（S4）UV 页正常出数、未被新标签锁住。

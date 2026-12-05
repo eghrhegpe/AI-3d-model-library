@@ -50,12 +50,13 @@ agent_created: true
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | S4 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/s4-rigging.md` 已改为指针） |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
-| 贴图、UV 岛、手办图投影、减面 | S5 贴图 | [s5-texturing](references/s5-texturing.md) |
+| 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-> **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）。
+> **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）、修补卡 → `S5b`。
 > 正文里裸写的 `S3.5` 指迁移前阶段，映射见 `docs/003`。规矩：数字＝顺序，字母＝并列，不再出现小数号。
+> **未迁**：绑骨仍标 `S4`（新方案为 U2）、归档仍标 `S3.5c`（待并入 S6）；U 车道迁移未做。
 
 ## 全阶段共用的八条硬闸（违反即停）
 
@@ -96,7 +97,7 @@ T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame �
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
 T4 贴图     整模：s4a-smart-uv（展 UV→导出→本地过闸）→ s5a-texture-first（贴图/PBR）
             拆分：s4b-cloud-split（拆分补全）→ s5a-texture-first（直接贴图，不展 UV）
-            → tutorial-texture-routes → s5-texturing
+            → tutorial-texture-routes → s5b-texture-patch
 T5 出库验收 s6-delivery + 001 + 110
 ```
 
@@ -149,6 +150,6 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [head-part-texture.md](references/head-part-texture.md) — **S4b-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
 - [s4-rigging.md](references/s4-rigging.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/s3-bind-core](../rig-binding/references/s3-bind-core.md)
 - [tripo-rig-animation.md](references/tripo-rig-animation.md) — **已迁** → [rig-binding/route-tripo](../rig-binding/references/route-tripo.md)
-- [s5-texturing.md](references/s5-texturing.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
+- [s5b-texture-patch.md](references/s5b-texture-patch.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
 - [s6-delivery.md](references/s6-delivery.md) — deliver / 验收指针 / 多服饰 / 控制台
 - [doc-map.md](references/doc-map.md) — docs 全量按用途索引 + 编号段规则 + lint

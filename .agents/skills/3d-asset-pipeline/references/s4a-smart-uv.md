@@ -9,7 +9,7 @@
 
 - 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
-  在 A/B 分支决定之前就该判；直接按 [s5-texturing](s5-texturing.md) 接 Principled BSDF 导出。
+  在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
 - **拆分件 / 多部件模型不走本卡**：网页版 Smart UV 面向单网格，多部件模型入口不可用/易灰
   （用户实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；S4b 拆分补全后
   **直接进 [s5a-texture-first](s5a-texture-first.md) 贴图**，不要为了「补 UV 闸」合并回整模重走一遍。

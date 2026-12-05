@@ -35,7 +35,7 @@ UV Retry 窗口已关、积分已烧。
 
 共用：[s3.5-export-naming](s3.5-export-naming.md)（归档命名四同步）。
 上游：[s3-white-model-check](s3-white-model-check.md)（白模出口硬闸）。
-本地精修 / 图集 / 反投 / 减面：[s5-texturing](s5-texturing.md)。
+本地精修 / 图集 / 反投 / 减面：[s5b-texture-patch](s5b-texture-patch.md)。
 
 ## 三道硬闸（违反即停）
 

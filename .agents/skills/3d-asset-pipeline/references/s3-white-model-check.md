@@ -69,7 +69,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 
 | # | 条件 | 怎么证 |
 |---|---|---|
-| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 S3.5 网页链 | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5-texturing](s5-texturing.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s4a-smart-uv 卡才发现不用进 |
+| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 S3.5 网页链 | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s4a-smart-uv 卡才发现不用进 |
 | 1 | **送网页的那一版已落盘本地**（A 送 UV / B 送贴图），版本号与网页版将选的一致 | 本地有同名 `vN.obj/.glb`；不是「网页历史里有」 |
 | 2 | **同一文件有本地 QC 读数且过闸** | `run.py s3gate <file>` 退出码 0；未过的项写进 `known_limits` 并经用户确认。**读数冻结进 `checks.s3gate`**（`manifest.py --s3gate`），S4 入口才有机器证据「S3 已过」 |
 | 3 | **原始件已归档 + sha256 已记** | 归档在 `智能网格/vN/` 或生成源目录；重试件进 `局部重试实验/`，绝不覆盖原始件。变体页 3D 摘要的「源件 sha」可当场与归档件比对 |

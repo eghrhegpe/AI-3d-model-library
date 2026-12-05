@@ -4,7 +4,7 @@
 
 在 Tripo Studio 网页版给**已验收的整模 UV**或**已封闭的拆分件**生成首版贴图 / PBR，落盘后交给 S5 本地精修。
 **本卡不展 UV**——整模的 UV 来自上一张卡 [s4a-smart-uv](s4a-smart-uv.md)；拆分件按 [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) 直接贴图。
-生成端已直出贴图的件（自带 UV + PBR）不走本卡（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5-texturing](s5-texturing.md) 处理。
+生成端已直出贴图的件（自带 UV + PBR）不走本卡（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5b-texture-patch](s5b-texture-patch.md) 处理。
 
 ## 入口（两条，按分支对号）
 
@@ -105,7 +105,7 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 
 ### 可勾选清单（判据收口自 head-part-texture / tutorial-texture-routes / s4a-uv-area-budget）
 
-**这张表是五项观感的唯一清单**（`s5-texturing` 只引用不复制；改判据只改这里，R41-F1）。
+**这张表是五项观感的唯一清单**（`s5b-texture-patch` 只引用不复制；改判据只改这里，R41-F1）。
 
 | # | 检查项 | id（写回 S3.5检查.json） | 判据口径 |
 |---|---|---|---|
