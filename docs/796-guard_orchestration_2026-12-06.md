@@ -22,7 +22,7 @@ CHECKS（注册表，一条 dict 一个检查）
     ↓ 调度：串行 / --fast 跳慢 / --only 选子集
 subprocess: python3 run.py <check>
     ↓ 归一：rc + 耗时 + 末行摘要
-render：一张总表 + 判词 + reports/guard.json
+render：一张总表 + 判词 + reports/guard.json（料不进库，读数不在仓内，重跑 `run.py guard` 即得）
     ↓ 两个消费者
 退出码（CI / 人）        status 页脚（只读缓存，不现跑）
 ```
@@ -61,7 +61,7 @@ render：一张总表 + 判词 + reports/guard.json
 守卫：GUARD_BLOCKED（4 项，12-06 00:04 缓存）
 ```
 
-读 `reports/guard.json`，不现跑。缓存过期（>1 天）也照样显示时间戳，让人自己判断新不新——比悄悄跑 30s 好。没跑过就写「未跑（python3 _rigcheck/run.py guard）」。
+读 `reports/guard.json`（料不进库，本地重跑 `run.py guard` 生成），不现跑。缓存过期（>1 天）也照样显示时间戳，让人自己判断新不新——比悄悄跑 30s 好。没跑过就写「未跑（python3 _rigcheck/run.py guard）」。
 
 ## 五、自举：新守卫也要过元守卫
 
