@@ -79,4 +79,4 @@ python _rigcheck/viewer_a11y_check.py          # 期望默认 丛雨
 - `toollint/hardcoded-asset-name：新增 0 / 存量 43`（54 → 43）
 - `toollint/index：254 个脚本 / 未挂 0`（新增 `target_pick.py` 已挂 `016`）
 - 回归 226 → **230**
-- 余下 43 处 / 13 文件：`batch_shots_backfill`(16，待确认 9 件底图是否已补齐后再退役)、`asset_facing_sheets`(4)、`vtabs_config_check`(5)、`uv_hot_check`(2)、`graft_summary`(2)、`hy31_bind_lab`(2)、`inspect_koharu`(3)、`batch_*` 之外的一次性件若干、以及 `run.py` 的 `ASSET_SEG`（资产短名 → 文档百位段，属于文档编号惯例，暂时保留）。
+- 余下 43 处 / 13 文件：`batch_shots_backfill`(16，退役前先跑它自己的 dry-run：默认不渲图，逐件看 `shots_<stem>/<stem>_front.png` 在不在盘上，全 SKIP 才叫补完了。**别看账仓**——账仓 `.gitignore` 是 `*.png`，位图工件本来就不入库，「库里没有」推不出「没渲」)、`asset_facing_sheets`(4)、`vtabs_config_check`(5)、`uv_hot_check`(2)、`graft_summary`(2)、`hy31_bind_lab`(2)、`inspect_koharu`(3)、`batch_*` 之外的一次性件若干、以及 `run.py` 的 `ASSET_SEG`（资产短名 → 文档百位段，属于文档编号惯例，暂时保留）。
