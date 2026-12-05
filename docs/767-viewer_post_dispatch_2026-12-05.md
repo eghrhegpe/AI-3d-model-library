@@ -104,3 +104,22 @@ python _rigcheck/run.py check normalize-paths --allow-write
 
 - **不替你起 serve**。7 个浏览器检查需要控制台在跑，但起 serve 是长驻进程——混进一条检查命令里，人以为命令退出了、其实端口还占着。`--print-cmd` 会把「先另开一个终端」这句话打出来。
 - **rc 原样透传**。检查失败不能被 `run.py` 吃成 0；测试里用一个故意 `sys.exit(3)` 的假脚本钉住这条。
+
+## 七、后果自负：契约闸在拆分当天就瞎了
+
+拆完之后 `doctor` 变红，报的不是别的，是 `doctor/viewer`：
+
+```
+前端 fetch 19 个 /api/*，后端实现 11 个
+× 前端调用但后端无此端点：analyze, compare-grid, compare-shots, defect,
+  new-asset, ref-art, render-variant, verdict
+```
+
+这 8 个正是刚搬进 `_POST_ROUTES` 的那 8 个。`run.py` 的盘点正则写的是 `p == ["']/api/x["']`——**只认 if 链，不认字典键**。于是「端点还在、只是换了派发方式」被读成「后端压根没实现」。
+
+这是拆分里最典型的一种自伤：被测物的**形状**变了，而测它的工具还在按旧形状取数。闸门失效比端点缺失更麻烦，因为它报的是假红——假红多了，真红就没人看了。
+
+修法与验收：
+
+- `run.py` 加 `_RE_PY_ROUTE_DICT = /api/<name>["']\s*:\s*_post_`，`impl` 取两种取法的并集 → 19/19 对齐。
+- 回归补 `TestViewerEndpointInventory`：直接调 `_run_viewer_contract()`，断言 rc=0 且输出里 8 个 POST 名字一个都不在「后端没有」名单里。这条测试的价值在于**它测的是闸门本身**，不是端点——以后谁再改派发形状，先撞这里。
