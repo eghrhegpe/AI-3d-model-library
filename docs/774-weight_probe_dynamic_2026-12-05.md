@@ -76,7 +76,7 @@ python3 _rigcheck/run.py weights \
 python3 _rigcheck/test_weight_probe.py
 ```
 
-读数落在 `_rigcheck/reports/weights/{congyu,fangnai,luhua,lian}.json`，`tool_rev` 随判据固化。
+读数落在 `_rigcheck/reports/weights/{congyu,fangnai,luhua,lian}.json`（料不进库，按上面命令可重跑再生），`tool_rev` 随判据固化。
 
 ## 五、局限（本轮先说清）
 
