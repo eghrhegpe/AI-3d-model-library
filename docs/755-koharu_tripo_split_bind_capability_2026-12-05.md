@@ -295,7 +295,7 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 ### 7.6.8 VRM 登记 + 三参联调 v2 + 重力方向翻案（12-05 续）
 
-**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/和服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：`vrm`（路径）/ `vrm_mb`（38.0）/ `vrm_sha`（`0dd2133c25873589e…`）。**登记口径澄清**：成品区仓 `.gitignore` 排除 `*.glb`（12-04 拍板：glb 是 blend 派生物不入库防双源），莲的 vrm 同样未入库——所以是「台账记路径+指纹、文件按需重产」口径，`vrm_inject.py` 一条命令可重跑。spring bone 版暂不登记（配置待定稿），纯 humanoid 版先转正。
+**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/私服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：`vrm`（路径）/ `vrm_mb`（38.0）/ `vrm_sha`（`0dd2133c25873589e…`）。**登记口径澄清**：成品区仓 `.gitignore` 排除 `*.glb`（12-04 拍板：glb 是 blend 派生物不入库防双源），莲的 vrm 同样未入库——所以是「台账记路径+指纹、文件按需重产」口径，`vrm_inject.py` 一条命令可重跑。spring bone 版暂不登记（配置待定稿），纯 humanoid 版先转正。
 
 **三参联调 v2**（正确测试法，外部-only collider）：按 §7.6.7 翻案结论用三测法（滞后/过冲/重力下垂），stiffness×dragForce 12 组（gravity 固定 1.5）：
 - **滞后（lag）**：0.1°-7.8°（stiffness 越大滞后越大）——惯性响应正常。
