@@ -150,3 +150,17 @@ doc 骨架组装（37 行字面量）按上面说的**不抽**。
 ### 教训：同一文件两个会话在写
 
 第一次登记（16 条，含 `gen3d_drive`）写进 `rigcheck_tools.py` 后**整段消失**——`git diff` 显示文件当前内容是另一会话的改动（新增 `deform_controls_sweep`）。两边都是「整文件读-改-写」，后写的赢。所以这类**共享数据文件**的写入要短窗口：读 → 追加 → 立刻 import 验 → 立刻 commit，别让中间态暴露在别人的编辑器里。
+
+### 第三步（第一批）：`--json` 落盘，先接 5 个
+
+登记只是「有主」，真正的收编是**机器能拿到读数**。这批脚本此前只往 stdout 打 JSON——人点得开、机器读不了，想拿它当证据就得 parse 终端输出。
+
+口径定成一句话：**`--json <path>` 是同一份读数落一份盘，不是换格式**。所以 stdout 必须照旧、落盘内容必须能解析回同一个 dict。实现收在 `rigcheck_util.emit_json(obj, path=None, echo=True)`（`echo=False` 给 `tab_insights_check` 那种 stdout 是人读清单的脚本用，不把两套格式混在一路）。
+
+这一批接 5 个：`parts_tab_check`、`dimension_check`、`vtabs_config_check`、`render_registry_check`（都是「已经打 JSON」的，改动只有两行：加参数 + 换出口），`tab_insights_check`（stdout 是人读行，落盘时 `echo=False`）。
+
+覆盖率 **3 → 8 / 15**。剩下的 7 个里，`variant_*_check`、`arp_headless_patch`、`hy31_bind_lab`、`e1_synthetic_test`、`normalize_asset_paths`、`smart_joints` 还在队列上——它们不是「打不打 JSON」的问题，是**结果还没有稳定的机器形状**（有的只 print 人读行，有的要外部 exe）。
+
+`TestCliJsonContract`（+3 用例，170 → 173）钉住两件事：白名单里的脚本必须还带 `--json`（掉一个就红，不许悄悄回退成只能人读）；`emit_json` 落盘与 stdout 必须同值、父目录不存在也要能落。
+
+顺带说明一个反复出现的坑：这批脚本的 `--json` 参数加在 `--cdp-port` 之后，是**同一种写法重复 5 次**，但没有抽公共 parser——它们的其余参数语义不同（资产、端口、外部 exe），抽出来的东西只会是一层薄壳。
