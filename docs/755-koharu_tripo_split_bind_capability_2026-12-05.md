@@ -293,6 +293,31 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 **留档**：`koharu_skirt_spring3_vrm.glb` 的 inside 配置**作废**（吸附语义锁死裙骨），和服风格应改外部-only。参数联调待用正确测试法（父骨突停测过冲）重做。
 
+### 7.6.8 VRM 登记进 asset.json + 三参联调 v2（12-05 续）
+
+**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/和服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：
+- `vrm`: 路径（仓库相对）
+- `vrm_mb`: 38.0
+- `vrm_sha`: `0dd2133c25873589eb1fd3fc494c0e7a3731e7ce5da24313f283806fd7e57ae5`
+
+**登记口径**：VRM 是 GLB 的派生形态（`vrm_inject.py` 一条命令可重产），但跟莲先例（ADR-001 样板件）走「入库+指纹」口径——VRM 文件进成品区仓、`asset.json` 记指纹，`manifest.py` 的 `files_sha()` 已支持 `vrm` 参数（工具侧已备）。spring bone 版（带裙骨链）暂不登记（inside 配置作废、参数待联调），纯 humanoid 版先转正。
+
+**三参联调 v2**（正确测试法，外部-only collider）：按 §7.6.7 翻案结论，用「父骨匀速转测滞后 + 父骨突停测过冲 + 静止测重力下垂」三测法，stiffness×dragForce 12 组参数扫描（gravity 固定 1.5 行业口径）。
+
+**结果**：
+- **滞后（lag）**：父骨每帧 +1°×30 帧到 30°，裙骨滞后角 0.1°-7.8°（stiffness 越大滞后越大，drag 越大滞后越小）——spring 惯性响应正常。
+- **过冲（overshoot）**：父骨停在 30° 后 60 帧，裙骨最大偏离 1.4°-4.0°（drag 越小过冲越大）——spring 惯性响应正常。
+- **重力下垂（sag）**：**恒 0.0°**——gravityPower=1.5 静止 120 帧裙骨零位移。
+
+**重力失效诊断**：
+- gravityPower=20 时裙骨 180° 翻转（quaternion [0,0,0,1]→[0,0,0,-1]），证明重力力在生效。
+- gravityPower=2/3/5/8 时 sag 仍 0.0°——重力位移被某个约束完全抵消。
+- 外部-only collider 剩 3 个：sphere@node50（r=0.07）+ capsule@node5/11（腿，r=0.055）。裙骨带（z 0.29-0.64）与腿 capsule 空间重叠，重力拉裙骨向下=进球内→collision 推出→抵消。**裙骨初始位置就在 collider 边界上，重力位移太小（0.025/帧）顶不过 collision 回推**。
+
+**结论**：spring 物理的惯性响应（滞后/过冲）正常，但**重力下垂在和服贴腿设定下被 collider 约束锁死**——裙骨初始就在腿 capsule 边界，重力拉不动。和服风格要裙摆微垂，须：①collider 半径收小/下移（给裙骨留重力空间）②或 gravityPower 提到 20+（但会翻转，不现实）③或接受「和服贴腿无下垂、靠动画驱动摆动」的现状（GLB 侧 walk 已达标，VRM 侧 spring 惯性响应已验证）。
+
+**留档**：`spring_tune2/` 12 组参数件（外部-only）、`spring_tune_v2.py`（正确测试法脚本）、`spring_tune_v2_test.mjs`（三测法引擎测试）。
+
 # 复现
 
 ```powershell
