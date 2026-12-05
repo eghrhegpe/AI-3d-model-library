@@ -1,0 +1,54 @@
+# `status.json` 终于有 schema 了：56 个键、68 个消费者、一条「未知键即错」
+
+> 一句话：`status.json` 是六条可变性轴的共同出口（资产增减、服装改名、阶段推进、判据换版、跨仓指针，最后都落在它的字段上），而它此前没有 schema——消费者取一个字段，只能靠读代码或 dump 一眼猜。现在它有一份从产物反推、带「未知键即违规」的字段契约。
+> 服役：证据
+> 来源：本机实测（12 件资产键并集统计 + strict 首跑抓漏 + 204 条回归 + doctor `status_schema` 步骤）
+> 状态：已落地（工具仓 + 主仓，接进 doctor 与 `run.py check`）
+
+## 一、做法：三条规则从产物反推，不拍脑袋
+
+`status_schema.py` 的 `ASSET` 表不是手写的愿望清单，是把 12 件资产逐个统计出来的：
+
+| 观测结果 | 规则 |
+|---|---|
+| 12/12 件都有、且从不为空（`dir`、`status`、`outfits`…） | 必填，`"str"` / `("list", …)` |
+| 12/12 件都有、但出现过 null（`tri`、`primary_outfit`、`glb_gate_brief`…） | 必填可空，`"int|null"` / `"dict|null"` |
+| 只在部分资产出现 | 可选，`("opt", spec)` —— 仅 `gate_mm`/`height_m`/`deform_summary`（8/12）、`anim_summary`（6/12）、`s35_outfit`（1/12） |
+
+spec 语法只四种形态：标量（`"str|null"`）、列表 `("list", elem)`、开放字典 `("dict", val)`（键是服装名这类任意值）、固定键对象 `("obj", {...})`。`elem=None` 表示元素结构未观测、不约束。
+
+## 二、strict 第一天就逮住我自己
+
+按 `assets[0]` 数出 54 个键，写进 schema，strict 一跑就红：
+
+```
+assets[1]: 未知键 anim_summary
+assets[2]: 未知键 s35_outfit
+```
+
+并集其实是 **56** 个。**按一个样本数出来的键表，从来就不是全量**——这正是「未知键即违规」比「类型对了就行」值钱的地方：它不检查我想到的，它检查我漏掉的。
+
+## 三、接在哪儿
+
+| 入口 | 行为 |
+|---|---|
+| `python _rigcheck/status_schema.py [path]` | 校验盘上快照，rc 0 通过 / 1 违规 / **2 文件缺失**（拒绝执行，不是失败）；`--json` 落盘、`--no-strict` 只查类型 |
+| `run.py doctor` | 新步骤 `status_schema`，只读、不重算 status（查的是快照；改过生成器要先 `run.py status .`） |
+| `run.py check status-schema` | 进 `CHECKS` 注册表（14 项），读数固定落 `reports/checks/status-schema.json` |
+
+刻意不做的：**不校验业务语义**。`has_art=True` 是否真有图、`outfits[].name` 是否唯一、`renders[].url` 是否可访问——那些归 `ref_audit` / `layout` / doctor 既有条目。schema 只管形状，混进语义就会变成第二个 status_scan。
+
+## 四、顺手记两个发现
+
+1. **恒空键**：`material` 与 `seam_slip_all` 在 12/12 件上全是 `null`。schema 里给它们的 spec 直接写 `"null"`——既表达「允许空」，也表达「别再往里写」，谁想启用得先改 schema。
+2. **七种空列表**：`actions` / `versions` / `candidates` / `evidence` / `known_limits` / `reasons` / `views` 在 12 件上元素数全为 0，元素结构**没有观测样本**。元素 spec 记 `None`（不约束），并在文件头注明「等有数据再补」——空着是诚实，编一个结构就是负债。
+
+## 五、验收
+
+- 回归 **198 → 204**：`TestStatusSchema` 六条（当前产物通过 / 缺必填键 / 未知键 / `--no-strict` 放过未知键 / 类型错带路径 `assets[0].outfits[0].has_art` / 可选键缺失不报）。
+- `doctor` 新步骤输出：`✅ status schema 通过：12 件资产 × 56 个键`；doctor 剩余红只有 `status`（两只独角兽 `DELIVERABLE_MISSING`）与 `critique`（证据路径），都是存量。
+- `toollint/index` 242 个脚本 / 未挂 0；`docs_lint` 0 问题。
+
+## 六、下一步
+
+P1 是生成物冲突治理（`docs/README.md` 60 天 2140 行 churn，两会话并行必撞）：`table --write` 加 `--check`，索引按编号区间分片。做完这条，两个会话同时改文档才不会再互相踩。
