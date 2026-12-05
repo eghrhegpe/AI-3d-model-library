@@ -322,6 +322,24 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 **留档**：`spring_tune2/`（12 组参数件）、`gvec_*.glb`（5 组方向探针）、`gvec_test.mjs`（方向测试，world direction 口径）、`spring_tune_v2.py`。
 
+### 7.6.9 裙骨链倒挂 v4（12-05 续）：建向修对 + 静止态归位 + 两个 GLB 解析坑
+
+**倒挂做法**（`skirt_flip_v4_simple.py`，GLB 层直改 JSON）：skirt_02 translation Y 取反（+0.2126→−0.2126，8 根）+ collider 外部-only。**权重搬运步骤是多余的**——实测裙带 6,523 顶点（身高 29%–47%）的权重**早在 v3 就搬进裙链了**（skirt_01/02 各占 1,272–2,863 顶点、thigh 主骨权重 0、仅 twist 子骨 thigh.*.001 沾 ~340）——「权重从 thigh 搬进裙链」的假设错了，v3 骨架本身就是权重归位的成品。
+
+**GLB 二进制两个坑**（本仓首解 binary chunk 的教训）：
+1. **bin chunk 起点 = 12（文件头）+ 8（JSON chunk 头）+ JSON_len + 8（BIN chunk 头）**——漏掉 BIN chunk 自己的 8 字节头会让所有 bufferView 读取整体偏 8 字节（float 错位一个，Y 范围读成 [-0.146, 0.120] 假象）。
+2. **倒挂后静止态 sag=0 是正确结果不是 bug**：链朝下（restDir=[0,−1,0]）= 重力方向，裙摆垂直下垂到骨长极限、无处再拉——**和服贴腿的正确静止态就是垂直**。决定性探针：gravityDir 改 +Z 后静止 120 帧裙骨甩 157.4°（近水平），重力物理完全正常（§7.6.8 的方向探针结论在此复验）。
+
+**三测读数**（v4_down，world direction 口径、只调 springMgr.update 防双更）：
+- **静止**：裙摆垂直（sag=0，正确静止态）
+- **滞后**：父骨 +1°/帧×30 后裙骨偏离静止方向 41.6°——动态跟随有惯性 ✓
+- **过冲**：父骨停后 60 帧裙骨最大偏离 5.5°——惯性摆动收敛 ✓
+- **防穿**：外部 capsule×2（大腿）+ sphere×1（腰）✓
+
+**结论：spring bone 转正的最后一块完成**——链几何（倒挂）、权重（v3 已归位）、物理（惯性响应验证）、防穿（外部 collider）四层全通。`koharu_skirt_chain_v4_down.glb` 可作 spring bone 版 VRM 的正稿候选；**待办**：①裙摆带动画键随倒挂骨名/方向核对（v3 键是朝上链建的，倒挂后键值符号要跟着倒）②坐姿穿模专项（#1464 盲区）③是否把 v4 登记进 asset.json（跟纯 humanoid 版同口径、加 `vrm_spring` 键，用户拍板）。
+
+**留档**：`koharu_skirt_chain_v4_down.glb`、`v4_grav_zpos.glb`（+Z 重力探针）、`skirt_flip_v4.py`（含权重搬运的完整版，权重步骤已被证伪留档）、`skirt_flip_v4_simple.py`（实际采用的简化版）、`v4_test.mjs`。
+
 # 复现
 
 ```powershell
