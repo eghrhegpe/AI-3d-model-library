@@ -1,6 +1,11 @@
 # AI 3D 角色资产档案馆
 
-> **云端 AI / 子代理开工第一读：[REPO_MAP.md](REPO_MAP.md)**——六仓落点表 + 工程源只认 `.blend`（glb 是派生产物不入库）+ 提交前 `git check-ignore` 自检。模型字节提交到主仓必被忽略，先看这一页再动手。
+> **开工第一读（按序）：**
+> ① `.agents/skills/3d-asset-pipeline/SKILL.md` —— 项目级 skill，判阶段、给命令、按一层 references 直达 `docs/`（隐藏目录，直接 Read；`3d-asset-pipeline` 管全流程、`rig-binding` 管绑骨与闸门）；
+> ② [REPO_MAP.md](REPO_MAP.md) —— 六仓落点表；
+> ③ [AGENTS.md](AGENTS.md) —— always-on 硬规矩与快速上手表。
+>
+`REPO_MAP.md` 管六仓落点：工程源只认 `.blend`，glb 是派生产物不入库，提交前 `git check-ignore` 自检——模型字节提交到主仓必被忽略，先看那一页再动手。
 
 这里收录用 AI（Tripo / 混元 / WorkBuddy）生成、在本机 Blender 5.2 中完成重绑骨与动画重定向的二次元角色资产。
 每件资产以 **GLB + `.blend` 模型、`asset.json` 机读档案、`说明.md` 制作记录** 共同归档，
@@ -174,7 +179,7 @@ rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4
 └─ <资产>/<服装>/绑定工作区（<生成线>）/ ← `.blend` 入 git（clone 即得）；glb 派生产物按需挂 Release / 从 blend 重建
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->216<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->262<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

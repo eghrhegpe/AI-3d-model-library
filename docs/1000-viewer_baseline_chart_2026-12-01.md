@@ -60,7 +60,7 @@ _rigcheck/reports/part/<资产>/_selection.json
 - **注意口径分叉**：早期对话里的「非流形 269 / 绕向 42」来自 `genintake` 的体检器；本图表只读
   `part_peek` 的逐件聚合（856 / 84）。两者同批同排序结论，但数字不可混引——查数先看来源。
 - 真浏览器：`python _rigcheck\variant_selection_check.py` → 20 行（5 指标 × 4 版）、候选 v4、无 `__vlog` 错误，
-  截图 `reports/variant_selection_check.png`。首次导航偶发 readiness 竞态，脚本重试 3 次。
+  截图 `reports/variant_selection_check.png`（已出库，按 docs/219 料不进库）。首次导航偶发 readiness 竞态，脚本重试 3 次。
 - 静态闸门：`run.py doctor .` 的 `viewer_ai_contract` / `viewer_a11y_contract` / `viewer_js_syntax` 全绿；
   `node --check app.js` 通过。
 
@@ -84,7 +84,7 @@ _rigcheck/reports/part/<资产>/_selection.json
   **不新增指标**，排序与判据仍全部来自 `part_peek` / `docs/707`；逐件页表格不动。
 - **复核**：`node --check app.js` 通过；`variant_redesign_check.py` PASS；
   真浏览器（私服 gen）实测 `bulletCount=0`、按钮存在、点击后 `vViewParts.hidden=false` 且逐件表 42 行；
-  截图 `_rigcheck/reports/variant_data_compact_check.png`（点击后落在分件预期页，可见表格与分色图）。
+  截图 `_rigcheck/reports/variant_data_compact_check.png`（已出库，按 docs/219 料不进库；点击后落在分件预期页，可见表格与分色图）。
 - **边界**：局部重绘候选卡（带红绿框正视图）仍留数据表——那是 `docs/1000` / `162` 明确的人工确认入口，
   不是逐件表的副本；「下一步建议」标题保留（`variant_redesign_check.py` 的 `advice` 断言读它）。
 

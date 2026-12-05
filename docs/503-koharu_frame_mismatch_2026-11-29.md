@@ -139,7 +139,7 @@ o.data.flip_normals()                        # 反射会翻法线，必须翻回
 2. 覆盖：`.work/koharu_sym_fixed.{blend,glb}` → `绑定成品/koharu_sym_animated.{blend,glb}`；
 3. 重跑探针（全部指向**新文件**）：
    - `glb_gate` → PASS（`_rigcheck/reports/ch_koharu_gate.json`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `python _rigcheck/glb_gate.py 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`）
-   - `glb_probe --poses` → `_rigcheck/reports/ch_koharu_deform.json`
+   - `glb_probe --poses` → `_rigcheck/reports/ch_koharu_deform.json`（已出库，按 docs/219 料不进库）
      （单骨最差 `DEF-spine` 118.9 mm；命名姿态 `torso_twist` 244 mm——**与修复前同量级**，
      躯干几何本身的问题，不是帧错位，见下「读法」）
    - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）

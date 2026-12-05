@@ -61,7 +61,7 @@
 
 - `_rigcheck/vmode_check.py`（CDP）**PASS**：五按钮/默认 sus、五种模式切换与 URL/快照同步、
   图例与指导文本随模式变化、射线点中件#6 显示「非流形10%」并联动第五 tab 高亮对应行、
-  `?vmode=flags` 深链到位。截图 `reports/vmode_flags.png`、`vmode_link.png`。
+  `?vmode=flags` 深链到位。截图 `reports/vmode_flags.png`（已出库，按 docs/219 料不进库）、`vmode_link.png`（已出库，按 docs/219 料不进库）。
 - 回归全绿：`viewer_contract_check`（107 testid / 18 快照字段）、`parts_tab_check`、
   `variant_redesign_check`、`v3d_check`、`viewer_a11y_check`、`dimension_check`、`render_registry_check`。
 - 6 份 `_three.json` 缓存已用新 `obj_three.py` 重生成（服务只在缓存旧于源 obj 时才重算）。

@@ -69,8 +69,8 @@ blender -b --python _rigcheck\bend_probe.py -- --glb <asset.json 的 files.glb> 
 GLB 导入后的 Z-up 与 `.blend` 一致，不需要额外判朝向（`facing.py` 那条规矩在此不适用）。
 
 读数已按资产分目录落盘（AGENTS 的 defect 归口，别平铺到 `reports/` 根）：
-`_rigcheck/reports/defect/千恋万花-朝武芳乃/fangnai_sym_bend.json`、
-`_rigcheck/reports/defect/永不枯萎的世界与终焉之花-莲/lian_tri_bend.json`。
+`_rigcheck/reports/defect/千恋万花-朝武芳乃/fangnai_sym_bend.json`（已出库，按 docs/219 料不进库）、
+`_rigcheck/reports/defect/永不枯萎的世界与终焉之花-莲/lian_tri_bend.json`（已出库，按 docs/219 料不进库）。
 两件都是 `--quick`（23 根 CORE 骨 × 6 = 138 姿态）；`asset.json` 台账里的 438 姿态是全量骨口径，**别把 138 当全量比**。
 
 ## 来源

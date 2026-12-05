@@ -1,14 +1,21 @@
 ---
 name: 3d-asset-pipeline
-description: 本项目（assets-3d-model）3D 角色资产全流程的唯一入口。当用户要做任何与 3D 建模资产相关的事——从立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或指导用户去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、绑骨绑权、贴图、交付验收，到 asset.json 指针、多服饰/多生成源归属、查看器与文档索引——都应先加载本 skill。它给出阶段导航与可复制命令，细节按下表一层直达 references，避免逐个翻阅 docs/ 全树。当用户只说「接手某资产」「检查模型有没有问题」「选哪一版」「怎么生成」「新来一个角色」而未指明阶段时，也使用本 skill 定位阶段。
+description: 本项目 3D 角色资产的**生成侧**入口（不含绑定）。当用户要做立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、拆分与补全、UV、贴图/PBR、格式选型、交付出库与 asset.json 指针、多服饰归属、查看器与文档索引时加载；给出 S0–S3.6 的阶段导航与可复制命令。**绑定相关（S4 起）一律走 rig-binding**——本 skill 的 S4 卡已迁走只剩指针，这里没有绑定口径。用户只说「接手某资产」「检查模型有没有问题」「选哪一版」而未指明阶段时，也用它先定位阶段。
 agent_created: true
 ---
+
+> **入口仲裁**：「骨 / 权重 / 蒙皮 / 动作 / 绑定验收」→ 只读 `rig-binding`；「生成 / 参考图 / UV / 贴图 / 格式 / 入库」→ 只读 `3d-asset-pipeline`；同一轮两头都要（新资产从生成到绑完）→ 用生成侧定位阶段，进 S4 后切 `rig-binding`，不回读生成侧 S4。
 
 # 3D 资产产线入口
 
 > 分工范式（灵感来自「拆弹专家」类游戏 *Keep Talking and Nobody Explodes*）：**人描述现象，模型按手册计算，给出下一步指示**——用户在网页版/目视现场看到什么就报什么，AI 只持本手册与本地读数推理；AI 不亲眼看现场，用户不用记判据。各阶段卡的「AI × 用户分工」表都是这条的展开。
 
-本 skill 是 `assets-3d-model` 仓库的**单一入口**。职责只有两件：
+**三层事实源**：skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。本 skill 是 `assets-3d-model` 仓库的**操作事实源（唯一）**：阶段、命令、判据阈值、闸门都只写在这里；
+`docs/` 降级为证据库（why / A-B 对照 / ADR / 逐资产验收），`AGENTS.md` 只留 10 条红线与路由（≤70 行）。
+三者冲突时**以本 skill 为准**——发现不一致就改本 skill 或删掉另外两处，不许两处各写一份。
+
+本 skill 是 `assets-3d-model` 仓库的**单一入口**，住在隐藏目录 `.agents/skills/`（列目录默认看不到，
+直接 Read 即可；`git ls-files .agents` 可见 34 个文件全部入库）。职责只有两件：
 ① 判定当前任务处于哪个阶段；② 给出该阶段的一条命令 + 一份 reference 指针。
 **不要在本文件堆证据**——`docs/` 全量按主题住在 references 指向的索引里，按需读，禁止整树遍历。
 
@@ -41,8 +48,8 @@ agent_created: true
 | 网页导出件改名归档、四处引用同步 | S3.5c 归档 | [s3.5-export-naming](references/s3.5-export-naming.md) |
 | 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S3.6 拆分→补全** | [mesh-split-complete](references/mesh-split-complete.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S3.6-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
-| 绑骨、绑权、形变闸门、Rigify/ARP | S4 绑骨 | [s4-rigging](references/s4-rigging.md) |
-| 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [tripo-rig-animation](references/tripo-rig-animation.md) |
+| 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | S4 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/s4-rigging.md` 已改为指针） |
+| 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5 贴图 | [s5-texturing](references/s5-texturing.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
@@ -66,6 +73,12 @@ agent_created: true
    **选版主观层 AI 必转述**：对称件左右分开 / 非对称件独立成岛 / 花纹连续性优先 / 主体服饰成整块 / **利用率排最后**；
    数值层（大岛 Top-20 覆盖、唯一覆盖率、焊后岛数）只用来破平手（[s3.5-uv](references/s3.5-uv.md) §选版口径）。
 
+9. **部件拆分形态是出口硬条件**：绑定件（`.blend`）与成品（`.glb`）都必须过
+   `python _rigcheck/run.py splitgate <file>`——G1 件数≥8 / G2 最大件顶点≤45% / G3 材质≥3 /
+   G4 眼件左右齐 / G5 逐件带绑定 / G6 最大件面数≤60%，任一 ERROR 退 1（`docs/1018`）。
+   合并件（1 Body + 一堆 WGT）读数 `SPLIT_FAIL`，不许进去交付——拆件是局部换皮/换材质/重绑的前提。
+   旧 `split` 只报不拦，已降为读数，**判交付看 `splitgate`**。
+
 ## 先懂 why，再查 how（教程层）
 
 新 AI / 新人第一次进来，**先按序读学习路径**，别直接扎进 s0–s6 操作层：
@@ -75,8 +88,8 @@ T0 入门    018 → 017 → 009 → 003 → 900   （全仓唯一自产教程 +
 T1 参考图   tutorial-facing-axis → tutorial-refimg
             （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
 T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717
-T3 绑骨形变 tutorial-rig-mesh-frame → tutorial-binding-routes
-            → tutorial-deform-attribution → s4-rigging + 018 第三幕
+T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame → tutorial-binding-routes
+            → tutorial-deform-attribution；操作卡见 rig-binding，不读 s4-rigging 原文
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
 T4 贴图     整模：s3.5-uv（展 UV→导出→本地过闸）→ s3.5-texture（贴图/PBR）
             拆分：mesh-split-complete（拆分补全）→ s3.5-texture（直接贴图，不展 UV）
@@ -131,8 +144,8 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s3.5-export-naming.md](references/s3.5-export-naming.md) — **S3.5c 归档命名**：规范 stem / 四处引用同步
 - [mesh-split-complete.md](references/mesh-split-complete.md) — **S3.6 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
 - [head-part-texture.md](references/head-part-texture.md) — **S3.6-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
-- [s4-rigging.md](references/s4-rigging.md) — 预算 / rigfit / 绑骨路线 / 形变归因
-- [tripo-rig-animation.md](references/tripo-rig-animation.md) — **S4.5 外部路线**：Tripo 网页绑骨/动画 / 格式冲突 / 动画曲线取用
+- [s4-rigging.md](references/s4-rigging.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/s3-bind-core](../rig-binding/references/s3-bind-core.md)
+- [tripo-rig-animation.md](references/tripo-rig-animation.md) — **已迁** → [rig-binding/route-tripo](../rig-binding/references/route-tripo.md)
 - [s5-texturing.md](references/s5-texturing.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
 - [s6-delivery.md](references/s6-delivery.md) — deliver / 验收指针 / 多服饰 / 控制台
 - [doc-map.md](references/doc-map.md) — docs 全量按用途索引 + 编号段规则 + lint

@@ -81,7 +81,7 @@
 
 **方法**：`_rigcheck/e1_synthetic_test.py` 按已知答案批量构造缺陷 OBJ（缺脚/缺指/碎裂/空腔/负体积/薄片/
 退化面/重复面/微缩/贴邻件），喂 part_peek 对答案。**回归测试**——part_peek 任何改动后重跑一遍，
-抓缺陷能力被改坏立刻现形。产物在 `_rigcheck/reports/synthetic/`。
+抓缺陷能力被改坏立刻现形。产物在 `_rigcheck/reports/synthetic/`（已出库，按 docs/219 料不进库）。
 
 ### part_peek 能 / 不能判据表（两轮实测）
 

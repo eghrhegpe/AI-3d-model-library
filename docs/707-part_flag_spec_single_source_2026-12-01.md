@@ -71,5 +71,5 @@
 - **图例内联**：`#vlegend` 从独立 `<details><summary>颜色图例` 移到「诊断模式」按钮组正下方，切模式时颜色含义就在按钮旁；`vmode_check` 的图例文本断言照常通过。
 - **排序口径**：分件表、下一步建议、绑骨任务卡统一按 `partPriority = 处置权重 × 件顶点数` 降序（同分再按顶点数）。权重：回生成端补面 4 / 本地翻法线 3 / 本地修边 2 / 正常薄壳 1 / 健康 0。这样 40v 小饰件的「碎」不会压过 10,295v 主体的「非流形」；件号仍保留 `part_peek` 原始下标，3D 点选与高亮同号。
 - **措辞纠偏**：下一步建议里的「只有 N 件需要局部重建」改为「判据命中 N 件（最大 Xv / 主体 Yv）——这是判据候选，不等于必须重生成；先看 3D/渲染是否真缺件」。百可花 v1 的 10 件回生成端候选最大仅 44v（主体 10,295v），v3/v4 最大 215/213v，均属小件/薄片观察，不构成整件重跑理由。
-- **验证**：`python _rigcheck/parts_tab_check.py --asset 闪耀星骑士-百可花` **PASS**（rowCount 135、截图 `reports/parts_tab_parts.png` 首屏为 #0 10,295v 本地修边、#3/#4 497v…）；`vmode_check.py` 同资产 **PASS**；`viewer_a11y_check.py` 18 项全过。
+- **验证**：`python _rigcheck/parts_tab_check.py --asset 闪耀星骑士-百可花` **PASS**（rowCount 135、截图 `reports/parts_tab_parts.png`（已出库，按 docs/219 料不进库） 首屏为 #0 10,295v 本地修边、#3/#4 497v…）；`vmode_check.py` 同资产 **PASS**；`viewer_a11y_check.py` 18 项全过。
 - **边界**：排序分只是显示排序，不是质量分、不进 `asset.json`；「回生成端补面」仍是 `part_peek` 判据的处置映射，是否真缺件需目检/渲染确认（小件开壳可能正常）。

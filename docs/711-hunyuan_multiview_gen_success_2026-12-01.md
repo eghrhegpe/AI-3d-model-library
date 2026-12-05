@@ -38,7 +38,7 @@
 
 ## 四、产物与去处
 
-- 两版 GLB/OBJ/预览：`千恋万花-朝武芳乃/居家服/.work/gen3d_hunyuan/`
+- 两版 GLB/OBJ/预览：`千恋万花-朝武芳乃/寝衣装/.work/gen3d_hunyuan/`
 - `compare_viewer.html` 并排对比（本地预览）。
 - **未动 `asset.json`、未动校服交付件**——本轮为试跑，产物留在 `.work/`，
   等用户确认质量后才决定是否登记为服装层生成源。

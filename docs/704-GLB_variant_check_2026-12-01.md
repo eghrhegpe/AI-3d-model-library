@@ -66,7 +66,7 @@
 | `python _rigcheck/parts_tab_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | PASS |
 | `python _rigcheck/tab_insights_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | 3/5；A/B 红是 S1 无 `asset.json` 指针件，预算汇总条无数据，属资产阶段不适用，不是本轮回归 |
 
-证据截图：`_rigcheck/reports/baihua_glb_variant_cards.png`、`_rigcheck/reports/baihua_glb_3d_v1.png`、`_rigcheck/reports/baihua_glb_quad_fixed.png`、`_rigcheck/reports/baihua_refimg_views.png`。
+证据截图：`_rigcheck/reports/baihua_glb_variant_cards.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_glb_3d_v1.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_glb_quad_fixed.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_refimg_views.png`（已出库，按 docs/219 料不进库）。
 
 ## 六、边界与下一步
 

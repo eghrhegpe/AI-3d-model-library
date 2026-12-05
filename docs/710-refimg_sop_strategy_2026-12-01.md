@@ -9,7 +9,7 @@
 
 **触发**：用户指出「以往先生成三视图，AI 指令依从性更高」+「缺一条裁图后分上下半身核读规则」，
 并要求把已跑通的全过程做成**策略表**（不是流水账）。
-**实证**：`千恋万花-朝武芳乃/居家服` 全流程实跑；三视图一次出图 = 三格全对，
+**实证**：`千恋万花-朝武芳乃/寝衣装` 全流程实跑；三视图一次出图 = 三格全对，
 对比此前逐张链式炼 6 张才凑齐且侧视翻车两次（`docs/708`）。
 
 ## 一、全过程策略表（一图流，照表执行）
@@ -56,7 +56,7 @@ Hand-drawn 2D anime illustration in the exact same original art style as the ref
 
 ## 五、本轮最终状态
 
-`千恋万花-朝武芳乃/居家服/参考图/views/{front,right,back,tpose}.png` =
+`千恋万花-朝武芳乃/寝衣装/参考图/views/{front,right,back,tpose}.png` =
 三视图拼图裁出的同源单图（1024²，袖分离，分区核读全过，无水印）；
 `sheet.png` = 原始三视图拼图（1536×1024）。
 `asset.json.refs.outfits.居家服` 六槽全 EXIST，`bind=ok`，`run.py layout .` PASS。
