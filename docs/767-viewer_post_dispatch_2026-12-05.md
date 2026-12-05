@@ -83,3 +83,24 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 | `/api/defect` 的**成功**路径 | 同上：要一份带骨架与权重的合成 GLB 当真的探针输入；失败契约已全覆盖，成功契约等这份夹具 |
 
 也就是说：**8 个端点里 4 个有成功路径、5 个有失败契约（含 `/api/defect`），剩下 3 个的阻塞点是同一个——需要 Blender 或 GLB 探针**，不是「还没轮到」。
+
+## 六、接线：`run.py check` 给 13 个脚本一个调用方
+
+前面几步做的是「让读数写得出来」（`--json` 覆盖率 3 → 13 / 15）。但**写出来没人调**等于白做：读数落在哪、用的哪一版，全凭当时那个人记得什么。所以补一层名字表：
+
+```bash
+python _rigcheck/run.py check --list
+python _rigcheck/run.py check parts-tab            # 落 reports/checks/parts-tab.json
+python _rigcheck/run.py check normalize-paths --allow-write
+```
+
+三件事被固定下来：
+
+1. **谁在跑**：名字 ↔ 脚本一一对应（`CHECKS` 表），测试断言每个脚本存在且真收了 `--json`——否则「统一入口」是假的。
+2. **落到哪**：默认 `reports/checks/<名字>.json`，是**固定路径**而不是带时间戳的。代价是「只能看最近一次」，收益是下游可以按名字引用；要留档就 `--json-out` 指到别处。
+3. **会不会改盘**：`arp-patch` / `normalize-paths` 会改文件，默认拒绝执行，必须显式 `--allow-write`。这两条一跑就动 `asset.json`，混在「检查」里最危险。
+
+两条刻意的设计：
+
+- **不替你起 serve**。7 个浏览器检查需要控制台在跑，但起 serve 是长驻进程——混进一条检查命令里，人以为命令退出了、其实端口还占着。`--print-cmd` 会把「先另开一个终端」这句话打出来。
+- **rc 原样透传**。检查失败不能被 `run.py` 吃成 0；测试里用一个故意 `sys.exit(3)` 的假脚本钉住这条。
