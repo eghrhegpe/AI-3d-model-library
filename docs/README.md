@@ -336,8 +336,9 @@
 | [`1025-viewer_part_terms_2026-12-06.md`](1025-viewer_part_terms_2026-12-06.md) | 白模 3D 页把「焊 0.1mm 连通块」当成「件」讲了太久（同一角色实测 1 / 96 / 105 / 134 个），本次按兄弟会话「S4b 语义拆件 ≠ U1 绑定拆件」的口径，把三种「部件」在 UI 与代码里拆开命名，并让 3D 摘要同时显示两种计数。 | 现役 | 用户「three 有没有明明该渲染网格、结果渲染成部件」的审计 + 兄弟会话《编号与流程重定》已定结论第 3 条（S4b 云端拆件 / U1 本地拆件分开命名） | 已落地（工具仓未推送）；渲染算法本身未改，只改口径与展示 |
 | [`1026-viewer_stage_modes_2026-12-06.md`](1026-viewer_stage_modes_2026-12-06.md) | 五段流程并没有五套 WebGL 上下文——白模/UV 就地预览/形变/动作共用一个单例视口按借还切换，只有 UV 判读的交付 GLB 视图是独立 canvas；真正会串内容的是全局 `vMode`，本次把着色模式按页分槽，白模页不再出现 UV 密度。 | 现役 | 用户「五部流程下各流程是否都有独立 three 查看器、别让我看到白模显示 UV」的审计 | 已落地（工具仓未推送）；未拆 WebGL 上下文 |
 | [`1027-defect_summary_single_source_2026-12-06.md`](1027-defect_summary_single_source_2026-12-06.md) | 同一张页面上，「最坏形变 / 超线边 / 接缝最坏」在 loadData、概览四卡、读数面板三处各算一份，连「仅样本」的措辞都有三种写法；收进 `js/defect_summary.js` 后阈值与文案只活一处，顺带修掉老读数缺 `over` 时概览整块崩溃。 | 证据 | 本机实测（`defect_summary.test.mjs` 18 条 + `stats_rows.test.mjs` 26 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
-| **合计** | 284 篇 | 现役 194 · 证据 88 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=284 -->
+| [`1028-source_picker_pure_core_2026-12-06.md`](1028-source_picker_pure_core_2026-12-06.md) | 数据源下拉的四桶分组、两套排序、三种读数标签原先是 `renderSources()` 里的一段内联代码，只能靠在浏览器里点着数；收进 `js/source_picker.js` 后由 node 单测钉住，`<optgroup>`/`<option>` 拼装仍留在原地。 | 证据 | 本机实测（`source_picker.test.mjs` 17 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
+| **合计** | 285 篇 | 现役 194 · 证据 89 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=285 -->
 <!-- /auto -->
 
 ## 按用途读
