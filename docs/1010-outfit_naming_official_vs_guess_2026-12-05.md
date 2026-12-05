@@ -75,7 +75,7 @@
 
 **遗留**：
 
-1. 丛雨 `files.primary_outfit` 仍写着 `常服`——该名既不是目录也不是 `refs.outfits` 键（改名前就悬空），本轮未动，待定主服装后一并修。
+1. ~~丛雨 `files.primary_outfit` 写着 `常服`~~ → 12-05 已修为 `私服`：`files.blend` 主指针一直指向 `私服/…/congyu_sym_animated.blend`，`常服` 是改名前的旧类名残留。
 2. 蕾娜在成品区（`rigcheck-dist`）没有资产目录与 `asset.json`，本轮只改了资产区目录与说明。
 3. 茉子成品区有一套 `_待分线（无服装token）/`，非服装目录，未参与改名。
 
