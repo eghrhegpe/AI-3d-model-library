@@ -12,7 +12,7 @@
 | | G4 眼部件 | 左右各≥1 | ERROR | |
 | | G5 逐件绑定（`--strict`） | 每件都带骨架 | ERROR | |
 | | G6 单件面数占比 | ≤0.60 | ERROR | |
-| `split --blend` | parts / materials / max_shell_share / named | 仅读数 | SPLIT_OK / PARTIAL / MONOLITH | `docs/789` |
+| `split --blend` | **splitgate 的读数视图**（薄封装） | 无自有阈值 | 转发 SPLIT_PASS / SPLIT_FAIL | `docs/793` |
 
 判据来源：`docs/1003` 只允许两条拆件理由——材质分区/遮盖、跨关节长壳自建骨链；反对 100+ 件乱拆。
 
@@ -54,5 +54,7 @@
 
 ## 只报不拦的（不要当成门禁）
 
-`cover`、`solid`、`inside`、`weights`、`normals`、`split` 本身都只出读数，退出码不拦。要拦必须：
+`cover`、`solid`、`inside`、`weights`、`normals` 本身都只出读数，退出码不拦。要拦必须：
 ① `splitgate` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件接了）。
+
+`split` 不是独立判据了——它转发 `splitgate.judge()`，只有一个真源（docs/793）。

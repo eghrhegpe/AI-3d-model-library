@@ -26,9 +26,10 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 用户说 | 阶段 | 读 |
 |---|---|---|
 | 「这模型能不能拆」「为什么换不了皮」「单件交付能不能用」 | S2 拆件 | [gates](references/gates.md) §G1–G6 |
-| 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | S3 绑骨 | [false-green](references/false-green.md) §截面法 |
+| 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | S3 绑骨 | [s3-bind-core](references/s3-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | S4 权重 | [s4-weights](references/s4-weights.md) |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | S5 动作 | [s5-motion](references/s5-motion.md) |
+| 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | S4.5 外部路线 | [route-tripo](references/route-tripo.md) |
 | 「能不能交」「PASS 到底算不算过」 | S6 验收 | [s6-verify](references/s6-verify.md) |
 | 怀疑读数不对 / 绿了但图难看 | 横切 | [false-green](references/false-green.md) |
 
