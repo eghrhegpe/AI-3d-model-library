@@ -94,3 +94,26 @@
 1. 造 `testdata/manifest_build/`：真 gate（`glb_gate` 现跑）+ 合成 probe/anim，跑出一条 golden `asset.json`，去掉 `generated` 后逐字节比。
 2. 按 S1 → S2 → S3 → S4 → S5 → S6 逐个搬，每搬一个跑一次 8 本真账 `--check` + golden。
 3. ④ 单独一轮：给 66 个各定桶，改 `toollint` 判据从「数字冻结」到「桶规则」。
+
+## 六、落地结果（同日，已在 `main` 里做完五刀）
+
+| 缝 | 结果 | 行数 |
+|---|---|---|
+| S1 `_arg_parser()` | 已搬 | main −72 |
+| S2 `_checks_from_probe(probe, src_path)` | 已搬（+ 空入参早退 `return {}`，原 `if probe:` 守卫的等价物） | main −83 |
+| S3 `_checks_from_anim(anim)` | 已搬 | main −37 |
+| S4 `_verdict(...)` → `(status, reasons_new)` | 已搬，四条 bad 的来历写进 docstring | main −50 |
+| S6 四个模式 `_mode_backfill_over / _mode_stamp_sha / _mode_stage / _mode_stage_gen` | 已搬（各自 `raise SystemExit(0)`，主流程只留守卫 + 一行调用） | main −142 |
+
+**`main` 767 → 428 行**。没搬的是 S5（`--outfit` 服装子块合并，55 行）：它和 `doc` 顶层互相牵（顶层交付事实一字不动 vs 子块重写），动它要连带改 `_file_block`／`_primary_decl` 的边界，留给单独一轮。doc 骨架组装（37 行字面量）按上面说的**不抽**。
+
+验收三件套，每一刀都跑：
+
+1. **两本 golden**（`testdata/manifest_build/golden_a|b.json`）：clean → PASS；probe 4 姿态超线 + anim 帧超 gate → `PASS_WITH_LIMITS` + 2 条 reasons + `deform_pose` 段。整份 doc 去 `generated` 逐键比。
+2. **8 本真账 `--check`**：每刀之后 8/8 全 `0 错 / 0 提醒`。
+3. **回归**：162 → **167**（+2 golden、+1 四模式冒烟、+2 首写/类型）。
+
+过程中还发现一件此前不知道的事：**四个模式一直是零测试**。它们各自 `raise SystemExit(0)`、从不回主流程，golden 覆盖不到——而它们是「只改一格」的唯一入口，坏了没人会发现。补了一条 `TestManifestModes`：建账 → backfill-over（断言 `over_total` 6+3=9）→ stamp-sha → stage → stage-gen → `--check` 仍 0/0。
+
+另外，搬的过程中连踩两次「缩进算错」导致 `_arg_parser` 的函数体被删掉、`_verdict` 的函数体落到 0 缩进——两次都是 golden 测试立刻报警（`NameError` / `SyntaxError`），没有一次落进「跑得通但算错」的深坑。这就是先造网的价值：**重构期的错误在秒级暴露，而不是在下次交付时**。
+
