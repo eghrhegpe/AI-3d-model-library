@@ -75,7 +75,9 @@ r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增）�
 | #1 | 红在 boot，注解只有 `exit code 1` | stderr 走 `DEVNULL`，日志要登录才看得到——**报错不指路**，正是本仓一直在骂的那种 | stderr 落盘 + 报错带路径/版本/末 20 行；CI 步骤失败时把末 30 行 `::error::` 钉进注解 |
 | #2 | 同上，但注解说清了 | runner 上 `find_browser` 命中 `/usr/bin/microsoft-edge 158.0.4370.45`：dbus 刷屏、CDP 20s 不就绪。**Edge 不该排第一** | 候选表改为「全部候选逐个尝试」，Chrome 系优先、Edge 垫底；全失败时聚合归因 |
 | #3 | boot **过**，toollint 红 | `docs/756` 悬空 + `docs/016` 未挂 `pack_textures` —— 因为**只推了工具仓**，CI 的 `main/` 拉的是旧主仓 | 主仓一并推到 `c2d2f36`；`pack_textures` 补登 `rigcheck_tools.TOOLS` |
-| #4 | 见下 | 布局 B 的第一个真实副作用：**工具仓绿 ≠ 组合绿** | 跨仓引用（docs 编号、TOOLS 台账）必须两边一起推 |
+| #4 | boot/toollint 过，**回归**红 | `TestScanAssetSnapshot` 在 UTC runner 上漂：`2026-12-06T00:00:00+08:00` vs `2026-12-05T16:00:00+00:00`。根因不是测试而是 `status_scan._mt()` 取**机器本地时区** | `_mt()` 固定 `+08:00`（与 `asset.json` 的 `generated` 同口径）；快照测试再把带时区的 ISO 串统一折算 UTC |
+
+**#4 的收获比「修一个测试」大**：它证明 `status.json` 之前**换台机器就不可复算**——`_mt()` 用 `astimezone()` 取本地时区，同一棵树的 `mtime` 串与「晚于固化时间」的 msg 会随机器变。拆分当轮验的「逐字节相等」只在同一时区的机器上成立。改成固定 `+08:00` 后，四个时区（`Asia/Shanghai` / `UTC` / `America/New_York` / `Pacific/Kiritimati`）快照全绿。
 
 **#3 的教训值得单列**：CI 验的是「四仓组成的那棵树」，不是「工具仓这一个仓」。任何跨仓指针（`docs/NNN` 引用、`TOOLS` 台账 ↔ `docs/016`）只要主仓没推，CI 就会红在看似无关的地方。这也解释了为什么 #3 之前本地 `toollint` 一直是绿的——本地那棵树的 `docs/` 早就有了。
 
