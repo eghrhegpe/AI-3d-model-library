@@ -176,3 +176,18 @@ doc 骨架组装（37 行字面量）按上面说的**不抽**。
 3. **`hy31_bind_lab` 不加 `--json`**：它本来就写 `summary.json` + `summary.csv`，机器读得动。给它再套一层 `--json` 只是换个名字。测试里单列 `ALREADY_WRITES`，让「谁还没接」有个明确答案，而不是靠人记。
 
 覆盖率 **8 → 11 / 15**，用例 173 → 174。剩 4 个：`arp_headless_patch`（返回的是「已打 2 处」这种人话串，得先把它拆成结构化事件）、`e1_synthetic_test`（多案例批跑，结论在 stdout 的行里）、`smart_joints`（依赖外部 exe 与 `bbox.json`）、`gen3d_drive`（Blender 桶，不属于这批）。
+
+### 第三步（第三批）：13 / 15，只剩两个「跑不动」的
+
+`arp_headless_patch`、`e1_synthetic_test` 接上 `--json`，覆盖率 **11 → 13 / 15**，用例 175 → 176。
+
+**`arp_headless_patch`** 的问题不是「打不打 JSON」，是它返回的是**人话串**：`"auto_rig: 已打 2 处"`、`res et_all_controllers: 已打过"`。这种人话没法判。改成每步一个同形状的 `{target, status, detail}`，`status ∈ {applied, already, not_found}`，人读 `detail`、机器读 `status`。幂等性顺带被测试钉住：第一次 `applied/applied`，第二次必须 `already/already`——补丁脚本最容易出的错就是「以为打了、其实第二次又打了一遍」。
+
+**`e1_synthetic_test`** 是**诊断批跑，不是闸门**：它没有 PASS/FAIL，结论散在 stdout 的「件数 / 可疑件 / ⚠」行里。所以 JSON 里**不编 verdict**，只记 `{stem, case, expect, rc, lines, parts_listed}` 一条案例一条记录，外加 `case_count`（它必须等于 `cases` 长度——少一条就是批跑漏跑）。测试里还断言 `welded_shells` 在场：那是焊并合成样本，缺了它这批就等于没有正样本。
+
+**剩 2 个，都不是加参数能解决的**：
+
+- `smart_joints`：要外部 `inference_*.exe` 和 `bbox.json`，本机跑不动。落盘契约只能靠桩验证——先得把「读 exe 出 kp 文件」那层抽出来，才谈得上测试。
+- `gen3d_drive`：Blender 桶（`import bpy`），不属于 CLI 这批；它的「机器可读」是 `blender -b -P` 的 stdout，得单独定口径。
+
+也就是说：**15 个 CLI 里 13 个已经有 `--json`，剩下 2 个的阻塞点分别是「外部依赖」和「桶错了」**，不是「还没轮上」。
