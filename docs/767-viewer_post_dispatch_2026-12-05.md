@@ -1,0 +1,52 @@
+# `_do_POST_inner` 375 → 15：先织网，再按端点切
+
+**状态**：已落地（工具仓 `f0d08ec` 之后的拆分序列第 3 件；前两件是 `scan_asset` 896→182、`manifest.main` 767→377）。
+
+## 一、解剖：它不是「一个函数太大」，是**八个端点住在一起**
+
+AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 做事 → `self._json(...)` → return」，**彼此不共享状态**。所以它不是需要设计的坏结构，只是没被分过文件。
+
+| 端点 | 原行数 | 拆出后 |
+|---|---|---|
+| `/api/ref-art` | 72 | `_post_ref_art` 72 |
+| `/api/verdict` | 5 | `_post_verdict` 6 |
+| `/api/analyze` | 18 | `_post_analyze` 19 |
+| `/api/new-asset` | 43 | `_post_new_asset` 44 |
+| `/api/render-variant` | 49 | `_post_render_variant` 49 |
+| `/api/compare-shots` | 48 | `_post_compare_shots` 47 |
+| `/api/compare-grid` | 40 | `_post_compare_grid` 37 |
+| `/api/defect` | 83 | `_post_defect` 84 |
+| （尾部 404） | 2 | 留在 `_do_POST_inner` |
+| **合计** | **375** | **`_do_POST_inner` 15 + 8 个函数** |
+
+整段只用了 `self` 的一个成员：`self._json`（50 处）。`self.path` / `self.rfile` / `self.headers` 都只在函数开头出现。这一条决定了后面的做法——**分支可以被一个假对象驱动**，不需要真 socket、不需要浏览器。
+
+## 二、先织网：3 条用例、0.17 秒
+
+`TestViewerPostEndpoints`：
+
+1. **拒绝路径表**：10 行 `(path, payload, 期望码, 期望理由片段)`。每个端点至少一条。这不是形式主义——`/api/ref-art` 的 `../evil`、`/api/new-asset` 的空名、`/api/compare-grid` 的不存在资产，都是「路由接错就会静默走到别的分支」的位置。
+2. **坏 JSON → 400**：`Content-Length: 5` + `{oops`。
+3. **未知端点 → 404 且必须有 body**：这条测的是真事——此前只写一行 oplog 就 `return`，前端拿到空响应会一直 busy（155 号那类「按钮永久转圈」）。
+
+为什么先织网：这是**写侧**（落盘、起子进程、改 asset.json）。拆坏了不是抛异常，而是「按钮点下去静默成功」。读侧重构错了我看得见，写侧看不见。
+
+## 三、切法：一次机械变换，不手抄
+
+用 AST 取每个分支的精确行区间 → `textwrap.dedent` 去掉方法体缩进、再补 4 空格 → `self._json` → `h._json` → 拼成 `def _post_xxx(h, req)` → 原位置换成 `_POST_ROUTES` 派发。
+
+不手抄的理由很实际：这 8 块里有 50 个 `self._json` 调用、几十个 `return`，手抄必然漏；机械变换可以验证「残留 self 属性引用 = 0」。
+
+**一次踩坑**：第一次变换我把缩进减了 4 格（8→4），但方法体实际是 12 格（函数 4 + if 4 + 体 4），结果 `IndentationError: unexpected indent`。改用 `textwrap.dedent` 让缩进自己算，不再手数。
+
+## 四、验收
+
+1. `TestViewerPostEndpoints` 3/3（拆前拆后都跑，作为对照）。
+2. 探针脚本 12 条（8 端点 × 拒绝路径 + 未知路径）逐字节对比：**拆前拆后完全一致**。
+3. 全量回归 176 → 179（含上面 3 条）全过。
+4. 残留 `self.` 引用检查：8 个新函数里 **0 处**。
+
+## 五、没做的事
+
+- **成功路径仍然零测试**。`/api/ref-art` 真拷图 + 改 asset.json、`/api/new-asset` 真建目录、`/api/render-variant` 真起 Blender——这些都得有夹具资产树和桩，不是这一轮的量。现在钉住的是「路由与拒绝契约」，没钉「成功时写了什么」。
+- `_post_defect` 84 行仍是最长的一块，内部还有 3 段（解析读数 / 落盘 / 组响应）可再切；但它依赖 `_probe_*` 系列，得先有桩。
