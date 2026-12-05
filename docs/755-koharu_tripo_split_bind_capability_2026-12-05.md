@@ -170,6 +170,38 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 
 **回退**：v3 试验件已删，交付件保持 `koharu_tripo_refit_final_anim.glb` 不变。
 
+## 7.6 VRM 交付形态探测（12-05 续，「交付物不止一种、探明上限」）
+
+**用户拍板**：交付物可以不止一种，尽可能探明上限。前几轮的「转正无门」是站在 GLB 单骨 45° gate 口径下说的；VRM 交付走另一条验收链，gate 不适用。
+
+### 7.6.1 纯 humanoid VRM（一次过）
+
+`vrm_inject.py` 给 `koharu_tripo_refit_final_anim.glb` 注入 `VRMC_vrm` 扩展 → `koharu_tripo_refit_final_anim.vrm.glb`：
+- **22 根 VRM 骨映射、15 必需骨全覆盖**（DEF 骨名跟莲同款 Rigify，spine.006=head 分档适用）。
+- **probe 数字逐毫一致**（worst[0] DEF-spine 115.0mm = 基线）——映射不改权重，验证通过。
+- **three-vrm 无头引擎 E1-E7 全过**（复用莲的 engine_check.mjs，`docs/733` 口径）：E1 解析 OK、E2 必需骨 18/18、E3 update OK、**E4 retarget 17/17 通道活**（每骨跟随 28.6° 设定角）、E5 meta「鞍马小春」、E6 idle/walk_cycle 动画在（105 tracks）、E7 OK。
+- 朝向自动修（−Z→+Z，VRM 1.0 口径）。texture blob 警告是 three-vrm 在 Node 无 DOM 下加载贴图的已知噪音（莲同款），不影响骨/动画验收。
+
+### 7.6.2 VRMC_springBone 裙骨链（技术可行，物理归引擎）
+
+在 v3 裙骨链（父 root、16 根、±6° 步态动画键）基础上，手写 `VRMC_springBone` 扩展注入：
+- **结构**：8 链 × SpringJointPair（skirt_01.k → skirt_02.k），3 collider（DEF-spine 腰 + DEF-thigh.L/R 腿，sphere r=0.06），colliderGroups 全引用。
+- **坑（新）**：three-vrm 认的 collider 结构是 `{node, shape:{sphere:{offset,radius}}}`——**`shape` 嵌套层不能少**（平铺 `{node, sphere:{...}}` 会 `schemaShape.sphere` undefined 崩解析）。
+- **three-vrm 验证**：`VRMSpringBoneLoaderPlugin` 加载 OK、`vrmSpringBoneManager.update()` 跑通、16 根裙骨在场景树（骨名点号被去掉：`DEF-skirt_01.0`→`DEF-skirt_010`）。
+- **物理响应**：静态转骨测不出 spring 惯性（spring bone 物理是运行时算的，VRM 规范口径）；转 hips/spine 裙骨 0 响应反而**证明父骨隔离设计有效**（root 不随 spine/hips 转，裙骨不跟）。物理活性 = 引擎运行时（VRM 引擎/Unity spring bone 管线）。
+
+### 7.6.3 上限结论：交付物双形态
+
+| 形态 | 验收口径 | 裙物理 | 状态 |
+|---|---|---|---|
+| **GLB**（现役） | glb_gate + glb_probe 单骨 45° | 无（裙摆靠 thigh/spine 带） | PASS_WITH_LIMITS，walk 9.88mm/0 边 |
+| **VRM 1.0 humanoid** | three-vrm E1-E7 + retarget 通道 | 无（同 GLB） | **E1-E7 全过**，probe 数字一致 |
+| **VRM + spring bone** | three-vrm spring 管线 + 引擎运行时 | **裙骨链 8 链加载 OK，物理归引擎** | 技术可行，物理由 VRM 引擎算 |
+
+**关键认知修正**：①「裙摆绑定标准」是本仓 GLB 口径自产的（175 没走 gate、174 是头发），不是行业标准——行业口径是 **VRM/MMD 生态的 spring bone**（`docs/101`：MMD 裙摆/头发本来靠刚体物理，转纯 FK 骨架单骨 ±45° 必然拉爆，格式固有代价）；② 裙骨链在 GLB gate 口径判死，但在 **VRM spring bone 口径下正是标准做法**——物理由引擎算，不进单骨 45° gate；③ 文献对标（`docs/741`）：TailorRig（裙摆骨链生成）、FreeForm（降阶蒙皮+物理统一）都是活跃方向，裙骨链不是死路。
+
+**交付建议**：GLB（现役）+ VRM 1.0 humanoid（已验证）双形态；裙物理走 VRM spring bone（引擎侧），GLB 侧保持现状（walk 已达标）。
+
 # 复现
 
 ```powershell
