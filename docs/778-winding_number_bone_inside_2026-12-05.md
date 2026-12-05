@@ -2,7 +2,7 @@
 
 > 一句话：用户提的「隐藏其余部件、逐件算包含」在数学上就是缠绕数的可加性（w = Σ w_piece），不必真 hide；换成 GWN 后四件差别一下就出来了——芦花手骨 w=0.89（袖里有手），丛雨 −0.03、芳乃 −0.34、莲 −0.02（手骨在所有几何**之外**），丛雨脚 0.01。
 > 服役：证据
-> 来源：本机实测（Blender 5.2.5 headless；`run.py solid` 四件读数落 `reports/weights/*_solid.json`；工具 `_rigcheck/bone_solid.py` + `test_bone_solid.py` 17 项）；方法据 Jacobson/Kavan/Sorkine-Hornung 2013、Barill et al. 2018
+> 来源：本机实测（Blender 5.2.5 headless；`run.py solid` 四件读数落 `reports/weights/*_solid.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/bone_solid.py` + `test_bone_solid.py` 17 项）；方法据 Jacobson/Kavan/Sorkine-Hornung 2013、Barill et al. 2018
 > 状态：现役
 > 2026-12-05
 
