@@ -85,6 +85,6 @@ r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增）�
 
 ## 六、留白（明确没做）
 
-- **完整 contract / a11y 模式仍跑不了**：需要 `reports/defect/**` 里有 `poses>0` 的读数，本机只有莲一件 `lrm`、无 pose 读数 → 只能 `--boot-only`。这是数据缺件，不是代码缺陷。
+- **完整 contract 已补上（`757`），a11y 仍缺**：contract 用合成夹具读数在 CI 跑 24 项；`viewer_a11y_check.py` 还需要真读数的 DOM 规模，未接。
 - **`pack_textures.py`** 是当前 toollint 唯一红项（根级新增未收编），非本条范围，未动。
 - 浏览器发现只覆盖「找一个能用的」，**不校验版本能力**（`--enable-unsafe-swiftshader` 需要 Chrome 128+）。runner 镜像满足；老浏览器会在 boot 项红，届时按报错升级或显式指定 `RIGCHECK_BROWSER`。
