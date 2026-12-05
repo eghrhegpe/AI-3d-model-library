@@ -53,6 +53,7 @@ _rigcheck/testdata/viewer_fixture/
 - `--fixture`：**24/24 绿**（形变 12 项 + UV 3 项 + 贴图 1 项 SKIP + 台账 8 项）→ `/tmp/contract_fixture.json`
 - 回归：160/160（新增 `TestViewerContractFixture` 3 条，守夹具自身的字段完备性）
 - CI：12 步，新增「查看器完整契约（夹具）」一步；失败时把 `^  ×` 行钉进注解
+- CI run #9：**Success 52s**（多了四页导航，比 #6 的 37s 长 15s）；此前 run #8 红在 `texture_transfer.py` 未收编（R46 已提交、`docs/016` 也有行，只差 `TOOLS` 登记），登记后又露出它自己的两个 `raise SystemExit(字符串)`（退出码 1 → run.py 当崩溃 → deliver 假绿），一并改 2
 
 **为什么给夹具也写测试**：夹具少一个字段 → 页面渲染空态 → 部分检查项照样为 True（比如「缺失时给处置文案」），CI 会绿。那是最难查的假绿。所以 `TestViewerContractFixture` 直接断言「3 条姿态、每条都有超线边、边记录 5 元组、索引不越界、UV 有 threeq 标记」。
 
