@@ -270,6 +270,29 @@ A/B 两组参数对比（同件 8 链，前 4 链 A 软 / 后 4 链 B 硬），a
 
 **留档**：`koharu_skirt_spring3_vrm.glb`（行业口径 + inside，和服贴腿风格候选）。
 
+### 7.6.7 三参联调翻车 + inside collider 语义翻案（12-05 续）：inside 是「吸附」不是「防穿」
+
+**联调翻车**：按 §7.6.5 增量动作做 stiffness×gravity 16 组参数扫描（外部-only 版），结果 **sag 恒 0.0°、pulse 恒 ≈140°，参数零影响**——扫描没产生任何差异。
+
+**根因一（测试方法错）**：「转 armature 根」测的是**父骨刚性跟随**（40° × 链传递放大 ≈140°），不是 spring 物理。spring 惯性响应要测「**父骨突然停止时裙骨的过冲**」（测 drag）或「父骨匀速转时裙骨的滞后角」（测惯性），不是匀速带动。**参数扫描在错误测量下无意义**。
+
+**根因二（inside 语义翻案，真认知）**：读 three-vrm Sphere `calculateCollision` 源码——
+```js
+distance = inside ? radius - objectRadius - length : length - objectRadius - radius;
+if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate(); }
+```
+- **外部 collider**（inside=false）：骨进球内才推出去（**防穿**，骨在外不碍事）。
+- **inside collider**（inside=true）：`distance = r_col - length`，骨**在球外时 distance<0 → negate 推回球内**（**吸附**！把骨永久吸在 collider 内）。
+
+**§7.6.6 的「inside 防穿」理解是错的**——inside 不是「骨进腿内时撑起来」，是「**把骨永久吸在 collider 球内**」。我的 inside sphere 挂 thigh（裙骨距 0.28m），裙骨被强力吸回 thigh 节点 → spring 力学力全被碰撞覆盖 → 锁死（pulse 0.3°）。**参数再软也顶不过吸附约束**（16 组扫描 sag 恒 23.1° 即此）。
+
+**正解**：
+- **防穿模用外部 capsule 沿腿**（骨进 capsule 才推，不进不碍事）——和服贴腿风格的防穿正解。
+- **inside collider 只用在「骨本就在 collider 内、要防它出去」的场景**（如头发根吸在头皮内），**不适合裙骨链根在 collider 外的情况**。
+- 和服贴腿 = 外部 capsule 防穿 + 参数联调（用正确的过冲/滞后测试法）。
+
+**留档**：`koharu_skirt_spring3_vrm.glb` 的 inside 配置**作废**（吸附语义锁死裙骨），和服风格应改外部-only。参数联调待用正确测试法（父骨突停测过冲）重做。
+
 # 复现
 
 ```powershell
