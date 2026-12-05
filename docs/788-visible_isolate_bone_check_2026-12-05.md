@@ -1,4 +1,8 @@
 # 788 · 骨骼包含检查必须「隐藏隔离」：此前所有 cover 读数都统计了隐藏件
+> 一句话：`bone_cover` 从来没看可见性，裙子/发丝/对侧腿都被圈进同一个圆柱，所以「腿缺件」的读数不是缺皮，是圈里全是别人的皮；`COVER_REV=2` 补上隐藏跳过与区间隔离。
+> 服役：证据
+> 来源：本机实测（bone_cover.py `COVER_REV=2` 的可见性/区间隔离实现 + test_bone_cover 30 项守卫）
+> 状态：已落地
 
 日期：2026-12-05
 工具：`_rigcheck/bone_cover.py`（`COVER_REV=2` 满口径，新增可见性与区间隔离）、`_rigcheck/riglib.py`（`is_hidden` / `visible_meshes`）
