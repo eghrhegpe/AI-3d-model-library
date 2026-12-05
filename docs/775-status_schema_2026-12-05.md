@@ -61,6 +61,19 @@ CI clone 的是**账仓快照**，而本机推不动账仓（该仓没有对应 
 - `doctor` 新步骤输出：`✅ status schema 通过：12 件资产 × 56 个键`；doctor 剩余红只有 `status`（两只独角兽 `DELIVERABLE_MISSING`）与 `critique`（证据路径），都是存量。
 - `toollint/index` 242 个脚本 / 未挂 0；`docs_lint` 0 问题。
 
-## 七、下一步
+## 七、落地记：CI 连红三次，三次都不是 schema 的锅
+
+| 第几次 | 红在哪 | 真因 | 修法 |
+|---|---|---|---|
+| 1 | docs_lint：774 撞号 / 774 未收录 / `checks/status-schema.json` 死指针 | 改号时只 `mv` 没把删除一起提交，master 上两份 774 并存 | 单独一次提交删掉残留 |
+| 2 | 回归：`test_no_strict_allows_unknown_key` 缺 `gate_verdict` | 测试拿**账仓快照**当夹具，而快照早于生产端 | 夹具改成按 spec 合成（联合类型取 null），与快照解耦 |
+| 3 | docs_lint：`reports/weights/` 死指针（兄弟会话件） | 读数是料、没进账仓；指针本身不假，缺的是「为什么点不开」 | 在「来源」行补 `weights/ 料不进库`，按 docs/219 的自陈口径 |
+
+两条硬事实记在这里，免得下次再摸：
+
+- **CI 只在工具仓 push 时触发**（`on: push` 在 `_rigcheck/.github/workflows/ci.yml`）。改完主仓要重跑，得在工具仓推一次（空提交即可）。
+- **账仓在这台机器上推不动**：`rigcheck-data` 没有对应 SSH key，环境里的 `GITHUB_TOKEN` 对它只读。所以本机刷新的 `status.json` 只能留在本地提交里，CI 读到的永远是远端那份旧快照——这正是「必填性归生产端自检、CI 只查漂移方向」的由来，不是偷懒。
+
+## 八、下一步
 
 P1 是生成物冲突治理（`docs/README.md` 60 天 2140 行 churn，两会话并行必撞）：`table --write` 加 `--check`，索引按编号区间分片。做完这条，两个会话同时改文档才不会再互相踩。

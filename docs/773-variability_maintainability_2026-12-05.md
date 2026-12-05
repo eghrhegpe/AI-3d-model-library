@@ -78,7 +78,7 @@ S1→S6、gate、`rule_deps.rig_families`、`tool_rev`——判据改了，旧�
 
 | 优先级 | 事 | 为什么是它 | 成本 | 第一步 |
 |---|---|---|---|---|
-| **P0** | `status` schema + 校验 | 54 键 × 68 消费者，六条轴的共同出口，零守卫 | 中（2~3 天量级） | 从现有 `status.json` 反推 `status_schema.py`：键 → 类型/必填/可空/来源，`run.py doctor` 加一步 `status-schema`，先用「当前产物必须通过」当 golden |
+| **P0** | `status` schema + 校验 | 56 键 × 68 消费者，六条轴的共同出口，零守卫 | 中 | **已落地（docs/775）**：`status_schema.py` + doctor 步骤 + 写盘自检 + 8 条测试 |
 | **P1** | 生成物冲突治理 | 并行会话每次撞，撞了就要人工重生成 | 小 | `table --write` 加 `--check`（只比对不写）与冲突后一键重生成；索引按编号区间分片（`docs/index/` 下 0xx、3xx 各一片） |
 | **P2** | 命名规则机械化 | 498 处硬编码里，该参数化的和该冻结的要分开 | 中 | `toollint` 加一条 `hardcoded-asset-name`：非白名单脚本的字符串字面量里不得出现资产名/服装名；白名单给 `readout_fp_baseline`（冻结基线）与 `test_*`（夹具） |
 | **P3** | 前端按 tab 拆 + js 测试 | churn 第一名（9404 行 / 60 天），测试 31 条断言 | 大 | 先给 `app.js` 里每个 tab 渲染函数建「输入 status → 输出 DOM 片段」的纯函数边界，抽一个 tab 试点 |
