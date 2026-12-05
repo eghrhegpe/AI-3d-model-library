@@ -105,13 +105,20 @@
 | S4 `_verdict(...)` → `(status, reasons_new)` | 已搬，四条 bad 的来历写进 docstring | main −50 |
 | S6 四个模式 `_mode_backfill_over / _mode_stamp_sha / _mode_stage / _mode_stage_gen` | 已搬（各自 `raise SystemExit(0)`，主流程只留守卫 + 一行调用） | main −142 |
 
-**`main` 767 → 428 行**。没搬的是 S5（`--outfit` 服装子块合并，55 行）：它和 `doc` 顶层互相牵（顶层交付事实一字不动 vs 子块重写），动它要连带改 `_file_block`／`_primary_decl` 的边界，留给单独一轮。doc 骨架组装（37 行字面量）按上面说的**不抽**。
+**`main` 767 → 377 行**。S5（`--outfit` 服装子块）随后也搬了：`_mode_outfit(...)`。
+
+搬它的时候 outfit 路径当场红了——露出**两处「只修了顶层」的对称性缺口**，此前没人走到过：
+
+1. 子块 `blend: null`（只交付 GLB 的服装）被判类型错：nullable 只加在了顶层，`_file_block_shape` 给子块的那次 `_shape` 没传。顶层放行子块不放行，等于「只交付 GLB 的服装永远落不了盘」。
+2. 子块 `reasons` 被当成契约外键刷提醒：`_BLOCK_EXTRA` 里没登记，而子块确实会写它。
+
+doc 骨架组装（37 行字面量）按上面说的**不抽**。
 
 验收三件套，每一刀都跑：
 
 1. **两本 golden**（`testdata/manifest_build/golden_a|b.json`）：clean → PASS；probe 4 姿态超线 + anim 帧超 gate → `PASS_WITH_LIMITS` + 2 条 reasons + `deform_pose` 段。整份 doc 去 `generated` 逐键比。
 2. **8 本真账 `--check`**：每刀之后 8/8 全 `0 错 / 0 提醒`。
-3. **回归**：162 → **167**（+2 golden、+1 四模式冒烟、+2 首写/类型）。
+3. **回归**：162 → **168**（+3 golden〔clean/flagged/outfit〕、+1 四模式冒烟、+2 首写/类型）。
 
 过程中还发现一件此前不知道的事：**四个模式一直是零测试**。它们各自 `raise SystemExit(0)`、从不回主流程，golden 覆盖不到——而它们是「只改一格」的唯一入口，坏了没人会发现。补了一条 `TestManifestModes`：建账 → backfill-over（断言 `over_total` 6+3=9）→ stamp-sha → stage → stage-gen → `--check` 仍 0/0。
 
