@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->224<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->227<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -264,9 +264,11 @@
 | [`753-路径拼接全仓分析.md`](753-路径拼接全仓分析.md) | `reports_root()` 单源建了，但 6 处生产代码仍按 `传入root / "_rigcheck" / "reports"` 拼，主仓根下恰好对、资产根/成品根下静默读空——已实测 magnitude 从 44 份读数掉到 0 | 现役 | 本机实测（3 仓根 × 4 函数落点对比；docs_lint 误报复现） | 2026-12-04（A/B 档已修完，验证见 §5） |
 | [`754-uv_fleet_uvmap_backfill_and_hot_facing_boundary_2026-12-04.md`](754-uv_fleet_uvmap_backfill_and_hot_facing_boundary_2026-12-04.md) | 把 docs/749 遗留的 9 条缺图三问件补齐岛分色图（带图率 8/17→15/17），并实测确认热区底图不能盲目补——facing 非 ±Z 的件投影会横轴错位 | 现役 | 本机实跑（9 件补图 + API/three/CDP 验证 + 5 件 facing 判定） | 2026-12-04 |
 | [`755-koharu_tripo_split_bind_capability_2026-12-05.md`](755-koharu_tripo_split_bind_capability_2026-12-05.md) | 小春从无手指混元件换 Tripo 拆件——实测源件自带 41 骨已蒙皮但 twist 分权过不了闸；C 路线（sym metarig 模板重绑+手指刚性绑 hand+idle/walk 动画）已落地转正，峰值 124.7mm 逐版改善、walk 缩幅 0.42× 过闸，手指不单独屈伸（稀顶点指壳 heat 盖不住，… | 现役 | 本机实跑（源件骨/网格对齐量测 + 41 骨导出 glb_gate/glb_probe + 73 骨废案 bone_dump 诊断） | 2026-12-05 |
-| [`756-viewer_boot_cross_platform_2026-12-05.md`](756-viewer_boot_cross_platform_2026-12-05.md) | 查看器闸门跨平台化——`cdp_harness` 的浏览器路径原为 Windows Edge 绝对路径，非 Windows 机器启动即红；改为四源发现（env > PATH > 安装位 > 可操作报错），补 three vendor 装法（`requirements-ci.txt`，此前仓里零依赖声明）、无 GPU 时的 swiftshader 参数与 vendor 缺失 SKIP 口径；CI 新增真浏览器冒烟 4/4 绿 + 6 个 JS 测试件。 | 现役 | 本机实跑（Linux + chromium 141 + three 0.187.0：`--boot-only` 4/4 绿、回归 156/156、js 单测 6 件全绿） | 2026-12-05 |
-| [`757-viewer_contract_fixture_2026-12-05.md`](757-viewer_contract_fixture_2026-12-05.md) | 查看器契约夹具——完整 contract 因 reports/defect 无 poses>0 读数而从未通电（CI 只跑 --boot-only 4 项）；补 2.9KB 合成 defect 读数 + 0.8KB 三问 UV 读数后，形变/UV/贴图/锐评台账四页 24 项在 CI 全绿，零真数据依赖。顺手抓出三处真问题：UV/贴图页查 DOM 与渲染赛跑、端口被占静默连旧服务、同 stem 两行的去重逻辑（非 bug）。 | 现役 | 本机实跑（chromium + 夹具：--boot-only 4/4、--fixture 24/24、回归 160/160）；CI run #7 绿 | 2026-12-05 |
-| [`758-dead_evidence_recurrence_2026-12-05.md`](758-dead_evidence_recurrence_2026-12-05.md) | 死证据指针二次归零：12-02 销完的 42 条，12-05 再扫**还是 42**（同数巧合——12-02 之后料又被清了一批，`201` 的「改指活着的读数」也死了）；本轮 31 处机读插注 + 11 处人工改写（含两处「仍在盘」断言失真），并把 `docs_lint` 搬进 CI 第 13 步，顺带修它两个哑巴缺陷（入口吃掉根参数 / sparse 资产仓必红→显式跳过） | 现役 | 本机实跑（docs_lint 42→0、dead-evidence 88 处全自陈、回归 162/162）+ CI | 2026-12-05 |
+| [`756-viewer_boot_cross_platform_2026-12-05.md`](756-viewer_boot_cross_platform_2026-12-05.md) | `cdp_harness.py` 的浏览器路径写死 Windows Edge 绝对路径——换任何非 Windows 机器，`viewer_contract_check` / `viewer_a11y_check` 及 11 份出图脚本在**启动那一刻**就 `FileNotFound`，… | 现役 | 本机实跑（Linux + chromium 141 + three 0.187.0 + swiftshader：`--boot-only` 4/4 绿；回归 156/156 OK；`defect_viewer/js/*.test.mjs` 6 件在 node 22 全绿） | 12-05 建 |
+| [`757-viewer_contract_fixture_2026-12-05.md`](757-viewer_contract_fixture_2026-12-05.md) | `viewer_contract_check.py` 里那些「深链真的选中姿态」「`?off=` 真的还原图层」「点表行真的换读数」「台账筛选真的生效」的断言，此前因为 `reports/defect/` 没有 `poses>0` 的读数而**一次都没跑过**（CI 只有 `--boot-only` 的 4 项）；… | 现役 | 本机实跑（Linux + chromium：`--boot-only` 4/4、`--fixture` 24/24、回归 160/160；CI run #7 绿） | 12-05 建 |
+| [`758-dead_evidence_recurrence_2026-12-05.md`](758-dead_evidence_recurrence_2026-12-05.md) | 12-02 销完的 42 条死指针，12-05 再扫**还是 42 条**（同数纯属巧合）；这次不只重新归零，还把 `docs_lint` 本身搬进了 CI，并修掉它两个「哑巴」缺陷。 | 证据 | 本机实跑 + GitHub Actions | 现役 |
+| [`759-verdict_no_bare_pass_2026-12-05.md`](759-verdict_no_bare_pass_2026-12-05.md) | `run.py status` / `brief` 的第一行改成 `判定 ｜ 结构 ｜ 形变超线` 三段；8 件交付件全部从 `PASS_WITH_LIMITS` 的读法改为 `DEFORM_FAIL_KNOWN`，S1 件的 S3 闸 PASS 不再冒充交付判词。… | 现役 | 本机实跑（status / brief / table / selftest）+ 45 轮锐评与 docs/1005 的读数 | 12-05 建 |
+| [`760-manifest_main_anatomy_2026-12-05.md`](760-manifest_main_anatomy_2026-12-05.md) | 拆 `manifest.main`（767 行、全仓最大单函数、交付账本唯一写入口）前的施工图：AST 解剖出 96 条顶层语句 / 24 个 add_argument，定出 6 处可切缝（预期 767→~320）；关键发现是**写路径今天无法用任何现存真输入重放**（历史 gate 指向旧布局、probe/anim 需 Blender），所以先造网——造网当天抓到两个自造 bug（空 refs 省键把首写锁死、`files.blend: null` 被判类型错），已修。附 66 个存量脚本按形态分层（42 bpy / 16 CLI / 8 纯库；57 有专文、9 只有索引行） | 现役 | 本机实测（AST + glb_gate 真读数 + 首写端到端 + 8 本真账 0/0） | 2026-12-05 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -278,8 +280,8 @@
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
-| **合计** | 224 篇 | 现役 162 · 证据 62 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=224 -->
+| **合计** | 228 篇 | 现役 165 · 证据 63 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=228 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -303,7 +305,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->224<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->227<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
