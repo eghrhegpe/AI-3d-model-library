@@ -111,3 +111,10 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 `docs/003` S2 · `docs/103` 形变归因 · `docs/100` autorig 对照 · `docs/111` rigfit ·
 `docs/601` 链骨四件套 · `docs/187` 平滑边际趋平与摆位未解决 · `docs/002` 预算 · `AGENTS.md` §新资产绑骨入口。
+
+## 出口硬闸：拆分形态（2026-12-05）
+
+绑完先跑 `python _rigcheck/run.py splitgate <x.blend>`，再对导出的 `<x.glb>` 跑一次。
+G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺左右眼件、有件没绑定、
+单件面数>60% 都算「拆了等于没拆」。判据与实测见 `docs/1018`；跨阶段闸门总表见
+`rig-binding/references/gates.md`。

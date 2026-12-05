@@ -1,6 +1,6 @@
 # assets-3d-model — 3D 资产全平台共享区
 
-**新 AI 入口：`.agents/skills/3d-asset-pipeline/SKILL.md`（项目级 skill，随仓库走；ZCode/兼容 agent 原生发现）。**
+**新 AI 入口：`.agents/skills/3d-asset-pipeline/SKILL.md`**（项目级 skill，随仓库走；住隐藏目录 `.agents/`，列目录看不到，直接 Read；`git ls-files .agents` 共 34 件全部入库）。
 任何建模资产任务先加载它——它判阶段、给命令、按一层深 references 指到 `docs/`。本文件只留 always-on 硬规矩与快速上手表，证据归 skill 的 references。
 
 进目录做任何交付前先读 `docs/`（索引 `docs/README.md`），再动 `_rigcheck/`（工具与数据）。
@@ -26,6 +26,7 @@
 | 散件/zip 落 Downloads 待认领 | `python _rigcheck\run.py intake [--file x.zip]` | `docs/122` |
 | 建全新角色目录骨架（S0，别手搓 mkdir） | `python _rigcheck\run.py new-asset X [--source tripo3d-p2] [--dry]` | `docs/142` E6 |
 | 绑骨前预检（BLOCKED 就别开绑） | `python _rigcheck\run.py rigfit x.obj\|x.glb` | `docs/111` |
+| **绑完 / 交付前查拆分形态**（合并件直接退 1） | `python _rigcheck\run.py splitgate x.blend\|x.glb` | `docs/1018` |
 | 出库交付 | `python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigcheck-dist\<资产>\asset.json --poses` | `§出库路径` |
 | 接手/全树现状（秒级不开 Blender） | `python _rigcheck\run.py status`；单件 `run.py brief . --asset X` | `docs/003` |
 | **多服饰** | 先读断点矩阵 `docs/715`；叠加 `run.py overlay --asset X --outfit 服装 --glb y.glb`；二套交付 `run.py deliver --outfit 服装`（写 `files.outfits`）；立绘 `manifest.py --ref-view 服装.character_art=REL`。**生成源目录形状看 genintake 的 `dst`，别猜版本子目录**（`docs/713` §二.2） | `docs/1001`；串台 `docs/716` |
