@@ -347,7 +347,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `probe_deform.py` | Blender | 每根骨单轴转动时，哪些边被拉爆、多少毫米（`--bones` 可锁语义关节） | 715k 顶点 37 s |
 | `glb_probe.py` | Blender（先导入 GLB） | 量**交付物**：GLB 导回来用纯 FK 重跑 `probe_deform` | 150k 顶点 8 s |
 | `anim_probe.py` | Blender | 文件自带动作逐帧，边被拉爆多少毫米 | 715k 顶点 44 帧 35 s |
-| `manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导 | <1 s |
+| `manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导；`--check` 只读审计字段契约（12-05） | <1 s |
 | `weight_audit.py` | Blender | 硬分段还是平滑：影响骨数直方图、单骨 100% 占比、包围盒/单位 | 5 s |
 | `misbind_audit.py` | Blender | 顶点离其主导骨线段多远（>tol 记为可疑） | 5 s |
 | `worst_edges.py` | Blender | 指定骨/轴/角度下最坏的 N 条边、两端各绑什么骨 | 40 s |
