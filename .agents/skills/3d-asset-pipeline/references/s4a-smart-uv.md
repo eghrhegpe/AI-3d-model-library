@@ -183,7 +183,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 - UV 已 Save；
 - **UV-only 件已落盘本地**（GLB/OBJ，文件名带 `-uv`）；
 - **本地读数过闸**：`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0`，overlap/岛数已记录并解释；
-- 读数 JSON 路径已写进资产 `说明.md` / `S3.5检查.json`；
+- 读数 JSON 路径已写进资产 `说明.md`（贴图观感五项不在这张卡登记，落点见 [s5a-texture-first](s5a-texture-first.md)）；
 - 归档命名已按 [export-naming](export-naming.md) 处理。
 
 四项缺一 → 留在本卡，**不得进入贴图**。
