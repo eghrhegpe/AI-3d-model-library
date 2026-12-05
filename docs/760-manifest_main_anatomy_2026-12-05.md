@@ -164,3 +164,15 @@ doc 骨架组装（37 行字面量）按上面说的**不抽**。
 `TestCliJsonContract`（+3 用例，170 → 173）钉住两件事：白名单里的脚本必须还带 `--json`（掉一个就红，不许悄悄回退成只能人读）；`emit_json` 落盘与 stdout 必须同值、父目录不存在也要能落。
 
 顺带说明一个反复出现的坑：这批脚本的 `--json` 参数加在 `--cdp-port` 之后，是**同一种写法重复 5 次**，但没有抽公共 parser——它们的其余参数语义不同（资产、端口、外部 exe），抽出来的东西只会是一层薄壳。
+
+### 第三步（第二批）：再接 3 个，11 / 15
+
+`variant_selection_check`、`variant_redesign_check`（这两个本来就把 JSON 打 stdout，改的是「出口」）和 `normalize_asset_paths`（此前只有人读行，得先有结构）。
+
+三处值得一提：
+
+1. **落盘件必须有结论**。`variant_redesign_check` 的 PASS/FAIL 原本是另起一行 `print("VERDICT:", ...)`，JSON 里没有——`--json` 直接落盘的话，机器读到的是一堆读数但没有判定，读的人还得自己把判据重算一遍。现在先算 `good`、写进 `result["verdict"]`、再落盘，`VERDICT` 那行也改成读同一个字段（一份结论，两处输出）。
+2. **`normalize_asset_paths` 的位置参数解析是坏的**，不是新引入的：它用「过滤掉 `--` 开头的词」来取 root，而 `--json /tmp/x.json` 的值不以 `--` 开头 → 被当成 root。实测 `--dry-run --json /tmp/x.json` 把 `ROOT` 设成 `/tmp/x.json`，然后安静地报「改了 0 个账」。**这比报错更坏**：报错会有人说，改 0 个没人看。改成先摘掉 `--json` 与其值，再取位置参数，并补了一条用临时资产树跑的测试（断言 `root` 正确、`changed=1`、`files.blend` 真被归一）。
+3. **`hy31_bind_lab` 不加 `--json`**：它本来就写 `summary.json` + `summary.csv`，机器读得动。给它再套一层 `--json` 只是换个名字。测试里单列 `ALREADY_WRITES`，让「谁还没接」有个明确答案，而不是靠人记。
+
+覆盖率 **8 → 11 / 15**，用例 173 → 174。剩 4 个：`arp_headless_patch`（返回的是「已打 2 处」这种人话串，得先把它拆成结构化事件）、`e1_synthetic_test`（多案例批跑，结论在 stdout 的行里）、`smart_joints`（依赖外部 exe 与 `bbox.json`）、`gen3d_drive`（Blender 桶，不属于这批）。
