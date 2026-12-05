@@ -9,8 +9,9 @@
 
 ## 进门顺序（新来的 AI 按这个读）
 
-1. `../AGENTS.md` — 死路表、四条闸门、入场预算、目录约定（**先看这个，别先看代码**）
-2. 本文 = 索引
+1. **`.agents/skills/3d-asset-pipeline/SKILL.md`** — 项目级 skill，唯一操作事实源：判阶段、给命令、按一层 references 直达证据（住隐藏目录，直接 Read）
+2. `../AGENTS.md` — 只剩 10 条红线与路由（196 行旧版已归档 `docs/1019`）
+3. 本文 = **证据库索引**（这里不放操作步骤，步骤在 skill）
 3. [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) — **全树总览（30 秒版）**：S0–S6 状态机 + 同构件快车道、什么定死了/什么故意留口、12 资产现状表
 4. 按下面「按用途读」跳，不要顺着目录瞎翻
 
@@ -301,6 +302,7 @@
 | [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`791-shot_spec_2026-12-05.md`](791-shot_spec_2026-12-05.md) | **验收必须看图，但图要先有规范**：四视 rest 骨架图 + 12 帧侧面连拍是标准件，机位/光照/分辨率/骨管空间/判定项全部固定，禁止再出现「rest 骨架叠在 pose 网格上」那种假象 | 现役 | 本轮反复踩坑（rest/pose 混空间、连拍无法比较、骨管飘出体外 150mm）+ 既有 `shots` 命令 | 12-05 建 |
 | [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件 MONOLITH/SPLIT_FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
+| [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | 判据收敛：`split_audit` 删掉自有阈值（4/3/0.40）与三档判词，改为 `split_gate.judge()` 薄封装，`status` 按 `SPLIT_FAIL→SPLIT_BLOCKED`；四件重测莲也降级（G3/G4/G5）。绑定文档归位：`s4-rigging`→`rig-binding/s3-bind-core`、`tripo-rig-animation`→`route-tripo`，生成侧留指针，两包 0 断链 | 现役 | 本机四件 `split` 重测 + 链接校验 | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |

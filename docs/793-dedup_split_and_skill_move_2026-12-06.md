@@ -1,0 +1,58 @@
+> 一句话：**同一件事只留一个判据**——`split_audit` 曾自带一套阈值（4 件/3 材质/0.40）与 `split_gate` 的 G1–G6（8 件/3 材质/0.45）打架，现已改为薄封装；生成侧的 `s4-rigging`/`tripo-rig-animation` 迁入 `rig-binding`，原位置留指针，两包 0 断链
+> 服役：现役
+> 来源：本机实跑（四件 `split` 重测、链接校验脚本）
+> 状态：12-06 建
+
+# 793 · 判据收敛与绑定文档归位
+
+日期：2026-12-06
+涉及：`_rigcheck/split_audit.py`、`status_scan.py`、`.agents/skills/rig-binding/`、`.agents/skills/3d-asset-pipeline/`
+
+## 一、收敛前的双份标准
+
+| | `split_audit`（旧） | `split_gate`（现行） |
+|---|---|---|
+| 件数 | ≥4 | **≥8** |
+| 材质 | ≥3 | ≥3 |
+| 最大件占比 | ≤0.40（连通壳口径） | ≤0.45（顶点口径） |
+| 眼部件 | 不查 | **G4 左右各≥1** |
+| 逐件绑定 | 不查 | **G5** |
+| 单件面数 | 不查 | **G6 ≤0.60** |
+| 判词 | SPLIT_OK / PARTIAL / MONOLITH | SPLIT_PASS / SPLIT_FAIL |
+
+同一资产两套结论，正是「标准零散」的最坏形态：丛雨在旧口径是 `MONOLITH`，在新口径是 `SPLIT_FAIL`，看起来像两件事。
+
+## 二、收敛后
+
+- 判据只有一处：`split_gate.judge()`；
+- `split_audit.py` 只做三件事：调 `probe_blend()`、补一个 `named_parts`（部位词计数）、落 JSON；
+- `status_scan` 的拆件拦截改为 `SPLIT_FAIL → SPLIT_BLOCKED`，旧档 `MONOLITH` 仍兼容；
+- `test_split_audit` 改成**去重守卫**：源码里不许再出现 `MIN_PARTS` / `MAX_VERT_SHARE` / `MIN_MATERIALS` / `MAX_TRI_SHARE`，也不许把旧三档写进字符串字面量。
+
+四件重测（全部 `SPLIT_FAIL`）：
+
+| 资产 | 件数 | 材质 | 最大件 | 失败判据 |
+|---|---|---|---|---|
+| 丛雨 | 1 | 1 | 100% | G1 G2 G3 G4 G6 |
+| 芳乃 | 1 | 1 | 100% | G1 G2 G3 G4 G6 |
+| 芦花 | 1 | 1 | 100% | G1 G2 G3 G4 G6 |
+| 莲 | 105 | 2 | 31.4% | **G3 G4 G5** |
+
+莲之前在我的旧口径里是 `PARTIAL`（105 件算「拆了」），新口径判它 G3 材质不足、G4 无眼部件、G5 有未绑定件——比旧结论更接近事实：105 个 `tripo_part_*` 是碎片，不是部件。
+
+## 三、绑定文档归位
+
+| 原位置（生成侧） | 现位置（绑定侧） | 生成侧 |
+|---|---|---|
+| `3d-asset-pipeline/references/s4-rigging.md` | `rig-binding/references/s3-bind-core.md` | 6 行指针 |
+| `3d-asset-pipeline/references/tripo-rig-animation.md` | `rig-binding/references/route-tripo.md` | 6 行指针 |
+
+生成侧 `SKILL.md` 的 S4 / S4.5 两行与索引项全部改为指向绑定侧入口；`tutorial-binding-routes` / `tutorial-deform-attribution` / `tutorial-rig-mesh-frame` 属教程层，留在生成侧，绑定侧按需外链。
+
+迁移后两份文件的内链重指回 `../../3d-asset-pipeline/references/`，全包校验 0 断链（`rig-binding` 18 个链接 + 生成侧 30+ 个链接全通过）。
+
+## 四、遗留
+
+- `AGENTS.md` 与 `docs/1019` 有另一会话的未提交改动，本次没碰；
+- `reports/split` 仍是快照，`STALE_FREEZE` 未覆盖；
+- 骨架对称、骨长/尺度比仍无命令。
