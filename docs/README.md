@@ -302,7 +302,7 @@
 | [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`791-shot_spec_2026-12-05.md`](791-shot_spec_2026-12-05.md) | **验收必须看图，但图要先有规范**：四视 rest 骨架图 + 12 帧侧面连拍是标准件，机位/光照/分辨率/骨管空间/判定项全部固定，禁止再出现「rest 骨架叠在 pose 网格上」那种假象 | 现役 | 本轮反复踩坑（rest/pose 混空间、连拍无法比较、骨管飘出体外 150mm）+ 既有 `shots` 命令 | 12-05 建 |
 | [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件 MONOLITH/SPLIT_FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
-| [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | 判据收敛：`split_audit` 删掉自有阈值（4/3/0.40）与三档判词，改为 `split_gate.judge()` 薄封装，`status` 按 `SPLIT_FAIL→SPLIT_BLOCKED`；四件重测莲也降级（G3/G4/G5）。绑定文档归位：`s4-rigging`→`rig-binding/s3-bind-core`、`tripo-rig-animation`→`route-tripo`，生成侧留指针，两包 0 断链 | 现役 | 本机四件 `split` 重测 + 链接校验 | 现役 |
+| [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | **同一件事只留一个判据**——`split_audit` 曾自带一套阈值（4 件/3 材质/0.40）与 `split_gate` 的 G1–G6（8 件/3 材质/0.45）打架，现已改为薄封装；… | 现役 | 本机实跑（四件 `split` 重测、链接校验脚本） | 12-06 建 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -323,8 +323,10 @@
 | [`1016-joints_sym_scan_2026-12-05.md`](1016-joints_sym_scan_2026-12-05.md) | `joints_symcheck.py` 原来写死 5 条 `…/.work/tripo_redo/joints.json`。名单不会跟着资产长，于是新件/换了 `.work` 子目录的件**永远不被查**——而输出看起来完全正常。改成扫盘后，读数一落盘就自动进检查，原来那 5 条一条不丢。 | 证据 | 本机实测（磁盘扫描 + 夹具等价测试 5 条 + toollint 253 脚本 + 226 条回归） | 已落地（P2 第二档试点，规则 25 存量 59 → 54） |
 | [`1017-check_default_targets_2026-12-05.md`](1017-check_default_targets_2026-12-05.md) | `--asset` 的默认值写死某件资产，是「名单」病的一个变体（`docs/1016`）——改名之后默认目标直接 404，人改一个字符串、下一件再忘。这一步把 10 个检查件的默认目标改为按**性质**从 `status.json` 派生，当前数据下派生结果与原来的字面量**逐件相同**，所以页面行为不变。 | 证据 | 本机实测（10 件 `--help` 构造通过 + 派生等价夹具 4 条 + toollint 254 脚本 + 230 条回归） | 已落地（P2 第二档；浏览器那一遍的跑法见 §四） |
 | [`1018-拆分形态门禁_2026-12-05.md`](1018-拆分形态门禁_2026-12-05.md) | 拆件在流水线里一直没有成本——`split_audit` 只报不拦，整模 `MONOLITH` 照样交付；`split_gate` 把 G1–G6 钉成门，绑定件（.blend）与成品（.glb）任一 ERROR 即非零退出。 | 证据 | 本机实测（`split_gate.py` G1–G6 判据 + `run.py splitgate` 入口 + `test_split_gate.py` 守卫） | 已落地 |
-| **合计** | 270 篇 | 现役 186 · 证据 84 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=270 -->
+| [`1019-AGENTS_旧版全量归档_2026-12-05.md`](1019-AGENTS_旧版全量归档_2026-12-05.md) | 这是 196 行版 `AGENTS.md` 的完整原文，收敛后正文已迁入 `.agents/skills/3d-asset-pipeline/`（操作）与本归档（证据），保留它是为了任何一条被删的触发器都能查到出处。 | 证据（只读，不再更新；现行规矩看 `AGENTS.md` 十条红线 + skill） | 拆分形态门禁落地后，用户要求「收敛单一事实源、优先技能包」，AGENTS.md 由 196 行缩到 60 行 | 归档 |
+| [`1020-入口收敛_单一事实源_2026-12-05.md`](1020-入口收敛_单一事实源_2026-12-05.md) | AGENTS.md 长到 196 行、与 skill 和 docs 三处各写一份操作，改一条要同步三处——现在定死三层（skill=操作 / docs=证据 / AGENTS=≤70 行红线），并加 `run.py entrycheck` 防它长回去。 | 现役（任何 AI 开工第一读） | 用户「收敛单一事实源、优先看技能包」；实测 AGENTS 196 行、skill 34 件全入库但住隐藏目录、README 只指 REPO_MAP | 已落地 |
+| **合计** | 273 篇 | 现役 187 · 证据 84 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=273 -->
 <!-- /auto -->
 
 ## 按用途读
