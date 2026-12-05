@@ -76,6 +76,7 @@ r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增）�
 | #2 | 同上，但注解说清了 | runner 上 `find_browser` 命中 `/usr/bin/microsoft-edge 158.0.4370.45`：dbus 刷屏、CDP 20s 不就绪。**Edge 不该排第一** | 候选表改为「全部候选逐个尝试」，Chrome 系优先、Edge 垫底；全失败时聚合归因 |
 | #3 | boot **过**，toollint 红 | `docs/756` 悬空 + `docs/016` 未挂 `pack_textures` —— 因为**只推了工具仓**，CI 的 `main/` 拉的是旧主仓 | 主仓一并推到 `c2d2f36`；`pack_textures` 补登 `rigcheck_tools.TOOLS` |
 | #4 | boot/toollint 过，**回归**红 | `TestScanAssetSnapshot` 在 UTC runner 上漂：`2026-12-06T00:00:00+08:00` vs `2026-12-05T16:00:00+00:00`。根因不是测试而是 `status_scan._mt()` 取**机器本地时区** | `_mt()` 固定 `+08:00`（与 `asset.json` 的 `generated` 同口径）；快照测试再把带时区的 ISO 串统一折算 UTC |
+| #6 | **Success，37s**（`actions/runs/47489238552`） | 六步全绿：四仓检出 + 稀疏资产 + three 装配 + boot 4/4 + 6 个 JS 件 + toollint + 157 回归 | 收口 |
 | #5 | boot/toollint 过，**回归**红 | `uv_area_budget` 在 import 期就要 `numpy`（随之 `from PIL import ...`）——本机全都有，干净 runner 一跑就露；「纯 stdlib」是错觉 | 依赖清单补 `numpy`/`pillow`；回归步骤自己 `pip install`（跨步骤不共享 shell）；此后先用「只装 requirements-ci.txt 的 venv」本地跑绿再推 |
 
 **#4 的收获比「修一个测试」大**：它证明 `status.json` 之前**换台机器就不可复算**——`_mt()` 用 `astimezone()` 取本地时区，同一棵树的 `mtime` 串与「晚于固化时间」的 msg 会随机器变。拆分当轮验的「逐字节相等」只在同一时区的机器上成立。改成固定 `+08:00` 后，四个时区（`Asia/Shanghai` / `UTC` / `America/New_York` / `Pacific/Kiritimati`）快照全绿。
