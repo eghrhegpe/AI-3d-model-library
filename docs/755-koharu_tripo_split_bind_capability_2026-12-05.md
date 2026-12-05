@@ -376,7 +376,9 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 - walk：skirt_01 链根 **Z 向方向余弦摆幅 0.098**（≈6° 侧摆，spine 5.94° 驱动+spring 滞后放大）、X 向 0.003（对称步态前后摆小）——**裙摆被 walk 驱动起来，spring 物理叠在真动画上**
 - hem 世界高度 0.054–0.064（不穿地、不飞）
 
-**正稿候选再升级**：`koharu_skirt_chain_v6.glb`（倒挂链 + 外部 capsule 防穿 + 真动画 + spring + 链根挂 DEF-spine）为 spring bone 版 VRM 正稿候选。**待办不变**：①v6 E1-E7 引擎验收 ②坐姿穿模专项（#1464）③asset.json 登记 `vrm_spring` 键（用户拍板）。
+**v6 引擎验收（E1–E7 全过）**：`engine_check.mjs` 复用莲口径——E1 解析 OK、**E2 必需骨 18/18 无缺**、E3 update OK、**E4 retarget 28.6° 通道活**（逐骨 setNormalizedPose 后 raw 骨跟随 ≈28.6°，非空壳）、E5 meta「鞍马小春」、E6 双 clip（idle/walk_cycle 各 105 轨）、E7 OK。**spring 件过了 humanoid 验收链 = 链根重挂没碰碎 VRM 映射**。
+
+**正稿候选再升级**：`koharu_skirt_chain_v6.glb`（倒挂链 + 外部 capsule 防穿 + 真动画 + spring + 链根挂 DEF-spine + E1-E7 全过）为 spring bone 版 VRM 正稿候选。**剩余待办**：①坐姿穿模专项（#1464，低优先）②asset.json 登记 `vrm_spring` 键（用户拍板）。
 
 **留档**：`koharu_skirt_chain_v6.glb`、`reparent_v6.py`（含翻车版逆矩阵已修）、`spine_motion.mjs`/`spine_rot.mjs`（驱动源量测）、`v5_swing.mjs`（摆动极差读数）。
 
