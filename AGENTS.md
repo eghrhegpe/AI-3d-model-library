@@ -61,6 +61,7 @@ python _rigcheck\run.py deliver --asset ch_x --blend x.blend --glb x.glb --out r
 按序跑 结构→绑定→形变→动作→`asset.json`，`status` 由事实推导，BLOCKED 退出码 1。排错 `run.py audit --blend x.blend`（硬分段/错绑）、`run.py where --blend x.blend --bone chest`（定位到边）。
 结构闸门（只扫资产目录，生成源件列「素材」不计判定/读数仍进 gate.json，`--all` 全树，`docs/191`）：`python _rigcheck\run.py gate .`
 全树刷新（秒级不开 Blender）：`python _rigcheck\run.py status`——红=成品或输入丢失（退出码 1），机读落 `_rigcheck/reports/status.json`，与手写冲突以它为准（`docs/003` 规则 4）。
+**首屏判定不出现裸 PASS**：`status`/`brief` 第一行是「判定 ｜ 结构 ｜ 形变超线」；交付件形变未过闸一律 `DEFORM_FAIL_KNOWN`，S1 件只写 `S3_PASS`（`docs/759`）。
 接手现状 `run.py brief . --asset X`；观感要图 `run.py shots --glb x.glb`（只渲不判，`docs/110`）；目视判定（渲染→逐项问→三态记录→写回，AI 不出观感结论）走 `_rigcheck\view_compare.py`，规范 `docs/1007`。
 **模型在生成阶段就有问题 → 告知用户局部重绘。**
 

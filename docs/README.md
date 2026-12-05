@@ -277,8 +277,8 @@
 | [`766-walk_regen_ik_2026-12-05.md`](766-walk_regen_ik_2026-12-05.md) | 新增 `anim_walkgen.py`（`run.py walkgen`），给脚一条世界轨迹（支撑相匀速后移、摆动相抬 60mm 前移），用 3 自由度 Gauss-Newton 反解 `thigh_fk/shin_fk`，再压平脚掌、圆周平滑。… | 现役 | 本机实跑（Blender 5.2.5）+ 丛雨/芳乃/芦花/莲 四件 | 12-05 建 |
 | [`767-viewer_post_dispatch_2026-12-05.md`](767-viewer_post_dispatch_2026-12-05.md) | `_do_POST_inner` 375 行不是「一个函数太大」，是**八个端点住在一起**（只共用一个 `self._json`）——所以先织「拒绝路径 + 未知端点必须有 body」的网，再用 AST 机械切成 8 块，拆前拆后 12 条探针逐字节一致。 | 证据 | 本机实测（AST 解剖 + 假请求对象驱动 + 探针前后对比 + 全量回归） | 现役（成功路径仍零测试，见 §五） |
 | [`768-walk_common_ground_2026-12-05.md`](768-walk_common_ground_2026-12-05.md) | 四件 Rigify 资产的 rest 姿态**左脚比右脚靠后 78–103mm、高 29–75mm**（放松站姿），照各自 rest 生成步态 = 天生一脚高一脚低；… | 证据 | 本机实测（Blender 5.2.5 headless，四件 `.work/animfix/*_walkik.blend`） | 现役（仍是原地循环，无 root motion，见 §五） |
-| [`770-walk_elbow_2026-12-05.md`](770-walk_elbow_2026-12-05.md) | `anim_limits` 的「肘 -0..0」喊了几轮：上臂摆 18°、肘完全不动，远看是僵尸手。量轴后接上 `forearm_fk`（rest 肘已 63°，只叠 8±6°），四件肘 8..14，GLB 里 `DEF-forearm.L` 74.1°→77.1°。 | 证据 | 本机实测（Blender 5.2.5 headless + glb_anim_peek 读 61 帧通道） | 12-05 建 |
-| [`769-walk_metric_circular_2026-12-05.md`](769-walk_metric_circular_2026-12-05.md) | 上轮「左右步幅不等」与「脚悬空 8mm」都不是动作坏了，是量法与髋高公式各错一处：支撑窗口在环上跨帧 0 被切成两段（行程读成 250/300）；bob 叠在 drop 之后把髋抬回 8mm。修完四件支撑行程 291.7/291.7 完全相等、落盘误差 ≤0.5mm、CV 0–1.3%；GLB 直读 `walk_cycle_v2` 219 通道 61 帧。 | 证据 | 本机实测（Blender 5.2.5 headless + glb_anim_peek 直读 3.3MB GLB） | 12-05 建 |
+| [`769-walk_metric_circular_2026-12-05.md`](769-walk_metric_circular_2026-12-05.md) | 上一轮的「左右步幅不等（211 vs 185mm）」和「脚悬空 8mm」都不是动作坏了，而是**量法与髋高公式**各错一处——支撑窗口在环上跨帧 0 被切成两段；髋的上下起伏先算 drop 再加 bob，峰值把髋又抬回去 8mm。… | 证据 | 本机实测（Blender 5.2.5 headless；四件 `.work/animfix/*_walkik.blend` + 丛雨 `congyu_walk.glb`） | 现役 |
+| [`770-walk_elbow_2026-12-05.md`](770-walk_elbow_2026-12-05.md) | `anim_limits` 那列 `肘 -0..0` 一直红着脸——上臂在摆、肘完全不动，远看就是「僵尸手」。这一轮把 `forearm_fk` 接上（rest 肘已 63°，只加 8±6°），四件 `肘 8..14`，GLB 里 `DEF-forearm.L` 从 74.1° 变到 77.1°。 | 证据 | 本机实测（Blender 5.2.5 headless；`congyu_walk_arms.glb` + `glb_anim_peek`） | 现役 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -290,8 +290,8 @@
 | [`1007-目视判定执行规范.md`](1007-目视判定执行规范.md) | 目视判定的判据早已清单化、但执行长期自由化——本规范把「AI 渲好标准化对照图、按清单逐项问用户、三态记录、写回台账」定为唯一执行形态，AI 永远不出观感结论，裁定归用户。 | 现役 | 2026-12-03 芳乃生成版审计的改进方案（审计结论：工具侧在几何/字节域密集、在语义/图像域结构性空白，「落盘悬崖」处 AI 只够把用户送到按钮、够读落盘件，够不着浏览器内判断）；执行层雏形来自 S3.5 选版既有的「转述→问用户→记录→写回」模式，本规范将其推广到 S3 白模目检 / S3c 设计级忠实度 / S3.5b·S5 贴图观感三处空白 | 12-03 建 |
 | [`1008-oversize_bind_purge_2026-12-03.md`](1008-oversize_bind_purge_2026-12-03.md) | 两个独角兽资产的「绑定成品 + .work」共 2,923.9 MiB / 507 文件被清掉（含一条 1.43M 面的高精度误绑线）；线上 rigcheck-binding 同步清空（95MB→91KB）；… | 现役 | 实跑（全树扫描 + GLB JSON chunk 解析 + `run.py brief` 复核）+ 用户拍板（对旧成品线不挽留） | 12-03 建 |
 | [`1009-cdp_harness_usage_2026-12-04.md`](1009-cdp_harness_usage_2026-12-04.md) | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | 现役 | 读码（`cdp_harness.py` 235 行 + 13 份调用方逐份核对）+ 2026-12-04 在 1024×768 视口的实跑（截图超限/DOM 空的排查中验证显式锁视口有效） | 12-04 建 |
-| **合计** | 237 篇 | 现役 171 · 证据 66 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=237 -->
+| **合计** | 239 篇 | 现役 171 · 证据 68 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=239 -->
 <!-- /auto -->
 
 ## 按用途读
