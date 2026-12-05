@@ -32,6 +32,7 @@
 - 白模模式表只留 5 个：`clay/comp/sus/flags/band`；UV 预览只留 `uvdensity`。两表无交集。
 - `setVMode` 先按当前页（`_vpBorrower === 'uv' ? 'uv' : 'variant'`）校验，不属本页就回落本页默认。
 - 每页记住自己的上次模式（`_vModeByStage`）；进白模 3D 显式恢复白模模式，UV 的密度色留在 UV 页。
+- 进白模 3D 的第一步就把本页模式写回全局 `vMode`，再发 `/api/obj-three`：`applyData` 是用全局模式上色的，原顺序「先载数据、后 setVMode」会先按 UV 密度画一帧（一闪而过，截图也可能撞见）。
 - 深链只认白模模式表；`vmode=uvdensity` 在白模页回落到 `sus`。
 - 白模 DOM 删除「UV 密度」按钮与对应契约项（静态 testid 199→198）；UV 页保留自己的 `vw-uv-3d-density`。
 - 2D 岛联动浮窗的显示条件仍是 `vMode==='uvdensity'`，但白模页已不可能进入该模式。
