@@ -67,7 +67,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->272<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->273<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -332,8 +332,8 @@
 | [`1021-pose_list_pure_core_2026-12-06.md`](1021-pose_list_pure_core_2026-12-06.md) | `renderPoseList` 里「排序 / 分档 / 行字段」是纯算术，却混在 innerHTML 与事件绑定之间——改一个阈值就得开浏览器肉眼对齐；把这三件事外移到 `js/pose_rows.js`，阈值边界由 node 单测钉住，DOM 装配原地不动。 | 证据 | 本机实测（`pose_rows.test.mjs` 16 条 + `viewer_contract_check.py --fixture` 全通过） | 已落地 |
 | [`1022-技能工具对账_部位特写探针_2026-12-05.md`](1022-技能工具对账_部位特写探针_2026-12-05.md) | 技能包里的 56 个子命令全部对得上（22 个在用），但**旧渲染工具全是全身取景**——「绑脚看到全身」不是错觉；补 `run.py limbprobe` 与 `skill_cmd_check.py` 两道对账。 | 现役 | 用户「去看看技能与工具对得上吗，别用的时候 AI 一个图都出不来、明明在绑脚他连发全身」 | 已落地 |
 | [`1023-stats_rows_pure_core_2026-12-06.md`](1023-stats_rows_pure_core_2026-12-06.md) | `renderStats` 的 12 行里有 5 个判据（结构模式后缀 / gate 口径差 0.05 / 接缝最坏「全量 vs 仅样本」/ 清单有却 0 跑成 / `posed_positions` 计数）夹在 innerHTML 模板里，只能开浏览器比对；… | 证据 | 本机实测（`stats_rows.test.mjs` 26 条 + `viewer_contract_check.py --fixture` 全通过） | 已落地 |
-| [`1024-anonymous_asset_guard_2026-12-06.md`](1024-anonymous_asset_guard_2026-12-06.md) | 主仓根冒出一个未跟踪的 `work/`（三只临时 `.blend`），`_is_asset_dir` 见顶层有模型文件就判成资产，于是账里多了一条 `{dir:'work', asset_id:'-', status:null}`——它同时弄红 schema 快照两条，并把短名 `work` 塞进规则 25 名字表，… | 证据 | 本机实测（`run.py status .` 复现 + `test_snapshot_has_no_anonymous_asset` 守卫 + 回归 239 条） | 已落地 |
-| **合计** | 281 篇 | 现役 193 · 证据 87 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| [`1025-viewer_part_terms_2026-12-06.md`](1025-viewer_part_terms_2026-12-06.md) | 白模 3D 页把「焊 0.1mm 连通块」当成「件」讲了太久（同一角色实测 1 / 96 / 105 / 134 个），本次按兄弟会话「S4b 语义拆件 ≠ U1 绑定拆件」的口径，把三种「部件」在 UI 与代码里拆开命名，并让 3D 摘要同时显示两种计数。 | 现役 | 用户「three 有没有明明该渲染网格、结果渲染成部件」的审计 + 兄弟会话《编号与流程重定》已定结论第 3 条（S4b 云端拆件 / U1 本地拆件分开命名） | 已落地（工具仓未推送）；渲染算法本身未改，只改口径与展示 |
+| **合计** | 281 篇 | 现役 194 · 证据 86 · 归档 1 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=281 -->
 <!-- /auto -->
 
@@ -358,7 +358,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->272<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->273<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
