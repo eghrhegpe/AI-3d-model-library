@@ -44,7 +44,7 @@
 | **白模 → 网页 UV** | 送 UV 的版本必须**本地落盘 + 同件 `run.py s3gate` 读数过闸 + 原始件归档** | 没本地读数不许开 UV；网页历史里「看着像」不算，见 s3-white-model-check §出口硬闸 |
 | **A 整模 UV → 贴图/PBR** | UV Save 后**先导出 UV-only 件**跑 `uv_peek`/`glb_uv_peek`；`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0` | 没读数不许点 Texture；不过回 Retry，见 s4a-smart-uv §禁止句 |
 | **B 拆分件 → 贴图** | S4b 拆分/补全完成（部件清单/边界/封闭）；**直接贴图，不展 UV** | 多部件模型网页版 Smart UV 入口不可用/易灰；别合并回整模硬走 UV，见 docs/730 / s4b-cloud-split |
-| 白模→分支 | S3 出基准版后在 **A 整模 UV→贴图** 与 **B 拆分→直接贴图** 之间二选一；UV 与拆分互斥，贴图是共同下游 | 禁止白模直接进 S4 绑骨；B 不进 UV，见 s4a-smart-uv / s4b-cloud-split |
+| 白模→分支 | S3 出基准版后在 **A 整模 UV→贴图** 与 **B 拆分→直接贴图** 之间二选一；UV 与拆分互斥，贴图是共同下游 | 禁止白模直接进 U2 绑骨；B 不进 UV，见 s4a-smart-uv / s4b-cloud-split |
 | **拆分形态** | `run.py splitgate <blend\|glb>`：G1 件数≥8 / G2 最大件顶点≤45% / G3 材质≥3 / G4 眼件左右齐 / G5 逐件带绑定 / G6 最大件面数≤60%，任一 ERROR 退 1 | 合并件不许交付；拆件是局部换皮/重绑的前提（`docs/1018`） |
 | 归档命名 | 网页版导出文件名不写服装归属，按目录归属改成 `<角色>-<服装>-<版本>-<档位>`；FBX 内嵌纹理路径 / MTL `map_Kd` / OBJ `mtllib` 同步改 | 错串直接拦下，2K 导出另查 `map_Kd` 是否缺失，见 s3.5-export-naming |
 

@@ -13,10 +13,10 @@
 | 阶段 | 入口条件 | 唯一命令 | 判词 | 产物 | 失败回退 |
 |---|---|---|---|---|---|
 | **S1 素材** | 有 tripo 生成件 | `run.py where <path>` / `run.py gate` | 有无 asset.json | 素材清单 | 回生成端 |
-| **S2 拆件** | 已有 asset.json | `run.py splitgate <blend>` | `SPLIT_PASS` / `SPLIT_FAIL` | 分件 blend | 按 1003 两条理由重拆（材质分区、长壳自建骨链） |
-| **S3 绑骨** | S2 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 S2（拓扑错，绑了也白绑） |
-| **S4 权重** | S3 完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` | 隔离后 n>0 且 cover≥0.9；LEAK<10% | 权重 | 骨偏 → 重排骨；真缺 → 回生成端 |
-| **S5 动作** | S4 通过 | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
+| **U1 拆件验收** | 已有 asset.json | `run.py splitgate <blend>` | `SPLIT_PASS` / `SPLIT_FAIL` | 分件 blend | 按 1003 两条理由重拆（材质分区、长壳自建骨链） |
+| **U2 绑骨** | S2 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 S2（拓扑错，绑了也白绑） |
+| **U2 绑权** | S3 完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` | 隔离后 n>0 且 cover≥0.9；LEAK<10% | 权重 | 骨偏 → 重排骨；真缺 → 回生成端 |
+| **U3/U4 动作** | S4 通过 | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
 | **S6 交付** | S5 通过 | `run.py deliver --poses` + `run.py shots` | glb_gate PASS + 图能看（791） | GLB + 连拍 | 图不过回到 S4/S5 |
 
 **不许跳阶段。** 本轮三次教训都来自跳阶段：拆件没过就绑（权重只能跨骨分食）、骨长错了就做动作（脚插地）、权重没隔离就判缺件（镜像出第三条腿）。
@@ -31,7 +31,7 @@ python3 _rigcheck/run.py task --all
 输出：
 
 ```
-■ 千恋万花-丛雨  →  S2 拆件
+■ 千恋万花-丛雨  →  U1 拆件验收
   卡在：拆件门禁 SPLIT_FAIL：只读了 split 读数（未跑 splitgate）
   下一步：python3 _rigcheck/run.py splitgate <blend>   # 六条判据 G1–G6
   验收：splitgate → SPLIT_PASS 后再进绑骨

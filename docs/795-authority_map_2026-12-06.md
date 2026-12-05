@@ -2,7 +2,7 @@
 
 > 一句话：判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。
 > 服役：现役
-> 来源：本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`gates.md` 已改为零数值）
+> 来源：本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`u1-split-gates.md` 已改为零数值）
 > 状态：已落地
 
 ## 一、为什么要有这份表
@@ -11,7 +11,7 @@
 
 1. 脚本常量（`split_gate.MIN_PARTS = 8`）
 2. 文档正文（「件数 ≥8」）
-3. 技能包速查表（`gates.md` 的「≥8」列）
+3. 技能包速查表（`u1-split-gates.md` 的「≥8」列）
 4. 报告 JSON 的键名（`max_shell_share` → `max_vert_share`）
 
 改一处，另外三处当天变假话，而且没人知道自己读到的是假的。所以把四层压成两层：
@@ -54,7 +54,7 @@ docs/795 + run.py spec  ←  唯一口径表（数值由 AST 生成，不手写�
 | `docs/1018` | 讲同一套 G1–G6，与 `793` 并行 | 顶部降级为设计记录，口径指 `793` |
 | `docs/016` 工具索引 | 表里带阈值 | 篇头加「阈值见 `run.py spec`」；索引本身保留（它是检索入口，不是判据） |
 | `docs/README.md` | 793 摘要曾带 8 件/0.45 | 已改为不复述数值 |
-| `rig-binding/references/gates.md` | 曾整表复述 8/0.45/3/0.6/0.2 | 已重写为零数值，只留判据名与判词 |
+| `rig-binding/references/u1-split-gates.md` | 曾整表复述 8/0.45/3/0.6/0.2 | 已重写为零数值，只留判据名与判词 |
 | `rigcheck_tools.TOOLS` | `split_gate`/`split_audit` 的 `doc` 指 1018/789 | 已统一到 `793` |
 
 ## 五、机器守卫
@@ -73,7 +73,7 @@ python3 _rigcheck/run.py spec --check   # 非权威文档里出现阈值字面�
 
 | 步骤 | 命令 | 退出码 | 耗时 | 输出锚点 |
 |---|---|---|---|---|
-| 入口 | `task 千恋万花-丛雨` | 0 | 0.4s | `→ S2 拆件` |
+| 入口 | `task 千恋万花-丛雨` | 0 | 0.4s | `→ U1 拆件验收` |
 | S2 | `splitgate <blend>` | **1** | 4.0s | `判词: SPLIT_FAIL` + G1/G2/G3/G4/G6 |
 | S2 | `split --blend <blend>` | **1** | 3.1s | `SPLIT parts=1 ...` |
 | S3 | `cover --blend --isolate leg.L --radius 40` | 0 | 3.3s | `isolate=leg.L pts=3848`、`shin.L n=0` |

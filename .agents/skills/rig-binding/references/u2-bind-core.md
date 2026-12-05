@@ -1,7 +1,7 @@
 > 本文件 2026-12-06 自生成侧 `3d-asset-pipeline/references/` 迁入绑定侧（docs/793）。
 > 绑定操作口径以本 skill 为准；生成侧原位置已改为指针。
 
-# S4 · 绑骨 / 绑权 / 形变闸门
+# U2 · 绑骨 / 绑权 / 形变闸门
 
 ## 入口（先过预检）
 
@@ -9,7 +9,7 @@
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
 **S3 出口证据固化**（R41-F2）：S3 基准件过 `s3gate` 后把 `--json` 报告登记进 asset.json，
-S4 入口才有机器证据「S3 已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
+U2 入口才有机器证据「S3 已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
 
 ```powershell
 python _rigcheck\run.py s3gate <S3基准件> --json reports\s3gate\<件名>.json
@@ -17,7 +17,7 @@ python _rigcheck\manifest.py --asset X --out ...\asset.json --s3gate reports\s3g
 # ↑ 单传 = 外科式只写 checks.s3gate，不动 files/bind/known_limits；deliver 可 --s3gate 随交付透传
 ```
 
-网页版绑骨/动画曲线走 [tripo-rig-animation](route-tripo.md)（S4.5 外部路线）；
+网页版绑骨/动画曲线走 [tripo-rig-animation](route-tripo.md)（外线（Tripo））；
 本项目交付骨架仍按本卡本地路线，详见该卡的格式冲突表与分工口径。
 
 ```
@@ -120,4 +120,4 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 绑完先跑 `python _rigcheck/run.py splitgate <x.blend>`，再对导出的 `<x.glb>` 跑一次。
 G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺左右眼件、有件没绑定、
 单件面数>60% 都算「拆了等于没拆」。判据与实测见 `docs/1018`；跨阶段闸门总表见
-`rig-binding/references/gates.md`。
+`rig-binding/references/u1-split-gates.md`。

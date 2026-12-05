@@ -19,7 +19,7 @@ python _rigcheck\part_peek.py a.obj --compare b.obj
 
 ## 出口（硬）
 
-S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 S4 绑骨**：
+S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 U2 绑骨**：
 
 - S3.5 整模 UV → 贴图：[s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)
 - S4b 拆分 → 补全：[s4b-cloud-split](s4b-cloud-split.md)

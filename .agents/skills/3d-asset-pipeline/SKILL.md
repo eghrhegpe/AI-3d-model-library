@@ -1,10 +1,10 @@
 ---
 name: 3d-asset-pipeline
-description: 本项目 3D 角色资产的**生成侧**入口（不含绑定）。当用户要做立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、拆分与补全、UV、贴图/PBR、格式选型、交付出库与 asset.json 指针、多服饰归属、查看器与文档索引时加载；给出 S0–S4b 的阶段导航与可复制命令。**绑定相关（S4 起）一律走 rig-binding**——本 skill 的 S4 卡已迁走只剩指针，这里没有绑定口径。用户只说「接手某资产」「检查模型有没有问题」「选哪一版」而未指明阶段时，也用它先定位阶段。
+description: 本项目 3D 角色资产的**生成侧**入口（不含绑定）。当用户要做立绘导入、参考图处理（T-pose/三视图/裁图）、生成 3D 或去 Tripo P2 生成、生成件入库登记与选版、白模拓扑体检（FBX/OBJ/非流形/绕向/碎件）、拆分与补全、UV、贴图/PBR、格式选型、交付出库与 asset.json 指针、多服饰归属、查看器与文档索引时加载；给出 S0–S6（含 S4a/S4b 分叉、S5a/S5b 贴图）的阶段导航与可复制命令。**绑定相关（U1/U2 起）一律走 rig-binding**——绑骨卡已迁走只剩指针，这里没有绑定口径。用户只说「接手某资产」「检查模型有没有问题」「选哪一版」而未指明阶段时，也用它先定位阶段。
 agent_created: true
 ---
 
-> **入口仲裁**：「骨 / 权重 / 蒙皮 / 动作 / 绑定验收」→ 只读 `rig-binding`；「生成 / 参考图 / UV / 贴图 / 格式 / 入库」→ 只读 `3d-asset-pipeline`；同一轮两头都要（新资产从生成到绑完）→ 用生成侧定位阶段，进 S4 后切 `rig-binding`，不回读生成侧 S4。
+> **入口仲裁**：「骨 / 权重 / 蒙皮 / 动作 / 绑定验收」→ 只读 `rig-binding`；「生成 / 参考图 / UV / 贴图 / 格式 / 入库」→ 只读 `3d-asset-pipeline`；同一轮两头都要（新资产从生成到绑完）→ 用生成侧定位阶段，进绑骨（U2）后切 `rig-binding`，不回读生成侧。
 
 # 3D 资产产线入口
 
@@ -48,15 +48,16 @@ agent_created: true
 | 网页导出件改名归档、四处引用同步 | S3.5c 归档 | [s3.5-export-naming](references/s3.5-export-naming.md) |
 | 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
-| 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | S4 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/s4-rigging.md` 已改为指针） |
-| 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **S4.5 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
+| 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
+| 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
 > **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）、修补卡 → `S5b`。
 > 正文里裸写的 `S3.5` 指迁移前阶段，映射见 `docs/003`。规矩：数字＝顺序，字母＝并列，不再出现小数号。
-> **未迁**：绑骨仍标 `S4`（新方案为 U2）、归档仍标 `S3.5c`（待并入 S6）；U 车道迁移未做。
+> **U 车道（2026-12-06 已迁）**：`S2 拆件 → U1`、`S3 绑骨 / S4 权重 → U2`、`S5 动作 → U3/U4`、`S6 验收不变`、`S4.5 → 外线 Tripo`。
+> **仍未迁**：裸写 `S3.5` 190 处、`S3.5c 归档` 3 处（待并入 S6）。
 
 ## 全阶段共用的八条硬闸（违反即停）
 
@@ -67,7 +68,7 @@ agent_created: true
    `part_peek` 遇 `.fbx` 会显式报错，别绕过（docs/714）。
 5. **选版说「基准版」不说「最优」**：推荐 = 判据读数 + 可复核命令 + 留局部重绘出口（docs/717）。
 6. **白模只放行到分支**：S3 出基准版后在 **A 整模 UV→贴图** 与 **B 拆分→直接贴图** 之间二选一，
-   禁止直接进 S4 绑骨；UV 与拆分互斥，贴图是两条分支的共同下游。
+   禁止直接进 U2 绑骨；UV 与拆分互斥，贴图是两条分支的共同下游。
 7. **白模 → 网页必须有本地读数**：送网页的版本本地落盘 + 同件 `run.py s3gate` 过闸 + 原始件归档；
    没读数不许开 UV/贴图，网页历史里「看着像」不算（[s3-white-model-check](references/s3-white-model-check.md) §出口硬闸）。
 8. **A 整模 UV → 贴图必须有 UV 件读数**：UV Save 后先导出 UV-only 件跑 `uv_peek` / `glb_uv_peek`；
@@ -93,7 +94,7 @@ T1 参考图   tutorial-facing-axis → tutorial-refimg
             （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
 T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717
 T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame → tutorial-binding-routes
-            → tutorial-deform-attribution；操作卡见 rig-binding，不读 s4-rigging 原文
+            → tutorial-deform-attribution；操作卡见 rig-binding，不读 u2-bind-pointer 原文
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
 T4 贴图     整模：s4a-smart-uv（展 UV→导出→本地过闸）→ s5a-texture-first（贴图/PBR）
             拆分：s4b-cloud-split（拆分补全）→ s5a-texture-first（直接贴图，不展 UV）
@@ -148,7 +149,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [s3.5-export-naming.md](references/s3.5-export-naming.md) — **S3.5c 归档命名**：规范 stem / 四处引用同步
 - [s4b-cloud-split.md](references/s4b-cloud-split.md) — **S4b 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
 - [head-part-texture.md](references/head-part-texture.md) — **S4b-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
-- [s4-rigging.md](references/s4-rigging.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/s3-bind-core](../rig-binding/references/s3-bind-core.md)
+- [u2-bind-pointer.md](references/u2-bind-pointer.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/u2-bind-core](../rig-binding/references/u2-bind-core.md)
 - [tripo-rig-animation.md](references/tripo-rig-animation.md) — **已迁** → [rig-binding/route-tripo](../rig-binding/references/route-tripo.md)
 - [s5b-texture-patch.md](references/s5b-texture-patch.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
 - [s6-delivery.md](references/s6-delivery.md) — deliver / 验收指针 / 多服饰 / 控制台
