@@ -88,7 +88,7 @@
   修复后 `guess.sheet` 各带一张（和服 `三视图.png` / 常服 `congyu_三视图.png`），`outfit` 归属正确。
 - `/api/status` 丛雨 `art` = 新槽位路径、`art_reg=True`。
 - 浏览器参考图页：双服装 tab、切「和服」显原始立绘 + front/left/back + 三视图组合图（新增 `sheet` 槽）。
-  2026-11-30 修：旧登记 `congyu1.jpeg` 在盘上不存在，真图是 `丛雨-和服-原始立绘.png`，已改 `refs`；
+  2026-11-30 修：旧登记 `congyu1.jpeg` 在盘上不存在，真图是 `丛雨-私服-原始立绘.png`，已改 `refs`；
   当时真图静默掉进推测层并漏到常服 tab（推测层不按服装隔离），现由 `stale` 红条 + `outfit` 过滤双重兜住。
 - `run.py layout .` 全树 0 硬违规；丛雨 2 条 `[S] 存量三视图夹`（归档件所在，双轨口径正确）。
 
