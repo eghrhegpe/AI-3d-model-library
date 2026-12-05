@@ -101,6 +101,8 @@ RIGCHECK_ROOT=<资产库根>   →  工具仓所在库（<lib>/_rigcheck/target_
 ## 七、验收与余量
 
 - `toollint/hardcoded-asset-name：新增 0 / 冻结 45`（口径改为按字面量；`toollint/tripo-config：漂移 0`）
-- `toollint/index：258 个脚本 / 未挂 0`（`target_pick` / `name_lint_baseline` / 兄弟会话的 `split_audit` 三件均已挂 `016`）
-- 回归 226 → **237**
+- `toollint/index：261 个脚本 / 未挂 0`（`target_pick` / `name_lint_baseline` / 兄弟会话的 `split_audit`、`rig_task` 均已挂 `016`）
+- 回归 226 → **238**
 - 余下 43 处 / 13 文件：`batch_shots_backfill`(16，退役前先跑它自己的 dry-run：默认不渲图，逐件看 `shots_<stem>/<stem>_front.png` 在不在盘上，全 SKIP 才叫补完了。**别看账仓**——账仓 `.gitignore` 是 `*.png`，位图工件本来就不入库，「库里没有」推不出「没渲」)、`asset_facing_sheets`(4)、`vtabs_config_check`(5)、`uv_hot_check`(2)、`graft_summary`(2)、`hy31_bind_lab`(2)、`inspect_koharu`(3)、`batch_*` 之外的一次性件若干、以及 `run.py` 的 `ASSET_SEG`（资产短名 → 文档百位段，属于文档编号惯例，暂时保留）。
+
+**⑤ 推送顺序也是判据的一部分**。`016` 的行在主仓，脚本数取工具仓 `HEAD` 的 `git ls-files`——两条一起改时，先推工具仓会让 CI 抓到**旧 main**，报「未挂进 016 的工具 1 个」（`rig_task` 那次就红在这）。正确顺序：工具仓本地提交 → 主仓 `table --write` 并提交 → **先推主仓，再推工具仓**。这和「`table --write` 必须在工具仓提交之后」是同一条约束的两端，写在这里免得再踩。

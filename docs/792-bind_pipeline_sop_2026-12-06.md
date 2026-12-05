@@ -1,6 +1,6 @@
 > 一句话：**把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览
 > 服役：现役
-> 来源：本轮实测（四件 MONOLITH/SPLIT_FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate`
+> 来源：本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate`
 > 状态：12-06 建
 
 # 792 · 绑骨流水线 SOP（阶段、门禁、任务卡）
@@ -32,10 +32,10 @@ python3 _rigcheck/run.py task --all
 
 ```
 ■ 千恋万花-丛雨  →  S2 拆件
-  卡在：拆件门禁 MONOLITH：只读了 split 读数（未跑 splitgate）
-  下一步：python3 _rigcheck/run.py splitgate <blend>
+  卡在：拆件门禁 SPLIT_FAIL：只读了 split 读数（未跑 splitgate）
+  下一步：python3 _rigcheck/run.py splitgate <blend>   # 六条判据 G1–G6
   验收：splitgate → SPLIT_PASS 后再进绑骨
-  现状：blend 5 / glb 2 / joints 73 / 材质 1 / 拆件 MONOLITH
+  现状：blend 5 / glb 2 / joints 73 / 材质 1 / 拆件 SPLIT_FAIL
   识图：正面/侧面/45°/背面 rest 四视 + walk 12 帧侧面连拍（docs/791）
 ```
 

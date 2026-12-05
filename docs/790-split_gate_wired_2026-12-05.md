@@ -5,6 +5,10 @@
 
 # 790 · 拆件闸门接入首屏判定
 
+> **后续更正（2026-12-06，`793`）**：判据已收敛到 `split_gate`，本表口径中的 `MONOLITH/PARTIAL` 不再使用。按 G1–G6 重测后**四件全部 `SPLIT_FAIL`**，莲也降为 `SPLIT_BLOCKED`（G3 材质 2、G4 无眼部件、G5 未绑定件），本文「莲保持 DEFORM_FAIL_KNOWN」一句作废。
+
+
+
 日期：2026-12-05
 工具：`_rigcheck/status_scan.py`（`_split_summary` / `_verdict`）、`_rigcheck/reports/split/*.json`、`test_status_split.py`（9 项）
 

@@ -72,7 +72,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | 判词 | 含义 | 下一步 |
 |---|---|---|
 | `SPLIT_FAIL` | 拆件六条判据有 ERROR | 按 1003 两条理由重拆 |
-| `SPLIT_BLOCKED` | status 层拆件未过 | 跑 splitgate 并接线 |
+| `SPLIT_BLOCKED` | status 层拆件未过（已接线，不必再挂） | 跑 `splitgate` 拿 G 码，按码补结构 |
 | `EXPOSED` | 该骨方位覆盖 < 0.60 | 先隔离复测，再判骨偏/真缺 |
 | `THIN_BONE` | 骨长 < 40mm，桶撑不满 | 不判，别当缺陷 |
 | `LEAK` | 该骨形变区里别人的权重大 | 查主导骨，做靶向清扫 |

@@ -5,6 +5,10 @@
 
 # 789 · 拆件：规范有，闸门没有
 
+> **后续更正（2026-12-06，`793`）**：本文表格里的 `MONOLITH/PARTIAL` 是当时 `split_audit` 的口径，已废弃；按 `split_gate` 六判据重测，三件单对象仍 FAIL，莲也由 `PARTIAL` 改判 `SPLIT_FAIL`（G3/G4/G5）。
+
+
+
 日期：2026-12-05
 工具：`_rigcheck/split_audit.py`（新）、`run.py split`、`test_split_audit.py`（13 项）
 
