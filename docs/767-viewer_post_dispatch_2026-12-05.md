@@ -53,7 +53,7 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 ## 五、成功路径：先补能补的三个
 
-拆完之后又补了一轮成功路径（`TestViewerPostEndpoints` 3 → 10 条），原则是**只测纯本地能验的**，不造假桩：
+拆完之后又补了两轮（`TestViewerPostEndpoints` 3 → 14 条），原则是**只测纯本地能验的**，不造假桩：
 
 - **`/api/verdict`（写回 S3.5检查.json）**：把 `_status_asset` / `_asset_file` 指到临时树，真读真写。验四件：状态与 label 一致、备注两端空白去掉、**备注传空要清掉旧备注**（否则上一次的裁定理由会跟到下一次）、每次写回留一条流水。
 - **`verdict_log` 只留 100 条**：连打 105 次，长度必须停在 100。表无限长会拖慢首屏，而没人会翻第 101 条。
@@ -68,8 +68,18 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 `rigcheck_util.default_asset_root()` 认 `RIGCHECK_ASSET_ROOT`。加这一个 env 有两处用处——测试（子进程不认调用方 cwd，只认这个函数）、以及资产放在别的仓/盘时不必给每条命令手传 `--root`。加了之后 `new-asset` 的成功路径能真跑：临时目录 → `git init` + 一个叫 `rigcheck-assets` 的 remote（`check_asset_root` 认这个）→ 建出 `参考图/`、`说明.md`，而 status 刷新那 12 秒用桩顶掉，同时钉住「刷新失败也必须把目录留下、并在返回体里如实报 `status_refresh: false`」。另有一条反向断言：落点不像资源区时 400，且**不留下半截目录**。
 
+### `/api/defect`：成功路径不行，但**失败契约**全部可测
+
+它要 Blender 跑 `defect_export.py`，而 CI 里没有 Blender——这在线上是**常态**，不是异常。所以这批测的不是「导出对不对」，是「坏了怎么说话」：
+
+- **没配 Blender → 500 + 可执行提示**（`RIGCHECK_BLENDER`）。只说「失败」用户只能猜。
+- **Blender 跑挂 → 500 + rc + 末 12 行日志**。同时断言**跑之前必须清掉旧件**：`_clear_stale_out` 是防「上一轮读数冒充这一轮成功」的唯一一道闸，它一旦失效，崩了也会显示成功。
+- **rc=0 但没出文件 → 200 + `ok:false`**。Blender 说自己成功时不能信 rc，只能信文件能不能整份解析——这是「半截输出」与「成功」的分界。
+- **动作模式的失败文案必须说「动作导出」**，不能和形变模式串台（两套 mode 共用一段收尾逻辑，最容易复制粘贴错）。
+
 | 端点 | 为什么还测不了 |
 |---|---|
-| `/api/render-variant` / `/api/compare-shots` / `/api/compare-grid` / `/api/defect` | 都要 Blender 或 GLB 探针；CI 里没有 Blender，本地跑也只能靠真资产，不是「一条夹具能钉住」的形状 |
+| `/api/render-variant` / `/api/compare-shots` / `/api/compare-grid` | 都要 Blender 或 GLB 探针；CI 里没有 Blender，本地跑也只能靠真资产，不是「一条夹具能钉住」的形状 |
+| `/api/defect` 的**成功**路径 | 同上：要一份带骨架与权重的合成 GLB 当真的探针输入；失败契约已全覆盖，成功契约等这份夹具 |
 
-也就是说：**8 个端点里 4 个已经有成功路径测试，剩下 4 个的阻塞点是同一个——需要 Blender 或 GLB 探针**，不是「还没轮到」。
+也就是说：**8 个端点里 4 个有成功路径、5 个有失败契约（含 `/api/defect`），剩下 3 个的阻塞点是同一个——需要 Blender 或 GLB 探针**，不是「还没轮到」。
