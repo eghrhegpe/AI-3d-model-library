@@ -248,6 +248,28 @@ A/B 两组参数对比（同件 8 链，前 4 链 A 软 / 后 4 链 B 硬），a
 3. **生产侧 deltaTime 钳制 ~0.05s**（three-vrm 吃秒）。
 4. 坐姿穿模专项（inside collider + 运行时参数动画）。
 
+### 7.6.6 行业口径参数实测（12-05 续）：inside collider 是风格选择不是 bug
+
+按 §7.6.5 增量动作做 v3：行业口径参数（stiffness 0.3 / **gravityPower 1.5** / dragForce 0.7）+ **capsule collider 沿大腿**（GLB Y-up 空间骨方向 +Y，tail 沿骨长 0.35m）+ **inside sphere 防穿腿**（`VRMC_springBone_extended_collider.shape.sphere.inside=true`）+ 缩放归一化检查（**0 根非单位缩放骨**，行业坑排除）。
+
+**实测对比（three-vrm，armature 根 40° 脉冲 + 静止 60 帧）**：
+
+| 版本 | 静止重力下垂 | 40° 脉冲响应 | 稳定值 |
+|---|---|---|---|
+| v3 带 inside | **23.1°** | **0.3°（锁死）** | — |
+| v3 去 inside | 0.0° | **140.1°** | 33.6° |
+
+**根因**：inside collider 把裙骨「撑」在 collider 边界——裙摆带（z 0.29-0.64）与腿骨（z 0.557 以下）空间重叠，裙骨一进去就被 inside sphere（r=0.05）顶住 → 静止表现「下垂 23°」、脉冲顶死不动。**这是 inside collider 在正常工作（防穿模），代价是限制运动**。
+
+**结论：inside collider 与自由摆动天然冲突，是风格选择不是 bug**：
+- **裙摆贴腿风格**（和服/ tight skirt）：保留 inside，裙摆不穿腿但摆动受限。
+- **裙摆自由摆动风格**（A字裙/蓬松裙）：去 inside，靠 capsule 外侧 collider 防穿，摆动自由。
+- 小春是**和服**（裙摆贴腿、下摆窄）→ **inside 版本反而对口**，但要把 stiffness 调低/重力调低让脉冲能带动（当前 grav 1.5 + stiff 0.3 在和服贴腿设定下太「钉」）。
+
+**重力下垂 0° 的疑点**（去 inside 版）：grav 1.5 静止 60 帧没拉出下垂——可能 stiffness 0.3 回拉抵消重力，或测试帧数不够收敛。**重力参数在带 inside 版生效（23.1°），去 inside 版疑似被 stiffness 平衡**——生产侧要按「目标风格」联调 stiffness/gravity/drag 三参，不是单 knob。
+
+**留档**：`koharu_skirt_spring3_vrm.glb`（行业口径 + inside，和服贴腿风格候选）。
+
 # 复现
 
 ```powershell
