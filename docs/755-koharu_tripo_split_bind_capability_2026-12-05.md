@@ -202,6 +202,21 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 
 **交付建议**：GLB（现役）+ VRM 1.0 humanoid（已验证）双形态；裙物理走 VRM spring bone（引擎侧），GLB 侧保持现状（walk 已达标）。
 
+### 7.6.4 spring bone 物理参数实测（12-05 续）
+
+A/B 两组参数对比（同件 8 链，前 4 链 A 软 / 后 4 链 B 硬），armature 根 40° 突变脉冲驱动，three-vrm spring 管线 120 帧：
+
+| 组 | stiffness / dragForce / gravityPower | max 转角 | 稳定值 | 轨迹 |
+|---|---|---|---|---|
+| **A 软** | 0.3 / 0.8 / −0.5 | 140.1° | **104.5°** | 缓慢收敛（阻尼大、回弹慢、稳定偏移大） |
+| **B 硬** | 1.5 / 0.4 / −1.0 | 170.7° | **41.2°** | 快速回弹（刚度大、阻尼小、回正快） |
+
+**spring 物理是活的**——两组参数产生分异动态行为，正是 spring bone 设计意图：A 软适合长裙/厚重面料（惯性大、不易回正），B 硬适合短裙/轻薄面料（跟随快、回正快）。max 140/170° 是四元数点积转角（突变脉冲 + spring 过冲），真实步态平滑时数值小得多；关键看**两组行为分异**=参数在真实驱动。
+
+**新坑（VRM 注入侧）**：`vrm_inject.py` 的 humanoid 映射**不保留非 humanoid 骨**——root 控制骨被合并/移除，裙骨直接挂 armature 根（`skirt_010` parent chain = `Koharu_Tripo_Refit_Rig → Scene`）。这反而简化了驱动（根骨旋转 = 裙骨父骨旋转，转身即跟随），但 spring 测试驱动父骨要转 armature 根不是 root。
+
+**留档**：`koharu_skirt_spring2_vrm.glb`（A/B 参数对比版，物理实测有效）。
+
 # 复现
 
 ```powershell
