@@ -5,12 +5,15 @@
 在 **Tripo Studio 网页版**把白模展成可用 UV，**只做 UV**。
 贴图 / PBR 是**下一张卡** [s5a-texture-first](s5a-texture-first.md)；本卡结束前**不许点 Texture**。
 
-**两条不走本卡的入口（先判，别硬走）**：
+**三条不走本卡的入口（先判，别硬走）**：
 
 - 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
   在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
 - **拆分件 / 多部件模型不走本卡**：网页版 Smart UV 面向单网格，多部件模型入口不可用/易灰
+- **静态 / 百万面件不走本卡**：`高精度`（百万面）二级即与 `智能网格` 隔离（[docs/002](../../../../docs/002-ASSET_STANDARD.md) §面数隔离），
+  进不了 S2 门禁；贴图以生成端自带 PBR 为准，交付走 `deliver --bind-intent static`（`bind=na`）。
+  要给它重展 UV 属单独立项，不是默认路径。
 - **「拆过的件」仍带 UV**：本地分离（连通域 / 按材质）保留 UV 层，只是整模图集按件摊薄、单件有效 texel 变低；
   「拆分件不展 UV」说的是 S4b 云拆件（入口不给多部件展 UV，见 docs/730），不是「拆开就没有 UV」。
   （用户实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；S4b 拆分补全后
