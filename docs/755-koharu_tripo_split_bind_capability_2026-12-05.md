@@ -217,6 +217,37 @@ A/B 两组参数对比（同件 8 链，前 4 链 A 软 / 后 4 链 B 硬），a
 
 **留档**：`koharu_skirt_spring2_vrm.glb`（A/B 参数对比版，物理实测有效）。
 
+### 7.6.5 行业对标：VRM spring bone 裙摆配置（联网搜索，12-05）
+
+对照本仓试验（§7.6.2-7.6.4）与行业实践，**我们的方向全对，且行业口径更细**：
+
+**① 链设计**（行业：[UniVRM deepwiki](https://deepwiki.com/vrm-c/UniVRM/5-springbone-physics-system)、[skills.cat 调试清单](https://skills.cat/skills/project-n-e-k-o/n-e-k-o/vrm-springbone-physics)）：
+- **一股一链，不是一 mesh 一链**——每个裙摆片/双马尾/袖褶单独链。本仓 8 向×2 级正是「每辐条一链」，对齐。
+- **链根必须是动画师真动的骨**（head/chest/hip）——本仓裙骨父 root（VRM 注入后挂 armature 根），转身/步态都驱动，对齐。
+- **链长限制**：头发 2-4 节、裙摆 2-3 节——本仓 2 级，对齐（再长会累积不稳定）。
+- **骨 transform 归一化**——非单位缩放是 spring「爆炸」最常见原因之一。本仓骨链未查缩放，**待补**。
+
+**② collider 是最大实际问题**（行业共识）：
+- **默认 collider 过大**是头号坑（头发「水平戳出去像隐形墙」），修复 #1 是重设/收小 collider。本仓 collider r=0.06 是我拍的，**未对照身体尺寸校准**。
+- **裙摆专用**：沿**大腿放 capsule collider + 髋部 sphere**，让面料垂在腿上而不是穿进去——本仓正是 DEF-thigh.L/R + DEF-spine 三 collider，**方向对**，但 shape 用了 sphere 不是 capsule（大腿适合 capsule）。
+- **inside collider**（`VRMC_springBone_extended_collider`）：防裙摆穿腿的「内部碰撞体」，three-vrm 支持（15 处 inside 引用）。**本仓未用，是穿模问题的正解**（[three-vrm #1464 坐姿穿模讨论](https://github.com/pixiv/three-vrm/discussions/1464)）。
+
+**③ 参数调优经验值**（行业）：
+- **头发**：高刚度 0.8-1.5、低重力 0-0.3、中阻尼——本仓 B 硬组（1.5/0.4/-1.0）偏头发口径。
+- **裙/布**：**低刚度 0.1-0.5、高重力 1-2、高阻尼**——本仓 A 软组（0.3/0.8/-0.5）方向对，但**重力 -0.5 偏低**（行业 1-2），裙摆下垂感不足。
+- **deltaTime 必须钳制**（~0.05s 上限，固定步长）——「~90% 爆炸案例的根因」。three-vrm `vrm.update(delta)` 吃**秒不是毫秒**。本仓测试用 1/60 没炸，但**生产侧要钳制**。
+- solver 绑 Update/FixedUpdate，别绑晚帧（与人形动画同步）。
+
+**④ 已知限制**：坐姿裙摆穿模是 mesh 形状/蒙皮权重/spring 参数综合问题（[three-vrm #1464](https://github.com/pixiv/three-vrm/discussions/1464)），缓解手段=inside/plane collider + 运行时刚度/重力动画。**本仓裙摆坐姿未测，是已知盲区**。
+
+**⑤ 参考实现**：[HairDeck 的 UniVRM spring Python 移植](https://huggingface.co/spaces/hyz317/HairDeck/resolve/main/hairdeck/spring/sim.py?download=true)（Verlet + drag + stiffness 回拉 + 重力 + 长度约束）——可离线验证链拟合与运动，**本仓可引来做参数预演**。
+
+**对本仓的增量动作**（按优先级）：
+1. **裙摆重力提到 1-2**（行业口径，A 组 -0.5 太低）+ **collider 改 capsule 沿大腿** + **加 inside collider 防穿腿**。
+2. **骨链缩放归一化检查**（防 spring 爆炸）。
+3. **生产侧 deltaTime 钳制 ~0.05s**（three-vrm 吃秒）。
+4. 坐姿穿模专项（inside collider + 运行时参数动画）。
+
 # 复现
 
 ```powershell
