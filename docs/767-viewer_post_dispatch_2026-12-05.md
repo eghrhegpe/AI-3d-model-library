@@ -53,7 +53,7 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 ## 五、成功路径：先补能补的三个
 
-拆完之后又补了一轮成功路径（`TestViewerPostEndpoints` 3 → 8 条），原则是**只测纯本地能验的**，不造假桩：
+拆完之后又补了一轮成功路径（`TestViewerPostEndpoints` 3 → 10 条），原则是**只测纯本地能验的**，不造假桩：
 
 - **`/api/verdict`（写回 S3.5检查.json）**：把 `_status_asset` / `_asset_file` 指到临时树，真读真写。验四件：状态与 label 一致、备注两端空白去掉、**备注传空要清掉旧备注**（否则上一次的裁定理由会跟到下一次）、每次写回留一条流水。
 - **`verdict_log` 只留 100 条**：连打 105 次，长度必须停在 100。表无限长会拖慢首屏，而没人会翻第 101 条。
@@ -64,9 +64,12 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 **能验的三个都验了，剩下的验不了不是懒**：
 
+`/api/new-asset` 原来列在这里，理由是「它起真子进程、落真 ROOT，没有换根的旋钮」。旋钮加上了：
+
+`rigcheck_util.default_asset_root()` 认 `RIGCHECK_ASSET_ROOT`。加这一个 env 有两处用处——测试（子进程不认调用方 cwd，只认这个函数）、以及资产放在别的仓/盘时不必给每条命令手传 `--root`。加了之后 `new-asset` 的成功路径能真跑：临时目录 → `git init` + 一个叫 `rigcheck-assets` 的 remote（`check_asset_root` 认这个）→ 建出 `参考图/`、`说明.md`，而 status 刷新那 12 秒用桩顶掉，同时钉住「刷新失败也必须把目录留下、并在返回体里如实报 `status_refresh: false`」。另有一条反向断言：落点不像资源区时 400，且**不留下半截目录**。
+
 | 端点 | 为什么还测不了 |
 |---|---|
-| `/api/new-asset` | 它起的是真 `new_asset.py` 子进程，落在真 ROOT 下——要测就得允子进程换根，现在没有这个旋钮 |
 | `/api/render-variant` / `/api/compare-shots` / `/api/compare-grid` / `/api/defect` | 都要 Blender 或 GLB 探针；CI 里没有 Blender，本地跑也只能靠真资产，不是「一条夹具能钉住」的形状 |
 
-也就是说：**8 个端点里 3 个已经有成功路径测试，5 个的阻塞点分别是「子进程不认根」和「需要 Blender」**，不是「还没轮到」。
+也就是说：**8 个端点里 4 个已经有成功路径测试，剩下 4 个的阻塞点是同一个——需要 Blender 或 GLB 探针**，不是「还没轮到」。
