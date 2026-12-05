@@ -66,7 +66,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->254<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->257<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -297,8 +297,8 @@
 | [`786-self_repair_no_borrow_2026-12-05.md`](786-self_repair_no_borrow_2026-12-05.md) | 只用丛雨本件，把右上臂镜像到左边（`upper_arm.L` 0.33→**0.92**），并用「五指骨质心」重摆 `DEF-hand`（198.7mm→**107.7mm**、方向转了 **61.7°**、缩放 0.542），`hand.L` 0.42→**0.67**，EXPOSED 12→**9**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/selfrepair.py`，产物 `/tmp/sl/congyu_self.blend`） | 现役 |
 | [`787-leg_mirror_and_floor_2026-12-05.md`](787-leg_mirror_and_floor_2026-12-05.md) | 把右腿（`thigh/shin/foot/toe` 轴 55mm 内，1,429 顶点 / 2,355 面）镜像到左侧，`shin.L` 0.42→**1.00**、`foot.L` 0.42→**1.00**，EXPOSED 从 9 降到 **6**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror_leg.py`，产物 `/tmp/sl/congyu_self_leg.blend`） | 现役 |
 | [`788-visible_isolate_bone_check_2026-12-05.md`](788-visible_isolate_bone_check_2026-12-05.md) | `bone_cover` 从来没看可见性，裙子/发丝/对侧腿都被圈进同一个圆柱，所以「腿缺件」的读数不是缺皮，是圈里全是别人的皮；`COVER_REV=2` 补上隐藏跳过与区间隔离。 | 证据 | 本机实测（bone_cover.py `COVER_REV=2` 的可见性/区间隔离实现 + test_bone_cover 30 项守卫） | 已落地 |
-| [`789-split_gate_missing_2026-12-05.md`](789-split_gate_missing_2026-12-05.md) | 全仓没有「必须拆件」的规范或门限。实测交付：丛雨/芳乃/芦花各 **1 个真实网格 + 132 个 WGT 权重点云、材质 1 个**（MONOLITH），莲 105 个对象但全是 `tripo_part_N` 碎片（单件 813 连通壳、命名无语义）。新增 `run.py split`（parts/materials/max_shell_share/named_parts）与 `test_split_audit` 13 项 | 现役 | 本机实测（Blender 5.2.5；四件 `*_walkik.blend`） | 现役 |
-| [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | 把 `split` 接进首屏：无读数 `SPLIT_UNKNOWN`、`MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变）、`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`。实测丛雨/芳乃/芦花由 `PASS_WITH_LIMITS` 掉到 **SPLIT_BLOCKED**，莲保持 `DEFORM_FAIL_KNOWN`。读数落 `reports/split/*.json`，`test_status_split` 9 项 | 现役 | 本机 `run.py status` + 四件 `split --out` | 现役 |
+| [`789-split_gate_missing_2026-12-05.md`](789-split_gate_missing_2026-12-05.md) | **拆件规范有（`1003`），闸门没有**：`1003` 只允许「材质分区/遮盖」「跨关节长壳自建骨链」两条正当理由，且明确反对 100+ 件乱拆；但 `status_schema`/`asset.json`/`glb_gate` 里没有 `parts`/`split` 字段，四件交付「该拆未拆」照样 PASS | 现役 | 本机实测四件 `*_walkik.blend` + `docs/1003` 口径 | 12-05 建 |
+| [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 现役 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -318,8 +318,8 @@
 | [`1015-tripo_exception_table_2026-12-05.md`](1015-tripo_exception_table_2026-12-05.md) | `docs/1014` 把「写死名字」的闸门立起来了，但那 77 处不是垃圾，是**一张还没搬进数据的资产例外表**。这一步把最大的一块（Tripo 线的 `anim` / `sym` 两腿，17 处）搬进 `configs/tripo_pipeline.json`，并用快照测试把「一个字符都不许变」钉住。 | 证据 | 本机实测（重构前 AST 抽表 + 快照测试 + bpy 桩跑通路径 + 253 脚本 toollint + 221 条回归） | 已落地（第一块；余下 59 处见 §四） |
 | [`1016-joints_sym_scan_2026-12-05.md`](1016-joints_sym_scan_2026-12-05.md) | `joints_symcheck.py` 原来写死 5 条 `…/.work/tripo_redo/joints.json`。名单不会跟着资产长，于是新件/换了 `.work` 子目录的件**永远不被查**——而输出看起来完全正常。改成扫盘后，读数一落盘就自动进检查，原来那 5 条一条不丢。 | 证据 | 本机实测（磁盘扫描 + 夹具等价测试 5 条 + toollint 253 脚本 + 226 条回归） | 已落地（P2 第二档试点，规则 25 存量 59 → 54） |
 | [`1017-check_default_targets_2026-12-05.md`](1017-check_default_targets_2026-12-05.md) | `--asset` 的默认值写死某件资产，是「名单」病的一个变体（`docs/1016`）——改名之后默认目标直接 404，人改一个字符串、下一件再忘。这一步把 10 个检查件的默认目标改为按**性质**从 `status.json` 派生，当前数据下派生结果与原来的字面量**逐件相同**，所以页面行为不变。 | 证据 | 本机实测（10 件 `--help` 构造通过 + 派生等价夹具 4 条 + toollint 254 脚本 + 230 条回归） | 已落地（P2 第二档；浏览器那一遍的跑法见 §四） |
-| **合计** | 265 篇 | 现役 182 · 证据 83 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=265 -->
+| **合计** | 267 篇 | 现役 184 · 证据 83 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=267 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -343,7 +343,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->254<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->257<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
