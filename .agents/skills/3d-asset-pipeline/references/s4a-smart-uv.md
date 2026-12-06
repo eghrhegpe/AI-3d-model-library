@@ -10,21 +10,19 @@
 - 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准：有 `生成源*/贴图生成*` 先查它；`智能网格/` 只是白模归档；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
   在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
-- **只有「一个文件装多个 part」的件不走本卡**：这种上传形态下 Smart UV 入口不可用/易灰
-  （2026-12-02 实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）。
-  **N 个独立文件、每件单网格不在此列**——每件都按本卡单独展；判据是**上传时的文件形态**，不是「这件被拆过」：
+- **先按上传形态分流**（判据是上传时的文件形态，不是「这件被拆过」）：
 
-  | 手里是什么 | 上传形态 | 走哪 |
-  |---|---|---|
-  | 云拆件 / Blender 拆件后按件导出的一套 | 逐件单网格 | 本卡逐件走；`grep -c "^vt "` >0 的带原生 UV，直接进 S5a |
-  | 一个 GLB 里装多个 part | 单文件多部件 | 不走本卡，直接 [s5a-texture-first](s5a-texture-first.md) |
+  | 你看到的形态 | 走这条 |
+  |---|---|
+  | N 个独立文件、每件一个网格 | 逐件走本卡；`grep -c "^vt "` >0 的带原生 UV，直接进 S5a |
+  | 一个 GLB 里装多个 part | 走 [s5a-texture-first](s5a-texture-first.md) 直接贴图；贴图会给每件出 UV（103 件实测，[docs/700](../../../../docs/700-lian_triangle_pipeline_review_2026-11-28.md)） |
 - **静态 / 百万面件不走本卡**：`高精度`（百万面）二级即与 `智能网格` 隔离（[docs/002](../../../../docs/002-ASSET_STANDARD.md) §面数隔离），
   进不了 S2 门禁；贴图以生成端自带 PBR 为准，交付走 `deliver --bind-intent static`（`bind=na`）。
   要给它重展 UV 属单独立项，不是默认路径。
 - **「拆过的件」仍带 UV**：本地分离（连通域 / 按材质）保留 UV 层，只是整模图集按件摊薄、单件有效 texel 变低；
-  「多部件模型不展 UV」说的是**单文件多 part** 的上传形态（见上表），不是「拆开就没有 UV」。
-  （2026-12-02 实测，[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；这类件拆分补全后
-  **直接进 [s5a-texture-first](s5a-texture-first.md) 贴图**，省掉「补 UV 闸」的合并重走。
+  单文件多 part 的件拆分补全后直接进 [s5a-texture-first](s5a-texture-first.md)，
+  贴图模块会给每件出 UV（莲 103 件实测：贴图件 103/103 带 UV、6,569 岛、103 张图）；
+  逐件导出的独立单网格件则各自按本卡走。
 
 本卡的硬闸只约束「需要网页展 UV 的单网格件」。
 
