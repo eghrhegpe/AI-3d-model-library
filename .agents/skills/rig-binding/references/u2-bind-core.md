@@ -32,7 +32,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 路线 | 适用 | 三步 |
 |---|---|---|
 | **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图，产物 `<outdir>\{front,side,top}.jpg`——**JPG 不是 PNG**，给 `smart_joints` 推理用，不是给用户看的图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
-| 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典（AGENTS §新资产绑骨入口 7 条踩坑） |
+| 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典——**这是资产工作目录里的一次性脚本，不在 `_rigcheck/`**，照抄路径会找不到（docs/1022）；新件按 `smart_metarig.py` 的惯例写 |
 
 实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
 5.2 无 neck/head 骨、connect chain 链式走、删 face 子树、heat 全零查零面积面——

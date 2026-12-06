@@ -17,7 +17,12 @@
 
 顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
 
-**账上的证据位**：`splitgate` 与 `s3gate` 都要 `--json` 落报告，再 `manifest.py --s3gate` 登记进 `asset.json` 的 `checks`。`status` 报 `S3GATE_NOT_FROZEN` = 白模体检没固化，U1 还没算过。
+**账上的证据位（实况，2026-12-06）**：只有 `s3gate` 有通道——`s3gate --json` 落报告，
+`manifest.py --s3gate` 写进 `checks.s3gate`；`status` 报 `S3GATE_NOT_FROZEN` = 白模体检没固化。
+
+`splitgate`、`rigfit`、`texprobe` **当前没有落账位置**（`manifest` 无对应参数，`splitgate` 也不写
+`reports/split/`）。这三步跑完只在终端留字，下一轮没人看得见。要当门禁，必须先把通道接上
+（`skillxref` 会持续报这三条）。别把「跑过了」当成「账上有」。
 
 ## 拆件那一段的判据（G1–G6）
 
