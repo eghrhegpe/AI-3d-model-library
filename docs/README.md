@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->365<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->367<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -241,7 +241,7 @@
 | [`727-uv_generation_design_survey_2026-12-02.md`](727-uv_generation_design_survey_2026-12-02.md) | UV 生成的主线是「chart/seam → parameterization → packing」；AI 生成网格的专用路线正从纯几何启发式转向 **part-based（PartUV）** 与 **agent seam planning（MeshQuery）**，… | 现役 | 联网检索 arXiv / ACM / 项目页（2026-12-02）；具体链接见文末 | 12-02 建，待 A/B 实测回填 |
 | [`728-vrm_inject_tool_2026-12-02.md`](728-vrm_inject_tool_2026-12-02.md) | 给已导出的 rigged GLB 纯 Python 注入 `VRMC_vrm` 扩展（52 骨语义映射），不动几何/权重/动画，探针数字逐毫一致。 | 现役 | ADR-001 定调（2026-12-02）S6 垂直样板莲 + 中深度 | 已收口（工具落 `_rigcheck/vrm_inject.py`，莲样板验证通过） |
 | [`729-local_retry_evidence_2026-12-02.md`](729-local_retry_evidence_2026-12-02.md) | Tripo 网页版局部重试（`重试选中区域 (x3)`）的窗口语义、下载坑与芳乃私服三组判负实验全量读数；结论只有一条——小件修不了、全选会炸、中等件拆东墙补西墙 | 证据 | 2026-12-01 芳乃私服 v1–v4 现场实测（用户操作 + 本机 `obj_peek`/`part_peek` 复算） | 2026-12-02 自 skill `web-uv-texture.md` 下沉（原文 §局部重试窗口闸门及四个子节） |
-| [`730-split_skip_uv_2026-12-02.md`](730-split_skip_uv_2026-12-02.md) | Tripo 网页版 Smart UV 面向单网格；模型拆成多部件后 UV 入口不可用/易灰（用户实测），拆分件直接进贴图；部件拆分只提供「连通域 chart 分解」的部分效果，不等于 UV 坐标/打包，PartUV 与 docs/726 支持这一层区分 | 现役 | 用户 2026-12-02 网页实测 + 联网检索（Tripo 产品文档/评测/更新日志）+ 本仓 docs/726/727/1003 | 12-02 建 |
+| [`730-split_skip_uv_2026-12-02.md`](730-split_skip_uv_2026-12-02.md) | Tripo 网页版 Smart UV 面向单网格；模型拆成多部件后 UV 入口不可用/易灰（用户实测），拆分件直接进贴图；部件拆分只提供「连通域 chart 分解」的部分效果，不等于 UV 坐标/打包，PartUV 与 docs/726 支持这一层区分 | 现役 | 用户 2026-12-02 网页实测 + 联网检索（Tripo 产品文档/评测/更新日志）+ 本仓 docs/726/727/1003 | 12-02 建；12-06 补 §〇 适用条件（防外推到 N 个独立单网格件） |
 | [`731-vrm_morph_texture_route_blocked_2026-12-02.md`](731-vrm_morph_texture_route_blocked_2026-12-02.md) | 莲 VRM 样板的「贴图型表情」（ADR-001 定调）实测三条 VRM 原生通道全走不通——碎壳脸无连续眼睑可做几何 morph、单材质碎岛图集无第二格可 UV 平移、材质色绑不改纹理；交付口径收为 humanoid-only（expressions 是 spec 可选段），表情回生成端局部重绘。 | 证据 | ADR-001 定调（2026-12-02）S6 垂直样板莲 · 步骤3/4 实测 | 已收口（步骤4 交付件探针逐毫一致；步骤3 判负留证据，余项开下一轮） |
 | [`732-head_part_texture_pilot_2026-12-02.md`](732-head_part_texture_pilot_2026-12-02.md) | 脸糊不是 UV 排布问题，是「碎壳 + 面积等比 + 脸太小」三件事叠加；本轮验证**把头单独成件、单独出图**能把脸的像素预算提上去多少倍，并记录碎片是否仍然致命。 | 证据 | 本项目实测（Tripo Smart UV A/B 导出件 415/283 岛、面积预算表；全库 60 件白模头身分离扫描）+ 联网检索（texel density 口径、Tripo 官方脸部建议） | 12-02 建，**待执行**；**12-02 晚修订**（贴图版实测证伪「脸小=糊」，主判据改写，见 §五） |
 | [`733-vrm_engine_test_2026-12-02.md`](733-vrm_engine_test_2026-12-02.md) | 拿 three-vrm（严格 VRM 1.0 引擎实现）无头加载莲 VRM 样板件——旧 `licenseUrl`（0.x 地址）被引擎**抛错拒载**而我们自己的 JSON 自查全绿；改 `vrm_inject.py` 重生成后 E1–E7 全过，humanoid retarget 通道逐骨实测 17/17 跟随。 | 证据 | 本机实跑（`.work/vrm_engine_test/engine_check.mjs`，three-vrm 3.6.1 + three 0.187.0 / Node 24 无头）+ `blender -b` 探针复核 | 已收口（工具已修、件已重生成、指纹已重固化；R33-F3 状态语义仍待用户拍板，本文只给证据） |
@@ -450,7 +450,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->365<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->367<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
