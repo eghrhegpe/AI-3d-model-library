@@ -1559,6 +1559,43 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 跑完无处落账；④ `deliver` 链不含拆件闸，U1 第 3 步 FAIL 也照交。这两条是**存量落差**，
 不在今天这条线上，但和「忘截图」是同一类病：判词没有落到 manifest，就等于没跑过。
 
+#### 十六之十七之七 把拆件闸塞进交付链第 1 步，`skillxref` ③④ 清零（2026-12-07）
+
+上一条自己记的账，这一条把它销掉。
+
+**④（交付链不含拆件闸）**：`DELIVER_CHAIN` 原来只有 `gate / deform / anim` 三环，
+`cmd_deliver` 跑完结构闸门、探伤、动作就出库；而 U1 的「拆件形态」判词（`split_gate`：
+最大件占比、件数、命名）跑在更早的位置，FAIL 也只是打印一行。改法是把**判词升成一步**：
+
+| 步 | 动作 | 落到 | manifest |
+| --- | --- | --- | --- |
+| 1/5 | 拆件闸 `split_gate` | `*_split.json` | `checks.split` |
+| 2/5 | 结构闸门 | `*_gate.json` | `checks.gate` |
+| 3/5 | 探伤 | `*_deform.json` | `checks.deform` |
+| 4/5 | 动作 | `*_anim.json` | `checks.anim` |
+| 5/5 | 出库登记 | `asset.json` | — |
+
+拆件 FAIL 直接打印 codes 并 `return 1`，**拒绝出库**——这条是关键：
+此前同一步只是「顺手跑一下」，FAIL 也能走到 `asset.json`，等于判词没接线。
+
+**③（`checks.split` 无生产者）**：`manifest.py` 加 `--split` + `split_block()`，
+只保留非 PASS 的 codes（避免把 20 条 PASS 抄进 manifest）、记 `tool_rev` 与只留 basename，
+并把 `--split` 加进 `_REQUIRED` 护栏（漏传就报错，而不是静默丢块）。
+
+一个自己踩的命名坑：中途把参数取名 `--splitgate`，结果 ③ 又复现「无生产者」而 ④ 消失——
+`skillxref` 用 `--名字` 对账，**两侧的名字必须逐字相同**。最终统一成 `--split`，
+并在 `skillxref` 里加 `_alias = {"splitgate": ("splitgate", "split")}` 兼容旧引用。
+
+现状（`run.py skillxref`）：① 无 / ② 无 / ③ 无（**仅剩**「U1 跑完无处落账：rigfit/texprobe」）/
+④ 行已消失；`run.py stages --check` → 一致；`doctor/deliver_contract` 读出
+「deliver 链 4 环一致：split / gate / deform / anim」。
+
+**验证边界（别把静态当跑通）**：本机没有 blender 可执行文件，`deliver` 只能在
+「纯函数 + 源码静态断言」层面验证。`test_deliver_split_gate.py`（19 项）钉的是**结构**：
+环在表里且排第一、`report`/`flag` 不撞、`split_block` 只留非 PASS、`run.py` 里
+`1/5` 在 `2/5` 之前、两条交付路径都透传读数、没有残留 4 步制旧步号。
+真跑一次 `run.py deliver` 仍待有 blender 的机器补。
+
 ## 复现 / 引用
 
 ```powershell
