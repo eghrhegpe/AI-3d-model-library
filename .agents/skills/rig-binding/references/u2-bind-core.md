@@ -5,14 +5,14 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（S5a 贴图/PBR），或 S5 明确记录为零 UV 重贴特例；
+**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（S5a 贴图/PBR），或 S5a/S5b 明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
 
-**S3 出口证据固化**（R41-F2）：S3 基准件过 `s3gate` 后把 `--json` 报告登记进 asset.json，
-U2 入口才有机器证据「S3 已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
+**U2 入口前置**（R41-F2）：生成侧 S3 白模体检的基准件要过 `s3gate`，把 `--json` 报告登记进 asset.json，
+入口才有机器证据「白模体检已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
 
 ```powershell
-python _rigcheck\run.py s3gate <S3基准件> --json reports\s3gate\<件名>.json
+python _rigcheck\run.py s3gate <基准件> --json reports\s3gate\<件名>.json
 python _rigcheck\manifest.py --asset X --out ...\asset.json --s3gate reports\s3gate\<件名>.json
 # ↑ 单传 = 外科式只写 checks.s3gate，不动 files/bind/known_limits；deliver 可 --s3gate 随交付透传
 ```
@@ -101,7 +101,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 停止条件
 
-- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核（产物 `<outdir>\<glb文件名>_grid.png` 三联拼图；不带 `--outdir` 默认落 `_rigcheck\reports\shots_<glb文件名>\`，复核图建议显式 `--outdir <资产>\.work\shots`）→ 进 S5。
+- rigfit 通过 + 形变双口径过闸 + 观感用 `run.py shots --glb x.glb` 出固定图复核（产物 `<outdir>\<glb文件名>_grid.png` 三联拼图；不带 `--outdir` 默认落 `_rigcheck\reports\shots_<glb文件名>\`，复核图建议显式 `--outdir <资产>\.work\shots`）→ 进 U3/U4（动作）。
 - 绑不动（Rigify/ARP 都试过）→ 看 `docs/100` / `docs/200` 死路记录，别死磕。
 - **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
   64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
@@ -120,4 +120,4 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 绑完先跑 `python _rigcheck/run.py splitgate <x.blend>`，再对导出的 `<x.glb>` 跑一次。
 G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺左右眼件、有件没绑定、
 单件面数>60% 都算「拆了等于没拆」。判据与实测见 `docs/1018`；跨阶段闸门总表见
-`rig-binding/references/u1-split-gates.md`。
+`rig-binding/references/u1-pre-bind-check.md`。

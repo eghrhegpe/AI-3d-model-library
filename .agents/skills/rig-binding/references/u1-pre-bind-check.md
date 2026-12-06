@@ -1,10 +1,25 @@
-# U1 拆件验收 · 门禁索引：命令 → 判据 → 判词 → 权威
+# U1 绑定前检查 · 门禁索引：命令 → 判据 → 判词 → 权威
 
 绑定侧所有「能拦人」的检查都在这张表。没列进来的，就是只报不拦。
 
 **本表不写数值。** 阈值一律以 `python3 _rigcheck/run.py spec` 的输出为准——那是从脚本 AST 读出来的当前常量，改代码当天就跟着变；手抄在表里的数会在下一个 commit 变成假话（`docs/794` 就是这么发现 `splitgate` 阈值被复述了四遍）。
 
-## U1 拆件验收
+## U1 不是「拆件验收」的别名
+
+拆件是其中一件。U1 问的是**「这份东西能不能进绑定」**，所以是四件事，按下面的顺序跑：
+
+| 顺序 | 命令 | 管什么 | 判词 | 拦不拦 |
+|---|---|---|---|---|
+| 1 | `s3gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
+| 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
+| 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6 | `SPLIT_PASS` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
+| 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0） | `OK` / `MISSING` | `MISSING` → rc=2 |
+
+顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
+
+**账上的证据位**：`splitgate` 与 `s3gate` 都要 `--json` 落报告，再 `manifest.py --s3gate` 登记进 `asset.json` 的 `checks`。`status` 报 `S3GATE_NOT_FROZEN` = 白模体检没固化，U1 还没算过。
+
+## 拆件那一段的判据（G1–G6）
 
 | 命令 | 判据 | 判词 | 权威 |
 |---|---|---|---|
@@ -13,7 +28,7 @@
 
 判据来源：`docs/1003` 只允许两条拆件理由——材质分区/遮盖、跨关节长壳自建骨链；反对 100+ 件乱拆。
 
-**S4a 整模件不是免检，也不是必 FAIL**：先在 DCC 本地拆（连通域 / 按材质，分离保留 UV 层）再跑 `splitgate`。
+**整模件（未拆分件）不是免检，也不是必 FAIL**：先在 DCC 本地拆（连通域 / 按材质，分离保留 UV 层）再跑 `splitgate`。
 G1/G2/G6 能不能过取决于源件本身的连通块数与材质数（单体单材质件拆不到 G1 要求的件数）；
 G3 材质数、G4 眼件**不因拆件改变**——拆件不新增材质，也不会长出眼球。跑完再判，别预判。
 
@@ -55,9 +70,5 @@ G3 材质数、G4 眼件**不因拆件改变**——拆件不新增材质，也�
 
 ## 只报不拦的（不要当成门禁）
 
-`cover`、`solid`、`inside`、`weights`、`normals` 本身都只出读数，退出码不拦。要拦必须：
-① `splitgate` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件接了）。
-
-`split` 不是独立判据了——它转发 `splitgate.judge()`，只有一个真源（`docs/793`）。
-
-全量「判据 → 权威文档 → 当前阈值」见 `docs/795`，机器可读版是 `run.py spec --md`。
+`cover`、`solid`、`inside`、`weights`、`normals`、`rigfit` 本身都只出读数，退出码不拦。要拦必须：
+① `splitgate` / `s3gate` / `texprobe` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件与 `s3gate` 证据位接了）。

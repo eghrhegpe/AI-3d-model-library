@@ -1,12 +1,12 @@
 ---
 name: rig-binding
-description: 本项目**绑定侧**唯一入口。出现以下任一情况就加载本 skill，不要读 3d-asset-pipeline 的绑骨卡：① 拆件/分件是否合规（splitgate 六判据）；② 摆骨架、骨在不在皮里、穿模/脱体/多肢体；③ 权重诊断（串权 LEAK、这块皮该跟谁动）；④ 走路动作（walk_cycle、插地、甩手）；⑤ 绑定交付验收（deform_probe、连拍六项）。关键词：绑骨、绑权、蒙皮、骨骼、骨架、权重、形变、穿模、脱体、抬腿、抬手、走路、walk、拆件、分件、绑定验收；口语化的「手好怪 / 腿怪 / 胳膊抬不起来 / 走路像僵尸 / 裙子被拖走」也归这里。覆盖 U1 拆件验收 → U2 绑骨 → U2 绑权 → U3/U4 动作 → S6 交付验收，每阶段一条命令一份 reference，并集中收录「测了但不可信」的假绿清单。不处理生成、参考图、UV、贴图（那些走 3d-asset-pipeline）。
+description: 本项目**绑定侧**唯一入口。出现以下任一情况就加载本 skill，不要读 3d-asset-pipeline 的绑骨卡：① 拆件/分件是否合规（splitgate 六判据）；② 摆骨架、骨在不在皮里、穿模/脱体/多肢体；③ 权重诊断（串权 LEAK、这块皮该跟谁动）；④ 走路动作（walk_cycle、插地、甩手）；⑤ 绑定交付验收（deform_probe、连拍六项）。关键词：绑骨、绑权、蒙皮、骨骼、骨架、权重、形变、穿模、脱体、抬腿、抬手、走路、walk、拆件、分件、绑定验收；口语化的「手好怪 / 腿怪 / 胳膊抬不起来 / 走路像僵尸 / 裙子被拖走」也归这里。覆盖 U1 绑定前检查（白模体检/绑前适配/拆件形态/贴图在位）→ U2 绑骨 → U2 绑权 → U3/U4 动作 → S6 交付验收，每阶段一条命令一份 reference，并集中收录「测了但不可信」的假绿清单。不处理生成、参考图、UV、贴图（那些走 3d-asset-pipeline）。
 agent_created: true
 ---
 
 > **入口仲裁**：「骨 / 权重 / 蒙皮 / 动作 / 绑定验收」→ 只读 `rig-binding`；「生成 / 参考图 / UV / 贴图 / 格式 / 入库」→ 只读 `3d-asset-pipeline`；同一轮两头都要（新资产从生成到绑完）→ 用生成侧定位阶段，进绑骨（U2）后切 `rig-binding`，不回读生成侧。
 
-> **编号迁移（2026-12-06）**：`S2 拆件 → U1 拆件验收`、`S3 绑骨 / S4 权重 → U2（绑骨 / 绑权）`、`S5 动作 → U3/U4（局部→全身）`、`S6 验收不变`、`S4.5 → 外线 Tripo`。规矩同生成侧：数字＝顺序，字母＝并列，不出现小数号。
+> **编号迁移（2026-12-06）**：`S2 拆件 → U1（扩为「绑定前检查」：白模体检+绑前适配+拆件形态+贴图在位，拆件只是其中一件）`、`S3 绑骨 / S4 权重 → U2（绑骨 / 绑权）`、`S5 动作 → U3/U4（局部→全身）`、`S6 验收不变`、`S4.5 → 外线 Tripo`。规矩同生成侧：数字＝顺序，字母＝并列，不出现小数号。
 
 # 绑骨侧入口
 
@@ -14,7 +14,7 @@ agent_created: true
 
 ## 开工三行（每次先写）
 
-- **本轮阶段**：U1 拆件验收 / U2 绑骨 / U2 绑权 / U3/U4 动作 / S6 交付验收，一次只推一个。
+- **本轮阶段**：U1 绑定前检查 / U2 绑骨 / U2 绑权 / U3/U4 动作 / S6 交付验收，一次只推一个。
 - **停止条件**：出现什么读数或图就可以收口。
 - **读取预算**：最多读 2 份 reference，超了拆下一轮。
 
@@ -29,7 +29,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 
 | 用户说 | 阶段 | 读 |
 |---|---|---|
-| 「这模型能不能拆」「为什么换不了皮」「单件交付能不能用」 | U1 拆件验收 | [u1-split-gates](references/u1-split-gates.md) §G1–G6 |
+| 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（s3gate→rigfit→splitgate→texprobe） |
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
@@ -41,8 +41,11 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 ## 五条主线命令
 
 ```
-# U1 拆件验收（六条判据，任一 ERROR 即 FAIL）
-python3 _rigcheck/run.py splitgate <blend|glb>
+# U1 绑定前检查（四件事，顺序不能反）
+python3 _rigcheck/run.py s3gate <obj|glb> --bind-intent bind --json reports/s3gate/<件名>.json  # 白模能不能用（BLOCKED 即止）
+python3 _rigcheck/run.py rigfit <obj|glb> --bones 150 --tier pc                                 # 绑了会撞哪堵墙（只报）
+python3 _rigcheck/run.py splitgate <blend|glb>                                                  # 拆件形态 G1–G6
+python3 _rigcheck/run.py texprobe <blend>                                                       # 贴图在不在（MISSING 即止）
 
 # 部件级目视：说「这条腿没问题」之前必须先出部位图
 1. **一条命令**：`python _rigcheck\run.py limbprobe <绑定件>.blend --bone foot.L --deg 35 --tag footL`（`docs/1022`）。
