@@ -36,7 +36,7 @@
 ### 渲染
 
 ```powershell
-blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+python _rigcheck\run.py viewcompare ^
   --models v1.obj v2.obj v3.obj v4.obj ^
   --ref-front 参考图\views\front.png --ref-back 参考图\views\back.png ^
   --mode gray --views front,back,side --outdir <资产>\.work\viewcompare

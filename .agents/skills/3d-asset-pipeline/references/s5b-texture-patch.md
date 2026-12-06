@@ -49,7 +49,7 @@ python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.
 
 ```powershell
 python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 单版标准三视图（docs/110 只渲不判）
-blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+python _rigcheck\run.py viewcompare ^
   --models v4-2k.glb v4-精修.glb --ref-front 参考图\views\front.png ^
   --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 改前/改后+参考图同框
 ```

@@ -95,7 +95,7 @@
 
 ```cmd
 python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 带材质标准三视图（docs/110 只渲不判）
-blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+python _rigcheck\run.py viewcompare ^
   --models <基准版>-2k.glb <基准版>-4k.glb --ref-front 参考图\views\front.png ^
   --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 多版+参考图同框（只渲不判）
 ```

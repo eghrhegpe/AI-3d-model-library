@@ -32,7 +32,7 @@
 ### 渲染
 
 ```cmd
-blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
+python _rigcheck\run.py viewcompare ^
   --models <各版>.obj（空格分隔，如 v1.obj v2.obj…按本资产实际版数） ^
   --ref-front 参考图\views\front.png --ref-back 参考图\views\back.png ^
   --mode gray --views front,back,side --outdir <资产>\.work\viewcompare
