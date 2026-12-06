@@ -126,7 +126,20 @@
 - 给 7 个 rail 按钮补 `aria-label`（含阶段号），并把 tooltip 规则扩到 `:hover` 与 `:focus-visible`；a11y 契约 required_attrs +7（33→40）。
 - 900px 实测：rail 64px、`.nav-text` display:none、`aria-label` 可读、悬停 tooltip `opacity:1`。桌面仍保持 190px 展开。
 
-## 十四、边界
+## 十四、UV 与贴图：合页保留，但按两道工序命名（同日）
+
+`docs/730` 的工序事实是：整模 S3 → S3.5a Smart UV → 导出 UV-only 件 → 本地 `uv_peek` 过闸 → S3.5b/S5 贴图；拆分件 S3 → S3.6 拆分+补全 → 直接贴图，不展 UV。贴图是两条分支的共同下游，UV 只属于整模分支。
+
+因此没有把「S5 贴图」拆成独立 rail 页，而是把现有入口明确成**两道工序的交接页**，避免让「贴图材质」看起来像 UV 的第五个子步骤：
+
+- 页面标题 `贴图与 UV` → `UV 与贴图`；副标题写明 `S3.5 UV 判读/桥接 → S5 贴图；拆分件跳过 UV 直接贴图`。
+- 第五个 tab `贴图材质` → `S5 贴图`；空态标题从 `G2 贴图生成·结构读数` 改为 `S5 贴图·结构读数`，并补一句「S5 不以 UV 为前置：整模先走 S3.5 UV；拆分件可直接出贴图，不展 UV」。
+- rail 从「贴图 UV / S3.5」改为「UV / 贴图 / S3.5–S5」，`aria-label` 与 tooltip 同步；资源条分支说明改为「两道工序：整模 S3.5 UV→S5 贴图；拆分件直接 S5（不展 UV）」。
+- UV 判读页从「3D 独占一行 + 三问数据全压下面」改成宽屏双栏：`.uv-read-split` 包住 3D 卡与三问数据，`grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)`，`gap:14px`；≤1200px 自动单列。1500×1150 实测列宽 715.3 / 528.7，3D 与三问同屏，读数表仍在下方通栏。
+- split CSS 放在 `js/uv3d.js` 注入的样式里，避免与并行会话改 `viewer.css` 冲突。
+- 闸门：`viewer_js_syntax` 24 源 0 失败、`viewer_js_tests` 14 件 / 90 断言 0 失败、AI 契约静态 204 / URL 15 / 快照 35、a11y 40 条全过。
+
+## 十五、边界
 
 - 没有新增 tab；左栏可手动收起/展开（默认展开），姿态列表仍是形变 3D 的主导航。
 - UV 判读仍是独立 canvas，工具条贴在看板上；本轮把「素模 / UV 密度」与动作页「热力 / 素模」都收成 radio，UV 壳色工具条未动。
