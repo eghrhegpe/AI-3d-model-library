@@ -67,7 +67,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->360<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->361<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -409,8 +409,9 @@
 | [`1054-viewer_page_race_2026-12-06.md`](1054-viewer_page_race_2026-12-06.md) | **参考图、变体、分件、贴图与 3D 预览各自加请求代次**；慢 A 晚到不再把 A 的图/卡片铺到 B 的页面上，真机两资产探针从「资产名 B + 内容 A」变为全 B。 | 现役 | 用户「来吧」（接 docs/1052 的 switchData 代次线） | 2026-12-06 落地；契约 28/28、定向回归 2 条；贴图页因样本 0 条 reports 只做源码守卫 |
 | [`1055-viewer_fetch_timeout_2026-12-06.md`](1055-viewer_fetch_timeout_2026-12-06.md) | **所有读数 JSON 走统一 `fetchJson`，超时一定抛错；status/datasources 同时发起**。`/api/status` 被挂住时，控制台从永久停在启动变为 12.5s 内可用。 | 现役 | 用户「继续优化」（接 docs/1054 的请求层） | 2026-12-06 落地；契约 28/28、启动超时探针通过 |
 | [`1056-viewer_serve接口清单_2026-12-06.md`](1056-viewer_serve接口清单_2026-12-06.md) | `viewer_serve.py` 的模块注释原来兼做接口文档（40 行）；按文本预算压成一句之后，接口清单搬到这里，代码里只留指向本文的指针。 | 现役 | docs/1053 的文本预算；`viewer_serve.py` 原模块 docstring | 2026-12-06 迁移，接口未变 |
-| **合计** | 357 篇 | 现役 152 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=357 -->
+| [`1057-viewer_uvmesh_singleflight_2026-12-06.md`](1057-viewer_uvmesh_singleflight_2026-12-06.md) | **同一 GLB 的 `/api/uvmesh` 冷并发只解析一次，其他请求等同一份 bytes**；同件 8 线程实测从 8 次解析、3.5s 降到 1 次解析、0.47s。 | 现役 | 用户「尝试优化」（接 docs/1055 的请求层） | 2026-12-06 落地；`TestViewerPayloadPerf` 8/8、契约 28/28、无 GL 17+3 通过 |
+| **合计** | 358 篇 | 现役 153 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=358 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -434,7 +435,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->360<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->361<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
