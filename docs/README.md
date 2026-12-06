@@ -316,6 +316,7 @@
 | [`804-raw_launcher_2026-12-06.md`](804-raw_launcher_2026-12-06.md) | 「有台账没 parser」的 11 件只有 `TOOLS` 认得、命令面板不认得。新增 `run.py raw` 通用启动器，白名单 + 按 runner 分派 + 退出码透传，不带任何判据。 | 现役 | 用户「评估 run.py raw 通用入口」；`test_raw.py` 6 项 + `selftest` 实测 | 已落地 |
 | [`805-python_exit_code_2026-12-06.md`](805-python_exit_code_2026-12-06.md) | Blender 用 `--python` 跑脚本时，脚本抛未捕获异常、进程照样 `exit=0`——这是「脚本崩了但 rc 说没事」这类假绿的总源头。在 `run_blender` 统一加 `--python-exit-code 2` 之后，崩就报 2；脚本自己 `sys.exit(1)` 表判定失败的不受影响。… | 现役 | `run.py raw bone_extent` 空场景 IndexError 却 `exit=0`；控制/步态/限位三链实测 | 已落地 |
 | [`806-deliver_chain_and_ledger_drift_2026-12-06.md`](806-deliver_chain_and_ledger_drift_2026-12-06.md) | `run.py deliver` 四步（gate / 形变 / 动作 / manifest）在丛雨上跑通并写出 `PASS_WITH_LIMITS`，`--python-exit-code 2` 没有误伤；… | 证据 | `run.py deliver` 真跑 + 全资产指针体检 | 已落地（含 rc=2 收口）；账盘脱节待决策 |
+| [`807-obj_vs_blend_vs_glb_2026-12-06.md`](807-obj_vs_blend_vs_glb_2026-12-06.md) | OBJ 只覆盖几何那一段，而那段本来就不看 GLB（`s3gate`/`obj_peek`/`part_peek` 全是 OBJ 入口）。OBJ 格式里没有 `joints` / `weights` / `animations`——绑定验收的核心恰好在这三样里。… | 现役 | 用户「那用 obj 不就行了？」；`glb_export` 重导 + GLB JSON chunk 直读 | 已落地（`run.py relink`） |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -356,8 +357,9 @@
 | [`1036-serve_preflight_2026-12-06.md`](1036-serve_preflight_2026-12-06.md) | `viewer_serve` 拆前有三处能把启动失败演成正常启动——页面壳没拷全照常监听（全 404）、端口被占返 1 却被 `__main__` 吞成退出码 0、vendor 缺一声不响；现在前者 `rc=2` 拒启、端口占用改 2、vendor 转成显式警告，退出码不再被吞。 | 证据 | 本机实测（`TestViewerServePreflight` 4 条，含子进程端到端） | 已落地 |
 | [`1037-run_py_except_audit_2026-12-06.md`](1037-run_py_except_audit_2026-12-06.md) | `_run_archived_plan` 遇到坏 `asset.json` 时 `continue`，把「这道闸没核过」印成「未执行 0」；`known_limits` 读不出时打印效果与「没有限制」完全一样；`_run_check` 又把单项的 2（拒绝执行）压成 1。… | 证据 | 本机实测（`TestArchivedPlanRefusal` 4 条 + 真树 147 条账 0 未执行） | 已落地 |
 | [`1038-viewer_uv_texture_bad_2026-12-06.md`](1038-viewer_uv_texture_bad_2026-12-06.md) | `_uvreports` / `_texreports` 逐份 `except: pass`，全坏时返回 `reports: []`——前端只在 `error` 非空时才画红条，于是「读数全坏」与「没有读数」在页面上完全同形；现在全坏时把 `error` 写上，部分坏时保留好读数、只落 stderr。 | 证据 | 本机实测（`TestViewerReportsAllBad` 3 条） | 已落地 |
-| **合计** | 304 篇 | 现役 107 · 证据 195 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=304 -->
+| [`1039-dirs_cache_poison_2026-12-06.md`](1039-dirs_cache_poison_2026-12-06.md) | `_asset_dir_names()` 读 `status.json` 失败时把空表**写进 60s 缓存**——一次半截写盘就让接下来一分钟的 `/api/datasources`、`/api/intake` 把每份读数判成「无归属」（页面显示「其他资产」），且 status.json 修好也不自愈；… | 证据 | 本机实测（`TestAssetDirNamesCache` 3 条） | 已落地 |
+| **合计** | 306 篇 | 现役 108 · 证据 196 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=306 -->
 <!-- /auto -->
 
 ## 按用途读
