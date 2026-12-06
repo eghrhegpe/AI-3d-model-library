@@ -350,8 +350,9 @@
 | [`1033-spec_gate_refuses_2026-12-06.md`](1033-spec_gate_refuses_2026-12-06.md) | `spec --check` 原来只判「谁复述了阈值」，可它对**规格表自身**的两类损坏视而不见——脚本不存在、脚本语法坏（`_consts` 吞 `SyntaxError` 返回 `{}`）——照样 rc=0 报「合格」；现在这两类判 **rc=2 拒绝执行**，判据抽成纯函数 `verdict()` 由单测钉住。 | 证据 | 本机实测（`test_regression.TestSpecGateVerdict` 8 条 + 全量回归） | 已落地 |
 | [`1034-toollint_refuses_2026-12-06.md`](1034-toollint_refuses_2026-12-06.md) | `_buckets()` 吞 `import` 失败后把工具全算进「独立/库」，`check_blender_dep()` 吞 `import` 失败后返回空列表——前者打印的计数是错的但看着正常，后者直接打印「分叉 0」= 合格；这两处连同「找不到 016」一起改成 **rc=2 拒绝执行**。 | 证据 | 本机实测（`toollint` 真跑 + `test_regression.TestToollintRefusal` 4 条） | 已落地 |
 | [`1035-status_scan_except_audit_2026-12-06.md`](1035-status_scan_except_audit_2026-12-06.md) | 把 `status_scan.py` 里 14 处 `except Exception` 逐个分诊成三类——**会翻判词（修）**、**方向安全（不动）**、**只是隐藏读数（补旗标）**；本轮修掉最会骗人的一处：坏接缝读数被当成「没有接缝读数」。 | 证据 | 本机实测（`TestSeamReadingBad` 2 条 + 全量回归） | 已落地 |
-| **合计** | 298 篇 | 现役 105 · 证据 191 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=298 -->
+| [`1036-serve_preflight_2026-12-06.md`](1036-serve_preflight_2026-12-06.md) | `viewer_serve` 拆前有三处能把启动失败演成正常启动——页面壳没拷全照常监听（全 404）、端口被占返 1 却被 `__main__` 吞成退出码 0、vendor 缺一声不响；现在前者 `rc=2` 拒启、端口占用改 2、vendor 转成显式警告，退出码不再被吞。 | 证据 | 本机实测（`TestViewerServePreflight` 4 条，含子进程端到端） | 已落地 |
+| **合计** | 299 篇 | 现役 105 · 证据 192 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=300 -->
 <!-- /auto -->
 
 ## 按用途读
