@@ -67,7 +67,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->289<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->291<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -317,7 +317,7 @@
 | [`805-python_exit_code_2026-12-06.md`](805-python_exit_code_2026-12-06.md) | Blender 用 `--python` 跑脚本时，脚本抛未捕获异常、进程照样 `exit=0`——这是「脚本崩了但 rc 说没事」这类假绿的总源头。在 `run_blender` 统一加 `--python-exit-code 2` 之后，崩就报 2；脚本自己 `sys.exit(1)` 表判定失败的不受影响。… | 现役 | `run.py raw bone_extent` 空场景 IndexError 却 `exit=0`；控制/步态/限位三链实测 | 已落地 |
 | [`806-deliver_chain_and_ledger_drift_2026-12-06.md`](806-deliver_chain_and_ledger_drift_2026-12-06.md) | `run.py deliver` 四步（gate / 形变 / 动作 / manifest）在丛雨上跑通并写出 `PASS_WITH_LIMITS`，`--python-exit-code 2` 没有误伤；… | 证据 | `run.py deliver` 真跑 + 全资产指针体检 | 已落地（含 rc=2 收口）；账盘脱节待决策 |
 | [`807-obj_vs_blend_vs_glb_2026-12-06.md`](807-obj_vs_blend_vs_glb_2026-12-06.md) | OBJ 只覆盖几何那一段，而那段本来就不看 GLB（`s3gate`/`obj_peek`/`part_peek` 全是 OBJ 入口）。OBJ 格式里没有 `joints` / `weights` / `animations`——绑定验收的核心恰好在这三样里。… | 现役 | 用户「那用 obj 不就行了？」；`glb_export` 重导 + GLB JSON chunk 直读 | 已落地（`run.py relink`） |
-| [`808-texture_source_2026-12-06.md`](808-texture_source_2026-12-06.md) | 贴图权威源是 tripo 原生 4 张 2K PBR（mtl 的 `map_Kd/Kn/Pr/Pm`），`.blend` 里只有 1 张 basecolor 副本，且芳乃/芦花那张 `0×0` 未打包、全仓搜不到。重导 GLB 只出 `images 1`、无 normal/roughness。新增 `tex_probe` 门禁：MISSING 时 `relink --write` 跳过，避免产出白模 GLB。 | 现役 | 用户「贴图生成 2K 已放 tripo 原生导出，还需要从 blender 重导？」 | 已落地（门禁）；`texlink` 待做 |
+| [`808-texture_source_2026-12-06.md`](808-texture_source_2026-12-06.md) | tripo 原生导出给了 4 张 2K PBR（basecolor / normal / roughness / metallic），而 `.blend` 里只留了 1 张 `tripo_rgb_*.jpg`——丛雨那张是 2048² 且打包可用，… | 现役 | 用户「贴图生成（2K）我不是已经放了 tripo 原生导出吗，带贴图加 PBR，那里还需要从 blender 重新导入？」；实测 mtl / blend images / 重导 GLB 的 JSON | 已落地（`tex_probe` 门禁）；`texlink` 待做 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -360,8 +360,9 @@
 | [`1038-viewer_uv_texture_bad_2026-12-06.md`](1038-viewer_uv_texture_bad_2026-12-06.md) | `_uvreports` / `_texreports` 逐份 `except: pass`，全坏时返回 `reports: []`——前端只在 `error` 非空时才画红条，于是「读数全坏」与「没有读数」在页面上完全同形；现在全坏时把 `error` 写上，部分坏时保留好读数、只落 stderr。 | 证据 | 本机实测（`TestViewerReportsAllBad` 3 条） | 已落地 |
 | [`1039-dirs_cache_poison_2026-12-06.md`](1039-dirs_cache_poison_2026-12-06.md) | `_asset_dir_names()` 读 `status.json` 失败时把空表**写进 60s 缓存**——一次半截写盘就让接下来一分钟的 `/api/datasources`、`/api/intake` 把每份读数判成「无归属」（页面显示「其他资产」），且 status.json 修好也不自愈；… | 证据 | 本机实测（`TestAssetDirNamesCache` 3 条） | 已落地 |
 | [`1040-partmap_broken_reads_2026-12-06.md`](1040-partmap_broken_reads_2026-12-06.md) | 分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。… | 证据 | 本机实测（`TestPartmapBrokenReads` 4 条） | 已落地 |
-| **合计** | 307 篇 | 现役 108 · 证据 197 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=307 -->
+| [`1041-intake_fallback_visible_2026-12-06.md`](1041-intake_fallback_visible_2026-12-06.md) | `/api/intake` 在 `intake_watch.risk_lines` 导入失败时退化成「只收 `⚠` 开头的行」，而 142/E1f 落地后报告正文里的真风险行已被中性化改写——正文里根本没有 `⚠` 行，于是**每份报告都显示绿勾「无风险」**。… | 证据 | 本机实测（`TestIntakeRowsHonesty` 4 条） | 已落地 |
+| **合计** | 309 篇 | 现役 109 · 证据 198 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=309 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -385,7 +386,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->289<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->291<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
