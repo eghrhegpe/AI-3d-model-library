@@ -117,7 +117,16 @@
 - `visibilitychange` 回到 `visible` 时只 `cacheDel('partmap', curAsset.dir)`，不整体清缓存；下一次开 3D / 分件预期自然重拉。
 - 保留顶栏 `⟳` 的整体清缓存语义，两者不冲突。
 
-## 十三、边界
+## 十三、左侧阶段轴要不要折叠？（同日）
+
+结论：桌面不手动折叠。它是五段流程的唯一全局导航，190px 换来的是一直可见的阶段上下文；再加一个折叠开关，等于让用户为了 190px 多学一次「怎么找回来」。窄屏已经有响应式图标轨：
+
+- `--rail-w` 桌面 190px，≤1040px 168px，≤920px 64px；≤920px 隐藏 `.nav-text/.nav-stage/.nav-label/.rail-note`，只留图标。
+- 但审计发现图标轨只有 `.locked:hover::after` 才显示 `data-tip`，未锁按钮收成图标后既没有文字、也没有悬停说明，屏幕阅读器也拿不到名字。
+- 给 7 个 rail 按钮补 `aria-label`（含阶段号），并把 tooltip 规则扩到 `:hover` 与 `:focus-visible`；a11y 契约 required_attrs +7（33→40）。
+- 900px 实测：rail 64px、`.nav-text` display:none、`aria-label` 可读、悬停 tooltip `opacity:1`。桌面仍保持 190px 展开。
+
+## 十四、边界
 
 - 没有新增 tab；左栏可手动收起/展开（默认展开），姿态列表仍是形变 3D 的主导航。
 - UV 判读仍是独立 canvas，工具条贴在看板上；本轮把「素模 / UV 密度」与动作页「热力 / 素模」都收成 radio，UV 壳色工具条未动。
