@@ -32,7 +32,7 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 
 | 我要… | 去哪 |
 |---|---|
-| 这活做不做、值不值、退路在哪 | `.agents/skills/scope-grill/SKILL.md`（四问 D1–D4） |
+| 这活做不做、值不值、退路在哪、口径该问谁 | `.agents/skills/scope-grill/SKILL.md`（四问 D1–D4 + 反问归属 D5） |
 | 判断这活现在处于哪一步、跑哪条命令 | `.agents/skills/3d-asset-pipeline/SKILL.md` 阶段决策表 |
 | 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md`（八条硬闸 + 阶段决策表） |
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
