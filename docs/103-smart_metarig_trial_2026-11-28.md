@@ -1,7 +1,7 @@
 # smart_metarig 试点：ARP AI 关节检测自动化 metarig 摆位（2026-11-28 常陆茉子实测）
 
 > 一句话：ARP AI 关节检测自动化 metarig 摆位试点（茉子）+ random_pairs 不可复现
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑
 > 状态：11-28
 
