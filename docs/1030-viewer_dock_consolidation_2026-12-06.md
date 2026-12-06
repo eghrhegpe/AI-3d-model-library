@@ -69,7 +69,17 @@
 - `__V.snapshot()` 补 `dtab`（非形变页为 null），与 `vtab`/`utab` 同口径；AI 契约 URL 参数 14→15、快照字段 34→35。
 - 实测：`?tab=defect&dtab=3d` 进入即 3D 面板可见、快照 `dtab=3d`；点「读数表」→ URL `dtab=table`；带 `dtab=table` 刷新仍在读数表；点回概览 → URL 删除 `dtab`。
 
-## 八、边界
+## 八、UV 就地 3D 模式组也收成 radio（同日）
+
+白模与形变都统一后，UV 判读页的 3D 工具条还留着两个 `button`（素模 / UV 密度），是最后一套「按钮 + `.on`」状态机。
+
+- `index.html`：两个按钮改成 `role="radiogroup"` 内的原生 `input[type="radio"][name="uv3dMode"]`；`id` / `data-testid` 留在 `label` 上，测试与脚本入口不变。
+- `setVMode` 同步 `input[name="uv3dMode"]` 的 `checked` 与 label `.on`，与白模 `vMode`、形变 `dmode` 同一套状态口径；UV 预览打开时仍由 `setVMode('uvdensity')` 点亮。
+- `wireUV3DControls` 只保留「收起」，模式切换改挂 radio `onchange`；不再给 label 挂 `onclick`，避免一次点击走两遍 `setVMode`。
+- CSS 新增 `.uv3d-modes` 小胶囊样式，保持工具条高度不变。
+- 实测：借 UV 阶段（面积预览）时 `setVMode('clay')` → `input[value=clay]` 选中、`#uv3dClay.on`；点击 `#uv3dDensity` label → 选中切到 `uvdensity`、`.on` 跟随。
+
+## 九、边界
 
 - 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
 - UV 判读/UV 密度/UV 壳色/动作的 3D 工具条不变：它们本来就贴在看板上，且 UV 判读是独立 canvas。
