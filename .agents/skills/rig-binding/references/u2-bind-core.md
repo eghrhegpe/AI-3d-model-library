@@ -25,7 +25,7 @@ python _rigcheck\run.py rigfit x.obj|x.glb     # BLOCKED 就别开绑
 python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 ```
 
-预算：面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`（PC 150/移动 90/VRChat-PC·Quest 75，含手指链）。不过门禁不许开绑。
+预算：面数与骨数按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest，含手指链；数值只在常量里改）。过门禁才开绑。
 
 ## 两条摆位路线（docs/003 S2）
 

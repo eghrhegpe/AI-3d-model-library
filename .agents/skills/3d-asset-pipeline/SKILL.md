@@ -65,7 +65,7 @@ agent_created: true
 
 1. **底模先干净再往下**：生成件有问题 → 告知用户局部重绘，修好再进绑定（S0 死路表）。
 2. **已绑权重的资产保持拓扑冻结**：先查权重；有权重就只改骨与权重，未绑才按 0.1mm 口径焊。
-3. **预算门禁**：PC ≤8 万面；骨数按 `rigcheck_util.BUDGET_TIERS`（PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链），过门禁才开绑。
+3. **预算门禁**：面数与骨数按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest，含手指链；数值只在该常量里改），过门禁才开绑。
 4. **FBX 不是 OBJ**：FBX 是权威几何源，入库前必须经 `fbx_to_obj.py` 转焊后 OBJ；
    `part_peek` 遇 `.fbx` 会显式报错，按提示先转 OBJ（docs/714）。
 5. **选版说「基准版」不说「最优」**：推荐 = 判据读数 + 可复核命令 + 留局部重绘出口（docs/717）。
