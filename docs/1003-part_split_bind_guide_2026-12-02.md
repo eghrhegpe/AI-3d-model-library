@@ -1316,6 +1316,42 @@ heat 按最近骨分配，肩轭离 `upper_arm` 近、离 `shoulder` 远，就�
 **结论**：锁骨修正是这一轮唯一**同时**降 cloth 尾部（p99.9 2.27→1.80）和肩线位移
 （734→335）的改动，其它两条路（权重手术 / band 平滑）都不动尾部。
 
+### 十六之十六 T 原版交付登记（2026-12-07）
+
+把 `ver3h` 定成 T 原版这条线的交付件，并登记已知上限。
+
+**交付件**
+
+| 项 | 值 |
+| --- | --- |
+| blend | `私服/绑定工作区（tripo-p2.0）/congyu_tpose_p2_bind.blend`（1.2 MB） |
+| sha256 | `4c2538e09c65a86d…` |
+| 旁车记录 | 同目录 `congyu_tpose_p2_bind.json`（源件、流程段、读数、known_limits） |
+| 源件 | `生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj`，50,956 三角面 / T 姿态 |
+| 判词 | **OK**（对交付文件本体复跑过 `bind_audit`，不是对工作区中间件） |
+
+**一命令复现**
+
+```
+bind_flow --src 01_parts.blend --skip-split --work ver3h \
+  --defrig "L=arm_L_02,R=arm_R_02" \
+  --rigid "arm_L_02=DEF-upper_arm.L,arm_R_02=DEF-upper_arm.R,head_01=DEF-spine.006" \
+  --clav 1
+```
+
+**读数**：canonical skin 1.63× / hair 1.00× / cloth 2.31×、越区 749、权重和<0.9 0.1%、
+发滑移 15.6 mm；扫描（±90/30 双臂 49 格）skin 1.16×（p99.9 1.13）、hair 1.00×、
+cloth 2.98×（p99.9 1.80）；抬臂 90° 前襟位移 >30 mm 的顶点 335、最大 66 mm。
+
+**登记进 `asset.json` 的三条 known_limits**
+
+1. 布料峰值 2.98× 属连片前襟的权重上限（三试更差），承接 `ACCEPT_STRETCH_CLOTH=3.0`。
+2. 抬臂 90° 袖口端面敞口 = 模型自带开口筒端 + 全硬袖；换 `@ramp` 保肩缝会把 skin 推到 2.07×。
+3. 发滑移 15.6 mm 依赖 `head_01` 刚体；长发阈值 20 mm 未重定。
+
+**口径**：`PASS_WITH_LIMITS` 读作「缺陷已登记」，不是「通过」。这份交付件判词是 OK，
+但上面三条是**明知而收**的形态问题，图与数都留档在 `ver3h/shots/`。
+
 ## 复现 / 引用
 
 ```powershell
