@@ -170,7 +170,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
   **没有任何一处记录「截掉了多少顶点」**。这是标准、工程、闸门三者之间的缺口，比 ARP 更值得补：
   在 `deliver` 里读 `.blend` 的影响数分布，把 `gt4_pct` 写进 `asset.json`。
 
-**两个跑法坑（已固化成 `_rigcheck/legacy/arp_headless_patch.py`，幂等）**：
+**两个跑法坑（已固化成 `_rigcheck/arp_headless_patch.py`，幂等）**：
 
 1. `-b` 下 import ARP 会在 `reset_all_controllers.py` 末尾（import 期）读 `bpy.context.active_object`，
    而后台拿到的是 `_RestrictContext`（连这个属性都没有）→ **整个包 import 失败，`bpy.ops.arp.*` 一个都不注册**。
@@ -185,7 +185,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
 复现：
 
 ```
-python _rigcheck/legacy/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
+python _rigcheck/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
 blender -b --python _rigcheck/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend legacy/lian_graft/_arp_lian.blend --out-glb legacy/lian_graft/_arp_lian.glb
 blender -b --python _rigcheck/glb_probe.py -- --glb legacy/lian_graft/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
 ```
