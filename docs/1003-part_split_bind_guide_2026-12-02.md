@@ -407,6 +407,7 @@ blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [-
 
 ```powershell
 blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
 
@@ -512,6 +513,7 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 `pose_shot.py` 新增（默认不开，`--heat` 开启）：
 
 ```powershell
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag arm \
     --poses "upper_arm_fk.R:x:40" --views front,side --heat --heat-thresh 5 \
     [--isolate leg_L_01,cloth_top_04] [--heat-max 120]
@@ -736,6 +738,39 @@ blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> -
 **这里没有调低任何验收线**：两条红线是判据错（跨中线的手、绑到小腿的裙摆）和一处口径缺项
 （头发混桶）。改的是分类与白名单，`ACCEPT_*` 一个没动。
 
+## 十六 骨架合身度：袖子「权重奇葩」的根因在骨，不在权重（2026-12-06）
+
+追袖子追到最后，四层事实里最底下那层不是权重：
+
+| 骨头 | 丛雨 中位间隙 | 芦花 中位间隙 |
+|---|---|---|
+| `DEF-shoulder.R` | 16.0 mm | 25.1 mm |
+| `DEF-upper_arm.R` | 17.6 mm | 39.8 mm |
+| `DEF-upper_arm.R.001` | **67.8 mm** | 69.4 mm |
+| `DEF-forearm.R` | **87.0 mm** | 59.5 mm |
+| `DEF-forearm.R.001` | **75.9 mm** | 19.1 mm |
+| `DEF-hand.R` | **94.5 mm** | 34.1 mm |
+| 链中位 | **71.8 mm → OUTSIDE** | 36.9 mm → FIT |
+
+- 丛雨的小臂到手指整段**在袖子外面**：源 OBJ 是「手举到头侧」的姿势，骨架是标准垂臂，两者从源头就错位；`upper_arm.R.001` 起骨就离开了网格体积。手臂半径量级 30–40 mm，94 mm 的间隙只能是「骨挂在外面」。
+- 于是权重层的一切读数（breast 51 / upper_arm 0、袖子 96–103 mm、壳轴与臂骨轴夹角 108°）都是这个错位的**后果**：heat 只能把袖子分给离它最近的“该动的东西”，而那东西正好不是手臂骨。
+- 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
+
+**工具**：不新增脚本。`bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
+
+```bash
+blender -b x.blend -P _rigcheck/bone_inside.py -- \
+  --bones DEF-shoulder.R,DEF-upper_arm.R,DEF-forearm.R,DEF-hand.R \
+  --shot <dir>/armfit.png --views front,side     # rc=3 当 OUTSIDE
+```
+
+- 判据：骨段 7 个采样点到**最近非头发件**的中位间隙 ≤ 60 mm（1 m 身高、上臂半径量级）⇒ `FIT`；用**中位**不用均值，一根离谱的骨不该把整条链拉红。
+- 出图走 `render_common.setup_gray_workbench` + OBJECT 色 + `show_xray=0.22`，骨画成半径 3.5 mm 红管——不透明渲染里骨被网格挡死，等于没画。
+
+**一条被实测否掉的路（记下来，别再走）**：用射线奇偶判「点是否在体内」（6 方向多数票）。这批资产 48 个壳**没有一个闭合**（领口/袖口/裙摆都有边界边），奇偶在开口面上不成立——同一套代码给芦花 `hand.R` 报 0% 在体内（骨明明在手套里）。`docs/776` §四 早就写了「开口壳只能测距离」，这轮又踩了一次，已把结论落到本节。真要布尔判内外得上广义缠绕数，25k 顶点量级可先在单件上试。
+
+**接着做的顺序**（不跳步）：先修骨的落位（按源姿势重拟合臂链，或把网格摆回 T-pose 再绑），`LIMB_FIT/CHAIN` 转到 `FIT` 之后，权重读数才有意义；在那之前调 `--reheat`/白名单都是在错位的前提上打补丁。
+
 ## 复现 / 引用
 
 ```powershell
@@ -746,6 +781,7 @@ blender -b --factory-startup -P _rigcheck\part_color.py -- --in x.obj --outdir <
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
 blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
 

@@ -67,7 +67,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->303<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->304<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -301,7 +301,7 @@
 | [`789-split_gate_missing_2026-12-05.md`](789-split_gate_missing_2026-12-05.md) | **拆件规范有（`1003`），闸门没有**：`1003` 只允许「材质分区/遮盖」「跨关节长壳自建骨链」两条正当理由，且明确反对 100+ 件乱拆；但 `status_schema`/`asset.json`/`glb_gate` 里没有 `parts`/`split` 字段，四件交付「该拆未拆」照样 PASS | 证据 | 本机实测四件 `*_walkik.blend` + `docs/1003` 口径 | 12-05 建（12-06 转证据：阈值与判词以 `docs/793` 为准） |
 | [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`791-shot_spec_2026-12-05.md`](791-shot_spec_2026-12-05.md) | **验收必须看图，但图要先有规范**：四视 rest 骨架图 + 12 帧侧面连拍是标准件，机位/光照/分辨率/骨管空间/判定项全部固定，禁止再出现「rest 骨架叠在 pose 网格上」那种假象 | 现役 | 本轮反复踩坑（rest/pose 混空间、连拍无法比较、骨管飘出体外 150mm）+ 既有 `shots` 命令 | 12-05 建 |
-| [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
+| [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建；同日更正：U1 由「拆件验收」扩为「绑定前检查」（白模体检 / 绑前适配 / 拆件形态 / 贴图在位），阶段表与「不许」表同步换 U 号 |
 | [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | **同一件事只留一个判据**——`split_audit` 曾自带一套阈值（4 件/3 材质/0.40）与 `split_gate` 的 G1–G6（8 件/3 材质/0.45）打架，现已改为薄封装；… | 现役 | 本机实跑（四件 `split` 重测、链接校验脚本） | 12-06 建 |
 | [`794-doc_audit_2026-12-06.md`](794-doc_audit_2026-12-06.md) | 对 `789`–`793` 与 `rig-binding` 八件做四层审计（引用 / 命令 / 数字 / 结论），引用层 13 文件 0 断链、53 条命令 0 漏登记；… | 证据 | 本机实测（`/tmp/sl/docaudit.py` 引用校验、53 命令 `--help` 冒烟、`split`/`splitgate`/`status` 实跑、`reports/split/*.json` 对账） | 已落地 |
 | [`795-authority_map_2026-12-06.md`](795-authority_map_2026-12-06.md) | 判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。 | 现役 | 本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`u1-split-gates.md` 已改为零数值） | 已落地 |
@@ -323,10 +323,10 @@
 | [`811-rebuild_vs_ledger_sha_2026-12-06.md`](811-rebuild_vs_ledger_sha_2026-12-06.md) | 拿重建的 12 个 GLB 与账上 `glb_sha` 对照，**无一一致**（当然——旧文件本就不在，且 `.blend` 被改过）。但大小对照暴露真问题：丛雨制服的 GLB 里用的是**和服的贴图**。根因是贴图查找在「本服装没有 `贴图生成*` 目录」时回退到了整个资产，捞到隔壁服装的包。… | 证据 | 用户「试试看」（接 810 下一步 ①） | 已修复（禁止跨服装回退）；账缺贴图字段待补 |
 | [`812-glb_tex_stamp_2026-12-06.md`](812-glb_tex_stamp_2026-12-06.md) | `asset.json` 里没有任何贴图来源信息，所以同一件有 2K/4K/8K 三套包时，重建用哪套取决于目录名排序——这就是 811 那次「校服穿和服」的土壤。… | 现役 | 用户「试试看」（接 811 下一步） | 已落地（默认只报；`--write` 未执行） |
 | [`813-glb_landed_2026-12-06.md`](813-glb_landed_2026-12-06.md) | `docs/806` 查到 12 件的账指着盘上不存在的 GLB。这轮把三段链产物**直接落回账里写的路径**，然后用盘上的文件重写 sha，再补 `glb_tex`。… | 现役 | 用户「挺复杂的，总之先落盘再说」 | 已落地（12/12 落盘、sha 已认领、glb_tex 已写） |
-| [`814-relink_buckets_2026-12-06.md`](814-relink_buckets_2026-12-06.md) | `relink` 分三桶：素材台账（bind=`-`）/ 成品已丢失（`deliverable_lost`）/ 真无源。全仓报「素材 4 / 已丢失 2 / 无源 0」。混元只剩 4 件 G4 素材台账、从未进绑定线；现役全是 tripo-p2。 | 现役 | 用户「混元件暂不使用吧」 | 已落地 |
-| [`815-unicorn_source_alive_2026-12-06.md`](815-unicorn_source_alive_2026-12-06.md) | 两只独角兽 `deliverable_lost` 只是成品丢，`生成源（tripo3d-p2）/贴图生成（4Kpbr）` 里 obj+4 张 4K PBR 都在（各 ~20MB）。补 `files.gen_obj`；`relink` 区分「源在可重做 / 源也无」。 | 现役 | 用户「仓库里应该有可供绑定的素材呢」 | 已落地 |
-| [`816-stage_renumber_sweep_2026-12-06.md`](816-stage_renumber_sweep_2026-12-06.md) | 编号迁移收尾：技能包 5 处旧号（S3 基准件/回 S2 查拆件/进 S5 等）+ `rig_task` 仍输出 S2 拆件/S3 绑骨/S4 权重/S5 动作，全改 U1/U2/U3。新增 `run.py skillnum --strict` 防再漂（0 残留）。账里 `stage: S4/S5` 数据层不动。 | 现役 | 用户「S3 变 U1 了吧，表述彻底吗」 | 已落地 |
-| [`817-stage_single_source_2026-12-06.md`](817-stage_single_source_2026-12-06.md) | 阶段名在 11 个文件各写一份，改一处漏十处，分工被副本磨薄。收成 `BIND_STAGES` 单源；`run.py stages` 打印、`--check` 校验 SKILL/792 是否跟上；`rig_task` 改从单源取。 | 现役 | 用户「分工被稀疏了」 | 已落地 |
+| [`814-relink_buckets_2026-12-06.md`](814-relink_buckets_2026-12-06.md) | `relink` 原来把所有「glb 不在盘」都算成「无源缺件」，于是 4 件混元素材台账和 2 件已登记丢失的独角兽一直被当成待修缺陷。改成三桶后报「可重导 0 / 素材台账 4 / 已丢失 2 / 无源 0」——**全仓现在没有一件「想重导但导不了」的资产**。 | 现役 | 用户「这些混元件暂不使用吧？不是在用 tripop2 了吗」 | 已落地 |
+| [`815-unicorn_source_alive_2026-12-06.md`](815-unicorn_source_alive_2026-12-06.md) | 两只独角兽账里写着 `deliverable_lost=2026-12-04`，`relink` 于是把它们当"来源也缺"。实际 `rigcheck-assets/<资产>/<服装>/生成源（tripo3d-p2）/贴图生成（4Kpbr）/` 里 obj + 4 张 4K PBR + mtl 全在（各约 20MB）。… | 现役 | 用户「仓库里应该有可供绑定的素材呢」 | 已落地 |
+| [`816-stage_renumber_sweep_2026-12-06.md`](816-stage_renumber_sweep_2026-12-06.md) | 绑定侧编号 12-06 已迁（`S2 拆件 → U1`、`S3 绑骨 / S4 权重 → U2`、`S5 动作 → U3/U4`、`S6 不变`），技能包正文里还有 5 处旧号，更刺眼的是 `run.py task` 仍在输出「S2 拆件 / S3 绑骨 / S4 权重 / S5 动作」——用户照卡片走，… | 现役 | 用户「试试看，现在 s3，变成 u1 了吧技能组上。不知道相关表述的变化是否彻底」 | 已落地 |
+| [`817-stage_single_source_2026-12-06.md`](817-stage_single_source_2026-12-06.md) | 阶段表原来在 `SKILL.md`、`docs/792`、`rig_task.py`、`status_scan.py` 各写一份，一共 11 个文件提到阶段名。每轮只改其中一两处，剩下的留在旧说法里——分工不是被谁刻意打散的，是被"多份副本 + 只改一份"磨薄的。… | 现役 | 用户「各阶段不是有很明确的分工，我干了几轮以后，这个分工就被稀疏了，感觉很离谱」 | 已落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -374,8 +374,8 @@
 | [`1043-facing_refusal_rc_2026-12-06.md`](1043-facing_refusal_rc_2026-12-06.md) | `obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。… | 证据 | 本机实测（`test_obj_facing_rc.py` 4 条） | 已落地 |
 | [`1044-ci_runs_all_tests_2026-12-06.md`](1044-ci_runs_all_tests_2026-12-06.md) | CI 的回归步骤一直是 `python main/_rigcheck/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。… | 证据 | 本机实测（`Ran 673 tests ... OK`，60.4s） | 已落地 |
 | [`1045-uv_missing_map_hint_2026-12-06.md`](1045-uv_missing_map_hint_2026-12-06.md) | `docs/1044` 的 CI 跑红在一条真断言上——UV 页重做后，`r.uvmap` 为空时整块 `pic` 直接渲染成空字符串，页面既不显示图也不说明「怎么出图」，与「密度读数一切正常」同形。契约项 `岛分色图缺失时页面给出处置文案` 抓到了它。 | 证据 | 本机实测（`viewer_contract_check.py --fixture` 红 → 补文案 → 全通过） | 已落地 |
-| **合计** | 318 篇 | 现役 113 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=318 -->
+| **合计** | 322 篇 | 现役 117 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=322 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -399,7 +399,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->303<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->304<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）

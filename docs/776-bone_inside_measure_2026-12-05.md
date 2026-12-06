@@ -62,6 +62,15 @@ python3 _rigcheck/run.py inside \
 python3 _rigcheck/test_bone_inside.py
 ```
 
+## 五点五、链模式 `--bones` + 出图（2026-12-06，`docs/1003` §十六）
+
+`--bones a,b,c [--shot p.png] [--views front,side]`：沿骨段 7 点量到**最近非头发件**的中位间隙，
+链级中位 ≤ 60 mm ⇒ `FIT`，否则 `OUTSIDE`（rc=3）；`--shot` 出灰模 X-Ray + 红管叠加图。
+
+实测：丛雨右臂链 71.8 mm `OUTSIDE`（`hand.R` 94.5 mm，源网格手举到头而骨架垂臂），
+芦花对照 36.9 mm `FIT`。**逐骨 `verdict` 不动**（距离口径，`bare` 在上述形状里会假绿到
+`-386.8 mm → OK`），链模式是另开的一档，别拿它替换 `BARE`。
+
 ## 六、下一步
 
 1. `--skin` 之外再加一档「相对骨长」的门限（手骨 70mm 与大腿 140mm 用同一个 2mm 不合理）；
