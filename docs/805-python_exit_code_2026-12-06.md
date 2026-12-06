@@ -55,7 +55,7 @@ blender -b x.blend --python-exit-code 2 --python _rigcheck/‹脚本›.py -- ar
 | --- | --- | --- | --- |
 | `run.py controls --deg 20` | 10.3s | exit=0 | 骨 73（可控 19 / 不可控 54），姿态 106 失败 66（62%） |
 | `run.py walkgen` | 20.6s | exit=0 | 支撑行程 L 45.6 / R 195.9mm，速度 CV 0%，脚 z 两脚 [54,114] |
-| `run.py limits` | 约 1min | exit=0 | `walk_cycle` WRONG_PHASE、`walk_cycle_v2` OK、其余 FROZEN |
+| `run.py limits` | 5.2s | exit=0 | `walk_cycle` WRONG_PHASE、`walk_cycle_v2` OK、其余 FROZEN |
 
 三条都是平时就在跑的重链，读数与既往结论一致（62% 失败、`walk_cycle` 相位错、v2 正常），
 没有因为退出码变严而翻红。
