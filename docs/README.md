@@ -340,6 +340,7 @@
 | [`828-command_block_single_source_2026-12-06.md`](828-command_block_single_source_2026-12-06.md) | **跨文件重复的 4 行命令块是「看不见的漂移源」**——`viewcompare` 的调用在 4 张 S3/S5 卡里各抄了一份，这次收进 `viewcompare.md` 一处，另加 E14 守卫（多行命令块跨文件重复即红）。 | 现役 | 用户「继续优化」（接 `docs/827` 引用层禁令清零） | 2026-12-06 落地 |
 | [`829-always_on_trim_2026-12-06.md`](829-always_on_trim_2026-12-06.md) | **常驻上下文是每轮都付的钱**——两份 SKILL.md 里 30 行的 References 清单在复述阶段表，一份「五条主线命令」的围栏里塞了 12 行散文；这次把重复的删掉、错位的搬走，常驻 261 → 222 行。 | 现役 | 用户「尝试优化」（接 `docs/828` 命令块单源） | 2026-12-06 落地 |
 | [`830-dead_end_compress_2026-12-06.md`](830-dead_end_compress_2026-12-06.md) | **死路表是「进任何阶段都先扫一眼」的表，一条 235 字就是一次扫读失败**——三条局部重试条目并成一条，其余压到触发器 + 处置 + 指针，字数降 39%，并用 E15 把上限钉住。 | 现役 | 用户「继续优化吧」（接 `docs/829` 常驻层减行） | 2026-12-06 落地 |
+| [`831-agents_layer_guard_2026-12-06.md`](831-agents_layer_guard_2026-12-06.md) | **七轮禁令治理只扫 `.agents/skills/`，AGENTS.md 一直漏在外面**——那份 46 行是每轮都读的，里面还躺着「禁止焊 / 不许开绑 / 禁止直接进绑骨」，阈值也抄了一条 `面数 PC ≤8 万`。 | 现役 | 用户「继续优化吧」（接 `docs/830` 死路表压缩） | 2026-12-06 落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -387,8 +388,8 @@
 | [`1043-facing_refusal_rc_2026-12-06.md`](1043-facing_refusal_rc_2026-12-06.md) | `obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。… | 证据 | 本机实测（`test_obj_facing_rc.py` 4 条） | 已落地 |
 | [`1044-ci_runs_all_tests_2026-12-06.md`](1044-ci_runs_all_tests_2026-12-06.md) | CI 的回归步骤一直是 `python main/_rigcheck/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。… | 证据 | 本机实测（`Ran 673 tests ... OK`，60.4s） | 已落地 |
 | [`1045-uv_missing_map_hint_2026-12-06.md`](1045-uv_missing_map_hint_2026-12-06.md) | `docs/1044` 的 CI 跑红在一条真断言上——UV 页重做后，`r.uvmap` 为空时整块 `pic` 直接渲染成空字符串，页面既不显示图也不说明「怎么出图」，与「密度读数一切正常」同形。契约项 `岛分色图缺失时页面给出处置文案` 抓到了它。 | 证据 | 本机实测（`viewer_contract_check.py --fixture` 红 → 补文案 → 全通过） | 已落地 |
-| **合计** | 335 篇 | 现役 130 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=335 -->
+| **合计** | 336 篇 | 现役 131 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=336 -->
 <!-- /auto -->
 
 ## 按用途读
