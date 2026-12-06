@@ -55,7 +55,7 @@
 
 ## 停止条件
 
-- 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_fbx / gen_obj`；
+- 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_obj`（有最终 FBX 才补 `gen_fbx`）；
 - 未选版版本的可用局部已登记为候选或 `known_limits`；
 - 选版结论定下后才进 S4a/S4b；进 UV 后不再改基准版。
 

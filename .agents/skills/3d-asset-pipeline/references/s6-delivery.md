@@ -14,8 +14,8 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 ## asset.json 指针（别被洗掉）
 
 - `files.blend/glb` + sha：交付本体；`known_limits`：已知限制（重跑会洗，必须 `--note` 带）。
-- `files.gen_version/gen_fbx/gen_obj/gen_outfit`：生成源基准版指针（docs/714/717）；
-  `status_scan` 验存在（`GEN_SRC_MISSING` 红旗），`manifest` 整份重建时保留 `gen_*` 键。
+- `files.gen_version/gen_obj/gen_outfit`：生成源基准版指针（docs/714/717）；`gen_fbx` 只在有最终 FBX 时补，不指智能网格白模。
+  `status_scan` 验存在（`GEN_SRC_MISSING` 红旗）并拦「gen_obj 仍指智能网格」的旧指针（`GEN_PTR_STALE` 黄旗）；`manifest` 整份重建时保留 `gen_*` 键。
 - `refs.outfits.<服装>`：每套服装的 character_art + views 五槽位；主服装在顶层 `refs.character_art`。
 - **状态词规范**：选版写「基准版」不写「最优/最终」（docs/148/717）。
 

@@ -7,7 +7,7 @@
 
 **三条不走本卡的入口（先判再分流）**：
 
-- 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准，如 `生成源（tripo3d-p2）/智能网格`；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
+- 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准：有 `生成源*/贴图生成*` 先查它；`智能网格/` 只是白模归档；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
   **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
   在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
 - **拆分件 / 多部件模型不走本卡**：网页版 Smart UV 面向单网格，多部件模型入口不可用/易灰
