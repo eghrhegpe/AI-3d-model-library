@@ -1,7 +1,7 @@
 # GLB 变体进入控制台：`part_peek`/`obj_three` 支持与百可花 v1/v3/v4 实测
 
 > 一句话：**GLB 变体进控制台**：`part_peek`/`obj_three` 纯 stdlib 支持 + `status_scan`/`variant_scan`/`viewer_serve`/变体页接线；百可花 v1/v3/v4 三版 3D/四版同框实测 + 跨源泄漏与取景两修
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（8199 GUI 全动线 + 四项回归）
 > 状态：12-01 建
 
