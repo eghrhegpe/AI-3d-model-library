@@ -421,8 +421,9 @@
 | [`1065-阶段未知出口_2026-12-06.md`](1065-阶段未知出口_2026-12-06.md) | `_verdict` 多一个 `STAGE_UNKNOWN`——台账里没有阶段指针时，明说「不知道走到哪一步」，而不是借 `PASS_NO_DEFORM` 读成「已交付、只是形变没测」。 | 现役 | `verdict_audit` 的遗留待定项（4 件 `pointer=None` 被读成已交付） | 2026-12-06 落地；`test_verdict` 12 项、`test_verdict_audit` 9 项、`test_status_split` 19 项、回归 335 项全过 |
 | [`1066-变体对照不算恶化_2026-12-06.md`](1066-变体对照不算恶化_2026-12-06.md) | `diff_json(mode="variant")` 输出 `worse=False`——两个变体不是同一件改出来的，差异不等于退化；`mode` 随 Δ 落盘，前端脚注跟着换。 | 现役 | docs/1048 的判定（151 份 A/B 对照 151/151 全是变体间，「平均 3.87 项恶化」是把差异当退化） | 2026-12-06 落地；`test_diff_metric_rev` 9 项、`test_variant_scan` 9 case 全过 |
 | [`1067-voxelbind_feasibility_2026-12-06.md`](1067-voxelbind_feasibility_2026-12-06.md) | **把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），… | 证据 | `verU2/02_reheat.blend` 真跑（Blender 5.2.5），脚本与 4 份读数在 `_rigcheck/papers/` | 12-06 建；单资产单参数，未做参数搜索 |
-| **合计** | 367 篇 | 现役 160 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=367 -->
+| [`1068-viewer_request_races_abort_2026-12-06.md`](1068-viewer_request_races_abort_2026-12-06.md) | **`refreshStat`、`metasFresh`、`loadIntake` 都加了请求代次；`switchData` 现在会 abort 上一条大 defect JSON；`/api/refimgs` 返回 `{}` 时不再读 `g.auth` 抛 TypeError**。… | 现役 | 用户「继续」（接 docs/1062 的缓存代次） | 2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| **合计** | 368 篇 | 现役 161 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=368 -->
 <!-- /auto -->
 
 ## 按用途读
