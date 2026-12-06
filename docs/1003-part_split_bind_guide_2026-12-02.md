@@ -1596,6 +1596,47 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 `1/5` 在 `2/5` 之前、两条交付路径都透传读数、没有残留 4 步制旧步号。
 真跑一次 `run.py deliver` 仍待有 blender 的机器补。
 
+#### 十六之十七之八 真机一跑：既纠了「本机无 blender」，也把存量件全拦住了（2026-12-06）
+
+用户一句「我记得本机有 blender 啊」,当场推翻了我写了三条的结论。
+
+**纠错**：`/home/user/opt/blender-5.2.5-linux-x64/blender` 一直在，
+`--version` 报 5.2.5 LTS。`blender_path.try_find()` 只认 `RIGCHECK_BLENDER`/`BLENDER_EXE`/PATH/
+`/usr/bin`//`/usr/local/bin`//snap + Windows 安装位，**不认 `~/opt` 自解压**——于是整条 deliver、
+四个闸门、29 项单测之外的真跑，全被误判成「环境不支持」。修法：`_opt_cands()` 认
+`~/opt/blender*/blender`、`~/blender*/blender`、`/opt/blender*/blender`，用
+`_dir_version()`（正则取前三段，`x64` 的 64 不算版本）降序。`test_regression` 加 1 项钉住。
+教训：**「环境没有」这种结论必须先 `find / -iname "blender*"` 再说**，否则它会一路变成
+「只能静态验证」的免检借口。
+
+**真跑 1（和服3 交付件，不带豁免）**：
+`run.py deliver --blend congyu_tpose_p2_bind.blend --glb …` → `1/5 拆件闸 4.0s exit=1`
+`件数=46 材质=1 最大件顶点=21%` → **SPLIT_FAIL**：`G3 材质数 1 < 3`、`G4 眼部件不齐（命中 []）`
+→ 拒绝交付，`return 1`。
+
+这条读数把 ④ 的病说透了：**这件已交付、已 push、VERDICT OK 的资产，从来没被拆件闸看过**。
+同时也暴露一个流程风险——存量件几乎全是 Tripo 单图集（1 材质、眼睛烧在脸壳里），
+照这个闸门口径，**所有老件重跑 deliver 都会被拒**，而「老件重跑」是常态维护路径。
+
+**取舍（没改阈值）**：G3/G4 是「换皮/换眼方不方便」，不是「能不能绑」。把 G3/G4 直接降 WARN
+= 全库静默放行，等于把闸门作废；所以加了**显式豁免**：
+
+    --split-waiver G3,G4 --split-note "Tripo 单图集：46 件同 1 材质，眼睛烧在脸壳里；换皮走整件重绘"
+
+规则（`split_waiver_check()` 纯函数，5 项单测）：豁免必须**逐个点名**真实 FAIL 的 code、
+必须配 `--split-note`（缺一即拒交，不静默），豁免写进 `checks.split.waiver`
+且自动追加一条 `known_limits`。默认路径没变：不带 `--split-waiver` 仍 `return 1`。
+
+**真跑 2（带豁免，端到端）**：1/5 豁免放行 → 2/5 结构闸门 → 3/5 绑定
+（`check_bind` 逐件） → 4/5 合成形变（474 姿势、65 FAILED，最坏 `DEF-shoulder.L Z-45° 56.6mm`）
+→ 5/5 动作 → `manifest exit=0`。落盘核对：
+`checks.split = {verdict: SPLIT_FAIL, waiver: {codes: [G3,G4], note: …}, codes: [G3,G4]}`，
+`known_limits` 第 1 条即豁免说明，`status=BLOCKED`（blocked 来自 65 条形态 FAIL，与本闸无关）。
+
+**顺带发现的坑**：`glb_export.py` 是「轻导出」——只导**顶点最多的那一个网格** + 骨架
+（本次 `meshes=['head_01']`，`height=0.238m`）。所以 5/5 的 GLB 侧动作读数只代表那个网格，
+**不能当整件动作读数**；要全件就得在 Blender 里全选导出。
+
 ## 复现 / 引用
 
 ```powershell
