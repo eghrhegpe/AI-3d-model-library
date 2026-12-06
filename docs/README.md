@@ -312,7 +312,7 @@
 | [`800-spec_recital_zero_2026-12-06.md`](800-spec_recital_zero_2026-12-06.md) | `spec --check` 报的 20 处「复述」里 18 处是「8 项」「3D」「20 行」「0.5mm 焊」这类普通数字，长期红着没人看；给判定加五条约束把噪音滤掉、再把剩下 6 处真复述逐条改掉，现在 `guard` 全绿（block 0 / warn 0）。 | 现役 | 用户「继续优化」；`run.py spec --check` / `run.py guard` 本机实测 | 已落地 |
 | [`801-tests_for_delivery_paths_2026-12-06.md`](801-tests_for_delivery_paths_2026-12-06.md) | 给改 `DEF-` 链骨的 `long_shell_chain` 与交付唯一出口 `glb_export` 各补一套桩测（6 + 7 项），顺带把技能包缺的「重导/VRM」两条入口和一张排障卡补上；… | 现役 | 用户「继续努力完善」；`run.py selftest` 实测（73 件测试） | 已落地 |
 | [`802-archive_candidates_audit_2026-12-06.md`](802-archive_candidates_audit_2026-12-06.md) | `archive --list` 报的 14 个「可退役件」逐个查过，**没有一件能退**——它们全在 `docs` 里被当操作指令（`pmx_roundtrip` 在 001 验收判据、`geodesic_bind` 在 774 权威、`bone_extent` 在 001/002/008）。… | 现役 | 用户「archive 的 14 个候选逐个过一遍，看是否还有被文档引用但未被测试覆盖的残留」；`archive.plan()` + docs 全文扫描实测 | 已落地（判定）；台账待补 |
-| [`803-bind_na_test_sync_2026-12-06.md`](803-bind_na_test_sync_2026-12-06.md) | `bind` 改字符串后两份旧测试还在造 dict 账；同步后 `selftest` 首次 75/75，并把「整份重建缺 `--gate` 会静默丢 geometry」从注释变成断言（rc=2、旧账不动） | 现役 | 用户「那两处失败等契约定稿后同步」；`run.py selftest` 实测 | 已落地 |
+| [`803-bind_na_test_sync_2026-12-06.md`](803-bind_na_test_sync_2026-12-06.md) | `selftest` 的最后两红（`test_ledger_metrics` / `test_deliver_rc`）不是产品坏了，是**契约先走、测试没跟**——`bind` 从 dict 改成字符串后，两份测试还在造 dict 账。… | 现役 | 用户「那两处失败等 bind 契约定稿后一次性同步测试」；`run.py selftest` 实测 | 已落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -349,8 +349,9 @@
 | [`1032-empty_stats_single_source_2026-12-06.md`](1032-empty_stats_single_source_2026-12-06.md) | `#stats` 的三条空态（无源 / 加载失败 / 非缺陷导出）原来在 `loadJson()` 和 `renderStats()` 各写一套，而前者必然被后者覆盖——于是「加载失败」的真实原因（HTTP  status、JSON 解析错）在用户看见之前就被抹掉了；… | 证据 | 本机实测（`empty_stats.test.mjs` 23 条 + `viewer_contract_check --fixture` 全通过，含新增两个真浏览器空态项） | 已落地 |
 | [`1033-spec_gate_refuses_2026-12-06.md`](1033-spec_gate_refuses_2026-12-06.md) | `spec --check` 原来只判「谁复述了阈值」，可它对**规格表自身**的两类损坏视而不见——脚本不存在、脚本语法坏（`_consts` 吞 `SyntaxError` 返回 `{}`）——照样 rc=0 报「合格」；现在这两类判 **rc=2 拒绝执行**，判据抽成纯函数 `verdict()` 由单测钉住。 | 证据 | 本机实测（`test_regression.TestSpecGateVerdict` 8 条 + 全量回归） | 已落地 |
 | [`1034-toollint_refuses_2026-12-06.md`](1034-toollint_refuses_2026-12-06.md) | `_buckets()` 吞 `import` 失败后把工具全算进「独立/库」，`check_blender_dep()` 吞 `import` 失败后返回空列表——前者打印的计数是错的但看着正常，后者直接打印「分叉 0」= 合格；这两处连同「找不到 016」一起改成 **rc=2 拒绝执行**。 | 证据 | 本机实测（`toollint` 真跑 + `test_regression.TestToollintRefusal` 4 条） | 已落地 |
-| **合计** | 296 篇 | 现役 104 · 证据 190 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=296 -->
+| [`1035-status_scan_except_audit_2026-12-06.md`](1035-status_scan_except_audit_2026-12-06.md) | 把 `status_scan.py` 里 14 处 `except Exception` 逐个分诊成三类——**会翻判词（修）**、**方向安全（不动）**、**只是隐藏读数（补旗标）**；本轮修掉最会骗人的一处：坏接缝读数被当成「没有接缝读数」。 | 证据 | 本机实测（`TestSeamReadingBad` 2 条 + 全量回归） | 已落地 |
+| **合计** | 298 篇 | 现役 105 · 证据 191 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=298 -->
 <!-- /auto -->
 
 ## 按用途读
