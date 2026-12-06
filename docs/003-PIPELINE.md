@@ -68,6 +68,8 @@
 - **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses`
   （`--poses` 必带；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉）。
   产物 = DEF-* 命名的**通用中间件** rigged GLB（刻意不是任何引擎即用成品）。
+  **单独重跑 `manifest.py`（不走 deliver）必须同时给 `--gate`**：缺它会让 `geometry/rig`
+  整段消失，现在 `validate_ledger` 会在写盘前以 rc=2 拒绝（`docs/803`），不会再静默写废账。
 - **状态**：PASS / PASS_WITH_LIMITS（超线姿态必须写进 known_limits）/ BLOCKED。
 
 ## S3 扫描调参（S2 的可选增强，2026-11-28 新增）
