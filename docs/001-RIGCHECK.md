@@ -19,7 +19,21 @@
 
 ## 环境
 
-`run.py` 自己找 Blender（`RIGCHECK_BLENDER` 可覆盖，默认取 `C:\Program Files\Blender Foundation\Blender *\blender.exe` 里版本最高的）。
+`run.py` 自己找 Blender，顺序是：`RIGCHECK_BLENDER` → `BLENDER_EXE` → PATH 里的 `blender` →
+`~/opt/blender*/blender`、`~/blender*/blender`、`/opt/blender*/blender` →
+Windows 的 `C:\Program Files\Blender Foundation\Blender *\blender.exe`（取版本最高）。
+
+云主机（Linux、无 root）的现成配法（本机已配好，2026-12-06）：
+
+```bash
+ln -sf ~/opt/blender-5.2.5-linux-x64/blender ~/bin/blender     # 不用 sudo 也能进 PATH
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+echo 'export RIGCHECK_BLENDER="$HOME/opt/blender-5.2.5-linux-x64/blender"' >> ~/.bashrc
+```
+
+注意两点：① `/usr/local/bin` 一般不可写（`ln` 会 Permission denied），落 `~/bin` 即可；
+② 非登录 shell（工具直接 `bash -c`）不读 `.bashrc`，脚本里要么 `source`，要么直接写绝对路径。
+
 裸 Python 部分用系统 `python` 即可，不依赖 Blender 自带的解释器。
 
 ## 三步
