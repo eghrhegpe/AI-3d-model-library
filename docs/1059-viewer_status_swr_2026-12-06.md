@@ -23,7 +23,7 @@
    - `?force=1` 和首次没有 `status.json` 仍走同步刷新，保证手动刷新/首次启动语义不变。
 2. 前端：
    - `refreshStat` 支持 `{force:false, poll:true}`；
-   - 初始或轮询响应带 `status_refreshing` 时，1.2s 后再请求 `/api/status`，最多 8 次；
+   - 初始或轮询响应带 `status_refreshing` 时，1.2s 后再请求 `/api/status`，最多 8 次；超过后停止轮询并提示手动刷新；
    - 刷新完成后走原有重绘路径（资产卡片、下拉、红黄计数、当前页）；
    - `status_refreshing` 显示“后台刷新中”，`status_stale` 仍只表示失败/超时；手动刷新取消轮询。
 
