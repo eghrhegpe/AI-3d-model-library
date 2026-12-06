@@ -298,7 +298,7 @@
 | [`786-self_repair_no_borrow_2026-12-05.md`](786-self_repair_no_borrow_2026-12-05.md) | 只用丛雨本件，把右上臂镜像到左边（`upper_arm.L` 0.33→**0.92**），并用「五指骨质心」重摆 `DEF-hand`（198.7mm→**107.7mm**、方向转了 **61.7°**、缩放 0.542），`hand.L` 0.42→**0.67**，EXPOSED 12→**9**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/selfrepair.py`，产物 `/tmp/sl/congyu_self.blend`） | 现役 |
 | [`787-leg_mirror_and_floor_2026-12-05.md`](787-leg_mirror_and_floor_2026-12-05.md) | 把右腿（`thigh/shin/foot/toe` 轴 55mm 内，1,429 顶点 / 2,355 面）镜像到左侧，`shin.L` 0.42→**1.00**、`foot.L` 0.42→**1.00**，EXPOSED 从 9 降到 **6**；… | 现役 | 本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror_leg.py`，产物 `/tmp/sl/congyu_self_leg.blend`） | 现役 |
 | [`788-visible_isolate_bone_check_2026-12-05.md`](788-visible_isolate_bone_check_2026-12-05.md) | `bone_cover` 从来没看可见性，裙子/发丝/对侧腿都被圈进同一个圆柱，所以「腿缺件」的读数不是缺皮，是圈里全是别人的皮；`COVER_REV=2` 补上隐藏跳过与区间隔离。 | 证据 | 本机实测（bone_cover.py `COVER_REV=2` 的可见性/区间隔离实现 + test_bone_cover 30 项守卫） | 已落地 |
-| [`789-split_gate_missing_2026-12-05.md`](789-split_gate_missing_2026-12-05.md) | **拆件规范有（`1003`），闸门没有**：`1003` 只允许「材质分区/遮盖」「跨关节长壳自建骨链」两条正当理由，且明确反对 100+ 件乱拆；但 `status_schema`/`asset.json`/`glb_gate` 里没有 `parts`/`split` 字段，四件交付「该拆未拆」照样 PASS | 现役 | 本机实测四件 `*_walkik.blend` + `docs/1003` 口径 | 12-05 建 |
+| [`789-split_gate_missing_2026-12-05.md`](789-split_gate_missing_2026-12-05.md) | **拆件规范有（`1003`），闸门没有**：`1003` 只允许「材质分区/遮盖」「跨关节长壳自建骨链」两条正当理由，且明确反对 100+ 件乱拆；但 `status_schema`/`asset.json`/`glb_gate` 里没有 `parts`/`split` 字段，四件交付「该拆未拆」照样 PASS | 证据 | 本机实测四件 `*_walkik.blend` + `docs/1003` 口径 | 12-05 建（12-06 转证据：阈值与判词以 `docs/793` 为准） |
 | [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`791-shot_spec_2026-12-05.md`](791-shot_spec_2026-12-05.md) | **验收必须看图，但图要先有规范**：四视 rest 骨架图 + 12 帧侧面连拍是标准件，机位/光照/分辨率/骨管空间/判定项全部固定，禁止再出现「rest 骨架叠在 pose 网格上」那种假象 | 现役 | 本轮反复踩坑（rest/pose 混空间、连拍无法比较、骨管飘出体外 150mm）+ 既有 `shots` 命令 | 12-05 建 |
 | [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
@@ -339,7 +339,7 @@
 | [`1028-source_picker_pure_core_2026-12-06.md`](1028-source_picker_pure_core_2026-12-06.md) | 数据源下拉的四桶分组、两套排序、三种读数标签原先是 `renderSources()` 里的一段内联代码，只能靠在浏览器里点着数；收进 `js/source_picker.js` 后由 node 单测钉住，`<optgroup>`/`<option>` 拼装仍留在原地。 | 证据 | 本机实测（`source_picker.test.mjs` 17 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1029-source_card_model_2026-12-06.md`](1029-source_card_model_2026-12-06.md) | `renderSources()` 的卡片区里，色阶取谁家的 gate、贴图非 2 的幂怎么标、错误堆栈截多长、推定服装加不加括注——四条判据都藏在模板字符串里；收进 `sourceCard()` 后由单测钉住，模板逐字符不变。 | 证据 | 本机实测（`source_picker.test.mjs` 28 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1030-viewer_dock_consolidation_2026-12-06.md`](1030-viewer_dock_consolidation_2026-12-06.md) | 形变与白模的 3D 页不再把「着色 / 图层 / 图例 / 视角」全塞进左栏；着色常驻视口右上角，图层与图例进抽屉，左栏只留对象、对照和姿态；姿态列表带名称/主骨筛选与只看超线，dock 支持 Esc/点外收起。 | 现役 | 用户「形变页左栏内容巨多，拆了好几个 tab 都不顶用」 | 已落地（工具仓未推送）；没有新增 tab |
-| **合计** | 287 篇 | 现役 178 · 证据 107 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| **合计** | 287 篇 | 现役 177 · 证据 108 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=287 -->
 <!-- /auto -->
 
