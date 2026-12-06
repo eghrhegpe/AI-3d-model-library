@@ -10,14 +10,8 @@ agent_created: true
 
 > 分工范式（灵感来自「拆弹专家」类游戏 *Keep Talking and Nobody Explodes*）：**人描述现象，模型按手册计算，给出下一步指示**——用户在网页版/目视现场看到什么就报什么，AI 只持本手册与本地读数推理；AI 不看实时现场，但可以看落盘对照图 / 截图做**观察线索**，不把观察当判据。各阶段卡的「AI × 用户分工」表都是这条的展开。
 
-**三层事实源**：skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。本 skill 是 `assets-3d-model` 仓库的**操作事实源（唯一）**：阶段、命令、判据阈值、闸门都只写在这里；
-`docs/` 降级为证据库（why / A-B 对照 / ADR / 逐资产验收），`AGENTS.md` 只留 10 条红线与路由（≤70 行）。
-三者冲突时**以本 skill 为准**——同一条只留一处：发现不一致就并进本 skill，其余两处删掉。
-
-本 skill 是 `assets-3d-model` 仓库的**单一入口**，住在隐藏目录 `.agents/skills/`（列目录默认看不到，
-直接 Read 即可；`git ls-files .agents` 可列全部条目）。职责只有两件：
-① 判定当前任务处于哪个阶段；② 给出该阶段的一条命令 + 一份 reference 指针。
-**本文件只放操作，证据留在 `docs/`**——按 reference 指针按需读，一次读一份。
+**三层事实源**：本 skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。阶段、命令、判据阈值、闸门只写在这里；`docs/` 只放 why、A-B 对照、ADR、逐资产验收；冲突以本 skill 为准，同一条只留一处。
+本 skill 住 `.agents/skills/`（列目录看不到，直接 Read；`git ls-files .agents` 可列全部条目），职责两件：判定当前阶段、给一条命令 + 一份 reference 指针。按指针按需读，一次一份。
 
 ## 开工三行（每次都先写）
 
@@ -54,11 +48,7 @@ agent_created: true
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-> **编号迁移（2026-12-06）**：`S3.5a → S4a`（智能 UV）、`S3.5b → S5a`（首版贴图）、`S3.6 → S4b`（云端拆件）、修补卡 → `S5b`。
-> 旧号 `S3.5` 已拆为 `S4a`（整模 UV）/ `S4b`（云端拆件）/ `S5a`（首版贴图），历史文档里的 `S3.5` 按 `docs/003` 的映射读。规矩：数字＝顺序，字母＝并列，不再出现小数号。
-> **U 车道（2026-12-06 已迁）**：`S2 拆件 → U1`、`S3 绑骨 / S4 权重 → U2`、`S5 动作 → U3/U4`、`S6 验收不变`、`S4.5 → 外线 Tripo`。
-> **横切卡不带号**：导出归档命名原 `S3.5c`，既不属 UV 也不属贴图，改 `export-naming.md` 放进横切。
-> **观感表已改名**：`S3.5检查.json` → `S5贴图观感.json`（2026-12-06，读侧兼容旧名）；docs 里的历史文档不改，保留原编号当档案。
+> **编号口径**：数字＝顺序、字母＝并列，不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
 > **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 
 ## 全阶段共用的九条硬闸（违反即停）
@@ -92,7 +82,7 @@ agent_created: true
 
 ```
 T0 入门    018 → 017 → 009 → 003 → 900   （全仓唯一自产教程 + 词汇 + 拓扑 + 流程 + 速览）
-T1 参考图   tutorial-facing-axis → tutorial-refimg
+T1 参考图   [tutorial-facing-axis](references/tutorial-facing-axis.md) → [tutorial-refimg](references/tutorial-refimg.md)
             （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
 T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717
 T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame → tutorial-binding-routes
@@ -127,33 +117,11 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - **文档丁达尔效应**：任何结论只写一处；发现两处冲突以 `docs/README.md` 索引指向的那份为准。
 - **证据可复核**：读数必须能由一条命令复现；不可复核的观感结论标注「目视」并写清视角。
 
-## References（一层深，按需读，按指针取用）
+## 其余卡（决策表与学习路径没覆盖的）
 
-- [tutorial-map.md](references/tutorial-map.md) — **教程布局**：docs 全集四层分级、学习路径、哪些抽/待抽/只当证据
-- [tutorial-facing-axis.md](references/tutorial-facing-axis.md) — **教程·朝向轴**：每件必判 / 90° 来源 / 有骨架与白模两线 / 四路互证
-- [tutorial-refimg.md](references/tutorial-refimg.md) — **教程·参考图炼图**：为什么 T-pose / 三视图一次出 / 袖留缝
-- [tutorial-rig-mesh-frame.md](references/tutorial-rig-mesh-frame.md) — **教程·相对帧**：闸门全过≠能动 / J1–J4 交叉判据
-- [tutorial-binding-routes.md](references/tutorial-binding-routes.md) — **教程·绑骨路线**：只取动画曲线 / 供应商分工 / ARP 前提 / 判据升闸门
-- [tutorial-deform-attribution.md](references/tutorial-deform-attribution.md) — **教程·形变归因**：先例普查三层结论 / 真值优先 / θ_crit 指向修法
-- [tutorial-texture-routes.md](references/tutorial-texture-routes.md) — **教程·贴图路线**：岛数闸门 / 前提先评估 / UV 三问 / 单轮结论不能平移
-- [visual-regression-probe.md](references/visual-regression-probe.md) — **视觉变更检测（候选）**：UV 重排/重烘改前改后同帧对比；只报变化、不判观感，当前未固化、不设闸门
-- [hard-rules.md](references/hard-rules.md) — 死路表、闸门、目录约定、六仓分治、命名法规
-- [s0-intake.md](references/s0-intake.md) — 接手现状 / 建骨架 / 查重
-- [s1-reference.md](references/s1-reference.md) — 立绘导入 / T-pose / 三视图 / 裁图 / 分区核读
-- [s2-generation.md](references/s2-generation.md) — 生成接口 / Tripo / 变体登记 / 多服饰目录
-- [s3-inspection.md](references/s3-inspection.md) — **S3 路由**：白模体检 / 格式 / 选版三张卡
-- [s3-white-model-check.md](references/s3-white-model-check.md) — **S3a 白模体检**：s3gate / 判据 / 三视角对照 / 出口硬闸 / 局部重试决定
-- [s3-format-selection.md](references/s3-format-selection.md) — **S3b 格式**：FBX 防呆 / GLB·OBJ·FBX 三条腿
-- [s3-variant-selection.md](references/s3-variant-selection.md) — **S3c 选版**：基准版五要素 / 焊后口径横评
-- [web-uv-texture.md](references/web-uv-texture.md) — **UV/贴图路由**：整模 UV / 拆分件直接贴图两条路线 + 三道硬闸
-- [s4a-smart-uv.md](references/s4a-smart-uv.md) — **S4a 网页 UV（仅整模）**：展 UV→Save→导出 UV-only→本地 `uv_peek` 过闸
-- [s4a-uv-area-budget.md](references/s4a-uv-area-budget.md) — **UV 面积预算表 + 连通件渲染图**：选版时给用户看的"哪个部位会更清楚"
-- [s5a-texture-first.md](references/s5a-texture-first.md) — **S5a 网页贴图**：整模 UV 后 / 拆分件直接贴图；PBR / 分辨率 / 去光照
-- [export-naming.md](references/export-naming.md) — **导出归档命名（横切，不带号）**：规范 stem / 四处引用同步
-- [s4b-cloud-split.md](references/s4b-cloud-split.md) — **S4b 网页版技能卡**：智能拆分 → 部件补全 / 与 UV 互斥分支 / 口径待复核
-- [head-part-texture.md](references/head-part-texture.md) — **S4b-补 头部独立件**：脸糊的三因（碎壳 / 面积等比 / 脸太小）→ 头件单独出图的像素预算路线 + 目标件筛选
-- [u2-bind-pointer.md](references/u2-bind-pointer.md) — **已迁**：预算 / rigfit / 绑骨路线 / 形变归因 → [rig-binding/u2-bind-core](../rig-binding/references/u2-bind-core.md)
-- [tripo-rig-animation.md](references/tripo-rig-animation.md) — **已迁** → [rig-binding/route-tripo](../rig-binding/references/route-tripo.md)
-- [s5b-texture-patch.md](references/s5b-texture-patch.md) — UV 岛 / 贴图路线 / 烘焙 / 减面
-- [s6-delivery.md](references/s6-delivery.md) — deliver / 验收指针 / 多服饰 / 控制台
-- [doc-map.md](references/doc-map.md) — docs 全量按用途索引 + 编号段规则 + lint
+- [s3-inspection](references/s3-inspection.md) — S3 路由：白模体检 / 格式 / 选版三张卡怎么分
+- [web-uv-texture](references/web-uv-texture.md) — UV/贴图两条路线 + 三道硬闸（S4a/S4b 之上的一层）
+- [s4a-uv-area-budget](references/s4a-uv-area-budget.md) — UV 面积预算表：选版时给用户看「哪个部位会更清楚」
+- [viewcompare](references/viewcompare.md) — 对照图渲染（命令与参数的唯一维护处）
+- [visual-regression-probe](references/visual-regression-probe.md) — 改前改后同帧对比（候选，未固化、不设闸门）
+- [tutorial-map](references/tutorial-map.md) — docs 全集四层分级、已抽/待抽、只配当证据的

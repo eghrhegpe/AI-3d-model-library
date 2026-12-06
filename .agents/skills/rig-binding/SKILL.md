@@ -38,7 +38,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 怀疑读数不对 / 绿了但图难看 | 横切 | [false-green](references/false-green.md) |
 | 数字绿了但看着不对 / 想知道哪根骨在拖 | 横切 | [troubleshoot](references/troubleshoot.md)（audit→where→forensics 选择树） |
 
-## 五条主线命令
+## 主线命令（按阶段）
 
 ```
 # U1 绑定前检查（四件事，按此顺序）
@@ -47,17 +47,8 @@ python3 _rigcheck/run.py rigfit <obj|glb> --bones 150 --tier pc                 
 python3 _rigcheck/run.py splitgate <blend|glb>                                                  # 拆件形态 G1–G6
 python3 _rigcheck/run.py texprobe <blend>                                                       # 贴图在不在（MISSING 即止）
 
-# 部件级目视：说「这条腿没问题」之前必须先出部位图
-1. **一条命令**：`python _rigcheck\run.py limbprobe <绑定件>.blend --bone foot.L --deg 35 --tag footL`（`docs/1022`）。
-   出「静息 | 摆后 | 差异」三联图，左右腿同框同标尺，差异图按顶点位移上色。
-2. **取景必须是这一段**：`foot/toe` 只框脚，`shin/calf` 框小腿到脚，`thigh` 才整条腿。拿全身缩略图当验收图＝没验收。
-3. **空转要认**：输出 `MODE ctrl(...)` 是控制骨真带动；`RAW ... 空转(xx mm) → 改在 DEF-...` 说明控制层没通
-   （Rigify IK 时 FK 空转、DEF 被 COPY_TRANSFORMS 覆盖），这段的控制骨现在还不可用，按「不可用」处理。
-4. **控制层真空转就修它**：`blender -b 件.blend -P _rigcheck/ikfk_wire.py -- --out 新件.blend --bone foot.L`，
-   把成对 FK/IK 拷贝归一（FK=1、IK=0）并双模验证；修完再跑 limbprobe，`MODE ctrl` 才算通过。
-5. **`CONTAM` = 本腿之外的骨被带动**（`LIMB_CONTAM` 退 1）：先查是不是对侧/裙骨/约束串了，再继续。
-6. **`probe_deform` 对 Rigify 骨架常常整段 `blocked_by_constraints` 跳过**——只报毫米数不算通过，
-   它给的是数字读数，部位图给的是「到底长什么样」，两者都要。
+# 部位级目视（说「这条腿没问题」之前必须先出部位图）
+python3 _rigcheck/run.py limbprobe <绑定件>.blend --bone foot.L --deg 35 --tag footL
 
 # U2 骨与皮的包含关系：必须隔离，只量一个区间
 python3 _rigcheck/run.py cover --blend <blend> --radius 40 --isolate leg.L
@@ -71,6 +62,8 @@ python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py lim
 # S6 交付验收
 python3 _rigcheck/run.py deliver --poses <asset> && python3 _rigcheck/run.py shots --blend <blend>
 ```
+
+取景怎么框、`MODE ctrl` 与空转怎么读、`CONTAM` 怎么办——见 [limb-probe](references/limb-probe.md)。
 
 Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 
