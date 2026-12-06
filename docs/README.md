@@ -358,8 +358,9 @@
 | [`1037-run_py_except_audit_2026-12-06.md`](1037-run_py_except_audit_2026-12-06.md) | `_run_archived_plan` 遇到坏 `asset.json` 时 `continue`，把「这道闸没核过」印成「未执行 0」；`known_limits` 读不出时打印效果与「没有限制」完全一样；`_run_check` 又把单项的 2（拒绝执行）压成 1。… | 证据 | 本机实测（`TestArchivedPlanRefusal` 4 条 + 真树 147 条账 0 未执行） | 已落地 |
 | [`1038-viewer_uv_texture_bad_2026-12-06.md`](1038-viewer_uv_texture_bad_2026-12-06.md) | `_uvreports` / `_texreports` 逐份 `except: pass`，全坏时返回 `reports: []`——前端只在 `error` 非空时才画红条，于是「读数全坏」与「没有读数」在页面上完全同形；现在全坏时把 `error` 写上，部分坏时保留好读数、只落 stderr。 | 证据 | 本机实测（`TestViewerReportsAllBad` 3 条） | 已落地 |
 | [`1039-dirs_cache_poison_2026-12-06.md`](1039-dirs_cache_poison_2026-12-06.md) | `_asset_dir_names()` 读 `status.json` 失败时把空表**写进 60s 缓存**——一次半截写盘就让接下来一分钟的 `/api/datasources`、`/api/intake` 把每份读数判成「无归属」（页面显示「其他资产」），且 status.json 修好也不自愈；… | 证据 | 本机实测（`TestAssetDirNamesCache` 3 条） | 已落地 |
-| **合计** | 306 篇 | 现役 108 · 证据 196 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=306 -->
+| [`1040-partmap_broken_reads_2026-12-06.md`](1040-partmap_broken_reads_2026-12-06.md) | 分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。… | 证据 | 本机实测（`TestPartmapBrokenReads` 4 条） | 已落地 |
+| **合计** | 307 篇 | 现役 108 · 证据 197 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=307 -->
 <!-- /auto -->
 
 ## 按用途读
