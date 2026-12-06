@@ -223,6 +223,42 @@ UV 逐 loop 照搬、材质槽与 `material_index` 照搬、顶点组权重按�
 
 **环境注记同 §九**：本机无 Blender 可执行文件，`run.py partsplit` 起不来，实际是 `bpy` 直驱。
 
+### 十·补：数字之外的看法（`pose_shot`）与「到底还耦不耦合」
+
+`pose_render` 只会切 action 帧，而链骨自摆这类姿态**没有 action**。补了
+`_rigcheck/pose_shot.py`（Workbench + OBJECT 配色：头发橙、头壳蓝、其余灰——
+单图集只有 1 个材质，靠材质根本分不出哪块是头发）：
+
+```
+blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
+    --poses "head:y:30;DEF-hair_long_L_01_02:x:25+DEF-hair_long_R_01_02:x:25" \
+    --views side,front [--close hair_long,head]
+```
+首列恒为 `rest`，行=视角、列=状态，一次出 `{tag}_sheet.png`；所有状态共用同一取景（否则位移被缩放骗）。
+
+**耦合矩阵**（丛雨私服 48 件，各列 = 该组件的最大位移 mm；每行一次单独摆骨）：
+
+| 动作 | 头发 | 头壳 | 左腿 | 躯干 |
+|---|---|---|---|---|
+| `head` 扭转 30° | **139.5** | 53.5 | 0.0 | 0.0 |
+| `neck` 前屈 30° | **0.0** | 15.3 | 0.0 | 1.9 |
+| `spine_fk.002` 扭 30° | 5.3 | 28.7 | 87.4 | 83.6 |
+| `spine_fk` 扭 30° | 0.0 | 0.0 | 115.2 | 57.2 |
+| `upper_arm_fk.L` 抬 30° | **0.0** | 3.5 | 142.2 | 11.3 |
+| `thigh_fk.L` 抬 30° | **0.0** | 0.0 | 278.8 | 8.2 |
+
+结论三条：
+
+1. **头发与腿/臂彻底解耦**（0.0 mm，六行里三次），拆件 + 收权这一步是真的到位了；
+2. **头发与头刚性从属**：链骨是 `DEF-spine.006` 的子骨，头转多少头发转多少（139.5 是弧长，不是耦合错误）；
+3. **头发与颈：不耦合，而这是缺陷**——`neck` 前屈/扭转/侧倾 30°，`DEF-spine.006` 转动 **0.00°**
+   （`neck` 只带动 `DEF-spine.005`），于是头壳被 `spine.005` 权重带走 15.3 mm、头发 0.0 mm，
+   头从头发里"抽走"。**原资产 `congyu_sym_animated.blend` 同测同样是 0.00°**——拆件没引入这条，
+   是生成侧 rig 把 head 控件挂在 `MCH-ROT-head` 下、没继承 neck 的结果。
+
+图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）。
+下一步要么修 rig 让 head 控件的父链吃到 neck，要么按 §十·边界 1 抄头壳权重（只能减缝，治不了源）。
+
 ## 复现 / 引用
 
 ```powershell
