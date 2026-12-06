@@ -48,6 +48,14 @@ docs/799 的优先级表里，`long_shell_chain`（P0）、`glb_export`（P2）�
 `可疑件`/`贴图尺寸`/`[long_shell]`。`test_digest_tokens_still_present_in_probe_sources` 立刻抓到——
 它的存在意义正是「摘要静默断掉」不许发生。已改为真实 token。
 
+**③ 五处 `SystemExit(字符串)`（rc=1 假绿）。** 上一轮把这 5 件（`fbx_to_obj`/`glb_texture_peek`/`glb_uv_peek`/`part_peek`×2）
+登记进 `TOOLS` 之后，`toollint/exit-code` 才第一次扫到它们：`SystemExit("...")` 的退出码是 1，
+而 `run.py` 只拦 rc≥2，下游会把"读失败"当警告吞掉。已一律改成 `print(..., file=sys.stderr)` + `SystemExit(2)`，实测 rc=2。
+
+**④ `guard` 的 tools 摘要读错行。** `_last_line()` 取 toollint 最后一行，正好是分项名
+`toollint/hardcoded-asset-name：新增 0 / 冻结 45`——PASS 时也像这条检查挂了。
+toollint 末尾补一行总判词 `toollint：OK|FAIL`，现在 guard 摘要是 `toollint：OK`。
+
 ## 四、计数（12-06 收尾）
 
 - `toollint/index：278 个脚本（工具 66 / 独立 85 / 库 54 / 测试 73）/ 未挂 0 / 临时 0`
