@@ -3,7 +3,7 @@
 > 一句话：参考图页原来一次拉 5.93MB 原图，模型页每次现算 4.13MB JSON；四刀都不改判据，实测参考图 5.93MB → 96KB、UV 几何 0.99s → 0.005s。
 > 服役：现役
 > 来源：用户「查看器用的代码性能如何，别告诉我加载预览图还不如加载模型」；`viewer_serve._uv_mesh` / `renderRefImg()` 实测。
-> 状态：2026-12-06 落地；`TestViewerPayloadPerf` 5 条 + `TestUvPbrCompanion` 3 条通过。
+> 状态：2026-12-06 落地；`TestViewerPayloadPerf` 6 条 + `TestUvPbrCompanion` 3 条通过。后续 compact 几何见第五节。
 
 ## 一、先量，再改
 
@@ -60,3 +60,25 @@ UV 判读页同件 2K 私服：
 - `TestUvPbrCompanion`：3 条既有 PBR 测试全过；`_uv_mesh` 返回 dict 的脚本直调路径不变。
 - `viewer_serve.py` `py_compile`、`app.js`/`stage3d.js`/`uv3d.js` `node --check` 通过；临时服务 8199 实测 `/api/thumb` 200 `image/webp`、`/api/uvmesh` 两次 4,132,163 bytes 全同。
 - 边界：缩略图首次仍需 Pillow 解码/编码（单张约 0.15s，10 张并发由线程分担）；无 Pillow 时 `/api/thumb` 回 500，前端退回原图；GLB 同路径覆盖能立即失效；「同 stem 新增另一个更优 GLB、旧路径仍在」不会自动切换（需重启/清缓存），也不做目录级全树指纹。
+
+## 五、续刀：compact 几何与 UV 静止停帧（12-06 晚）
+
+四刀之后 `/api/uvmesh` 的 **4.13MB JSON** 仍是判读页最大的单笔传输。继续压它，不动判据、不动 `_uv_mesh()` 的 dict 语义：
+
+- **`?compact=1`**：`positions/uvs/indices` 改小端 Float32/Uint32 + base64；字段 `encoding="f32b64"`、`positions_b64`、`uvs_b64`、`indices_b64`。旧客户端不传 `compact` 仍拿原数组。
+- 缓存键从 `(adir, stem)` 改成 `(adir, stem, bool(compact))`，两种格式各自缓存，互不串味。
+- 前端 `uv3d.js` 的 `normalizeMeshData()` 在 `atob` 后直接建 `Float32Array/Uint32Array`，`uv.js` 判读页 URL 追加 `&compact=1`。
+- `uv3d.js` 的 rAF 增加 `dirty`：`controls.update()` 返回未移动且场景未脏时连 `renderer.render()` 都不调；换几何、换标记、换选中岛、贴图异步到达、resize 都会置脏。
+
+实测（同件 2K 私服，本机 HTTP）：
+
+| 项 | 原数组 | compact |
+|---|---:|---:|
+| `/api/uvmesh` 响应 | 4,132,163 B | **1,760,303 B（-57.4%）** |
+| 首请求（含冷查找，波动大） | 0.86s | **0.24s** |
+| `_compact_uv_mesh` 编码 | `json.dumps` 52ms | **4ms**（编码后还要 dumps，但总量更小） |
+| 顶点 / 三角读数 | 33,263 / 54,465 | **33,263 / 54,465** |
+
+验证：`TestViewerPayloadPerf` 新增 compact 体积/字段/读数 1 条、UV 静止停帧与前端 compact URL 静态契约 1 条；全量 `test_regression` 324 条中 323 过，唯一失败仍是既有的 `bind_views.py:'SHEET'` guardrail，与本次改动无关。
+
+边界：compact 只服务判读页 three，脚本/旧页面仍走原数组；base64 有约 33% 文本膨胀，但比十进制 JSON 小；没有做二进制 `application/octet-stream` 端点，因为当前 1.76MB 已够用，再上二进制会把「旧客户端兼容」也一起换掉。
