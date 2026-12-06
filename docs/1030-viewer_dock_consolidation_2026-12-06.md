@@ -79,9 +79,21 @@
 - CSS 新增 `.uv3d-modes` 小胶囊样式，保持工具条高度不变。
 - 实测：借 UV 阶段（面积预览）时 `setVMode('clay')` → `input[value=clay]` 选中、`#uv3dClay.on`；点击 `#uv3dDensity` label → 选中切到 `uvdensity`、`.on` 跟随。
 
-## 九、边界
+## 九、UV 密度预览入口：`registered` 过滤是误判（同日）
+
+上一轮把入口打不开归到「资产没登记」，继续查后真正原因是候选筛选多了一道 `registered`：
+
+- `partmap.variants` 里明明有 `寝衣装/…/智能UV/朝武芳乃-居家服-v4_副本.obj`、`私服/…/智能UV/朝武芳乃-私服-v4-uv.obj`，但它们的 `registered=false`——`registered` 只表示有没有 `_parts.json` 分件读数，不代表 OBJ 不可画。
+- `openUVDensityPreview` 先 `filter(v => v.registered && !v.broken)`，把这些智能 UV 件全部排掉，后面自然找不到 `uvObj`，函数静默 `return`，按钮点了没反应。
+- 改为只要求「未损坏的 OBJ」，不要求分件读数；`registered` 仍留给变体页/分件表，不再当 3D 预览的前置条件。
+- 候选选择抽成 `js/uv_preview.js` 的 `pickUvPreviewVariant(variants, outfit, genDir)`：先按生成源、再按服装收窄；服装无匹配时退回该生成源，不跨归属借件；优先级为 `智能UV/` 目录 > 路径段含 uv > 文件名含 uv。
+- 失败不再静默：无资产 / 变体清单失败 / 无 OBJ / 无智能 UV 件 / 3D 读数加载失败 / 视口被占用，分别给 toast。
+- 新增 `js/uv_preview.test.mjs` 8 条断言，锁住「registered=false 仍可选」「不跨生成源/服装借件」「智能UV 优先」「损坏/GLB 排除」。
+- 实测：朝武芳乃判读页点「3D 密度预览」→ `#uv3dHost` 打开，标题 `朝武芳乃-私服-v4-uv`，`29,807 面 · 40,117 vt`，`uvdensity` 选中；方向键从 UV 密度切到素模、点击再切回，`.on` 与 `checked` 同步。
+
+## 十、边界
 
 - 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
-- UV 判读/UV 密度/UV 壳色/动作的 3D 工具条不变：它们本来就贴在看板上，且 UV 判读是独立 canvas。
+- UV 判读仍是独立 canvas，工具条贴在看板上；本轮只把其中「素模 / UV 密度」收成 radio，UV 壳色与动作页工具条未动。
 - dock 浮在视口右上角，展开时会盖住一块模型；这是「控件不占列表高度」的代价，默认收起。窄屏仍可能挡视线，后续可做可拖拽或记忆展开状态。
 - 两页目前是同一套 CSS 类 + 同一个接线函数，但 HTML 仍各写一份；要抽成 Web Component 还需把 `vModes`/`dmode` 两套状态机进一步同构，属于下一步。
