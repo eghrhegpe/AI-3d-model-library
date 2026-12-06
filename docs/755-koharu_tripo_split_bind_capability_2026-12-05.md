@@ -412,7 +412,7 @@ python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成
 python _rigcheck\glb_gate.py <导出glb>
 blender -b --python _rigcheck\glb_probe.py -- --glb <导出glb> --out r.json --poses
 # 废案骨坐标诊断（bone_dump）
-blender -b <废案blend> --python _rigcheck\bone_dump.py -- --out bones.json --step 8 --deform-only 1
+blender -b <废案blend> --python _rigcheck\legacy\bone_dump.py -- --out bones.json --step 8 --deform-only 1
 ```
 
 证据指针：`docs/502`（refit 补手指）· `docs/503`（帧错位）· `docs/603`（无手指死结）· `docs/1003` §四/五（拆件绑定四路 + 长壳三件套）· `docs/117`（莲 103 件 heat 全链）。

@@ -62,7 +62,7 @@ blender -b .work/arp73/<arm>.blend --python .work/arp73/finger_check.py
 ```
 
 ARP 无头两处坑本轮实测确认（`overlay` / `reset_all_controllers`），补丁落 `.work/arp73/patch_arp.py`
-（等价 `_rigcheck/arp_headless_patch.py`，适配本机 `auto_rig_pro-master` 目录名）。
+（等价 `_rigcheck/legacy/arp_headless_patch.py`，适配本机 `auto_rig_pro-master` 目录名）。
 ARP 本机 human 预设**只有 `spine_01/02` 两根参考骨、没有 `spine_03`**，且带权重的只有 29 根（无手指）——
 后者是 A1 手指链死的直接原因。
 

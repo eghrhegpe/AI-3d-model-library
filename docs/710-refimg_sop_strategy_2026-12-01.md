@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | **S0-a 立绘合规** | 原图归档到 `原始立绘/`，不直喂 | PIL 转 PNG | 原立绘姿势（双手交叠）不能进生成端 | 源文件留档，502×1450 可；姿势错必炼 |
 | **S0-b 一次出三视图** | **一张图里同时画 front/side/back** | ImageGen 图生图，`image1`=立绘，`size=1536x1024`，`input_fidelity=high` | **三视图拼图指令依从性高于逐张炼**：三格同角色/同服装/同大小，视角不会漂移；提示词写 `LEFT third = front, CENTER third = strict 90-degree side profile, RIGHT third = back` | 三格必须同角色同大小、彼此不重叠；见 §二完整提示词 |
-| **S0-c 裁单图** | 找全白间隙列 → 三等分裁 → pad 方版 | PIL：列非白像素计数找低谷 → `crop` → pad 1024² 白底；或 `blender -b -P _rigcheck/crop_turnaround.py -- --sheet ... --split x1,x2` | 本轮切分点 x=591/964（间隙 562–620、930–998）；**别手猜三等分**，按实际间隙切 | 裁完每格仍完整、不切到手指/脚 |
+| **S0-c 裁单图** | 找全白间隙列 → 三等分裁 → pad 方版 | PIL：列非白像素计数找低谷 → `crop` → pad 1024² 白底；或 `blender -b -P _rigcheck/legacy/crop_turnaround.py -- --sheet ... --split x1,x2` | 本轮切分点 x=591/964（间隙 562–620、930–998）；**别手猜三等分**，按实际间隙切 | 裁完每格仍完整、不切到手指/脚 |
 | **S0-d 分区核读** ⭐**新规则** | 每张裁图分**上半身/下半身**两段核 | 人工/ViewImage，按 §三检查表逐项打勾 | 上半身看姿势与部件分离，下半身看裙/袜/鞋完整；**两段都过才算这张图可用** | 任一段 FAIL → 回 S0-b 重出整张拼图（不要只补一张，会丢同源性） |
 | **S0-e 水印核查** | 每张右下角像素判定 | PIL：`crop((w*.7,h*.9,w,h))` 数非白像素 | 0 = 干净；个位数边缘像素 = 抗锯齿噪声（`docs/708` 有例） | 有 `AI生成 WORKBUDDY` 文字 = 克隆背景覆盖后再用（`docs/502` §26） |
 | **S0-f 落盘登记** | 固定槽位 + refs 登记 | 拷入 `views/{front,right,back,tpose}.png`；`sheet.png` 存原始拼图；**精确 merge** `refs.outfits.<服装>.views` | **不能用 `manifest.py --ref-view`**——实测洗 `bind`/`files`/`rig`/`checks`（§四） | 语义 diff 只多 refs 段；`run.py layout .` 0 硬违规 |
