@@ -23,6 +23,11 @@ agent_created: true
 成品区台账与 Release 成品、绑定石山各自独立仓。改脚本要在 `_rigcheck/` 单独 commit。
 详见 [硬规矩](references/hard-rules.md)。
 
+**认源（2026-12-06 起硬规矩）**：找生成原件先读 `asset.json.files.gen_obj`；目录首件只作线索。
+`贴图生成*` 是最终生成源，`智能网格` 只是白模归档，`绑定工作区` 只作交付/对照；`gen_obj` 还指智能网格
+而贴图生成有同版件时先改指针（`GEN_PTR_STALE`），再开绑/重导。完整顺序见
+[硬规矩](references/hard-rules.md) §认源顺序。
+
 **写/提交任何模型字节前先读仓库根 `REPO_MAP.md`**：六仓落点表一字不差按它选；工程源只认
 成品区的 `.blend`，glb 是从 blend 重建的派生产物不入库，模型放主仓必被 `.gitignore` 吃掉。
 云端 AI 生成完模型提交进不去，九成是落错仓——提交前跑 `git check-ignore -v <路径>` 自检。

@@ -37,6 +37,7 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
 | 这个坑踩过没、当时怎么判的 | `docs/README.md` 索引 → `docs/001` / `docs/149` 闸门与死路总表 |
 | 全树现状（不开 Blender） | `python _rigcheck/run.py status`；单件 `run.py brief . --asset X` |
+| 这个坑是不是已知、至今没修 | `docs/critiques/README.md`（锐评台账，机读 `_rigcheck/reports/critique/ledger.json`，`run.py critique`） |
 
 ## 写法规矩
 
