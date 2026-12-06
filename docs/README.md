@@ -423,10 +423,11 @@
 | [`1067-voxelbind_feasibility_2026-12-06.md`](1067-voxelbind_feasibility_2026-12-06.md) | **把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），… | 证据 | `verU2/02_reheat.blend` 真跑（Blender 5.2.5），脚本与 4 份读数在 `_rigcheck/papers/` | 12-06 建；单资产单参数，未做参数搜索 |
 | [`1068-viewer_request_races_abort_2026-12-06.md`](1068-viewer_request_races_abort_2026-12-06.md) | **`refreshStat`、`metasFresh`、`loadIntake` 都加了请求代次；`switchData` 现在会 abort 上一条大 defect JSON；`/api/refimgs` 返回 `{}` 时不再读 `g.auth` 抛 TypeError**。… | 现役 | 用户「继续」（接 docs/1062 的缓存代次） | 2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1071-viewer_force_refresh_nonblocking_2026-12-06.md`](1071-viewer_force_refresh_nonblocking_2026-12-06.md) | **`/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。 | 现役 | 用户「继续」（接 docs/1059 的 status SWR / docs/1068 的请求代次） | 2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1072-viewer_status_cache_flush_2026-12-06.md`](1072-viewer_status_cache_flush_2026-12-06.md) | **`run.py status` 失败且 `status.json` 没变时，不再调用 `_invalidate_status_derived()`；只有文件签名（mtime_ns/size/inode）真的变了才清 `_DIRS_CACHE` 和 `_INTAKE_CACHE`**。… | 现役 | 用户「端口交互还有优化吗」（接 docs/1071 的 force 非阻塞） | 2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1090-换义表由指标派生_2026-12-06.md`](1090-换义表由指标派生_2026-12-06.md) | `part_peek._METRICS` 每条指标多一列 `since`（从哪一版起是现在这个含义），`SEMANTIC_REVS` 由它派生、不再手抄；`uv_peek` 补同一套 `UV_SEMANTIC_REVS`，UV 岛数的旧读数也分「旧」与「不可比」。 | 现役 | docs/1091 的下一步（换义表靠纪律登记，迟早漏） | 2026-12-06 落地；`test_freshness_states` 18 项、回归 335 项全过 |
 | [`1091-读数新鲜度分换义_2026-12-06.md`](1091-读数新鲜度分换义_2026-12-06.md) | `readout_freshness` 原来只有 `rev_skew`（旧判据），现在拆出 `rev_retyped`——当两版之间发生过指标换义（r2 把 `sheet` 从体积改成厚度），那份读数不是"旧"，是**不可比**。 | 现役 | docs/1058 落地后，页面上 4 类原因都挤在一个 `rev_skew` 标签里 | 2026-12-06 落地；`test_freshness_states` 11 项、回归 335 项全过 |
-| **合计** | 371 篇 | 现役 164 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=371 -->
+| **合计** | 372 篇 | 现役 165 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=372 -->
 <!-- /auto -->
 
 ## 按用途读
