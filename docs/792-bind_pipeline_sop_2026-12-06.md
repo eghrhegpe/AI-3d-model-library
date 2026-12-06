@@ -1,7 +1,7 @@
 > 一句话：**把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览
 > 服役：现役
 > 来源：本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate`
-> 状态：12-06 建
+> 状态：12-06 建；同日更正：U1 由「拆件验收」扩为「绑定前检查」（白模体检 / 绑前适配 / 拆件形态 / 贴图在位），阶段表与「不许」表同步换 U 号
 
 # 792 · 绑骨流水线 SOP（阶段、门禁、任务卡）
 
@@ -13,11 +13,11 @@
 | 阶段 | 入口条件 | 唯一命令 | 判词 | 产物 | 失败回退 |
 |---|---|---|---|---|---|
 | **S1 素材** | 有 tripo 生成件 | `run.py where <path>` / `run.py gate` | 有无 asset.json | 素材清单 | 回生成端 |
-| **S2 拆件** | 已有 asset.json | `run.py splitgate <blend>` | `SPLIT_PASS` / `SPLIT_FAIL` | 分件 blend | 按 1003 两条理由重拆（材质分区、长壳自建骨链） |
-| **S3 绑骨** | S2 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 S2（拓扑错，绑了也白绑） |
-| **S4 权重** | S3 完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` | 隔离后 n>0 且 cover≥0.9；LEAK<10% | 权重 | 骨偏 → 重排骨；真缺 → 回生成端 |
-| **S5 动作** | S4 通过 | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
-| **S6 交付** | S5 通过 | `run.py deliver --poses` + `run.py shots` | glb_gate PASS + 图能看（791） | GLB + 连拍 | 图不过回到 S4/S5 |
+| **U1 绑定前检查** | 已有 asset.json | `s3gate --bind-intent bind` → `rigfit` → `splitgate` → `texprobe` | 白模 `PASS/PASS_WITH_LIMITS/BLOCKED`；拆件 `SPLIT_PASS/SPLIT_FAIL`；贴图 `OK/MISSING` | 分件 blend + `checks.s3gate` 证据 | 白模 BLOCKED → 回生成端；拆件 FAIL → 按 1003 两条理由重拆；贴图 MISSING → 先补贴图 |
+| **U2 绑骨** | U1 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 U1（拓扑错，绑了也白绑） |
+| **U2 绑权** | U2 绑骨完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` | 隔离后 n>0 且 cover≥0.9；LEAK<10% | 权重 | 骨偏 → 重排骨；真缺 → 回生成端 |
+| **U3/U4 动作** | U2 绑权通过 | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
+| **S6 交付** | U3/U4 通过 | `run.py deliver --poses` + `run.py shots` | glb_gate PASS + 图能看（791） | GLB + 连拍 | 图不过回到 U2 绑权 / U3-U4 动作 |
 
 **不许跳阶段。** 本轮三次教训都来自跳阶段：拆件没过就绑（权重只能跨骨分食）、骨长错了就做动作（脚插地）、权重没隔离就判缺件（镜像出第三条腿）。
 
@@ -31,7 +31,7 @@ python3 _rigcheck/run.py task --all
 输出：
 
 ```
-■ 千恋万花-丛雨  →  S2 拆件
+■ 千恋万花-丛雨  →  U1 绑定前检查
   卡在：拆件门禁 SPLIT_FAIL：只读了 split 读数（未跑 splitgate）
   下一步：python3 _rigcheck/run.py splitgate <blend>   # 六条判据 G1–G6
   验收：splitgate → SPLIT_PASS 后再进绑骨
@@ -52,11 +52,11 @@ python3 _rigcheck/run.py task --all
 
 | 阶段 | 不许 |
 |---|---|
-| S2 | 不许为「看起来精致」拆成 100+ 件（1003 已明确反对） |
-| S3 | 不许在已绑资产上焊拓扑（会把不同骨同步变形，撕） |
-| S4 | 不许全网格判缺件（必须 `--isolate`，隐藏件不参与） |
-| S4 | 不许用骨长×0.6 当半径判细肢体（355mm 骨会顶到 110mm 上限） |
-| S5 | 不许在骨长改动后复用旧动作 |
+| U1 | 不许为「看起来精致」拆成 100+ 件（1003 已明确反对）；不许跳过 `s3gate` 直接谈拆件 |
+| U2 | 不许在已绑资产上焊拓扑（会把不同骨同步变形，撕） |
+| U2 | 不许全网格判缺件（必须 `--isolate`，隐藏件不参与） |
+| U2 | 不许用骨长×0.6 当半径判细肢体（355mm 骨会顶到 110mm 上限） |
+| U3/U4 | 不许在骨长改动后复用旧动作 |
 | S6 | 不许只看 `PASS` 不看图（791 六项判定） |
 
 ## 五、已知缺口（下一轮补）

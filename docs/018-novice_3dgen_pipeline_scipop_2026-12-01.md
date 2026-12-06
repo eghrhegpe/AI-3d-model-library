@@ -125,7 +125,7 @@ AI 从一张正面立绘猜三维，背面和细小结构经常整个不存在�
 | 同壳剥不开的撕裂带 | 局部权重平滑（不动拓扑不动骨） | `docs/176` |
 | 骨架是坏的但权重是好的 | **只搬权重回自己的骨架**，别换骨架 | 最坏撕裂 92.7→46.8 mm、超线边 1,674→390（`docs/100` §十） |
 | 贴图碎成上百张小图（性能差） | 打包成单图集：draw call 103→1 | `docs/702` |
-| 单网格白模没有 UV | **S3.5a 网页 Smart UV → Save → 导出 UV-only GLB/OBJ → 本地读数过闸**（拆分件不展 UV，直接 S3.5b） | 3d-asset-pipeline skill `s3.5-uv`、`docs/730` |
+| 单网格白模没有 UV | **S4a 网页 Smart UV → Save → 导出 UV-only GLB/OBJ → 本地读数过闸**（拆分件不展 UV，直接 S5a） | 3d-asset-pipeline skill `s4a-smart-uv`、`docs/730` |
 
 ### 两边都不许碰（接受限制）
 

@@ -5,7 +5,7 @@
 
 
 > 一句话：把右腿（`thigh/shin/foot/toe` 轴 55mm 内，1,429 顶点 / 2,355 面）镜像到左侧，`shin.L` 0.42→**1.00**、`foot.L` 0.42→**1.00**，EXPOSED 从 9 降到 **6**；剩下 6 根里 4 根是前臂（本件两侧都只有几十点）、2 根是躯干（被前襟半包，可接受）。
-> 服役：现役
+> 服役：证据
 > 来源：本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror_leg.py`，产物 `/tmp/sl/congyu_self_leg.blend`）
 > 状态：现役
 > 2026-12-05

@@ -28,6 +28,7 @@
 - `split_audit.py` 只做三件事：调 `probe_blend()`、补一个 `named_parts`（部位词计数）、落 JSON；
 - `status_scan` 的拆件拦截改为 `SPLIT_FAIL → SPLIT_BLOCKED`，旧档 `MONOLITH` 仍兼容；
 - `test_split_audit` 改成**去重守卫**：源码里不许再出现 `MIN_PARTS` / `MAX_VERT_SHARE` / `MIN_MATERIALS` / `MAX_TRI_SHARE`，也不许把旧三档写进字符串字面量。
+- **归因（12-06 增补，`discrim_power`）**：只留一个判据还差一步——G1 成立时 G2/G3/G4/G6 是同一事实的四种说法。13/15 件盘上 GLB 的 ERROR 集合一字不差（G1,G2,G3,G6,G4），所以下游降 `INFO` + `cause: "G1"`，`stats.errors` 只数独立失因；判词与退出码不动（`SPLIT_FAIL` / rc=1）。见 `1018` 判定口径。
 
 四件重测（全部 `SPLIT_FAIL`）：
 
@@ -56,3 +57,13 @@
 - `AGENTS.md` 与 `docs/1019` 有另一会话的未提交改动，本次没碰；
 - `reports/split` 仍是快照，`STALE_FREEZE` 未覆盖；
 - 骨架对称、骨长/尺度比仍无命令。
+
+## 五、status 性能（12-06 后续）
+
+发现层是单源的（`_mesh_files` = `_mesh_files_by_outfit` 的 flatten），代价是**同一资产目录被反复走盘**：12 件资产 × 多个后缀 × 被 flatten 再走一遍，实测 36 次整树遍历。改成 `_walk_files()` —— **每个资产目录一次 `os.walk`、按后缀分桶**，走完再按路径分类（服装层只进 `生成源*`、其他目录只看一层、`_split` 整棵不剪枝见 R19）。
+
+读数：`status` 11.1s → 8.3s（上一轮子树缓存）→ **5.4s**；`brief --asset` 2.4s → 0.95s；`brief` 无参 0.41s → 0.38s。输出逐字未变（真树 12 件 × `.obj/.blend/.glb` 发现结果逐文件对比 0 差异；`status`/`brief` 三条路径输出 diff 为空；`test_variant_scan` 8/8 守脏结构口径）。
+
+守护改成两条红例：`scan_tree` 不清 `_WALK` → FAIL；三次发现调用走盘次数 ≠ 1 → FAIL。顺带修掉 `test_status_split.py` 结尾 `PASS 12 项` 是手写的死数字（实算后为 19 项）。
+
+**修订（同日）**：首版把「走完再按路径分类」写成了两份规则——剪枝一处、归属一处，且服装层身份靠「同后缀文件出现在哪些子目录」反推。服装层里只有 `参考图`、`生成源` 为空时反推落空，层根散件被当普通目录收进来（旧实现 `[]` / 首版 `['服装甲/散件.obj']`）。改成**边走边定组**：进入视野即归属，`_WALK` 存 `{后缀: [(组, 路径)]}`，`_mesh_files` / `_mesh_files_by_outfit` 退化为同一趟结果的两个视角；判据抽成 `_is_outfit_names`，`_is_outfit_dir` 共用。`test_variant_scan` 加 case I（空生成源服装层，期望 0），判据失效时实测 0→1 变红。

@@ -1,7 +1,7 @@
 # 756 · 查看器闸门跨平台化：硬编码 Edge → 浏览器发现 + 依赖缺口显式化（12-05）
 
 > 一句话：`cdp_harness.py` 的浏览器路径写死 Windows Edge 绝对路径——换任何非 Windows 机器，`viewer_contract_check` / `viewer_a11y_check` 及 11 份出图脚本在**启动那一刻**就 `FileNotFound`，闸门成了「只有原作者那台机器能跑」；本条改成四源发现（env > PATH > 安装位 > 可操作报错），并把 three vendor 依赖、WebGL 软渲两条隐性前提摆到台面上，CI 里真跑起来
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（Linux + chromium 141 + three 0.187.0 + swiftshader：`--boot-only` 4/4 绿；回归 156/156 OK；`defect_viewer/js/*.test.mjs` 6 件在 node 22 全绿）
 > 状态：12-05 建
 

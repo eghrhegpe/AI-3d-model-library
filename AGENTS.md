@@ -7,21 +7,21 @@
 
 | 层 | 位置 | 装什么 | 不装什么 |
 |---|---|---|---|
-| **操作（唯一）** | `.agents/skills/3d-asset-pipeline/`、`rig-binding/` | 阶段判定、一条命令、判据阈值、闸门清单、SOP | 试验叙事、读数快照 |
+| **操作（唯一）** | `.agents/skills/3d-asset-pipeline/`、`rig-binding/`、`scope-grill/` | 阶段判定、一条命令、判据阈值、闸门清单、SOP | 试验叙事、读数快照 |
 | **证据** | `docs/`（索引 `docs/README.md`） | why、A/B 对照、决策 ADR、逐资产验收 | 操作步骤（只在被 reference 引用时出现） |
 | **红线** | 本文件（≤70 行，`run.py entrycheck` 卡） | 违反即停的 10 条 + 入口路由 | 长表格、教程、历史 |
 
-skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files .agents` 34 件全入库）。
+skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files .agents` 列全部条目——数量不写死，会漂）。
 
 **开工第一读**：`SKILL.md` 判阶段 → 对应 `references/*.md` → 需要证据再跳 `docs/`。
 
 ## 十条红线（违反即回滚，细节全在 skill）
 
-1. **带坏底模不往下走**：生成件有缺陷 → 让用户局部重绘，不带着绑骨。
-2. **已绑权重禁止焊**：先查权重，有权重不许动拓扑（`docs/1004`）。
-3. **预算门禁**：面数 PC ≤8 万、骨数按 `rigcheck_util.BUDGET_TIERS`，不过不许开绑。
+1. **底模先干净再往下**：生成件有缺陷 → 让用户局部重绘，修好再进绑定。
+2. **已绑权重的资产拓扑冻结**：先查权重；有权重就只改骨与权重（`docs/1004`）。
+3. **预算门禁**：面数与骨数按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest），过门禁才开绑。
 4. **数值只认 `blender -b` + GLB**：`.blend` 视口 ≠ 引擎；交付数字只认 `glb_probe --out`。
-5. **白模只放行到分支**：A 整模 UV→贴图 / B 拆分→直接贴图，二选一，禁止直接进绑骨。
+5. **白模只放行到分支**：A 整模 UV→贴图 / B 拆分→直接贴图，二选一；进绑骨前先定分支。
 6. **拆分形态是出口硬条件**：绑定件与成品都要过 `run.py splitgate`（G1–G6，`docs/1018`）。
 7. **选版说「基准版」不说「最优」**：读数 + 可复核命令 + 留局部重绘出口。
 8. **六仓分治**：模型字节只进资源区/成品区；主仓只收 `*.md`；glb 是派生产物不入库。
@@ -32,11 +32,13 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 
 | 我要… | 去哪 |
 |---|---|
+| 这活做不做、值不值、退路在哪、口径该问谁 | `.agents/skills/scope-grill/SKILL.md`（四问 D1–D4 + 反问归属 D5） |
 | 判断这活现在处于哪一步、跑哪条命令 | `.agents/skills/3d-asset-pipeline/SKILL.md` 阶段决策表 |
-| 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md` + `references/gates.md` |
+| 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md`（八条硬闸 + 阶段决策表） |
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
 | 这个坑踩过没、当时怎么判的 | `docs/README.md` 索引 → `docs/001` / `docs/149` 闸门与死路总表 |
 | 全树现状（不开 Blender） | `python _rigcheck/run.py status`；单件 `run.py brief . --asset X` |
+| 这个坑是不是已知、至今没修 | `docs/critiques/README.md`（锐评台账，机读 `_rigcheck/reports/critique/ledger.json`，`run.py critique`） |
 
 ## 写法规矩
 

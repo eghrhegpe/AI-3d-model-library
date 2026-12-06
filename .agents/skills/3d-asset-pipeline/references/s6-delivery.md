@@ -14,8 +14,8 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 ## asset.json 指针（别被洗掉）
 
 - `files.blend/glb` + sha：交付本体；`known_limits`：已知限制（重跑会洗，必须 `--note` 带）。
-- `files.gen_version/gen_fbx/gen_obj/gen_outfit`：生成源基准版指针（docs/714/717）；
-  `status_scan` 验存在（`GEN_SRC_MISSING` 红旗），`manifest` 整份重建时保留 `gen_*` 键。
+- `files.gen_version/gen_obj/gen_outfit`：生成源基准版指针（docs/714/717）；`gen_fbx` 只在有最终 FBX 时补，不指智能网格白模。
+  `status_scan` 验存在（`GEN_SRC_MISSING` 红旗）并拦「gen_obj 仍指智能网格」的旧指针（`GEN_PTR_STALE` 黄旗）；`manifest` 整份重建时保留 `gen_*` 键。
 - `refs.outfits.<服装>`：每套服装的 character_art + views 五槽位；主服装在顶层 `refs.character_art`。
 - **状态词规范**：选版写「基准版」不写「最优/最终」（docs/148/717）。
 
@@ -33,6 +33,14 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 第二套立绘：`manifest.py --ref-view 服装.character_art=REL`（docs/715）。
 
+## 重导与导出（独立入口，不走 deliver）
+
+- 改完骨架/权重重导 GLB：`python _rigcheck\run.py glb_export x.blend [--out x.glb]`
+  默认取顶点最多网格 + `DEF-` 骨最多骨架；同名 glb 已存在要 `--force`（防误覆盖交付件）。
+  重导只换 glb，`asset.json` 的 sha 要再跑一次 `deliver` 才更新。
+- VRM：`python _rigcheck\run.py vrm x.glb --out x_vrm.glb [--name 角色名 --author 作者]`
+  输入必须是已含 `DEF-*` 骨架的交付件 GLB，不是 `.blend`。
+
 ## 验收与观感
 
 - 数字出门：`docs/001` 判据 + `_rigcheck/reports/*.json` 读数。
@@ -44,7 +52,7 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 - 指针全部 `exists=True`、零 `GEN_SRC_MISSING`/`DELIVERABLE_MISSING`、
   形变双口径过闸、`run.py status` 全树正常 → 交付完成。
-- `known_limits` 非空必须如实写进交付说明，不许隐藏（用户要第一时间知道问题）。
+- `known_limits` 非空必须如实写进交付说明，逐条写进（用户要第一时间知道问题）。
 
 ## 详读指针
 

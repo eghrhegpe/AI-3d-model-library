@@ -1,9 +1,10 @@
 # 755 · 小春换 Tripo 拆件：原生拆件绑定能力实测与三路线代价（12-05）
 
 > 一句话：小春从无手指混元件换 Tripo 拆件——实测源件自带 41 骨已蒙皮但 twist 分权过不了闸；C 路线（sym metarig 模板重绑+手指刚性绑 hand+idle/walk 动画）已落地转正，峰值 124.7mm 逐版改善、walk 缩幅 0.42× 过闸，手指不单独屈伸（稀顶点指壳 heat 盖不住，指骨链空转假通过）
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（源件骨/网格对齐量测 + 41 骨导出 glb_gate/glb_probe + 73 骨废案 bone_dump 诊断）
 > 状态：2026-12-05
+> 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
 # 背景与起因
 
@@ -412,7 +413,7 @@ python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成
 python _rigcheck\glb_gate.py <导出glb>
 blender -b --python _rigcheck\glb_probe.py -- --glb <导出glb> --out r.json --poses
 # 废案骨坐标诊断（bone_dump）
-blender -b <废案blend> --python _rigcheck\bone_dump.py -- --out bones.json --step 8 --deform-only 1
+blender -b <废案blend> --python _rigcheck\legacy\bone_dump.py -- --out bones.json --step 8 --deform-only 1
 ```
 
 证据指针：`docs/502`（refit 补手指）· `docs/503`（帧错位）· `docs/603`（无手指死结）· `docs/1003` §四/五（拆件绑定四路 + 长壳三件套）· `docs/117`（莲 103 件 heat 全链）。

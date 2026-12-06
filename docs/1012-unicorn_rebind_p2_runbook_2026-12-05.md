@@ -1,7 +1,7 @@
 # 1012 · 战舰少女-独角兽 重出绑定：p2 线复跑清单（2026-12-05）
 
 > 一句话：交付件字节已在 12-03 清仓时真丢，必须重出；p2 线素材齐全、45.8k 底模与 `121` 读数逐项对上，重跑即可，高精度线（1.43M tri）弃用。
-> 服役：现役
+> 服役：证据
 > 来源：Linux 云主机实跑（Blender 5.3 bpy 模块，无头）+ `docs/121` 基线
 > 状态：12-05 建；metarig 摆位需 ARP AI，当前环境缺，见 §二
 
@@ -22,7 +22,10 @@
 | `smart_render.py` | front/side/top 三张 256² + `bbox.json`：高 **0.9995 m**、`larger_dim=0.9995`、yaw 180 时正面朝相机（三视图人工核对通过） |
 | **卡点** | `smart_joints.py` 要调 AutoRigPro 的 AI 推理 exe（Windows `%USERPROFILE%\Documents\AutoRigPro\AI`），仓里没有、本机也没有 → **metarig 关节摆位必须回装 ARP 的机器做** |
 
-结论：p2 线的前段（认源、清姿态、三视图、bbox）已在云主机跑通；后段依赖 ARP，需在你 Windows 机器上继续。不要在这台 4GB 内存的云主机上硬跑 heat（会 OOM）。
+结论：p2 线的前段（认源、清姿态、三视图、bbox）已在云主机跑通；后段依赖 ARP，需在你 Windows 机器上继续。
+~~不要在这台 4GB 内存的云主机上硬跑 heat（会 OOM）~~
+**2026-12-06 实测推翻**：这台机器上 bone heat 并不吃内存——丛雨整模 25,901 v / 49,777 f / 507 骨
+`ARMATURE_AUTO` 跑完 **3.1 s、峰值 379 MB**（见 §「内存实测」）。真正占内存的是贴图解码与 glb 导出。
 
 ## 三、重跑命令（Windows，Blender 5.2/5.3）
 
@@ -89,7 +92,25 @@ blender -b --factory-startup -P _rigcheck\tripo_finale.py -- ^
 - 跑法：`python -c "exec(open('_rigcheck/<脚本>.py').read())" -- <args>`；直接 `python xxx.py` 会触发 Blender 的 glog 双初始化崩溃（`InitGoogleLogging() twice`）。
 - 别把 `addon_enable('io_scene_fbx')` 和 `wm.read_factory_settings` 混用（同样会炸）；`fbx_to_obj.py` 自带 factory-reset + 直接 import 是安全组合。
 - 无 GPU 时渲染走 CPU，日志里 `Unable to initialize a Vulkan 1.1 instance` 可忽略，三视图正常出图。
-- 该机内存 4GB / 2 核，只适合前段（认源/出图/bbox），stageB 的 heat、rigify generate 不要放这里跑。
+- 该机内存 4GB / 2 核。**2026-12-06 实测**（`/proc/self/status` 的 VmHWM，`ulimit -v 2.8G` 兜住）：
+
+  | 操作 | 规模 | 耗时 | 峰值 |
+  |---|---|---|---|
+  | 打开 blend（基线） | — | — | 300 MB |
+  | bone heat 整模 | 25,901 v / 49,777 f / 507 骨 | 3.1 s | 379 MB |
+  | bone heat 另一资产 Body | 25,011 v / 48,248 f / 501 骨 | 3.0 s | 385 MB |
+  | 48 件一次 heat | 25,901 v 合计 | 2.7 s | 314 MB |
+  | 逐件 heat ×48 | 同上 | 3.5 s | 320 MB |
+  | `rigify_generate` | 135 对象 | 0.3 s | 309 MB |
+  | 105 张图全解压 | 4096 主图 + 小图 | — | 415 MB（+100） |
+  | glb 导出（小春 8K） | 5 张 8192 | 2.2 s | 637 MB（+337） |
+  | heat 缩放（细分 1 级） | 101,703 v / 199,108 f | 2.5 s | 487 MB |
+  | heat 缩放（细分 2 级） | 227,282 v / 447,993 f | 6.1 s | 720 MB |
+
+  结论：**绑定阶段的峰值约 380 MB，不是内存瓶颈**；heat 的内存随顶点数近似线性
+  （+0.5 KB/顶点量级），按这条线推到 ~70 万顶点才碰 2 GB，墙不在 p2 线这个规模上。
+  heat 失败通常是网格本身（零面积面/孔洞 → `failed to find solution for one or more bones`），
+  不是资源。别把「机器小」当成「heat 跑不动」的借口，也别反过来以为贴图改 2K 能救 heat（两回事）。
 
 ## 置信度
 

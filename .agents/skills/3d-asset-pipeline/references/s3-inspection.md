@@ -1,6 +1,6 @@
 # S3 · 白模体检总入口（路由）
 
-**本卡只做路由**：S3 的活拆成三件，按顺序做，每件一张卡。不要在这一页堆判据。
+**本卡只做路由**：S3 的活拆成三件，按顺序做，每件一张卡。判据落在各自的卡里。
 
 | 顺序 | 卡 | 回答什么 |
 |---|---|---|
@@ -12,21 +12,21 @@
 
 ```powershell
 python _rigcheck\run.py s3gate x.obj|x.glb   # 一条链出总判定（pass/fail 进退出码）
-python _rigcheck\obj_peek.py x.obj           # 焊接三数
-python _rigcheck\part_peek.py x.obj --json out.json
-python _rigcheck\part_peek.py a.obj --compare b.obj
+python _rigcheck\run.py raw obj_peek -- x.obj           # 焊接三数
+python _rigcheck\run.py raw part_peek -- x.obj --json out.json
+python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj
 ```
 
 ## 出口（硬）
 
-S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 S4 绑骨**：
+S3 出基准版后**只能**在两条分支里二选一，**直接进 U2 属于跳级**：
 
-- S3.5 整模 UV → 贴图：[s3.5-uv](s3.5-uv.md) → [s3.5-texture](s3.5-texture.md)
-- S3.6 拆分 → 补全：[mesh-split-complete](mesh-split-complete.md)
+- 整模 UV → 贴图（S4a → S5a）：[s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)
+- S4b 拆分 → 补全：[s4b-cloud-split](s4b-cloud-split.md)
 
-**进 S3.5 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
+**进 S4a/S4b 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
 本地落盘 + 同件 `s3gate` 读数 + 原始件归档 + 局部重试决定 + 分支二选一。
-没有本地读数 = 不许在网页版展 UV。
+没有本地读数 = 留在本地，网页展 UV 前先出读数。
 
 ## 旧锚点迁移
 

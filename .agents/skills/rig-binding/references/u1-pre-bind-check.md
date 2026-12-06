@@ -1,0 +1,84 @@
+# U1 绑定前检查 · 门禁索引：命令 → 判据 → 判词 → 权威
+
+绑定侧所有「能拦人」的检查都在这张表。没列进来的，就是只报不拦。
+
+**开工先认源（2026-12-06）**：`s3gate`/`rigfit` 的输入取 `asset.json.files.gen_obj`；若它仍指
+`智能网格/` 白模，而同服装 `生成源*/贴图生成*` 已有同 stem 前缀的最终件，先按
+`GEN_PTR_STALE` 改指针，再跑门禁。目录首件只作线索；`绑定工作区/` 成品与 `*带动作*/*animated*`
+都只作预览，几何原件以指针为准。
+
+**本表不写数值。** 阈值一律以 `python3 _rigcheck/run.py spec` 的输出为准——那是从脚本 AST 读出来的当前常量，改代码当天就跟着变；手抄在表里的数会在下一个 commit 变成假话（`docs/794` 就是这么发现 `splitgate` 阈值被复述了四遍）。
+
+## U1 不是「拆件验收」的别名
+
+拆件是其中一件。U1 问的是**「这份东西能不能进绑定」**，所以是四件事，按下面的顺序跑：
+
+| 顺序 | 命令 | 管什么 | 判词 | 拦不拦 |
+|---|---|---|---|---|
+| 1 | `s3gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
+| 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
+| 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6 | `SPLIT_PASS` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
+| 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0） | `OK` / `MISSING` | `MISSING` → rc=2 |
+
+顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
+
+**账上的证据位（实况，2026-12-06）**：只有 `s3gate` 有通道——`s3gate --json` 落报告，
+`manifest.py --s3gate` 写进 `checks.s3gate`；`status` 报 `S3GATE_NOT_FROZEN` = 白模体检没固化。
+
+`splitgate`、`rigfit`、`texprobe` **当前没有落账位置**（`manifest` 无对应参数，`splitgate` 也不写
+`reports/split/`）。这三步跑完只在终端留字，下一轮没人看得见。要当门禁，必须先把通道接上
+（`skillxref` 会持续报这三条）。「跑过了」不等于「账上有」。
+
+## 拆件那一段的判据（G1–G6）
+
+| 命令 | 判据 | 判词 | 权威 |
+|---|---|---|---|
+| `splitgate <blend\|glb>` | G1 件数 / G2 最大件顶点 / G3 材质 / G4 眼件 / G5 逐件绑定 / G6 单件面数 | 任一 ERROR → `SPLIT_FAIL`，退出码 1 | `docs/793` |
+| `split --blend` | 同上读数，薄封装，无自有阈值 | 转发 `SPLIT_PASS` / `SPLIT_FAIL` | `docs/793` |
+
+判据来源：`docs/1003` 只允许两条拆件理由——材质分区/遮盖、跨关节长壳自建骨链；反对 100+ 件乱拆。
+
+**整模件（未拆分件）不是免检，也不是必 FAIL**：先在 DCC 本地拆（连通域 / 按材质，分离保留 UV 层）再跑 `splitgate`。
+G1/G2/G6 能不能过取决于源件本身的连通块数与材质数（单体单材质件拆不到 G1 要求的件数）；
+G3 材质数、G4 眼件**不因拆件改变**——拆件不新增材质，也不会长出眼球。跑完再判，预判不算数。
+
+## U2 绑骨（骨与皮）
+
+| 命令 | 判据 | 判词 | 权威 |
+|---|---|---|---|
+| `cover --blend --isolate <区间>` | 骨轴圆柱按方位分桶，有顶点的桶占比 | `COVERED` / `PARTIAL` / `EXPOSED` | `docs/782` |
+| 同上 | 该骨周围顶点数 `n` | `n=0` → 真缺件 | `docs/788` |
+| 同上 | 半径 `R` | 默认随骨长缩放并夹在上下限；细肢体显式 `--radius 40`；**`R` 只按实测取**，凑数放大无效 | `docs/788` |
+| 截面法（临时脚本） | 骨轴点是否落在同高度肉环内 | 环外即骨偏 | `docs/787`（结论其后被更正） |
+| `inside` | 有符号距离 | **已降级为参考**，会假绿，不可作判据 | `docs/776` |
+| `solid` | Van Oosterom–Strackee 立体角 | 包住层数（`SOLID`/`THIN`） | `docs/778` |
+
+## U2 绑权
+
+| 命令 | 判据 | 判词 | 权威 |
+|---|---|---|---|
+| `weights --deg 20 --thr 2` | 转一根控制骨，看谁真的动了 | `moved` / `pure` / `purity` | `docs/774` |
+| 同上 | 非本区主导骨占比 | `LEAK` | `docs/774` |
+| `normals --blend` | 法线朝外性 | `FLIPPED` / `DOUBLE` | `docs/780` |
+| `controls --blend` | 控制骨口径整轮复测 | 失败率读数（不设阈值） | `docs/763` |
+
+## U3/U4 动作
+
+| 命令 | 判据 | 判词 | 权威 |
+|---|---|---|---|
+| `walkgen --blend` | 关节行程 / 落盘误差 | `PASS` / 超线 | `docs/767`–`771` |
+| `limits --blend` | 膝/肘角度上下限 | `OK` / 超限 | 同上 |
+| `playback --blend` | 动作能否播、有无炸帧 | 可播 / 不可播 | 同上 |
+
+## S6 交付验收
+
+| 命令 | 判据 | 判词 | 权威 |
+|---|---|---|---|
+| `deliver --poses` | glb_gate + 指针 sha | `PASS` / `PASS_WITH_LIMITS` | `docs/002` |
+| `status` | 首屏 verdict 优先级 | `SPLIT_BLOCKED` > `DEFORM_FAIL_KNOWN` > `PASS_NO_DEFORM` > `PASS` | `docs/790` |
+| `shots` | 识图六项 | 能看 / 不能看（人眼） | `docs/791` |
+
+## 只报不拦的（不是门禁）
+
+`cover`、`solid`、`inside`、`weights`、`normals`、`rigfit` 本身都只出读数，退出码不拦。要拦必须：
+① `splitgate` / `s3gate` / `texprobe` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件与 `s3gate` 证据位接了）。

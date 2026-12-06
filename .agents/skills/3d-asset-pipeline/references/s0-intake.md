@@ -18,7 +18,7 @@
 
 ```
 资源区 rigcheck-assets/X-角色名/
-├─ 说明.md                 ← S0–S3.5 日记 + 指向 docs 的报告
+├─ 说明.md                 ← S0–S5 日记 + 指向 docs 的报告
 ├─ 主服装/ (如 校服/)       ← character_art 顶层主服装
 ├─ 旁套服装/ (如 私服/)     ← refs.outfits.<服装> 登记
 │   ├─ 参考图/{权威源立绘,三视图输入源,整件三视图,分件图,补充参考,选稿池}
@@ -39,7 +39,7 @@
 
 ## 停止条件
 
-- `brief` 显示「已登记」→ 不要重跑生成批，直接读 known_limits 与阶段指针。
+- `brief` 显示「已登记」→ 跳过生成批，直接读 known_limits 与阶段指针。
 - `status` 出现 `GEN_SRC_MISSING` / `DELIVERABLE_MISSING` 红旗 → 先修指针，再往下走。
 - 目录形状不符合上述（生成源塞进主根、服装层没建）→ 先 `new-asset --dry` 看标准树。
 

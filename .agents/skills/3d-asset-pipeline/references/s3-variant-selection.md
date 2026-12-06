@@ -3,7 +3,7 @@
 ## 这张卡解决什么
 
 多版生成件里选**加工起点**。选版是 S3 的出口动作，**必须在进 UV 前完成**——
-进了 UV 再换版 = 新版本要重走 S3 → S3.5，旧 UV/贴图作废。
+进了 UV 再换版 = 新版本要重走 S3 → S4a/S4b，旧 UV/贴图作废。
 
 ## 表述规范（docs/717，用户拍板）
 
@@ -16,14 +16,14 @@
 4. **留局部重绘出口**：未选版本的可用局部（如 v2 领口盘扣）列为候选、单独登记；
    但**局部重试窗口会关**——目标版本一进 UV/贴图，三次机会作废。
    候选只能记 `known_limits` 或回生成端重做，见 [s3-white-model-check](s3-white-model-check.md) §局部重试窗口；
-5. **可复核命令**：`python _rigcheck\part_peek.py "<vN.obj>" --json out.json`。
+5. **可复核命令**：`python _rigcheck\run.py raw part_peek -- "<vN.obj>" --json out.json`。
 
 ## 选版不能只看一个数
 
 茉子私服焊后 v2 562 岛最少，最终仍选 v4（overlap 0.994 最低、degenerate 0、几何选版已定 v4）。
 岛数、重叠、退化、几何 / 绑定成本要一起报，并写明哪一项是决定性证据。
 
-- 跨版比岛数只认**焊后口径**（`uv_islands_welded`）：原始口径被同坐标重复顶点切碎虚高（docs/723）。
+- 跨版比岛数只认**焊后口径**（`uv_islands_welded`）：原始口径被同坐标重复顶点切碎虚高（`docs/192` §二，原 `docs/723`）。
 - 同批比较前提：同一生成源、同一焊接状态、同一工具 rev（`tool_rev` 对不上 = `rev_skew`）。
 - 跨源（混元逐面布线 vs Tripo 一致布线）岛数是不同量纲，不能横比。
 
@@ -35,15 +35,10 @@
 
 ### 渲染
 
-```powershell
-blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
-  --models v1.obj v2.obj v3.obj v4.obj ^
-  --ref-front 参考图\views\front.png --ref-back 参考图\views\back.png ^
-  --mode gray --views front,back,side --outdir <资产>\.work\viewcompare
-```
+命令与产物见 [viewcompare](viewcompare.md)（灰模三视角；`--models` 给本资产全部版本，`--ref-front/-back` 给参考图）。
 
-**期望产物**：总拼图 `<outdir>\view_compare_grid.png`（参考图顶行 + 每版一行，给用户看的就是这张）＋ 每版每视角 `{tag}_{view}.png`。跑完 `dir <outdir>` 确认 grid 落盘再让用户看；缺 grid = 没跑成功。
-（S3a 白模体检与本卡选版是**同一张图**——同一渲染器 + 同一批版本 + 同一参考图 + 同一 outdir，别当成两套各渲一遍。）
+**期望产物**：`view_compare_grid.png`（参考图顶行 + 每版一行）——给用户看的就是这张。
+（S3a 白模体检与本卡选版是**同一张图**——同一渲染器 + 同一批版本 + 同一参考图 + 同一 outdir，当成同一套渲一遍。）
 
 ### 逐部位可勾选清单（对着参考图同框问用户）
 
@@ -60,11 +55,11 @@ blender -b --factory-startup -P _rigcheck\view_compare.py -- ^
 
 ## 停止条件
 
-- 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_fbx / gen_obj`；
+- 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_obj`（有最终 FBX 才补 `gen_fbx`）；
 - 未选版版本的可用局部已登记为候选或 `known_limits`；
-- 选版结论定下后才进 S3.5；进 UV 后不再改基准版。
+- 选版结论定下后才进 S4a/S4b；进 UV 后不再改基准版。
 
 ## 详读指针
 
 `docs/717` §四完整范例 · `docs/714` §四读数对比 · `docs/720` 变体选择偏差审计 ·
-`docs/723` UV 同口径横评 · `docs/148` 状态词教训。
+`docs/192` §二 UV 同口径（原 `docs/723`，已归档） · `docs/148` 状态词教训。
