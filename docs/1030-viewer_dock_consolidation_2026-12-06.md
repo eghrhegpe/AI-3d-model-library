@@ -100,9 +100,26 @@
 - `wireUV3DControls` 只保留「收起」，模式切换改挂 radio `onchange`。
 - 实测：动作页手动打开 `#anim3dHost` 后点「素模」→ `checked=clay`、素模 `.on`；焦点在素模按 ArrowLeft → `checked=heat`、热力 `.on`。
 
-## 十一、边界
+## 十一、左栏收起 / 展开（同日）
 
-- 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
+左栏控件上浮后内容少了，但 250–262px 仍一直占着；看模型细节时没必要陪跑。
+
+- 白模 `#vDock`、形变 `#dDock` 各加一枚「收起左栏 ⟨ / 展开左栏 ⟩」按钮，`aria-pressed` 与文案同步；`aria-controls` 指向 `vPanel` / `panel`。
+- 收起用 host class（`#v3dHost.d3d-folded`、`#dViewStage.d3d-folded`）控制 `display:none`，不用 `panel.hidden`——`#panel`/`.vpanel` 的 `display:flex` 会压过 UA 的 `[hidden]`。
+- 两页共用 `wire3DFold(btnId, hostId)`，不新增 tab、不改变 dock 默认收起行为。
+- 实测 1500×1150：白模左栏 262→0，视口 994→1256；形变左栏 250→0，视口 1060→1310；再点恢复原宽。
+- 新契约项 `vw-variant-fold`、`vw-defect-fold`；静态 testid 202→204。
+
+## 十二、partmap 缓存归位（同日）
+
+`partmap` 是 Promise 缓存、没有 TTL；跑完 `run.py multipart` 切回浏览器，当前资产的语义部件数/变体清单仍是旧的。
+
+- `visibilitychange` 回到 `visible` 时只 `cacheDel('partmap', curAsset.dir)`，不整体清缓存；下一次开 3D / 分件预期自然重拉。
+- 保留顶栏 `⟳` 的整体清缓存语义，两者不冲突。
+
+## 十三、边界
+
+- 没有新增 tab；左栏可手动收起/展开（默认展开），姿态列表仍是形变 3D 的主导航。
 - UV 判读仍是独立 canvas，工具条贴在看板上；本轮把「素模 / UV 密度」与动作页「热力 / 素模」都收成 radio，UV 壳色工具条未动。
 - dock 浮在视口右上角，展开时会盖住一块模型；这是「控件不占列表高度」的代价，默认收起。窄屏仍可能挡视线，后续可做可拖拽或记忆展开状态。
 - 两页目前是同一套 CSS 类 + 同一个接线函数，但 HTML 仍各写一份；要抽成 Web Component 还需把 `vModes`/`dmode` 两套状态机进一步同构，属于下一步。
