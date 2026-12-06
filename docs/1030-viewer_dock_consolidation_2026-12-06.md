@@ -135,10 +135,12 @@
 - 页面标题 `贴图与 UV` → `UV 与贴图`；副标题写明 `S3.5 UV 判读/桥接 → S5 贴图；拆分件跳过 UV 直接贴图`。
 - 第五个 tab `贴图材质` → `S5 贴图`；空态标题从 `G2 贴图生成·结构读数` 改为 `S5 贴图·结构读数`，并补一句「S5 不以 UV 为前置：整模先走 S3.5 UV；拆分件可直接出贴图，不展 UV」。
 - rail 从「贴图 UV / S3.5」改为「UV / 贴图 / S3.5–S5」，`aria-label` 与 tooltip 同步；资源条分支说明改为「两道工序：整模 S3.5 UV→S5 贴图；拆分件直接 S5（不展 UV）」。
-- UV 判读页从「3D 独占一行 + 三问数据全压下面」改成宽屏双栏：`.uv-read-split` 包住 3D 卡与三问数据，`grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)`，`gap:14px`；≤1200px 自动单列。1500×1150 实测列宽 715.3 / 528.7，3D 与三问同屏，读数表仍在下方通栏。
+- UV 判读页从「3D 独占一行 + 三问数据全压下面」改成宽屏双栏：`.uv-read-split` 包住 3D 卡与三问数据，`grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)`，`gap:14px`；≤1200px 自动单列。1500×1150 实测列宽 715.3 / 528.7，3D 与三问同屏。
 - split CSS 放在 `js/uv3d.js` 注入的样式里，避免与并行会话改 `viewer.css` 冲突。
 - 3D 卡由 `align-items:start` 改为 `stretch`，卡内 `display:flex`、`uv-3d-wrap` `flex:1`，把右栏 567px 的高度吃满（3D 画布 300→435px），不再在 3D 下方留 130px 空白。
-- 闸门：`viewer_js_syntax` 24 源 0 失败、`viewer_js_tests` 14 件 / 90 断言 0 失败、AI 契约静态 204 / URL 15 / 快照 35、a11y 40 条全过。
+- 修正操作顺序：S3.5 应先定产物、再判这一版。原判读页底部把当前服装 4 版 GLB 读数并排成表，等于让用户先横比全部产物；现把该表整体移到「选版」顶部（`vw-uv-threeq-pick`），判读页只留一条「当前判读件 + 换版 →」。
+- 选版表行支持点击/Enter 或「判读这版」按钮，选中后锁 `_uvManual` 并切回判读；自动退指针件不会把刚选的版弹回去。判读页不再出现 `vw-uv-row`；第五个 tab 的「源选版」也顺手改名为「选版」，与「换版 →」同一词。
+- 闸门：`viewer_js_syntax` 24 源 0 失败、`viewer_js_tests` 15 件 / 96 断言 0 失败、AI 契约静态 204 / 动态 82 / URL 15 / 快照 35、a11y 40 条全过；新增 `js/uv_order.test.mjs` 6 条锁住选版表位置。
 
 ## 十五、边界
 
