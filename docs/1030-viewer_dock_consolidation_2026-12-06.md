@@ -59,7 +59,17 @@
 - 顺手修 `#vCompareBtn`：它借了 `.vmode` 类，但 `.vmode` 的样式只在 `.seg-modes` 父级下生效，实际一直是浏览器白底按钮；补了独立按钮样式。
 - 实测：点「连通块」→ `checked=comp`、URL `vmode=comp`；焦点在 comp 按 ArrowRight → `sus`；`?vmode=flags` 进入 → `checked=flags`、URL 保留 `flags`。
 
-## 七、边界
+## 七、形变子页也进 URL（同日）
+
+最后一处状态缺口：形变页三 tab（概览/3D 定位/读数表）此前只改内存 `dTab`，刷新或把链接发给别人会回到概览。
+
+- `syncUrl` 新增 `dtab`：`curTab==='defect' && dTab!=='overview'` 时写入，否则删除；概览仍是默认值，不把 URL 撑长。
+- `startTabFromUrl` 读 `dtab` 并用 `D_TAB_BY_KEY` 白名单校验，未知值回落概览。
+- `setDefectTab` 在 `_dReady` 之后调用 `syncUrl()`：点 tab、从概览排行点行、从动作页跳回，都会把当前子页同步进 URL；初始化阶段不写，避免默认概览覆盖深链。
+- `__V.snapshot()` 补 `dtab`（非形变页为 null），与 `vtab`/`utab` 同口径；AI 契约 URL 参数 14→15、快照字段 34→35。
+- 实测：`?tab=defect&dtab=3d` 进入即 3D 面板可见、快照 `dtab=3d`；点「读数表」→ URL `dtab=table`；带 `dtab=table` 刷新仍在读数表；点回概览 → URL 删除 `dtab`。
+
+## 八、边界
 
 - 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
 - UV 判读/UV 密度/UV 壳色/动作的 3D 工具条不变：它们本来就贴在看板上，且 UV 判读是独立 canvas。
