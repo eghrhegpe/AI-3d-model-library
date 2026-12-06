@@ -11,11 +11,11 @@
 |---|---|---|
 | `PASS` | 拆件过 + 形变全绿 | 可以 |
 | `PASS_WITH_LIMITS` | 有已登记限制 | 要逐条念限制 |
-| `PASS_NO_DEFORM` | 没测形变 | 不许当绿，先测 |
-| `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 不许直接交 |
-| `SPLIT_BLOCKED` | 拆件未过 | 不许交 |
-| `SPLIT_UNKNOWN` | 拆件没测 | 不许当绿 |
-| `SPLIT_PARTIAL` | 旧 `split_audit` 口径的 PARTIAL | 不许交，重拆或登记限制 |
+| `PASS_NO_DEFORM` | 没测形变 | 未测，先测 |
+| `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 修好再交 |
+| `SPLIT_BLOCKED` | 拆件未过 | 先补结构再交 |
+| `SPLIT_UNKNOWN` | 拆件没测 | 未测，先测 |
+| `SPLIT_PARTIAL` | 旧 `split_audit` 口径的 PARTIAL | 重拆或登记限制后再交 |
 | `S3_PASS` / `S3_PASS_WITH_LIMITS` | 指针 <U2：只过白模闸，没绑 | 不算交付 |
 | `NOT_DELIVERED` | 没 `asset.json`（素材件） | 不算资产 |
 
@@ -37,7 +37,7 @@
 
 ## 识图六项（缺一不可）
 
-1. 肢体数对（不许第三条腿、第二条手臂）
+1. 肢体数对（多一条腿、多一条手臂都算错）
 2. 没有脱体（镜像件、补件在运动时不浮出）
 3. 没有穿模（手穿裙、腿穿裙、袖口穿臂）
 4. 手形还像手（骨长没失控）
@@ -48,7 +48,7 @@
 
 - rest 四视：正面 −Y / 侧面 +X / 45° / 背面 +Y，正交，`ortho_scale = 身高×1.15`，深灰底。
 - 连拍：12 帧等距，侧面，260×430，拼 6×2。
-- 骨管空间：rest 用 `data.bones`，pose 必须按 `pose_bone` 重建，禁止混用。
+- 骨管空间：rest 取 `data.bones`，pose 取 `pose_bone`，两者按各自来源重建。
 
 ## 交付前检查表
 
@@ -66,8 +66,8 @@
 - 重导 GLB / 出 VRM：见 `3d-asset-pipeline/references/s6-delivery.md` §重导与导出（`run.py glb_export` / `run.py vrm`）。
 - 数字绿了但看不对 / 想知道哪根骨在拖：见 [troubleshoot](troubleshoot.md)。
 
-## 不许做的事
+## 三条口径
 
-- 不许用 `PASS_WITH_LIMITS` 当「通过」念，它只表示「缺陷已登记」。
-- 不许只看数字不看图：本轮两次「数值全绿、图上三条腿/巨手」。
-- 不许把「没有测」写成「通过」：`SPLIT_UNKNOWN`、`PASS_NO_DEFORM` 都是未测。
+- `PASS_WITH_LIMITS` 读作「缺陷已登记」；「通过」只留给 `PASS`。
+- 数字和图一起看：本轮两次「数值全绿、图上三条腿/巨手」。
+- 未测就写「未测」：`SPLIT_UNKNOWN`、`PASS_NO_DEFORM` 都记为未测。
