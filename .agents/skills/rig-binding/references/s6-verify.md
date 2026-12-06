@@ -13,6 +13,7 @@
 | `PASS_WITH_LIMITS` | 有已登记限制 | 要逐条念限制 |
 | `PASS_NO_DEFORM` | 没测形变 | 未测，先测 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 修好再交 |
+| `STAGE_UNKNOWN` | 有 `asset.json` 但 `deform_probe` 指针缺（阶段读数没落账） | 先补阶段读数 |
 | `SPLIT_BLOCKED` | 拆件未过 | 先补结构再交 |
 | `SPLIT_UNKNOWN` | 拆件没测 | 未测，先测 |
 | `SPLIT_PARTIAL` | 旧 `split_audit` 口径的 PARTIAL | 重拆或登记限制后再交 |
@@ -23,15 +24,14 @@
 `_verdict` 走不到 `NOT_DELIVERED` 分支，于是没进绑定线的件被标成「已交付但没测形变」。
 读首屏时先看 `bind` 列，`-` 的 `PASS_NO_DEFORM` 不是缺陷，是分类问题（docs/818 §三）。
 
-## 拆件闸没接在交付链上（2026-12-06 实况）
+## 拆件闸已进交付链（2026-12-06 晚）
 
-`deliver` 的链是 `gate → deform → anim`，**不含 split**。所以：
+`deliver` 的链是 `split → gate → deform → anim`，拆件排第一：
 
-- `splitgate` 跑出 `SPLIT_FAIL` 只在终端打一行，不落报告、不进 `asset.json`、不拦 `deliver`。
-- 首屏的 `SPLIT_BLOCKED` 读的是 `_rigcheck/reports/split/<资产>.json`（`checks.split` 的备用源）。
-  现存 4 份是 12-05 23:55 的旧读数（`tool_rev=2`），**没有任何命令会更新它们**。
-- 实测：莲今天复跑 `splitgate` 仍是 `SPLIT_FAIL`（105 件 / 材质 2 / G3 G4 G5 三个 ERROR），
-  但账上 `verdict` 写的是 `PASS_WITH_LIMITS` —— 闸门与账本两套结论。
+- `SPLIT_FAIL` 当场拒绝交付：`rc=1`、不产 `asset.json`、后面的结构闸不跑（无豁免）。
+- 报告落 `reports/legacy/<资产>_split.json`，`asset.json` 里记 `checks.split`。
+- 首屏 `SPLIT_BLOCKED` 仍优先读 `reports/split/<资产>.json`（备用源）。现存 4 份是
+  12-05 的旧读数（`tool_rev=2`，全是 `SPLIT_FAIL`），没有命令会再更新它们，只作背景。
 
 自查：`python3 _rigcheck/run.py skillxref`。
 
