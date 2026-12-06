@@ -32,21 +32,24 @@
 - 交付件落成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`，权威 `asset.json` 同址；
   `files` 指成品区仓内相对路径（docs/740）。
 
-## 闸门速查（docs/001、149）
+## 闸门速查（判据不在这里，只给落点）
 
-| 闸 | 判据 | 不过的处置 |
-|---|---|---|
-| 面数/骨预算 | 按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest，含手指链；数值只在常量里改） | 减面或改档后再开绑 |
-| 焊接 | `obj_peek` 连通块/边界边/重合顶点三数；全不为 0 → 焊 0.1mm；三数全 0（单图 PBR）免焊 | 先焊再谈其他 |
-| 权重保护 | 已绑权重的资产保持拓扑冻结 | 停，问用户是否接受重绑 |
-| 形变 | 最坏 mm + 超线边数双口径 | 看 docs/103 归因，先判绑定问题还是动作问题 |
-| 贴图 | 数 UV 岛；岛 >200 禁采样型取色 | 换投影/烘焙路线 |
-| **白模 → 网页 UV** | 送 UV 的版本必须**本地落盘 + 同件 `run.py s3gate` 读数过闸 + 原始件归档** | 有本地读数才开 UV；网页历史里「看着像」不算，见 s3-white-model-check §出口硬闸 |
-| **A 整模 UV → 贴图/PBR** | UV Save 后**先导出 UV-only 件**跑 `uv_peek`/`glb_uv_peek`；`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0` | 有读数才点 Texture；不过回 Retry，见 s4a-smart-uv §口径句 |
-| **B 拆分件 → 贴图** | S4b 拆分/补全完成（部件清单/边界/封闭）；**直接贴图，不展 UV** | 多部件模型网页版 Smart UV 入口不可用/易灰；别合并回整模硬走 UV，见 docs/730 / s4b-cloud-split |
-| 白模→分支 | S3 出基准版后在 **A 整模 UV→贴图** 与 **B 拆分→直接贴图** 之间二选一；UV 与拆分互斥，贴图是共同下游 | 白模定完分支再进 U2 绑骨；B 不进 UV，见 s4a-smart-uv / s4b-cloud-split |
-| **拆分形态** | `run.py splitgate <blend\|glb>`：G1 件数≥8 / G2 最大件顶点≤45% / G3 材质≥3 / G4 眼件左右齐 / G5 逐件带绑定 / G6 最大件面数≤60%，任一 ERROR 退 1 | 合并件先拆再交付；拆件是局部换皮/重绑的前提（`docs/1018`） |
-| 归档命名 | 网页版导出文件名不写服装归属，按目录归属改成 `<角色>-<服装>-<版本>-<档位>`；FBX 内嵌纹理路径 / MTL `map_Kd` / OBJ `mtllib` 同步改 | 错串直接拦下，2K 导出另查 `map_Kd` 是否缺失，见 export-naming |
+> 本表原先重抄了每条闸的判据与处置，与 `SKILL.md` §九条硬闸重叠 7 行（`docs/826`）。现在每行只指落点：
+> 判据改在那边改一次，这里跟着自动对。
+
+| 闸 | 判据在哪 |
+|---|---|
+| 面数/骨预算 | `SKILL.md` §九条硬闸 3（真源 `rigcheck_util.BUDGET_TIERS`） |
+| 焊接 | [s3-white-model-check](s3-white-model-check.md) §判据口径 |
+| 权重保护 | `SKILL.md` §九条硬闸 2 |
+| 形变 | [tutorial-deform-attribution](tutorial-deform-attribution.md) |
+| 贴图 | [s5a-texture-first](s5a-texture-first.md) §硬前提 |
+| 白模 → 网页 UV | `SKILL.md` §九条硬闸 7 + [s3-white-model-check](s3-white-model-check.md) §出口硬闸 |
+| A 整模 UV → 贴图/PBR | `SKILL.md` §九条硬闸 8 + [s4a-smart-uv](s4a-smart-uv.md) §口径句 |
+| B 拆分件 → 贴图 | [s4b-cloud-split](s4b-cloud-split.md) |
+| 白模 → 分支 | `SKILL.md` §九条硬闸 6 |
+| 拆分形态 | `SKILL.md` §九条硬闸 9 + `run.py splitgate`（`docs/1018`） |
+| 归档命名 | [export-naming](export-naming.md) |
 
 ## 死路表（踩过，别再撞）
 
