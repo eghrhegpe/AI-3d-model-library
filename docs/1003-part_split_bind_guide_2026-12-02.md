@@ -600,7 +600,7 @@ part_split.py（拆件+链） → weight_rebind.py --reheat（重绑） → bind
 - 只会跑固定的 6 个测试骨；换服装（长袖/长裙）需要补 `FORBID` 行，否则裙子动会被当成串扰。
 - `bind_audit` 不开 Blender 跑不了，进不了 `selftest`；纯函数部分（`FORBID`/判词）可以再拆。
 
-## 十三 参数总表：22 个，只有一个出处（2026-12-06）
+## 十三 参数总表：23 个，只有一个出处（2026-12-06）
 
 同一根线曾在三处各写一遍：长壳 `45%/35%/85%/3%` 写死在 `part_split.zone_of`、又被
 `bind_audit.audit_classify` 手抄去算 margin；边长 `1.5×` 既是计数线又是验收线；出图分辨率
@@ -620,6 +620,7 @@ part_split.py（拆件+链） → weight_rebind.py --reheat（重绑） → bind
 | | `WEIGHT_MAX_INFLUENCES` | 4 | `--fix` | 重跑 `--fix` |
 | | `WEIGHT_CUTOFF` | 0.01 | `_smooth_all` | 重跑 `--fix` |
 | | `WEIGHT_OFFZONE_LIFT` | 0.10 | `report` / `bind_audit` | 只影响报告 |
+| | `ACCEPT_STRETCH_HAIR` | 3.0 | `bind_audit`（头发单独一档） | 判词变 |
 | 验收 | `ACCEPT_XTALK_MM` | 5.0 | `bind_audit` / `--heat-thresh` | 判词变 |
 | | `ACCEPT_STRETCH_SKIN` | 2.0 | `bind_audit` | 判词变 |
 | | `ACCEPT_STRETCH_CLOTH` | 3.0 | `bind_audit` | 判词变 |
@@ -689,6 +690,51 @@ blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> -
 - `manifest` 只记 sha，不记「这次审计比上次差了哪几项」；跨版本对比要另写个 diff。
 - `--shots` 仍只覆盖串扰越线的姿态；拉伸/滑移越线还不出图。
 - `01_parts.blend` 与 `02_reheat.blend` 都留在盘上（约 30–60 MB/份），没做清理策略。
+
+## 十五 收掉芦花两个红点：两处口径错，不是两处调参（2026-12-06）
+
+`bind_audit` 对芦花 72 件判 `FAIL STRETCH_SKIN STRETCH_CLOTH`。逐件拆开看，两个红点各有各的
+错法，都不是「线太紧」，所以都没动阈值。
+
+### 红点一：`hand_L_02`（86 顶点）根本不是手
+
+物证：它 z 0.473–0.567、x −0.061…+0.080（**横跨中线**），权重同时压在 `thumb.L`（19.5）与
+`thumb.R`（16.3）——A-pose 下手贴髋，heat 把这个腰饰判给了两根拇指。抬右臂 40°，它被两根拇指
+对拽，2.32× / 62 条边。
+
+改法（`part_split.crosses_midline`）：**手和手臂在解剖上永远在一侧**，壳的 x 跨度越过 ±1% 身高
+就改判 `cloth_top`。改后该件变成 `cloth_top_06`（86 顶点不变），抬臂拉伸消失，件数仍是 72。
+
+### 红点二：长裙裙摆绑到了小腿
+
+`cloth_long_L_01` 权重质量：`shin.L` 860.9、`shin.R` 712.4、`thigh` 才 289。抬腿 30° 时裙摆下半段
+被两根小腿反向拽，4.42× / 99 条边（绝对增量 57.6 mm，不是短边噪声）。
+
+改法：`cloth_long` 白名单去掉 `shin`，只留骨盆 + 大腿 + 脊柱。实测 **4.42× → 2.24×（1 条边）**。
+代价：弯腰/抬膝时长裙不再跟小腿走，观感上裙摆会「留在原地」——这是静态蒙皮的取舍，记在这里。
+
+### 顺带发现的第三个口径问题：头发被算进「布料」
+
+头发原本落在 `cloth` 桶里，`STRETCH_CLOTH 3.0` 掩盖了 `hair_long_R_01` 的 3.62×。
+头发单独成桶（`ACCEPT_STRETCH_HAIR = 3.0`）后真因浮出来：**是 reheat 把手写链权重换掉了**——
+手写权重实测 **1.00×**，reheat 后 3.62×，加平滑 6/12 轮只到 3.58/3.68（治不动）。
+
+所以 `--reheat` 加 `--keep-hair`（`bind_flow` 默认开）：发型件的帐篷核 + 根锚保留，其余件照常重跑。
+代价与收益一起记：头发回到 1.00×，发根滑移 16.3 → 17.8 mm（略差），转角 29.4° → 27.0°（略差）。
+
+### 结果（同一套判据，`bind_flow` 从原资产整模跑起）
+
+| 指标 | 修前 | 修后 |
+|---|---|---|
+| 皮肤最坏 | 2.32× `hand_L_02` | **1.45×** `body_02`（颈部正常形变） |
+| 头发最坏 | 3.62×（混在布料桶里看不见） | **1.00×** |
+| 布料最坏 | 4.42× `cloth_long_L_01` | **2.24×** |
+| 判词 | FAIL ×2 | **OK**（无 WARN） |
+
+丛雨回归：皮肤 1.70×、头发 2.38×、布料 2.75×、判词 `OK | WARN NEAR_CLASS`，与改前一致。
+
+**这里没有调低任何验收线**：两条红线是判据错（跨中线的手、绑到小腿的裙摆）和一处口径缺项
+（头发混桶）。改的是分类与白名单，`ACCEPT_*` 一个没动。
 
 ## 复现 / 引用
 
