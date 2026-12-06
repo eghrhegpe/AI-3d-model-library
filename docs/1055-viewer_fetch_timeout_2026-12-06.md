@@ -37,7 +37,7 @@
 - 冷/热接口实测：`/api/status` 冷约 **5.3s**、热约 **0.13s**；`/api/datasources` 约 **0.08s**。并行后 datasources 不再追加在 status 的 5s 之后。
 - `viewer_contract_check.py --fixture`：**28/28 通过**。
 - `test_viewer_nogl.py`：静态 17 项 + 端到端 3 项通过。
-- 定向回归：`TestViewerSwitchRaceGuard`（含启动并行/超时源码守卫）与 `TestViewerPayloadPerf` 共 **13 条**通过。
+- 定向回归：`TestViewerSwitchRaceGuard`（含启动并行/超时源码守卫）与 `TestViewerPayloadPerf` 共 **10 条**通过。
 
 ## 边界
 
