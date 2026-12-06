@@ -340,8 +340,9 @@
 | [`1029-source_card_model_2026-12-06.md`](1029-source_card_model_2026-12-06.md) | `renderSources()` 的卡片区里，色阶取谁家的 gate、贴图非 2 的幂怎么标、错误堆栈截多长、推定服装加不加括注——四条判据都藏在模板字符串里；收进 `sourceCard()` 后由单测钉住，模板逐字符不变。 | 证据 | 本机实测（`source_picker.test.mjs` 28 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1030-viewer_dock_consolidation_2026-12-06.md`](1030-viewer_dock_consolidation_2026-12-06.md) | 形变与白模的 3D 页不再把「着色 / 图层 / 图例 / 视角」全塞进左栏；着色常驻视口右上角，图层与图例进抽屉，左栏只留对象、对照和姿态；姿态列表带名称/主骨筛选与只看超线，dock 支持 Esc/点外收起。 | 现役 | 用户「形变页左栏内容巨多，拆了好几个 tab 都不顶用」 | 已落地（工具仓未推送）；没有新增 tab |
 | [`1031-判据选择表_2026-12-06.md`](1031-判据选择表_2026-12-06.md) | 同一个问题有几把尺子时，先看这张表再跑脚本——骨在皮里/权重/错绑/UV/出图各选哪个、为什么、假绿在哪。 | 现役 | 2026-12-06 扫描器与复用收敛后的职责梳理 | 手工维护；与 `docs/016` 工具索引互指 |
-| **合计** | 288 篇 | 现役 166 · 证据 120 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=288 -->
+| [`1032-empty_stats_single_source_2026-12-06.md`](1032-empty_stats_single_source_2026-12-06.md) | `#stats` 的三条空态（无源 / 加载失败 / 非缺陷导出）原来在 `loadJson()` 和 `renderStats()` 各写一套，而前者必然被后者覆盖——于是「加载失败」的真实原因（HTTP  status、JSON 解析错）在用户看见之前就被抹掉了；… | 证据 | 本机实测（`empty_stats.test.mjs` 23 条 + `viewer_contract_check --fixture` 全通过，含新增两个真浏览器空态项） | 已落地 |
+| **合计** | 289 篇 | 现役 166 · 证据 121 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=289 -->
 <!-- /auto -->
 
 ## 按用途读
