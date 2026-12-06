@@ -361,8 +361,9 @@
 | [`1039-dirs_cache_poison_2026-12-06.md`](1039-dirs_cache_poison_2026-12-06.md) | `_asset_dir_names()` 读 `status.json` 失败时把空表**写进 60s 缓存**——一次半截写盘就让接下来一分钟的 `/api/datasources`、`/api/intake` 把每份读数判成「无归属」（页面显示「其他资产」），且 status.json 修好也不自愈；… | 证据 | 本机实测（`TestAssetDirNamesCache` 3 条） | 已落地 |
 | [`1040-partmap_broken_reads_2026-12-06.md`](1040-partmap_broken_reads_2026-12-06.md) | 分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。… | 证据 | 本机实测（`TestPartmapBrokenReads` 4 条） | 已落地 |
 | [`1041-intake_fallback_visible_2026-12-06.md`](1041-intake_fallback_visible_2026-12-06.md) | `/api/intake` 在 `intake_watch.risk_lines` 导入失败时退化成「只收 `⚠` 开头的行」，而 142/E1f 落地后报告正文里的真风险行已被中性化改写——正文里根本没有 `⚠` 行，于是**每份报告都显示绿勾「无风险」**。… | 证据 | 本机实测（`TestIntakeRowsHonesty` 4 条） | 已落地 |
-| **合计** | 309 篇 | 现役 109 · 证据 198 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=309 -->
+| [`1042-p4_wrapup_2026-12-06.md`](1042-p4_wrapup_2026-12-06.md) | P4 的目标不是「把 180 处 `except` 全改掉」，而是把**四类假绿**逐个做实——检查器读不到输入却判合格、兜底把「不知道」画成「没事」、启动期失败装成正常、聚合层压掉拒绝语义。… | 证据 | `docs/1033`–`1041` 十篇 + 本轮 CI run（47601545270 / 47602120965 / 47602894044 均 Success） | 已落地 |
+| **合计** | 310 篇 | 现役 109 · 证据 199 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=310 -->
 <!-- /auto -->
 
 ## 按用途读
