@@ -66,7 +66,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](012-huanmao-morph-texturelayer-anim.md) | **3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 现役 | 社区专栏（用户粘贴转录） | 11-28 落档 |
+| [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
 | [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->278<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
@@ -74,7 +74,7 @@
 | [`101-vrmify_contrast_2026-11-27.md`](101-vrmify_contrast_2026-11-27.md) | VRMify 转存量资产为什么不行 | 现役 | 本机实跑 + 读码 | 11-27 |
 | [`102-matsuri_anim_ikfk_2026-11-28.md`](102-matsuri_anim_ikfk_2026-11-28.md) | 茉子 idle/walk 交付 + Rigify IK 吞 FK 键实锤（打键前 IK_FK=1.0） | 现役 | 本机实跑 | 11-28（被 `176-sleeve_welded_shell_2026-11-30.md` 取代，176 为现值） |
 | [`103-smart_metarig_trial_2026-11-28.md`](103-smart_metarig_trial_2026-11-28.md) | ARP AI 关节检测自动化 metarig 摆位试点（茉子）+ random_pairs 不可复现 | 现役 | 本机实跑 | 11-28 |
-| [`104-appearance_bake_2026-11-28.md`](104-appearance_bake_2026-11-28.md) | 零 UV 生成件底色烘焙管线（S5，丛雨跑通，三坑） | 现役 | 本机实跑 | 11-28 |
+| [`104-appearance_bake_2026-11-28.md`](104-appearance_bake_2026-11-28.md) | 零 UV 生成件底色烘焙管线（S5，丛雨跑通，三坑） | 证据 | 本机实跑 | 11-28 |
 | [`105-defect_viewer_2026-11-28.md`](105-defect_viewer_2026-11-28.md) | 缺陷定位工具（defect_export + three 叠加渲染，X光 + 拾取归因） | 证据 | 本机实跑 | 11-28 |
 | [`106-view_workshop_trial_2026-11-28.md`](106-view_workshop_trial_2026-11-28.md) | 视图工坊（openagi multiview）落地实测（丛雨 945 岛，回投塌） | 证据 | 本机 controlled browser | 11-28 |
 | [`107-genref_prompts_2026-11-28.md`](107-genref_prompts_2026-11-28.md) | 生成侧参考图提示词模板（两口径分治：手办图 vs clean lineart） | 现役 | 读码（未实跑生成） | 11-28 |
@@ -88,7 +88,7 @@
 | [`115-tripo_fbx_anim_retarget_2026-11-29.md`](115-tripo_fbx_anim_retarget_2026-11-29.md) | Tripo FBX 库存动画重定向（试点→五资产批量），泛化 `rtt_tripo.py` | 现役 | 本机实跑（Blender 5.2.3 无头） | 11-29 |
 | [`116-tripo_mesh_redo_line_2026-11-29.md`](116-tripo_mesh_redo_line_2026-11-29.md) | Tripo 网格重做线定调 + 芦花全链试点，当晚五件千恋资产全量入库 | 现役 | 本机实跑（Blender 5.2.3 全链 + deliver） | 11-29 |
 | [`117-lian_tripo_rig_retarget_2026-11-29.md`](117-lian_tripo_rig_retarget_2026-11-29.md) | 莲 Tripo 三角面件全链实录：103 碎件剥骨重绑 + 三动作重定向一次跑通 | 现役 | 本机实跑（无头全链） | 11-29 |
-| [`118-route_c_unicorn_2026-11-29.md`](118-route_c_unicorn_2026-11-29.md) | 独角兽路线C实录：FBX 底模 + GLB 高模烘焙 → 自家绑骨 → 重定向 | 现役 | 本机实跑 | 11-29 |
+| [`118-route_c_unicorn_2026-11-29.md`](118-route_c_unicorn_2026-11-29.md) | 独角兽路线C实录：FBX 底模 + GLB 高模烘焙 → 自家绑骨 → 重定向 | 证据 | 本机实跑 | 11-29 |
 | [`119-route_generation_part_policy_2026-11-29.md`](119-route_generation_part_policy_2026-11-29.md) | **生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一按现行口径写 S4a 网页 Smart UV（Save → 导出 UV-only 件，skill `s4a-smart-uv`） | 现役 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
 | [`120-isomorphic_redo_sop_2026-11-29.md`](120-isomorphic_redo_sop_2026-11-29.md) | 同构模型重做链 SOP（手抄收敛成公共脚本，人看分叉点显式标出） | 现役 | 本机收敛实跑 | 11-29 |
 | [`121-unicorn_ijn_tripo_redo_2026-11-29.md`](121-unicorn_ijn_tripo_redo_2026-11-29.md) | 战舰少女-独角兽 Tripo 重做线（素材盘点只看文件名是盲区的反例） | 现役 | 本机实跑 | 11-29 |
@@ -210,8 +210,8 @@
 | [`602-luhua_texture_trials_2026-11-28.md`](602-luhua_texture_trials_2026-11-28.md) | 芦花贴图五版对比 + 岛数 gate 复现 + 第三轮校准推翻第二轮 | 证据 | 本机实跑 | 11-28（当晚三改） |
 | [`603-generation_defects_ledger_2026-11-28.md`](603-generation_defects_ledger_2026-11-28.md) | 各角色生成端缺件缺陷台账 +「缺顶点回生成端 / 缺骨走脚本侧」判据 | 证据 | 本机实跑 | 11-28 |
 | [`700-lian_triangle_pipeline_review_2026-11-28.md`](700-lian_triangle_pipeline_review_2026-11-28.md) | 莲「三角面原始模型」三件套观感评审（拆分无损，拦路虎是拓扑开洞） | 现役 | 本机实跑（headless EEVEE/Workbench） | 11-28 落档 |
-| [`701-lian_route_uv_repaint_experiment_2026-11-28.md`](701-lian_route_uv_repaint_experiment_2026-11-28.md) | 莲三角面 vs 四边面路线：补「UV 重绘」实测 | 现役 | 本会话实测 | A 选项落地见 `702` |
-| [`702-lian_atlas_delivery_2026-11-29.md`](702-lian_atlas_delivery_2026-11-29.md) | 莲图集版落地到交付件：103 碎图打包 1 图集，draw call 103→1 | 现役 | 本机实跑（无头） | 11-29 |
+| [`701-lian_route_uv_repaint_experiment_2026-11-28.md`](701-lian_route_uv_repaint_experiment_2026-11-28.md) | 莲三角面 vs 四边面路线：补「UV 重绘」实测 | 证据 | 本会话实测 | A 选项落地见 `702` |
+| [`702-lian_atlas_delivery_2026-11-29.md`](702-lian_atlas_delivery_2026-11-29.md) | 莲图集版落地到交付件：103 碎图打包 1 图集，draw call 103→1 | 证据 | 本机实跑（无头） | 11-29 |
 | [`703-viewer_probe_wiring_gap_2026-12-01.md`](703-viewer_probe_wiring_gap_2026-12-01.md) | 形变页探针接线缺口：5 条探针×页面接入矩阵 + 「页面绿但不可用」三件实锤 + 台账 R24 落地/收口（接缝真值并进 defect/anim 导出 schema） | 现役 | 双子代理只读审计 + 主代理复算 | 12-01 建 |
 | [`704-GLB_variant_check_2026-12-01.md`](704-GLB_variant_check_2026-12-01.md) | **GLB 变体进控制台**：`part_peek`/`obj_three` 纯 stdlib 支持 + `status_scan`/`variant_scan`/`viewer_serve`/变体页接线；百可花 v1/v3/v4 三版 3D/四版同框实测 + 跨源泄漏与取景两修 | 现役 | 本机实跑（8199 GUI 全动线 + 四项回归） | 12-01 建 |
 | [`705-genintake_batch_registration_2026-12-01.md`](705-genintake_batch_registration_2026-12-01.md) | **生成批登记一条命令 `run.py genintake`**：14 分入库轮的耗时拆解（~15 条散命令 / 同批文件解析 4~5 遍 / 119 §五 有规范无入口）→ 解包改名（121 防骗名）+ 逐件体检 + 两两 Δ + 刷 status/变体页 + 可贴表收进单进程，零新判据；… | 现役 | 本机实测（同批 zip 端到端 + 上轮值对照） | 12-01 建 |
@@ -233,7 +233,7 @@
 | [`721-face_crosstalk_shell_fragmentation_2026-12-02.md`](721-face_crosstalk_shell_fragmentation_2026-12-02.md) | **脸串色根因 = 生成端碎壳多岛**（茉子休闲服 v3 4K）：单岛分层看似 edge bleed，但 3D 连通壳计数未焊索引口径 1,568（0.1mm 焊后 42 壳）、UV 岛 1,568（焊后 432），脸实为左右两片 + 发际/眼/颊几十三角碎壳与发丝穿插；绿面判别证实碎壳 UV 岛采到毛发色。… | 现役 | `.work/uvfix/` 四脚本 + 2000/800px A/B | 12-02 建 |
 | [`722-samecheck_routing_2026-12-02.md`](722-samecheck_routing_2026-12-02.md) | 六包 Tripo PBR 新件与各自指针 GLB 的几何同件检测与分流：`same`/`near` 两件零重绑、四件必须重绑（重绑预算 6→4）；verdict 口径与 `samecheck.py` 复现命令 | 现役 | 本机实跑 | 12-02 建 |
 | [`723-uv_check_same_caliber_2026-12-02.md`](723-uv_check_same_caliber_2026-12-02.md) | `uv_peek` rev2 把「已焊件一壳多岛」误判成未焊（v1su 焊后 278 岛/26 壳/dup 0.0% 仍输出「未焊件…重合顶点 0.0%」）；… | 归档 | 本机实跑（茉子六件 UV 包 + 芦花混元 v1 + Blender 焊后对照） | 12-02 建 |
-| [`724-pmx_texture_uv_survey_2026-12-02.md`](724-pmx_texture_uv_survey_2026-12-02.md) | 197 个 PMX 中 184 个可读，中位 **25 材质 / 7 张贴图 / 146 个焊后壳 / 421 个 UV 岛**；180/184 件存在多材质共享贴图——PMX 不是「一部件一贴图」，而是「贴图图集 → 多材质 → 更多独立壳」，**54.6% 的壳只有 1 个 UV 岛、中位 2.66 岛/壳**；… | 现役 | `_rigcheck/pmx_peek.py --tex` 扫 `D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件（184 通过）+ 茉子六件 Tripo OBJ 同口径复算；读数 `_rigcheck/reports/legacy/pmx_tex_scan_2026-12-02.json` | 12-02 建 |
+| [`724-pmx_texture_uv_survey_2026-12-02.md`](724-pmx_texture_uv_survey_2026-12-02.md) | 197 个 PMX 中 184 个可读，中位 **25 材质 / 7 张贴图 / 146 个焊后壳 / 421 个 UV 岛**；180/184 件存在多材质共享贴图——PMX 不是「一部件一贴图」，而是「贴图图集 → 多材质 → 更多独立壳」，**54.6% 的壳只有 1 个 UV 岛、中位 2.66 岛/壳**；… | 证据 | `_rigcheck/pmx_peek.py --tex` 扫 `D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件（184 通过）+ 茉子六件 Tripo OBJ 同口径复算；读数 `_rigcheck/reports/legacy/pmx_tex_scan_2026-12-02.json` | 12-02 建 |
 | [`725-external_review_R33_2026-12-02.md`](725-external_review_R33_2026-12-02.md) | 一份外部整体锐评（实验强/交付弱/治理反超产能）逐条对账本仓当前状态，事实性断言核对结果与两处当场修复落此。 | 现役 | 用户粘贴的外部锐评全文（2026-12-02），主代理按台账规矩核对后登记 `reports/critique/ledger.json` R33 轮 | 已收口（R33 已入台账；F1/F2 采纳即修，F3~F7 挂起待拍板） |
 | [`726-uv_conncomp_trial_2026-12-02.md`](726-uv_conncomp_trial_2026-12-02.md) | 三件茉子 Tripo 源实测「原始索引连通块数 = 原始 UV 岛数」（2,039/2,039、1,408/1,408、1,568/1,568）：碎的第一层原因是白模同坐标重复顶点（28.0–34.3%）；0.1mm 焊后只剩 82/26/42 壳，原 UV 仍 629/278/432 岛；… | 现役 | 本机实跑（茉子私服 v4、休闲 v1su、休闲 v3 4K 的原始/0.1mm 焊后 OBJ + Blender 5.2 `uv_conncomp_probe.py`）；读数 `_rigcheck/reports/uv/千恋万花-常陆茉子/uv_conncomp_2026-12-02.json` | 12-02 建 |
 | [`727-uv_generation_design_survey_2026-12-02.md`](727-uv_generation_design_survey_2026-12-02.md) | UV 生成的主线是「chart/seam → parameterization → packing」；AI 生成网格的专用路线正从纯几何启发式转向 **part-based（PartUV）** 与 **agent seam planning（MeshQuery）**，… | 现役 | 联网检索 arXiv / ACM / 项目页（2026-12-02）；具体链接见文末 | 12-02 建，待 A/B 实测回填 |
@@ -339,7 +339,7 @@
 | [`1028-source_picker_pure_core_2026-12-06.md`](1028-source_picker_pure_core_2026-12-06.md) | 数据源下拉的四桶分组、两套排序、三种读数标签原先是 `renderSources()` 里的一段内联代码，只能靠在浏览器里点着数；收进 `js/source_picker.js` 后由 node 单测钉住，`<optgroup>`/`<option>` 拼装仍留在原地。 | 证据 | 本机实测（`source_picker.test.mjs` 17 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1029-source_card_model_2026-12-06.md`](1029-source_card_model_2026-12-06.md) | `renderSources()` 的卡片区里，色阶取谁家的 gate、贴图非 2 的幂怎么标、错误堆栈截多长、推定服装加不加括注——四条判据都藏在模板字符串里；收进 `sourceCard()` 后由单测钉住，模板逐字符不变。 | 证据 | 本机实测（`source_picker.test.mjs` 28 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1030-viewer_dock_consolidation_2026-12-06.md`](1030-viewer_dock_consolidation_2026-12-06.md) | 形变与白模的 3D 页不再把「着色 / 图层 / 图例 / 视角」全塞进左栏；着色常驻视口右上角，图层与图例进抽屉，左栏只留对象、对照和姿态。 | 现役 | 用户「形变页左栏内容巨多，拆了好几个 tab 都不顶用」 | 已落地（工具仓未推送）；没有新增 tab |
-| **合计** | 287 篇 | 现役 192 · 证据 93 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| **合计** | 287 篇 | 现役 186 · 证据 99 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=287 -->
 <!-- /auto -->
 
