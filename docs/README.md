@@ -364,8 +364,9 @@
 | [`1041-intake_fallback_visible_2026-12-06.md`](1041-intake_fallback_visible_2026-12-06.md) | `/api/intake` 在 `intake_watch.risk_lines` 导入失败时退化成「只收 `⚠` 开头的行」，而 142/E1f 落地后报告正文里的真风险行已被中性化改写——正文里根本没有 `⚠` 行，于是**每份报告都显示绿勾「无风险」**。… | 证据 | 本机实测（`TestIntakeRowsHonesty` 4 条） | 已落地 |
 | [`1042-p4_wrapup_2026-12-06.md`](1042-p4_wrapup_2026-12-06.md) | P4 的目标不是「把 180 处 `except` 全改掉」，而是把**四类假绿**逐个做实——检查器读不到输入却判合格、兜底把「不知道」画成「没事」、启动期失败装成正常、聚合层压掉拒绝语义。… | 证据 | `docs/1033`–`1041` 十篇 + 本轮 CI run（47601545270 / 47602120965 / 47602894044 均 Success） | 已落地 |
 | [`1043-facing_refusal_rc_2026-12-06.md`](1043-facing_refusal_rc_2026-12-06.md) | `obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。… | 证据 | 本机实测（`test_obj_facing_rc.py` 4 条） | 已落地 |
-| **合计** | 312 篇 | 现役 110 · 证据 200 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=312 -->
+| [`1044-ci_runs_all_tests_2026-12-06.md`](1044-ci_runs_all_tests_2026-12-06.md) | CI 的回归步骤一直是 `python main/_rigcheck/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。… | 证据 | 本机实测（`Ran 673 tests ... OK`，60.4s） | 已落地 |
+| **合计** | 313 篇 | 现役 110 · 证据 201 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=313 -->
 <!-- /auto -->
 
 ## 按用途读
