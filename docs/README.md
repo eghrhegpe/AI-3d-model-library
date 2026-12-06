@@ -318,6 +318,7 @@
 | [`806-deliver_chain_and_ledger_drift_2026-12-06.md`](806-deliver_chain_and_ledger_drift_2026-12-06.md) | `run.py deliver` 四步（gate / 形变 / 动作 / manifest）在丛雨上跑通并写出 `PASS_WITH_LIMITS`，`--python-exit-code 2` 没有误伤；… | 证据 | `run.py deliver` 真跑 + 全资产指针体检 | 已落地（含 rc=2 收口）；账盘脱节待决策 |
 | [`807-obj_vs_blend_vs_glb_2026-12-06.md`](807-obj_vs_blend_vs_glb_2026-12-06.md) | OBJ 只覆盖几何那一段，而那段本来就不看 GLB（`s3gate`/`obj_peek`/`part_peek` 全是 OBJ 入口）。OBJ 格式里没有 `joints` / `weights` / `animations`——绑定验收的核心恰好在这三样里。… | 现役 | 用户「那用 obj 不就行了？」；`glb_export` 重导 + GLB JSON chunk 直读 | 已落地（`run.py relink`） |
 | [`808-texture_source_2026-12-06.md`](808-texture_source_2026-12-06.md) | tripo 原生导出给了 4 张 2K PBR（basecolor / normal / roughness / metallic），而 `.blend` 里只留了 1 张 `tripo_rgb_*.jpg`——丛雨那张是 2048² 且打包可用，… | 现役 | 用户「贴图生成（2K）我不是已经放了 tripo 原生导出吗，带贴图加 PBR，那里还需要从 blender 重新导入？」；实测 mtl / blend images / 重导 GLB 的 JSON | 已落地（`tex_probe` 门禁）；`texlink` 待做 |
+| [`809-texlink_packs_2026-12-06.md`](809-texlink_packs_2026-12-06.md) | 贴图包在「贴图生成*」（11 服装/15 包，13 包四通道齐全），目录名带分辨率、文件名有四种变体、位置分服装层/资产层两层。`texlink` 按「通道齐优先、其次 2K」选包，接四通道 + 打包，重导 GLB 从 `images 1` 变 `base+mr+normal 全 True`。 | 现役 | 用户「不少角色专门放在 贴图生成 目录，不是全塞智能网格」 | 已落地（默认只报） |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -362,8 +363,9 @@
 | [`1040-partmap_broken_reads_2026-12-06.md`](1040-partmap_broken_reads_2026-12-06.md) | 分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。… | 证据 | 本机实测（`TestPartmapBrokenReads` 4 条） | 已落地 |
 | [`1041-intake_fallback_visible_2026-12-06.md`](1041-intake_fallback_visible_2026-12-06.md) | `/api/intake` 在 `intake_watch.risk_lines` 导入失败时退化成「只收 `⚠` 开头的行」，而 142/E1f 落地后报告正文里的真风险行已被中性化改写——正文里根本没有 `⚠` 行，于是**每份报告都显示绿勾「无风险」**。… | 证据 | 本机实测（`TestIntakeRowsHonesty` 4 条） | 已落地 |
 | [`1042-p4_wrapup_2026-12-06.md`](1042-p4_wrapup_2026-12-06.md) | P4 的目标不是「把 180 处 `except` 全改掉」，而是把**四类假绿**逐个做实——检查器读不到输入却判合格、兜底把「不知道」画成「没事」、启动期失败装成正常、聚合层压掉拒绝语义。… | 证据 | `docs/1033`–`1041` 十篇 + 本轮 CI run（47601545270 / 47602120965 / 47602894044 均 Success） | 已落地 |
-| **合计** | 310 篇 | 现役 109 · 证据 199 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=310 -->
+| [`1043-facing_refusal_rc_2026-12-06.md`](1043-facing_refusal_rc_2026-12-06.md) | `obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。… | 证据 | 本机实测（`test_obj_facing_rc.py` 4 条） | 已落地 |
+| **合计** | 311 篇 | 现役 109 · 证据 200 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=311 -->
 <!-- /auto -->
 
 ## 按用途读
