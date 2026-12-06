@@ -1,7 +1,7 @@
 # FBX vs OBJ 白模等价性 + 四版拓扑体检（芳乃私服，2026-12-01）
 
 > 一句话：**FBX/OBJ 白模等价 + 四版拓扑体检**：FBX 二进制需 Blender 5.2 headless 解析（工具链只认 OBJ/GLB，`part_peek` 遇 FBX 会静默读垃圾）；四版逐项实测**焊后拓扑完全一致**（面数/tri+quad/尺寸/连通块/边界/非流形），唯一差异是 OBJ 多 6k–8k 未焊重合点、FBX 导出自带焊接。**v4 为本批基准版**（docs/717，非『最优』状态词；可疑件18/非流形622/绕向28），v2 最脏（非流形1417）。防呆规范已落地：FBX 权威源 + `genintake` 自动转焊后 OBJ、`part_peek` 遇 FBX 显式报错、芳乃 `asset.json.files.gen_*` 选版指针（status 验存在 / manifest 重建保留）
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（Blender FBX→OBJ ×4 + obj_peek/part_peek ×4 + 灰模三视角目视 ×2 + 接线实跑 + 回归 76 项（75 PASS / 1 既有失败））
 > 状态：12-01 建，12-01 补接线
 
