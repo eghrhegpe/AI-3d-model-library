@@ -241,7 +241,9 @@ blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
 | 动作 | 头发 | 头壳 | 左腿 | 躯干 |
 |---|---|---|---|---|
 | `head` 扭转 30° | **139.5** | 53.5 | 0.0 | 0.0 |
-| `neck` 前屈 30° | **0.0** | 15.3 | 0.0 | 1.9 |
+| `neck` 前屈 30°（X） | **56.6**（纯平移） | 56.9 | 0.0 | 1.9 |
+| `neck` 侧倾 30°（Y） | **0.0** | 15.3 | 0.0 | 0.0 |
+| `neck` 轴向 30°（Z） | **56.6**（纯平移） | 57.1 | 0.0 | 0.0 |
 | `spine_fk.002` 扭 30° | 5.3 | 28.7 | 87.4 | 83.6 |
 | `spine_fk` 扭 30° | 0.0 | 0.0 | 115.2 | 57.2 |
 | `upper_arm_fk.L` 抬 30° | **0.0** | 3.5 | 142.2 | 11.3 |
@@ -251,13 +253,63 @@ blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
 
 1. **头发与腿/臂彻底解耦**（0.0 mm，六行里三次），拆件 + 收权这一步是真的到位了；
 2. **头发与头刚性从属**：链骨是 `DEF-spine.006` 的子骨，头转多少头发转多少（139.5 是弧长，不是耦合错误）；
-3. **头发与颈：不耦合，而这是缺陷**——`neck` 前屈/扭转/侧倾 30°，`DEF-spine.006` 转动 **0.00°**
-   （`neck` 只带动 `DEF-spine.005`），于是头壳被 `spine.005` 权重带走 15.3 mm、头发 0.0 mm，
-   头从头发里"抽走"。**原资产 `congyu_sym_animated.blend` 同测同样是 0.00°**——拆件没引入这条，
+3. **头发与颈：不耦合，而这是缺陷**——`neck` 三轴各摆 30°，`DEF-spine.006` 转动 **0.00°**
+   （`neck` 只带动 `DEF-spine.005`）：头壳被 `spine.005` 权重带走（前屈 56.9 mm / 侧倾 15.3 mm），
+   头发被 head 控件**纯平移拖走 56.6 mm、转角 0.0°**——像一块板跟着走，头从头发里"抽走"。**原资产 `congyu_sym_animated.blend` 同测同样是 0.00°**——拆件没引入这条，
    是生成侧 rig 把 head 控件挂在 `MCH-ROT-head` 下、没继承 neck 的结果。
 
 图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）。
-下一步要么修 rig 让 head 控件的父链吃到 neck，要么按 §十·边界 1 抄头壳权重（只能减缝，治不了源）。
+断点已定位并修，见 §十·补·二。
+
+### 十·补·二：断点在 `MCH-ROT-head`，一行属性修（2026-12-06 续二）
+
+§十·补 只说了「不耦合」，这轮把断点挖到具体约束，并给出一行修法。
+
+**断点**：`MCH-ROT-head` 上挂着 `COPY_ROTATION(target=torso, WORLD/WORLD, mix=REPLACE, influence=1.0)`——
+父链（`neck`/`MCH-ROT-neck`）的旋转被**整体替换**成躯干的，所以头永远与躯干同向、对脖子零响应。
+`MCH-ROT-neck` 同款（`influence=0.5`）。层级：
+`head` ← `MCH-ROT-head` ← `neck` ← `MCH-ROT-neck` ← `spine_fk.003`。
+
+**为什么以前改不动**：两个 `influence` 都是**驱动器接管**的，驱动器变量是骨骼属性
+`torso["head_follow"]` / `torso["neck_follow"]`（`influence = 1 - head_follow`）。
+直接写 `constraint.influence = 0` 会被下一帧冲掉（实测无效）。生成侧默认 `head_follow = 0.0`、`neck_follow = 0.5`。
+
+**一行修法**：
+
+```python
+torso = arm.pose.bones["torso"]        # 不是 obj；是骨骼自定义属性
+torso["head_follow"] = 1.0             # 头开始吃脖子
+```
+
+实测（丛雨，`neck_follow` 保持 0.5）：
+
+| 摆哪根 30° | 修前 `hf=0` 头控件 | 修后 `hf=1` |
+|---|---|---|
+| `neck` | **0.00°**（`NECK_EATEN`） | 30.0° |
+| `torso` | 30.0° | 30.0° |
+| `head` | 30.0° | 30.0° |
+
+`neck_follow` 对 `DEF-spine.006` 读数无影响，别一起改。**原资产 `congyu_sym_animated.blend` 同测也是 0.00°**，
+即生成侧默认值的问题，不是拆件引入；本仓 grep 不到 `head_follow`（生成器不在仓里），只能生成后打属性。
+
+**修完头发跟不跟**（颈 X 轴前屈 30°）：
+
+| | 头发 max 位移 / 等效转角 | 头壳 max 位移 |
+|---|---|---|
+| 修前 | 56.6 mm / **0.0°**（被拖走，不转） | 56.9 mm（控件 0°、壳被 `spine.005` 带走约 20°） |
+| 修后 | 230.0 mm / **29.7°**（≈ 颈摆的 30°） | 122.0 mm |
+
+图：`.work/shots/head_follow/naive_sheet.png`（修前）、`hf1_sheet.png`（修后）——修前头顶出现台阶（蓝头前倾、
+橙发留原地），修后发根随头一起前倾。
+
+**残留 16 mm 不是没修好，是另一条**：修后发根相对最近头壳顶点仍有滑移
+max 16.3 / 19.2 / 16.2 mm（修前 1.6 / 11.3 / 1.1 mm——修前小是因为头壳背面也近乎只平移，两侧一起错，
+指标反而"好看"）。真因是 §十·边界 1：`head_01` 本身软——5,546 顶点里 4,073 主 `DEF-spine.006`、
+1,283 主 `DEF-spine.005`、169/11 被 `DEF-shoulder.L/R` 拉走，弯颈时壳体自己既有转又有拖。
+**要彻底贴合只能让发根抄最近头壳顶点的权重**，加骨无用。
+
+工具：`_rigcheck/head_follow.py`（`--set 1.0` 改属性、`--out` 存 blend、`--json`、`--strict` 非 OK 即 rc≠0），
+判词 `OK` / `NECK_EATEN` / `TORSO_BROKEN` / `HEAD_BROKEN` / `NO_HEAD_FOLLOW_PROP`（老资产没这个属性）。
 
 ## 复现 / 引用
 
@@ -267,6 +319,7 @@ python _rigcheck\run.py rigfit x.obj                      # 进门八项预检�
 python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定件看双候选
 blender -b --factory-startup -P _rigcheck\part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
+blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 ```
 
 - 拆分双刃剑账：`119` §三（单图集口径）、`139`（莲碎图账）、`702`（103 碎图打包 1 图集落地）
