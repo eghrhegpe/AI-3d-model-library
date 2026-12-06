@@ -1,6 +1,6 @@
 # S3 · 白模体检总入口（路由）
 
-**本卡只做路由**：S3 的活拆成三件，按顺序做，每件一张卡。不要在这一页堆判据。
+**本卡只做路由**：S3 的活拆成三件，按顺序做，每件一张卡。判据落在各自的卡里。
 
 | 顺序 | 卡 | 回答什么 |
 |---|---|---|
@@ -19,14 +19,14 @@ python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj
 
 ## 出口（硬）
 
-S3 出基准版后**只能**在两条分支里二选一，**禁止直接进 U2 绑骨**：
+S3 出基准版后**只能**在两条分支里二选一，**直接进 U2 属于跳级**：
 
 - 整模 UV → 贴图（S4a → S5a）：[s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)
 - S4b 拆分 → 补全：[s4b-cloud-split](s4b-cloud-split.md)
 
 **进 S4a/S4b 前必须过 [s3-white-model-check](s3-white-model-check.md) §出口硬闸**：
 本地落盘 + 同件 `s3gate` 读数 + 原始件归档 + 局部重试决定 + 分支二选一。
-没有本地读数 = 不许在网页版展 UV。
+没有本地读数 = 留在本地，网页展 UV 前先出读数。
 
 ## 旧锚点迁移
 

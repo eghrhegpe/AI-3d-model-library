@@ -52,7 +52,7 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 - 指针全部 `exists=True`、零 `GEN_SRC_MISSING`/`DELIVERABLE_MISSING`、
   形变双口径过闸、`run.py status` 全树正常 → 交付完成。
-- `known_limits` 非空必须如实写进交付说明，不许隐藏（用户要第一时间知道问题）。
+- `known_limits` 非空必须如实写进交付说明，逐条写进（用户要第一时间知道问题）。
 
 ## 详读指针
 

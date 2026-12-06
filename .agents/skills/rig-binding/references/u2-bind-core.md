@@ -6,7 +6,7 @@
 ## 入口（先过预检）
 
 **前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（S5a 贴图/PBR），或 S5a/S5b 明确记录为零 UV 重贴特例；
-白模直接开绑属于跳级。已绑权重的资产禁止回头重展 UV。
+白模直接开绑属于跳级。已绑权重的资产 UV 保持冻结。
 
 **U2 入口前置**（R41-F2）：生成侧 S3 白模体检的基准件要过 `s3gate`，把 `--json` 报告登记进 asset.json，
 入口才有机器证据「白模体检已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
@@ -105,7 +105,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 - 绑不动（Rigify/ARP 都试过）→ 看 `docs/100` / `docs/200` 死路记录，别死磕。
 - **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
   64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
-  改善形变 ≠ 骨架已进肢体（`187` 腿骨仍报 outside），别把平滑当摆位修复。
+  改善形变 ≠ 骨架已进肢体（`187` 腿骨仍报 outside），平滑不等于摆位修复。
 
 ## 详读指针
 

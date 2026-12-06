@@ -32,6 +32,6 @@
 
 ## 别做
 
-- 别把 `audit` 的欧氏结论当"骨在不在皮里"的判据——距离法已降级为参考（见 [false-green](false-green.md)）。
+- `audit` 的欧氏结论不等于"骨在不在皮里"——距离法已降级为参考（见 [false-green](false-green.md)）。
 - 别拿 `where --deg` 的大角度结果当"平时会不会穿模"——角度是放大镜，不是播放器。
 - 三条都不出图。要看形态仍需 `shots` / `viewcompare`。

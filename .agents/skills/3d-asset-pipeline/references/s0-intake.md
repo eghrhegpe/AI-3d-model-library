@@ -39,7 +39,7 @@
 
 ## 停止条件
 
-- `brief` 显示「已登记」→ 不要重跑生成批，直接读 known_limits 与阶段指针。
+- `brief` 显示「已登记」→ 跳过生成批，直接读 known_limits 与阶段指针。
 - `status` 出现 `GEN_SRC_MISSING` / `DELIVERABLE_MISSING` 红旗 → 先修指针，再往下走。
 - 目录形状不符合上述（生成源塞进主根、服装层没建）→ 先 `new-asset --dry` 看标准树。
 
