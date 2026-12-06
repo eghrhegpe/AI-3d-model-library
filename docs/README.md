@@ -67,7 +67,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->285<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->288<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -315,7 +315,7 @@
 | [`803-bind_na_test_sync_2026-12-06.md`](803-bind_na_test_sync_2026-12-06.md) | `selftest` 的最后两红（`test_ledger_metrics` / `test_deliver_rc`）不是产品坏了，是**契约先走、测试没跟**——`bind` 从 dict 改成字符串后，两份测试还在造 dict 账。… | 现役 | 用户「那两处失败等 bind 契约定稿后一次性同步测试」；`run.py selftest` 实测 | 已落地 |
 | [`804-raw_launcher_2026-12-06.md`](804-raw_launcher_2026-12-06.md) | 「有台账没 parser」的 11 件只有 `TOOLS` 认得、命令面板不认得。新增 `run.py raw` 通用启动器，白名单 + 按 runner 分派 + 退出码透传，不带任何判据。 | 现役 | 用户「评估 run.py raw 通用入口」；`test_raw.py` 6 项 + `selftest` 实测 | 已落地 |
 | [`805-python_exit_code_2026-12-06.md`](805-python_exit_code_2026-12-06.md) | Blender 用 `--python` 跑脚本时，脚本抛未捕获异常、进程照样 `exit=0`——这是「脚本崩了但 rc 说没事」这类假绿的总源头。在 `run_blender` 统一加 `--python-exit-code 2` 之后，崩就报 2；脚本自己 `sys.exit(1)` 表判定失败的不受影响。… | 现役 | `run.py raw bone_extent` 空场景 IndexError 却 `exit=0`；控制/步态/限位三链实测 | 已落地 |
-| [`806-deliver_chain_and_ledger_drift_2026-12-06.md`](806-deliver_chain_and_ledger_drift_2026-12-06.md) | `deliver` 四步跑通并写出 `PASS_WITH_LIMITS`，`--python-exit-code` 不误伤；但 **14 个资产里 12 个的账指向的 GLB 本机不存在**（全仓 35 个 GLB 无一匹配），GLB 从未进过 git。顺带把 `run.py` 内 23 处 `SystemExit(字符串)` 收成 `_die()` rc=2。 | 调查 | deliver 真跑 + 全资产指针体检 | 已落地（rc 收口）；账盘脱节待决策 |
+| [`806-deliver_chain_and_ledger_drift_2026-12-06.md`](806-deliver_chain_and_ledger_drift_2026-12-06.md) | `run.py deliver` 四步（gate / 形变 / 动作 / manifest）在丛雨上跑通并写出 `PASS_WITH_LIMITS`，`--python-exit-code 2` 没有误伤；… | 证据 | `run.py deliver` 真跑 + 全资产指针体检 | 已落地（含 rc=2 收口）；账盘脱节待决策 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -356,8 +356,8 @@
 | [`1036-serve_preflight_2026-12-06.md`](1036-serve_preflight_2026-12-06.md) | `viewer_serve` 拆前有三处能把启动失败演成正常启动——页面壳没拷全照常监听（全 404）、端口被占返 1 却被 `__main__` 吞成退出码 0、vendor 缺一声不响；现在前者 `rc=2` 拒启、端口占用改 2、vendor 转成显式警告，退出码不再被吞。 | 证据 | 本机实测（`TestViewerServePreflight` 4 条，含子进程端到端） | 已落地 |
 | [`1037-run_py_except_audit_2026-12-06.md`](1037-run_py_except_audit_2026-12-06.md) | `_run_archived_plan` 遇到坏 `asset.json` 时 `continue`，把「这道闸没核过」印成「未执行 0」；`known_limits` 读不出时打印效果与「没有限制」完全一样；`_run_check` 又把单项的 2（拒绝执行）压成 1。… | 证据 | 本机实测（`TestArchivedPlanRefusal` 4 条 + 真树 147 条账 0 未执行） | 已落地 |
 | [`1038-viewer_uv_texture_bad_2026-12-06.md`](1038-viewer_uv_texture_bad_2026-12-06.md) | `_uvreports` / `_texreports` 逐份 `except: pass`，全坏时返回 `reports: []`——前端只在 `error` 非空时才画红条，于是「读数全坏」与「没有读数」在页面上完全同形；现在全坏时把 `error` 写上，部分坏时保留好读数、只落 stderr。 | 证据 | 本机实测（`TestViewerReportsAllBad` 3 条） | 已落地 |
-| **合计** | 303 篇 | 现役 107 · 证据 194 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=303 -->
+| **合计** | 304 篇 | 现役 107 · 证据 195 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=304 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -381,7 +381,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->285<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->288<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
