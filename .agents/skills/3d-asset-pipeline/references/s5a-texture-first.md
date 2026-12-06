@@ -95,14 +95,13 @@
 
 ```cmd
 python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 带材质标准三视图（docs/110 只渲不判）
-python _rigcheck\run.py viewcompare ^
-  --models <基准版>-2k.glb <基准版>-4k.glb --ref-front 参考图\views\front.png ^
-  --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 多版+参考图同框（只渲不判）
 ```
 
-**期望产物（两条命令各出一张，给用户看的是并排这两张）**：
-- `shots` → `<资产>\.work\shots\<glb文件名>_grid.png`（带材质三联拼图）；不带 `--outdir` 时默认落 `_rigcheck\reports\shots_<glb文件名>\`；
-- `view_compare` → `<资产>\.work\viewcompare\view_compare_grid.png`（多版+参考图同框总拼图）。
+多档/多版同框用 `viewcompare`，命令与参数见 [viewcompare](viewcompare.md)（`--mode tex --views front,back,side,q34`）。
+
+**期望产物（两条命令各出一张，并排给用户看）**：
+- `shots` → `<资产>\.work\shots\<glb文件名>_grid.png`（带材质三联拼图）；不带 `--outdir` 落 `_rigcheck\reports\shots_<glb文件名>\`；
+- `view_compare` → `<资产>\.work\viewcompare\view_compare_grid.png`。
 出图后 `dir` 两个 outdir 确认 grid 落盘，缺图 = 没跑成功。
 
 ### 可勾选清单（判据收口自 head-part-texture / tutorial-texture-routes / s4a-uv-area-budget）

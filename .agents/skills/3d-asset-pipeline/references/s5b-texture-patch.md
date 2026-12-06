@@ -8,8 +8,7 @@
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
-python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.json --uvmap _rigcheck\reports\uv\<资产>\x_uv.png
-   # GLB 数岛 + 材质数分档；--json/--uvmap 落 reports/uv/<资产>/，控制台 UV 页直接可见
+# GLB 数岛 + 材质数分档：命令与落盘路径同 [s5a-texture-first](s5a-texture-first.md) §7（那一份是唯一维护处）
 ```
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
@@ -49,12 +48,11 @@ python _rigcheck\glb_uv_peek.py x.glb --json _rigcheck\reports\uv\<资产>\x_uv.
 
 ```powershell
 python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        # 单版标准三视图（docs/110 只渲不判）
-python _rigcheck\run.py viewcompare ^
-  --models v4-2k.glb v4-精修.glb --ref-front 参考图\views\front.png ^
-  --mode tex --views front,back,side,q34 --outdir <资产>\.work\viewcompare    # 改前/改后+参考图同框
 ```
 
-**期望产物（给用户看的是这两张并排）**：`<资产>\.work\shots\<glb文件名>_grid.png`（shots 三联拼图；不带 `--outdir` 默认 `_rigcheck\reports\shots_<glb文件名>\`）＋ `<资产>\.work\viewcompare\view_compare_grid.png`（改前/改后+参考图同框总拼图）。出图后 `dir` 两个 outdir 确认落盘。
+改前/改后同框用 `viewcompare`，命令与参数见 [viewcompare](viewcompare.md)（`--models v4-2k.glb v4-精修.glb --mode tex`）。
+
+**期望产物（并排给用户看）**：`<资产>\.work\shots\<glb文件名>_grid.png` ＋ `<资产>\.work\viewcompare\view_compare_grid.png`（改前/改后同框）。出图后 `dir` 两个 outdir 确认落盘。
 
 多版（改前 vs 精修后）同框对照是这里的关键——精修有没有把观感改坏，只有并排看得清。
 结论写回 `S5贴图观感.json` 对应 `fv_*` 项，不替代读数闸门。
