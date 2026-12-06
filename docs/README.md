@@ -348,6 +348,7 @@
 | [`836-scope_grill_card_2026-12-06.md`](836-scope_grill_card_2026-12-06.md) | **grill-me 的三件功能里只有「开工前先问需求」有可测缺口，且缺口不在产能侧而在裁量侧**——已落第三张卡 `scope-grill`（36 行、描述 194 字、四问各带「答不上来」的处置），并配 E18 守卫；常驻成本是一段 194 字描述 + AGENTS 一行。 | 现役 | 用户「那个 grill-me 是不是还有部分接入价值，可以开第三个技能组实现」 | 2026-12-06 落地 |
 | [`837-ask_back_gap_2026-12-06.md`](837-ask_back_gap_2026-12-06.md) | **没人在文档里定义「这四问该谁答」，于是模型默认自答——上一轮我就是自答的，四问答满、一个问号没有。** 根因是两张卡开头的分工范式「人描述现象，模型按手册计算」，它的前提是「信息够了、只缺计算」。已补 D5 反问归属（三类归属 + 一轮问全模板 + 三条判定口径），并给两张产线卡各加一行口径归属，新增 E19。 | 现役 | 用户「咋没有经典的反问用户环节来着，是不是 agentmd 位置写的不好」 | 2026-12-06 落地 |
 | [`838-guard_false_reds_2026-12-06.md`](838-guard_false_reds_2026-12-06.md) | **「给决策记录加速查来源」这个候选守卫在实测里 precision 太低，没收编**；顺手把两条真假红修掉（future 注解下的未绑定名、注释里的 → 被当成打印），doctor 存量红从 4 项降到 1 项（只剩 `status`，是资产级真信号）。 | 现役 | 用户「继续优化」（接 docs/837 遗留：来源标记普查 → 再决定规则） | 2026-12-06 落地 |
+| [`839-order_audit_2026-12-06.md`](839-order_audit_2026-12-06.md) | **三处顺序问题都成立，都改了**——`entrycheck` 的 E17 曾被插到 E18/E19 之后（输出乱序）、`doctor` 把 `docslint` 排在写索引的 `table` 之前、工具计数在生成器和守卫里各算一遍且口径不同（全深度 vs 根级，当场误红 7 件）。… | 现役 | 用户「看看要不要重排代码顺序或执行顺序吧」 | 2026-12-06 落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -395,8 +396,8 @@
 | [`1043-facing_refusal_rc_2026-12-06.md`](1043-facing_refusal_rc_2026-12-06.md) | `obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。… | 证据 | 本机实测（`test_obj_facing_rc.py` 4 条） | 已落地 |
 | [`1044-ci_runs_all_tests_2026-12-06.md`](1044-ci_runs_all_tests_2026-12-06.md) | CI 的回归步骤一直是 `python main/_rigcheck/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。… | 证据 | 本机实测（`Ran 673 tests ... OK`，60.4s） | 已落地 |
 | [`1045-uv_missing_map_hint_2026-12-06.md`](1045-uv_missing_map_hint_2026-12-06.md) | `docs/1044` 的 CI 跑红在一条真断言上——UV 页重做后，`r.uvmap` 为空时整块 `pic` 直接渲染成空字符串，页面既不显示图也不说明「怎么出图」，与「密度读数一切正常」同形。契约项 `岛分色图缺失时页面给出处置文案` 抓到了它。 | 证据 | 本机实测（`viewer_contract_check.py --fixture` 红 → 补文案 → 全通过） | 已落地 |
-| **合计** | 343 篇 | 现役 138 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=343 -->
+| **合计** | 344 篇 | 现役 139 · 证据 203 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=344 -->
 <!-- /auto -->
 
 ## 按用途读
