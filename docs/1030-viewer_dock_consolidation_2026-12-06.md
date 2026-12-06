@@ -137,6 +137,7 @@
 - rail 从「贴图 UV / S3.5」改为「UV / 贴图 / S3.5–S5」，`aria-label` 与 tooltip 同步；资源条分支说明改为「两道工序：整模 S3.5 UV→S5 贴图；拆分件直接 S5（不展 UV）」。
 - UV 判读页从「3D 独占一行 + 三问数据全压下面」改成宽屏双栏：`.uv-read-split` 包住 3D 卡与三问数据，`grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)`，`gap:14px`；≤1200px 自动单列。1500×1150 实测列宽 715.3 / 528.7，3D 与三问同屏，读数表仍在下方通栏。
 - split CSS 放在 `js/uv3d.js` 注入的样式里，避免与并行会话改 `viewer.css` 冲突。
+- 3D 卡由 `align-items:start` 改为 `stretch`，卡内 `display:flex`、`uv-3d-wrap` `flex:1`，把右栏 567px 的高度吃满（3D 画布 300→435px），不再在 3D 下方留 130px 空白。
 - 闸门：`viewer_js_syntax` 24 源 0 失败、`viewer_js_tests` 14 件 / 90 断言 0 失败、AI 契约静态 204 / URL 15 / 快照 35、a11y 40 条全过。
 
 ## 十五、边界
