@@ -1,7 +1,7 @@
 # 757 · 查看器契约夹具：完整 contract 从 4 项到 24 项进 CI（12-05）
 
 > 一句话：`viewer_contract_check.py` 里那些「深链真的选中姿态」「`?off=` 真的还原图层」「点表行真的换读数」「台账筛选真的生效」的断言，此前因为 `reports/defect/` 没有 `poses>0` 的读数而**一次都没跑过**（CI 只有 `--boot-only` 的 4 项）；补两份合成读数（2.9KB defect + 0.8KB UV）后，同一套断言在 CI 上 24/24 全绿，零真数据依赖
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（Linux + chromium：`--boot-only` 4/4、`--fixture` 24/24、回归 160/160；CI run #7 绿）
 > 状态：12-05 建
 
