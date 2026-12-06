@@ -27,6 +27,7 @@ sourceCard(m, { gate, curAssetDir, sevCss, esc, when, fmt })
 
 - 单测 28 条（累计）：新增 8 条覆盖「每份读数自己的 gate」「非 2 的幂黄标」「错误截 80 字且包 warn」「推定服装括注」「缺服装不留空括注」「不可渲染卡带 `[类别]` 标签」。
 - 真浏览器 `viewer_contract_check --fixture` 全通过（24 项页面断言 + 数据源页选择切换 + 锐评 412 行）。
+- `test_regression.TestViewerJsShape.test_datasource_card_color_uses_each_reading_gate` 原先是 grep `app.js` 的字面量，随迁改读 `js/source_picker.js`，并加一条「app.js 必须注入 `sevCss`」——模块拿空注入会静默无色，那等于口径又丢了（CI 第一轮就抓到这个，改完 243 条全过）。
 - 模板逐字符对齐：`<span style="color:var(--dim)">` 的包裹位置、`<br>` 分隔、`·本资产` 绿标都在 `app.js` 外壳里保持原样。
 
 ## 四、`renderAssetLevel` 的最终结论
