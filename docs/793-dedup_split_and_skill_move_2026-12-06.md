@@ -57,3 +57,11 @@
 - `AGENTS.md` 与 `docs/1019` 有另一会话的未提交改动，本次没碰；
 - `reports/split` 仍是快照，`STALE_FREEZE` 未覆盖；
 - 骨架对称、骨长/尺度比仍无命令。
+
+## 五、status 性能（12-06 后续）
+
+发现层是单源的（`_mesh_files` = `_mesh_files_by_outfit` 的 flatten），代价是**同一资产目录被反复走盘**：12 件资产 × 多个后缀 × 被 flatten 再走一遍，实测 36 次整树遍历。改成 `_walk_files()` —— **每个资产目录一次 `os.walk`、按后缀分桶**，走完再按路径分类（服装层只进 `生成源*`、其他目录只看一层、`_split` 整棵不剪枝见 R19）。
+
+读数：`status` 11.1s → 8.3s（上一轮子树缓存）→ **5.4s**；`brief --asset` 2.4s → 0.95s；`brief` 无参 0.41s → 0.38s。输出逐字未变（真树 12 件 × `.obj/.blend/.glb` 发现结果逐文件对比 0 差异；`status`/`brief` 三条路径输出 diff 为空；`test_variant_scan` 8/8 守脏结构口径）。
+
+守护改成两条红例：`scan_tree` 不清 `_WALK` → FAIL；三次发现调用走盘次数 ≠ 1 → FAIL。顺带修掉 `test_status_split.py` 结尾 `PASS 12 项` 是手写的死数字（实算后为 19 项）。
