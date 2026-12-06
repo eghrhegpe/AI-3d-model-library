@@ -14,7 +14,7 @@
 
 1. **OBJ 体检**：`obj_peek.py` + `part_peek.py --json` 扫四版归档 OBJ（焊 0.1mm 逐件）。
 2. **FBX 解析**：Blender 5.2.3 headless `bpy.ops.import_scene.fbx` → `bpy.ops.wm.obj_export`
-   （`export_triangulated_mesh=False` 保四边面、关 UV/法线/材质），落 `fbx_to_obj.py` 到临时 `.work/toposcan/`。
+   （`export_triangulated_mesh=False` 保四边面、**保留 UV**、关法线/材质；12-07 前误关 UV，已改为 `export_uv=True`），落 `fbx_to_obj.py` 到临时 `.work/toposcan/`。
 3. **等价对照**：把 FBX 转出的 OBJ 与原 OBJ 用**同一把** `obj_peek` 量，比顶点/面型/尺寸/焊后拓扑。
 4. **目视复核**：`mesh_render.py --flat` 渲 v2（读数最差）/ v4（读数最好）正侧背灰模。
 

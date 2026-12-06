@@ -18,7 +18,8 @@ python _rigcheck\run.py genintake <资产目录> --zip <包/文件/通配> --dst
 ```
 
 - `--zip` 认 `.zip/.obj/.glb/.fbx`，单文件/目录/通配均可；包名会骗人，按扩展名改名（docs/121）。
-- **FBX 原样归档为权威几何源**；genintake 当场调 `fbx_to_obj.py` 产焊后 OBJ 进体检链，
+- **FBX 原样归档为权威几何源**；genintake 当场调 `fbx_to_obj.py` 产焊后 OBJ 进体检链
+  （12-07 起转换保留生成端原生 UV，`uv_peek` 能直接读到 vt；之前丢 UV 的存量件需重转），
   同 stem 的生成端原始 OBJ 不入库（docs/714 防呆规范）。
 - 转换命令（手动补救时）：
   ```
