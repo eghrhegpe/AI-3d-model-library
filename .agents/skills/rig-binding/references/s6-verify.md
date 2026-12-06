@@ -30,8 +30,8 @@
 
 - `SPLIT_FAIL` 当场拒绝交付：`rc=1`、不产 `asset.json`、后面的结构闸不跑（无豁免）。
 - 报告落 `reports/legacy/<资产>_split.json`，`asset.json` 里记 `checks.split`。
-- 首屏 `SPLIT_BLOCKED` 仍优先读 `reports/split/<资产>.json`（备用源）。现存 4 份是
-  12-05 的旧读数（`tool_rev=2`，全是 `SPLIT_FAIL`），没有命令会再更新它们，只作背景。
+- 首屏 `SPLIT_BLOCKED` 先读 `checks.split`，缺了才回落 `reports/split/<资产>.json`。
+  后者剩下 4 份 12-05 的旧读数（`tool_rev=2`，全是 `SPLIT_FAIL`），没有命令会再更新它们，只作背景。
 
 自查：`python3 _rigcheck/run.py skillxref`。
 
