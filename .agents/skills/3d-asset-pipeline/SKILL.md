@@ -74,7 +74,7 @@ agent_created: true
 7. **白模 → 网页必须有本地读数**：送网页的版本本地落盘 + 同件 `run.py s3gate` 过闸 + 原始件归档；
    有读数才开 UV/贴图，网页历史里「看着像」不作数（[s3-white-model-check](references/s3-white-model-check.md) §出口硬闸）。
 8. **A 整模 UV → 贴图必须有 UV 件读数**：UV Save 后先导出 UV-only 件跑 `uv_peek` / `glb_uv_peek`；
-   有读数才点 Texture，不过闸回 Retry（[s4a-smart-uv](references/s4a-smart-uv.md) §禁止句）。
+   有读数才点 Texture，不过闸回 Retry（[s4a-smart-uv](references/s4a-smart-uv.md) §口径句）。
    **未 Save 也能导出，但文件带的是上次已保存的 UV（新导入件=导入默认；实测 3,920 焊后岛、密集细条），不是当前面板预览；`vt>0` 不等于 UV 已保存，必须先 Save 再重导。**
    **B 拆分件不走 UV**：网页版 Smart UV 面向单网格，多部件模型直接贴图（[docs/730](../../../docs/730-split_skip_uv_2026-12-02.md)）。
    **选版主观层 AI 必转述**：对称件左右分开 / 非对称件独立成岛 / 花纹连续性优先 / 主体服饰成整块 / **利用率排最后**；
