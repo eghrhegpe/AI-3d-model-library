@@ -1,7 +1,7 @@
 # 733 · VRM 引擎实测：严格引擎拒收旧 licenseUrl + retarget 通道 17/17 活
 
 > 一句话：拿 three-vrm（严格 VRM 1.0 引擎实现）无头加载莲 VRM 样板件——旧 `licenseUrl`（0.x 地址）被引擎**抛错拒载**而我们自己的 JSON 自查全绿；改 `vrm_inject.py` 重生成后 E1–E7 全过，humanoid retarget 通道逐骨实测 17/17 跟随。
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（`.work/vrm_engine_test/engine_check.mjs`，three-vrm 3.6.1 + three 0.187.0 / Node 24 无头）+ `blender -b` 探针复核
 > 状态：已收口（工具已修、件已重生成、指纹已重固化；R33-F3 状态语义仍待用户拍板，本文只给证据）
 
