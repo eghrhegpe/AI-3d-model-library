@@ -24,6 +24,7 @@
 
 契约新增活页检查：页面内把 `fetch` 换成可控延迟，慢 A 延迟 800ms、快 B 立即返回，间隔 50ms 连续调用 `switchData`。期望最终 `data=/fake/fast`、`verts=222`，且快照 `data` 也是 fast。
 
+- 同一探针在 `66056be` 旧 `app.js` 上实测：`data=/fake/fast` 但 `verts=111`、`gate=1.11`，即 B 的资产名下面铺着 A 的读数；修复后为 `verts=222`、`gate=2.22`。
 - `viewer_contract_check.py --fixture`：**28/28 通过**，其中新增项
   `慢 A 晚到不覆盖快 B（switchData 代次）` 为
   `data=/fake/fast verts=222 snap=/fake/fast`。
