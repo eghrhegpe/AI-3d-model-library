@@ -406,6 +406,7 @@ blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [-
 
 ```powershell
 blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
 
 云主机无 blender 可执行文件，实跑走 `bpy` 模块直驱（`open_mainfile` → `main()`），与其它工具一致。
@@ -494,6 +495,58 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 这正是「两条任一」该有的样子。但 `hair_long_L_02`（142 顶点、z 0.442–0.899、主导骨 `DEF-forearm.L`）
 再短 1 mm 就会掉成 `arm`，下次动阈值先看它。
 
+## 十·补·三 出图：把「看」变成读数（2026-12-06）
+
+### 三个误判来源（都是真踩过的）
+
+1. **遮挡**：`hip_before_sheet.png` 那批图里，真正乱的是藏进裙子的 `leg_L_01`（骨盆+两腿根合壳），
+   全身视图里它被裙摆挡着，只能看到「裙子塌成尖刺」——形状看得出来，**归因看不出来**。
+2. **静图没有尺度和方向**：正交固定取景下 5 mm 与 15 mm 长得一样；一张 front 图也分不出位移是
+   往 +Y 还是 +Z。修前 178.6 mm 与修后 29.5 mm 摆在一起，只是「都还行」。
+3. **图与数字脱钩**：早期拼图无任何标注，隔一周回看不知道是哪个姿态、多少度、读数多少——
+   正是「历史读数冒充现状」那条病的图像版。
+
+### 对策：位移热力 + 阈值 + 隔离 + 图内标注
+
+`pose_shot.py` 新增（默认不开，`--heat` 开启）：
+
+```powershell
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag arm \
+    --poses "upper_arm_fk.R:x:40" --views front,side --heat --heat-thresh 5 \
+    [--isolate leg_L_01,cloth_top_04] [--heat-max 120]
+```
+
+- **位移热力**：同一件在 `rest` 与当前姿态下的逐顶点位移（mm），映射深蓝→青→黄→红；
+  **低于 `--heat-thresh` 的一律压灰**。于是图直接回答「哪块动了、动多少、越没越线」，
+  不说话的地方全灰。这一层是按件着色给不了的：按件只能看出「腿形变丑」，看不出「腿被手指拽」。
+- **`--isolate`**：只渲指定件，其余 `hide_render`。上图的合壳就是这么露出来的——
+  裙子里那团红色翻片就是被右臂拽走的 `leg_L_01`（178.6 mm）。
+- **图内标注**：每张图左上角三行 `姿态 / max Nmm ≥thr 顶点数 / worst 件名 读数`，
+  直接烘进像素，不依赖文件名和记忆。同时写 `{tag}_heat.json`（逐件 max/p95/超线顶点数）。
+- **两视角起步**：热力只有大小没有方向，front+side 一起出，避免「往哪边滑」靠猜。
+- 摆 `*_fk.*` 控件时自动 `fk_mode`：不切 FK 的话 DEF 由 IK 链驱动，摆 FK 实测 **0.0 mm**——
+  图会「看起来没坏」，这是最贵的一种误判。切 FK 必须发生在 rest 快照之前，否则 rest 列也带色。
+
+### 耗时账单（云主机 2 核，丛雨 48 件 25,901 顶点，Workbench）
+
+| 项 | 耗时 |
+|---|---|
+| `import bpy` + 打开 blend（固定税） | 1.57 s |
+| 单张渲染 560×820 | ≈ 0.55 s |
+| 单张渲染 420×620 | ≈ 0.35 s |
+| 单状态贴热力（48 件逐点位移 + 顶点色写入） | ≈ 0.3 s |
+| 5 状态 × 2 视图一整批（10 图） | ≈ 7 s |
+
+结论：**瓶颈是起 Blender 的次数，不是分辨率**。一进程多状态已经是最优解（`--poses` 用 `;` 串），
+分辨率别为省 0.2 s/图降到看不清；真正该省的是「无人看的图」——先跑数字门禁（`measure.py` /
+`weight_rebind.py --report`），越线了再出图。
+
+### 还能再省的（没做）
+
+- `--gate`：只有 `max ≥ 阈值` 的状态才渲，其余只留 json（省 60–80% 图）。
+- 热力色带加「方向箭头」或每件质心位移矢量，解决刚性整体平移「一片同色、看不出往哪走」。
+- 拼图底部加色标条（现在靠终端 `HEAT` 行和 json 对读）。
+
 ## 复现 / 引用
 
 ```powershell
@@ -503,7 +556,8 @@ python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定�
 blender -b --factory-startup -P _rigcheck\part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
 blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
-blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend  # 按件重跑 heat
+blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
 
 - 拆分双刃剑账：`119` §三（单图集口径）、`139`（莲碎图账）、`702`（103 碎图打包 1 图集落地）
