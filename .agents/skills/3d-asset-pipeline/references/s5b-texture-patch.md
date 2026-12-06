@@ -3,7 +3,7 @@
 ## 入口（先数岛定路线）
 
 网页版首版：**整模**走 [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)；
-**拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV）。
+**单文件多部件拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按 S4a）。
 本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
