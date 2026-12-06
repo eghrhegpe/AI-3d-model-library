@@ -136,6 +136,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - [tutorial-binding-routes.md](references/tutorial-binding-routes.md) — **教程·绑骨路线**：只取动画曲线 / 供应商分工 / ARP 前提 / 判据升闸门
 - [tutorial-deform-attribution.md](references/tutorial-deform-attribution.md) — **教程·形变归因**：先例普查三层结论 / 真值优先 / θ_crit 指向修法
 - [tutorial-texture-routes.md](references/tutorial-texture-routes.md) — **教程·贴图路线**：岛数闸门 / 前提先评估 / UV 三问 / 单轮结论不能平移
+- [visual-regression-probe.md](references/visual-regression-probe.md) — **视觉变更检测（候选）**：UV 重排/重烘改前改后同帧对比；只报变化、不判观感，当前未固化、不设闸门
 - [hard-rules.md](references/hard-rules.md) — 死路表、闸门、目录约定、六仓分治、命名法规
 - [s0-intake.md](references/s0-intake.md) — 接手现状 / 建骨架 / 查重
 - [s1-reference.md](references/s1-reference.md) — 立绘导入 / T-pose / 三视图 / 裁图 / 分区核读

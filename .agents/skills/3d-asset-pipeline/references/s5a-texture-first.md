@@ -123,6 +123,9 @@ python _rigcheck\run.py viewcompare ^
 「有嫌疑」项写回对应 id 的 `status=partial` + `detail` + `how`；「不确定」标 `partial` 留用户再定。
 数值侧（岛数、材质数、外链闭合）仍只认 `glb_uv_peek` / `glb_texture_peek` 读数——目视清单是观感层，不替代读数闸门。
 
+**UV 重排后的重烘**：除本清单外，再按 [visual-regression-probe](visual-regression-probe.md) 做改前 / 改后同帧对比；
+它只报变化，不判改善 / 回归，也不替代本清单。当前为候选流程，不是闸门。
+
 ## 停止条件（全满足才进 S5）
 
 - 贴图落盘，分辨率档位与去光照开关写明；
