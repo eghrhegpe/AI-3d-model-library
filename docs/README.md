@@ -302,14 +302,14 @@
 | [`790-split_gate_wired_2026-12-05.md`](790-split_gate_wired_2026-12-05.md) | **拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；… | 现役 | 本机 `run.py status` 实测 + `docs/789` 判定 | 12-05 建 |
 | [`791-shot_spec_2026-12-05.md`](791-shot_spec_2026-12-05.md) | **验收必须看图，但图要先有规范**：四视 rest 骨架图 + 12 帧侧面连拍是标准件，机位/光照/分辨率/骨管空间/判定项全部固定，禁止再出现「rest 骨架叠在 pose 网格上」那种假象 | 现役 | 本轮反复踩坑（rest/pose 混空间、连拍无法比较、骨管飘出体外 150mm）+ 既有 `shots` 命令 | 12-05 建 |
 | [`792-bind_pipeline_sop_2026-12-06.md`](792-bind_pipeline_sop_2026-12-06.md) | **把散在 60+ 命令、20+ 判据里的绑定流程收成六阶段一张表**：每阶段给入口条件、唯一命令、判词、产物、失败回退；`run.py task` 一条命令出任务卡，`run.py task --all` 出进度总览 | 现役 | 本轮实测（四件拆件一律 FAIL、骨长 3.7 倍、隔离后 n=0）+ 既有 `status`/`deliver`/`splitgate` | 12-06 建 |
-| [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | **同一件事只留一个判据**——`split_audit` 曾自带一套阈值（件数/材质/份额全比 G1–G6 低）与 `split_gate` 的 G1–G6（件数/材质/份额门限）打架，现已改为薄封装；… | 现役 | 本机实跑（四件 `split` 重测、链接校验脚本） | 12-06 建 |
+| [`793-dedup_split_and_skill_move_2026-12-06.md`](793-dedup_split_and_skill_move_2026-12-06.md) | **同一件事只留一个判据**——`split_audit` 曾自带一套阈值（件数/材质/份额三项都比 G1–G6 低）与 `split_gate` 的 G1–G6 打架，现已改为薄封装；… | 现役 | 本机实跑（四件 `split` 重测、链接校验脚本） | 12-06 建 |
 | [`794-doc_audit_2026-12-06.md`](794-doc_audit_2026-12-06.md) | 对 `789`–`793` 与 `rig-binding` 八件做四层审计（引用 / 命令 / 数字 / 结论），引用层 13 文件 0 断链、53 条命令 0 漏登记；… | 证据 | 本机实测（`/tmp/sl/docaudit.py` 引用校验、53 命令 `--help` 冒烟、`split`/`splitgate`/`status` 实跑、`reports/split/*.json` 对账） | 已落地 |
 | [`795-authority_map_2026-12-06.md`](795-authority_map_2026-12-06.md) | 判据的**数值**只住在脚本常量里，**含义**只住在本表指定的那一份文档里；其余文档、技能包、索引一律只引用，不复述。`run.py spec` 是这张表的机器出口，`spec --check` 负责抓复述。 | 现役 | 本机实测（`_rigcheck/spec.py` AST 抽常量；14 处复述点人工核对，`u1-split-gates.md` 已改为零数值） | 已落地 |
 | [`796-guard_orchestration_2026-12-06.md`](796-guard_orchestration_2026-12-06.md) | `status` 是按资产一行的（红/黄也是资产属性），而文档 lint、入口收敛、口径复述是**全仓属性**；硬接进红黄列会变成「每行都一样的列」，第二次就得为它写特判。所以单开 `guard`：注册表 → 逐个跑 → 一张总表 → 聚合退出码，`status` 页脚只读它的缓存。 | 现役 | 用户「接入的指令有点恐怖、缺编排流思路」；本机实跑（`guard` 全量 30s，`status` 页脚读缓存） | 已落地 |
 | [`797-script_count_semantics_2026-12-06.md`](797-script_count_semantics_2026-12-06.md) | `toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `__init__.py` 和 `_`/`.` 前缀的临时件）；… | 现役 | 用户「生成加绑定应该用不上 260 个脚本，怎么统计的」；本机实测（`_scripts()` 读源码、按 `TOOLS`/`__main__`/import 分桶） | 已落地 |
 | [`798-archive_retire_2026-12-06.md`](798-archive_retire_2026-12-06.md) | `toollint` 只罚「未挂索引」，不罚「该退役」，于是每轮实验的 probe 只要在 `016` 有一行就永久合法。… | 现役 | 用户「继续优化」；本机实测（初始 33 个候选，归档 5 个后 28 个，`toollint/index` 274 全挂） | 已落地 |
 | [`799-optimization_audit_2026-12-06.md`](799-optimization_audit_2026-12-06.md) | 58 条命令技能包只提 34 条；更关键的是技能包**还直接调 14 种脚本**（不走 `run.py`），其中 9 种没有 `TOOLS` 台账——「仓库不知道这是谁，但技能包天天教人跑它」。… | 现役 | 用户「继续分析如何优化」；本机实测（命令/脚本/测试/文档四维统计） | 已落地（台账部分） |
-| [`800-spec_recital_zero_2026-12-06.md`](800-spec_recital_zero_2026-12-06.md) | `spec --check` 报的 20 处复述里 18 处是普通数字巧合；加五条判定（阈值型常量/单位后随/命令行位/行首序号/同行点名+语义词）降噪，再逐条改掉 6 处真复述，复述点归零，`guard` 首次全绿 | 现役 | 用户「继续优化」；`run.py spec --check` / `guard` 实测 | 已落地 |
+| [`800-spec_recital_zero_2026-12-06.md`](800-spec_recital_zero_2026-12-06.md) | `spec --check` 报的 20 处「复述」里 18 处是普通数字碰巧同值（测试项数、三维页、只读行数、焊接距离），长期红着没人看；给判定加五条约束把噪音滤掉、再把剩下 6 处真复述逐条改掉，现在 `guard` 全绿（block 0 / warn 0）。 | 现役 | 用户「继续优化」；`run.py spec --check` / `run.py guard` 本机实测 | 已落地 |
 | [`801-tests_for_delivery_paths_2026-12-06.md`](801-tests_for_delivery_paths_2026-12-06.md) | 给改 `DEF-` 链骨的 `long_shell_chain` 与交付唯一出口 `glb_export` 各补一套桩测（6 + 7 项），顺带把技能包缺的「重导/VRM」两条入口和一张排障卡补上；… | 现役 | 用户「继续努力完善」；`run.py selftest` 实测（73 件测试） | 已落地 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
@@ -346,8 +346,9 @@
 | [`1031-判据选择表_2026-12-06.md`](1031-判据选择表_2026-12-06.md) | 同一个问题有几把尺子时，先看这张表再跑脚本——骨在皮里/权重/错绑/UV/出图各选哪个、为什么、假绿在哪。 | 现役 | 2026-12-06 扫描器与复用收敛后的职责梳理 | 手工维护；与 `docs/016` 工具索引互指 |
 | [`1032-empty_stats_single_source_2026-12-06.md`](1032-empty_stats_single_source_2026-12-06.md) | `#stats` 的三条空态（无源 / 加载失败 / 非缺陷导出）原来在 `loadJson()` 和 `renderStats()` 各写一套，而前者必然被后者覆盖——于是「加载失败」的真实原因（HTTP  status、JSON 解析错）在用户看见之前就被抹掉了；… | 证据 | 本机实测（`empty_stats.test.mjs` 23 条 + `viewer_contract_check --fixture` 全通过，含新增两个真浏览器空态项） | 已落地 |
 | [`1033-spec_gate_refuses_2026-12-06.md`](1033-spec_gate_refuses_2026-12-06.md) | `spec --check` 原来只判「谁复述了阈值」，可它对**规格表自身**的两类损坏视而不见——脚本不存在、脚本语法坏（`_consts` 吞 `SyntaxError` 返回 `{}`）——照样 rc=0 报「合格」；现在这两类判 **rc=2 拒绝执行**，判据抽成纯函数 `verdict()` 由单测钉住。 | 证据 | 本机实测（`test_regression.TestSpecGateVerdict` 8 条 + 全量回归） | 已落地 |
-| **合计** | 293 篇 | 现役 102 · 证据 189 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=293 -->
+| [`1034-toollint_refuses_2026-12-06.md`](1034-toollint_refuses_2026-12-06.md) | `_buckets()` 吞 `import` 失败后把工具全算进「独立/库」，`check_blender_dep()` 吞 `import` 失败后返回空列表——前者打印的计数是错的但看着正常，后者直接打印「分叉 0」= 合格；这两处连同「找不到 016」一起改成 **rc=2 拒绝执行**。 | 证据 | 本机实测（`toollint` 真跑 + `test_regression.TestToollintRefusal` 4 条） | 已落地 |
+| **合计** | 295 篇 | 现役 103 · 证据 190 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=295 -->
 <!-- /auto -->
 
 ## 按用途读

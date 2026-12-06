@@ -62,8 +62,20 @@ docs/795 + run.py spec  ←  唯一口径表（数值由 AST 生成，不手写�
 ```
 python3 _rigcheck/run.py spec           # 人读：工具 → 权威 → 常量
 python3 _rigcheck/run.py spec --md      # markdown，贴回本表
-python3 _rigcheck/run.py spec --check   # 非权威文档里出现阈值字面量 → 列出，退出码 1
+python3 _rigcheck/run.py spec --check   # 复述 + 错值（内部先跑自检，自检失败 rc=2）
+python3 _rigcheck/run.py spec --selfcheck  # 每个判据抽一个阈值 +1，必须被检出
 ```
+
+**两个维度**（12-06 补第二维）：
+
+| 维度 | 抓什么 | 判定 |
+|---|---|---|
+| 复述 | 文档里出现与当前常量同值的数字（五条过滤，见下） | 含小数 → rc=1；整数 → 只列 |
+| 错值 | 同一行写了常量名 + 数字，但数字 ≠ 当前值（改常量后文档留旧值） | rc=1 |
+
+`--check` **总是先跑 `--selfcheck`**：把每个判据的一个阈值 +1，若「检查器不跟常量走」
+（恒不报），直接 rc=2 拒绝给结论。没有这一层，「检查器坏了」与「文档干净」输出都是 0。
+`split_audit`/`rig_task`/`status_scan` 无数值阈值，自检跳过并在输出里点名。
 
 `--check` 已编进 `run.py guard`（`warn` 级，`docs/796`）：全仓体检时一起跑，不进 `status` 的资产表。
 **12-06 收尾：复述点 20 → 0**——阈值现在只活在脚本常量与本表（`spec --md` 生成）里。
