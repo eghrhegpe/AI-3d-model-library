@@ -308,7 +308,7 @@
 | [`796-guard_orchestration_2026-12-06.md`](796-guard_orchestration_2026-12-06.md) | `status` 是按资产一行的（红/黄也是资产属性），而文档 lint、入口收敛、口径复述是**全仓属性**；硬接进红黄列会变成「每行都一样的列」，第二次就得为它写特判。所以单开 `guard`：注册表 → 逐个跑 → 一张总表 → 聚合退出码，`status` 页脚只读它的缓存。 | 现役 | 用户「接入的指令有点恐怖、缺编排流思路」；本机实跑（`guard` 全量 30s，`status` 页脚读缓存） | 已落地 |
 | [`797-script_count_semantics_2026-12-06.md`](797-script_count_semantics_2026-12-06.md) | `toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `__init__.py` 和 `_`/`.` 前缀的临时件）；… | 现役 | 用户「生成加绑定应该用不上 260 个脚本，怎么统计的」；本机实测（`_scripts()` 读源码、按 `TOOLS`/`__main__`/import 分桶） | 已落地 |
 | [`798-archive_retire_2026-12-06.md`](798-archive_retire_2026-12-06.md) | `toollint` 只罚「未挂索引」，不罚「该退役」，于是每轮实验的 probe 只要在 `016` 有一行就永久合法。… | 现役 | 用户「继续优化」；本机实测（初始 33 个候选，归档 5 个后 28 个，`toollint/index` 274 全挂） | 已落地 |
-| [`799-optimization_audit_2026-12-06.md`](799-optimization_audit_2026-12-06.md) | **操作面比命令表宽**——58 命令技能包提 34，另有 14 种脚本被直调、9 种无 TOOLS 台账；已补 7 条；13 个无测试工具里 `long_shell_chain`/`glb_export` 最危险 | 现役 | 本机实测（命令/脚本/测试/文档四维统计） | 已落地 |
+| [`799-optimization_audit_2026-12-06.md`](799-optimization_audit_2026-12-06.md) | 58 条命令技能包只提 34 条；更关键的是技能包**还直接调 14 种脚本**（不走 `run.py`），其中 9 种没有 `TOOLS` 台账——「仓库不知道这是谁，但技能包天天教人跑它」。… | 现役 | 用户「继续分析如何优化」；本机实测（命令/脚本/测试/文档四维统计） | 已落地（台账部分） |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -344,8 +344,8 @@
 | [`1031-判据选择表_2026-12-06.md`](1031-判据选择表_2026-12-06.md) | 同一个问题有几把尺子时，先看这张表再跑脚本——骨在皮里/权重/错绑/UV/出图各选哪个、为什么、假绿在哪。 | 现役 | 2026-12-06 扫描器与复用收敛后的职责梳理 | 手工维护；与 `docs/016` 工具索引互指 |
 | [`1032-empty_stats_single_source_2026-12-06.md`](1032-empty_stats_single_source_2026-12-06.md) | `#stats` 的三条空态（无源 / 加载失败 / 非缺陷导出）原来在 `loadJson()` 和 `renderStats()` 各写一套，而前者必然被后者覆盖——于是「加载失败」的真实原因（HTTP  status、JSON 解析错）在用户看见之前就被抹掉了；… | 证据 | 本机实测（`empty_stats.test.mjs` 23 条 + `viewer_contract_check --fixture` 全通过，含新增两个真浏览器空态项） | 已落地 |
 | [`1033-spec_gate_refuses_2026-12-06.md`](1033-spec_gate_refuses_2026-12-06.md) | `spec --check` 原来只判「谁复述了阈值」，可它对**规格表自身**的两类损坏视而不见——脚本不存在、脚本语法坏（`_consts` 吞 `SyntaxError` 返回 `{}`）——照样 rc=0 报「合格」；现在这两类判 **rc=2 拒绝执行**，判据抽成纯函数 `verdict()` 由单测钉住。 | 证据 | 本机实测（`test_regression.TestSpecGateVerdict` 8 条 + 全量回归） | 已落地 |
-| **合计** | 291 篇 | 现役 100 · 证据 189 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=291 -->
+| **合计** | 292 篇 | 现役 101 · 证据 189 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=292 -->
 <!-- /auto -->
 
 ## 按用途读
