@@ -51,7 +51,15 @@
 - 顺手修了测试计数口径：`pose_rows.test.mjs` 原来收尾是英文 `OK — N passed`，`viewer_js_tests` 的正则只认「N 通过 / M 失败」，这 24 条一直在跑但没被计数。改成中文收尾后，闸门从 58 项变 82 项，覆盖不再少报。
 - 两个 dock 都支持 Esc 关闭并回焦按钮、点 dock 外部收起；避免展开后挡住模型还得回去找按钮。
 
-## 六、边界
+## 六、模式组统一：两边都是原生 radio（同日）
+
+- 白模 `#vModes` 从 5 个 `button + aria-pressed` 改成 `role="radiogroup"` + `input[type="radio"]`，与形变 `#dmode` 共用 `.dmode` 的样式和键盘语义；视觉仍是 pill，行为不再两套。
+- `setVMode` 只写 `checked` 与 `label.on`，不再维护 `aria-pressed`；点 label、方向键切换都交给浏览器原生 radio。
+- 修深链：`?vmode=flags` 原先会被 `openVariant3D` 的「按页归位」覆盖成 `sus`；现在 `startTabFromUrl` 同时写回 `_vModeByStage.variant`，深链着色与界面都留在 `flags`。
+- 顺手修 `#vCompareBtn`：它借了 `.vmode` 类，但 `.vmode` 的样式只在 `.seg-modes` 父级下生效，实际一直是浏览器白底按钮；补了独立按钮样式。
+- 实测：点「连通块」→ `checked=comp`、URL `vmode=comp`；焦点在 comp 按 ArrowRight → `sus`；`?vmode=flags` 进入 → `checked=flags`、URL 保留 `flags`。
+
+## 七、边界
 
 - 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
 - UV 判读/UV 密度/UV 壳色/动作的 3D 工具条不变：它们本来就贴在看板上，且 UV 判读是独立 canvas。
