@@ -7,7 +7,7 @@
 
 | 层 | 位置 | 装什么 | 不装什么 |
 |---|---|---|---|
-| **操作（唯一）** | `.agents/skills/3d-asset-pipeline/`、`rig-binding/` | 阶段判定、一条命令、判据阈值、闸门清单、SOP | 试验叙事、读数快照 |
+| **操作（唯一）** | `.agents/skills/3d-asset-pipeline/`、`rig-binding/`、`scope-grill/` | 阶段判定、一条命令、判据阈值、闸门清单、SOP | 试验叙事、读数快照 |
 | **证据** | `docs/`（索引 `docs/README.md`） | why、A/B 对照、决策 ADR、逐资产验收 | 操作步骤（只在被 reference 引用时出现） |
 | **红线** | 本文件（≤70 行，`run.py entrycheck` 卡） | 违反即停的 10 条 + 入口路由 | 长表格、教程、历史 |
 
@@ -32,6 +32,7 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 
 | 我要… | 去哪 |
 |---|---|
+| 这活做不做、值不值、退路在哪 | `.agents/skills/scope-grill/SKILL.md`（四问 D1–D4） |
 | 判断这活现在处于哪一步、跑哪条命令 | `.agents/skills/3d-asset-pipeline/SKILL.md` 阶段决策表 |
 | 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md`（八条硬闸 + 阶段决策表） |
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
