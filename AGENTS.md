@@ -11,7 +11,7 @@
 | **证据** | `docs/`（索引 `docs/README.md`） | why、A/B 对照、决策 ADR、逐资产验收 | 操作步骤（只在被 reference 引用时出现） |
 | **红线** | 本文件（≤70 行，`run.py entrycheck` 卡） | 违反即停的 10 条 + 入口路由 | 长表格、教程、历史 |
 
-skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files .agents` 34 件全入库）。
+skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files .agents` 列全部条目——数量不写死，会漂）。
 
 **开工第一读**：`SKILL.md` 判阶段 → 对应 `references/*.md` → 需要证据再跳 `docs/`。
 
@@ -33,7 +33,7 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 | 我要… | 去哪 |
 |---|---|
 | 判断这活现在处于哪一步、跑哪条命令 | `.agents/skills/3d-asset-pipeline/SKILL.md` 阶段决策表 |
-| 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md` + `references/gates.md` |
+| 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md`（八条硬闸 + 阶段决策表） |
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
 | 这个坑踩过没、当时怎么判的 | `docs/README.md` 索引 → `docs/001` / `docs/149` 闸门与死路总表 |
 | 全树现状（不开 Blender） | `python _rigcheck/run.py status`；单件 `run.py brief . --asset X` |
