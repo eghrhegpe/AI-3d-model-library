@@ -10,7 +10,12 @@ agent_created: true
 
 > 分工范式（灵感来自「拆弹专家」类游戏 *Keep Talking and Nobody Explodes*）：**人描述现象，模型按手册计算，给出下一步指示**——用户在网页版/目视现场看到什么就报什么，AI 只持本手册与本地读数推理；AI 不看实时现场，但可以看落盘对照图 / 截图做**观察线索**，不把观察当判据。各阶段卡的「AI × 用户分工」表都是这条的展开。
 
-**三层事实源**：本 skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。阶段、命令、判据阈值、闸门只写在这里；`docs/` 只放 why、A-B 对照、ADR、逐资产验收；冲突以本 skill 为准，同一条只留一处。
+**三层事实源**：本 skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。阶段、命令、判据阈值、闸门只写在这里；`docs/` 只放 why、A-B 对照、ADR、逐资产验收；同一条只留一处。
+
+> **冲突时怎么判（2026-12-06 修正）**：**操作步骤/阈值**以本 skill 为准；**「网页版支不支持某操作」这类事实断言以 `docs/` 里的实测 + 截图为准**。
+> 卡与实测冲突时，按实测执行并回改卡，**不许拿卡去压实测**。卡里每条拒绝型断言（不支持 / 不可用 / 不能 / 跳过）都必须写清
+> **适用形态**（几个文件、每文件几个网格）与**证据锚点**（docs 编号或截图路径），缺一就只能说「可能」，不能说「不行」。
+> 机械校验：`python _rigcheck/claim_scope.py .agents/skills/3d-asset-pipeline`（有未标注的断言 → 退出码 1）。
 本 skill 住 `.agents/skills/`（列目录看不到，直接 Read；`git ls-files .agents` 可列全部条目），职责两件：判定当前阶段、给一条命令 + 一份 reference 指针。按指针按需读，一次一份。
 
 ## 开工三行（每次都先写）
@@ -18,6 +23,7 @@ agent_created: true
 - **本轮阶段**：S0–S6 中的一个（S4a 展 UV 与 S4b 拆件二选一，S5a/S5b 是贴图，下方决策表）；一次只推进一个阶段。
 - **停止条件**：出现什么读数/产物就可以收口。
 - **读取预算**：本轮最多读几份 reference / 几次定向检索；超限拆下一轮。
+- **断言先看形态**：要说「网页版不支持 / 这步跳过」之前，先写清手里的件是「单文件多 part」还是「N 个独立单网格件」；说不清就先问，不靠卡里的一句话直接拒绝用户。
 
 
 **口径归属（D5）**：目标（做到什么算完）、边界（哪些不碰）、先做哪个，这三样只能由用户定；出现这三种未知时先去 `scope-grill` 过一次反问（一次问全、给选项），回本卡再开工。读数、现状、历史判例属可查项，自己跑。
@@ -45,9 +51,9 @@ agent_created: true
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S4a 网页 UV** | [s4a-smart-uv](references/s4a-smart-uv.md) |
-| 整模 UV 已过闸，或**拆分件已完成（跳过 UV）**，要出首版贴图 / PBR | **S5a 网页贴图** | [s5a-texture-first](references/s5a-texture-first.md) |
+| 整模 UV 已过闸，或**单文件多 part 的拆件**（这类才跳过 UV；N 个独立单网格件按 S4a 逐件走），要出首版贴图 / PBR | **S5a 网页贴图** | [s5a-texture-first](references/s5a-texture-first.md) |
 | 网页导出件改名归档、四处引用同步（UV 件/贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
-| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；拆分件直接贴图） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
+| 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；**拆完按件导出成独立单网格件时，每件仍可走 S4a**，只有单文件多 part 才不展 UV） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |

@@ -3,8 +3,10 @@
 ## 这张卡解决什么
 
 在 Tripo Studio 网页版给**已验收的整模 UV**或**已封闭的拆分件**生成首版贴图 / PBR，落盘后交给 S5 本地精修。
-**本卡不展 UV**——整模的 UV 来自上一张卡 [s4a-smart-uv](s4a-smart-uv.md)；拆分件按 [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) 直接贴图。
-生成端已直出贴图的件（自带 UV + PBR）不走本卡（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5b-texture-patch](s5b-texture-patch.md) 处理。
+**本卡只贴图、不重展 UV**——整模的 UV 来自上一张卡 [s4a-smart-uv](s4a-smart-uv.md)；
+**单文件多 part** 的拆件按 [docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md) 直接贴图。
+**N 个独立单网格件**（云拆件下载、Blender 按件导出）不属于上一条：每件已是单网格，带原生 UV 的直接贴，没 UV 的可先走 S4a。
+生成端已直出贴图的件（自带 UV + PBR）不需要本卡的 UV 段，直接接 [s5b-texture-patch](s5b-texture-patch.md)（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5b-texture-patch](s5b-texture-patch.md) 处理。
 
 ## 入口（两条，按分支对号）
 
