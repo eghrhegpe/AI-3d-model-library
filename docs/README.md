@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->371<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->372<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -428,13 +428,14 @@
 | [`1074-viewer_webgl_context_retry_2026-12-07.md`](1074-viewer_webgl_context_retry_2026-12-07.md) | **`stage3d`/`uv3d` 丢失 WebGL 时显示可见提示；“重试恢复”不再调 Three 的 `forceContextRestore()`，改为在丢失前抓住 `WEBGL_lose_context` 扩展对象并直接 `restoreContext()`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1073 的 status boot 非阻塞） | 2026-12-07 落地；CDP 真实页面丢失→点按钮→恢复通过；`TestViewerWebGLContextUi` 2/2、定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1075-viewer_preview_commit_guard_2026-12-07.md`](1075-viewer_preview_commit_guard_2026-12-07.md) | **`switchData()` 现在返回 `true` 仅当数据已提交（或本来就是同一份）；abort、旧代次、加载失败、`opts.fresh` 期间被抢都回 `false`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1074 的 WebGL 恢复） | 2026-12-07 落地；CDP 白模 3D 冒烟 0 条 `__vlog` 失败、viewport 2 canvas；定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1076-viewer_force_refresh_background_2026-12-07.md`](1076-viewer_force_refresh_background_2026-12-07.md) | **`/api/status?force=1` 不再在锁空闲时同步跑 `run.py status`；它启动唯一后台刷新，本次立即回旧 payload + `status_refreshing=true`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1071 的锁忙非阻塞 / docs/1073 的首刷 boot） | 2026-12-07 落地；锁空闲 force 真实 HTTP 23.8/2.6/2.2ms；`TestStatusRefreshSWR` 12/12、定向 28/28、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1077-quad_uv_three_way_2026-12-07.md`](1077-quad_uv_three_way_2026-12-07.md) | **同一张四边面网格（芳乃私服 v4，29,807 面 / 82.7% 四边面）上，Tripo 自带 Smart UV atlas 占用 80.0%、p99 1.88；我们的"可见性缝 + 逐岛圆盘补缝"到 76.3%、p99 2.69 且留 17% 未解面；… | 证据 | 用户要求「换四边面模型看 UV 重展效果」；接 docs/730（拆分件口径）、docs/700（莲 103 件） | 2026-12-07 归档；脚本入仓 `_rigcheck/quad_seam.py`、`_rigcheck/xatlas_quad.py` |
 | [`1090-换义表由指标派生_2026-12-06.md`](1090-换义表由指标派生_2026-12-06.md) | `part_peek._METRICS` 每条指标多一列 `since`（从哪一版起是现在这个含义），`SEMANTIC_REVS` 由它派生、不再手抄；`uv_peek` 补同一套 `UV_SEMANTIC_REVS`，UV 岛数的旧读数也分「旧」与「不可比」。 | 现役 | docs/1091 的下一步（换义表靠纪律登记，迟早漏） | 2026-12-06 落地；`test_freshness_states` 18 项、回归 335 项全过 |
 | [`1091-读数新鲜度分换义_2026-12-06.md`](1091-读数新鲜度分换义_2026-12-06.md) | `readout_freshness` 原来只有 `rev_skew`（旧判据），现在拆出 `rev_retyped`——当两版之间发生过指标换义（r2 把 `sheet` 从体积改成厚度），那份读数不是"旧"，是**不可比**。 | 现役 | docs/1058 落地后，页面上 4 类原因都挤在一个 `rev_skew` 标签里 | 2026-12-06 落地；`test_freshness_states` 11 项、回归 335 项全过 |
 | [`1093-对照口径逐对判定_2026-12-06.md`](1093-对照口径逐对判定_2026-12-06.md) | `mode` 不再由调用方一刀切。`obj_diff.pair_mode(a, b)` 是唯一判据——去掉 `-vN`/`_vN` 尾缀后同名算「同源改版」，其余算「变体对照」；`variant_scan` 与 `genintake` 两处生产 Δ 的地方都改用它。 | 现役 | docs/1066 的过度修正（把所有对照都当变体，丢掉了同源改版的信号） | 2026-12-06 落地；`test_diff_mode` 16 项（含合成树端到端）、回归 335 项全过 |
 | [`1094-自检台只认行为不认排版_2026-12-06.md`](1094-自检台只认行为不认排版_2026-12-06.md) | 三条测试拿「某行代码长什么样」当断言，邻居一重排就红；改成按行为判，另补交付拆件闸的桩与拒绝用例、补齐技能卡判词表、自检台把「缺 bpy」从红里摘出来。 | 现役 | `test_verdict_audit` / `test_status_refresh_rc` / `test_viewer_nogl` 三处排版敏感断言，以及 `test_deliver_rc` 因交付链新增拆件闸而红 | 2026-12-06 落地；selftest 126/126（另 2 件缺 bpy 未跑），`test_deliver_rc` 8 场景、`test_skillxref` 5 项全绿 |
 | [`1095-rigfit有账是判据在按名字认人_2026-12-07.md`](1095-rigfit有账是判据在按名字认人_2026-12-07.md) | `skillxref` 报了很久的「rigfit 跑完无处落账」是错判——它没有 `--rigfit`，但 s3gate ④ 段把六行判定直搬进 `checks.s3gate.checks` 再经 `--s3gate` 进账。ledger 判据改成按「读数去向」判，并留下可跑证据。 | 现役 | docs/818 的 U1 对账表把「有通道」定义成「manifest 有同名参数」 | 2026-12-07 落地；`test_ledger_reach.py` 6 项（含真 OBJ 端到端）、selftest 127/127 |
-| **合计** | 379 篇 | 现役 172 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=379 -->
+| **合计** | 380 篇 | 现役 172 · 证据 206 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=380 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -458,7 +459,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->371<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->372<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
