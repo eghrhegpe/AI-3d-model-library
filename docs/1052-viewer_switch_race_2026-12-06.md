@@ -1,4 +1,9 @@
-# 查看器切读数竞态：慢 A 晚到不覆盖快 B
+# 1052 · 查看器切读数竞态：慢 A 晚到不覆盖快 B
+
+> 一句话：**`switchData/loadJson` 加代次号，慢 A 晚到只被丢弃**；改前 `data=/fake/fast` 但 `verts=111`（A 的读数），改后 `verts=222`。
+> 服役：现役
+> 来源：用户「试试看」（继续分析 GUI 可靠性）
+> 状态：2026-12-06 落地；契约 28/28、定向回归 11 条
 
 日期：2026-12-06
 范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/viewer_contract_check.py`、`_rigcheck/test_regression.py`
