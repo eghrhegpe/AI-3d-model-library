@@ -600,6 +600,47 @@ part_split.py（拆件+链） → weight_rebind.py --reheat（重绑） → bind
 - 只会跑固定的 6 个测试骨；换服装（长袖/长裙）需要补 `FORBID` 行，否则裙子动会被当成串扰。
 - `bind_audit` 不开 Blender 跑不了，进不了 `selftest`；纯函数部分（`FORBID`/判词）可以再拆。
 
+## 十三 参数总表：22 个，只有一个出处（2026-12-06）
+
+同一根线曾在三处各写一遍：长壳 `45%/35%/85%/3%` 写死在 `part_split.zone_of`、又被
+`bind_audit.audit_classify` 手抄去算 margin；边长 `1.5×` 既是计数线又是验收线；出图分辨率
+默认 `560×820`、`--shots` 内部又写 `520×760`。现在全部收到 `_rigcheck/rig_profile.py`，
+`python _rigcheck/rig_profile.py` 一张表看完：
+
+| 层 | 参数 | 默认 | 谁在用 | 改它要付什么 |
+|---|---|---|---|---|
+| 几何 | `GEOM_SPAN_LONG` | 0.45 | `part_split.zone_of` | 重跑拆件，件数会变 |
+| | `GEOM_SPAN_SECOND` | 0.35 | `zone_of` | 重跑拆件 |
+| | `GEOM_TOP_HIGH` | 0.85 | `zone_of` | 重跑拆件 |
+| | `GEOM_HEAD_GAP` | 0.03 | `zone_of` / `bind_audit` | 重跑拆件 |
+| | `GEOM_HEAD_GAP_BAND` | 0.03 | `head_gap_of` | 只影响 gap 读数 |
+| 长发链 | `HAIR_ROOT_ANCHOR` | 0.12 | `hair_chain_weights` | 重看发根滑移 |
+| | `HAIR_SEGMENTS` | 2 | `--hair-chain` | 重看摆动分带 |
+| 权重 | `WEIGHT_SMOOTH_ITERS` | 6 | `--fix` | 重跑 `--fix` |
+| | `WEIGHT_MAX_INFLUENCES` | 4 | `--fix` | 重跑 `--fix` |
+| | `WEIGHT_CUTOFF` | 0.01 | `_smooth_all` | 重跑 `--fix` |
+| | `WEIGHT_OFFZONE_LIFT` | 0.10 | `report` / `bind_audit` | 只影响报告 |
+| 验收 | `ACCEPT_XTALK_MM` | 5.0 | `bind_audit` / `--heat-thresh` | 判词变 |
+| | `ACCEPT_STRETCH_SKIN` | 2.0 | `bind_audit` | 判词变 |
+| | `ACCEPT_STRETCH_CLOTH` | 3.0 | `bind_audit` | 判词变 |
+| | `ACCEPT_EDGE_COUNT` | 1.5 | `bind_audit` 计数 | 只影响计数 |
+| | `ACCEPT_SUM_UNDER` | 1.0 | `bind_audit` | 判词变 |
+| | `ACCEPT_SLIP_MM` | 20.0 | `bind_audit` | 判词变 |
+| | `ACCEPT_NEAR_MARGIN` | 0.01 | `bind_audit` | 只影响提醒 |
+| 出图/贴图 | `SHOT_RES` / `SHOT_GATE_RES` / `SHOT_ORTHO_MARGIN` | 560×820 / 520×760 / 1.06 | `pose_shot` | 无风险 |
+| | `TEX_MAX` | 2048 | `run.py texture`（**尚未 import，仍是字面量**） | 交付口径变 |
+
+**真正建议按资产调的只有 6 个**：`ACCEPT_XTALK_MM`、`ACCEPT_STRETCH_SKIN`、
+`ACCEPT_STRETCH_CLOTH`、`ACCEPT_SLIP_MM`（验收线随服装蓬松度走）、`GEOM_HEAD_GAP`（写实发型/帽子）、
+`HAIR_ROOT_ANCHOR`（发长与发量）。其余 16 个是物理/口径常量，动它们要重跑拆件或 `--fix`。
+
+优先级：**CLI 覆盖 > `rig_profile` 默认 > 函数签名默认**。`bind_audit --out` 的 json 里带
+`thresholds` 字段，报告与判词永远对得上；`rig_profile` 不读环境变量、不读配置文件——
+口径要变就改这一个文件，别在调用点写数字。
+
+**已收口 / 未收口**：`part_split` / `weight_rebind` / `pose_shot` / `bind_audit` 四个已 import；
+`run.py texture --tex-max` 仍是字面量 2048（该文件与并行会话共用，改动冲突成本高，等它静下来再收）。
+
 ## 复现 / 引用
 
 ```powershell
