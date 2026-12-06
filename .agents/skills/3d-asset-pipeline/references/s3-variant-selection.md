@@ -16,7 +16,7 @@
 4. **留局部重绘出口**：未选版本的可用局部（如 v2 领口盘扣）列为候选、单独登记；
    但**局部重试窗口会关**——目标版本一进 UV/贴图，三次机会作废。
    候选只能记 `known_limits` 或回生成端重做，见 [s3-white-model-check](s3-white-model-check.md) §局部重试窗口；
-5. **可复核命令**：`python _rigcheck\part_peek.py "<vN.obj>" --json out.json`。
+5. **可复核命令**：`python _rigcheck\run.py raw part_peek -- "<vN.obj>" --json out.json`。
 
 ## 选版不能只看一个数
 

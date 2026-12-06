@@ -11,9 +11,9 @@
 | 目的 | 命令 | 读数 |
 |---|---|---|
 | **一条链出总判定**（S3 出口 pass/fail 进退出码） | `python _rigcheck\run.py s3gate x.obj\|x.glb [--json]` | 焊接三数 + 逐件 + UV 岛 + 预算合成 verdict |
-| 整件焊接健康（三数） | `python _rigcheck\obj_peek.py x.obj` | 连通块 / 边界边 / 重合顶点 |
-| 逐件体检 | `python _rigcheck\part_peek.py x.obj --json out.json` | V/E/F、非流形、绕向、b、χ |
-| 两版对比 | `python _rigcheck\part_peek.py a.obj --compare b.obj` | 逐件 Δ |
+| 整件焊接健康（三数） | `python _rigcheck\run.py raw obj_peek -- x.obj` | 连通块 / 边界边 / 重合顶点 |
+| 逐件体检 | `python _rigcheck\run.py raw part_peek -- x.obj --json out.json` | V/E/F、非流形、绕向、b、χ |
+| 两版对比 | `python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj` | 逐件 Δ |
 | 接手现状 | `python _rigcheck\run.py brief . --asset X` | 已登记 / 指针 / 阶段 |
 
 ## 判据口径（docs/001 / 119 / 712）

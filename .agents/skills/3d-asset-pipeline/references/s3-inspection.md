@@ -12,9 +12,9 @@
 
 ```powershell
 python _rigcheck\run.py s3gate x.obj|x.glb   # 一条链出总判定（pass/fail 进退出码）
-python _rigcheck\obj_peek.py x.obj           # 焊接三数
-python _rigcheck\part_peek.py x.obj --json out.json
-python _rigcheck\part_peek.py a.obj --compare b.obj
+python _rigcheck\run.py raw obj_peek -- x.obj           # 焊接三数
+python _rigcheck\run.py raw part_peek -- x.obj --json out.json
+python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj
 ```
 
 ## 出口（硬）

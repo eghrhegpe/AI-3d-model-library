@@ -70,7 +70,7 @@ AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目�
 先跑可行性扫描——**头能不能不手工切就分出来**：
 
 ```
-python _rigcheck\head_split_scan.py <白模.obj> [<白模.obj> ...] --json out.json
+python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] --json out.json
 ```
 
 判据：`head_separable_by_connectivity`（头带 = 质心高于 0.85H；跨带壳 = 同时横跨头带与身体的壳）。

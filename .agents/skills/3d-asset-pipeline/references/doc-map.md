@@ -46,4 +46,4 @@
   `auto:docs-index` 生成块，由这四行拼出来（`run.py table --write` 刷）。「按用途读」仍人手写——
   那是任务入口，不是清单副本。缺头部或在生成块外塞索引行，`docslint` 判红。
 - 历史文档里的旧名/旧结论保留原文，顶部加注记（如 708/710/711/181 的「居家服→私服」更名注记）。
-- 改完跑 `python _rigcheck\docs_lint.py`（0 问题才算收口）。
+- 改完跑 `python _rigcheck\run.py docslint`（0 问题才算收口）。
