@@ -4,6 +4,7 @@
 > 服役：证据
 > 来源：`python _rigcheck/hy31_bind_lab.py unicorn` + `战舰少女-独角兽/.work/hy31_trial/lab/`
 > 状态：12-01
+> 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
 ## 触发
 

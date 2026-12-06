@@ -4,6 +4,7 @@
 > 服役：现役
 > 来源：本项目实测（新增 `eye_px.py` 虹膜掩膜量像素；`glb_uv_peek` 读两件交付 GLB 的岛数与 texel density；`docs/732` §九 拆头面积账；`docs/727` texel density 等比证据）；上游 `upstream/cxp-character-forge`（自展 UV + 按三角形重心写回 UV）、`upstream/Charakuru`（hair/head 纹理分组）
 > 状态：12-02 建（晚修订：补独角兽反例一节，§二 目标降级为下限条件；12-06 立为 Q5 主文档，§零 收编 732）
+> 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
 ## 零、一页判据：脸糊该怎么查（2026-12-06 收编）
 

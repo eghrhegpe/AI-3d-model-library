@@ -4,6 +4,7 @@
 > 服役：证据
 > 来源：`.work/arp73/bone_mass.py` / `arm_dom.py` / `who_drives.py`；`run.py deliver --asset ch_congyu_arp73`
 > 状态：11-30
+> 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
 日期：2026-11-30
 产物：`.work/arp73/sleeve_v1/sleeve_v1_c.blend` / `c.glb`（177 之后仍**不是**交付件）
