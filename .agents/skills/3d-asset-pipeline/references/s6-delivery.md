@@ -33,6 +33,14 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 第二套立绘：`manifest.py --ref-view 服装.character_art=REL`（docs/715）。
 
+## 重导与导出（独立入口，不走 deliver）
+
+- 改完骨架/权重重导 GLB：`python _rigcheck\run.py glb_export x.blend [--out x.glb]`
+  默认取顶点最多网格 + `DEF-` 骨最多骨架；同名 glb 已存在要 `--force`（防误覆盖交付件）。
+  重导只换 glb，`asset.json` 的 sha 要再跑一次 `deliver` 才更新。
+- VRM：`python _rigcheck\run.py vrm x.glb --out x_vrm.glb [--name 角色名 --author 作者]`
+  输入必须是已含 `DEF-*` 骨架的交付件 GLB，不是 `.blend`。
+
 ## 验收与观感
 
 - 数字出门：`docs/001` 判据 + `_rigcheck/reports/*.json` 读数。

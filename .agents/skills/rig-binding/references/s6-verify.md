@@ -42,6 +42,11 @@
 - [ ] `asset.json` 的 `known_limits` 与现状一致
 - [ ] `status` 的 verdict 可解释
 
+## 交付动作
+
+- 重导 GLB / 出 VRM：见 `3d-asset-pipeline/references/s6-delivery.md` §重导与导出（`run.py glb_export` / `run.py vrm`）。
+- 数字绿了但看不对 / 想知道哪根骨在拖：见 [troubleshoot](troubleshoot.md)。
+
 ## 不许做的事
 
 - 不许用 `PASS_WITH_LIMITS` 当「通过」念，它只表示「缺陷已登记」。
