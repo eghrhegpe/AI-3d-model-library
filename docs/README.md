@@ -338,7 +338,7 @@
 | [`1027-defect_summary_single_source_2026-12-06.md`](1027-defect_summary_single_source_2026-12-06.md) | 同一张页面上，「最坏形变 / 超线边 / 接缝最坏」在 loadData、概览四卡、读数面板三处各算一份，连「仅样本」的措辞都有三种写法；收进 `js/defect_summary.js` 后阈值与文案只活一处，顺带修掉老读数缺 `over` 时概览整块崩溃。 | 证据 | 本机实测（`defect_summary.test.mjs` 18 条 + `stats_rows.test.mjs` 26 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1028-source_picker_pure_core_2026-12-06.md`](1028-source_picker_pure_core_2026-12-06.md) | 数据源下拉的四桶分组、两套排序、三种读数标签原先是 `renderSources()` 里的一段内联代码，只能靠在浏览器里点着数；收进 `js/source_picker.js` 后由 node 单测钉住，`<optgroup>`/`<option>` 拼装仍留在原地。 | 证据 | 本机实测（`source_picker.test.mjs` 17 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
 | [`1029-source_card_model_2026-12-06.md`](1029-source_card_model_2026-12-06.md) | `renderSources()` 的卡片区里，色阶取谁家的 gate、贴图非 2 的幂怎么标、错误堆栈截多长、推定服装加不加括注——四条判据都藏在模板字符串里；收进 `sourceCard()` 后由单测钉住，模板逐字符不变。 | 证据 | 本机实测（`source_picker.test.mjs` 28 条 + `viewer_contract_check --fixture` 全通过） | 已落地 |
-| [`1030-viewer_dock_consolidation_2026-12-06.md`](1030-viewer_dock_consolidation_2026-12-06.md) | 形变与白模的 3D 页不再把「着色 / 图层 / 图例 / 视角」全塞进左栏；着色常驻视口右上角，图层与图例进抽屉，左栏只留对象、对照和姿态。 | 现役 | 用户「形变页左栏内容巨多，拆了好几个 tab 都不顶用」 | 已落地（工具仓未推送）；没有新增 tab |
+| [`1030-viewer_dock_consolidation_2026-12-06.md`](1030-viewer_dock_consolidation_2026-12-06.md) | 形变与白模的 3D 页不再把「着色 / 图层 / 图例 / 视角」全塞进左栏；着色常驻视口右上角，图层与图例进抽屉，左栏只留对象、对照和姿态；姿态列表带名称/主骨筛选与只看超线，dock 支持 Esc/点外收起。 | 现役 | 用户「形变页左栏内容巨多，拆了好几个 tab 都不顶用」 | 已落地（工具仓未推送）；没有新增 tab |
 | **合计** | 287 篇 | 现役 186 · 证据 99 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=287 -->
 <!-- /auto -->
