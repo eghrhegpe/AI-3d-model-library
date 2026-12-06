@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->364<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->365<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -422,9 +422,11 @@
 | [`1066-变体对照不算恶化_2026-12-06.md`](1066-变体对照不算恶化_2026-12-06.md) | `diff_json(mode="variant")` 输出 `worse=False`——两个变体不是同一件改出来的，差异不等于退化；`mode` 随 Δ 落盘，前端脚注跟着换。 | 现役 | docs/1048 的判定（151 份 A/B 对照 151/151 全是变体间，「平均 3.87 项恶化」是把差异当退化） | 2026-12-06 落地；`test_diff_metric_rev` 9 项、`test_variant_scan` 9 case 全过 |
 | [`1067-voxelbind_feasibility_2026-12-06.md`](1067-voxelbind_feasibility_2026-12-06.md) | **把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），… | 证据 | `verU2/02_reheat.blend` 真跑（Blender 5.2.5），脚本与 4 份读数在 `_rigcheck/papers/` | 12-06 建；单资产单参数，未做参数搜索 |
 | [`1068-viewer_request_races_abort_2026-12-06.md`](1068-viewer_request_races_abort_2026-12-06.md) | **`refreshStat`、`metasFresh`、`loadIntake` 都加了请求代次；`switchData` 现在会 abort 上一条大 defect JSON；`/api/refimgs` 返回 `{}` 时不再读 `g.auth` 抛 TypeError**。… | 现役 | 用户「继续」（接 docs/1062 的缓存代次） | 2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过 |
-| [`1069-读数新鲜度分换义_2026-12-06.md`](1069-读数新鲜度分换义_2026-12-06.md) | `readout_freshness` 原来只有 `rev_skew`（旧判据），现在拆出 `rev_retyped`——当两版之间发生过指标换义（r2 把 `sheet` 从体积改成厚度），那份读数不是"旧"，是**不可比**。 | 现役 | docs/1058 落地后，页面上 4 类原因都挤在一个 `rev_skew` 标签里 | 2026-12-06 落地；`test_freshness_states` 11 项、回归 335 项全过 |
-| **合计** | 369 篇 | 现役 162 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=369 -->
+| [`1071-viewer_force_refresh_nonblocking_2026-12-06.md`](1071-viewer_force_refresh_nonblocking_2026-12-06.md) | **`/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。 | 现役 | 用户「继续」（接 docs/1059 的 status SWR / docs/1068 的请求代次） | 2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1090-换义表由指标派生_2026-12-06.md`](1090-换义表由指标派生_2026-12-06.md) | `part_peek._METRICS` 每条指标多一列 `since`（从哪一版起是现在这个含义），`SEMANTIC_REVS` 由它派生、不再手抄；`uv_peek` 补同一套 `UV_SEMANTIC_REVS`，UV 岛数的旧读数也分「旧」与「不可比」。 | 现役 | docs/1091 的下一步（换义表靠纪律登记，迟早漏） | 2026-12-06 落地；`test_freshness_states` 18 项、回归 335 项全过 |
+| [`1091-读数新鲜度分换义_2026-12-06.md`](1091-读数新鲜度分换义_2026-12-06.md) | `readout_freshness` 原来只有 `rev_skew`（旧判据），现在拆出 `rev_retyped`——当两版之间发生过指标换义（r2 把 `sheet` 从体积改成厚度），那份读数不是"旧"，是**不可比**。 | 现役 | docs/1058 落地后，页面上 4 类原因都挤在一个 `rev_skew` 标签里 | 2026-12-06 落地；`test_freshness_states` 11 项、回归 335 项全过 |
+| **合计** | 371 篇 | 现役 164 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=371 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -448,7 +450,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->364<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->365<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
