@@ -782,6 +782,46 @@ blender -b x.blend -P _rigcheck/bone_inside.py -- \
 
 **接着做的顺序**（不跳步）：先修骨的落位（按源姿势重拟合臂链，或把网格摆回 T-pose 再绑），`LIMB_FIT/CHAIN` 转到 `FIT` 之后，权重读数才有意义；在那之前调 `--reheat`/白名单都是在错位的前提上打补丁。
 
+## 十六之二 丢掉 rigify：按网格重建 DEF-only 手臂（2026-12-06）
+
+结论先说：**换骨比缝 rigify 划算**。同一份 `01_parts.blend`，只重建左右臂链、脊柱/腿/头/手沿用原 DEF：
+
+| 读数 | rigify 原骨架 | 重建后 |
+|---|---|---|
+| `CHAIN` 左臂 | 69.4 mm `OUTSIDE` | **4.5 mm** `FIT` |
+| `CHAIN` 右臂 | 71.8 mm `OUTSIDE` | **16.2 mm** `FIT` |
+| 右袖 `upper_arm.R` 权重 | 12.5% | **48%** |
+| 左袖 `upper_arm.L` 权重 | 5% | **38%** |
+| 布料拉伸 | 2.75× | **2.36×**（阈值内） |
+| 判词 | `OK | WARN NEAR_CLASS` | `OK | WARN NEAR_CLASS` |
+
+**做法**（`_rigcheck/defrig_build.py`）：
+
+```bash
+blender -b 01_parts.blend -P _rigcheck/defrig_build.py -- \
+  --sleeve-l cloth_top_03 --sleeve-r cloth_top_04 --out 04_defrig.blend --json 04_defrig.json
+```
+
+1. 袖件（布壳）**均匀拉普拉斯收缩** 25 次 → 壳中轴；沿主轴排序分段均值 → 12 点折线。
+   收 25 次会把两端一起缩（袖件 200 mm 缩到 171 mm），所以用**原始点云的两端投影**把首末点推回去。
+2. 折线上按弧长切点：锁骨 65 + 上臂 143 + 前臂 107 + 手 50（1 m 身高量级）。
+   锁骨限长 65 mm 是必须的——原骨架 113 mm，直接把臂根推到轮廓外。
+3. 复制原骨架全部**非手臂 DEF**（脊柱/腿/头/手指），只重建左右臂；**旧骨架整条删掉**，
+   否则 `riglib.pick_armature()` 按「骨最多」又会抓回 rigify（这坑实测踩过：audit 报 `bones=507`）。
+4. 网格 ARMATURE modifier 改指新骨，顶点组名不变，随后 `weight_rebind --reheat --keep-hair` 重算。
+
+**顺带修的假绿**：`bind_audit` 的姿态表写的是 rigify 控制骨名（`upper_arm_fk.R`…），
+DEF-only 骨架上这些骨不存在，`_pose` 返回 False、调用方 `continue`，于是「一根骨都没动」
+被读成 `0.0mm` 全绿。现在加 `DEF_FALLBACK` 映射（`upper_arm_fk.R→DEF-upper_arm.R` 等），
+映射不到就记 `skipped`；**全部对不上时直接 `REFUSED` rc=2**，不再给 0.0 的假绿。
+
+**还没解决的**：
+
+- 越区件 **1826 顶点**（`body_01` 最多）。`body_01` 是「躯干+手臂」合体件，
+  只要它按躯干定域，臂骨权重就一律算越区——这是**分件口径**的问题（该拆或该扩域），不是绑定错。
+- 手骨是沿袖口中轴延长出来的，真手指方向可能不同；`DEF-hand.R` 16.2 mm 里有一半是这个误差。
+- 只处理了丛雨私服；芦花那条线本来就 `FIT`，暂不动。
+
 ## 复现 / 引用
 
 ```powershell
