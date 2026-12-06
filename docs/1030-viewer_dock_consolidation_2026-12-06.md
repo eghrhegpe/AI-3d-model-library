@@ -91,9 +91,18 @@
 - 新增 `js/uv_preview.test.mjs` 8 条断言，锁住「registered=false 仍可选」「不跨生成源/服装借件」「智能UV 优先」「损坏/GLB 排除」。
 - 实测：朝武芳乃判读页点「3D 密度预览」→ `#uv3dHost` 打开，标题 `朝武芳乃-私服-v4-uv`，`29,807 面 · 40,117 vt`，`uvdensity` 选中；方向键从 UV 密度切到素模、点击再切回，`.on` 与 `checked` 同步。
 
-## 十、边界
+## 十、动作页 3D 模式组收成 radio（同日）
+
+动作页就地 3D 的「热力 / 素模」是最后两个 `button + .on`，与形变 `dmode` 共用 `setDMode`，但控件语义仍是按钮。
+
+- `index.html`：两个按钮改成 `role="radiogroup"` 内的 `input[type="radio"][name="anim3dMode"]`；`id` / `data-testid` 留在 `label` 上。
+- `setDMode` 同步 `anim3dMode` 的 `checked` 与 label `.on`，与形变页 `dmode` 同一状态；`openAnim3D` 的 `setDMode('heat')` 仍自动点亮「热力」。
+- `wireUV3DControls` 只保留「收起」，模式切换改挂 radio `onchange`。
+- 实测：动作页手动打开 `#anim3dHost` 后点「素模」→ `checked=clay`、素模 `.on`；焦点在素模按 ArrowLeft → `checked=heat`、热力 `.on`。
+
+## 十一、边界
 
 - 没有新增 tab，也没有把左栏整个折叠；姿态列表仍是 3D 定位的主导航。
-- UV 判读仍是独立 canvas，工具条贴在看板上；本轮只把其中「素模 / UV 密度」收成 radio，UV 壳色与动作页工具条未动。
+- UV 判读仍是独立 canvas，工具条贴在看板上；本轮把「素模 / UV 密度」与动作页「热力 / 素模」都收成 radio，UV 壳色工具条未动。
 - dock 浮在视口右上角，展开时会盖住一块模型；这是「控件不占列表高度」的代价，默认收起。窄屏仍可能挡视线，后续可做可拖拽或记忆展开状态。
 - 两页目前是同一套 CSS 类 + 同一个接线函数，但 HTML 仍各写一份；要抽成 Web Component 还需把 `vModes`/`dmode` 两套状态机进一步同构，属于下一步。
