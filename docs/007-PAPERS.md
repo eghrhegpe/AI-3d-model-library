@@ -18,6 +18,14 @@ PDF 本体放在 `..\_rigcheck\papers\`（二进制，跟着工具目录走）�
 | `SelfPenetrationRepair_Skinned_2026.pdf` | Real-Time Self-Penetration Repair for Skinned Characters (2026) | arxiv 2611.09693 | 你 README 解读注意 #4「探针只量边长不量自穿插」— 这篇就是补自穿插的 |
 | `SkinnedMotionRetargeting_ArtifactPrior_SIGGRAPHAsia2026.pdf` | Skinned Motion Retargeting via Artifact-driven Kinematic Prior Refinement (SIGGRAPH Asia 2026) | arxiv 2609.06517 | 直接以「artifact 驱动」修动作，对应你 anim_probe 报的超线动作 |
 
+## 云端另有 6 篇（2026-12-06 拉，HTML 全文）
+
+`_rigcheck/papers/` 下存的是 arXiv LaTeXML 的 **HTML 全文**（PDF 在 18 KB/s 的链路上拉不动；
+`papers/*.html` 与 `*.pdf` 一样不进仓）。清单、算力门槛与「本机能不能跑」的逐篇判词见
+`docs/1060-papers_and_feasibility_2026-12-06.md`：PartField / Robust Biharmonic / RigAnything /
+UniRig / ASMR / SkinTokens。GVB（Geodesic Voxel Binding）仍缺——Semantic Scholar 标 CLOSED，
+同作者 TVCG 版预印本域名已失效。
+
 ## 没下到（ACM 付费墙，开放版不存在）
 
 - **Pinocchio**（Baran & Popović, SIGGRAPH 2007）DOI `10.1145/1276377.1276467`。

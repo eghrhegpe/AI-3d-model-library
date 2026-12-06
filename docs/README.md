@@ -415,9 +415,10 @@
 | [`1058-薄片判据改成厚度_2026-12-06.md`](1058-薄片判据改成厚度_2026-12-06.md) | **薄片判据从「对原点的签名体积≈0」改成「顶点最小主轴展布 < 0.1mm」**，同一片平面平移、旋转、带洞都不改结论；14 份真 GLB 上的薄片件从 15 降到 8，其中 13 处是旧口径的误报、6 处是旧口径漏报。 | 现役 | `criterion_probe` 抓出的两个反例（docs/1048 附图），用户「按优先级来吧」 | 2026-12-06 落地；`test_sheet_thickness` 7 项、`test_criterion_probe` 13 项、`test_regression` 330 项全过 |
 | [`1059-viewer_status_swr_2026-12-06.md`](1059-viewer_status_swr_2026-12-06.md) | **`status.json` 过期时 `/api/status` 立即返回旧读数，后台只跑一次 `run.py status`；前端轮询到新文件后自动重铺**。真机 8 并发首包从 5.4s 降到约 0.25–0.29s。 | 现役 | 用户「试试修改」（接 docs/1057 的请求层） | 2026-12-06 落地；回归 4 条（后端 3 + 前端轮询守卫 1）+ 契约 28/28 + 无 GL 17+3 通过 |
 | [`1060-papers_and_feasibility_2026-12-06.md`](1060-papers_and_feasibility_2026-12-06.md) | **论文拉下来存本地、并逐篇给「能不能在本机跑」的判词**——6 篇存成 HTML 全文（PDF 在 18 KB/s 的网速下拉不动，52 MB 要 48 分钟）；… | 证据 | arXiv HTML 全文 + GitHub API 实地查仓 + 本机 Blender 5.2.5 真跑（`/tmp/gvb_probe.py`） | 12-06 建；PDF 缺 2 篇（GVB 闭源、ACM 拒绝），HTML 6 篇齐全 |
+| [`1060-Δ表口径版本_2026-12-06.md`](1060-Δ表口径版本_2026-12-06.md) | **`sheet_comps` 换口径之后，存量 Δ 文件里那一列是另一种东西**。给 Δ 加 `metric_rev`，旧文件缺这个字段就按 rev0 处理，前端把换过口径的列标灰、剔出「恶化」清单。 | 现役 | docs/1058 的遗留项（判据改了，历史读数还在一张表里排大小） | 2026-12-06 落地；`test_diff_metric_rev` 6 项、`diff_rev.test.mjs` 5 项全过，`test_comment_budget` 11 项 |
 | [`1061-viewer_cache_error_payload_2026-12-06.md`](1061-viewer_cache_error_payload_2026-12-06.md) | **`cachedJson` 和 `partmap` 只在 payload 不是 `{error: 文案}` / `{ok:false}` 时写缓存；错误只给页面显示，下一次仍会重新请求**，不再把一次抖动钉死到手动刷新。 | 现役 | 用户「试试看」（接 docs/1059 的请求层） | 2026-12-06 落地；`TestViewerPayloadPerf` 新增 1 条、定向 16/16、契约 28/28、无 GL 17+3 通过 |
-| **合计** | 362 篇 | 现役 156 · 证据 204 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=362 -->
+| **合计** | 363 篇 | 现役 157 · 证据 204 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=363 -->
 <!-- /auto -->
 
 ## 按用途读
