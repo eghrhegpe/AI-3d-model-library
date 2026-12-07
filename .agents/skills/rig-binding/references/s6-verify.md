@@ -13,6 +13,7 @@
 | `PASS_WITH_LIMITS` | 有已登记限制 | 要逐条念限制 |
 | `PASS_NO_DEFORM` | 没测形变 | 未测，先测 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 修好再交 |
+| `STAGE_UNKNOWN` | 有 `asset.json` 但 `deform_probe` 指针缺（阶段读数没落账） | 先补阶段读数 |
 | `SPLIT_BLOCKED` | 拆件未过 | 先补结构再交 |
 | `SPLIT_UNKNOWN` | 拆件没测 | 未测，先测 |
 | `SPLIT_PARTIAL` | 旧 `split_audit` 口径的 PARTIAL | 重拆或登记限制后再交 |
@@ -23,17 +24,28 @@
 `_verdict` 走不到 `NOT_DELIVERED` 分支，于是没进绑定线的件被标成「已交付但没测形变」。
 读首屏时先看 `bind` 列，`-` 的 `PASS_NO_DEFORM` 不是缺陷，是分类问题（docs/818 §三）。
 
-## 拆件闸没接在交付链上（2026-12-06 实况）
+## 拆件闸已进交付链（2026-12-06 晚）
 
-`deliver` 的链是 `gate → deform → anim`，**不含 split**。所以：
+`deliver` 的链是 **5 步**：`1/5 拆件闸 → 2/5 结构闸 → 3/5 绑定检查 → 4/5 形变 → 5/5 动作 → 固化`（`DELIVER_CHAIN` 四项 + 单列的 bind 检查），拆件排第一：
 
-- `splitgate` 跑出 `SPLIT_FAIL` 只在终端打一行，不落报告、不进 `asset.json`、不拦 `deliver`。
-- 首屏的 `SPLIT_BLOCKED` 读的是 `_rigcheck/reports/split/<资产>.json`（`checks.split` 的备用源）。
-  现存 4 份是 12-05 23:55 的旧读数（`tool_rev=2`），**没有任何命令会更新它们**。
-- 实测：莲今天复跑 `splitgate` 仍是 `SPLIT_FAIL`（105 件 / 材质 2 / G3 G4 G5 三个 ERROR），
-  但账上 `verdict` 写的是 `PASS_WITH_LIMITS` —— 闸门与账本两套结论。
+- `SPLIT_FAIL` 当场拒绝交付：`rc=1`、不产 `asset.json`、后面的结构闸不跑（无豁免）。
+- 报告落 `reports/legacy/<资产>_split.json`，`asset.json` 里记 `checks.split`。
+- 首屏 `SPLIT_BLOCKED` 先读 `checks.split`，缺了才回落 `reports/split/<资产>.json`。
+  后者剩下 4 份 12-05 的旧读数（`tool_rev=2`，全是 `SPLIT_FAIL`），没有命令会再更新它们，只作背景。
 
 自查：`python3 _rigcheck/run.py skillxref`。
+
+## 变形两道闸（G6/G7，2026-12-07）
+
+交付链里 `bindgate` 是 U2b 的判词，不是可选项：
+
+- **G6 `deform_live`**：2 骨 × 5 格小扫，按件分 skin/hair/cloth 取 **p99.9 边长比**，
+  阈值 skin 2.0 / hair 3.0 / cloth 3.0。抓「同一件被拉开」。
+- **G7 `deform_penetration`**：rest 贴合面（≤1.5mm）摆姿势后**有向距离变号**，
+  **hair 类变号 >3 对 → FAIL**。抓「整件被搬进别人身体」，是 G6 的盲区。
+- G7 前提不成立时打 **SKIP 不是 OK**：件间无贴合面（没拆件）、无 hair 类件。
+- 两闸都可关（`--deform-check 0` / `--pen-check 0`），交付前必须开着。
+- 判词 `FAIL G6` / `FAIL G7` 出现在汇总行时，先修前提（G1/G2），别先去调权重。
 
 ## 识图六项（缺一不可）
 

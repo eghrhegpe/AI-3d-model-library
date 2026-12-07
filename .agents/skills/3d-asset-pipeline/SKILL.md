@@ -101,7 +101,7 @@ T3 绑骨形变 （教程层留此，操作层已迁）tutorial-rig-mesh-frame �
             → tutorial-deform-attribution；操作卡见 rig-binding，不读 u2-bind-pointer 原文
             （闸门全过≠能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
 T4 贴图     整模：s4a-smart-uv（展 UV→导出→本地过闸）→ s5a-texture-first（贴图/PBR）
-            拆分：s4b-cloud-split（拆分补全）→ s5a-texture-first（直接贴图，不展 UV）
+            拆分：s4b-cloud-split（单文件多部件→直接贴图；逐件独立单网格→按件走 S4a）→ s5a-texture-first
             → tutorial-texture-routes → s5b-texture-patch
 T5 出库验收 s6-delivery + 001 + 110
 ```

@@ -87,7 +87,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 - 三数过关 + 可疑件按口径复核（薄壳不算缺陷）+ 三视角与参考图对照无面桥嫌疑；
 - 出口硬闸 5 条全打勾；
 - 出「推荐 vN 作为基准版」结论（措辞见 [s3-variant-selection](s3-variant-selection.md)）；
-- → A：[s4a-smart-uv](s4a-smart-uv.md)（整模 UV→贴图）；B：[s4b-cloud-split](s4b-cloud-split.md)（拆分→**直接贴图，不展 UV**）。
+- → A：[s4a-smart-uv](s4a-smart-uv.md)（整模 UV→贴图）；B：[s4b-cloud-split](s4b-cloud-split.md)（单文件多部件→**直接贴图，不展 UV**；逐件独立单网格→按件走 S4a）。
   **先回 S3 补齐再进 S4**。
 
 ## 详读指针

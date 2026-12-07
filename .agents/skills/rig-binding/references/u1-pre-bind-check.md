@@ -22,12 +22,21 @@
 
 顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
 
-**账上的证据位（实况，2026-12-06）**：只有 `s3gate` 有通道——`s3gate --json` 落报告，
-`manifest.py --s3gate` 写进 `checks.s3gate`；`status` 报 `S3GATE_NOT_FROZEN` = 白模体检没固化。
+**账上的证据位（实况，2026-12-07）**：
 
-`splitgate`、`rigfit`、`texprobe` **当前没有落账位置**（`manifest` 无对应参数，`splitgate` 也不写
-`reports/split/`）。这三步跑完只在终端留字，下一轮没人看得见。要当门禁，必须先把通道接上
-（`skillxref` 会持续报这三条）。「跑过了」不等于「账上有」。
+| 读数 | 落点 | 怎么验 |
+|---|---|---|
+| `s3gate` | `s3gate --json` → `manifest --s3gate` → `checks.s3gate` | `status` 报 `S3GATE_NOT_FROZEN` = 没固化 |
+| `rigfit` | **没有 `--rigfit`，但读数在 `checks.s3gate.checks` 里**：s3gate ④ 段把六行判定直搬（`TRI_BUDGET`/`FACE_BONE_RATIO`/`FLIP_SHEET`/`MTL_MISSING`/`FACING`/`JOINT_LOOPS`） | `test_ledger_reach.py`：真跑一件 OBJ，六码必须全在 |
+| `splitgate` | `deliver` 第一步 → `checks.split`（且 `SPLIT_FAIL` 拒绝交付） | `test_deliver_rc.py` |
+| `texprobe` | **无账**：只在 `relink --write` 链上当闸（`MISSING` → rc=2 跳过导出），不进 `asset.json` | —— |
+
+`rigfit` 曾经被 `skillxref` 长期报成「没通道」，那是按 manifest 参数名字面判的错判：
+命令名对不上 ≠ 读数没进账。现在 `skillxref` 按「读数有没有真写进某个 checks 域」判，
+并把去向打印出来（`rigfit→checks.s3gate`）。
+
+`texprobe` 是真缺口：交付口只有 `glb_gate` 的 `images` 计数，不判——0 张贴图的 GLB 能过闸。
+要当交付门禁，得给它接一条通道（`skillxref` 会持续报这一条）。「跑过了」不等于「账上有」。
 
 ## 拆件那一段的判据（G1–G6）
 

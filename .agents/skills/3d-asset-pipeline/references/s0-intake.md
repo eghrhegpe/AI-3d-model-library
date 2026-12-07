@@ -37,6 +37,11 @@
 已修（docs/716 `implicit_main_outfit`），但接手时仍要确认 `refs.outfits` 含所有服装键，
 否则视图归属会错。第二套立绘登记用 `manifest.py --ref-view 服装.character_art=REL`（docs/715）。
 
+**第二套新服装进门先注册再收件**：建服装层 → `manifest.py --ref-view <服装>.character_art=REL`
+把 `refs.outfits` 建上 → 再收参考图/生成件。`genintake` 的 `--dst` 必须带 `<服装>/` 前缀
+（`--dst "<服装>/生成源（tripo3d-p2）/智能网格"`）；多服装资产把生成源落资产级会被
+`layout_audit` 判 A2 硬红，且变体读数与服装归属分不开（docs/713/715）。
+
 ## 停止条件
 
 - `brief` 显示「已登记」→ 跳过生成批，直接读 known_limits 与阶段指针。
