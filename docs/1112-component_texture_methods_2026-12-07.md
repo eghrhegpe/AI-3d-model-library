@@ -295,3 +295,8 @@ P1 是唯一的硬闸门，任何切法都必须过；P2–P6 用来定位「哪
 - 参考图 4 槽：front/back/right/tpose；Tripo texture-only、2K、Remove Lighting、PBR 四件套、不用 8K。预算 1 次。
 - 坑（记一笔）：Blender `obj_import` 的 axis 参数会旋转坐标，按质心 KDTree 匹配只切出 2,231 面；改为**Python 直接写子集 OBJ**（坐标变换 前+X→−Y、上+Y→+Z，即 (x,y,z)→(−z,−x,y)）后一次正确。导出件已用正面正交渲染核对朝向。
 - 文件在项目目录 `T3_S00_送件包/`：`朝武芳乃-私服-S00-整身-v1.obj`、`送件单_S00.md`、`ref_front/back/right/tpose.png`、`preview_front.png`。
+
+### 方法引用（2026-12-07 增补）
+
+- **投影法的第二个验证样本**：`blue-whale-maid-basketball` —— 2,871 行纯 Python，三视图轮廓标定 → 原画投影贴图 → 手写蒙皮/GLB/WebGL 查看器，不依赖 Blender、three.js 或生成模型。它证明 §十一 切件后的「脸/刘海走投影」在纯代码下可成立；代价是换角色必须重标轮廓/关节/贴图区。
+- 来源与许可：<https://github.com/domegoz/blue-whale-maid-basketball>（commit `30a02de`）；**无 LICENSE**，只借方法，不搬脚本与素材。详见 `docs/735` §六。
