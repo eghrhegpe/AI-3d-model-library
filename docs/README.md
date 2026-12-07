@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->420<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->424<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -457,8 +457,11 @@
 | [`1113-hair_follow_conditions_2026-12-07.md`](1113-hair_follow_conditions_2026-12-07.md) | **「整头硬挂」和「分层给骨」到 yaw90 / pitch45 / roll45 仍全部 PASS（11/11）；「逐点硬切」yaw45 就炸到 16.9×；现状 base 在对头姿态里 0/8 通过——迟滞且已失真。** | 现役 | 2026-12-07 用户「试试看，不过这次更重要的是看看什么情况下成立，某种意义上得穷举可能性了」→ DeepSeek 娘 Hair 权重 Head 58% / Spine2 29% / Spine1 12% | **8×11 矩阵完成**（含 yaw90/pitch45/roll45），并在副本里落 hn 权重 + 打开 Hair 骨骼修改器做了真形变渲染；源工程未改；原始读数 `weight_deepseek/sweep.json`，LBS 对比图 3 张 |
 | [`1114-vrm_springbone_feasibility_2026-12-07.md`](1114-vrm_springbone_feasibility_2026-12-07.md) | T5 最小验证收口——VRM SpringBone 在 node 无头 runtime 真算（解析层 + 运行时两层证据、三组对照、跨件复算），Blender 5.2.5 + addon 4.10.5 出件闭环打通；Houdini 本机无运行时，未验证。 | 证据 | 本机实跑 `.work/t5_springbone_node_2026-12-07/report.md`、`.work/t5_blender_2026-12-07/report.md`（2026-12-07） | 2026-12-07 收口；结论只落本文；实验件与脚本在 `.work`，未入库 |
 | [`1115-deepseek_deformer_enable_2026-12-07.md`](1115-deepseek_deformer_enable_2026-12-07.md) | **这套资产的 Hair / Skirt 骨骼修改器 viewport + render 全是关的，头发和裙摆本来就不跟骨架动——换权重看不见效果不是判据错，是"形变链没接上"；接上之后头发用 hn 直接对，裙子全 Hips 会把大腿漏出来，下摆按侧向补 0.5~0.9 大腿权重可把越界顶点从 375 降到个位数。** | 现役 | 2026-12-07 用户「试试看，如果 deepseek 娘得到的启示是这个的话」 | **已出真形变读数与渲染**（副本内改，源工程未动）；产物 `weight_deepseek/enable/` |
-| **合计** | 403 篇 | 现役 192 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=403 -->
+| [`1116-spring_probe_tool_2026-12-07.md`](1116-spring_probe_tool_2026-12-07.md) | 把 T5 的 node 侧验证收编成 `run.py spring`——纯 Python 解析（humanoid/链/参数/collider）+ `--run` 才调 node 无头测垂落/超调/收敛，配 2,716 B 仓内 fixture 与默认 SKIP 的离线回归；… | 现役 | 承接 `docs/1114` T5 收口；本机实跑（2026-12-07） | 2026-12-07 落地；工具与 fixture 已在工具仓提交 `f14897d`，`docs/016` 已登记 |
+| [`1117-spring_multichain_collider_2026-12-07.md`](1117-spring_multichain_collider_2026-12-07.md) | 在同一 head 下加第二条链，第一条链垂落 **Δ=0.000 mm**（无 collider 时链间不耦合）；inside 球 collider **真生效**（末帧 8/8 关节留在球内，对照件全程在球外），… | 证据 | 本机实跑 `.work/t5_spring_multi_2026-12-07/`（2026-12-07，承接 `docs/1114` 最小件） | 2026-12-07 收口；实验件与脚本在 `.work`，不入库 |
+| [`1118-unicorn_spring_access_2026-12-07.md`](1118-unicorn_spring_access_2026-12-07.md) | 独角兽常服件**骨架在、VRM 1.0 能导出、spring 链能摆**；但导出后 humanoid 链（`hips.001→spine→head.001`）与变形链（`DEF-spine…006→SPR-hair`）**并行不共祖**，转 humanoid head 链位移 **0.000 mm**，… | 证据 | 本机实跑 `.work/t5_unicorn_spring_2026-12-07/`（2026-12-07，源件 `.work/unicorn_bind_4k_2026-12-07/stageB.blend`，只读） | 2026-12-07 收口；原资产未改（mtime 未变），实验件在 `.work`，不入库 |
+| **合计** | 406 篇 | 现役 193 · 证据 211 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=407 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -482,7 +485,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->420<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->424<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
