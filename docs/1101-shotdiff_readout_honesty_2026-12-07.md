@@ -3,7 +3,7 @@
 > 一句话：`shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；本轮把这三处改成 `None` / `NO_SUBJECT` / `可比`，并给 1px 裂缝补了连通块级候选（`seam_candidates`），判据收口到 `pixlib` 一份。
 > 服役：现役
 > 来源：2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」
-> 状态：2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25；`toollint` 全绿（index-coverage 410/410）
+> 状态：2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25、`test_shot_audit` 8/8；`toollint` 全绿（index-coverage 410/410）；真机两轮同参 0 差、注入 1px 缝被 `SEAM` 命中
 
 ## 一、改前的三处「假读数」（均已最小复现）
 
@@ -33,6 +33,7 @@
    - 配对改为「文件名优先 + 清单 `(view, pose, 机位)` 兜底」，**键在两侧都唯一才配**——改导出名（`v3.glb`→`v3_fix.glb`）不再整批归零退 4。
 4. **`shotlib.py`**：`iou` / `_mask_bbox` / `_mask_components` 全部转调 `pixlib`，删掉第二份连通块实现。
 5. **测试**：`test_pixlib.py`（新，16 项）、`test_shot_diff.py`（+同图有主体 iou=1.0、退化 iou=None、近底色 `NO_SUBJECT`、裂缝候选只挑细长条）、`test_shot_track.py`（+改导出名按清单配对、键不唯一不猜）。
+6. **`shot_audit.py`**（试跑中发现）：`compare` 增加前置校验「盘上字节 vs 清单 sha」→ 不符归 `stale`、不进 `same`、计入退 1；补 `test_shot_audit.py`（8 项）。
 
 ## 三、验证
 
@@ -68,3 +69,14 @@ python3 _rigcheck/test_pixlib.py && python3 _rigcheck/test_shot_diff.py && pytho
 python3 _rigcheck/run.py shotdiff <改前.png> <改后.png> --heatmap /tmp/heat.png
 python3 _rigcheck/run.py shots --blend <blend> --outdir <新目录> --diff-prev <上次目录>
 ```
+
+## 六、真机试跑（丛雨·制服 v4，`--fast` 1024，两轮同参）
+
+命令：`run.py shots --blend …/congyu_school_v4.blend --outdir /tmp/e2e/{a,b} --fast --size 1024`，再 `shot_track --new b --prev a`。
+
+- **两轮同参**：3 对全部 `可比`，`mean=0.000 / max=0 / iou=1.0000`，无 SEAM、无 missing、无 `输入不可比`——同机复现 0 差，和 `842` 的结论一致（PNG 哈希不同但像素相同）。
+- **注入 1px×59 竖线**（front 左臂内侧 x=323, y=440..498）：`mean=0.005 / over32=0.01% / max=156 / iou=0.9999`——**四个数字全在「没变」的观感区间**，但 `SEAM 1 处：v 59x1 @[323, 440, 323, 498]` 坐标与注入点完全一致。这是本轮改动的目标：细裂缝从「要人看红图」变成「机器先给候选」。
+- **顺手抓到旧实现的一个真错**：把 front 图改完不重跑 `stamp`，`shot_audit --compare` 旧版报 `same 4`。原因是 `compare` 比的是**清单里存的 `pix`**，不是盘上重算的像素——两份清单同源于第一轮，所以「图改了」完全看不出来。已补前置校验：盘上字节与清单 `sha` 不符 → 归 `stale`（不进 `same`，退 1）；同时补 `test_shot_audit.py` 8/8（覆盖：漏条目、指纹不符、unchanged→same、未重跑 stamp→stale、清单同步更新→changed_geometry、机位变→changed_camera）。
+
+边界不变：`stale` 只说明「清单过期」，它既不证明图变好也不证明变坏；要看变在哪仍需 `shotdiff` 或红图。
+

@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->412<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->413<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -442,9 +442,10 @@
 | [`1098-体检提速playbook_2026-12-07.md`](1098-体检提速playbook_2026-12-07.md) | `doctor` 冷跑 **118.5s → 24.4s（4.9 倍）**、命中 **0.66s（约 180 倍）**，靠的不是某个神优化，而是**把“同一件事只做一次”按四个层次各收一遍**，每一层都用对拍钉住判据没变。 | 现役 | 2026-12-07 用户连问“为啥优化完还是好卡”→ 逐项 profile 后的连续四轮提速 | 四层已落地（`gate_snap.py` / `gate_cache.py` / `fastast.py` / `fsmemo.py`），回归 9 条 + 六项对拍 |
 | [`1099-split_gate_g4_eyes_2026-12-07.md`](1099-split_gate_g4_eyes_2026-12-07.md) | 旧 G4 只认名称，**两张 4 顶点、无 UV 的空平面叫 `eye_L`/`eye_R` 就能把 `SPLIT_FAIL` 翻成 `SPLIT_PASS`**；改成「眼件必须有 UV 且带材质或权重」后空壳被拦，一件眼件都没有的「画眼件」降 WARN、不再卡死交付链。判据版本 `split_gate rev3`。 | 现役 | 2026-12-07 用户「卡点在眼睛比较离谱」→ 丛雨拆分试验 + 空卡片验证 | 2026-12-07 落地；`split_gate rev3`，`test_split_gate` 16/16（新增画眼 WARN、空壳拦截、单侧三例） |
 | [`1100-visual_proof_chain_2026-12-07.md`](1100-visual_proof_chain_2026-12-07.md) | 按顺序跑 `shots`/`views`/`limbprobe`/`viewcompare`/`shotdiff`/`overlay` 对账，截图先抓出 `views` 的 rest 基线错与私服2 贴图全丢；… | 现役 | 2026-12-07 用户「用所有截图工具依次证明视觉回归契合数据」 | 2026-12-07 落地；`bind_views` rev2，`test_bind_views` 24 项过；私服2 接图版留在 `.work`，未回写交付 blend |
-| [`1101-shotdiff_readout_honesty_2026-12-07.md`](1101-shotdiff_readout_honesty_2026-12-07.md) | `shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；… | 现役 | 2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」 | 2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25；`toollint` 全绿（index-coverage 410/410） |
-| **合计** | 389 篇 | 现役 179 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=389 -->
+| [`1101-shotdiff_readout_honesty_2026-12-07.md`](1101-shotdiff_readout_honesty_2026-12-07.md) | `shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；… | 现役 | 2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」 | 2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25、`test_shot_audit` 8/8；`toollint` 全绿（index-coverage 410/410）；真机两轮同参 0 差、注入 1px 缝被 `SEAM` 命中 |
+| [`1102-review_canvas_unified_2026-12-07.md`](1102-review_canvas_unified_2026-12-07.md) | `shots` 1024²、`views` 380×540、`limbprobe` 700²、`viewcompare` 800²、`overlay` 910×1450 混在一起，视觉模型每次都要按不同尺度重采样；… | 现役 | 2026-12-07 用户「截图尺寸统一吗，怎么有时候大有时候小的，很影响模型的视图能力」 | 2026-12-07 落地；`views`/`limbprobe`/`viewcompare`/`overlay`/`eyediag` 默认值已改，实测尺寸见下表 |
+| **合计** | 390 篇 | 现役 180 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=390 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -468,7 +469,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->412<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->413<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
