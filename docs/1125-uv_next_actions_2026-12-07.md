@@ -71,6 +71,8 @@
 
 **face_close 输入写死**：`_rigcheck/.work/trials/t3_features/b1_features.obj`，**460 面 / 12 件 / 不含脸皮**，2K 贴图。产物是分件贴图，只回答“Tripo 在 12 个小壳上的先验 vs B1 分件仿射”，不回答“能否直接回贴全身”。**无脸皮上下文是已知条件**：Tripo 看到的是孤立眼/眉/嘴/睑小壳，若输出出现“眼壳方向错乱”或“嘴壳颜色与参考无关”，按**预期失败模式**记，不构成“B1 胜过 Tripo”的先验证据。要公平比较 Tripo 的五官能力，需另跑 head_crop（含脸皮的最小头部网格，路径/UV 兼容待确认），产物不能直接回贴全身，不与这张表混算。
 
+**贴错壳检查**：Tripo 输出先跑 `_rigcheck/shell_bbox_match.py`，按 round4 焊后的 bbox/质心匹配“输入壳 ↔ 输出壳”；若匹配不上（嘴+下巴合并、左眼贴到右眼），直接记“贴错壳/无上下文失败”，不必等 ΔE 或人眼。该脚本在 `b1_features.obj` 自匹配 13/13、源件 65/65；测试 `test_shell_bbox_match.py` 1/1。
+
 **双糊前置（已跑）**：512 版同机位 512² 渲染，iris 宽 **16 / 19 px**、梯度均值 **7.17 / 8.30**；B1 1024² 是纯 iris **32 / 39 px**、**8.65 / 7.37**（66 含蓝发，已作废）。512 不是“已糊到不可辨”，但眼宽明显低于 30 px 线；所以 W0 全身 2K 降为可选项，不提前判双糊；若跑只跑 face_close texture-only。B1 把 iris 宽翻了一倍。
 
 **输入保护**：W0 开跑前把 S00 包与 512 图集复制到本项目 `.work/t3_w0_inputs/`，在本文记「源路径 + 复制路径 + sha256」；跨会话目录一清理，W0 就找不到底料。本轮已复制 5 个 S00 文件 + 4 个 512 文件，清单与 sha256 见 `.work/t3_w0_inputs/inputs_manifest.json`（S00 OBJ `9713a00e…`，`face_packed_v2.obj` `179cd610…`）。
@@ -146,17 +148,19 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 **107 的分母与落点**：107 个 zero_uv 三角对应 **102 个源面**（5 个同面扇三角）。按三角算 **0.196%**（107/54,465），按源面算 **0.342%**（102/29,807），两者都远低于 5%；以后引用必须写清是三角还是源面。按 3D 连通壳分组，107 落在 62 个壳：最大单壳 12（头/发壳 1,292 面）、五官小壳 **12**（右上睑 2、嘴角/小件 8、feature 8 小件 2）、其余 83 在躯干/腿/脚/鞋。**不能假设全在隐藏身体**；但 zero 是 xatlas 参数化前的 ignore 属性，局部关 axis 不会把这 12 个从 zero 变成非 zero，只会改可见 chart 的方向。局部关 axis 的理由是方向语义，不是救 zero。
 
-**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`test_xatlas_pack.py` 4/4。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
+**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`test_xatlas_pack.py` 5/5。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
 
 **5 个 overlap 的壳归属**：default 4 个 = 3 个在 body/merged 壳（19,705 面）+ 1 个在嘴壳（272 面，bbox 与 feature 0 嘴一致）；brute 5 个 = 同样 3 body + 1 嘴 + **新增 1 个在 skirt 壳（1,856 面，bbox 与 skirt 组一致）**。新增的第 5 个不在眼/嘴，brute 的 cover 收益不是用新五官接缝换的。
 
 **两个问题的处理分开**：
 - **skirt 新增 overlap** 是 tight packing 的代价项，不是输入侧 bug：cover 55.4→64.0 的同时 gutter 被压，原本不重叠的 skirt 被挤出 1 格。若目视在裙摆内侧/被遮挡，接受；若可见，xatlas 不支持按壳选 packing，只能“brute 全局开 + skirt 壳单独重打包”或接受，不为它把全局 brute 关掉。
-- **嘴壳 overlap** 是硬焊后 chart 分割的遗留，default 就有、brute 没恶化；关 brute 不会消除它，只会降 cover。W2 把它当独立接缝风险点查 ΔE；超标应调嘴壳的 chart 分割参数（如 max_cost / normalSeamWeight），不是给 `bruteForce` 加五官例外。
+- **嘴壳 overlap** 是硬焊后 chart 分割的遗留，default 就有、brute 没恶化；关 brute 不会消除它，只会降 cover。W2 把它当独立接缝风险点查 ΔE；超标先调 chart 分割参数，不是给 `bruteForce` 加五官例外。
+
+**嘴壳调参实测（xatlas 0.0.11）**：`normal_seam_weight` 4 / 50 / 1000 三档输出完全相同（补算法线后也不变），在本机不能作为优先项；`max_cost=1.5` 能消掉嘴壳 overlap，但 overlap 5→6、cover 63.97→65.59；`max_cost=1.3` 也消嘴壳但 overlap 11；`1.0` 嘴壳 overlap 回来。结论：先试 `max_cost=1.5` 的全局谱，不盲信 `normalSeamWeight`。当前 `atlas_generate` 只支持全局 `chart_options`；`per_shell_options` 需两阶段 split + `add_uv_mesh` 合并，尚未实现，不拿它做承诺。
 
 **接缝分两层记**：硬焊层 = chart 边界两侧纹理是否连续（p99 1.39→1.34、overlap 11→4 的来源）；brute 层 = chart 间空白被推到不可见区，还是仍横穿胸口/手臂内侧。brute 不改 chart 边界几何，只改摆放；cover 上升不等于可见空白减少。
 
-**下一步目视**：对象是 round4 + brute 的 UV 岛边界。先按上表定位 5 个 overlap（尤其嘴壳 + skirt 新增）；再在五官组 + 胸口/手臂内侧边界两侧各采 3–5 px，算 ΔE（沿用 B1 的 ≤8），硬焊层/brute 层分开记。五官组 ΔE 和人眼都过 → 不局部关 axis；若 ΔE >8 或眼壳上下颠倒 → 只对五官组跑 `rotate_charts_to_axis=False`，只比五官组 cover/接缝，不拿全身 cover 去换。
+**下一步目视**：对象是 round4 + brute 的 UV 岛边界。先按上表定位 5 个 overlap（尤其嘴壳 + skirt 新增）；再在五官组 + 胸口/手臂内侧边界做 ΔE。采样以 UV 边界为轴，沿边界法线在两侧第 2–3 px **成对取对应点**，不是两侧各自找“看起来像嘴唇”的亮点；这样量的是边界两侧的纹理跳跃，不是两张不同贴图的颜色差。若 overlap 落在嘴唇内侧/遮挡区，ΔE 可不按 ≤8 硬卡。五官组 ΔE 和人眼都过 → 不局部关 axis；若 ΔE >8 或眼壳上下颠倒 → 只对五官组跑 `rotate_charts_to_axis=False`，只比五官组 cover/接缝，不拿全身 cover 去换。
 
 **`rotate_charts_to_axis` 不是本机不支持，是快捷函数没传**：`xatlas.PackOptions` 实际暴露该字段，已在同一网格跑通。默认 axis rotate 的 cover 55.4%，关掉降到 53.7%（noaxis），说明**不能全局关**；若眼/嘴小壳必须保持上下方向，只对五官组局部关，不拿全身图集的 cover 去换。
 
@@ -208,5 +212,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`
 - W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`
+- W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
+- W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/test_xatlas_pack.py`（4/4）
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）

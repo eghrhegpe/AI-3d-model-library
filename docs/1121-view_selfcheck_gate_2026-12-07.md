@@ -365,3 +365,31 @@ for pb in arm.pose.bones:
 | Blender 真机 | `… --blender` | 9 | 约 2–3 分钟 | 发布前 / 按需 |
 
 静态层包含：挂载点+flag 位置、21 个调用点 flag 审计、fixture 源哈希、rc 分类。Blender 层再加：原始 rc=1、清理后 rc=0、崩溃 rc=97、canary rc=2、flag 顺序 A/B。
+
+### 分类器兜底 + 派生摘要 + canary 档位（2026-12-07 收口）
+
+**rc 分类器的保守兜底**（`gate_rc.py`）
+
+| 输入 | 判定 |
+|---|---|
+| 0 / 1 / 97 / 124 | ok / asset_fail / infra_crash / timeout |
+| 2 + `Traceback` / `Segmentation fault` / `Killed` / `MemoryError` / `Fatal Python error` | infra_crash |
+| 2 + 其它 | usage_error |
+| 137 / 139 / −9 / −11 | infra_crash（信号杀，stderr 常无 traceback） |
+| **其它未知非零** | **infra_crash**（保守侧：宁可看日志，也不让人以为改参数就能过） |
+
+11 个断言在 `t_rc_classify`；`postbind_suite.verdict_of` 直接复用 `gate_rc.label()`（保留 rc=3 → FAIL 的历史特例）。
+
+**fixture 派生摘要：字节不可比，几何可比**
+
+实测同一源连续两次构建：blend 字节 sha 不同（`ef45266e…` vs `d7526089…`，blend 内含会话 UUID/时间戳），但**几何摘要相同**（`3f2af472…`）。因此 `make_clean_fixture.py` 增算 `geom_sha256`（按件名排序的顶点坐标 + 面索引），登记进 `fixture_contract.json`：
+
+- `src_sha256` 变 → 源被改（先红在 fixture 层）；
+- `src` 不变而 `geom_sha256` 变 → 派生过程非确定性（修派生，不要更新登记值）。
+
+**canary 的运行档位**（明写进脚本 docstring）
+- 每次 Blender 版本升级后手动跑一次；
+- 发布前的 `--blender` 层自动带跑；
+- 不进每次提交的静态层。
+
+**manifest 直接带分类结果**：`01_parts_contract.json` 增 `rc_class`（`ok` / `asset_fail` / `ok_report_only`），`bind_flow` 的 gate 段增 `rc_class`（`ok` / `asset_fail` / `infra_crash`）。下游读字段即可决定"拒绝"还是"拒绝并单独告警"，不必再解析 stderr。
