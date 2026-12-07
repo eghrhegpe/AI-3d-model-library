@@ -211,3 +211,34 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 **调用侧确认**：`bind_flow._run_split_contract()` 走 `bpy.app.binary_path -b … --python-exit-code 1`，异常兜底与脚本内 `SystemExit(1)` 双保险。实测挂载点：`BAD → rc 1 / critical ['zero_area']`、`OK → rc 0 / WARN islands`；`bind_flow` 在 rc≠0 时打印"拒绝进绑定"并 `return 1`。
 
 **缓存确认**：契约读的是本轮刚产出的 `parts_path`（同一 `work` 目录、manifest 里带 `sha256` 与 `01_parts_contract.json` 路径），不是旧产物。
+
+### 全量开：transforms / material 负向用例 + 分步切（2026-12-07 收尾）
+
+**负向用例（一次注入，两线同验）**：在清理后的 `01_parts` 副本里给 `other_01` 设 `location=(0.01,0,0)`、`rotation=(0,0,0.1 rad)`、`scale=(1.1,1.0,1.0)`（**非均匀缩放**，绑定阶段最危险的残留，会引入剪切），同时清空 `other_02` 的材质槽（每个面的 `material_index` 都越界）：
+
+| block | 退出码 | 判词 | 点名 |
+|---|---|---|---|
+| `transforms` | **1** | `FAIL transforms` | other_01 `[1.1, 1.0, 1.0]` |
+| `material` | **1** | `FAIL material` | other_02 `None` |
+| `zero_area`（对照） | **0** | `WARN transforms,material,islands` | 两项仍被检出，只是不拦 |
+
+说明拦截路径是"每项独立带电"，不是靠某个隐式的合并单体豁免。
+
+**分步切（一次只加一个变量）**
+
+| 步 | block | 丛雨（46 件） | 茉子 | 芳乃 | 小春 |
+|---|---|---|---|---|---|
+| A | zero_area,transforms | 0（WARN islands） | 0 | 0 | 0 |
+| B | zero_area,transforms,material | 0（WARN islands） | 0 | 0 | 0 |
+
+`bind_flow` 已改为 `--block zero_area,transforms,material`，阻断信息改为打印具体 `critical` 列表。
+
+**门禁分三类（写进 L0 口径，后续新增 check 先问归属）**
+
+| 类 | critical | 失败模式 | 修复策略 |
+|---|---|---|---|
+| 拓扑退化 | `zero_area` | 零面积面 → NaN 法线 / 物理/LOD 静默失败 | 入口 dissolve+collapse（已上线） |
+| 结构变换 | `transforms`（+`pivot` 归此类但需人工判读，warning） | 未应用缩放/旋转 → 引擎里尺度错、绑定剪切 | 应用变换；pivot 合法外置走白名单 |
+| 材质绑定 | `material` | 槽空 / index 越界 → 导出后无贴图 | 补槽或重指 index |
+
+`islands` 属"结构类但需人工判读"的附注档：0.337 mm² 贴面 1.23 mm 的那块判合法小件，故留 warning。
