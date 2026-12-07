@@ -60,5 +60,5 @@ python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legac
 - `--deform-check 0` / `--pen-check 0` 关 G6/G7（提速用，交付前必须开着）。
 - **前提先行**：G2 不过时 G6/G7 的读数被未权重顶点污染，先补权重再读；
   G7 在「件间无贴合面」（没拆件）或「无 hair 类件」时打 **SKIP**，不是 OK。
-- **G 号两套，别混**：`splitgate` 的 G1–G6 讲**几何形态**（件数/材质/眼件/绑没绑），
+- **G 号两套，按来源对号**：`splitgate` 的 G1–G6 讲**几何形态**（件数/材质/眼件/绑没绑），
   `bindgate` 的 G1–G7 讲**能不能变形**。同名不同义，看命令再对号。
