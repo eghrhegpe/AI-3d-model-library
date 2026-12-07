@@ -1,6 +1,6 @@
-# 735 · 上游参考项目盘点（`upstream/` 七个目录，2026-12-02）
+# 735 · 上游参考项目盘点（`upstream/` 八个目录，2026-12-02）
 
-> 一句话：本库的方法大量来自上游——openagi、Charakuru、cxp-character-forge、virea、voxel-chibi、arknights-console、DeepSeek_Reset 七个项目躺在本机 `upstream/`（已被 .gitignore 整目录排除、不随本库分发）；本页逐条记「它是什么 / 许可要点 / 借了什么 / 被哪些文档引用」，外部实测与本项目读数严格分开。
+> 一句话：本库的方法大量来自上游——openagi、Charakuru、cxp-character-forge、virea、voxel-chibi、arknights-console、DeepSeek_Reset、DeepSeek_Blender_Model 八个项目躺在本机 `upstream/`（已被 .gitignore 整目录排除、不随本库分发）；本页逐条记「它是什么 / 许可要点 / 借了什么 / 被哪些文档引用」，外部实测与本项目读数严格分开。
 > 服役：证据
 > 来源：本机 `upstream/` 只读盘点（README/LICENSE/THIRD_PARTY_NOTICES/SKILL）+ `docs/`、`AGENTS.md`、`.agents/skills/` 全树引用统计（grep）
 > 状态：12-02 建
@@ -22,6 +22,7 @@
 | **voxel-chibi-character** | Q 版体素角色技能包 | Apache-2.0（代码），**排除角色造型数据** | 直方肢体、通用配件件型、表情模板、离线单文件预览页 |
 | **arknights-character-console** | 明日方舟同人模型本地控制台 | 控制台 MIT；**生成模型 CC BY-NC（非商用）** | 「模型条目 / 精确形态 / 人物」三分数据模型、溯源字段、单文件离线 HTML 交付 |
 | **DeepSeek_Reset_4K_Lite** | 一个做好的资产实例（`.blend` + `.glb`） | **无任何授权声明**，仅本地参考 | 表情驱动控制器实物样张（`DeepSeek_ExpressionControls` 0–1 全套表情） |
+| **DeepSeek_Blender_Model** | 社区开源的 DeepSeek 角色 Blender 源件（rigify 559 骨，`deepseek_pure.blend` 62MB，LFS） | **CC BY-NC-SA 4.0**：改编必须同许可、非商业、署名 | 绑定方案对照——头发 Armature 常开、权重 head/Spine.006 分层、裙子专属裙骨链（`docs/1124`） |
 
 ## 三、引用统计（grep：`docs/` + `AGENTS.md` + `.agents/skills/`）
 
