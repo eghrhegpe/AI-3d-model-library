@@ -438,9 +438,10 @@
 | [`1094-自检台只认行为不认排版_2026-12-06.md`](1094-自检台只认行为不认排版_2026-12-06.md) | 三条测试拿「某行代码长什么样」当断言，邻居一重排就红；改成按行为判，另补交付拆件闸的桩与拒绝用例、补齐技能卡判词表、自检台把「缺 bpy」从红里摘出来。 | 现役 | `test_verdict_audit` / `test_status_refresh_rc` / `test_viewer_nogl` 三处排版敏感断言，以及 `test_deliver_rc` 因交付链新增拆件闸而红 | 2026-12-06 落地；selftest 126/126（另 2 件缺 bpy 未跑），`test_deliver_rc` 8 场景、`test_skillxref` 5 项全绿 |
 | [`1095-rigfit有账是判据在按名字认人_2026-12-07.md`](1095-rigfit有账是判据在按名字认人_2026-12-07.md) | `skillxref` 报了很久的「rigfit 跑完无处落账」是错判——它没有 `--rigfit`，但 s3gate ④ 段把六行判定直搬进 `checks.s3gate.checks` 再经 `--s3gate` 进账。ledger 判据改成按「读数去向」判，并留下可跑证据。 | 现役 | docs/818 的 U1 对账表把「有通道」定义成「manifest 有同名参数」 | 2026-12-07 落地；`test_ledger_reach.py` 6 项（含真 OBJ 端到端）、selftest 127/127 |
 | [`1097-diff_readout_name_byte_budget_2026-12-07.md`](1097-diff_readout_name_byte_budget_2026-12-07.md) | `_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；… | 现役 | 2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long` | 12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`test_pair_readout_name.py` 4 组，存量 2 件改名迁移 |
-| [`1098-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md`](1098-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json` |
-| **合计** | 385 篇 | 现役 174 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=385 -->
+| [`1098-体检提速playbook_2026-12-07.md`](1098-体检提速playbook_2026-12-07.md) | `doctor` 冷跑 **118.5s → 24.4s（4.9 倍）**、命中 **0.66s（约 180 倍）**，靠的不是某个神优化，而是**把“同一件事只做一次”按四个层次各收一遍**，每一层都用对拍钉住判据没变。 | 现役 | 2026-12-07 用户连问“为啥优化完还是好卡”→ 逐项 profile 后的连续四轮提速 | 四层已落地（`gate_snap.py` / `gate_cache.py` / `fastast.py` / `fsmemo.py`），回归 9 条 + 六项对拍 |
+| [`1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md`](1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json` |
+| **合计** | 386 篇 | 现役 175 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=386 -->
 <!-- /auto -->
 
 ## 按用途读
