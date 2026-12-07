@@ -1351,3 +1351,67 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 - 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
   要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。
 - `blend` 换了但机位也换了时，比对只能归"机位类"，**不能**说成"几何变了"——这是刻意保守。
+
+
+**12-07 晚合并注**：`papers/tpose_shot.py` 已并入 `bind_views.py --preset tpose`（同一段清 basis/全静音/臂链世界对齐 + Workbench 单色灰 + fit z），
+并入前后芦花 front/side 逐像素 **mean=0、max=0**；上文对 `tpose_shot` 的引用作为 12-07 当日记录保留，现行命令以 `bind_views --preset tpose` 为准。
+
+## 六点二十二 · 绑定对象优先级：先立层级，再谈袖子（2026-12-07）
+
+> 一句话：和服外套的袖子被摆成"披风"，不是权重参数没调好，而是**次序错了**——
+> 骨架先对不上源（rest 0.7002 / T 0.7300，阈值 0.95），外套的袖子与前襟还是**同一壳**
+> （`coat_01` n=4625、uv 岛=1、30.7% 顶点在中线另一侧）。这两条不解决，调袖宽/调骨链都是空转。
+> 判词：**PRIORITY_BLOCKED**（S0 未过）；件级另有 `SHELL_MIXED` 1 件、P0 违规 12 项、P1 违规 2 项。
+
+### 22.1 层级定义（按"能不能不完美"排序，不按件名字母序）
+
+| 层 | 对象 | 要求 | 违规判词 | 现状（芦花 coat3） |
+|---|---|---|---|---|
+| **S0** | 骨架 / 比例 | rest、T 与生成源剪影 IoU ≥0.95，身高比 | `PRIORITY_BLOCKED`：后续件级判词一律作废 | **未过**（0.7002 / 0.7300） |
+| **P0** | 皮肤：body/head/hand/foot/leg/neck | 必须跟；R≤1.0；不许 owner_off | `R_OVER` / `OWNER_OFF` | 12 项（`body_01` R 3.95、`hand_L_02` 挂 `DEF-pelvis.R`、`body_02` owner_off） |
+| **P1** | 贴身内层：`cloth_top*` / `cloth_long*` / 内衬 | R≤2.0，允许带宽 | `R_OVER` | 2 项（`cloth_top_08` 2.11、`cloth_top_15` 3.96） |
+| **P2** | 外层大件：coat/cloak/sleeve/skirt | R≤3.0；**禁止单骨刚性**；横跨中线判 `SHELL_MIXED` | `SHELL_MIXED` / `SINGLE_BONE_BIG` | `coat_01`：SHELL_MIXED（中线混装 30.7%、dom `DEF-shoulder.R` 0.28、R 0.47） |
+| **P3** | 饰品/花簇/小件（n<120） | 单骨刚性可接受；R≤2.0、不独立漂 | `R_OVER` | 0 项命中 |
+| **P4** | 装饰：眼/眉/睫/贴画 | 允许静止，但必须挂躯干链 | `DECO_ON_EXTREMITY` | 0 项命中 |
+
+读法：**P0 是"不许错"，P2 是"允许近似"**。袖子从来不该按 P0 的精度要求去判——
+它该判的是"动起来有没有跟着臂、会不会把前襟一起掀"。而 `coat_01` 现在两条都违反：
+R 0.47（臂抬 90° 它几乎不动 = 没跟），同时中线混装 30.7%（前襟被算进袖）。
+
+### 22.2 为什么 S0 一票否决
+
+`silhouette rest=0.7002 / t=0.7300` 意味着**绑定件的轮廓与生成源差三成**。
+在这种前提下：
+- 说"袖子跟手了"没有意义——源里袖子在哪儿都还没对上；
+- 说"权重 p95 41.5mm"没有意义——误差基准本身就歪。
+
+所以先做的是：**骨架/比例对源**（或直接换 T 姿源重建，见 §20.3 P2），不是继续扫 `COAT_SLEEVE_R`。
+
+### 22.3 工作顺序（写死，避免来回跳）
+
+1. **S0 对齐**：修骨架/比例，或按 §20.3 P2 用 T 姿源重建后再切；`silhouette` 过 0.95 才进下一步。
+2. **P0 收口**：`hand_L_02`（86 顶点挂 `DEF-pelvis.R`）、`body_01`（R 3.95）、`body_02`（owner_off）。
+   这些是"皮肤跟着骨盆/脊柱乱走"，比袖子严重得多，且改起来便宜。
+3. **拆 `coat_01`**：袖子与前襟分离（或明确接受"披风式"并写进 known_limits）——
+   不拆，任何权重方案都会在"袖子动=前襟掀"和"袖子不动=没跟"之间二选一。
+4. **P1 小件**：`cloth_top_08/15` 收 R。
+5. **P3/P4** 只在出问题时看，不主动扫。
+
+### 22.4 工具
+
+```bash
+blender -b x.blend -P _rigcheck/bind_priority.py -- \
+    [--response response.json] [--silhouette silhouette.json] [--out <dir>]
+# 产物：priority/priority.json（S0 结论 + 逐件 tier/bbox/中线混装/读数/违规）
+# 判词：PRIORITY_OK(0) / PRIORITY_NEEDS_SPLIT(1) / PRIORITY_BLOCKED(2)
+```
+
+`postbind_suite.py` 在**最后**（silhouette 之后）加 `priority` 阶段（advisory，判词 `BLOCKED/FAIL/OK`），
+这样它能把同轮的 S0 结论带进来；顺序放在最后是刻意的：它读的是别的阶段的产物，不是独立探针。
+
+### 22.5 边界（别把这些当成"已经判完了"）
+
+- 中线混装是**几何启发**（两侧顶点各 ≥15%）+ 只看 x，不认 UV 岛、不认材质：薄片斜挂可能漏判。
+- P2 的 R≤3.0 只是**上限**，不是合格线；"袖子跟没跟臂"要人看 `std_coat3b` 那组 45° 图。
+- 层级→件的映射靠**件名前缀**（coat/cloth_top/body…）；改名后 tier 会飘，这是已知脆弱点。
+- `priority` 是 advisory：它红了不会挡 suite 总判（现在总判仍由 `silhouette` 的 critical FAIL 决定）。
