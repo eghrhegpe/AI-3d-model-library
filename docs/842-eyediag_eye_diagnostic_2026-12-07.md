@@ -122,6 +122,22 @@ EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/test_eyediag
 容差写死：深度 ±0.5mm、旋转 ±2px（≈0.6mm）、平移 ±0.1mm、可见变化 ±0.02；**件集合 / 骨架名 / 判词必须逐字相同**，变了就是结构变了。
 实测：正常跑 rc=0；把 golden 的 `gap_max` 改 1.78mm、判词改 FAIL → rc=1 并逐条报 Δ。
 
+## 渲染复现性（`test_eyediag_render.py`）
+
+所有 diff 数字都建立在"同一输入两次渲染像素相同"上，所以这条先测：
+
+```bash
+EYEDIAG_BLEND=<blend> python _rigcheck/test_eyediag_render.py   # 默认 SKIP，约 2 分钟
+```
+
+实测结果（同机、同 Blender 5.2.5）：
+
+- `base` / `parts` 两版**变化像素 0、最大差 0**，读数逐位相同；
+- **但两次的 PNG sha256 不同**——Blender 的 PNG 编码带非像素差异。所以复现性断言只能比像素，
+  比文件哈希会假红（这条写进测试注释，防以后有人"优化"成 sha 比较）。
+
+边界：只覆盖同机同版本。换机器/换驱动/换 Blender 版本没测过，按 known limit 记，不当保证。
+
 ## 下一步（重设计，不再堆数字）
 - **把"深度"降级为辅助**：主档改"渲染可观测"的起效行程——按 −3/−1.5/0/+1.5/+3/+4.5/+6mm 逐档
   渲染，量眼区像素变化曲线上"开始变了"的档位。它是画面观测，不受壳层歧义影响。
