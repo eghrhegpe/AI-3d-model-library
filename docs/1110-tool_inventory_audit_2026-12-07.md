@@ -62,3 +62,16 @@
 验收：`test_tools_api 8/8`；`table-check --no-cache` 0；`docslint --no-cache` 0 问题；`toollint --no-cache` OK。
 
 遗留：`docs/1112`（分组件重贴图方法表）由并行会话产出，编号已占，勿再撞；`run.py` 侧仍有一个非本仓文件的 `SyntaxWarning: invalid escape sequence '\p'`（不属本轮改动，未动）。
+
+### 补记：控制台「工具」页签（同日）
+
+`/api/tools` 之上加了前端页签（`defect_viewer/js/tools.js`），没有新依赖、没有新站点：
+
+- KPI 五个数（总数 / 在用 / 备用 / 新件 / 回归网），两组 chip 按能力域、在用状态筛选，一个输入框按文件名+用途搜；
+- 搜索只重绘表体，不重建输入框（否则每敲一个字焦点就跳）；
+- 表用 `fixed` 布局定宽（工具 220 / 形态 86 / 能力域 86 / 在用 120 / 用途自适应）。踩到一个 CSS 优先级坑：`table.pt th` 是 (0,1,2)，`.tools-table th` 只有 (0,1,1)，对齐规则得写成 `table.pt.tools-table` 才压得住，否则表头右对齐、几列挤在右边。
+- 纯函数 `toolsSummary` / `toolsFilter` 单测 12/12（计数只数有效行、cap 降序、三条件叠加、搜索不分大小写）。
+
+实测（1400×900，deep link `?tab=tools`）：429 行全表、搜 `bind` 剩 23 行、点「形变 32」剩 32 行，与 016 数字一致。读数仍由 `run.py table --write` 供给，页面不落盘、不缓存。
+
+已知遗留：页签用的是 016 的快照，docs 变了要重跑 `table --write` 再刷新；控制台首页缩略图有一批 404（`reports/shots_*` 中文目录名在 HTTP 里被双重转义成 `%!E(MISSING)`），是既有问题，不在本轮范围。
