@@ -1159,3 +1159,71 @@ x 兜底优先级、复写守卫）。
 读数 `max 99.3mm / 21726v` 一字未变；`tpose_front/side` 同样 max=0.0000。
 `test_shotlib.py` 22 项（别的线又加了 `frame_span`/`edge_touch`/`regress_fails` 判据），
 复写守卫扩到 `bpy.data.cameras.new`。`run.py toollint` 400/400 覆盖、判词 OK。
+
+## 六点十九 · 先验工具输出、再谈切袖缝（2026-12-07）
+
+"卡在 silhouette 0.70/0.73，去切袖缝"这个动作之前，先确认**读数本身能不能信**。
+
+### 19.1 读数输出标准体检：64 份里 28 份硬不合规
+
+`_rigcheck/readout_audit.py`（系统 python，四条能机器判的规则：版本键 / 判词词表 /
+非有限数 / 空读数）。对芦花 `.work/fixshots` 全量 64 份：
+
+| 漂移 | 实例 | 后果 |
+|---|---|---|
+| 版本键三种写法 | `rev`（bindgate/limits/playback）、`tool_rev`（audit/response/weights）、**缺失**（silhouette/suite/tpose moves/views index） | 没法判"这份读数是不是旧工具产的" |
+| 版本值是字符串 | `response.json: tool_rev="response_probe/2"` | 机器排序/比较会崩，只能人看 |
+| 一多半读数**没有判词** | weights / limits / playback / audit | 数字绿了但没有"过/不过"的字段，下游只能自己再写一遍阈值 |
+| 单位混用 | `audit.tol_m`（米）、`weights.thr_mm`（毫米）、`bindgate.min_move_mm` | 跨文件拼表时最容易把 50mm 当 50m |
+
+本轮已修（只补不改名，避免下游断）：`silhouette.json` 加 `tool_rev: 3`、`suite.json` 加
+`schema_rev: 1`。仍留给各自 owner：`response.json` 的版本值要拆成数字 rev + 工具名两字段；
+`weights/limits/playback/audit` 要不要出 `verdict` 属于"只报不拦"的设计取舍，需拍板。
+
+判据自测：`python3 _rigcheck/test_readout_audit.py`（8 项：缺版本/版本非数字/自由句 FAIL/NaN）。
+
+### 19.2 切袖缝：四条口径，先量再切
+
+`_rigcheck/papers/sleeve_seam_probe.py`（**只读**，不动几何、不写 blend）：
+对指定件算三条几何口径 + 一条拓扑口径的「袖占比 / 跨界边数 / 缝长」。
+
+芦花 `luhua_coat3.fix.blend` 实测：
+
+| 口径 | coat_01（n=4625，uv 岛=1） | 判读 |
+|---|---|---|
+| A 距离带（离臂链 <50mm） | 袖 49.3%，跨界边 670，缝 **11858mm** | 切得开但缝太长：会把前襟一起带走 |
+| B 肩平面（\|x\|>肩根×0.6） | 袖 83.3%，边 564，缝 10546mm | 过宽——前襟大半被算进袖，等于把披风切成两半 |
+| C 肘轴半空间（肘外为袖） | 袖 47.8%，边 **194**，缝 **3423mm** | 最像"袖"：切口短、只断在肘外 |
+| D UV 岛 | **1 个岛** | 直接否掉：UV 也连成一片，靠 UV/材质分离会错位 |
+
+对照件：`cloth_long_L_01`（n=1900）在 C 口径下袖占比 **100%**、`cross=0` —— 说明 C 对"整件本来就是袖/裙片"的件退化成无边界，**必须先按件筛**（件名/主导骨）再套口径。
+
+### 19.3 读数怎么算过（切完要看的五个数）
+
+| 读数 | 阈值 | 出处 |
+|---|---|---|
+| `G6 cloth p99.9 边长比` | ≤ 2.75（现口径）/ 3.0（闸门） | bindgate G6 |
+| `silhouette REST_IOU / T_IOU` | ≥ 0.95 | silhouette_regress |
+| 袖件单独摆 90° 的 `p95` | ≥ 30mm 且 R ≥ 1.5（不再"跟着躯干不动"） | part_sweep |
+| 割缝两侧 rest 间隙 | ≤ 1.5mm（贴合面口径，否则 G7 变号） | bindgate G7 前提 |
+| 新增件数 / 材质数 | 件数 +2（左右各一），材质不增 | splitgate G1/G3m |
+
+### 19.4 批量化：一条命令扫一件资产的候选件
+
+```bash
+# 单 blend 内多件（一次启动，各自落 json）
+B=/home/user/opt/blender-5.2.5-linux-x64/blender
+$B -b <blend> -P _rigcheck/papers/sleeve_seam_probe.py -- \
+   --parts coat_01,cloth_long_L_01,body_02 --out <dir>/seam.json
+
+# 多资产批量（同一套口径，落一张表）
+for b in <blend1> <blend2>; do
+  $B -b "$b" -P _rigcheck/papers/sleeve_seam_probe.py -- \
+     --parts "$(python3 _rigcheck/run.py parts --blend "$b" 2>/dev/null | tr '\n' ',' | sed 's/,$//')" \
+     --out "seams/$(basename "$b" .blend).json"
+done
+```
+
+筛件规则（先筛再切，避免 C 口径在整件布片上退化）：取 `uv_islands==1` 且
+`C_elbow_axis.share_sleeve` 落在 **25–55%** 的件作为候选；其余只记录不切。
+切完照旧跑 `postbind_suite`（9 阶段）——`silhouette` 从"看形变"变成"验证切对了"。
