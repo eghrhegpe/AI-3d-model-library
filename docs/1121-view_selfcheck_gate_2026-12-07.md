@@ -49,7 +49,7 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 
 ## 四、接入点
 
-- `python3 _rigcheck/run.py viewselfcheck --shots <dir> [--json out] [--strict]`
+- `python3 _rigcheck/run.py viewselfcheck --shots <dir> [--json out] [--strict]`：`--strict` 只升级**结构性** warn（C4 散件），C6 色域 warn 永不升级（docs/1126 §二）
 - `python3 _rigcheck/shot_base.py accept --shots <dir> --name <n> --selfcheck`：**自洽不过就不许冻结**（基线里不该存一份“四视图互相矛盾”的截图）
 - `python3 _rigcheck/shot_base.py accept|check --shots <dir> --name <n>`：**默认**先跑跨视角自洽（`fail` → rc=1、`untested`/歧义 → rc=2）；视图不齐或要单机位快判时显式 `--no-selfcheck` 跳过
 

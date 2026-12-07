@@ -93,6 +93,27 @@ shots render → view_selfcheck(outdir) → 写 <outdir>/selfcheck.json + 打印
 §一插入点位、§二分级与 C5 规则、§五止损线为**人工拍板**；§三 schema 与 §四幂等口径由 AI 起草、人工逐条修订；
 §六为代码实读结论。回溯时前三段可直接当口径用，后两段改动前先复核。
 
+## 九、复审二（同日，代码侧已落地 3/4）
+
+**C5 阈值来源（不是拍脑袋）**：真图正样本（芳乃 front/back）IoU 0.866、像素均差 17.7；反样本（back=front 拷贝）
+1.000 / 0.0。0.97 取在「距正样本 +0.10、距反样本 −0.03」，6.0 距正样本 11.7、正好压住反样本 0.0。
+样本量只有 2 正 1 负，属**保守初值**；标定计划：≥5 正 / 3 负再收紧或放宽，改动须重跑本表。
+
+**`--strict` 分级已落代码**：`checks[].escalate_under_strict` 随检查项写入；`STRICT_ESCALATE={C4: True, C6: False}`，
+CLI 的 `--strict` 只翻该字段为 True 的 warn。C6 色域 warn 永远不升级——否则材质灯照偏一次，strict 就永久红。
+
+**三态拆开 + 幂等 digest**：报告带 `status ∈ {complete, incomplete}`（`incomplete` = 跑了但某些判据因缺输入未测，
+与「报告不存在 = not_run」区分）；`digest` = checks 的 `id/level/values` 规范化后 sha256 前 16 位，
+`values` 的 float 统一 round4、容器递归排序。**幂等比较只比 digest**，不比 msg/时间戳/tool_rev。
+
+**迁移路径（待做，批①后半）**：`ASSET_SCHEMA` 1→2 不是声明而是函数——`MIGRATIONS[1] = _migrate_1_to_2`，
+读侧逐版本推进（禁止跳步），迁移来的块记 `migrated_from: 1`，与原生 `not_run` 分开。改名/删字段一律先 deprecate 一版。
+
+**并行会话隔离（不采纳运行期锁）**：在 `cmd_shots` 里检查 git 工作树是否干净，会把「别的文件有未提交改动」
+变成「本资产判不了」，且 git 状态与判据正确性无关——正常并行开发会被误杀。改用提交期约束：
+分块提取 patch / `git update-index --cacheinfo` 精确入索引（本轮已两次实践），加一条 pre-commit 检查
+「staged 文件与工作树差异只能来自本会话标注的 hunk」。
+
 ## 八、拍板结果（2026-12-07）
 
 ① 点位认，条件：缺 selfcheck.json 的新件也走 `not_run`；
