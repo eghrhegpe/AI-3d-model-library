@@ -18,7 +18,7 @@
 | 1 | `s3gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
 | 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
 | 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6 | `SPLIT_PASS` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
-| 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0） | `OK` / `MISSING` | `MISSING` → rc=2 |
+| 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0），并区分「纯色件」与「贴图丢了」 | `OK` / `MISSING` / `TEX_ABSENT` | `MISSING`、`TEX_ABSENT` → rc=2 |
 
 顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
 
@@ -35,8 +35,18 @@
 命令名对不上 ≠ 读数没进账。现在 `skillxref` 按「读数有没有真写进某个 checks 域」判，
 并把去向打印出来（`rigfit→checks.s3gate`）。
 
-`texprobe` 是真缺口：交付口只有 `glb_gate` 的 `images` 计数，不判——0 张贴图的 GLB 能过闸。
-要当交付门禁，得给它接一条通道（`skillxref` 会持续报这一条）。「跑过了」不等于「账上有」。
+`texprobe` 曾经是真缺口：交付口只有 `glb_gate` 的 `images` 计数，不判——0 张贴图的 GLB 能过闸。
+**2026-12-07 两头都堵上了**，而且是实跑撞出来的两处假绿：
+
+1. **`images=0` 不等于没毛病。** 丛雨交付版 ver3h（46 件）一个 `image` 数据块都没有，
+   `TEX_SUMMARY images=0 missing=0` → rc=0 放行；可资产侧明明有 `贴图生成（2Kpbr）`。
+   现在 `texprobe` 判：**有源无图 → `TEX_ABSENT`、rc=2**；资产侧也没源才算纯色件（rc=0）。
+2. **导出侧也不判。** `glb_export` 从有图（但没 pack、路径指向 Windows 临时目录）的 blend
+   导出，glTF 把死链贴图节点整个丢掉，产物 2.55 MB / `images=0`，而 `glb_gate` 照样 PASS。
+   现在导出后打 `TEXLINK|blend_images=N|glb_images=M` 对账：**源有图而 glb 0 张 → exit 3**
+   （`--allow-no-tex` 才显式放行）。
+
+`skillxref` 仍报 `texprobe` 无账——那是「读数没写进 `asset.json`」，与本条（闸门判不判）是两件事。
 
 ## 拆件那一段的判据（G1–G6）
 

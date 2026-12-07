@@ -101,6 +101,8 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
 | `FAIL G6` | 动作抽检超线（skin 2.0 / hair 3.0 / cloth 3.0，p99.9 边长比） | 先查 G1/G2 前提，再看是哪件被拉开 |
 | `FAIL G7` | hair 类穿透 >3 对（整件被搬进别人身体） | 查件名到骨的归属；SKIP=前提不成立（没拆件/无 hair 件） |
+| `TEX_ABSENT` | blend 里 0 张图、资产侧却有贴图源（交付会退成纯色） | `texlink --apply --out` 补图后重导 |
+| `TEXLINK` | 导出口对账：`blend_images` vs `glb_images`（源有图、glb 0 张 → exit 3） | 先补图/pack 再导；确认另有来源才 `--allow-no-tex` |
 
 ## 与生成侧的分界
 
