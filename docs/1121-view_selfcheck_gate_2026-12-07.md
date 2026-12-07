@@ -338,3 +338,30 @@ for pb in arm.pose.bones:
 **测试定位说明**：`t_flag_order` 断言的是当前 CLI 解析行为的快照；若 Blender 将来允许 flag 出现在 `-P` 之后，该断言会失败并提示复核，属预期。`t_mount_point`/`t_all_callers_flag` 防的是仓内回退，不是 Blender 行为变化。
 
 **清理样本 fixture**：`rigcheck-dist/…/.work/fixtures/01_parts_clean.blend`（46 件、入口清理 4→0）不落 git；缺失时 `ensure_clean()` 用 `make_clean_fixture.py` 从 `flow_t/01_parts.blend` 重建，保证回归可在任意机器自愈。
+
+### rc=2 的语义收窄 + fixture 哈希 + canary（2026-12-07）
+
+**rc=2 同时有两个来源**：脚本未捕获异常、argparse 拒绝参数（命令拼错）。两者消费方式不同，所以判定规则固化成 `_rigcheck/gate_rc.py`：
+
+| rc | classify | 判别方式 | 消费 |
+|---|---|---|---|
+| 0 | `ok` | — | 放行 |
+| 1 | `asset_fail` | — | 拒绝，资产不达标 |
+| 2 | `infra_crash` / `usage_error` | stderr 有 `Traceback (most recent call last)` → 崩溃；没有 → 调用错误 | 崩溃看日志；调用错误改命令重跑 |
+| 97 | `infra_crash` | 契约脚本 `os._exit(97)` | 基础设施失败 |
+| 124 | `timeout` | 包装层超时 | 重跑或调时限 |
+
+`postbind_suite.verdict_of(rc, txt)` 已改为走这个分类器：rc=2 且有 Traceback 显示 `CRASH`，否则 `USAGE`，不再一律 `USAGE`。6 个分类断言在 `t_rc_classify` 里。
+
+**fixture 来源哈希**：`make_clean_fixture.py` 生成 `<fixture>.manifest.json`，记 `src_sha256` / `out_sha256` / 清理计数。测试对 `_rigcheck/tests/fixture_contract.json`（入库）做比对：`flow_t/01_parts.blend` 被改动则直接红，而不是等契约读数变了才发现源被动过。现登记源 sha `951a278797ed…`、46 件、4→0。
+
+**canary**（`_rigcheck/tests/canary_raise.py`）：只 raise，不依赖业务代码；跑 `--python-exit-code 2` 断言 rc=2 且消息可见。与 `t_flag_order` 互补：后者防"位置写错"，前者防"Blender 版本升级后 flag 语义变了"。21 个调用点里新增的就是它。
+
+**两层回归（按启动成本切分）**
+
+| 层 | 命令 | 项数 | 耗时 | 建议 |
+|---|---|---|---|---|
+| 静态/纯 Python | `python3 _rigcheck/tests/test_gate_regression.py` | 4 | 秒级 | 每次提交跑 |
+| Blender 真机 | `… --blender` | 9 | 约 2–3 分钟 | 发布前 / 按需 |
+
+静态层包含：挂载点+flag 位置、21 个调用点 flag 审计、fixture 源哈希、rc 分类。Blender 层再加：原始 rc=1、清理后 rc=0、崩溃 rc=97、canary rc=2、flag 顺序 A/B。
