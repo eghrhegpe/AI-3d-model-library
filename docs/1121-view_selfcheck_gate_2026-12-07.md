@@ -77,6 +77,9 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 - `part_gap` 升为 `postbind_suite` 的第三环 **critical**（默认 `--part-gap-tol 25`，可按件名前缀
   `--part-gap-class-tol "SkirtBow=15"` 放宽），`--quick` 也会跑：真件 OK（7.5s），
   合成悬浮件让整轮 `SUITE FAIL`——L0 从此能挡住交付；
+- 阈值标定（校服类真件）：DeepSeek_Reset 40 件 tol=25 → 脱离 0（最远 `SkirtBow_BL 12.4mm`）；
+  丛雨制服 v4 是**单 Body + 132 个 Rigify `WGT-` 控形件**，控件件默认豁免后只剩 1 件 → 打 `SKIP`
+  （件间距离对单件无意义，须先在拆件环节分手套/裙/鞋再跑）；
 - 当前缺口：L0 其余五项（变换已应用 / 枢轴在 bbox 内 / 零面积面 / 面缺材质 / 微小孤岛）仍未落工具；
   L2 语义层未做。
 
