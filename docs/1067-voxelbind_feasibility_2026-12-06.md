@@ -1298,3 +1298,56 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 **边界**：块是按 4 邻域连的，薄斜边会碎成多条（42/70 块里大多数是细条，top3 才是主区）；
 块命名只按位置（左右/底部），没有件级 mask，**不能**说成"袖子差 18,000mm²"这种件级结论。
 叠图只定位、不判好坏；判定仍走 `regress_fails` 的 IoU/对称/身高比。
+
+## 六点二十一 · 检查方式补齐：出图清单 + 两轮比对，以及和已有截图工具的分工（2026-12-07）
+
+> 一句话：之前的图是**裸 PNG**——没有 blend 指纹、没有机位参数、没有工具版本，出图目录彼此不可比。
+> 现在每个出图脚本写 `<出图目录>/manifest.json`，`shot_audit.py` 做覆盖/指纹/血缘/机位四条体检，
+> `--compare` 把两轮差异分成「几何/权重真变了 / 换了 blend / 机位变了」三类。判词: **工具侧 OK，但只覆盖 4 个出图入口**。
+
+### 21.1 已有截图工具 vs 本轮工具：分工与共同缺口
+
+| 入口 | 输入 | 视角/状态 | 读数 | 判词 | 产物 |
+|---|---|---|---|---|---|
+| `run.py shots` → `shot_turnaround.py` | glb/obj/blend | 正交 front/side/back + 三联拼图 | **无** | **无** | `reports/shots_*` PNG |
+| `bind_views.py` | blend | preset arms/probe/parts × views | `max mm / verts` | **无** | PNG + `views_index.json` |
+| `papers/part_sweep.py` | blend | 逐件隔离 rest/pose | p95 / R / 主导骨 | **无** | 带标签 sheet + `index.json` |
+| `papers/tpose_shot.py`（本线） | blend | 真 T 姿 front/side | 无 | 无 | PNG |
+| `papers/silhouette_regress.py`（本线） | blend + 源 OBJ | rest/T 剪影 vs 源 | IoU / 对称 / 身高比 | **有**（OK/FAIL，退 1） | PNG + `silhouette.json` |
+| `ref_overlay.py` | 设定图 + blend | 设定图↔模型叠加 | 无 | 无 | 叠图 |
+
+共同缺口（这才是"检查方式"要补的，不是再画一张图）：
+1. **图不自证**：不知道是哪份 blend（sha）、哪个机位（ortho_scale/loc/rot）、摆的什么姿势、哪版工具渲的；
+2. **不可比**：两轮出图没有逐像素回归，只能人眼"看着差不多"；
+3. **看不清"为什么变"**：图变了，是权重变了、机位变了，还是拿错 blend 渲的——三者混在一起。
+
+### 21.2 补法：清单（`shotlib.stamp`）+ 体检（`shot_audit.py`）
+
+`shotlib` 新增 `file_sha` / `pixel_sha` / `cam_state` / `stamp`；`stamp` 往 `<outdir>/manifest.json`
+**合并**写条目（不覆盖别的工具写的），字段：
+`file / sha(文件) / pix(像素指纹) / bytes / tool / tool_rev / blend{path,sha} / cam{ortho_scale,loc,rot} / view / pose / res / extra`。
+
+**像素指纹是必需的**：同一 blend 同一机位两次渲染，PNG 字节常常不同（元数据），
+但像素逐位相同。拿文件 sha 比对会把"没变"报成"变了"（实测 t1/t2 文件 sha 不同、`pix` 相同）。
+
+接入 4 处：`papers/tpose_shot.py`、`papers/silhouette_regress.py`、`papers/part_sweep.py`、`bind_views.py`。
+`postbind_suite.py` 在 `tpose_shot` 之后新增 **`shot_audit` 阶段（advisory）**，对 `shots/` 与 `silhouette/` 各跑一次。
+
+### 21.3 实跑读数（芦花 `luhua_coat3.fix.blend`）
+
+| 用例 | 命令 | 结果 |
+|---|---|---|
+| 正常出图 | `tpose_shot --out t1` → `shot_audit t1` | 条目 2 / 硬错 0 / 告警 0 |
+| 两次同参跑 | `t1 --compare t2` | added 0 / removed 0 / **same 2**（文件 sha 不同、像素相同，没误报） |
+| 改分辨率 | `t1 --compare t3`（`--res 640x800`） | 2 张判「机位/姿势/blend 变了」，**不报几何变化** |
+| 换 blend | `t1 --compare t4`（`/tmp/cut/a50.blend`） | 同上（切件后 bbox 变 ⇒ 取景也变，归机位类，不冒充几何结论） |
+| 只改像素 | `t1 --compare t5`（人为改一条 `pix`） | **「几何/权重变了」1 张**，命中即退 1 |
+| suite 全跑 | `postbind_suite --obj-a --obj-t` | 9→10 阶段，`shot_audit OK`；总判仍 `FAIL silhouette` |
+
+### 21.4 现状边界（不要当成"检查已经齐了"）
+
+- 覆盖 **4 个出图入口**；`run.py shots`（`shot_turnaround.py`）、`ref_overlay.py`、`pose_shot.py` 仍是裸 PNG。
+- `shot_audit` 只判"图有没有来历、和上轮差在哪"，**不判图好不好**；好坏仍走 gate / response / silhouette 的读数。
+- 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
+  要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。
+- `blend` 换了但机位也换了时，比对只能归"机位类"，**不能**说成"几何变了"——这是刻意保守。
