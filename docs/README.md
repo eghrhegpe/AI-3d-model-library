@@ -443,9 +443,10 @@
 | [`1099-split_gate_g4_eyes_2026-12-07.md`](1099-split_gate_g4_eyes_2026-12-07.md) | 旧 G4 只认名称，**两张 4 顶点、无 UV 的空平面叫 `eye_L`/`eye_R` 就能把 `SPLIT_FAIL` 翻成 `SPLIT_PASS`**；改成「眼件必须有 UV 且带材质或权重」后空壳被拦，一件眼件都没有的「画眼件」降 WARN、不再卡死交付链。判据版本 `split_gate rev3`。 | 现役 | 2026-12-07 用户「卡点在眼睛比较离谱」→ 丛雨拆分试验 + 空卡片验证 | 2026-12-07 落地；`split_gate rev3`，`test_split_gate` 16/16（新增画眼 WARN、空壳拦截、单侧三例） |
 | [`1100-visual_proof_chain_2026-12-07.md`](1100-visual_proof_chain_2026-12-07.md) | 按顺序跑 `shots`/`views`/`limbprobe`/`viewcompare`/`shotdiff`/`overlay` 对账，截图先抓出 `views` 的 rest 基线错与私服2 贴图全丢；… | 现役 | 2026-12-07 用户「用所有截图工具依次证明视觉回归契合数据」 | 2026-12-07 落地；`bind_views` rev2，`test_bind_views` 24 项过；私服2 接图版留在 `.work`，未回写交付 blend |
 | [`1101-shotdiff_readout_honesty_2026-12-07.md`](1101-shotdiff_readout_honesty_2026-12-07.md) | `shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；… | 现役 | 2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」 | 2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25、`test_shot_audit` 8/8；`toollint` 全绿（index-coverage 410/410）；真机两轮同参 0 差、注入 1px 缝被 `SEAM` 命中 |
-| [`1102-review_canvas_unified_2026-12-07.md`](1102-review_canvas_unified_2026-12-07.md) | `shots` 1024²、`views` 380×540、`limbprobe` 700²、`viewcompare` 800²、`overlay` 910×1450 混在一起，视觉模型每次都要按不同尺度重采样；… | 现役 | 2026-12-07 用户「截图尺寸统一吗，怎么有时候大有时候小的，很影响模型的视图能力」 | 2026-12-07 落地；`views`/`limbprobe`/`viewcompare`/`overlay`/`eyediag` 默认值已改，实测尺寸见下表 |
-| **合计** | 390 篇 | 现役 180 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=390 -->
+| [`1102-review_canvas_unified_2026-12-07.md`](1102-review_canvas_unified_2026-12-07.md) | 先把混排尺寸统一到长边 1024；第二轮再收成**单帧 1024×1024**（`views`/`eyediag`/`overlay` 也进方画布），拼表按 2×2 分页（每页约 2084×2238），并把 `views` 的自动拼表修好。 | 现役 | 2026-12-07 用户「截图尺寸统一吗，怎么有时候大有时候小的，很影响模型的视图能力」 | 2026-12-07 落地；`views`/`limbprobe`/`viewcompare`/`overlay`/`eyediag` 默认值已改，实测尺寸见下表 |
+| [`1103-shotdiff_vs_community_2026-12-07.md`](1103-shotdiff_vs_community_2026-12-07.md) | 拉了 pixelmatch 8.0.0 与 odiff 三家实跑同一组真图——**抗锯齿豁免只差 3/59 px 和 118/22,624 px，等于没用**；pytest-regressions 默认 0.1% 容差把 59px 细缝当通过；… | 现役 | 2026-12-07 用户「继续看看如何优化……好奇社区有插件可以拉取看看吗」 | 2026-12-07 落地；`test_shot_diff` 40/40、`test_shot_track` 24/24；三家外部工具只作参考副本（`../_external_repos/`），**不引入为依赖** |
+| **合计** | 391 篇 | 现役 181 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=391 -->
 <!-- /auto -->
 
 ## 按用途读
