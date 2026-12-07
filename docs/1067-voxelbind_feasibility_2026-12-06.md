@@ -742,6 +742,67 @@ z[0.427,0.562]` —— **手整个落在发兜的包围盒里**，rest 最近距
   ③ 动画层回避（臂下摆限幅）。**这条要拍板**，我没有动资产。
 - 另外仍未定：`G4 眼件`（`SPLIT_GATE` 侧 WARN，不影响 `bindgate` 判词）。
 
+> **更正（12-07，见 §六点十）**：上面"三红压到只剩 G7"整段被截图推翻。
+> `hair_long_R_01` 不是头发，是一件**连体长外套**；`weight_rebind` 的 hair 白名单
+> 把这件外套 100% 挂到了 `DEF-spine.006`（头骨），所以 G6 的 hair 1.00× 是
+> **零形变换来的假绿**，G7 的 8 对"hair 穿透"其实是**手臂在袖子里**（正常）。
+> 件分类一改回"外套"，G6 立刻 FAIL（cloth 3.47× / skin 6.25×）。§六点九 的配方
+> 结论不成立，只有"第 1 步 `weight_rebind` 能把 G2 拉到 100%"仍然有效。
+
+## 六点十、截图复核：`hair_long_R_01` 是一件外套，`1.00×` 是刚性挂头骨换来的（12-07）
+
+用户对"闸门数字"提出质疑（原话：没看到用权威工具的截图回顾，真的靠谱吗）。为此新写
+`papers/pose_proof.py`（workbench 出图、按件名染色 hair→红 / hand·arm→蓝 / 其余灰、
+正交相机从 +Y 看，出 `full` 与 `hip` 两种取景），出图前 **必须** `pose_util.unmute_all()`
+并对 ARMATURE `mute()`、摆完再 `mute(pb)`——不做这步，`COPY_TRANSFORMS` 会把姿势盖回 rest，
+出的是"看着像动了其实没动"的假图（第一版就踩了这个坑，`proof_before/upper_arm.L-60_hip.png`
+与 `rest_hip.png` 像素级雷同）。
+
+### （一）隔离渲染：那件"长发"是外套
+
+- `fixshots/iso_hair.png`（只显示 `hair_long_R_01`）＝ 一件**带翻领、带袖的连体长外套**。
+- `fixshots/no_coat.png`（隐藏它）＝ 头 + 长发（长发烘在 `head_01` 里）、裸躯干、裙
+  （`cloth_long_L_01`）、**漂浮的手臂与手**、靴子；外套完全缺席。
+- 即芦花 73 个形变件里**没有任何独立发件**，`part_split.zone_of` 把外套判成了 `hair_long`。
+  判据是 12-06 为此加的"顶部离 `head_01` < 3% 身高"分支——外套立领离头只有 1 mm，
+  于是被判成头发（改对了丛雨，误伤了芦花）。
+
+### （二）权重对账：修复版把外套整体挂到了头骨
+
+| 版本 | 该件主导骨（顶点数） | 权重总量 TOP3 |
+| --- | --- | --- |
+| `luhua_sym_parts.blend`（原拆件版） | `DEF-shoulder.R` 1698 / `DEF-thigh.R` 505 / `DEF-breast.L` 272 | shoulder.R 968 / upper_arm.R 712 / thigh.R 337 |
+| `luhua_fix_g6ok.blend`（我的"修好版"） | **`DEF-spine.006` 4625（100%）** | `DEF-spine.006` 4625.0 |
+
+`weight_rebind._ZONE_BONES` 里 `hair_long*` 只给"自己那条链 + `DEF-spine.006`"，芦花既没有
+发链也没有发骨，于是整件外套被刚性绑到头骨：**头一转，外套跟着转；抬手，手从袖子里穿出去**。
+G6 的 hair 1.00× 不是"形变很小"，是"根本没有形变"。
+
+### （三）由此连带两个缺陷（都已修）
+
+1. **G6 从来没进过判词**（`bind_gate.py`）。`pose_sweep.verdict` 对 G6 返回的是
+   `"FAIL SKIN+CLOTH"`（带越线类别），而汇总处写的是 `v == "FAIL"`。芦花的 coat 版
+   打印 `G6 FAIL SKIN+CLOTH`，最终判词却是 **`OK`**——G6 自加入起就是"只打印、不判死"。
+   修法：抽出 `fail_codes()` 按**前缀**匹配，`test_bind_gate.py` 加 2 条纯函数测试
+   （`FAIL SKIN+CLOTH` 必须进汇总，`SKIP`/`OK` 不进）。修后同一 blend 判词变 `FAIL G6`。
+2. **件分类错会让 G7 假红、G6 假绿**。把外套改名成 `cloth_top_20`（`cloth_top` 白名单允许
+   shoulder/upper_arm/pelvis + spine）重跑 `weight_rebind --fix`：G2 仍 100%，但
+   **G6 FAIL（cloth 3.47× / skin 6.25× `hand_L_02`）**、G7 `SKIP`（无 hair 类件、判据无处落）。
+   即"三红压到只剩 G7"是分类错位下的组合读数，真实情况是：外套按布料算**并不过 G6**，
+   而 G7 在芦花身上**压根没有观测对象**。
+
+### 结论与待拍板
+
+- 修好的那条路不是"收权"，是**先认对件**：外套该按 `cloth_top` 类（含肩/上臂）绑，
+  袖子才会跟手臂走；按 `hair_long` 绑只会刚性挂头骨。
+- 但 `cloth_top` 白名单不含 `forearm`，袖口到腕这一段仍然没有骨可跟；是否新增
+  `coat`/`coat_long` 类（spine/pelvis/shoulder/upper_arm/forearm）要拍板——会影响
+  其他**所有带袖长衣**的资产。
+- `zone_of` 的"顶部离头 < 3% 身高 → hair_long"分支建议回退或加"壳体顶部宽度/是否有袖"
+  的第二条件；这条改了会动到丛雨已验证的判据，未擅改。
+- 芦花当前**没有**可交付的绑定版：`luhua_fix_g6ok.blend` 是假绿，`luhua_coat_fix` 是
+  FAIL G6 + G7 SKIP。先认件再重绑是下一步。
+
 ## 七、复现
 
 ```bash
