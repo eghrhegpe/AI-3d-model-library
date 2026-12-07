@@ -30,7 +30,7 @@ docs/795 + run.py spec  ←  唯一口径表（数值由 AST 生成，不手写�
 
 | 判据 | 权威文档 | 当前阈值 | 职责 |
 |---|---|---|---|
-| `split_gate` | `docs/793` | `SPLIT_GATE_REV=1`、`MIN_PARTS=8`、`MAX_VERT_SHARE=0.45`、`MIN_MATERIALS=3`、`MAX_TRI_SHARE=0.6`、`UNBOUND_TOLERANCE=0.2` | 拆件门禁：G1–G6，任一 ERROR 即非零退出 |
+| `split_gate` | `docs/793` | `SPLIT_GATE_REV=2`、`MIN_PARTS=8`、`MAX_VERT_SHARE=0.45`、`MIN_MATERIALS=3`（仅记账）、`UV_RES=256`、`MAX_TRI_SHARE=0.6`、`UNBOUND_TOLERANCE=0.2` | 拆件门禁：G1–G6；G3 自 rev2 判 UV 岛分离 |
 | `split_audit` | `docs/793` | `AUDIT_REV=2` | split_gate 的读数视图（薄封装，不自带判据） |
 | `bone_cover` | `docs/782` | `COVER_REV=2`、`EXPOSED_COVER=0.6`、`PARTIAL_COVER=0.9`、`FAR_MM=150.0`、`MIN_LEN_MM=40.0` | 骨方位覆盖：圆柱 12 桶，判 EXPOSED/PARTIAL |
 | `bone_solid` | `docs/778` | `SOLID_REV=1`、`SOLID_MIN=0.5`、`THIN_MIN=0.1` | 立体角：骨在不在闭合面内（GWN） |
