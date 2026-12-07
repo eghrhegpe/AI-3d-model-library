@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->431<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->433<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -474,8 +474,9 @@
 | [`1129-hair_ang50_hand_correction_2026-12-07.md`](1129-hair_ang50_hand_correction_2026-12-07.md) | 按用户拍板把 ANG 定到 50° 后重跑，`hair` = **48 岛 / 3,040 面**（top 42 岛 2,301 + split 5 岛 hair 部分 703 + drape 1 岛 36）；唯一待人工核的是 **64295（36 面，颈侧）**。… | 现役 | 用户拍板 ANG=50°，要求 39758/36101 打 review 标记、其余按 50° 归入 | 2026-12-07 建；64295 待用户核 |
 | [`1130-v2_criteria_layered_parts_closed_2026-12-07.md`](1130-v2_criteria_layered_parts_closed_2026-12-07.md) | 64295 不猜「发还是领」，用几何证据定案——与原 top 冠部最近 2.4cm 无接触，但与 51311（已 split 的右发片）共享顶点，`span 14.7cm` 差 0.3cm 没进 split 阈值，属规则缝隙；处理为按 y 分层（hair 16 / torso 20）。… | 现役 | 用户指出 v2 判据是「手工拓扑的干净模型」口径、在本资产错配；要求先 64295 后 hand_ids，让 parts.json 口径闭合 | 2026-12-07 建；unresolved 136 岛 17,602 面待拆 |
 | [`1131-unresolved_five_rounds_2026-12-07.md`](1131-unresolved_five_rounds_2026-12-07.md) | 按「鞋→腿/下裙→躯干后侧→外层发→装饰」五轮顺序拆，**每轮剩余单调下降**：563 岛 22,536 面 → 55/1,863 → 12/1,716 → 14/1,000 → 4/66 → 426/12,147 → 剩 **52 岛 5,744 面（12.7%）**；… | 现役 | 用户上传的执行建议（五轮拆分、hand 双口径、W0 判据、切口环决策树、撞号处理） | 2026-12-07 建；剩 52 岛待人工核（前侧饰件 + 脚部小片） |
-| **合计** | 420 篇 | 现役 203 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=421 -->
+| [`1132-island52_classify_w0_checks_2026-12-07.md`](1132-island52_classify_w0_checks_2026-12-07.md) | 52 岛不逐岛从零判，先按「贴附距离 + 面数」预筛：**31 岛（F 50–99、距已归属岛 ≤0.2cm）倾向 deco，11 岛留人工，4 个脚前片（共享顶点 0.0cm）直接并入 boot，2 条 60cm 飘带定 `drape_free`**。… | 现役 | 用户给出 52 岛核验 SOP（分级 + 指纹绑定 + 一次裁决）与 W0 操作化要求 | 2026-12-07 建；42 岛待显式裁决（status=pending） |
+| **合计** | 421 篇 | 现役 204 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=422 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -499,7 +500,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->431<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->433<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
