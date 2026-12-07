@@ -422,3 +422,24 @@ for pb in arm.pose.bones:
 这条用例的意义和 zero_area 的负向用例一致：字段永远都在时，回退分支就是死代码；只有构造"字段被删"的 manifest，才能证明回退真的带电。静态层现为 5 项，5/5 PASS。
 
 **实跑复核**：清理后 `rc_class=ok`、原始 blend `rc_class=asset_fail`，字段贯通未破。
+
+### 退出码语义总表（冻结，单一事实源 = `_rigcheck/gate_rc.py`）
+
+| rc | 标签 | 下游动作 | 判别 |
+|---|---|---|---|
+| 0 | `ok` | 放行 | 固定 |
+| 1 | `asset_fail` | 拒绝（资产不达标） | 固定 |
+| 2 | `infra_crash` | 拒绝并告警（脚本崩溃） | stderr 有 Traceback / Segmentation fault / Killed / MemoryError / Fatal Python error |
+| 2 | `usage_error` | 拒绝（改命令重跑） | 上面关键词都没有 |
+| 97 | `infra_crash` | 拒绝并单独告警 | 契约脚本 `os._exit(97)` |
+| 124 | `timeout` | 拒绝（重跑/调时限） | 包装层超时 |
+| 137 / 139 / −9 / −11 | `infra_crash` | 拒绝并告警（OOM / SIGSEGV） | 信号退出，常无 traceback |
+| 其它非零 | `infra_crash` | 保守归工具错误 | 默认分支 |
+
+`ok_report_only` 是 manifest 专用标签（report-only 时 verdict 可为 FAIL 但 rc=0），不参与 rc 映射。
+
+**维护约定（写进 gate_rc docstring 与本节）**：新增 rc 或标签时同步改三处 —— `RC_FIXED`（可确定的 rc→标签）、`LEGAL`（合法标签集）、这张表。`classify` / `resolve` / `label` 全部从 `RC_FIXED`/`LEGAL` 派生，不允许出现第二份映射。
+
+**交叉校验**：字段存在且合法时，若 rc 属于 `RC_FIXED` 且标签与之不符 → `ValueError`（与非法值同一条拒绝路径）。`ok_report_only` 豁免。实测 4 条矛盾组合（`ok`+rc1、`asset_fail`+rc0、`timeout`+rc0、`infra_crash`+rc0）全部被拒。
+
+`postbind_suite` 的 rc=3 → `FAIL` 是历史特例，在 `verdict_of` 里显式分支，不归入 gate_rc。
