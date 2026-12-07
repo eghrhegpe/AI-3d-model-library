@@ -467,9 +467,9 @@
 | [`1122-view_selfcheck_multiasset_2026-12-07.md`](1122-view_selfcheck_multiasset_2026-12-07.md) | 18 个真机目录跑一轮，8 个规范视图全绿，同时揪出两个判据缺陷（C4 数块数误伤、`*_diff_front` 冒充 front）。 | 证据 | 2026-12-07 多资产试跑，读数见 §三；上一轮单资产落地见 `docs/1121`。 | 现役。 |
 | [`1123-uv-seam_dupvert_cause_2026-12-07.md`](1123-uv-seam_dupvert_cause_2026-12-07.md) | body 的 902 个 pack 图块里，**783 个是 32.3% 同坐标重复顶点造出来的假缝**；按 0.1mm 先焊再 pack，902→119，UV 面积 0.6008→0.6646。… | 现役 | trials/t3_shells/fanai_私服 body 组（10,968 面 / 1 壳） | 2026-12-07 归因完成；焊口径已改为 `1069` 的 round4 量化（9 组输出与距离焊逐字节相同）；独角兽第二资产对照已做，证伪「pack 普遍有益」 |
 | [`1124-deepseek_pure_upstream_reproduction_2026-12-07.md`](1124-deepseek_pure_upstream_reproduction_2026-12-07.md) | 社区开源件 `deepseek_pure.blend` 落进本机 `upstream/DeepSeek_Blender_Model/`（不入库），… | 证据 | GitHub `xxxxxxur/deepseek-blender-model`（LFS 62,027,726 B，sha256 `573656d2…b80ed`）+ 本机 Blender 5.2.5 无头实跑 | 12-07 建；许可是 CC BY-NC-SA 4.0，只借方法不复制资产 |
-| [`1125-uv_next_actions_2026-12-07.md`](1125-uv_next_actions_2026-12-07.md) | UV 下一步执行单：焊口径统一 round4、独角兽 0.0% 重复顶点证伪「pack 普遍有益」；W0 比 S00 2K vs 512 分件图集，W1 五官 B1 分件仿射/B2 裁片。 | 现役 | 2026-12-07 用户认可 `1123` 四条优先级后细化 | W0/W1 待跑，W2 只留触发条件 |
-| **合计** | 413 篇 | 现役 197 · 证据 214 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=413 -->
+| [`1125-uv_next_actions_2026-12-07.md`](1125-uv_next_actions_2026-12-07.md) | 上轮四条优先级里，1（统一焊口径）和 2（第二资产复验）已做完：`uv_weld_pack.py` 改为 `1069` 的 round4 焊，9 组输出与旧距离焊逐字节相同；独角兽 0.0% 重复顶点、749 真实 UV 岛，pack 后面积 0.7682→0.5671（×0.74），证伪「pack 普遍涨面积」。… | 现役 | 用户认可 `1123` 的四条优先级，要求完善为执行单 | 2026-12-07 建；W0/W1 待跑，W2 只留触发条件 |
+| **合计** | 414 篇 | 现役 198 · 证据 214 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=414 -->
 <!-- /auto -->
 
 ## 按用途读

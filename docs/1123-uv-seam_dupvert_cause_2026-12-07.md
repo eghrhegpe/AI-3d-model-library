@@ -3,7 +3,7 @@
 > 一句话：body 的 902 个 pack 图块里，**783 个是 32.3% 同坐标重复顶点造出来的假缝**；按 0.1mm 先焊再 pack，902→119，UV 面积 0.6008→0.6646。上一份 `1120` §九把原因写成「岛只在顶点处相接」，错在把「同一网格顶点 + 同 UV」的并查集口径当成了 Blender 的边连通口径。
 > 服役：现役
 > 来源：trials/t3_shells/fanai_私服 body 组（10,968 面 / 1 壳）
-> 状态：2026-12-07 归因完成，焊后 9 组产物与三拼图已落盘
+> 状态：2026-12-07 归因完成；焊口径已改为 `1069` 的 round4 量化（9 组输出与距离焊逐字节相同）；独角兽第二资产对照已做，证伪「pack 普遍有益」
 
 ## 一、三个口径先分开
 
@@ -54,7 +54,7 @@ body 原始 14,888 顶点，0.1mm 量化焊后 10,080，重复 4,808 个（32.3%
 
 ## 四、修法实测：先焊 0.1mm，再 pack
 
-新增 `_rigcheck/uv_weld_pack.py`：导入 → `bmesh.ops.remove_doubles(dist=0.0001)` → `uv.pack_islands` → 导出。焊点只合并 0.1mm 内重合顶点，9 组面数全部不变（没有面被焊塌）。
+新增 `_rigcheck/uv_weld_pack.py`（TOOL_REV=2）：按 `rigcheck_util.weld_key` 的 **round4 量化**建顶点 remap → `bmesh.ops.weld_verts(targetmap=...)` → `uv.pack_islands` → 导出。这修掉了本节首版用 `bmesh.remove_doubles(dist=0.0001)` 与 `1069` 焊口径不一致的问题：改口径后重跑 9 组，输出 OBJ 与旧距离焊**逐字节相同**，表中读数全部不变。9 组面数也全部不变（没有面被焊塌）。
 
 | 组 | 重复顶点% | pack 图块（未焊） | 焊后 pack 岛数 | 面积（未焊 pack → 焊后 pack） |
 |---|---:|---:|---:|---:|
@@ -75,13 +75,35 @@ body 原始 14,888 顶点，0.1mm 量化焊后 10,080，重复 4,808 个（32.3%
 ## 五、结论与边界
 
 1. **`1120` §九的「点相接」解释作废**，改为：未焊重复顶点 + `uv_peek` 点接触并岛的低估，两层叠加。`1120` 已加更正指向本文。
-2. 后续送 Tripo/投影/平涂的组，统一用 `fanai_私服_weld_packed/`，不再用 `fanai_私服_packed/`（后者 902 岛版只留作对照）。
+2. 本资产这 9 组送 Tripo/投影/平涂，统一用 `fanai_私服_weld_packed/`，不再用 `fanai_私服_packed/`（后者 902 岛版只留作对照）。**跨资产不能照抄**：先查 `dup_vert%` 与原 UV 图集占用，见 §六。
 3. 焊点是不可逆拓扑改动，只对**未绑权重**的生成源/切片组用；已绑资产禁止。面数不变是本次安全性的硬证据，换资产要重跑这一列。
 4. 风险：焊后法线/硬边可能被平滑。当前组用于贴图重生成与平涂，不用于最终法线交付；若后续要出 GLB，需另做硬边标记复核。
 
-## 六、产物
+## 六、第二资产对照：独角兽没有重复顶点，pack 反而掉面积
 
-- 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=1）
+样本：`.work/unicorn_bind_4k_2026-12-07/uni_body_m.obj`（`stageB.blend` 的 Body 导出，未改源件，只在 `/tmp` 副本上 pack）。
+
+| 项 | 读数 |
+|---|---:|
+| 面 / 壳 / UV 岛 | 45,367 / 355 / 749 |
+| 重复顶点 | **0.0%** |
+| Blender 边连通图块 | 774 |
+| `uv_peek` 点接触并岛少算 | 25（774→749） |
+| pack 后岛数 | 775 |
+| pack 后 UV 面积 | **0.7682 → 0.5671（×0.74）** |
+
+三条结论：
+
+1. **`902→119` 不是普遍规律**。独角兽本身已焊（`dup_vert=0.0%`），749 是真实 UV 岛；它的 774 只比 749 多 25 个点接触图块。拿「pack 岛数暴涨」当所有资产的判据会误判。
+2. **pack 不是普遍有益**。独角兽的 Tripo atlas 已经占 **76.8%**，再 pack 加 margin 只会掉到 56.7%。这与 `1077` 测到的 Tripo atlas 80.0% 同向：**原图集占用 >70% 时，重打包是负优化**。
+3. **先看两个数再决定**：
+   - `dup_vert% ≥ 20%` 且原图集占用 < 50% → 焊 + pack（芳乃 body 属这类）；
+   - `dup_vert% ≈ 0` 或原图集占用 > 70% → 保留 Tripo atlas，最多按 `1077` 的 xatlas 路线换布局，不 pack。
+
+## 七、产物
+
+- 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 输出：`_rigcheck/.work/trials/t3_shells/fanai_私服_weld_packed/`（9 OBJ + `weld_pack_manifest.json`）
 - 图：`_rigcheck/reports/visual_proof/group_color_私服/uv_seam_body_3panel.png`
 - 对照：`_rigcheck/.work/trials/t3_shells/fanai_私服_packed/`（未焊版，902 岛）
+- 第二资产：`/tmp/uni_pack/uni_body_m.obj`（过程态，仅用于读数；源件未动）
