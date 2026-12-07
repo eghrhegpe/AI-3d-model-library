@@ -1,4 +1,4 @@
-# 1061 · 体素带测地权重（GVB 路线）的正式可行性验证：跑通、更快、更差 2026-12-06
+# 1067 · 体素带测地权重（GVB 路线）的正式可行性验证：跑通、更快、更差 2026-12-06
 
 > 一句话：**把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），但形变全面变差**（skin 1.05×→**16.99×**、cloth 1.00×→**4.92×**、hair 18.99×→18.81× 无改善）。判词：**不采用**；根因是壳带把 ≤2.4 cm 的缝桥接了。
 > 服役：证据
@@ -1083,3 +1083,25 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 回归：同一 `luhua_coat3.fix.blend` 重跑，`REST_IOU` 0.7009→0.7006、`T_IOU` 0.7318→0.7298
 （逐点采样从 `data.vertices` 换成 evaluated 网格带来的千分位差），判词不变 `FAIL REST_IOU T_IOU`；
 `postbind_suite` 九阶段判词与抽之前一致，`silhouette` 阶段 21.9s→17.0s。
+
+### 附：`side_of` 三种算法收成一种（2026-12-07）
+
+抽共享时最危险的不是"重复代码"，是**重复但口径不同**。侧别判定原来有三种：
+
+| 出处 | 算法 | 认不出时 |
+|---|---|---|
+| `limb_geom` / `ikfk_wire` | `.L.`/`.R.` 中段，再试结尾 `.L` | `None` |
+| `part_name_truth` / `side_mix_probe` | `".L" in name` 子串 | `None` |
+| `weight_rebind` | 正则 `[._](L\|R)(?:[._]\|$)` | `"L"`（默认左） |
+
+子串版把 `LeftArm` / `.Left` 判成 L；正则版认得出结尾 `_L` 而子串版认不出——同一份资产
+在不同脚本里"带侧名件"不是同一批，`side_mix_probe` 的跨中线标记就跟着飘。
+
+现在统一在 `rigcheck_util.side_of(name, default=None)`（正则、不吃英文单词子串），
+另出 `side_or_x(name, x_mean)` 给绑前的 x 兜底（`part_split` 用），`weight_rebind`
+仍保留默认 `"L"` 的薄壳（资产本身非解剖对称，认不出时不改分区）。
+
+回归：芦花 204 件逐个比对旧子串实现与新口径，**差异 0 件**（说明存量名字都规整）；
+`side_mix_probe` 29 件、`part_name_truth` 8 件对侧 ≥10% 的读数未变；
+`postbind_suite` 九阶段判词未变。`test_side.py` 25 项（含 `LeftArm`/`shoulderR` 陷阱、
+x 兜底优先级、复写守卫）。
