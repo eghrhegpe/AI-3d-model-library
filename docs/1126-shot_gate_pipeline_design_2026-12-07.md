@@ -94,6 +94,14 @@ check 就记多行；同一资产重跑算新一轮：
 误报类型二分（必须在表里标，否则停手后不知道该修哪）：**阈值边界**（读数卡在阈值附近、浮动导致假红——调阈值或加 digest
 容差）与**判据语义**（判据对该类资产不适用，如发丝触发镜像——改判据或加豁免），两者修法不同。
 
+跑表前置与现场口径（三条，都是操作纪律，不是判据）：
+- **前置门禁**：`python3 _rigcheck/preflight.py` 全绿才开跑（含 `TestManifestBuildGolden`）。金样必须常跑——
+  12-07 它红了三周没人发现，`--outfit` 的 NameError 一直带病；挂了入口才算「可跑表」。
+- **同批读数**：健康基线 5 目录与待验证资产用同一次 `baseline_readings.py --out baseline_readings.json` 落盘，
+  一份 `generated`、同一轮 `run_dir`。不许拿上一轮的健康读数对照这一轮的资产读数（双写期读数随环境微抖）。
+- **误报类型怎么判**：看 `values` 离阈值多远——C5 `|IoU−0.97| < 0.02`、C6 `|Jaccard−0.45| < 0.03`、
+  C4 散件占比贴 1%/3% 边界 ±0.3 个百分点，归「阈值边界」；否则归「判据语义」。眼睛看 values 即可，不写代码。
+
 止损线：
 - 硬拦真问题率 ≥80% 且触发 ≥8 → 继续第 2、3 条；
 - 50%–80% 灰区：不算通过、不算停手，先调判据再跑同一件资产；调完仍在灰区 → 停手进 backlog；
@@ -169,7 +177,8 @@ dE_max 落在 0.9–9.6（`viewcompare_auto_制服` 9.6、`shots_制服` 8.8）�
 `transition ∈ {null, metric_switched, inputs_changed}` / `transition_from` / `transition_detail`。判定在写块时做：
 `digest` 变了但 `core_digest` 没变 → `metric_switched`（只 C6 的 values 形状变了，判据扩展）；其余 → `inputs_changed`。
 digest 本身不改写。chronic 的清零由 level 驱动（warn→非 warn 才清零），不由 digest 驱动；另外切换轮若 C6 从 warn 变
-非 warn，`warn_streak` 保留上一轮计数（换尺子导致的不 warn 不算断点），下一轮 warn 再接着加。Jaccard 留在 `values`
+非 warn，`warn_streak` 保留上一轮计数（换尺子导致的不 warn 不算断点），下一轮 warn 再接着加；`transition_detail`
+里带 `prev_streak_retained: <n>`，跑表时若看到 chronic 在切换轮附近异常偏高，回看这里就知道保留了多少旧计数。Jaccard 留在 `values`
 里至少一版。
 
 **chronic 的止损**：同一资产同一 soft check 连续 6 轮 warn 且期间无真问题确认 → `chronic_stale`，从 active 告警移出、
@@ -209,3 +218,9 @@ validator 只收 `dict` 或 `null`，填字符串直接报错——占位字段�
 它与「全局偏色跨视图不可见」这条已知盲点配套：将来接参考图追色（参考图引导的批量颜色一致性）时，把
 `{"ref": <立绘路径>, "status": "manual|auto", "roi": [...]}` 填进去即可，schema 不再动。
 `semantic_check: null` 是同一纪律：占位但不声称已实现。
+
+**归属备注**：§五/§十/§十二 的这轮修订实际落在并行整树提交 `1693811`（被 `git add -A` 卷入，未留独立 commit）。
+内容已核对在 HEAD，但 bisect/回滚时它会和并行改动一起进退；后续涉及本文件的独立提交请带 `Refs: 1693811`。
+提交期防护已从「可以跑」变成「已挂」：`_rigcheck/hooks/install.sh` 装 `.git/hooks/pre-commit`，入口是
+`precommit_paths.py`（清单 `.session_paths`，`SKIP_PRECOMMIT=1` 放行）；但对方若用 `git commit -a`，hook 只能事后告警，
+挡不住已进索引的内容——所以精确暂存仍是第一道。
