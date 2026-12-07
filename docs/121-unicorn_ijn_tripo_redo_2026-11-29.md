@@ -44,7 +44,7 @@ FBX 底模(45.8k, UV+4K贴图齐) → 清姿态出 rest OBJ → ARP smart 三连
 
 ## 状态
 
-- `绑定成品/unicorn_tripo_animated.blend/.glb` + `unicorn_tripo_basecolor.jpg`（PASS_WITH_LIMITS，asset.json 2026-11-29）
+- `绑定成品/unicorn_tripo_animated.blend/.glb` + `unicorn_tripo_basecolor.jpg`（PASS_WITH_LIMITS，asset.json 2026-11-29）（dangling-ok：绑定成品已清理）
 - 旧 24 骨线 `unicorn_girl_*` 保留在绑定成品/ 降为存档；1.43M 高模只留作参考。
 - 动作仍只有 angry_01 一条（其余动作包未产出）。
 

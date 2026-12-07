@@ -8,7 +8,7 @@
 > **状态**：已生效（工具评测 + 定位结论）｜**日期**：2026-11-28
 > **来源**：本机 clone `D:\GameDev\sandbox\openagi\openagi-main`（虚幻茅场 openagi），
 > 用 `python -m http.server 8765` 起 `multiview.html`，controlled browser 驱动，
-> 载入 `千恋万花-丛雨/绑定成品/congyu_textured.glb`（49,692 面 / Smart UV）与 `mvtest/congyu.obj`（零 UV 对照）。
+> 载入 `千恋万花-丛雨/绑定成品/congyu_textured.glb`（49,692 面 / Smart UV）与 `mvtest/congyu.obj`（零 UV 对照）。（dangling-ok：绑定成品已清理）
 > 读数/产物：`_rigcheck/reports/congyu_{depth,mask,views_uvisland,proj_bake}.png`。
 
 ## 试验前预检（AGENTS「预检三行」，跑前先写）
@@ -153,7 +153,7 @@ python -I -m http.server 8765 --bind 127.0.0.1
 #    参数走 MVProject.setSetting('inset',0) + reproject()（settings 是函数不是对象，别直接赋值）
 ```
 
-测试件：`sandbox/openagi/openagi-main/mvtest/congyu.glb`（= 绑定成品/congyu_textured.glb 副本）。
+测试件：`sandbox/openagi/openagi-main/mvtest/congyu.glb`（= 绑定成品/congyu_textured.glb 副本）。（dangling-ok：绑定成品已清理）
 
 ## 未证实 / 别当结论
 

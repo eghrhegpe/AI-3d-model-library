@@ -82,7 +82,7 @@ cd _rigcheck
 python3 run.py forensics --glb "../rigcheck-dist/千恋万花-鞍马小春/私服/绑定工作区（obj-8K 重绑）/bind_koharu_obj8k.glb" \
   --top 15 --rows --out /tmp/koharu_forensics.json
 # 莲：Tripo 生成源（多 primitive 合并）
-python3 run.py forensics --glb "../rigcheck-assets/永不枯萎的世界与终焉之花-莲/生成源（tripo3d-p2）/原始/莲-水手服三角面_带动作.glb" \
+python3 run.py forensics --glb "../rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/原始/莲-水手服三角面_带动作.glb" \
   --top 10 --rows --out /tmp/ren_forensics.json
 # 只测某一段骨
 python3 run.py forensics --glb <件.glb> --bone spine --max-poses 12

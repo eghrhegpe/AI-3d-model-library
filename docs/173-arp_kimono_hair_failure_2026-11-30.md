@@ -6,7 +6,7 @@
 > 状态：11-30
 > 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
-**触发**：用户手工用 ARP 绑了 `千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`，观感「感人」——
+**触发**：用户手工用 ARP 绑了 `千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`，观感「感人」——（dangling-ok：绑定成品已清理）
 和服被拖、长发被手臂带跑，怀疑 ARP 只适合素体。本文把「观感」换成读数。
 
 **被测件**：`ARP绑骨成品.blend`（用户 22:47 在 GUI 手工绑定）
@@ -83,11 +83,11 @@ ARP 的 `Bind` 走的是**骨骼热扩散（heat map）**：假设网格是**连
 
 ```bash
 # 串权重（27.1% 那张表）
-blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_bleed.py
+blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_bleed.py  # dangling-ok：绑定成品已清理，读数留档
 # 抬肩动态（12.5% 那张表）
-blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_drag2.py
+blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_drag2.py  # dangling-ok：绑定成品已清理，读数留档
 # 对照渲图
-blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_pose_shot.py
+blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_pose_shot.py  # dangling-ok：绑定成品已清理，读数留档
 # 朝向
-python _rigcheck/facing.py 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --json
+python _rigcheck/facing.py 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --json  # dangling-ok：绑定成品已清理，读数留档
 ```

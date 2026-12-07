@@ -69,7 +69,7 @@ if source.data.animation_data and (source.data.animation_data.drivers or source.
 # 安装（本机已装好，重装用这条）
 blender -b --python-expr "import bpy; bpy.ops.preferences.addon_install(filepath=r'…/简骨-0.3.0.zip'); bpy.ops.preferences.addon_enable(module='jianrig'); bpy.ops.wm.save_userpref()"
 # 分类 / 建层体检（只读，不存盘）
-blender -b 千恋万花-丛雨/绑定成品/congyu_animated.blend --python .work/tools_jiangu/probe_rig.py
+blender -b 千恋万花-丛雨/绑定成品/congyu_animated.blend --python .work/tools_jiangu/probe_rig.py  # dangling-ok：绑定成品已清理，读数留档
 ```
 
 本机落点：`%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\jianrig`；解压件与探针在 `.work/tools_jiangu/`（已 gitignore）。

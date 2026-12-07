@@ -10,13 +10,13 @@
 
 小春当前指针件 `koharu_sym_animated.glb`（混元 OBJ 线，ARP 对称重绑）是 **PASS_WITH_LIMITS 但无手指**——指骨离手心 112mm、手指骨零权重（`docs/603`、asset.json known_limits 第 3 条）。用户要求换到带手指的 Tripo 拆件版，并借此研究「脚本对原生拆件模型的绑定能力」。
 
-带手指网格的来源是 `生成源（tripo3d-p2）/智能网格/鞍马小春-带贴图.glb`（`docs/502` refit 件，五指成形 467/539 顶点）。本文回答一个问题：**这个原生拆件源件，脚本能不能直接绑成可用交付件**。
+带手指网格的来源是 `生成源（tripo3d-p2）/智能网格/鞍马小春-带贴图.glb`（dangling-ok：件已清理）（`docs/502` refit 件，五指成形 467/539 顶点）。本文回答一个问题：**这个原生拆件源件，脚本能不能直接绑成可用交付件**。
 
 # 一、关键事实：源件不是「白模待绑」，是「已绑待调优」
 
 ## 1.1 源件自带 41 根骨架，且 118 拆件已各自蒙皮
 
-`鞍马小春-带贴图.glb`（57,804 顶点 / 119 mesh / 50,801 三角）实测：
+`鞍马小春-带贴图.glb`（dangling-ok：件已清理）（57,804 顶点 / 119 mesh / 50,801 三角）实测：
 
 - **自带 1 套 `Armature`，41 根 deform 骨**：Root / Hip / Pelvis / Waist / Spine01 / Spine02 / NeckTwist01-02 / Head / L-R_Clavicle / Upperarm / Forearm / Hand + 各 LimbTwist01-02 + CalfTwist——**Mixamo/Tripo 标准骨架**，骨位置合理（Hip z=0.568、Head z=0.807、L_Hand y=0.328）。
 - **118 个 `tripo_part_N` 拆件全部已蒙皮**（都有 vertex_groups 绑到这 41 骨）。
@@ -408,7 +408,7 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 ```powershell
 # 源件结构闸门（看 RIGGED_NOTE 已绑）
-python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb"
+python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb"  # dangling-ok：件已清理，读数留档
 # 41 骨导出 + 两道闸（.work 里 koharu_src41_base.glb）
 python _rigcheck\glb_gate.py <导出glb>
 blender -b --python _rigcheck\glb_probe.py -- --glb <导出glb> --out r.json --poses

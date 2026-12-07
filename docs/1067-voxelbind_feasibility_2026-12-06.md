@@ -1025,7 +1025,7 @@ DEAD→回权重，SUSPECT 且骨零键→回动作（补脚踝键/重生成 wal
 新件 `papers/silhouette_regress.py`：同一钉死镜头、白模剪影、源绕自身包围盒中心四向自对齐、
 算 IoU + 左右镜像（对称度以源自身为基准），阈值 0.95。
 
-芦花实跑（`luhua_coat3.fix.blend`，源 = `生成源（tripo3d-p2）/动作生成/马庭芦花-v3.obj`）：
+芦花实跑（`luhua_coat3.fix.blend`，源 = `rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/动作生成/马庭芦花-v3.obj`）：
 
 | 对比 | IoU | 判 |
 | --- | --- | --- |

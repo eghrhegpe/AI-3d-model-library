@@ -34,7 +34,7 @@
 
 ```
 blender -b --python _rigcheck/anim_defect_export.py -- \
-    --glb 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.glb \
+    --glb 千恋万花-朝武芳乃/制服/绑定工作区（tripo-p2.0）/fangnai_sym_animated.glb \
     --out _rigcheck/reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json --step 2 --top-frames 30 --top-edges 120
 ```
 

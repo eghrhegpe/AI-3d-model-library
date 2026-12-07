@@ -79,7 +79,7 @@ congyu_sym                                                                      
 
 ```bash
 # 朝向（8 件都适用）
-python _rigcheck/facing.py 千恋万花-丛雨/绑定成品/congyu_sym_animated.glb --json
+python _rigcheck/facing.py rigcheck-assets/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb --json
 # 导入轴向扫描（六种 forward 组合）
 blender -b --python .work/arp73/axis_try.py -- <某个.obj 绝对路径>
 # 四向渲图（判"脸在哪边"）
@@ -116,7 +116,7 @@ blender -b --python .work/arp73/axis_shot.py -- <文件> <输出目录>
 
 ```bash
 # 路径 1/2：骨判据（.glb 与 .blend 都可）
-python _rigcheck/facing.py 千恋万花-丛雨/绑定成品/congyu_sym_animated.glb --json
+python _rigcheck/facing.py rigcheck-assets/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb --json
 
 # 路径 4：纯字节解析（不经过 Blender 导入器，用 Blender 自带 python 跑）
 "C:/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe" \

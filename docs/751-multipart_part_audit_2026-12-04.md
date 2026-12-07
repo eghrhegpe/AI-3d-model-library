@@ -43,7 +43,7 @@ PBR 槽位走 `glb_texture_peek.PBR_SLOTS`，draw call 阈值走 `rigcheck_util.
 
 ## 三、莲实测（既是验收也是口径对拍）
 
-`rigcheck-assets/永不枯萎的世界与终焉之花-莲/生成源（tripo3d-p2）/原始/莲-水手服三角面_贴图.glb`：
+`rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/原始/莲-水手服三角面_贴图.glb`：
 
 | 读数 | 值 | 对照 |
 |---|---:|---|
@@ -62,7 +62,7 @@ PBR 槽位走 `glb_texture_peek.PBR_SLOTS`，draw call 阈值走 `rigcheck_util.
 
 ## 三·补 · 同一资产的 OBJ 图集版也能测（`docs/751` 追问）
 
-`rigcheck-assets/永不枯萎的世界与终焉之花-莲/生成源（tripo3d-p2）/贴图生成（2Kpbr）/莲-水手服-v1-2kpbr.obj`
+`rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/莲-水手服-v1-2kpbr.obj`
 ——探针同样吃 `.obj`（按 `o` 分件、MTL 解析 `map_*`、岛数复用 `uv_peek.uv_island_labels`）：
 
 | 读数 | 值 | 说明 |

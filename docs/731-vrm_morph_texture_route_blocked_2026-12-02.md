@@ -54,7 +54,7 @@ ADR-001 §定调写「morph：贴图型表情（现有头是贴图面片不是�
 
 ## 四、步骤4 交付件验证（通过）
 
-**交付件**：`永不枯萎的世界与终焉之花-莲/绑定成品/lian_tri_atlas_vrm.glb`
+**交付件**：`永不枯萎的世界与终焉之花-莲/绑定成品/lian_tri_atlas_vrm.glb`（dangling-ok：绑定成品已清理）
 （`run.py vrm lian_tri_atlas_animated.glb --out …/lian_tri_atlas_vrm.glb --name 莲`，52 骨 / 15 必需全覆盖）
 
 **探针复核**（`blender -b` 导入重跑，同机串行；口径 `docs/194` §一）：

@@ -7,7 +7,7 @@
 > 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
 > 接 `173`（ARP 自动权重只适合素体）与 `174`（长发拆件试点）。本轮做第二件长壳：**裙摆**。
-> 底座仍是 `千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`（32,132 顶点单网格 / 852 壳）。
+> 底座仍是 `千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`（32,132 顶点单网格 / 852 壳）。（dangling-ok：绑定成品已清理）
 > 产物：`.work/arp73/skirt_v1/skirt_v1.blend`（新件，原件未动）。
 
 ## 一、问题：裙摆被 `root` 和两条腿分食
@@ -83,7 +83,7 @@ root.x ─┬─ skirt_01.0 ── skirt_02.0     (8 根辐条，45 度一根，
 ## 六、复现
 
 ```bash
-cp "千恋万花-丛雨/绑定成品/ARP绑骨成品.blend" .work/arp73/skirt_v1_src.blend
+cp "千恋万花-丛雨/绑定成品/ARP绑骨成品.blend" .work/arp73/skirt_v1_src.blend  # dangling-ok：绑定成品已清理，读数留档
 blender -b .work/arp73/skirt_v1_src.blend --python .work/arp73/skirt_rebind.py
 ```
 

@@ -93,7 +93,7 @@ python _rigcheck/obj_peek.py "战舰少女-独角兽/.work/hy31_components/compo
 # 本地 quad remesh 探针
 "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup \
   --python .work/hy31_quad_probe.py -- \
-  "战舰少女-独角兽/生成源（混元3d-3.1）/原始/独角兽-常服-混元v1.obj" \
+  "rigcheck-assets/战舰少女-独角兽/常服/生成源（混元3d-3.1）/原始/独角兽-常服-混元v1.obj" \
   .work/hy31_quad_probe_out.obj
 # 产物 UV 检查：grep -c '^vt ' .work/hy31_quad_probe_out.obj → 0
 ```

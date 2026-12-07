@@ -9,7 +9,7 @@
 `ch_koharu` 从生成件到 `PASS_WITH_LIMITS` 的完整记录。手法沿用 `300-matsuri_rigify_trial_2026-11-27.md`
 （逐骨摆位）与 `400-honami_obj_health_2026-11-28.md`（OBJ 入场），本篇只记**新增的、会改变下一步做法的结论**。
 
-- 成品：`../千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.blend|glb`（绑定）→ `koharu_animated.blend|glb`（带 idle/walk，asset.json 指向这版）
+- 成品：`../千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.blend|glb`（dangling-ok：件已清理）（绑定）→ `koharu_animated.blend|glb`（带 idle/walk，asset.json 指向这版）
 - 验收：`../千恋万花-鞍马小春/asset.json`（`run.py deliver --poses` 生成）
 - 读数：`_rigcheck/reports/ch_koharu_deform_v{1,2}.json`、`koharu_seam_v2.json`、`ch_koharu_obj_peek.json`、`ch_koharu_anim.json`
 - 私有脚本：`../千恋万花-鞍马小春/.work/`（`prep_koharu.py` 测量、`measure_arm.py` 手臂剖面、`rig_koharu_v{1,2}.py` 绑骨、`anim_koharu.py` 动作）
@@ -112,7 +112,7 @@ ParameterBindingException，且会把清单截断。改用 **`pwsh`（PowerShell
 ## 九、挂 idle/walk 动作：5.2 脚本 API 与 deliver 的两个坑
 
 成品动作走 `.work/anim_koharu.py`（芳乃 `make_walk.py` 包线：大腿 X±30°、膝 0..50°、臂±20°，walk 60 帧；
-idle 呼吸 120 帧）→ `绑定成品/koharu_animated.blend|glb`（GLB 内 idle 121 帧 / walk 61 帧）。三个新坑：
+idle 呼吸 120 帧）→ `绑定成品/koharu_animated.blend|glb`（GLB 内 idle 121 帧 / walk 61 帧）。三个新坑：（dangling-ok：绑定成品已清理）
 
 1. **`Action.fcurves` 在 Blender 5.2 已移除**（芳乃脚本是旧 API，直接 `AttributeError`）。
    打键改走 `pose_bone.keyframe_insert("rotation_quaternion", frame=f)`——骨架动作的 data_path 由它自动生成。
