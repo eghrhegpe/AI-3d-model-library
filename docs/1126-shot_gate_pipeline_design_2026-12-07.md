@@ -343,3 +343,28 @@ C5 注：`MAD=6.0` 是「平均每通道差 6」，对应单通道 +18；+3 的 
 切 ΔE 的迁移设计（实施时照此，不需要新机制）：level 驱动量从 Jaccard 换成 ΔE，`digest` 必变；`core_digest` 已排除 C6，
 切换轮其余判据 digest 不变，因此 `_sc_transition` 会自动归因为 `metric_switched`。切换前须确认 `_core_digest` 的排除项
 确实只排 C6、且 `transition_detail` 带上 `prev/jaccard→deltae` 的说明；`values` 同时保留 `jaccard` 与 `deltae_max` 至少一版。
+
+### 13.3 C6 切 ΔE 已实施（2026-12-08）：只修假红，召回力仍不可证
+
+代码：`view_selfcheck.py` 的 C6 level 改为由 `deltae_max` 驱动，`jaccard` 保留在 `values` 只作历史对照；
+阈值做成 CLI 配置项 `--c6-de-warn`（默认 3.0）/ `--c6-de-fail`（默认 6.0），调阈值不改判据代码。
+`values` 新增 `deltae_warn/deltae_fail` 记录当轮阈值。`manifest.py` 的 `_sc_transition` 文案改成
+「C6 level driven by deltae_max (2026-12-08); jaccard retained; C1–C5 unchanged」；`core_digest` 继续排除 C6，
+切换轮自动归因 `metric_switched`，chronic 计数按既有规则保留一轮。回归：`test_view_selfcheck 45/45`、
+`test_shot_base 25/25`、`test_manifest_selfcheck 31/31`、`TestManifestBuildGolden 3/3`、`preflight` 五项全绿。
+
+**召回力声明**：53 目录对比里 0 条 `J绿/ΔE红`，含义是「现有样本中 ΔE 不会把 J 判绿的变红」，**不是召回率**。
+真实色域缺陷的检出率未测；等真实缺陷资产，或等下一节的实现升级后才可能构造出真正的 `J绿/ΔE红`。
+
+**阈值空白更精确的结论**：4.58–6.08 之间原本是空的；补齐后（`gap_de_30/35/40/45`）得到
+ΔE 3.14 / 3.80 / 4.54 / 5.45，全部落在 warn 带，说明 3.0 作为 warn 下限在 3–5 区间行为连续。
+但 6.08 并不是「蓝通道 255 截断」——`rgb_to_lab` 已按 sRGB 做线性化；6.08 是 **4bit 桶中心量化**造成的天花板：
+颜色整桶搬到相邻桶时，桶中心距离最多约一个 bin（16 级）对应的 ΔE，继续偏色只会落在同一个最远桶。因此
+6.0 的 fail 阈值几乎贴着量化上限，**6.0 不是被真实分布标定出来的，是量化尺子的边界**。3.0/6.0 继续标「暂定」。
+
+**结构性发现（比阈值更重要）**：`palette_profile` 用 4bit 桶**中心 RGB**算 ΔE，与 Jaccard 共用同一套量化。
+同桶内选择性偏色（每通道 +8–14、只改不跨桶的像素）实测 ΔE 0.22、Jaccard 0.615，两者都看不见；一旦跨桶，
+Jaccard 必然下降。因此在本实现下 **`J绿/ΔE红` 结构性不可达**，不是样本不够——切 ΔE 只把「集合突变」换成
+「桶心距离加权」，召回面没有变大，只是判级更平滑、假红更少。
+要真正获得召回力，必须把 ΔE 的输入从「桶中心」换成「桶内实际像素均值」（或提高 PALETTE_BINS），
+让同桶内的颜色漂移可见；这会改 `values` 与 `digest`，是下一处代码改动，需单独拍板，不与本次切换混做。
