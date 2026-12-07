@@ -141,6 +141,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 **`rotate_charts_to_axis` 本机不可测**：Python binding `xatlas.parametrize` 只暴露 positions/indices/normals/uvs，没有 rotate_charts_to_axis。要验证“默认旋转 vs 显式关旋转”，需 C++/CLI 版或外部工具；在拿到对照前，不把“关旋转更好”记为已证结论，只保留为风险项。
 
 **自研缝 17% 另开归因**：它才是 `quad_seam` 的未解面；先 round4 硬焊 + 按五官/身体分组，不与 xatlas 的 0.2% 混算。
+
 ## 五、任务与预算
 
 | 任务 | 依赖 | 工时 | 外部成本 | 通过后动作 |

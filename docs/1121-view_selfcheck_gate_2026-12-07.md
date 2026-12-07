@@ -266,3 +266,33 @@ TRANSFORMS 行末尾加 `【均匀】/【非均匀】`（判据：三轴 |s| 的
 | 小春 | 绑定态合并单体 | 0 | OK | 0 |
 
 原始 blend 那行 rc=1 不是误判：入口清理在 `part_split` 里，原始绑定产物本就带 `00_src` 遗留的 3 个零面积面；契约挂在**拆件出口**，看到的是清理后的 46 件。若有人把契约直接指向原始绑定 blend，它正确地拦下来——这正好是"红线带电"的一个真实样本。
+
+### 护栏加固（三条，2026-12-07 收口）
+
+**① 原始 blend 的 rc=1 固化为回归断言**（`_rigcheck/tests/test_gate_regression.py`）
+双向回归，4 项：
+
+| 用例 | 断言 |
+|---|---|
+| `t_mount_point`（秒级，静态） | `bind_flow` 仍挂 `01_parts`、落盘 `01_parts_contract.json`、`--block zero_area,transforms,material` |
+| `t_raw_red`（真跑） | 原始 `congyu_tpose_p2_bind.blend` **rc=1**，且点名 arm_L_01 / arm_R_01 / foot_L_01 |
+| `t_clean_green`（真跑） | 清理后 46 件 **rc=0** |
+| `t_crash_fail_closed`（真跑） | 注入 RuntimeException 后 **rc=97** |
+
+意图：若谁把挂载点从"拆件出口"改回"原始 blend"，`t_raw_red` 会从 1 变 0，测试立刻红——把"这个文件本来就会红"从人记忆变成断言。`python3 _rigcheck/tests/test_gate_regression.py --blender` 4/4 PASS。
+
+**② 孤岛基线加 `lost_islands`，防"回落再回升"误读**
+基线 JSON 加 `_meta{ts,count}`；岛数变少记 `LOST` 并回写基线，manifest 加 `lost_islands`。实测序列 4→3→4：先 `回落 1 件 / LOST other_01 岛 3（基线 4）`，再 `新增 1 件 / NEW other_01 岛数变多：岛 4（基线 3）`。人能看到"回落再回升"，不会误判成持续增长。rc 语义不变。
+
+**③ 非均匀缩放的复查动作写进日志**
+TRANSFORMS【非均匀】行下方直接打印可粘贴片段：
+
+```python
+for pb in arm.pose.bones:
+    m = pb.bone.matrix_local.to_3x3()
+    err = (m.transposed() @ m - Matrix.Identity(3)).determinant()
+    # |err| > 1e-4 即该骨骼带剪切
+```
+
+**④ 顺带发现的真实坑：脚本崩溃时 Blender 返回 0**
+给 `split_contract.py` 加 `raise RuntimeError` 验证，在 `--python-exit-code 1` 下 Blender **仍返回 0**（异常只打印不传播）——这就是"恒 0 假阴性"的又一条通道。已在 `__main__` 加 try/except BaseException → `os._exit(97)`（SystemExit 原样透传），实测崩溃 rc=97。今后任何 critical 脚本都应按此 fail-closed，别依赖 `--python-exit-code` 兜底异常。
