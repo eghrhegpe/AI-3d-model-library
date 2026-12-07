@@ -91,3 +91,36 @@
 - DeepSeek 那对 0.506 / 0.520 mm²：左右对称、同材质、腰部高度 → 可能是真实小件（扣/结头），也可能是成对碎屑。
   注意它们**卡在 0.5 线上方**：任何 ≥0.53 的线都会放过这一对——不要为了放它们把线往下调，
   那等于按读数凑阈值。建议按 1.0 判红、由人工看图后决定删岛还是记豁免（`--pivot-allow` 同款白名单思路）。
+
+## 六、接线 postbind_suite 第五环（签名 1.0/1.0，scope=delivery）
+
+位置：`partgap` 之后、出图之前，`--quick` 也跑。参数在 suite 侧固化，不吃脚本默认值：
+
+    blender --python-exit-code 2 -b x.blend -P asset_contract.py -- \
+        --tiny-mode strict --tiny-scope delivery --tiny-area 1 --tiny-diag 1 \
+        --skip-transforms --rc-mode mask --json <out>/contract.json
+
+**退出码按位**（`--rc-mode mask`）：1 变换｜2 枢轴｜4 零面积面｜8 缺材质｜16 孤岛 strict｜2 执行错误。
+`partgap` 的 rc 单独一条线（0/1/2），两把锁不合并、各自留读数。实测：
+
+| 资产 | partgap rc | contract rc | 读法 |
+| --- | --- | --- | --- |
+| 丛雨制服 v4 | 0 | 0 | 两把锁都过 |
+| 芳乃制服 | 0 | **16** | 只有孤岛 strict 响（0.4069mm² 碎屑） |
+| DeepSeek_Reset | 0 | **20** | 零面积面(4) + 孤岛(16) 同时响 |
+
+**这一轮最贵的坑：Blender 脚本抛异常，进程退出码仍是 0。**
+`SystemExit` 能传出去（实测 `SystemExit(16)` → rc 16），但未捕获异常不会——contract 曾因
+「复制件行缺 `min_area_mm2` 键」在排序处 KeyError，suite 里照样显示 `[contract] OK`。
+已给两环都加 `--python-exit-code 2`（异常=执行错误），并修掉排序处对复制件行的取键。
+门禁最怕这种「崩了当绿」，比误报难查得多。
+
+**几何复制件去重**（出图前统计用，不进判定）：
+指纹 = 顶点数 + 面数 + 包围盒对角线 + 质心（镜像件质心不同，不误判）。
+DeepSeek 的 `Body MMD outline - face and hands ≡ Body`，命中不再重复计数。
+
+**`--tiny-allow` 接口**（只留口子，未预填）：`"件名:材质名:面积下限-上限"`，材质名可 `*`；
+DeepSeek 那对 0.506/0.520 按签字判 FAIL，人工看完再决定删岛或加一行显式豁免。
+
+**transforms 移出角色链**：suite 传 `--skip-transforms`（蒙皮件恒为空）；
+静态件/贴片分支单独起进程跑完整五项（该分支尚未接，记作待办）。
