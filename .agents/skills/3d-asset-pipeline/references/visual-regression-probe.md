@@ -52,7 +52,7 @@ S4a 的读数看不到重烘后的脸，S5b 的清单又还没到。**这张卡�
 
 渲染入口仍是 `run.py viewcompare` / `view_compare.py`——**只出对照图，不算本卡的变更指标**（按「对照图工具」定性）。
 整目录报告走 `run.py shots --diff-prev <上次目录>`（`shot_track.py`）：同名 PNG 自动配对、跳过 `*_grid.png`、缺图记 missing，
-落 `shotdiff.json` + `diff/` 红图；单对可走 `run.py shotdiff`——同一对 PNG 出 `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`；
+落 `shotdiff.json` + `diff/` 红图；两目录都带 `manifest.json` 时按 blend sha/机位/姿势标「输入不可比」；单对可走 `run.py shotdiff`——同一对 PNG 出 `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`；
 前景抠像退化成全画幅时它标「同帧未测」，不冒充 OK。
 
 ### 3. 出变更报告（不进 pass/fail）
