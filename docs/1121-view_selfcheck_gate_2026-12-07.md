@@ -70,7 +70,15 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
   ——阈值必须按件类给（蝴蝶结本来就悬 12mm），一刀切会误报。
 
 所以三层顺序应是：**L0 3D 契约（变换/枢轴/零面积/缺材质/件间距）→ L1 图像自洽 C0–C6 → L2 VLM 语义复核**。
-当前缺口：L1 还只是 `--selfcheck` 选配、L0 只有 `part_gap` 这一项。
+
+落位（2026-12-07 改进）：
+
+- `shot_base accept|check` 的自洽检查已是**默认开**（`--no-selfcheck` 才跳过），不再是选配；
+- `part_gap` 升为 `postbind_suite` 的第三环 **critical**（默认 `--part-gap-tol 25`，可按件名前缀
+  `--part-gap-class-tol "SkirtBow=15"` 放宽），`--quick` 也会跑：真件 OK（7.5s），
+  合成悬浮件让整轮 `SUITE FAIL`——L0 从此能挡住交付；
+- 当前缺口：L0 其余五项（变换已应用 / 枢轴在 bbox 内 / 零面积面 / 面缺材质 / 微小孤岛）仍未落工具；
+  L2 语义层未做。
 
 ## 五、边界与下一步
 
