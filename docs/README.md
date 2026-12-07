@@ -487,7 +487,8 @@
 | [`1142-a2_pack_bake_run_2026-12-07.md`](1142-a2_pack_bake_run_2026-12-07.md) | 用 Blender 真跑 A′——`pack_islands(rotate, margin 0.004)` 后**实测 43/48 岛短边 ≥16px（2K）**，5 个碎岛 3.8–9.3px（与我 2.650 的解析估算吻合）；… | 现役 | 用户拍板执行 A′ 四步 | 2026-12-07 建；pack/bake 完成，渲染待修 |
 | [`1143-asset_source_confirmation_2026-12-07.md`](1143-asset_source_confirmation_2026-12-07.md) | `rigcheck-assets/战舰少女-独角兽/常服/` 下有三套生成源（p2、h3.1、混元3d-3.1）。**当前 stageA/stageB 与 W0 全部指向 p2（tripo3d-p2 / 贴图生成 4Kpbr）**，不是 h3.1；h3.1 是 143 万面的高精度 GLB，未参与绑定。 | 现役（口径澄清） | 用户质疑「资产正确吗，h3.1 还是 p2」 | 2026-12-07 建 |
 | [`1144-w0_render_fixed_4k_plus_mip4_2026-12-07.md`](1144-w0_render_fixed_4k_plus_mip4_2026-12-07.md) | 黑块不是贴图问题、也不是 margin 问题，是 **`pack_islands` 作用在 active UV 层**——我新建了 `hpack` 但没设 active，pack 改的其实是老的 `UVMap`，而材质和 bake 读的是 `hpack`（未打包的原 UV），两层错位 → 采样落到空白。… | 现役 | 用户「试试看」 | 2026-12-07 建；Check1 视觉通过 |
-| **合计** | 433 篇 | 现役 213 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| [`w0_final_2026-12-08.md`](w0_final_2026-12-08.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷，**W0 判通过（4K 交付口径）**。同时发现一条必须写清的非工程问题：**发区贴图本身是碎花布图案（Tripo 原样），不是发丝纹理**。 | 现役（W0 验收文件） | — | — |
+| **合计** | 434 篇 | 现役 213 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=433 -->
 <!-- /auto -->
 
