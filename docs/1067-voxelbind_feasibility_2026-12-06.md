@@ -1004,6 +1004,21 @@ blender -b x.blend -P _rigcheck/papers/part_sweep.py -- --out <目录>     --pos
 结论：交付前必须同时过 `bind_gate`（权重）与 G8（动作），两者 FAIL 分流：
 DEAD→回权重，SUSPECT 且骨零键→回动作（补脚踝键/重生成 walk）。
 
+### 更正：之前那张"T 姿"不是 T（12-07 收尾）
+
+`pose_proof` 只把 `upper_arm` 绕世界 Y 转到水平，**只转了一侧、前臂和手仍按 A 姿角度**，
+另一条胳膊还垂着——那是"垂臂 + 一条胳膊平举"，不是 T。真 T 要：
+
+1. `clear_pose()` 清零所有 pose bone 的 basis（存盘件里留着上一轮姿势，约束平时盖住它，
+   只静音约束不清 basis → 渲染出的是上一轮那套姿势，第一次试就成了"塌成一团"）；
+2. 静音全部约束（只静音被摆的那几根不行：子骨 `COPY_TRANSFORMS` 会把姿势拽回 rest）；
+3. 按链 `shoulder→upper_arm→forearm→hand` 逐根把世界朝向指到 ±X，每根落位后再算下一根。
+
+新件 `papers/tpose_shot.py`（`--out/--res/--views/--noaim/--nomute`）。芦花实拍：
+
+- 真 T：双臂水平、手掌摊平在两侧，外套连袖子整片被抬成"披风"，肩膀到腰连成一张布；
+- 结论不变但更硬：**这件外套在 T 姿就已经是极限**，不是"90° 才崩"。
+
 ## 七、复现
 
 ```bash
