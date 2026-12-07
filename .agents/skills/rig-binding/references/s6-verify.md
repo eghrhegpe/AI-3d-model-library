@@ -47,6 +47,28 @@
 - 两闸都可关（`--deform-check 0` / `--pen-check 0`），交付前必须开着。
 - 判词 `FAIL G6` / `FAIL G7` 出现在汇总行时，先修前提（G1/G2），别先去调权重。
 
+## 截图编排流（出图不是可选项，按问题选工具）
+
+四个出图工具都吃**任意 `.blend`**，不绑芦花，改动资产的件名/骨名也不用改脚本：
+
+| 要回答什么 | 工具 | 一句话 |
+|---|---|---|
+| 是哪一件在动/在崩 | `papers/part_sweep.py` | 逐件隔离出图，件名+p95 打在格子上 |
+| 「这真是 T 吗」 | `papers/tpose_shot.py` | 清 basis + 全约束静音 + 整链对齐 ±X（半通用：认 `shoulder/upper_arm/forearm/hand` 骨名） |
+| 「还像不像生成源」 | `papers/silhouette_regress.py` | 同机位白模剪影，源 OBJ 绕自身 bbox 四向自对齐，出 IoU |
+| 一轮全过/到底卡哪 | `postbind_suite.py` | 9 阶段一把跑，致命红了退出码 1，出 `suite.md` |
+
+排序：**先 `postbind_suite` 定位阶段，再按 FAIL 的那一格去调单件工具**，不要反过来一张张手出。
+
+```bash
+python3 _rigcheck/postbind_suite.py --blend <blend> --obj-a <A源.obj> --obj-t <T源.obj>
+blender -b <blend> -P _rigcheck/papers/part_sweep.py -- --out <dir> --from-json <bindgate.json>
+blender -b <blend> -P _rigcheck/papers/tpose_shot.py -- --out <dir>
+blender -b <blend> -P _rigcheck/papers/silhouette_regress.py -- --obj-a <A源.obj> --obj-t <T源.obj> --out <dir>
+```
+
+读图规矩：读数必须能对上格子上的件名；只给数字不给图不算过（本轮两次「数值全绿、图上三条腿」）。
+
 ## 识图六项（缺一不可）
 
 1. 肢体数对（多一条腿、多一条手臂都算错）
