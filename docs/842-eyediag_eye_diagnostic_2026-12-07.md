@@ -78,6 +78,38 @@ eyelid_R 52v/67f 深度 min -2.51 max -1.51 均 -1.89mm | 转 20° 80.24px 推 4
 - 渲染用自带两盏面光，只保证"看得见"，不替代 `run.py shots` 的标准验收光。
 - 不判"好不好看"：`EYEDIAG_OK` 只表示三个量都算出来且没撞 FAIL 判据；观感仍要人工三态。
 
+## 测试方式（`test_eyediag_core.py` / `test_eyediag_snapshot.py`）
+
+判据不靠"跑一遍看看"，分两层钉：
+
+**1. 注入矩阵（纯 stdlib，0.3s，进 `run.py selftest`）**
+
+把 `readings` 当输入契约，手工构造缺陷读数，断言**恰好**该出的码、**不该**出的码：
+
+| 注入 | 期望 | 为什么这条重要 |
+|---|---|---|
+| 正常件（move 29px / shift 4.5 / gap −1.6） | 只有 INFO + `EYEDIAG_OK` | 正常件不能出现 FAIL，否则工具没人敢用 |
+| `move_px=0` | 只有 `BONE_CHANNEL_DEAD` | 写测试时抓到过它同时吐 `TRAVEL_SHORT`：根因被第二条码盖住 |
+| `shift=0`（move 正常） | 只有 `BONE_TRANSLATE_LOCKED` | 区分"骨死了"和"骨被锁" |
+| `gap_max=−0.6 / shift=0.6` | `TRAVEL_SHORT` | 露不出来要单独报，别混进深度 |
+| 无件 / 无骨 | `EYE_PARTS_NONE` / `BONE_UNRESOLVED`（WARN 不 FAIL） | 缺件与缺骨处置不同 |
+
+顺手立的两条规矩：**骨通道不健康时不再叠 `TRAVEL_SHORT`**（同一症状的复述），
+**阈值压线按 `>=` 不算缺陷**（0.5px / 0.5mm 边界有专门用例）。
+
+**2. 真件快照回归（默认跳过，起 Blender 约 40s）**
+
+```bash
+# 生成/更新 golden（口径有意变更时才更新，并在 docs 记理由）
+python _rigcheck/run.py eyediag --blend <blend> --out <golden.json>
+# 回归
+EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/test_eyediag_snapshot.py
+```
+
+容差写死：深度 ±0.5mm（最近顶点口径本身有 ~1mm 保守性）、旋转 ±2px（≈0.6mm）、
+平移 ±0.1mm；**件集合 / 骨架名 / 判词必须逐字相同**，变了就是结构变了。
+实测：正常跑 rc=0；把 golden 的 `gap_max` 改 1.78mm、判词改 FAIL → rc=1 并逐条报 Δ。
+
 ## 下一步
 
 - U2 出口条款已把本工具挂上（`rig-binding` SKILL）；`splitgate` 之后跑一次 `eyediag`，把读数与标注图一起进报告。
