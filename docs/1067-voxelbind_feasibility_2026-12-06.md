@@ -878,8 +878,13 @@ OWNER_OFF=3  RIGID=7  CLASS_HINT=1  parts=72
 
 ### 还没到"判决级"的部分（不擅自入闸）
 
-- 噪声仍在：交付版丛雨 43 件里也报 `owner_off=8 / rigid=9`（脚件、头壳贴颈这类都会进）。在把
-  "同区 + 距离比"调稳之前，它只能当**提示级**读数，不进 `bindgate` 判词。
+- 噪声仍在：交付版丛雨 43 件里报 `owner_off=8 / rigid=9`（脚背、头壳贴颈这类都会进）——
+  主因是"最近骨投票"会被贴在肩上的发骨、只有 3cm 的 `DEF-shoulder` 抢走票；芦花也多了
+  `body_02`/`cloth_top_15` 两条同类噪声（4/72）。所以它现在只当**提示级**读数，
+  `bindgate` 判词不受影响；要提成 G8 必须先让丛雨这批归零。
+- 已接进 `run.py`（子命令 `response`，`TOOLS` 台账 `tool_rev=2`）：
+  `python3 _rigcheck/run.py response --blend <f> [--out r.json] [--rmin 0.5] [--anchor-top 2]`；
+  `--quiet`/`--out` 与 `audit` 同一套口径，`scripts_root_baseline` 已登记两个新件。
 - `bind_views.py` 的轴/静音问题在并行会话手里，没动；`pose_shot.py` 我试改过一版（世界轴 + 整链静音），
   但在芦花上出了"转 upper_arm 整个上半身跟着转 90°"的怪图，**已 `git checkout` 回退**，不带着未验证的改动走。
   这条另开：`pose_shot` 与 `pose_proof` 同一份 blend 出图结果不一致，说明它内部还有一处口径没对齐（下次查）。
