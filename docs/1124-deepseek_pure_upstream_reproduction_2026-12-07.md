@@ -46,6 +46,26 @@ CC BY-NC-SA 4.0：署名、非商业、相同方式共享。**任何基于这份
 - 该工程的输出格式被设成 **FFMPEG（动画）**，直接改 `image_settings.file_format='PNG'` 会静默崩；解法是新建 Scene（`PNG` 合法），再把 `bpy.data.objects` **逐个 link** 进新场景（只 link 顶层 collection 只拿到 15 件，会渲出空图）。
 - 新场景要显式 `scene.camera = cam`，否则 Workbench 渲出纯灰底。
 
+## 八、零权重骨真的无用吗：两件资产给出相反答案
+
+`weight_inventory.py` REV2 增加了零权重骨三分类（`ZERO_AUDIT`：LEAF / CONTROL / MECHANISM / MECHANISM_PREFIX），两件资产对照：
+
+| 资产 | 总骨 | 有皮肤权重 | 零权重 | 其中叶骨 | 机构骨（约束目标） | 前缀机构（ORG/MCH） | 控制骨 |
+|---|---|---|---|---|---|---|---|
+| DeepSeek_Reset（mixamo 单层） | 67 | 54 | 13 | **13** | 0 | 0 | 0 |
+| DeepSeek_Blender_Model（rigify） | 559 | 222 | 337 | **9** | 205 | 116 | 7 |
+
+- RESET 的 13 根全是叶骨：`*HandIndex4/Middle4/Pinky4/Ring4/Thumb4`、`Left/RightToe_End`、`HeadTop_End`，
+  无子骨、无约束引用、无动画通道。**实测删掉它们：网格顶点位移 0，但 glTF 的 joints 从 67 掉到 54**
+  ——形变上无用，导出/重定向契约上有用（Mixamo 命名表里这些是链末端锚点）。
+- 参考件的 337 根零权重骨里，**321 根是机构**（205 根被约束当 subtarget：root 12 次、shin/forearm tweak 各 5 次……；
+  116 根是 ORG-/MCH- 前缀），真叶骨只有 9 根（IK pole 的 VIS、`thigh_parent`、`eye.144`）。
+  删这些不是"瘦身"，是拆 rig。
+
+结论：**"零权重"只说明「不参与蒙皮」，不说明「无功能」**。可裁剪判据应同时满足四件事——
+零权重、无子骨、无约束引用、无动画通道——再叠加"非重定向契约骨"这一条人工判断。
+本库 mixamo 资产只满足前四条、踩最后一条，因此不建议裁。
+
 ## 七、结论
 
 1. 「头发不动」是发布选项：同一角色有两版，一版关修改器（上游 RESET）、一版全开（本件），权重思路一致。
