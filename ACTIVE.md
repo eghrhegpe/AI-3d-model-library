@@ -62,7 +62,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 **窗口动作**
 
-- 2026-12-09 19:30 预检：跑 `entry_check` 全量 + 跳过闸扫描（`git log --since="2026-12-08 07:28" --format=%H -- _rigcheck`，逐提交 `git diff-tree --no-commit-id --name-only -r` 判 `^docs/016`；`SKIP_PRECOMMIT=1` 的放行事件读 `.git/precommit_skips.log`）。
+- 2026-12-09 19:30 预检：跑 `entry_check` 全量 + 跳过闸扫描（`git log --since="2026-12-08 07:28" --format=%H -- _rigcheck`，逐提交 `git diff-tree --no-commit-id --name-only -r` 判 `^docs/016`；`SKIP_PRECOMMIT=1` 的放行事件读 `.git/precommit_skips.log`）。两个读数分开看：扫描/skip 只答「闸触发与跳过」；「那路会话是否安静」只由 `entry_check` 红项数回答——当前 6 项残留没有一项经过 precommit 闸。预检绿 ≠ 截止时绿（预检只用于决定是否启动对齐）。
 - 48 小时未收口（1125 提交或降级、注解挪进「状态」行、016 刷新）→ 本路主动对齐一次提交范围，不继续等。
 - 转绿判据 = 红项基线全空 + `docs_lint` 0 + `table --check` 0（`entry_check` 除 E21–E23 外无红）。
 - 收口后两个独立轮次：① 阶段表「最新证据」滞后 warn（证据提交晚于本页且该行未变 → warn 不红）；② `reclass` 批量衰减（单脚本单跑、现役数 = 12 + 手册白名单、跑完立刻 E23）。
