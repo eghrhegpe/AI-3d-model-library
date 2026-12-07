@@ -85,6 +85,12 @@ G4 眼件**不因拆件改变**——拆件不会长出眼球。
 | 同上 | 非本区主导骨占比 | `LEAK` | `docs/774` |
 | `normals --blend` | 法线朝外性 | `FLIPPED` / `DOUBLE` | `docs/780` |
 | `controls --blend` | 控制骨口径整轮复测 | 失败率读数（不设阈值） | `docs/763` |
+| `response --blend [--rmin 0.5] [--anchor-top 2]` | 件×骨召回：把那根骨按世界轴转 90°，`R = 该件 p95 位移 / 骨末端弧长`；另报 `OWNER_OFF`（主导骨跨身体区）与 `CLASS_HINT`（最近骨是手臂链、件名却不是 arm/hand） | `OWNER_OFF` / `RIGID` / `CLASS_HINT`（**提示级，不进判决**） | `docs/1067` §六点十二 |
+
+`response` 与 `weights` 的分工：`weights` 算**精确率**（动了的顶点里有多少挂着该链），
+芦花 arm 链 95.5% CLEAN；`response` 算**召回**（该动的件动了没有），同一条 arm 上
+`hair_long_R_01` 抬臂 0 位移、`OWNER_OFF`（角色 `spine.006` 100%，最近骨 `upper_arm.R`）。
+2026-12-07 的结论：外套整体挂头骨，只有这条能报。**噪声未归零前（丛雨 8/43）不要拿它判死。**
 
 ## U3/U4 动作
 
