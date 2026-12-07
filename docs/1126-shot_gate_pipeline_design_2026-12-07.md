@@ -482,3 +482,30 @@ else:                      pass
 `max(palette, mean)-gated by jaccard`、palette-only 漏整体漂移（+10: 0.26 vs 真值 3.05）、Jaccard 保留；
 3.0 语义升级为「均值色侧锚定的真实 ΔE warn 下限」，6.0 仍暂定（+14 均值色 4.23 未到 6.0，无真实锚点）；
 C6 触发项加「palette 侧 / 均值色侧」标注；C5/C6 语义重叠（都是颜色差异）需在表里能区分触发者。
+
+### 13.7 门控已实施（2026-12-08，`a73cc19`）：验证标准 56/56 一致
+
+代码落地：
+
+- `c6_level()`：palette ΔE 主判据；仅 `Jaccard < gate` 时均值色 ΔE 抬级。`side` 取 `"palette"` / `"mean_gated"` / `None`。
+- 新增 `mean_color_deltae()`（前景均值色、跨视图两两取 max）与 `C6_GATE_JACCARD=0.45`；
+  CLI `--c6-gate-jaccard` 可配，换资产调门控不改代码。
+- C6 values 新增 `mean_color_deltae_max`、`gate_jaccard`、`deltae_side`；原 `deltae_max/jaccard/...` 保留。
+- `manifest._sc_transition` 第二次 `metric_switched` 文案已写清因果（palette-only 漏整体漂移、裸 max 假红材质构成差）。
+- 单测 `test_view_selfcheck` 45→53（门控决策 5 条 + 构成差集成 3 条），preflight 五项全绿。
+
+**硬标准复算**：56 个可算目录用实现出的代码重跑，与 §13.6 的 CSV 判级 **0 条分歧**；
+关键行：`shots_制服` pass（palette 0.23 / mean 4.36 / side None）、`bound_c5_p18` warn（mean_gated 3.35）、
+整体 +6 pass（mean 1.91）、+10 warn（mean 3.16）、局部 30% warn（palette 3.14）。
+
+**3.0 / 6.0 的准确语义（补前提）**：3.0 是「门控打开（Jaccard <0.45）时，均值色侧对应真实 ΔE 的 warn 下限」；
+门控关闭时均值色不参与判级，`shots_制服` 的 4.36 不适用 3.0。把 3.0 调低而不打开门控，不会多抓任何东西。
+6.0 同理仍暂定：+14 均值色 4.23 未到 6.0，fail 侧没有真实锚点。
+
+**残留盲区（第四条）**：`Jaccard <0.45` 且 `mean <3.0` → pass。整体 +6（J 0.241、mean 1.91、真值 1.84）放过是对的，
+但它同时意味着「集合崩了、均值却被大面积稳定像素拉低」的偏色会被整体放过——典型是局部颜色替换
+（袖口红换蓝，面积小、桶集合变、均值不动）或纯色相偏移（桶成员变、亮度不变）。这是度量层已知边界，
+不是门控 bug；等真实缺陷资产验证是否构成实际漏检，再决定是否值得再改。
+
+**backlog**：均值 vs 中位数版本；Jaccard 门控相对化（复杂材质资产 Jaccard 基线可能天然接近 0.45，门控易误开），
+等换资产后再评估。当前 0.45 是小样本下的固定值，可配。
