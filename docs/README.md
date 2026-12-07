@@ -436,8 +436,9 @@
 | [`1093-对照口径逐对判定_2026-12-06.md`](1093-对照口径逐对判定_2026-12-06.md) | `mode` 不再由调用方一刀切。`obj_diff.pair_mode(a, b)` 是唯一判据——去掉 `-vN`/`_vN` 尾缀后同名算「同源改版」，其余算「变体对照」；`variant_scan` 与 `genintake` 两处生产 Δ 的地方都改用它。 | 现役 | docs/1066 的过度修正（把所有对照都当变体，丢掉了同源改版的信号） | 2026-12-06 落地；`test_diff_mode` 16 项（含合成树端到端）、回归 335 项全过 |
 | [`1094-自检台只认行为不认排版_2026-12-06.md`](1094-自检台只认行为不认排版_2026-12-06.md) | 三条测试拿「某行代码长什么样」当断言，邻居一重排就红；改成按行为判，另补交付拆件闸的桩与拒绝用例、补齐技能卡判词表、自检台把「缺 bpy」从红里摘出来。 | 现役 | `test_verdict_audit` / `test_status_refresh_rc` / `test_viewer_nogl` 三处排版敏感断言，以及 `test_deliver_rc` 因交付链新增拆件闸而红 | 2026-12-06 落地；selftest 126/126（另 2 件缺 bpy 未跑），`test_deliver_rc` 8 场景、`test_skillxref` 5 项全绿 |
 | [`1095-rigfit有账是判据在按名字认人_2026-12-07.md`](1095-rigfit有账是判据在按名字认人_2026-12-07.md) | `skillxref` 报了很久的「rigfit 跑完无处落账」是错判——它没有 `--rigfit`，但 s3gate ④ 段把六行判定直搬进 `checks.s3gate.checks` 再经 `--s3gate` 进账。ledger 判据改成按「读数去向」判，并留下可跑证据。 | 现役 | docs/818 的 U1 对账表把「有通道」定义成「manifest 有同名参数」 | 2026-12-07 落地；`test_ledger_reach.py` 6 项（含真 OBJ 端到端）、selftest 127/127 |
-| **合计** | 382 篇 | 现役 173 · 证据 207 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=382 -->
+| [`1097-diff_readout_name_byte_budget_2026-12-07.md`](1097-diff_readout_name_byte_budget_2026-12-07.md) | `_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；… | 现役 | 2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long` | 12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`test_pair_readout_name.py` 4 组，存量 2 件改名迁移 |
+| **合计** | 383 篇 | 现役 174 · 证据 207 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=383 -->
 <!-- /auto -->
 
 ## 按用途读
