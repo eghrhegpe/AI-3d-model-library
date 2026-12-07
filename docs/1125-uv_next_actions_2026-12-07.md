@@ -58,6 +58,13 @@
 
 **双盲做法**：A/B 两版随机命名（不含 Tripo/512 字样），同机位、同灯光、同 1024²；两名评分人独立打分、互不看对方结果。**第三人须在 W0 开始前指定，且不知道 A/B 映射**；两人对同一项差 >1 分时由第三人裁决，不临时找人。
 
+**三个加固旋钮（2026-12-07 评审后补）**
+- **置信度标签**：每项分数旁记高/中/低；只把“高置信”计入均值领先。整体领先但高置信子集落后 → 判 tie。
+- **顺序随机到每对图**：front / q34 / face_close 各自掷硬币决定先看 A 还是 B，评分表逐行记“先呈现”；防第二张被系统性打低。
+- **第三人前先算 κ**：两人对眼/眉嘴的 A/B 方向算 Cohen's κ；κ < 0.6 先重定义标准再重评，不让第三人只裁一个分数。W0 只有 3 视图 × 5 项 = 15 个判断，κ 只作方向提示，不作硬闸门。
+
+**双糊前置**：W1 的 1024² 验收阶段顺手跑 512 版眼部梯度；若 512 本身已不可辨，Tripo 跑图暂缓，先查眼形/采样窗，别等出图后才判双糊白花积分。
+
 **输入保护**：W0 开跑前把 S00 包与 512 图集复制到本项目 `.work/t3_w0_inputs/`，在本文记「源路径 + 复制路径 + sha256」；跨会话目录一清理，W0 就找不到底料。本轮已复制 5 个 S00 文件 + 4 个 512 文件，清单与 sha256 见 `.work/t3_w0_inputs/inputs_manifest.json`（S00 OBJ `9713a00e…`，`face_packed_v2.obj` `179cd610…`）。
 
 **闸门**
@@ -80,7 +87,14 @@
 | 图集占用 | **0.12%** | **48.6%** |
 | 重复顶点 | 24.2% | 0.0% |
 
-结论：B1 的 14 壳底料可用，但**必须换掉 518 岛那版**；30 岛/48.6% 才是可投影的图集。当前只到「图集就位」，还没做 14 壳到立绘的 source 框映射和 1024² 验收渲染，W1 完成度按 **40%** 计（不是 100%）。
+结论：B1 的 14 壳底料可用，但**必须换掉 518 岛那版**；30 岛/48.6% 才是可投影的图集。
+
+**已补到 1024² 验收（2026-12-07 22:25）**：12 个语义件的 source 框已标（`b1_parts12.json`），剔除胸针/碎片后 460 面；`piece_texture.py bake` 出 `b1_atlas.png` + `b1_features.obj`（12 cell / 31.7% 占用），`render` 出 `b1_on_skin_1024.png`。读数：
+- 眼 iris 宽 **36 px**（左）/ 66 px（右，mask 含蓝发条带，不是纯 iris）；壳中心高差 **0.1 px**；眼部梯度均值 **8.65 / 7.37**；
+- 眉/嘴/眼睑/睫毛的 12 壳全部落位；**鼻没有独立壳**（鼻梁在脸皮上，只能走脸皮底色/B2）；`3:55` 是领口胸针、`13:1` 是碎片，已从 B1 排除；
+- 嘴可见但极细——参考图本身只有约 2 px 线，不能按“清晰”扣分。
+
+B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量只是最低可辨**：眼上仍有刘海竖条、右眼 mask 受蓝发污染、ΔE 未量，不能算质量胜利。输赢仍等 W0 对 Tripo。
 
 **B1 分件仿射（优先）**
 - 对象：14 个小壳（眼、眉、嘴、鼻，518 面）各自独立 bbox → 立绘对应框。
@@ -105,6 +119,12 @@
   - **畸变救援**（只为降 p99）：占用 ≥55%，且 p99 比当前 atlas 改善 **≥0.3**，并过目视接缝检查；否则不换。
 - 独角兽 pack 后 56.7% 只能走“畸变救援”，不能靠 55% 压线触发换布局。
 
+**17% 未解面先别归因 xatlas：三步前置**
+
+1. **先 hard weld 再送 xatlas**：用 `uv_weld_pack.py` 的 round4 焊对同一源做水密焊，再跑 xatlas，重量未解面。若从 17% 降到 <8%，说明这 17% 主要是未焊顶点在 chart 合并阶段被拆散，不是 xatlas 几何表达能力不足；若仍 ~17%，才归因 chart 分割策略。
+2. **显式 `rotate_charts_to_axis=False`**：该参数默认 True 且独立于 `rotate_charts`，即使 `rotate=False`，每个 chart 仍可能被转到 90°+；眼/嘴这种有上下方向的小壳会被转乱。跑两组对照：默认旋转 vs 显式关旋转，量 p99 + 目视接缝，再决定是否换。
+3. **按壳分组统计未解面**：五官壳一组、身体/服装一组。只有五官组未解面 >5%，换 xatlas 布局才可能改善五官可读性；若 17% 主要落在隐藏身体面，不动四边面 UV。
+
 ## 五、任务与预算
 
 | 任务 | 依赖 | 工时 | 外部成本 | 通过后动作 |
@@ -127,13 +147,17 @@
 ## 七、工程债与收编期限
 
 - `part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
-- `toollint` 的最后一个 FAIL 增量是 `piece_texture.py:167` 的 `d.get(k, {}).get(x)` 死兜底 2 处（值为 None 时崩）。本轮已就地把两处改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，`toollint --no-cache` 已回到 **OK**。
-- 但该文件 22:07 仍可能被并行会话覆盖；若它再写回旧行，toollint 会复红。收编 SLO 仍保留 **2026-12-08 12:00**：owner 需确认这两处修复保留，或登记进基线。SLO 单独盯，不放进加权完成度。
+- `piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
+- 但 22:25 并行会话又新增 `_rigcheck/hair_attr.py`（根级未收编）与 `bind_flow.py:61`（静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 仍保留 **2026-12-08 12:00**。
+- SLO 单独盯，不放进加权完成度；逾期按“新件未收编/新增静默异常”补基线，不让红点常态化。
 
 ## 八、产物
 
 - 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 第二资产读数：本文 §一；源件 `.work/unicorn_bind_4k_2026-12-07/uni_body_m.obj` 未改
 - B1 底料：`_rigcheck/.work/trials/t3_features/features_weld_packed.obj`（30 岛 / 48.6%）；来源 `T3_face_atlas/features_only.obj`
-- B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`，其余 12 壳的 src 框待标）
+- B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`）
+- B1 12 件标定：`_rigcheck/.work/trials/t3_features/b1_parts12.json`（12 个 src 框 + cell；胸针/碎片排除）
+- B1 图集/网格/验收图：`b1_atlas.png`、`b1_features.obj`、`b1_on_skin_1024.png`、`b1_metrics.json`（均在 `_rigcheck/.work/trials/t3_features/`）
+- B1 验收拼板：`_rigcheck/reports/visual_proof/group_color_私服/b1_12parts_1024.png`
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + scores.csv 模板已建；`blind/` 图像槽等 Tripo 2K 出图）
