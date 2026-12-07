@@ -95,12 +95,15 @@ check 就记多行；同一资产重跑算新一轮：
 容差）与**判据语义**（判据对该类资产不适用，如发丝触发镜像——改判据或加豁免），两者修法不同。
 
 跑表前置与现场口径（三条，都是操作纪律，不是判据）：
-- **前置门禁**：`python3 _rigcheck/preflight.py` 全绿才开跑（含 `TestManifestBuildGolden`）。金样必须常跑——
+- **前置门禁**：`python3 _rigcheck/preflight.py`（默认五项，不带 `--full`）全绿才开跑（含 `TestManifestBuildGolden`）：
+  五项是「一绿或一红」，不许挑着跑、不许带已知红进表。金样必须常跑——
   12-07 它红了三周没人发现，`--outfit` 的 NameError 一直带病；挂了入口才算「可跑表」。
 - **同批读数**：健康基线 5 目录与待验证资产用同一次 `baseline_readings.py --out baseline_readings.json` 落盘，
   一份 `generated`、同一轮 `run_dir`。不许拿上一轮的健康读数对照这一轮的资产读数（双写期读数随环境微抖）。
-- **误报类型怎么判**：看 `values` 离阈值多远——C5 `|IoU−0.97| < 0.02`、C6 `|Jaccard−0.45| < 0.03`、
-  C4 散件占比贴 1%/3% 边界 ±0.3 个百分点，归「阈值边界」；否则归「判据语义」。眼睛看 values 即可，不写代码。
+- **误报类型怎么判**：看 `values` 离阈值多远——C5 `|IoU−0.97| < 0.02`、C6 `|Jaccard−0.45| < 0.03`，
+  归「阈值边界」；否则归「判据语义」。C4 的 values 原只有 `counts/far_px/far_big`，量不出边界（`frac` 是内部阈值、不落盘），
+  已补 `frac`（散件占主体比例，非像素数）与 `body_px`；判法改成：`frac` 与 0.01/0.03 相差 ≤0.5 个百分点 → 阈值边界，
+  否则看实物——真有飘带/袜口的散件 → 判据语义。实测 `shots_制服` back 0.0262，距 3% 仅 0.38pp，属边界。
 
 止损线：
 - 硬拦真问题率 ≥80% 且触发 ≥8 → 继续第 2、3 条；
@@ -221,6 +224,7 @@ validator 只收 `dict` 或 `null`，填字符串直接报错——占位字段�
 
 **归属备注**：§五/§十/§十二 的这轮修订实际落在并行整树提交 `1693811`（被 `git add -A` 卷入，未留独立 commit）。
 内容已核对在 HEAD，但 bisect/回滚时它会和并行改动一起进退；后续涉及本文件的独立提交请带 `Refs: 1693811`。
-提交期防护已从「可以跑」变成「已挂」：`_rigcheck/hooks/install.sh` 装 `.git/hooks/pre-commit`，入口是
+提交纪律一句：提交只走 `git add <具体文件>` 或 `--cacheinfo`，不跑 `commit -a`/`add -A`；hook 的告警当
+「已 staged 越界」的信号看，不当拦截看。提交期防护已从「可以跑」变成「已挂」：`_rigcheck/hooks/install.sh` 装 `.git/hooks/pre-commit`，入口是
 `precommit_paths.py`（清单 `.session_paths`，`SKIP_PRECOMMIT=1` 放行）；但对方若用 `git commit -a`，hook 只能事后告警，
 挡不住已进索引的内容——所以精确暂存仍是第一道。

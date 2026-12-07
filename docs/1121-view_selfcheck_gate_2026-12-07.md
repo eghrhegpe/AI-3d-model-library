@@ -123,10 +123,10 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 ### 退出码契约（实测）
 
 - 脚本内 `SystemExit(1)` 只在 critical 计数 > 0 时触发；`--report-only` 恒 0。
-- **调用侧必须带 `--python-exit-code 1`**，否则 Blender 后台对未捕获异常仍可能返回 0，CI 会把失败读成通过。
+- **调用侧必须带 `--python-exit-code 1`，且必须排在 `-P` 之前**：实测 `blender -b x.blend -P s.py --python-exit-code 1`（flag 在后）抛异常仍 rc=0，把 flag 挪到 `-P` 前面才 rc=1。Blender 按命令行顺序解析，写在 `-P` 后等于没写。
 - 实测：丛雨（zero_area + strict 岛）→ **exit 1**；芳乃 → **exit 0**。
 
-    blender -b x.blend -P _rigcheck/asset_contract.py --python-exit-code 1 -- --json r.json
+    blender -b x.blend --python-exit-code 1 -P _rigcheck/asset_contract.py -- --json r.json
 
 ### 待办
 
@@ -296,3 +296,23 @@ for pb in arm.pose.bones:
 
 **④ 顺带发现的真实坑：脚本崩溃时 Blender 返回 0**
 给 `split_contract.py` 加 `raise RuntimeError` 验证，在 `--python-exit-code 1` 下 Blender **仍返回 0**（异常只打印不传播）——这就是"恒 0 假阴性"的又一条通道。已在 `__main__` 加 try/except BaseException → `os._exit(97)`（SystemExit 原样透传），实测崩溃 rc=97。今后任何 critical 脚本都应按此 fail-closed，别依赖 `--python-exit-code` 兜底异常。
+
+### 退出码三分表（不要混用）
+
+| rc | 含义 | 下游动作 |
+|---|---|---|
+| 0 | 契约通过（可带 WARN islands 等非阻断项） | 放行 |
+| 1 | critical 触发，**资产不达标** | 拒绝进绑定；`bind_flow` 直接 return 1 |
+| 97 | **脚本自身崩溃**（infrastructure failure） | 同样拒绝，但按"基础设施异常"告警，别计入资产不达标统计 |
+
+97 由 `split_contract.py` 的 `__main__` 兜底产生：`except BaseException → traceback.print_exc() → flush → os._exit(97)`；`SystemExit` 原样透传，所以正常的 0/1 不受影响。
+
+**参数顺序实证（5/5 通过，`test_gate_regression.py`）**
+
+| 写法 | 未捕获异常退出码 |
+|---|---|
+| `-b x.blend -P s.py --python-exit-code 1` | **0**（flag 被忽略） |
+| `-b x.blend --python-exit-code 1 -P s.py` | **1** |
+| `-b x.blend -P s.py` | 0 |
+
+这条顺序规则已写进断言（`t_flag_order`），并且在 `t_mount_point` 里静态检查 `bind_flow` 的 flag 位置，防止回退。
