@@ -106,13 +106,35 @@ CLI 的 `--strict` 只翻该字段为 True 的 warn。C6 色域 warn 永远不�
 与「报告不存在 = not_run」区分）；`digest` = checks 的 `id/level/values` 规范化后 sha256 前 16 位，
 `values` 的 float 统一 round4、容器递归排序。**幂等比较只比 digest**，不比 msg/时间戳/tool_rev。
 
-**迁移路径（待做，批①后半）**：`ASSET_SCHEMA` 1→2 不是声明而是函数——`MIGRATIONS[1] = _migrate_1_to_2`，
-读侧逐版本推进（禁止跳步），迁移来的块记 `migrated_from: 1`，与原生 `not_run` 分开。改名/删字段一律先 deprecate 一版。
+**迁移路径（已落代码，`manifest.py`）**：`_MIGRATIONS[0]=盖章、[1]=补 selfcheck`，读侧 `migrate_doc()` 逐版本推进，
+缺函数即硬失败（不静默半迁移）。真账里 schema 键缺失=0（R43 前），故链路是 0→1→2。迁移块只写
+`status=not_run + tag=migrated_not_run + migrated_from=<原版本>`，不伪造任何 pass；整份重建时按旧 schema 判 tag
+（`native_not_run` / `migrated_not_run`），外科补写（`_rewrite_preserving`）**不迁 schema**，保持最小 diff。
+
+**约束 A 已落**：`validate_ledger` 认 `selfcheck` 为合法可选键并校形状（status/overall/gate/tag 枚举、not_run 必带 tag、
+checks 逐条 level）；老件无 selfcheck 不报「缺块」。四个真账 dry-run（芳乃/独角兽/茉子/所长）迁移后 selfcheck 错 0
+（所长另有 1 条历史 `glb_sha: null` 错，与迁移无关）。
+
+**约束 B 已落**：chronic 计数键 =（资产或服装子块）+ check id，`prev` 只传同一资产上一块；跨资产不串。
+连续 ≥3 标 `chronic_warn`，≥6 标 `chronic_stale`（只标旗；移出 active 告警待 `status_scan` 做）。
 
 **并行会话隔离（不采纳运行期锁）**：在 `cmd_shots` 里检查 git 工作树是否干净，会把「别的文件有未提交改动」
 变成「本资产判不了」，且 git 状态与判据正确性无关——正常并行开发会被误杀。改用提交期约束：
 分块提取 patch / `git update-index --cacheinfo` 精确入索引（本轮已两次实践），加一条 pre-commit 检查
 「staged 文件与工作树差异只能来自本会话标注的 hunk」。
+
+## 十、复审三：三个口径缺口（本轮只写文档）
+
+**C5 的「跳过 left/right」精确语义**：遍历**所有**视角对，仅排除 `(left, right)` 这一对，其余任一对满足
+`IoU ≥0.97 且 像素均差 ≤6.0` 即判红——`left vs front` 与 `front vs right` 都在判，不会因为「左右互证另有 C3」而漏重复。
+代码与此一致（`if {a, b} == {"left", "right"}: continue`）。
+
+**C6 的数值口径（现状与目标分开写）**：现值 = 4bit/通道量化色集合的 Jaccard 最低值，<0.45 判 fail、0.30–0.45 判 warn，
+chronic 计数以它为触发源。**目标口径（未实现）** = 主色 ROI 内 ΔE2000 均值 ≤3.0 为软告警上限（行业跨浏览器色值一致
+实践取 2.5 作阻断、角色渲图放宽到 3.0–3.5）。替换前文档不得把 ΔE 当作已生效阈值。
+
+**chronic 的止损**：同一资产同一 soft check 连续 6 轮 warn 且期间无真问题确认 → `chronic_stale`，从 active 告警移出、
+只留历史（`status_scan` 侧未接，属 backlog）。
 
 ## 八、拍板结果（2026-12-07）
 
