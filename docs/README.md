@@ -451,8 +451,10 @@
 | [`1107-viewcompare_ref_selection_and_facing_2026-12-07.md`](1107-viewcompare_ref_selection_and_facing_2026-12-07.md) | `viewcompare` 以前既不选图也不校对相机方向——正面格其实拍的是背面；补上按槽位选图和 +front 机位后，模型行与三视图逐格对齐。 | 现役 | 2026-12-07 用户问「选图逻辑是优先三视图吗，为什么看到无关的权威立绘」后实查 | 代码已改（工作树），未提交 |
 | [`1108-cxp_gap_task_plan_2026-12-07.md`](1108-cxp_gap_task_plan_2026-12-07.md) | 拿 `cxp-character-forge` 的 8 步与我们 `run.py stages` 逐条对完，**差距不在工具数量，在「顺序前置」与「表情网络 / 物理」两层**；本单把缺口切成 6 个可独立分派的任务，每项带验收线与冲突风险。 | 现役 | 2026-12-07 用户「开始换家得了」（附 CXP 简介与仓库地址） | 2026-12-07 立项；**T4 已完成**（`glb_morph_peek --coverage`，10/10），其余待分派 |
 | [`1110-tool_inventory_audit_2026-12-07.md`](1110-tool_inventory_audit_2026-12-07.md) | **工具不缺数量，缺的是分类维度**——279 个非测试工具里有 128 个（46%）按「解决什么问题」归不进任何能力域，因为 `016` 只按「谁跑」（A–E 层）分；按域重排后，物理 0 个、表情只剩半层，这两处是整层缺失而不是缺探针。 | 现役 | 2026-12-07 用户「先审核已有清单能干啥，不能干啥，如何优化，如何调整？怎么样可视化」 | 2026-12-07 建；盘上实测计数（426 脚本）+ docs 引用计数 + 本轮两件真资产读数 |
-| **合计** | 397 篇 | 现役 187 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=397 -->
+| [`1111-deepseek_weight_inventory_2026-12-07.md`](1111-deepseek_weight_inventory_2026-12-07.md) | **mixamo 骨架 67 骨、54 根分到权重、13 根零权重；头发 58% 挂头 / 29% 挂 Spine2，裙子 96% 挂 Hips，全件无肢端串扰，但「过归一」与 4 骨截断风险确实存在。** | 现役（工具 `_rigcheck/weight_inventory.py`，2026-12-07 起） | `upstream/DeepSeek_Reset_4K_Lite/DeepSeek_Reset_4K_Lite/DeepSeek_Reset_4K_Lite.blend`（Blender 5.2.1 工程，mixamo 命名 `mixamorig:*`） | **已完成盘点，未改任何资产**；原始读数为 `weight_deepseek/inventory.json` |
+| [`1112-component_texture_methods_2026-12-07.md`](1112-component_texture_methods_2026-12-07.md) | **没有一种方法能贴好所有组件**——先把组件拆到语义组、量组件级 UV 读数，再按「组件类型 × 形态」选法；本表把 CXP 第 5 步的方法层借过来（不拷脚本），落成判据表 + 一件真资产的 2–3 天试跑单。 | 现役 | 2026-07 承接 `docs/1108` T3；方法层取自 `_external_repos/cxp-character-forge/references/component-texturing.md`（`db9f7a2`，无 LICENSE，只借方法，见 `docs/735`） | 2026-12-07 表与试跑单已落；**试跑未开跑**（需 Tripo 积分，0/4 组完成） |
+| **合计** | 399 篇 | 现役 188 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=399 -->
 <!-- /auto -->
 
 ## 按用途读
