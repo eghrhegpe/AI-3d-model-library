@@ -154,3 +154,36 @@ DeepSeek 那对 0.506/0.520 按签字判 FAIL，人工看完再决定删岛或�
 
 坐标系说明：上表为 Blender 本地坐标（Y-forward / Z-up）；导出 glTF 后是 Y-up，
 y 轴会换算成引擎里的 −z，判读图时别把前后当成左右。
+
+## 八、一次性修复：碎屑 + 零面积面第一刀（2026-12-07）
+
+脚本 `_rigcheck/fix_tiny_islands.py`（显式修复，**不入 contract 门禁路径**）：
+
+    blender -b x.blend -P fix_tiny_islands.py -- --out y.blend [--drop-empty] [--dry]
+
+口径：① 面数==1 且面积<1mm² 的孤岛 → `bmesh.ops.delete(context="FACES")`；
+② `f.calc_area() < 1e-10` 的零面积面 → 同样 FACES 删除（不动邻接非零面、不并点）；
+③ 清 `not e.link_faces` 的游离边（EDGES）；**不调 Merge by Distance**、不动法线/材质/权重；另存，不改源件。
+
+DeepSeek_Reset 实跑：
+
+| 项 | 前 | 后 |
+| --- | --- | --- |
+| Body 面/顶点 | 26,788 / 14,913 | 26,770 / 14,898（−18 面 = 2 碎屑 + 16 零面积） |
+| 单面碎屑岛 | 4（Body 2 + outline 复制 2） | 0 |
+| 零面积面 | 52 | 0 |
+| 游离边 | 402 | 0 |
+| `contract_rc`（1.0/1.0） | **20** | **0** |
+
+**踩到的护栏问题**：`QC_Star_L/R` 是 `dims = 0,0,0`、10 个面全部零面积的整件退化贴片
+（材质 `QC star warm ivory`）。按“只删零面积面”会把整件清空，等于删件——所以脚本加了
+`--drop-empty`：整件退化默认**保留并报出**，显式加这个开关才连对象删。本件用了这个开关。
+
+**视觉回归**：修复前后同机位正视图 alpha 像素 49,417 与 49,417、差异 **0 px**——碎屑不可见，删了没有画面变化
+（`deepseek_fix/front_src.png` vs `front_fixed.png`）。
+
+### 8.1 给 `bind_flow.py` 线的三条哨兵规则
+
+1. 异常必须走显式 `sys.exit(code)`；background 下未捕获异常默认仍退 0，`--python-exit-code` 还必须放在 `-P` 之前。
+2. 每个阶段正常跑完打固定标记（如 `__BIND_STAGE__=weights`）；调用方只认标记，有输出无标记判执行错误。
+3. `except` 只捕已知可恢复异常，未知异常一律上抛；宽泛 `except Exception: pass/continue` 就是静默绿。
