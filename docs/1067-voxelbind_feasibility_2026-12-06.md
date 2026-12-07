@@ -1121,3 +1121,24 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 `side_mix_probe` 29 件、`part_name_truth` 8 件对侧 ≥10% 的读数未变；
 `postbind_suite` 九阶段判词未变。`test_side.py` 25 项（含 `LeftArm`/`shoulderR` 陷阱、
 x 兜底优先级、复写守卫）。
+
+### 附二：「件的主导骨」两种口径显式化（2026-12-07）
+
+同名不同义，比重复代码更贵。同一件在 `part_sweep` 与 `clip_part_probe` 里能读出**不同的主导骨**：
+
+| 口径 | 算法 | 出处 | 适用 |
+|---|---|---|---|
+| `count` | 被多少顶点当成主导（每顶点先取最大权重） | `part_sweep`（p95/R 按件讲） | 件级读数、拆件归类 |
+| `sum` | 各骨权重和最大 | `clip_part_probe` 旧实现 | 旧读数要可比时显式传 |
+
+差别在"覆盖面"：一骨主导的顶点少、但在很多别的顶点上还吃 0.9，`sum` 会把它算成主导，
+`count` 不会。测试里专门造了一组读数 `count=spine(13 顶点) / sum=chest(13.2 vs 12.75)` 分开钉住。
+
+现在 `weight_util` 里三件：`dominant`（逐顶点下标，原有）、`dominant_names`（逐顶点骨名，
+`seam_slip` 用）、`dominant_name(..., by="count"|"sum")`（件级，默认 count）。
+`part_split._dominant` 也改成调 `dominant`，不再自己数。
+
+回归：芦花 `part_sweep --only coat,hand` 四件主导骨与抽前逐字一致
+（`coat_01→DEF-shoulder.R`、`hand_L_01→DEF-palm.04.L`、`hand_L_02→DEF-pelvis.R`、
+`hand_R_01→DEF-palm.04.R`）；`test_weight_util` 8 项、`test_part_split` 26 项、
+`test_dominant` 10 项全过；`postbind_suite` 九阶段判词未变。
