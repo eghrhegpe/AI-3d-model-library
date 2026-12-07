@@ -58,7 +58,7 @@
 | R21 | 2026-11-30 | 工具、文档、流程 | 10 | 6/4/0 | 7/0/0/3 |
 | R14-2026-12-01-viewer-deform-reliability | 2026-12-01 | 工具、文档 | 12 | 12/0/0 | 12/0/0/0 |
 | R22-2026-12-01-ledger-display-reliability | 2026-12-01 | 工具、形变、文档 | 7 | 6/1/0 | 5/0/1/1 |
-| R23 | 2026-12-01 | 工具、文档、流程 | 10 | 10/0/0 | 4/0/0/6 |
+| R23 | 2026-12-01 | 工具、文档、流程 | 10 | 10/0/0 | 2/0/0/8 |
 | R24 | 2026-12-01 | 工具 | 4 | 4/0/0 | 4/0/0/0 |
 | R25 | 2026-12-01 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
 | R26 | 2026-12-01 | 工具 | 3 | 3/0/0 | 3/0/0/0 |
@@ -80,7 +80,6 @@
 | R43-2026-12-05-codedesign | 2026-12-05 | 工具、流程、文档 | 8 | 8/0/0 | 6/0/0/2 |
 | R44-2026-12-05-exploration | 2026-12-05 | 工具、文档、流程 | 7 | 7/0/0 | 3/0/1/3 |
 | R45-2026-12-05-exploration-broadened | 2026-12-05 | 工具、文档、流程 | 8 | 6/0/2 | 0/0/1/7 |
-| R46-2026-12-07-backend-capability | 2026-12-07 | 工具、流程、文档 | 31 | 31/0/0 | 8/0/0/23 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -126,8 +125,10 @@
 | R21-F8 | 文档 | 待复核 | 挂起 | 文档状态自相矛盾无检查器：docs/126 标题「问题已修复」但正文固化清单三步未完成；docs/133「八、未做」… | 计划：下一轮：先人工清 126/133 两处矛盾；检查器（标题状态栏 vs 下一步清单交叉校验）等出现第三例再立项，避免为两例写解析器 |
 | R21-F9 | 工具 | 待复核 | 采纳 | reports/_tmp_layout138.json 在 git 跟踪中（git ls-files 命中），属临时… | git rm 跟踪件 reports/_tmp_layout138.json（caf43e3 误入的 layout 快照）；.gitignore 加 `_tmp_*`/`_work_verify_*` 防再入库；盘上未跟踪的 _work_verify_152 与 _tmp_* 渲染件已确认不存在，无需清理 |
 | R22-F5 | 工具 | 待复核 | 挂起 | 存量 8 件的 copy_only 至今不可证伪：事后 --stamp-sha 只把基线建在补写时刻（当前 12 条… | 计划：下轮挑 1~2 件（建议芳乃/碧蓝独角兽，峰值低报最狠）重跑 deliver --poses + --note，验证 sha_src 从 stamped 变 freeze、STAMPED_BASELINE 归零，同时刷新 anim 侧 edges_over_gate（现为 None，docs/181 §139 同条） |
-| R23-F1 | 工具 | 已复核 | 挂起 | 台账口径四数零结构化：206条finding字段并集仅11键、无任何数值字段,峰值mm/worst[0]/over_… | 计划：R46 复核现状：metrics{} 键 schema 已在（critique_log.py:39）但 CLI 无 --metrics 入口、edit_finding 不收 metrics，412 条存量 metrics 覆盖=0——回填器仍欠，且写入口都没有 |
-| R23-F2 | 工具 | 已复核 | 挂起 | 机读友好视图不落盘：api_view的rounds索引/coverage/stats/sha12与is_open未结… | 计划：R46 复核现状：stats()/api_view() 仍纯运行时计算不落盘，--stats 只 print；机读汇总文件仍未做 |
+| R23-F1 | 工具 | 已复核 | 挂起 | 台账口径四数零结构化：206条finding字段并集仅11键、无任何数值字段,峰值mm/worst[0]/over_… | 计划：给数值类finding加结构化键(peak_mm/worst/over_total/failed_poses+unit+caliber),由probe回填不手抄 |
+| R23-F2 | 工具 | 已复核 | 挂起 | 机读友好视图不落盘：api_view的rounds索引/coverage/stats/sha12与is_open未结… | 计划：把api_view汇总+is_open结果+status_at固化落盘(如ledger_summary.json或随save写入),让直读文件方拿到轻量索引 |
+| R23-F3 | 工具 | 已复核 | 挂起 | 无--edit-finding命令：set_status只接status/landed/plan/falsified… | 计划：加--edit-finding<id>,复用set_status写前枚举/必填校验,补证据路径写时exists()检查,并补add_finding/add_round/edit_finding写前拒写测试(现写路径零测试,仅set_status有) |
+| R23-F4 | 工具 | 已复核 | 挂起 | 写路径两处小缺口：add_finding不校验证据路径存在性(critique_log.py:518只判已复核必须挂… | 计划：写时逐条os.path.exists(剥:行号后)校验evidence;加next-id助手或让--id可选自动分配 |
 | R23-F5 | 工具 | 已复核 | 挂起 | 正在跑的8123服务不含台账页：curl /api/critique实测404,进程启动早于viewer_serve… | 计划：重启8123即解(页面靠viewer.sha自述新旧,docs/146设计);AI走既定契约撞404前应先读/api/status比对sha |
 | R23-F6 | 工具 | 已复核 | 挂起 | "数值类锐评需回blender复核"在UI缺位：台账页只有tier档位(已复核/待复核/线索),无针对待复核+数值类… | 计划：给tier=待复核的数值类finding加警示标记/tooltip,呼应F1结构化后自动识别 |
 | R23-F9 | 工具 | 已复核 | 挂起 | a11y运行时校验零覆盖台账页：grep crit/ledger在viewer_a11y_check.py命中0(同… | 计划：给a11y脚本补crit页检查(筛选select可达性/搜索框label/表格语义) |
@@ -171,29 +172,6 @@
 | R45-F5 | 文档 | 已复核 | 挂起 | 入口层症状反查缺失：症状词 fanout 高（超线 82/焊 78/岛数 56/穿模 20 篇，docs/ 全树）；… | — |
 | R45-F6 | 文档 | 线索 | 挂起 | reports 一词两义未进术语表：主仓顶层 reports/=生成侧中间件（docs/004/124 认领 rep… | — |
 | R45-F8 | 工具 | 已复核 | 挂起 | code_index.py 只扫 *.py（code_index.py:61 glob），前端符号无反查通道——「这… | — |
-| R46-F1 | 流程 | 已复核 | 挂起 | 状态层零清理机制：reports/ 9 天 939MB/1722 文件、单件最大 71MB，增长是批次驱动非线性（1… | 计划：给 reports/ 定『料』生命周期：dead_evidence_report 的死指针清单接一个 --prune（进 legacy/ 不删除）；批次型读数（ref_audit_*）落盘即进子目录不进根 |
-| R46-F2 | 流程 | 已复核 | 挂起 | 根级冻结闸门转红且名单通胀无人收：vs R43-F3 现状 108→114 散件、baseline 名单 76→11… | 计划：销红：ref_audit_koharu* 收进 defect/鞍马小春/，名单缺项 4 件补落盘或从 baseline 删；跟踪的 4 件 git rm（218 冻结即止损口径） |
-| R46-F3 | 工具 | 已复核 | 挂起 | asset.json schema 版本号写侧已埋读侧零消费：vs R43-F3 现状——manifest.py:2… | 计划：下次逐件 deliver 自然盖 schema=1；或在 docgen/doctor 加『schema≠当前版』黄旗把读侧接上，二选一 |
-| R46-F4 | 工具 | 已复核 | 挂起 | file_lock 已落地但只保护台账一条链：vs R43-F3 现状——rigcheck_util.py:876 … | 计划：deliver 入口按资产取锁（复用 file_lock(ledger_path) 同款旁路 .lock）；probe 出件改走 write_json |
-| R46-F5 | 流程 | 已复核 | 挂起 | 峰值 mm 的 doc 侧数值无对账器：链 probe→manifest 固化→status→生成块 是单写者，但 … | 计划：红线 4 的数值对账进 doctor：docs 生成块外出现 peak_mm 数字时提示『非生成块读数，随 deliver 腐坏』 |
-| R46-F7 | 工具 | 已复核 | 挂起 | 派生/源件判定半程可用：是否入库可机读（git check-ignore 实测 dist 0 glb 入库、37 个… | 计划：导出器把来源（工具 rev+输入 sha+argv）写进 glTF extras，manifest 落 checks.source_cmd——与 F8 探针指纹同族可并做 |
-| R46-F9 | 工具 | 已复核 | 挂起 | 作业队列落地但队头阻塞全局：_post_defect 在 with _DEFECT_LOCK（viewer_serv… | 计划：长作业超时分级（defect 拆白模/贴图两段）或队列按资源（GPU/Blender）分组并行 2 worker；前端 wait 里显示当前占锁作业名 |
-| R46-F11 | 工具 | 已复核 | 挂起 | 超时只杀直系子进程，Blender 孙进程孤儿续跑续写：_run（viewer_serve.py:56-68）靠 s… | 计划：_run 超时路径改 taskkill /T /F（或 creationflags CREATE_NEW_PROCESS_GROUP+psutil 树杀），杀后校验 PID 树归零再回 504 |
-| R46-F12 | 工具 | 已复核 | 挂起 | /api/ref-art 写 asset.json 无锁，与 verdict 端点不对称：_post_ref_art… | 计划：ref-art 落 asset.json 段并入 _VERDICT_LOCK（或新建 _ASSET_LOCK，manifest 侧 file_lock 同名旁路，统一与 R46-F4 一起做） |
-| R46-F13 | 工具 | 已复核 | 挂起 | API 契约面为零：无鉴权（Authorization/X-Api-Key grep 0）、无版本/schema 自… | 计划：低成本起步：/api/status 响应头带 viewer 版本+api 表自述；known_limits 加 POST /api/known-limits（带 _VERDICT_LOCK 同款护栏） |
-| R46-F14 | 工具 | 已复核 | 挂起 | serve.log 无轮转且 200 请求不落日志：_Tee open(log,'a') 挂 stdout/stde… | 计划：log 加 size 门（超 10MB 滚动一份 .1）；log_message 给 /api/status 单独采样（每 N 次记一行） |
-| R46-F15 | 流程 | 已复核 | 挂起 | vs R13-F14 现状（部分缓解未关闭）：双进程抢端口现在被 _port_busy 预检挡住（:2641 rc=… | 计划：关 allow_reuse_address=False（一行）；jobs 状态落盘 reports/jobs.json（原子写，重启后标 orphaned）；README 加起服务 SOP 或收编进 run.py serve 子命令（呼应 R13-F10 查看器不在编排里的挂起项） |
-| R46-F16 | 流程 | 已复核 | 挂起 | 全树没有 S2→S6 贯穿命令：deliver 是唯一多步编排者但前置要求 blend+glb 都已存在（run.p… | 计划：bind_flow 收编为 run.py bindflow 子命令（raw 参数原样透传）；S2→S3 的 genintake 已存在，缺的是 intake→选版→deliver 的一键串（可分两拍带人工闸） |
-| R46-F17 | 工具 | 已复核 | 挂起 | 编排层零并发零续跑：run.py grep Popen/ThreadPool/ProcessPool/multipr… | 计划：跨资产层先并行（多资产 deliver 起 N 个 run.py 进程即得，零改码）；资产内 split/glb 两 gate 并行是一处安全改动；--resume=跳过 _fresh 判据成立的现存报告 |
-| R46-F18 | 流程 | 已复核 | 挂起 | 阶段三真源、run.py 纯读端：说明.md 手写指针 / asset.json files.stage / 生成侧… | 计划：run.py 加 stage 写入口（内部调 manifest --stage + 可选同步改说明.md 指针行）；半阶段口径先定（002 §S3.5 有实义无槽位） |
-| R46-F19 | 工具 | 已复核 | 挂起 | deliver 崩中间步不能只重跑失败步：每步崩即 return 2 且上游已算完的 probe 报告被 _fres… | 计划：加 --from-step（前置=检查已有报告新鲜而非删除）；死 rc 分支删除或让 manifest 真用 1 表『半固化』 |
-| R46-F21 | 工具 | 已复核 | 挂起 | vs R15-F1/R43-F8 现状（恶化）：新增命令要动 4 处（add_parser/cmd_*/rigche… | 计划：按『产线阶段必有一等入口』补 4 条子命令（bindflow/rebind/uvpeek/packtex，raw 参数透传即可）；toollint 加规则：STAGE_DOCS 涉及的脚本 entry 不得为 None |
-| R46-F24 | 工具 | 已复核 | 挂起 | 双测试入口不是一个集合、结论相反：run.py selftest（逐文件子进程，cwd 钉主仓根）实测 124/12… | 计划：统一入口：selftest 改 discover+子进程双轨并报差集；或 40 件 __main__ 型迁 unittest.TestCase（渐进，toollint 加『test_*.py 无 TestCase 且无 discover 可达』提醒） |
-| R46-F25 | 流程 | 已复核 | 挂起 | 工具仓 CI 连续红且短路跳回归：gh 实测 run 47680699230 toollint failure→do… | 计划：关键步挂 continue-on-error: true 或 needs 解耦（toollint 红不遮回归）；本地给 doctor 加『红项=CI 已红同因』对照提示；或干脆 pre-push hook 跑 selftest |
-| R46-F26 | 工具 | 已复核 | 挂起 | 闸门命令自身零测试：73 个 cmd_* 中 entrycheck（守 AGENTS≤70 行等红线 1 的机读守卫… | 计划：给 entry_check 补判据用例（行数闸/链接闭合各 1 条），doctor 步骤清单钉一条（防再出现 F25 式静默 skip） |
-| R46-F27 | 工具 | 已复核 | 挂起 | 绑定硬闸测文本不测判据：test_bind_gate.py:61-66 断言形态是 'GATE_REV = 2' i… | 计划：用 testdata/ 夹具给 bind_gate 补判据用例（每闸 1 过 1 不过共 8 条），文本钉保留当版本哨兵；『源码子串断言』计数进 toollint 提醒，防占比继续涨 |
-| R46-F28 | 工具 | 已复核 | 挂起 | vs R43-F5 现状（护栏生效但存量涨）：增量护栏=toollint 规则24 check_silent_bro… | 计划：规则24 扩半：status_scan/viewer_serve 两件的 return None/continue 型单独设更紧基线；SCAN_ERROR 出现时 run.py status 退出码改非 0（假黄旗升真红） |
-| R46-F29 | 文档 | 已复核 | 挂起 | vs R23-F5 现状（大幅好转后残余两洞）：412 条 finding 的 821 条 evidence 实测 … | 计划：行号漂移检测轻量版：check 时对 code 证据抓 def/标识符上下文（grep -n 首个非空行特征）报『行号疑似漂移』黄（不红，避免行级脆弱）；prune_evidence 补 2 条回归（可退/拒退） |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -207,9 +185,9 @@
 | 形变 | 4 | 1 |
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
-| 文档 | 74 | 16 |
-| 工具 | 319 | 67 |
-| 流程 | 42 | 20 |
+| 文档 | 73 | 15 |
+| 工具 | 297 | 54 |
+| 流程 | 34 | 13 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
