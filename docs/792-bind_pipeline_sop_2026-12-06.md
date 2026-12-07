@@ -15,8 +15,8 @@
 | **S1 素材** | 有 tripo 生成件 | `run.py where <path>` / `run.py gate` | 有无 asset.json | 素材清单 | 回生成端 |
 | **U1 绑定前检查** | 已有 asset.json | `s3gate --bind-intent bind` → `rigfit` → `splitgate` → `texprobe` | 白模 `PASS/PASS_WITH_LIMITS/BLOCKED`；拆件 `SPLIT_PASS/SPLIT_FAIL`；贴图 `OK/MISSING` | 分件 blend + `checks.s3gate` 证据 | 白模 BLOCKED → 回生成端；拆件 FAIL → 按 1003 两条理由重拆；贴图 MISSING → 先补贴图 |
 | **U2 绑骨** | U1 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 U1（拓扑错，绑了也白绑） |
-| **U2 绑权** | U2 绑骨完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` | 隔离后 n>0 且 cover≥0.9；LEAK<10% | 权重 | 骨偏 → 重排骨；真缺 → 回生成端 |
-| **U3/U4 动作** | U2 绑权通过 | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
+| **U2 绑权** | U2 绑骨完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` → `bindgate --clip-check 1 --register` | 隔离后 n>0 且 cover≥0.9；LEAK<10%；**动作烟测已跑**（G6 p99.9 / G8 clip 不 FAIL） | 权重 + `checks.bindgate` | 骨偏 → 重排骨；真缺 → 回生成端 |
+| **U3/U4 动作** | U2 绑权通过 **且动作烟测已跑** | `run.py walkgen` → `run.py playback` → `run.py limits` | 膝/肘在限位内、落盘误差 ≤1mm | walk_cycle | 骨长改过就必须重做落地 |
 | **S6 交付** | U3/U4 通过 | `run.py deliver --poses` + `run.py shots` | glb_gate PASS + 图能看（791） | GLB + 连拍 | 图不过回到 U2 绑权 / U3-U4 动作 |
 
 **不许跳阶段。** 本轮三次教训都来自跳阶段：拆件没过就绑（权重只能跨骨分食）、骨长错了就做动作（脚插地）、权重没隔离就判缺件（镜像出第三条腿）。

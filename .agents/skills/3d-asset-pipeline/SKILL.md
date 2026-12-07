@@ -54,6 +54,10 @@ agent_created: true
 | 网页导出件改名归档、四处引用同步（UV 件/贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
 | 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；**拆完按件导出成独立单网格件时，每件仍可走 S4a**，只有单文件多 part 才不展 UV） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
+| 分件头件落回身体、核对头大小与**头发重合**（只比轮廓无区分度，要看发色掩膜） | U1 绑前对位 | [head-hair-fit](references/head-hair-fit.md) |
+| **分件头身分别生成**（U1c）、头件要落回身体：锚点→海选→反推缩放/位移→复测逐行（**别手调 SCALE/HSCALE**） | **U1c 分件对位** | [head-align-search](references/head-align-search.md) |
+| **两件要接成一体**（焊颈、接袖、接裙）：找开口环→配对→桥接→新增非流形/环残留开口复测（**必须显式给锚点环，自动配对在原始网格上不稳**） | **U1d 分件装配** | [u1d-part-join](references/u1d-part-join.md) |
+| **手上没有 OBJ / 只有截图 / 要在手机上做第一次粗对位**：四张同机位 plate + 立绘垫底 → 拖出 `s/DX/DY/DZ` → 导坐标卡（给 GUI 或人用） | **U1c 图版工牌** | [align-workbench](references/align-workbench.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |

@@ -60,6 +60,23 @@
 材质数改成 `G3m` 只记账；`parts_with_uv < 2` 或全无 UV → SKIP。
 `SPLIT_GATE_REV` 1→2，旧读数（rev1）按材质判，不可与新读数直接比。
 
+## 二点六、rev3（2026-12-07）：G4 由「名字命中」换成「有效眼件 / 画眼 WARN」
+
+同一种病在 G4 上重演：旧 G4 只在件名里找 `eye/iris/pupil/eyelid/lash/brow` + `_L/_R`。
+丛雨拆成 48 件后 G1/G2/G3/G6 全过，只剩 G4；往同一份 blend 里塞两张 **4 顶点、无 UV、
+无材质、无权重**的空平面并命名 `eye_L/eye_R`，`SPLIT_FAIL` 当场变 `SPLIT_PASS`——
+**名字能骗过闸**，而 `eyeprobe` 的真实读数是 `EYE_PAINTED_NO_ISLAND`（眼带 100% 脸件、UV 摊满）。
+
+rev3 判法：
+
+- 眼件 L/R 各至少一件，且**有 UV 且带材质或权重** → 过；
+- 有眼件但无 UV / 无材质且无权重 → `ERROR`（空壳，名字不算件）；
+- 只有单侧 → `ERROR`；
+- 一件眼件都没有 → `WARN` `EYE_PAINTED_NO_ISLAND`，**不拦交付形态**，开合/表情交 `eyeprobe` + S5 观感；
+- G1 已红时仍降 `INFO` + `cause: G1`。
+
+`SPLIT_GATE_REV` 2→3；退出码 0 包含画眼 WARN。实测三例见 [docs/1099](1099-split_gate_g4_eyes_2026-12-07.md)。
+
 ## 三、绑定文档归位
 
 | 原位置（生成侧） | 现位置（绑定侧） | 生成侧 |

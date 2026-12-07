@@ -28,7 +28,7 @@ blender -b <拆件.blend> -P _rigcheck/papers/part_sweep.py -- \
 `frame` 必须走 `(-d).to_track_quat("-Z","Y")`；改 shotlib 等于同时改所有出图脚本。
 单测：`python3 _rigcheck/test_shotlib.py`（纯 numpy，不需要 bpy）。
 
-**每张图都要能自证来历（2026-12-07 起）**：`tpose_shot` / `silhouette_regress` / `part_sweep` / `bind_views`
+**每张图都要能自证来历（2026-12-07 起）**：`bind_views`（含 `--preset tpose`） / `silhouette_regress` / `part_sweep`
 出图时会在 `<outdir>/manifest.json` 记下 `file/sha/pix/bytes/tool/tool_rev/blend{path,sha}/cam{ortho_scale,loc,rot}/view/pose/res`。
 拿到一摞图先体检，再谈好不好看：
 
@@ -167,7 +167,7 @@ python3 _rigcheck/postbind_suite.py --blend <绑定件.blend> \
 | `response` | 提示 | 该跟的骨跟没跟上（OWNER_OFF/RIGID/CLASS_HINT） | 权重按件重绑 |
 | `limits` | 提示 | clip 关节角合规/同相/拉长 | 回动作（`anim_walkgen`） |
 | `playback` | 提示 | clip 能不能播（slot/曲线） | 回动作绑定 |
-| `tpose_shot` | 提示 | 真 T 姿出图（清 basis+全静音+整链对齐） | 人眼看图 |
+| `bind_views --preset tpose` | 提示 | 真 T 姿出图（清 basis+全静音+整链对齐） | 人眼看图 |
 | `silhouette` | 致命（给了源才跑） | 源 OBJ 截图回归：rest↔源、T↔源、对称 | 形变没收回 → 切袖缝/重绑 |
 
 - `--quick`：只跑 `splitgate / bindgate / weights`（改权重时 30 秒级）；
