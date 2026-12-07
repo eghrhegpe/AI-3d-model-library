@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->424<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->425<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -461,7 +461,7 @@
 | [`1117-spring_multichain_collider_2026-12-07.md`](1117-spring_multichain_collider_2026-12-07.md) | 在同一 head 下加第二条链，第一条链垂落 **Δ=0.000 mm**（无 collider 时链间不耦合）；inside 球 collider **真生效**（末帧 8/8 关节留在球内，对照件全程在球外），… | 证据 | 本机实跑 `.work/t5_spring_multi_2026-12-07/`（2026-12-07，承接 `docs/1114` 最小件） | 2026-12-07 收口；实验件与脚本在 `.work`，不入库 |
 | [`1118-unicorn_spring_access_2026-12-07.md`](1118-unicorn_spring_access_2026-12-07.md) | 独角兽常服件**骨架在、VRM 1.0 能导出、spring 链能摆**；但导出后 humanoid 链（`hips.001→spine→head.001`）与变形链（`DEF-spine…006→SPR-hair`）**并行不共祖**，转 humanoid head 链位移 **0.000 mm**，… | 证据 | 本机实跑 `.work/t5_unicorn_spring_2026-12-07/`（2026-12-07，源件 `.work/unicorn_bind_4k_2026-12-07/stageB.blend`，只读） | 2026-12-07 收口；原资产未改（mtime 未变），实验件在 `.work`，不入库 |
 | [`1119-md_dangling_survey_2026-12-07.md`](1119-md_dangling_survey_2026-12-07.md) | `status.json` 的 72 条 `md_dangling` 不是 72 个坏链，按「能不能解析到盘上」拆成四类，**只有 30 条是文件真不在了**。 | 证据 | `python3 _rigcheck/run.py status` → `status.json.md_dangling`；分类脚本按「三个资产根下 72 个服装目录逐个 stat」实测判定 | 2026-12-07 已执行（能解析的改写法、件已清理的标 `dangling-ok`；`md_dangling` 87 → 0，见末节补记） |
-| [`1120-shell_list_audit_and_slice_2026-12-07.md`](1120-shell_list_audit_and_slice_2026-12-07.md) | 壳清单 65 行的面数/顶点/UV岛/开边/非流形/尺寸/质心与源 OBJ **65/65 对得上、29,807 面守恒**；但 **Sxx 序号在 10 组面数并列（22 壳）上不唯一**，已给每行加“稳定键”，并新增按稳定键找壳的切片工具；9 组切片 P1 通过，P5 有三组按原 1% 口径不过。 | 现役 | 2026-12-07 承接 `docs/1112` §十四；用户打开飞书「壳清单」说“继续推进” | 切片工具、清单核账、P6 分色四视图已跑；壳清单已回写稳定键/镜像配对/说明；组指纹 P5 已填实测 |
+| [`1120-shell_list_audit_and_slice_2026-12-07.md`](1120-shell_list_audit_and_slice_2026-12-07.md) | 壳清单 65 行的面数/顶点/UV岛/开边/非流形/尺寸/质心与源 OBJ **65/65 对得上、29,807 面守恒**；但 **Sxx 序号在 10 组面数并列（22 壳）上不唯一**，已给每行加“稳定键”，并新增按稳定键找壳的切片工具；9 组切片 P1 通过，P5 有三组按原 1% 口径不过。 | 现役 | 2026-12-07 承接 `docs/1112` §十四；用户打开飞书「壳清单」说“继续推进” | 切片工具、清单核账、P6 分色四视图、组级 pack/scale 试跑已跑；壳清单已回写稳定键/镜像配对/说明；组指纹 P5 已填实测 |
 | **合计** | 408 篇 | 现役 194 · 证据 212 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=408 -->
 <!-- /auto -->
@@ -487,7 +487,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->424<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->425<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
