@@ -51,7 +51,7 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 
 - `python3 _rigcheck/run.py viewselfcheck --shots <dir> [--json out] [--strict]`
 - `python3 _rigcheck/shot_base.py accept --shots <dir> --name <n> --selfcheck`：**自洽不过就不许冻结**（基线里不该存一份“四视图互相矛盾”的截图）
-- `python3 _rigcheck/shot_base.py check --shots <dir> --name <n> --selfcheck`：同帧判定之外再加跨视角判定，`fail` → rc=1、`untested` → rc=2
+- `python3 _rigcheck/shot_base.py accept|check --shots <dir> --name <n>`：**默认**先跑跨视角自洽（`fail` → rc=1、`untested`/歧义 → rc=2）；视图不齐或要单机位快判时显式 `--no-selfcheck` 跳过
 
 自动认视角：文件名 `*_front/_back/_left/_right/_side/_q34.png`；`side` 归 `right`。
 
