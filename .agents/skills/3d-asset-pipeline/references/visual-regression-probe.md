@@ -1,7 +1,7 @@
 # 视觉变更检测（候选）· 改前 / 改后同帧对比
 
 > **状态：候选，未固化（12-07 已有报告 CLI，仍未达固化条件）。**
-> 报告入口：`_rigcheck/shot_diff.py`（`run.py shotdiff`）——同帧前提 + `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`，可选分区 Laplacian；**只报不判、rc=3 只表示不同帧**。
+> 报告入口：`_rigcheck/shot_diff.py`（`run.py shotdiff`）——同帧前提 + `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`，可选分区 Laplacian 与 `--heatmap` 差异红图；**只报不判、rc=3 只表示不同帧**。
 > 它仍没有 `doctor` 闸门、没有绝对阈值，也还没走完 §六 的两件资产 × 两轮同帧对比。
 > 定性写作「候选流程」：命令要真实存在，`uv_peek` / `glb_texture_peek` / S5 目视清单仍是各自的判据。
 > 只有按 §六 跑过至少两件真实资产、两轮同帧对比并确认口径稳定后，才讨论是否升级为正式卡。
@@ -65,6 +65,7 @@ S4a 的读数看不到重烘后的脸，S5b 的清单又还没到。**这张卡�
 | `silhouette_iou` | 前景轮廓 IoU | 只判“是不是同一帧 / 轮廓有没有动”，不判贴图好坏 |
 | `region_laplacian_ratio` | 分区 Laplacian 响应（新 / 旧），无量纲 | 有稳定 mask 才做；只做同帧相对比较，不设绝对阈值 |
 | `max_abs_diff` / `hot_bbox` | 单点最大差（0–255）与超阈值像素包围盒 | 面积读数看不见 1px 裂缝；这两个只指「有没有单点大差、落在哪」，不判撕裂 |
+| `--heatmap out.png` | 差异红图：红=超线，黄=可见未超线，底图压暗 35% | 给人看的定位图；红图像素与 `hot_px` 同源，不是新判据 |
 | `hue_hist_shift` | 眼 / 皮肤等分区的色相分布位移 | 有稳定 mask 才做；没有就标 `未测` |
 
 **口径 PK（12-07，`papers/shot_diff_pk.py`）**：同一实拍对派生 移1px / 移2px / σ=1 噪声 / 1px 裂缝，并列跑
@@ -73,7 +74,8 @@ shot_diff、朴素 numpy、ImageMagick AE/RMSE/PSNR（表见脚本 `--md` 输出
 - 移 2px：IM 照样给 RMSE 8.74 / PSNR 29.3、AE 74.4%，**不报警**；shot_diff 转 `INVALID_FRAME`、不出数。
 - σ=1 噪声：裸 AE 报 96.1%「全图都变了」；shot_diff `over32` 0.750%（基线 0.749%）几乎不动。
 - 1px 裂缝：面积 +0.01%、`max` 与基线同为 137（没升），只有 `hot_bbox` 从 y≤334 伸到 y≤612。
-  细裂缝靠 `pose_proof --diff 1` 的红图看，不靠面积/max 数。
+  数字抓不住的部分交给 `--heatmap`：60px 竖线在 6× 放大下是一条连续红线（红图像素 = `hot_px` 4834），
+  Blender 侧撕裂仍用 `pose_proof --diff 1`。
 - 移 1px（门槛内）：AE 61.5% 但 `over32` 0.888% vs 0.749%、IoU 0.959——判同帧是**设计**；要更严就把
   `--same-frame-px` 调到 0，但抗锯齿边缘会开始误判。
 
