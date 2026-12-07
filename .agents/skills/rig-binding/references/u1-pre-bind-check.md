@@ -9,6 +9,25 @@
 
 **本表不写数值。** 阈值一律以 `python3 _rigcheck/run.py spec` 的输出为准——那是从脚本 AST 读出来的当前常量，改代码当天就跟着变；手抄在表里的数会在下一个 commit 变成假话（`docs/794` 就是这么发现 `splitgate` 阈值被复述了四遍）。
 
+## U1 就能用的出图底座（`shotlib`）
+
+拆件跑完 `splitgate` 只是**数字**过；切得对不对（这件到底是外套还是头发、袖子和前襟是不是同壳）
+必须逐件看。这一步在 U1 就该做，别留到 U2 才发现拿错件：
+
+```bash
+blender -b <拆件.blend> -P _rigcheck/papers/part_sweep.py -- \
+    --out shots/u1parts [--only coat,hair] [--min-verts 50] [--label 0]
+```
+
+- 产物 `p<NN>_<件名>_{rest,pose}.png` + `sheet_*.png` + `index.json`（件名/顶点/主导骨/p95/R）；
+- `--only` 按件名前缀过滤，`--from-json <bindgate.json>` 只扫闸门报过的件；
+- 同一件在 U1 和 U2 看到的名字/主导骨要一致，**不一致就是拆件切错了**，回 `part_split`。
+
+出图公共件（相机取景/清 basis/世界朝向对齐/白模剪影/拼图）都在 `_rigcheck/shotlib.py`，
+**不要在 papers 里再写第二份相机代码**——`(pi/2,0,pi)` 手写欧拉角会把图渲成躺着的，
+`frame` 必须走 `(-d).to_track_quat("-Z","Y")`；改 shotlib 等于同时改所有出图脚本。
+单测：`python3 _rigcheck/test_shotlib.py`（8 项，纯 numpy，不需要 bpy）。
+
 ## U1 不是「拆件验收」的别名
 
 拆件是其中一件。U1 问的是**「这份东西能不能进绑定」**，所以是四件事，按下面的顺序跑：

@@ -1060,3 +1060,26 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 ```
 
 读数存档：`papers/voxelbind_ab_{base,voxel}_{sweep,gate}.json` + `voxelbind_ab_voxel_stats.json`。
+
+## 六点十八 · 出图底座抽共享（2026-12-07）
+
+四处出图脚本（`tpose_shot` / `silhouette_regress` / `part_sweep` / `bind_views`）各写一套相机、
+清 basis、世界朝向对齐、白模剪影、拼图，反复踩同一批坑，只有一处留了注释。抽成
+`_rigcheck/shotlib.py`（唯一实现，papers 里不再写第二份相机）：
+
+| 坑 | 现在在哪 |
+|---|---|
+| 存盘件留着上一轮姿势，只静音不清 basis → 渲出旧姿势 | `clear_basis()` |
+| 手写 `(pi/2,0,pi)` 欧拉角 → 图躺着 | `fit()`（`(-d).to_track_quat("-Z","Y")`） |
+| rest/pose 分开取景，位移被缩放骗 | `fit()` 传并集 bbox |
+| 剪影没开 `film_transparent` / 用错 alpha 阈 | `shot_mask()` |
+| 源 OBJ 绕世界原点转 → 公转出画 | `align` 绕自身 bbox 中心（`papers/silhouette_regress.py`） |
+
+顺带修掉一处**不确定**：源 OBJ 的四向自对齐原来取「IoU 最大」，90° 与 270° 常年差在
+千分位（0.7298 vs 0.7316），谁赢会决定 `sym_src_t` 读数（0.6967 与 0.7267 的差别），
+现改为「差 <0.002 视为打平、取小角度」，同一份件两次跑读数不再翻。
+
+判据单测：`_rigcheck/test_shotlib.py`（8 项，纯 numpy，系统 python 直接跑）。
+回归：同一 `luhua_coat3.fix.blend` 重跑，`REST_IOU` 0.7009→0.7006、`T_IOU` 0.7318→0.7298
+（逐点采样从 `data.vertices` 换成 evaluated 网格带来的千分位差），判词不变 `FAIL REST_IOU T_IOU`；
+`postbind_suite` 九阶段判词与抽之前一致，`silhouette` 阶段 21.9s→17.0s。
