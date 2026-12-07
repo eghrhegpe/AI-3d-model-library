@@ -190,3 +190,24 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 **复检**（清理后重拆 → 契约只报告）：`zero_area 0 件`，只剩 `WARN islands`——就是那两块贴面的小件（1.33 mm² @0.46 mm、0.337 mm² @1.23 mm），判定不变。
 
 **结论**：zero_area 的红线现在建在干净基线上——入口清掉了继承来的退化，拆件本身不造新面；此后任何零面积面出现都是真回归，可以放心从 `--report-only` 切到拦截。
+
+### 切线：zero_area 首次真正阻断（负向用例在前）
+
+**本轮只拦 `zero_area`**（`--block zero_area`）：transforms / material 虽然在四件上全 0，但这轮只验证"拦截路径通不通"，两项仍留 report 档，下一轮再开。已在 `bind_flow` 段 1.2 写死 `--block zero_area`，避免以后有人以为它们已经在拦。
+
+**负向用例（红线带电的证据）**
+
+在清理后的 `01_parts` 副本里注入一个三共线顶点面（`(0.100,0.5,1.0)/(0.101,…)/(0.102,…)`，零面积），跑契约：
+
+| 用例 | 退出码 | 判词 |
+|---|---|---|
+| **注入退化面 + critical** | **1** | `FAIL zero_area`（点名 other_01） |
+| 注入退化面 + `--report-only` | **0** | `FAIL zero_area（只报告）` |
+| 丛雨（入口清理后重拆） | **0** | `WARN islands` |
+| 芳乃（合并单体） | **0** | `OK` |
+
+第二行是关键语义：**report-only 下判词可以是 FAIL 但 rc=0**。下游若解析 verdict，必须以 rc 为准，别把 report-only 的 FAIL 当阻断，也别把 rc=0 当"检测通过"。
+
+**调用侧确认**：`bind_flow._run_split_contract()` 走 `bpy.app.binary_path -b … --python-exit-code 1`，异常兜底与脚本内 `SystemExit(1)` 双保险。实测挂载点：`BAD → rc 1 / critical ['zero_area']`、`OK → rc 0 / WARN islands`；`bind_flow` 在 rc≠0 时打印"拒绝进绑定"并 `return 1`。
+
+**缓存确认**：契约读的是本轮刚产出的 `parts_path`（同一 `work` 目录、manifest 里带 `sha256` 与 `01_parts_contract.json` 路径），不是旧产物。
