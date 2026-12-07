@@ -187,3 +187,37 @@ DeepSeek_Reset 实跑：
 1. 异常必须走显式 `sys.exit(code)`；background 下未捕获异常默认仍退 0，`--python-exit-code` 还必须放在 `-P` 之前。
 2. 每个阶段正常跑完打固定标记（如 `__BIND_STAGE__=weights`）；调用方只认标记，有输出无标记判执行错误。
 3. `except` 只捕已知可恢复异常，未知异常一律上抛；宽泛 `except Exception: pass/continue` 就是静默绿。
+
+## 九、v3 全链路 A/B：只翻了 contract 一环（2026-12-07）
+
+同参数跑 12 环（非 --quick），源件 vs 修复件 v3：
+
+| 环 | 源件 | v3 |
+| --- | --- | --- |
+| splitgate | FAIL | FAIL（同：UV 重叠 62,298 格，原模固有） |
+| bindgate | OK | OK |
+| partgap | OK | OK |
+| **contract** | **FAIL（rc 20）** | **OK（rc 0）** |
+| weights / audit / limits | OK | OK |
+| response / playback | USAGE（无 clip） | USAGE |
+| tpose_shot / shot_audit | OK | OK |
+| priority | FAIL | FAIL（同：S0 骨架问题，原模固有） |
+
+形变与权重专项：
+
+- **无飞点**：两件「离世界原点 <1mm 的顶点数」逐件相同；「零权重顶点数」也逐件相同。
+- **无权重漂移**：按坐标配对比较每顶点权重和，最大差 0.009（GoldButton_01 一处，来自重复坐标配错对，不是真漂移）。
+- **极端姿势 0 像素差**：`mixamorig:LeftUpLeg` 抬 60°（并切 `pose_position=POSE`），正视图轮廓 alpha 像素 75,642 vs 75,642，**diff 0**；
+  裙摆/腰部无撕裂、无拉向原点（`pose_fixed_leg60.png`）。
+- **tpose 出图**：RGB 差异 0.05% 像素（305/630k，最大 62/255），集中在边缘 AA。
+
+一个要记账的副作用：脚本清游离边时连带清掉了**游离顶点**——GoldButton 每件 514→482（−32）、Skirt_Vellum 3694→3686。
+这些顶点没有任何面/边，带权重但从不参与形变与渲染，删掉无影响；组权重总量因此下降（如 `Body` 的 Head −9.0）
+是这批游离顶点贡献的，不是蒙皮变化。
+
+## 十、流水线定位：前置清洗，不进闸门
+
+- **Gate 只读**：`asset_contract` 永不改几何，只报 rc；
+- **Fix 显式**：`fix_tiny_islands.py` 只在「Tripo 出件之后、绑定之前」跑，产物 v_fixed 再去接 Rigify 与 postbind；
+- 绑定后不修：哪怕不并点，也有极小概率扰动已经算好的权重/姿态（本轮实测是 0 差异，但不能把 0 当成永久保证）；
+- 绑定前修的好处：几何干净后权重计算与导出更稳，contract 环能长期保持绿，不会退化成「每次跑都红、每次都要人手动修」。
