@@ -400,3 +400,25 @@ for pb in arm.pose.bones:
 - 实测：清理后 `rc_class=ok`；原始 blend `rc_class=asset_fail`。
 - stderr 解析现在只存在于 `gate_rc.classify()` 内部（这一个函数），下游一律读字段：`verdict_of` 走 `gate_rc.label()`，绑流读 `rc_class`，manifest 落 `rc_class`。
 - `geom_sha256` 的确定性前提已写进函数 docstring：6 位小数舍入与件名排序在当前 Blender 版本内稳定；跨大版本摘要漂移时先核这两条，再判"派生不确定"。
+
+### rc_class 字段的合法值护栏 + 回退路径带电（2026-07 收尾）
+
+**合法值集合**（`gate_rc.LEGAL`）：`ok` / `asset_fail` / `infra_crash` / `usage_error` / `timeout` / `ok_report_only`。
+
+`gate_rc.resolve(manifest, rc, log)` 的三条路径：
+1. 字段存在且在 LEGAL 内 → 直接用；
+2. 字段缺失 → 回退 `classify(rc, log)`（**必须带日志**，否则 rc=2 会被判成 usage_error）；
+3. 字段存在但值非法 → 抛 `ValueError`，**不透传**（防旧代码/并行会话写入的污染字符串被下游当成真值）。
+
+`bind_flow` 已改走 `resolve()`，不再自己拼 rc_class。
+
+**回退路径的负向用例**（`t_rc_resolve`，7 条 + 4 条非法值）：
+- `{}` + rc=2 + Traceback → `infra_crash`（回退判崩溃）
+- `{}` + rc=2 + `usage:` → `usage_error`（回退判用法错误）
+- `{}` + rc=97 / 137 → `infra_crash`
+- `{"rc_class": "ok/timeout/ok_report_only"}` → 原样采用
+- `{"rc_class": "FAIL"/""/"crash"/"ok "}` → `ValueError`
+
+这条用例的意义和 zero_area 的负向用例一致：字段永远都在时，回退分支就是死代码；只有构造"字段被删"的 manifest，才能证明回退真的带电。静态层现为 5 项，5/5 PASS。
+
+**实跑复核**：清理后 `rc_class=ok`、原始 blend `rc_class=asset_fail`，字段贯通未破。
