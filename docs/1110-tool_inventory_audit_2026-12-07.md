@@ -75,3 +75,13 @@
 实测（1400×900，deep link `?tab=tools`）：429 行全表、搜 `bind` 剩 23 行、点「形变 32」剩 32 行，与 016 数字一致。读数仍由 `run.py table --write` 供给，页面不落盘、不缓存。
 
 已知遗留：页签用的是 016 的快照，docs 变了要重跑 `table --write` 再刷新；控制台首页缩略图有一批 404（`reports/shots_*` 中文目录名在 HTTP 里被双重转义成 `%!E(MISSING)`），是既有问题，不在本轮范围。
+
+### 补记二：资产卡 404——上一段的判断是错的
+
+上一段说「中文目录名在 HTTP 里被双重转义成 `%!E(MISSING)`」，**这个判断错了**。`%!E(MISSING)` 是 Go 风格的报错，出现在我这里只能有一个来源：我自己的日志行拿 `%` 去格式化了含 `%E5…` 的 URL。真实的 URL 是正常的百分号编码，中文立绘一直是 200。
+
+真因在前端：`app.js` 三处硬拼 `reports/shots_<stem>/<stem>_grid.png`，而 `reports/shots_*/` 里多数只剩 `<stem>_facing.json`（渲图落在 `reports/visual_proof/<组>/`），文件根本不存在 → 每张卡一个 404，再被 `onerror` 悄悄隐藏。**「隐藏」把这件事伪装成了「没图」**。
+
+修法（服务端出事实，前端不猜）：`_asset_thumb()` 按 shots 内 grid → shots 内 front → `visual_proof` 同名 grid 找，命中才给 URL，否则空串；`/api/status` 每件资产带 `thumb`。前端三处改用 `a.thumb`，抽屉再补 `a.art` 兜底。
+
+实测（18775 端口、1400×900）：首页图片 4xx/5xx 从 7 个降到 **0**；抽屉 12 件全部有图（11 张立绘 + 茉子 1 张渲图）；`test_viewer_thumb` 8/8，含「真仓 URL 落盘真存在」这条。提交：工具仓 `1464969`。
