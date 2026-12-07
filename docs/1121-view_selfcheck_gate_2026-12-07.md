@@ -242,3 +242,27 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 | 材质绑定 | `material` | 槽空 / index 越界 → 导出后无贴图 | 补槽或重指 index |
 
 `islands` 属"结构类但需人工判读"的附注档：0.337 mm² 贴面 1.23 mm 的那块判合法小件，故留 warning。
+
+### 三条护栏型小补（2026-12-07）
+
+**① 单位尺度挂进 transforms（同一 critical 档的第二条子检查）**
+`abs(scene.unit_settings.scale_length - 1.0) > 1e-6` 即报 `UNIT_SCALE`。动机：obj.scale 全 1 但 scene 带 0.01（厘米存成米）时，`remove_doubles` 间距、dist 阈值、碰撞壳尺寸全在错空间执行，且脚本静默 exit 0 —— 与"恒 0 假阴性"同类风险。负向：`parts_unit.blend`（只改 scale_length=0.01）→ rc=**1**、`FAIL UNIT_SCALE scene.scale_length=0.01`；obj.scale 仍全 1，证明它是独立捕获路径。
+
+**② 阻断日志区分均匀/非均匀缩放**
+TRANSFORMS 行末尾加 `【均匀】/【非均匀】`（判据：三轴 |s| 的 (max−min)/max > 1e-3）。非均匀附注"apply 后还需复查骨骼继承链剪切"——Blender 骨骼 Inherit Scale=Full 下，非均匀缩放 + 子骨骼局部旋转会重新引入剪切，Fix Shear 只能处理一部分；VRM 对 Root 旋转/缩放有默认值硬要求。实测 `scale=[1.1,1.0,1.0]` 标【非均匀】，修复成本与均匀缩放不同，日志直接可判。
+
+**③ islands 从"全量列出"改"基线增量"**
+`--baseline <json>`：首次运行写基线（按件 `islands` + `min_area_mm2`），之后只在**岛数变多**或**最小岛面积缩小 20%+** 时报 `NEW`。`bind_flow` 自动传 `work/01_parts_islands_baseline.json`，并把新增数写进 manifest 的 `new_islands`。**不改 rc 语义**：新增孤岛仍只记 WARN 计数，不阻断。
+验证：`parts_clean.blend` 建基线（3 件有岛）→ 注入一个悬空 4.5 mm² 三角 → 同一基线跑出 `NEW other_01 岛数变多：岛 4（基线 3）`，manifest `new_islands=1`、rc 仍 0。
+
+**四件回归（新逻辑下）**
+
+| 资产 | 跑的文件 | rc | 判词 | new_islands |
+|---|---|---|---|---|
+| 丛雨 | 清理后 `01_parts`（46 件） | 0 | WARN islands | 0 |
+| 丛雨 | 原始 `congyu_tpose_p2_bind.blend` | **1** | FAIL zero_area（arm_L_01/arm_R_01/foot_L_01 各 1 面） | 0 |
+| 茉子 | 绑定态合并单体 | 0 | OK | 0 |
+| 芳乃 | 绑定态合并单体 | 0 | OK | 0 |
+| 小春 | 绑定态合并单体 | 0 | OK | 0 |
+
+原始 blend 那行 rc=1 不是误判：入口清理在 `part_split` 里，原始绑定产物本就带 `00_src` 遗留的 3 个零面积面；契约挂在**拆件出口**，看到的是清理后的 46 件。若有人把契约直接指向原始绑定 blend，它正确地拦下来——这正好是"红线带电"的一个真实样本。
