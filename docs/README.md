@@ -485,8 +485,9 @@
 | [`1140-repack_gain_and_split_atlas_2026-12-07.md`](1140-repack_gain_and_split_atlas_2026-12-07.md) | 把「UV 重打包」的收益算成数，结果反直觉——**图集利用率只有 9.96%，但 48 个岛的短边已经接近 sqrt(面积)，长宽比几乎没有油水**，光重排最多 +1.1~1.4 倍；真正被锁死的是「texel 预算被其他部件吃掉」。… | 现役（替代 1139 §五 的路径排序） | 用户要求「跑路径 1 的量化，并说清生效前提」 | 2026-12-07 建 |
 | [`1141-a2_quantified_acceptance_2026-12-07.md`](1141-a2_quantified_acceptance_2026-12-07.md) | 按 A′（hair 独占图集 + 并碎岛）把数算到可验收的粒度：**pack 效率 0.70 时缩放 k=2.650（不是理论 3.16）**，拆集后 2K 下 43/48 过 16px；… | 现役 | 用户拍板「合并 5 碎岛，直接上 A′」 | 2026-12-07 建；方案参数确定，几何执行待做 |
 | [`1142-a2_pack_bake_run_2026-12-07.md`](1142-a2_pack_bake_run_2026-12-07.md) | 用 Blender 真跑 A′——`pack_islands(rotate, margin 0.004)` 后**实测 43/48 岛短边 ≥16px（2K）**，5 个碎岛 3.8–9.3px（与我 2.650 的解析估算吻合）；… | 现役 | 用户拍板执行 A′ 四步 | 2026-12-07 建；pack/bake 完成，渲染待修 |
-| **合计** | 431 篇 | 现役 212 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=431 -->
+| [`1143-asset_source_confirmation_2026-12-07.md`](1143-asset_source_confirmation_2026-12-07.md) | `rigcheck-assets/战舰少女-独角兽/常服/` 下有三套生成源（p2、h3.1、混元3d-3.1）。**当前 stageA/stageB 与 W0 全部指向 p2（tripo3d-p2 / 贴图生成 4Kpbr）**，不是 h3.1；h3.1 是 143 万面的高精度 GLB，未参与绑定。 | 现役（口径澄清） | 用户质疑「资产正确吗，h3.1 还是 p2」 | 2026-12-07 建 |
+| **合计** | 432 篇 | 现役 212 · 证据 215 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=432 -->
 <!-- /auto -->
 
 ## 按用途读
