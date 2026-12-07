@@ -8,7 +8,7 @@
 ## 口径
 
 - 资产：`upstream/DeepSeek_Reset_4K_Lite/.../DeepSeek_Reset_4K_Lite.blend`，Hair 4,600 顶点。
-- **该资产 Hair 的 Armature 修改器 `show_viewport=False`**，实际形变走 Geometry Nodes（+Solidify 4,600→9,200）。
+- **该资产 Hair 的 Armature 修改器 `show_viewport=False`、`show_render=False`**，头发在工程里是静态的（GN 只有光照方向，不负责形变；Solidify 把 4,600 变 9,200）。
   所以读数不用 depsgraph，直接按权重算 LBS：`T = pose.matrix @ rest.matrix⁻¹`，
   顶点先换到骨架空间再回世界（Hair 对象自带缩放，直接用局部坐标会全错）。
 - 姿势前必须 `arm.data.pose_position = "POSE"`——该工程以 REST 打开（RESET 状态），不切回 POSE 怎么摆都不动。

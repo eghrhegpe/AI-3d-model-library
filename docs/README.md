@@ -456,8 +456,9 @@
 | [`1112-component_texture_methods_2026-12-07.md`](1112-component_texture_methods_2026-12-07.md) | **没有一种方法能贴好所有组件**——先把组件拆到语义组、量组件级 UV 读数，再按「组件类型 × 形态」选法；本表把 CXP 第 5 步的方法层借过来（不拷脚本），落成判据表 + 一件真资产的 2–3 天试跑单。 | 现役 | 2026-12-07 承接 `docs/1108` T3；方法层取自 `_external_repos/cxp-character-forge/references/component-texturing.md`（`db9f7a2`，无 LICENSE，只借方法，见 `docs/735`） | 2026-12-07 表与试跑单已落；**D1 双路实测已跑**（壳拆 65 件 / 岛带切头 70 岛；重打包 ×7、Smart UV 禁用），Tripo 四组待积分 |
 | [`1113-hair_follow_conditions_2026-12-07.md`](1113-hair_follow_conditions_2026-12-07.md) | **「整头硬挂」和「分层给骨」到 yaw90 / pitch45 / roll45 仍全部 PASS（11/11）；「逐点硬切」yaw45 就炸到 16.9×；现状 base 在对头姿态里 0/8 通过——迟滞且已失真。** | 现役 | 2026-12-07 用户「试试看，不过这次更重要的是看看什么情况下成立，某种意义上得穷举可能性了」→ DeepSeek 娘 Hair 权重 Head 58% / Spine2 29% / Spine1 12% | **8×11 矩阵完成**（含 yaw90/pitch45/roll45），并在副本里落 hn 权重 + 打开 Hair 骨骼修改器做了真形变渲染；源工程未改；原始读数 `weight_deepseek/sweep.json`，LBS 对比图 3 张 |
 | [`1114-vrm_springbone_feasibility_2026-12-07.md`](1114-vrm_springbone_feasibility_2026-12-07.md) | T5 最小验证收口——VRM SpringBone 在 node 无头 runtime 真算（解析层 + 运行时两层证据、三组对照、跨件复算），Blender 5.2.5 + addon 4.10.5 出件闭环打通；Houdini 本机无运行时，未验证。 | 证据 | 本机实跑 `.work/t5_springbone_node_2026-12-07/report.md`、`.work/t5_blender_2026-12-07/report.md`（2026-12-07） | 2026-12-07 收口；结论只落本文；实验件与脚本在 `.work`，未入库 |
-| **合计** | 402 篇 | 现役 191 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=402 -->
+| [`1115-deepseek_deformer_enable_2026-12-07.md`](1115-deepseek_deformer_enable_2026-12-07.md) | **这套资产的 Hair / Skirt 骨骼修改器 viewport + render 全是关的，头发和裙摆本来就不跟骨架动——换权重看不见效果不是判据错，是"形变链没接上"；接上之后头发用 hn 直接对，裙子全 Hips 会把大腿漏出来，下摆按侧向补 0.5~0.9 大腿权重可把越界顶点从 375 降到个位数。** | 现役 | 2026-12-07 用户「试试看，如果 deepseek 娘得到的启示是这个的话」 | **已出真形变读数与渲染**（副本内改，源工程未动）；产物 `weight_deepseek/enable/` |
+| **合计** | 403 篇 | 现役 192 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=403 -->
 <!-- /auto -->
 
 ## 按用途读
