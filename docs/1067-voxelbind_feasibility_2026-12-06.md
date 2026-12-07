@@ -1142,3 +1142,20 @@ x 兜底优先级、复写守卫）。
 （`coat_01→DEF-shoulder.R`、`hand_L_01→DEF-palm.04.L`、`hand_L_02→DEF-pelvis.R`、
 `hand_R_01→DEF-palm.04.R`）；`test_weight_util` 8 项、`test_part_split` 26 项、
 `test_dominant` 10 项全过；`postbind_suite` 九阶段判词未变。
+
+### 附三：相机对象也只剩一处（2026-12-07）
+
+`shotlib.ortho` 原本自己 `bpy.data.cameras.new`，可仓里早有 `render_common.create_ortho_cam`
+与 `riglib.setup_ortho_camera` 两处正当实现（后者被 `limb_probe` / `pose_render` /
+`hilite_render` / `weight_probe` / `obj_facing` 用）。改成**委托** `render_common.create_ortho_cam`，
+`shotlib` 只负责"取景/摆位"这层，不再持有相机创建逻辑。
+
+`bind_views`（S6 四视那套多视角取景）也并进 shotlib：
+`_meshes → S.skinned`、`_pts → S.points_each`（foreach_get 全量）、`aim(view) → S.place_yaw_pitch`。
+`points_each` 顺手成为全仓最快的逐件世界坐标读法，`shotlib.points/bbox` 都从它来。
+
+**验证**：同一 `luhua_coat3.fix.blend`、同参数（`--preset arms --views front,side`）
+抽前/抽后逐像素比对 **max=0.0000 / mean=0.000000**（PNG md5 不同只因元数据），
+读数 `max 99.3mm / 21726v` 一字未变；`tpose_front/side` 同样 max=0.0000。
+`test_shotlib.py` 22 项（别的线又加了 `frame_span`/`edge_touch`/`regress_fails` 判据），
+复写守卫扩到 `bpy.data.cameras.new`。`run.py toollint` 400/400 覆盖、判词 OK。
