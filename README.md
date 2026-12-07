@@ -70,6 +70,11 @@ python _rigcheck/run.py status
 它们 clone 在本机 `upstream/` 下（`.gitignore` 已整目录排除，**不随本库分发**），只作对照与参考。
 逐条盘点、许可要点与「被哪些文档引用」的统计见 **[docs/735](docs/735-upstream_inventory_2026-12-02.md)**。
 
+> **2026-12-07 现状**：云主机上没有 `upstream/`（它从不进 git）。能拉到公开仓的已补在
+> 与主仓平级的 `../_external_repos/`（Charakuru / voxel-chibi-character / cxp-character-forge /
+> virea / arknights-character-console，只读不入库），阅读入口见该目录 `README.md`；
+> openagi 用本库 `docs/010`–`014` 代替，DeepSeek_Reset 无公开源。
+
 | 上游项目 | 是什么 | 对本项目的用处 | 许可（要点） |
 |---|---|---|---|
 | **openagi-tutorials** | OpenAGI 作者五支演示视频的文字底稿 | **参考最深**：已转录成本库 `docs/010`–`014`；「一体生成、分件上色」「UV 岛即部件」等原话来源 | 无 LICENSE，仅文字整理稿 |
@@ -179,7 +184,7 @@ rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4
 └─ <资产>/<服装>/绑定工作区（<生成线>）/ ← `.blend` 入 git（clone 即得）；glb 派生产物按需挂 Release / 从 blend 重建
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->377<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->412<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 

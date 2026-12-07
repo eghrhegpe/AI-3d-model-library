@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->377<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->412<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -353,7 +353,7 @@
 | [`839-order_audit_2026-12-06.md`](839-order_audit_2026-12-06.md) | **三处顺序问题都成立，都改了**——`entrycheck` 的 E17 曾被插到 E18/E19 之后（输出乱序）、`doctor` 把 `docslint` 排在写索引的 `table` 之前、工具计数在生成器和守卫里各算一遍且口径不同（全深度 vs 根级，当场误红 7 件）。… | 现役 | 用户「看看要不要重排代码顺序或执行顺序吧」 | 2026-12-06 落地 |
 | [`840-cache_freshness_2026-12-06.md`](840-cache_freshness_2026-12-06.md) | **「预算阈值在代码里有两套」这个假说被实测否掉（23 处 `150` 全是光强/视口/角度），真正留下的唯一红是 4 个交付指针指向的 `.blend/.glb` 不在盘——那是资产侧决定，不是文档层能修。** 顺带修掉 guard 缓存两处：判词不随 HEAD 失效、`--only` 子集跑会覆盖全量缓存。 | 现役 | 用户「继续分析吧」 | 2026-12-06 落地 |
 | [`841-single_source_tool_scripts_2026-12-06.md`](841-single_source_tool_scripts_2026-12-06.md) | **tools 侧 `_scripts` 数的是盘上 glob，docs 侧的 `docgen._tool_counts` 数的是工具仓 HEAD——同一个数两处实现，于是并发会话在写新脚本时，toollint 连报「未挂 1 / 016 未覆盖 1 / 新增未收编 1」三条假红。… | 现役 | 用户「继续分析吧」（接 docs/840 的"两处口径"线） | 2026-12-06 落地 |
-| [`842-eyediag_eye_diagnostic_2026-12-07.md`](842-eyediag_eye_diagnostic_2026-12-07.md) | **眼部闭合件诊断 `run.py eyediag`**：深度(mm)+旋转px+平移mm 三量同口径，出带描边/色标/数值的标注图；把「读 `data.vertices` 恒 0」「正交视轴平移 0px」两条假绿口径写死进工具。 | 现役 | 战舰少女-独角兽 4K 重绑 blink 返工（骨通道 0px 结论被本工具证伪） | 2026-12-07 建 |
+| [`842-eyediag_eye_diagnostic_2026-12-07.md`](842-eyediag_eye_diagnostic_2026-12-07.md) | **睑卡片这类"贴在已成型的脸上"的补件，靠看图看不出三件事**——它在脸壳内还是外、挂的骨到底推不推得动、行程够不够露出来。本工具把这三件做成读数 + 一张带描边/色标/数值的图。 | 现役 | 战舰少女-独角兽（常服）4K 重绑 · blink 方案返工 | 2026-12-07 建 |
 | [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) | **全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](1000-viewer_baseline_chart_2026-12-01.md) | **控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](1001-multi_outfit_delivery_schema_2026-12-01.md) | **多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -416,9 +416,9 @@
 | [`1058-薄片判据改成厚度_2026-12-06.md`](1058-薄片判据改成厚度_2026-12-06.md) | **薄片判据从「对原点的签名体积≈0」改成「顶点最小主轴展布 < 0.1mm」**，同一片平面平移、旋转、带洞都不改结论；14 份真 GLB 上的薄片件从 15 降到 8，其中 13 处是旧口径的误报、6 处是旧口径漏报。 | 现役 | `criterion_probe` 抓出的两个反例（docs/1048 附图），用户「按优先级来吧」 | 2026-12-06 落地；`test_sheet_thickness` 7 项、`test_criterion_probe` 13 项、`test_regression` 330 项全过 |
 | [`1059-viewer_status_swr_2026-12-06.md`](1059-viewer_status_swr_2026-12-06.md) | **`status.json` 过期时 `/api/status` 立即返回旧读数，后台只跑一次 `run.py status`；前端轮询到新文件后自动重铺**。真机 8 并发首包从 5.4s 降到约 0.25–0.29s。 | 现役 | 用户「试试修改」（接 docs/1057 的请求层） | 2026-12-06 落地；回归 4 条（后端 3 + 前端轮询守卫 1）+ 契约 28/28 + 无 GL 17+3 通过 |
 | [`1060-papers_and_feasibility_2026-12-06.md`](1060-papers_and_feasibility_2026-12-06.md) | **论文拉下来存本地、并逐篇给「能不能在本机跑」的判词**——6 篇存成 HTML 全文（PDF 在 18 KB/s 的网速下拉不动，52 MB 要 48 分钟）；… | 证据 | arXiv HTML 全文 + GitHub API 实地查仓 + 本机 Blender 5.2.5 真跑（`/tmp/gvb_probe.py`） | 12-06 建；PDF 缺 2 篇（GVB 闭源、ACM 拒绝），HTML 6 篇齐全 |
-| [`1061-tripo_hair_curve_ab_2026-12-07.md`](1061-tripo_hair_curve_ab_2026-12-07.md) | 用小春 tripo P2 智能网格头（25745面）量化「UV 岛分离 vs 发束归并 vs 转曲线」三档可行性，结论：A 侧 UV 岛 20122 个太碎不可用，B 侧空间归并到 10 束（mid 档）可绑但丢发丝细节，转曲线对 P2 智能网格是「可编辑」增量而非「必选」——只值得在「需要手改发流/弧度」的发型上做，… | 证据 | BV1EXCKzVELm（死夢めぐり，68s）+ 本机 tripo P2 智能网格实跑 | 2026-12-07 落档 |
 | [`1061-viewer_cache_error_payload_2026-12-06.md`](1061-viewer_cache_error_payload_2026-12-06.md) | **`cachedJson` 和 `partmap` 只在 payload 不是 `{error: 文案}` / `{ok:false}` 时写缓存；错误只给页面显示，下一次仍会重新请求**，不再把一次抖动钉死到手动刷新。 | 现役 | 用户「试试看」（接 docs/1059 的请求层） | 2026-12-06 落地；`TestViewerPayloadPerf` 新增 1 条、定向 16/16、契约 28/28、无 GL 17+3 通过 |
 | [`1062-viewer_cache_epoch_2026-12-06.md`](1062-viewer_cache_epoch_2026-12-06.md) | **`clearCaches()` / `cacheDel()` 现在会让缓存代次递增，并清掉在途 pending；旧请求晚到只能把结果交给调用方，不能重新写回缓存**。修的是“手动刷新后旧参考图/分件又回来”的那类问题。 | 现役 | 用户「试试看」（接 docs/1061 的缓存错误信封） | 2026-12-06 落地；`TestViewerPayloadPerf` 10/10、定向 17/17、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1063-tripo_hair_curve_ab_2026-12-07.md`](1063-tripo_hair_curve_ab_2026-12-07.md) | 用小春 tripo P2 智能网格头（25745面）量化「UV 岛分离 vs 发束归并 vs 转曲线」三档可行性，结论：A 侧 UV 岛 20122 个太碎不可用，B 侧空间归并到 10 束（mid 档）可绑但丢发丝细节，转曲线对 P2 智能网格是「可编辑」增量而非「必选」——只值得在「需要手改发流/弧度」的发型上做，… | 证据 | BV1EXCKzVELm（死夢めぐり，68s）+ 本机 tripo P2 智能网格实跑 | 2026-12-07 落档 |
 | [`1064-Δ表口径版本_2026-12-06.md`](1064-Δ表口径版本_2026-12-06.md) | **`sheet_comps` 换口径之后，存量 Δ 文件里那一列是另一种东西**。给 Δ 加 `metric_rev`，旧文件缺这个字段就按 rev0 处理，前端把换过口径的列标灰、剔出「恶化」清单。 | 现役 | docs/1058 的遗留项（判据改了，历史读数还在一张表里排大小） | 2026-12-06 落地；`test_diff_metric_rev` 6 项、`diff_rev.test.mjs` 5 项全过，`test_comment_budget` 11 项 |
 | [`1065-阶段未知出口_2026-12-06.md`](1065-阶段未知出口_2026-12-06.md) | `_verdict` 多一个 `STAGE_UNKNOWN`——台账里没有阶段指针时，明说「不知道走到哪一步」，而不是借 `PASS_NO_DEFORM` 读成「已交付、只是形变没测」。 | 现役 | `verdict_audit` 的遗留待定项（4 件 `pointer=None` 被读成已交付） | 2026-12-06 落地；`test_verdict` 12 项、`test_verdict_audit` 9 项、`test_status_split` 19 项、回归 335 项全过 |
 | [`1066-变体对照不算恶化_2026-12-06.md`](1066-变体对照不算恶化_2026-12-06.md) | `diff_json(mode="variant")` 输出 `worse=False`——两个变体不是同一件改出来的，差异不等于退化；`mode` 随 Δ 落盘，前端脚注跟着换。 | 现役 | docs/1048 的判定（151 份 A/B 对照 151/151 全是变体间，「平均 3.87 项恶化」是把差异当退化） | 2026-12-06 落地；`test_diff_metric_rev` 9 项、`test_variant_scan` 9 case 全过 |
@@ -440,9 +440,11 @@
 | [`1095-rigfit有账是判据在按名字认人_2026-12-07.md`](1095-rigfit有账是判据在按名字认人_2026-12-07.md) | `skillxref` 报了很久的「rigfit 跑完无处落账」是错判——它没有 `--rigfit`，但 s3gate ④ 段把六行判定直搬进 `checks.s3gate.checks` 再经 `--s3gate` 进账。ledger 判据改成按「读数去向」判，并留下可跑证据。 | 现役 | docs/818 的 U1 对账表把「有通道」定义成「manifest 有同名参数」 | 2026-12-07 落地；`test_ledger_reach.py` 6 项（含真 OBJ 端到端）、selftest 127/127 |
 | [`1097-diff_readout_name_byte_budget_2026-12-07.md`](1097-diff_readout_name_byte_budget_2026-12-07.md) | `_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；… | 现役 | 2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long` | 12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`test_pair_readout_name.py` 4 组，存量 2 件改名迁移 |
 | [`1098-体检提速playbook_2026-12-07.md`](1098-体检提速playbook_2026-12-07.md) | `doctor` 冷跑 **118.5s → 24.4s（4.9 倍）**、命中 **0.66s（约 180 倍）**，靠的不是某个神优化，而是**把“同一件事只做一次”按四个层次各收一遍**，每一层都用对拍钉住判据没变。 | 现役 | 2026-12-07 用户连问“为啥优化完还是好卡”→ 逐项 profile 后的连续四轮提速 | 四层已落地（`gate_snap.py` / `gate_cache.py` / `fastast.py` / `fsmemo.py`），回归 9 条 + 六项对拍 |
-| [`1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md`](1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json` |
-| **合计** | 386 篇 | 现役 175 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=386 -->
+| [`1099-split_gate_g4_eyes_2026-12-07.md`](1099-split_gate_g4_eyes_2026-12-07.md) | 旧 G4 只认名称，**两张 4 顶点、无 UV 的空平面叫 `eye_L`/`eye_R` 就能把 `SPLIT_FAIL` 翻成 `SPLIT_PASS`**；改成「眼件必须有 UV 且带材质或权重」后空壳被拦，一件眼件都没有的「画眼件」降 WARN、不再卡死交付链。判据版本 `split_gate rev3`。 | 现役 | 2026-12-07 用户「卡点在眼睛比较离谱」→ 丛雨拆分试验 + 空卡片验证 | 2026-12-07 落地；`split_gate rev3`，`test_split_gate` 16/16（新增画眼 WARN、空壳拦截、单侧三例） |
+| [`1100-visual_proof_chain_2026-12-07.md`](1100-visual_proof_chain_2026-12-07.md) | 按顺序跑 `shots`/`views`/`limbprobe`/`viewcompare`/`shotdiff`/`overlay` 对账，截图先抓出 `views` 的 rest 基线错与私服2 贴图全丢；… | 现役 | 2026-12-07 用户「用所有截图工具依次证明视觉回归契合数据」 | 2026-12-07 落地；`bind_views` rev2，`test_bind_views` 24 项过；私服2 接图版留在 `.work`，未回写交付 blend |
+| [`1101-shotdiff_readout_honesty_2026-12-07.md`](1101-shotdiff_readout_honesty_2026-12-07.md) | `shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；… | 现役 | 2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」 | 2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25；`toollint` 全绿（index-coverage 410/410） |
+| **合计** | 389 篇 | 现役 179 · 证据 208 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=389 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -466,7 +468,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->377<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->412<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
