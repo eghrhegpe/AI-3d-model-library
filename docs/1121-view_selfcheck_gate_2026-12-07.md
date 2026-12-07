@@ -393,3 +393,10 @@ for pb in arm.pose.bones:
 - 不进每次提交的静态层。
 
 **manifest 直接带分类结果**：`01_parts_contract.json` 增 `rc_class`（`ok` / `asset_fail` / `ok_report_only`），`bind_flow` 的 gate 段增 `rc_class`（`ok` / `asset_fail` / `infra_crash`）。下游读字段即可决定"拒绝"还是"拒绝并单独告警"，不必再解析 stderr。
+
+**让"字段化"真正闭环（2026-07 收口补丁）**
+
+- `bind_flow` 的 gate manifest 不再自己写 `"infra_crash" if rc==97 else …`（那是在复制分类逻辑，且漏掉 rc=2 的崩溃/用法二分）；改为**读 `01_parts_contract.json` 的 `rc_class` 字段**，字段缺失时才回退 `gate_rc.classify(rc, stdout+stderr)`（带日志，才能区分 2 的两种来源）。
+- 实测：清理后 `rc_class=ok`；原始 blend `rc_class=asset_fail`。
+- stderr 解析现在只存在于 `gate_rc.classify()` 内部（这一个函数），下游一律读字段：`verdict_of` 走 `gate_rc.label()`，绑流读 `rc_class`，manifest 落 `rc_class`。
+- `geom_sha256` 的确定性前提已写进函数 docstring：6 位小数舍入与件名排序在当前 Blender 版本内稳定；跨大版本摘要漂移时先核这两条，再判"派生不确定"。
