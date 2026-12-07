@@ -122,16 +122,18 @@
 - 512 图集已越过 `front.png` 的脸部源分辨率（约 150 px 宽），1K/2K 只是插值；W0 比的是先验，不是像素。
 - 眼壳本身只有 17×23 px 的采样窗，B1 放大后可能拉糊；验收以「可辨」不是「清晰」。
 - Tripo 2K 全身图集的脸仍只占约 3.8%，预期糊；若 Tripo 也糊，说明问题在模型眼形，不在贴图路线。
+- 中间态规则还缺「dup 低、占用 50–70%」的边界验证：skirt 的 dup 11.5% 落在 5–20%，但面积 ×3.96 远超 1.15，只是“远超标验证”，不是边界验证；补测优先找 dup <5%、占用 50–70% 的资产。
 
 ## 七、工程债与收编期限
 
 - `part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
-- `toollint` 仍 FAIL 的唯一增量是 `piece_texture.py:167` 的 `d.get(k, {}).get(x)` 死兜底 2 处（值为 None 时崩）。该文件 22:07 仍在被并行会话修改，文件头与 mtime 都指向并行 owner，本轮不抢改；只把它记成硬期限。
-- 收编 SLO：**2026-12-08 12:00 前**由该件 owner 修掉这两处或登记进基线；逾期则本轮按“新件未收编”补基线。红点常态化比红点本身更伤 lint 权威性，SLO 单独盯，不放进加权完成度。
+- `toollint` 的最后一个 FAIL 增量是 `piece_texture.py:167` 的 `d.get(k, {}).get(x)` 死兜底 2 处（值为 None 时崩）。本轮已就地把两处改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，`toollint --no-cache` 已回到 **OK**。
+- 但该文件 22:07 仍可能被并行会话覆盖；若它再写回旧行，toollint 会复红。收编 SLO 仍保留 **2026-12-08 12:00**：owner 需确认这两处修复保留，或登记进基线。SLO 单独盯，不放进加权完成度。
 
 ## 八、产物
 
 - 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 第二资产读数：本文 §一；源件 `.work/unicorn_bind_4k_2026-12-07/uni_body_m.obj` 未改
 - B1 底料：`_rigcheck/.work/trials/t3_features/features_weld_packed.obj`（30 岛 / 48.6%）；来源 `T3_face_atlas/features_only.obj`
+- B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`，其余 12 壳的 src 框待标）
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + scores.csv 模板已建；`blind/` 图像槽等 Tripo 2K 出图）

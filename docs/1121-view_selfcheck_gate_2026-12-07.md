@@ -90,3 +90,45 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 3. **q34 不参与 C1/C2**：透视视图顶底天然不同（真图 q34 顶 71/底 955），只参与 C4/C5/C6。
 4. **`C3` 需要左右两侧**：资产只渲 right 时永远是 `na`，这不是“绿”，要在报告里读 `na` 这一行。
 5. 下一步（未做）：接进 `shot_track` 的批量目录比对、默认开闸、以及 VLM 语义层。
+
+## L0 五项契约：分级与四件标定（2026-12-07）
+
+`_rigcheck/asset_contract.py` 已落工具，五项一次全出、一个退出码。按"先标定再锁级"的口径，先以只报告模式跑四件（丛雨私服 / 茉子私服2 / 芳乃私服 / 小春私服 refit），拿到原始数字后再定级。
+
+### 四件读数（`--report-only`）
+
+| 项 | 丛雨（46 件） | 茉子（合并 1 件） | 芳乃（合并 1 件） | 小春（合并 1 件） | 结论 |
+|---|---|---|---|---|---|
+| transforms | 0 | 0 | 0 | 0 | **四件全 0 → 锁 critical** |
+| material | 0 | 0 | 0 | 0 | **四件全 0 → 锁 critical** |
+| zero_area | **3 件各 1 面**（arm_L_01 / arm_R_01 / foot_L_01） | 0 | 0 | 0 | 非零 → 保 critical，待查真伪 |
+| pivot | 候选 **0**（枢轴/骨架父级全覆盖） | 0 | 0 | 0 | 绑定态恒空 → 保 warning |
+| islands | 3 件多岛，最小 **0.337 mm²**（head_09，diag 2.0 mm） | 51 岛，最小 3.86 mm² | 84 岛，最小 2.30 mm² | 0 多岛 | 按 1 mm²/2 mm 硬线只命中 1 件 → 保 warning |
+
+### 两条标定结论（比读数本身更重要）
+
+1. **绑定态资产大多是"合并单体"**（茉子/芳乃/小春都是 1 个 mesh），四项里三项天然为 0，契约几乎没有区分力。真正有区分力的是**拆件阶段**（丛雨那份 46 件的 blend）。所以契约应挂在"拆件完成 → 绑定前"这一步跑，而不是只跑成品。
+2. **枢轴在绑定态 0 候选**：所有网格都已父级到骨架或带 ARMATURE 修改器，脚本的 `pivot_candidates()` 会全部跳过。这不是漏检，是设计上"枢轴只对要独立旋转的件有意义"；也正因如此它只能留在 warning 档。
+
+### 分级落定
+
+| 项 | 级别 | 依据 |
+|---|---|---|
+| transforms | critical | 四件全 0，数学无歧义 |
+| material | critical | 同上 |
+| zero_area | critical（`--zero-area 1e-10`） | 丛雨 3 面命中，属真退化 warrant 查 |
+| pivot | warning（`--pivot-mode critical` 可升级） | 绑定态 0 候选；合法外置枢轴需白名单 `--pivot-allow` |
+| islands | warning（`--tiny-mode warn`，默认） | 1 mm²/2 mm 硬线仅命中 1 件，需人看一眼再决定 strict |
+
+### 退出码契约（实测）
+
+- 脚本内 `SystemExit(1)` 只在 critical 计数 > 0 时触发；`--report-only` 恒 0。
+- **调用侧必须带 `--python-exit-code 1`**，否则 Blender 后台对未捕获异常仍可能返回 0，CI 会把失败读成通过。
+- 实测：丛雨（zero_area + strict 岛）→ **exit 1**；芳乃 → **exit 0**。
+
+    blender -b x.blend -P _rigcheck/asset_contract.py --python-exit-code 1 -- --json r.json
+
+### 待办
+
+- 丛雨 3 个零面积面的来源（切件时产生还是导入自带）；确认后决定是否加"零面积面必须 0"的硬闸。
+- head_09 那个 0.337 mm² 岛是什么（碎屑 or 合法小件），确认后才好把 islands 升 strict。
