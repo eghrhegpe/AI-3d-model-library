@@ -60,11 +60,17 @@ python3 _rigcheck/run.py cover --blend <blend> --radius 40 --isolate leg.L
 # U2 绑权动态闸：转控制骨 20°，逐顶点比形变差
 python3 _rigcheck/run.py weights --blend <blend> --deg 20 --thr 2
 
+# U2b 绑权判词（七道闸，G1–G7；和 splitgate 的 G1–G6 同名不同义）
+python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legacy/<件名>_bind.json
+
 # U3/U4 动作
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
 
 # S6 交付验收
 python3 _rigcheck/run.py deliver --poses <asset> && python3 _rigcheck/run.py shots --blend <blend>
+
+# S6 出图（截图是流程默认动作，不是可选项）
+python3 _rigcheck/run.py views --blend <blend> --preset arms
 ```
 
 取景怎么框、`MODE ctrl` 与空转怎么读、`CONTAM` 怎么办——见 [limb-probe](references/limb-probe.md)。
@@ -93,6 +99,8 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `LEAK` | 该骨形变区里别人的权重大 | 查主导骨，做靶向清扫 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 先查是否骨长/骨位错 |
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
+| `FAIL G6` | 动作抽检超线（skin 2.0 / hair 3.0 / cloth 3.0，p99.9 边长比） | 先查 G1/G2 前提，再看是哪件被拉开 |
+| `FAIL G7` | hair 类穿透 >3 对（整件被搬进别人身体） | 查件名到骨的归属；SKIP=前提不成立（没拆件/无 hair 件） |
 
 ## 与生成侧的分界
 

@@ -26,7 +26,7 @@
 
 ## 拆件闸已进交付链（2026-12-06 晚）
 
-`deliver` 的链是 `split → gate → deform → anim`，拆件排第一：
+`deliver` 的链是 **5 步**：`1/5 拆件闸 → 2/5 结构闸 → 3/5 绑定检查 → 4/5 形变 → 5/5 动作 → 固化`（`DELIVER_CHAIN` 四项 + 单列的 bind 检查），拆件排第一：
 
 - `SPLIT_FAIL` 当场拒绝交付：`rc=1`、不产 `asset.json`、后面的结构闸不跑（无豁免）。
 - 报告落 `reports/legacy/<资产>_split.json`，`asset.json` 里记 `checks.split`。
@@ -34,6 +34,18 @@
   后者剩下 4 份 12-05 的旧读数（`tool_rev=2`，全是 `SPLIT_FAIL`），没有命令会再更新它们，只作背景。
 
 自查：`python3 _rigcheck/run.py skillxref`。
+
+## 变形两道闸（G6/G7，2026-12-07）
+
+交付链里 `bindgate` 是 U2b 的判词，不是可选项：
+
+- **G6 `deform_live`**：2 骨 × 5 格小扫，按件分 skin/hair/cloth 取 **p99.9 边长比**，
+  阈值 skin 2.0 / hair 3.0 / cloth 3.0。抓「同一件被拉开」。
+- **G7 `deform_penetration`**：rest 贴合面（≤1.5mm）摆姿势后**有向距离变号**，
+  **hair 类变号 >3 对 → FAIL**。抓「整件被搬进别人身体」，是 G6 的盲区。
+- G7 前提不成立时打 **SKIP 不是 OK**：件间无贴合面（没拆件）、无 hair 类件。
+- 两闸都可关（`--deform-check 0` / `--pen-check 0`），交付前必须开着。
+- 判词 `FAIL G6` / `FAIL G7` 出现在汇总行时，先修前提（G1/G2），别先去调权重。
 
 ## 识图六项（缺一不可）
 
