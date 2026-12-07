@@ -61,13 +61,15 @@
 **三个加固旋钮（2026-12-07 评审后补）**
 - **置信度标签**：每项分数旁记高/中/低；只把“高置信”计入均值领先。整体领先但高置信子集落后 → 判 tie。
 - **顺序随机到每对图**：front / q34 / face_close 各自掷硬币决定先看 A 还是 B，评分表逐行记“先呈现”；防第二张被系统性打低。
-- **第三人前先算一致性**：双路 A/B 用 Cohen's κ；三路 1–3 名次改用**加权 κ（quadratic weights）**，因为名次是有序变量，Cohen's κ 会丢序数信息。κ < 0.6 先对齐标准再重评；0.6–0.8 且只在中间位互换（都同意 B1 第一，只争第二）不触发第三人，按高置信多数。15 个判断样本小，κ 只作方向提示。
+- **第三人前先算一致性**：双路 A/B 用 Cohen's κ；三路 1–3 名次改用**加权 κ（quadratic weights）**，因为名次是有序变量，Cohen's κ 会丢序数信息。**κ 只报点估计，不设 gate**：15 个判断的加权 κ 置信区间可能宽到 0.4–0.8，0.6 在统计上不携带硬信息。触发条件回归具体分歧项：**眼L / 眼R / 嘴任一项两人排序方向相反**（一个把 B1 排第一、另一个排第三）才是硬分歧，先对齐再重评；只是相邻名次互换（都同意 B1 第一，只争第二）直接按两人高置信多数合成，不因 κ<0.6 循环。κ 只用于事后描述，不进决策链。
 
 **第三人锁死**：预指定为**并行会话 owner（22:00 `feat_packed_g366` 提交者）**，姓名/ID 待填；W0 开跑前写进评分表 header，之后不换；第三人只看“两人差 >1 分”的条目，不看两人分数/偏好方向；裁决分单独记一列，不合并重算均值。
 
-**三路同表**：B1 到最低可辨后，另用 `T3_UV_compare/scores_3way.csv` 做 B1 / B2 / Tripo-2K 三图随机排序；只合成“高置信”名次，不把 0–2 与 0–1 原始分直接加权。嘴项固定“参考 2 px、只评位置/断色”；B1 眼项 header 注明纯 iris **32 / 39 px**、质心差 2.6 px 是纹理取样偏差、壳几何高差 0.1 px，不因左右宽度差扣分。
+**三路同表**：B1 到最低可辨后，另用 `T3_UV_compare/scores_3way.csv` 做 B1 / B2 / Tripo-2K 三图随机排序；只合成“高置信”名次，不把 0–2 与 0–1 原始分直接加权。嘴项固定“参考 2 px、只评位置/断色”；**眼项分左/右两列记录**，不只记一个合并眼分。B1 眼项 header 注明纯 iris **32 / 39 px**、质心差 2.6 px 是纹理取样偏差、壳几何高差 0.1 px，不因左右宽度差扣分；同时注明梯度模式：B1 左 8.65 > 512 左 7.17，但 B1 右 7.37 < 512 右 8.30，不能只凭“眼宽翻倍”判 B1 眼项全面胜出。若最终左眼胜、右眼平，表述降级为“B1 左眼胜出，右眼持平”。
 
-**成本-信息增益闸门（替代结果触发）**：B1 纯 iris ≥30 px、梯度 ≥7.0，且 512 梯度 ≥7.0（当前 8.65 / 7.37 与 7.17 / 8.30 都满足）→ Tripo 2K **全身图集**在五官项降为可选项，不是必跑。2K 标准贴图 10 积分、4K 20、8K 30；2K 全身脸只占约 3.8%，有效脸宽约 77 px，实验设计本身低估 Tripo。若仍要跑，只跑 **face_close 的 texture-only**（对脸部件网格），不跑 front/q34 全身机位；否则“打平”可能只是没给 Tripo 公平分辨率。
+**成本-信息增益闸门（替代结果触发）**：B1 纯 iris ≥30 px、梯度 ≥7.0，且 512 梯度 ≥7.0（当前 8.65 / 7.37 与 7.17 / 8.30 都满足）→ Tripo 2K **全身图集**在五官项降为可选项，不是必跑。2K 标准贴图 10 积分、4K 20、8K 30；2K 全身脸只占约 3.8%，有效脸宽约 77 px，实验设计本身低估 Tripo。若仍要跑，只跑 **face_close 的 texture-only**，不跑 front/q34 全身机位；否则“打平”可能只是没给 Tripo 公平分辨率。
+
+**face_close 输入写死**：`_rigcheck/.work/trials/t3_features/b1_features.obj`，**460 面 / 12 件 / 不含脸皮**，2K 贴图。产物是分件贴图，只回答“Tripo 在 12 个小壳上的先验 vs B1 分件仿射”，不回答“能否直接回贴全身”。**无脸皮上下文是已知条件**：Tripo 看到的是孤立眼/眉/嘴/睑小壳，若输出出现“眼壳方向错乱”或“嘴壳颜色与参考无关”，按**预期失败模式**记，不构成“B1 胜过 Tripo”的先验证据。要公平比较 Tripo 的五官能力，需另跑 head_crop（含脸皮的最小头部网格，路径/UV 兼容待确认），产物不能直接回贴全身，不与这张表混算。
 
 **双糊前置（已跑）**：512 版同机位 512² 渲染，iris 宽 **16 / 19 px**、梯度均值 **7.17 / 8.30**；B1 1024² 是纯 iris **32 / 39 px**、**8.65 / 7.37**（66 含蓝发，已作废）。512 不是“已糊到不可辨”，但眼宽明显低于 30 px 线；所以 W0 全身 2K 降为可选项，不提前判双糊；若跑只跑 face_close texture-only。B1 把 iris 宽翻了一倍。
 
@@ -140,7 +142,21 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 | round4 / noaxis | 28,089 | 53.7% | 5 | 1.15 | 1.35 | 107 |
 | round4 / norot | 28,089 | 58.4% | 7 | 1.15 | 1.34 | 107 |
 
-分工清楚了：**bruteForce 是 cover 杠杆**（55.4→64.0），**硬焊是 p99/overlap 杠杆**（1.39→1.34、11→4），两者叠加后 64.0% / p99 1.34 / 0.2% 未解面。按 `换布局` 闸门（≥60%、p99≤1.5、未解面<5%），**brute 版已经通过**，不再只是“畸变救援”。剩下的是目视接缝 + 方向语义，不是继续焊。
+分工清楚了：**bruteForce 是 cover 杠杆**（55.4→64.0），**硬焊是 p99/overlap 杠杆**（1.39→1.34、11→4），两者叠加后 64.0% / p99 1.34。按 `换布局` 闸门（≥60%、p99≤1.5、未解面<5%），**brute 版已经通过**，不再只是“畸变救援”。剩下的是目视接缝 + 方向语义，不是继续焊。
+
+**107 的分母与落点**：107 个 zero_uv 三角对应 **102 个源面**（5 个同面扇三角）。按三角算 **0.196%**（107/54,465），按源面算 **0.342%**（102/29,807），两者都远低于 5%；以后引用必须写清是三角还是源面。按 3D 连通壳分组，107 落在 62 个壳：最大单壳 12（头/发壳 1,292 面）、五官小壳 **12**（右上睑 2、嘴角/小件 8、feature 8 小件 2）、其余 83 在躯干/腿/脚/鞋。**不能假设全在隐藏身体**；但 zero 是 xatlas 参数化前的 ignore 属性，局部关 axis 不会把这 12 个从 zero 变成非 zero，只会改可见 chart 的方向。局部关 axis 的理由是方向语义，不是救 zero。
+
+**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`test_xatlas_pack.py` 4/4。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
+
+**5 个 overlap 的壳归属**：default 4 个 = 3 个在 body/merged 壳（19,705 面）+ 1 个在嘴壳（272 面，bbox 与 feature 0 嘴一致）；brute 5 个 = 同样 3 body + 1 嘴 + **新增 1 个在 skirt 壳（1,856 面，bbox 与 skirt 组一致）**。新增的第 5 个不在眼/嘴，brute 的 cover 收益不是用新五官接缝换的。
+
+**两个问题的处理分开**：
+- **skirt 新增 overlap** 是 tight packing 的代价项，不是输入侧 bug：cover 55.4→64.0 的同时 gutter 被压，原本不重叠的 skirt 被挤出 1 格。若目视在裙摆内侧/被遮挡，接受；若可见，xatlas 不支持按壳选 packing，只能“brute 全局开 + skirt 壳单独重打包”或接受，不为它把全局 brute 关掉。
+- **嘴壳 overlap** 是硬焊后 chart 分割的遗留，default 就有、brute 没恶化；关 brute 不会消除它，只会降 cover。W2 把它当独立接缝风险点查 ΔE；超标应调嘴壳的 chart 分割参数（如 max_cost / normalSeamWeight），不是给 `bruteForce` 加五官例外。
+
+**接缝分两层记**：硬焊层 = chart 边界两侧纹理是否连续（p99 1.39→1.34、overlap 11→4 的来源）；brute 层 = chart 间空白被推到不可见区，还是仍横穿胸口/手臂内侧。brute 不改 chart 边界几何，只改摆放；cover 上升不等于可见空白减少。
+
+**下一步目视**：对象是 round4 + brute 的 UV 岛边界。先按上表定位 5 个 overlap（尤其嘴壳 + skirt 新增）；再在五官组 + 胸口/手臂内侧边界两侧各采 3–5 px，算 ΔE（沿用 B1 的 ≤8），硬焊层/brute 层分开记。五官组 ΔE 和人眼都过 → 不局部关 axis；若 ΔE >8 或眼壳上下颠倒 → 只对五官组跑 `rotate_charts_to_axis=False`，只比五官组 cover/接缝，不拿全身 cover 去换。
 
 **`rotate_charts_to_axis` 不是本机不支持，是快捷函数没传**：`xatlas.PackOptions` 实际暴露该字段，已在同一网格跑通。默认 axis rotate 的 cover 55.4%，关掉降到 53.7%（noaxis），说明**不能全局关**；若眼/嘴小壳必须保持上下方向，只对五官组局部关，不拿全身图集的 cover 去换。
 
@@ -155,7 +171,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 | W1 B1 眼/眉/嘴分件仿射 | 无外部依赖，先跑 | 1 天 | 0 | 五官走自建 |
 | W1 B2 裁片平贴 | B1 接缝不可接受 | 0.5 天 | 0 | 五官走裁片 |
 | W0 S00 2K vs 512 | 仅成本-信息闸门通过后；Tripo 积分 + S00 包 + 2 名评分人 | 0.5 天 | 10 积分（2K） | 决定后续积分投向；否则只跑 face_close texture-only |
-| W2 xatlas 换布局 | brute 版已过 cover gate，待目视接缝 | 0.5 天 | 0 | 换图集 |
+| W2 xatlas 换布局 | brute 版已过 cover gate；待五官组 ΔE/接缝 | 0.5 天 | 0 | 换图集 |
 
 顺序按最新判断：**W1 质量定位收尾 → W2 硬焊归因 → W0（仅在成本-信息闸门通过后）**。W1 已到最低可辨；W0 全身 2K 的信息增益低，不再默认排在 W2 前面。
 
@@ -171,9 +187,9 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 - `part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
 - `piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
-- 但 22:25 并行会话又新增 `_rigcheck/hair_attr.py`（根级未收编）与 `bind_flow.py:61`（静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 仍保留 **2026-12-08 12:00**。
+- 但 22:25 并行会话又新增 `_rigcheck/hair_attr.py`（根级未收编）与 `bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
 - `hair_attr.py`：22:25 并行会话新增的根级脚本；owner 需在 **2026-12-08 18:00** 前给出书面结论——要么登记 `docs/016`，要么标“临时文件/不入增量基线”，不能留“下次再看”。
-- `bind_flow.py:61`：`except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
+- `bind_flow.py:61/71`：两处 `except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
 - **签字边界**：toollint FAIL 不拦 W0 跑图/评分采集，只拦最终交付签字。若三路结果是“Tripo 微弱领先”而 12-08 18:00 前工程债未清，按 tie 处理、不追加积分——微弱信号不足以在管道可靠性存疑时做不可逆决策。
 - SLO 单独盯，不放进加权完成度；逾期按“新件未收编/新增静默异常”补基线，不让红点常态化。
 
@@ -189,4 +205,8 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 硬焊对照：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_hardweld_compare.json`（原始 vs round4；zero_uv 均 107）
 - W2 打包参数扫描：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_pack_sweep.json`（brute cover 64.0%）
 - W2 目视：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_pack_default_vs_brute.png`
+- W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`
+- W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`
+- W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`
+- W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/test_xatlas_pack.py`（4/4）
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）

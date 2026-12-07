@@ -66,7 +66,7 @@ W0 结论必须绑定资产指纹（面数 + `hair_ids` + 贴图分辨率），�
 
 ## 六、行政
 
-- 1128 撞号：表里加 `cross_ref: 1128-asset_contract_five_checks (external, pending renumber)`，不改自己的文件名。
+- 1128 撞号：表里加 `cross_ref: 1137-asset_contract_five_checks (原 1128，已改号)`，不改自己的文件名。
 - split 阈值：仍不动，64295 为样本 1，等样本 2 双样本验证。
 
 ## 七、下一步

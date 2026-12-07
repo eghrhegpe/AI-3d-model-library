@@ -316,3 +316,25 @@ for pb in arm.pose.bones:
 | `-b x.blend -P s.py` | 0 |
 
 这条顺序规则已写进断言（`t_flag_order`），并且在 `t_mount_point` 里静态检查 `bind_flow` 的 flag 位置，防止回退。
+
+### 调用点全量审计（2026-07 收口）
+
+静态审计脚本 `t_all_callers_flag` 扫 `_rigcheck/**/*.py` 里所有真实 subprocess Blender 调用（列表字面量含 `-P` 或 `--python`），断言两件事：**带 `--python-exit-code`**、**排在 `-P`/`--python` 之前**。当前 20 个调用点全部合规。
+
+本轮补上 flag 的独立调用点（此前崩溃会静默返回 0）：
+
+| 文件 | 处数 | 用途 |
+|---|---|---|
+| `postbind_suite.py` | 4（绑后出图/剪影回归/逐件隔离/优先级） | 绑后全量跑图评分 |
+| `viewer_serve.py` | 4（part_color/mesh_render/anim_defect_export/defect_export） | 网页预览与缺陷导出 |
+| `e1_gate.py` | 1（part_color 全模型正面图） | E1 手部主判据 |
+| `batch_shots_backfill.py` | 1（shot_turnaround） | 六视图补渲 |
+| `hy31_bind_lab.py` | 1（glb_probe --poses） | Hy3D 实验 |
+| `piece_texture.py` | 2（pack/render） | 分件贴图 |
+| `tests/test_piece_snapshot.py` | 1（_bpy_piece probe） | 19 项快照 |
+
+顺序结论：flag 放最前（`blender --python-exit-code 2 -b …`）与放 blend 之后（`blender -b x.blend --python-exit-code 2 -P …`）实测都生效；**唯一不能放的是 `-P` 之后**。另注意 `-b` 会吞下一个参数当 blend 路径，所以 `-b --python-exit-code 2 x.blend` 这种写法会让 Blender 认不出场景（run.py 12-06 已实测）。
+
+**测试定位说明**：`t_flag_order` 断言的是当前 CLI 解析行为的快照；若 Blender 将来允许 flag 出现在 `-P` 之后，该断言会失败并提示复核，属预期。`t_mount_point`/`t_all_callers_flag` 防的是仓内回退，不是 Blender 行为变化。
+
+**清理样本 fixture**：`rigcheck-dist/…/.work/fixtures/01_parts_clean.blend`（46 件、入口清理 4→0）不落 git；缺失时 `ensure_clean()` 用 `make_clean_fixture.py` 从 `flow_t/01_parts.blend` 重建，保证回归可在任意机器自愈。
