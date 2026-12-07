@@ -64,6 +64,9 @@ python3 _rigcheck/run.py weights --blend <blend> --deg 20 --thr 2
 # U2b 绑权判词（七道闸，G1–G7；和 splitgate 的 G1–G6 同名不同义）
 python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legacy/<件名>_bind.json
 
+# U2 出口目视交接：眼部件（眼睑/眼卡/睫毛）在 splitgate 之后必跑
+python3 _rigcheck/run.py eyediag --blend <绑定件>.blend --out reports/<件名>_eyediag.json --sheet reports/<件名>_eyediag.png
+
 # U3/U4 动作
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
 
@@ -75,6 +78,8 @@ python3 _rigcheck/run.py views --blend <blend> --preset arms
 ```
 
 取景怎么框、`MODE ctrl` 与空转怎么读、`CONTAM` 怎么办——见 [limb-probe](references/limb-probe.md)。
+
+**眼部补件另有一条交接**：眼睑/眼卡/睫毛这类「贴在已成型脸上的件」，`splitgate` 过闸后必须过 `eyediag`——它出三个量（到头壳的深度 mm、骨旋转 px、骨平移 mm）和一张标注图，专抓「骨在但推不动」「行程不够露不出」两类假绿；观感仍归人工三态（[docs/842](../../../docs/842-eyediag_eye_diagnostic_2026-12-07.md)）。
 
 Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 
