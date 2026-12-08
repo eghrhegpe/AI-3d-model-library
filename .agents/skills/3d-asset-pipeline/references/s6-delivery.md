@@ -19,6 +19,14 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 - `refs.outfits.<服装>`：每套服装的 character_art + views 五槽位；主服装在顶层 `refs.character_art`。
 - **状态词规范**：选版写「基准版」不写「最优/最终」（docs/148/717）。
 
+
+## 多件交付件的 `geometry` 块只描述最大网格（2026-12-08 实测）
+
+`deliver` 的 glb_probe 对多 mesh 的 glb 只取顶点最多的那一件算 `geometry`：甜品店服 62 件交付后
+`files.outfits.甜品店服.geometry` 写成 `vertices 9014 / triangles 14366 / height_m 0.6627`，
+而整身实际 26,580 顶点 / 1.166 m。**别拿这个 height_m 当角色身高**（形变 gate、骨长判定都按它算会错一半），
+看整体尺寸用 blend 侧 bbox 或 `run.py budget`。单网格资产不受影响。
+
 ## 多服饰（第二套进门）
 
 同角色第二套服装撞五个单服装假设——断点矩阵 docs/715：

@@ -120,3 +120,21 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺左右眼件、有件没绑定、
 单件面数>60% 都算「拆了等于没拆」。判据与实测见 `docs/1018`；跨阶段闸门总表见
 `rig-binding/references/u1-pre-bind-check.md`。
+
+## 整模换装：贴图件套进已有 rig（2026-12-08 实测，甜品店服）
+
+第二套服装不走分件装配，直接拿**整模贴图件**（单网格带 UV/贴图）换掉宿主 body，再 heat 到既有 DEF 骨。甜品店服实测链：
+
+| 步 | 动作 | 读数/坑 |
+|---|---|---|
+| 1 | 宿主取同角色已绑 blend（本例 `koharu_tripo_refit_final_anim.blend`，222 骨 / 35 DEF / 35 顶点组） | 先把旧体删掉再拆闸，否则 splitgate 件数被旧体占着 |
+| 2 | 朝向：手臂沿 X、脸朝 −Y（与宿主同向）。glb 导入 Blender 已是 up=Z，只需 `Rz(∓90°)`；本例脸朝 +X → `Rz(−90°)` | 别在 Blender 里手动 Rx(90°)：`wm.obj_import` 默认做 Y-up→Z-up，会转两次 |
+| 3 | 尺度按身高比 `s = 宿主高 / 件高`（本例 1.163/1.0 = **1.1634**），再重心归零 | Tripo 每件独立归一化到 1.0，不能假设 s=1 |
+| 4 | **0.1mm 焊**：31,819 → 26,580 顶点（与 `-uv` obj 顶点数一致） | 不焊直接 `ARMATURE_AUTO` → **Bone Heat failed，100% 顶点无权重**（贴图件导出时按 UV 岛拆点，壳碎成 1,421 块） |
+| 5 | heat 后补零权重：按 35 根 DEF 骨段的**最近骨**补 1.0（1,255 顶点 / 4.72%），再逐顶点归一 | 只补不归一时 bindgate G2 只有 99.0% 且最差件 275/7432 未达 ≥0.9 |
+| 6 | 拆件：`separate(type='LOOSE')` → 62 件 | 62 件 / 最大件 28% / UV 重叠 0 → SPLIT_PASS |
+| 7 | 卫生：零面积面按 `polygon.area < 1e-10` 删 | bmesh `calc_area` 会漏掉 1.05e-12 那种；漏一个 contract 就 rc=4 |
+
+出口：`postbind_suite --quick` 四段（splitgate / bindgate / partgap / contract）全 OK 才算能交付；本例 bindgate G6 cloth p99.9 2.43x、G6t 2.98x + 尖刺 0.27%、G8 walk_cycle/idle 可播（WILD 1 未定位）。
+
+**换装不等于重新绑**：35 DEF 骨与顶点组名沿用宿主，权重必须重算（拓扑不同，权重不可平移）。
