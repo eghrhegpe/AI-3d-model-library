@@ -449,3 +449,37 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 **负向（证明它抓得住）**：2px 平移 → `hard 96` FAIL；6×6 换色 → FAIL（首个硬点落在改动块内）；平坦区 10/255 位移 → FAIL（tol 8/255）。
 
 **测试**：`test_shot_contract` 16/16（含 19+1 BLOCKED、同日刷量 BLOCKED、`grid` 未知不计），`test_shot_pixgate` 4/4。
+
+### 14.4 死锁澄清（选 A）+ 平移专用尺 + 跨度 N/A
+
+**死锁是真的，不是假想。** `shot.py` / `shot_engine.py` 全文件没有任何 grid 产物，而 `run.py cmd_shots` 走的是 legacy `shot_turnaround`（grid 由它 `annotate_cells` 写出）。所以自检那一行 `valid=1` 的路径是 **legacy**，它的 grid 是 legacy 给的——按原定义，它恰恰**不能**当作「spec 已接管」的证据。原判据下：spec 跑得再多也进不了 `valid`，只有 legacy 能产 `valid`，而 `valid≥20` 又是退役前提 → 循环成立。
+
+**收口方式：A（covered 与 full 分列）**，已写进 `hits_summary` docstring：
+
+| 字段 | 含义 | 用途 |
+|---|---|---|
+| `covered` | 有 spec 接管、路径正确，**不含 grid 要求** | 判据主体（≥20、每资产 ≥5、资产 ≥2、跨度 ≥7d） |
+| `full` | covered 且 `grid_emitted=true` | 单独成列 |
+| `grid_ratio` | `full/covered` | 判据加一条 **≥90%** |
+
+这样 spec 路径可以先攒 covered（计数器不再停摆），但 grid 缺口会把比例压住、`reasons` 里直接写「全功能(grid) 1/20 < 90%（缺 grid = 引擎件集不完整：spec 路径尚未产出）」。**判据仍然拦着——但它拦的是一个看得见的缺口，而不是让所有人对着永远不动的 `valid=0` 猜。** 换句话说：sheet.py spec 模式接上之前，正确状态是「BLOCKED，理由是 grid 件集」，不是「BLOCKED，理由不明」。
+
+**跨度 N/A**：`covered<2` 时 `span_days` 输出 `None`，CLI 打 `跨度=N/A`，`reasons` 写「跨度 N/A（covered<2，不可判定——不是「不稳定」）」。避免以后 `covered=19/6.9d` 与 `covered=2/6.9d` 显示成同一句 BLOCKED。
+
+**平移专用尺 `best_shift`**（第 3 件的结构性盲区）：
+
+- 做法：≤512px 降采样后，在 ±3px 内做整数位移搜索，取平均绝对误差最小的位移；**位移非零且误差降到零位移时的 1/3 以下** 才判真位移（只贴边缘的小幅抖动不算）。
+- 为什么必须有：2px 平移的 2385 个差异点里只有 96 个落到 hard，其余都被「贴边 + 幅度 ≤26/255」归成 AA；靠 `hard>0` 才 FAIL 是**运气**。1px 平移更极端，可能一个 hard 都不剩。
+- 实测：8 张真实对拍 `shift=[0,0]` 全 pass；1/2/3px 平移确定性 FAIL（`shift=[-k,0]`，误差 0 或接近 0）。
+
+**参数是经验值，写明不许搬走**：`aa_max=26/255` 来自丛雨/莲两套灰模实测上限（真实对拍最大 21/255）。AA 的中间值幅度随边缘对比度变化——深色/高对比材质可能把真 AA 顶过 26（误判 hard），低对比资产也可能让真差异躲进 26（漏判）。换材质类别（色卡/高光/贴图）必须复测这组参数。
+
+**证据清单（新增，按「如果没有第二把尺会怎样」记）**：
+
+| # | 事实 | 如果不做会怎样 |
+|---|---|---|
+| E-01 | 整图右移 2px：SSIM 判 PASS，`strict_diff` 判 FAIL（hard 96） | 一次真实的相机/构图错位会被当成「等价」，legacy 被错误退役 |
+| E-02 | 只用「贴边」判 AA、不加幅度上限：2px 平移 2385 点全归 AA、gate PASS | 硬门禁变成装饰 |
+| E-03 | 1px 平移：逐像素判据可剩 0 个 hard，`best_shift` 确定性抓到 | 靠 hard>0 兜底是运气，不是判据 |
+
+测试现状：`test_shot_contract` **18/18**、`test_shot_pixgate` **6/6**。台账读数：`cmd_shots covered=4 full=1(25%) 资产=2 跨度=0.0d → BLOCKED`，理由含「全功能(grid) 1/4 < 90%」。
