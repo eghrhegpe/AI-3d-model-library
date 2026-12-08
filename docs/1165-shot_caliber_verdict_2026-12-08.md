@@ -63,3 +63,42 @@ shot_util.py       我 12-08 新建的「资产整身出图」——严格说是
 2. 出图守门接入时按「交付图守、诊断图不守」分白名单，而不是全局一刀切；
 3. `shot_base.accept` 前先跑 `assert_framed`——**空图/裁边图绝不能进基线**，
    否则基线本身被污染，后续 check 永远在比"空的漂移"。
+
+## 8 落地：取景公式已迁到 frame_span（含真机验证）
+
+`shot_util.ortho_scale(lo, hi, margin=1.06, aspect=None)` 不再用「最长轴 × margin」，
+改为委托 `shotlib.frame_span`：
+
+```
+竖向跨度 = margin × max(高度轴, 最大横向轴 / aspect)
+aspect  = scene.render.resolution_x / resolution_y（ortho_setup 自动传入）
+```
+
+**真机验证**（宽件 3.0 × 0.3 × 1.0，竖幅 200×250，aspect 0.8）：
+
+| 口径 | ortho_scale | 横向可见 | 结果 |
+|---|---|---|---|
+| 旧（最长轴 3.0×1.06） | 3.18 | 2.54 < 3.0 | 裁边 |
+| 新（max(1.0, 3.0/0.8)=3.75×1.06） | **3.975** | 3.18 ≥ 3.0 | 通过 |
+
+实测外接框 `x 6..193 / 200`、`touch=[]`、fill 23.3%、横向占画面 94%。
+
+## 9 三个未决问题的答案
+
+1. **aspect 从哪来**：`ortho_setup` 里直接读 `scene.render.resolution_x / resolution_y`。
+   前提是调用方**先设分辨率、后建相机**——本仓现有脚本都是这个顺序，但这是隐式约定，
+   写进 docstring：改分辨率的脚本必须在 ortho_setup 之前设好。
+2. **横躺资产**：**不引入 axis 参数**。公式按 `max(高度, 横向/aspect)` 撑开后，任何朝向都不会裁；
+   横躺件真正的问题是留白——竖向可见 3.975 而模型只高 1.0（占 1/4）。正解是**换宽画幅**
+   （aspect 2.0 时竖向可见 1.59，占 63%），而不是改高度轴。已钉成
+   `test_横躺资产靠画幅而不是靠轴参数`。
+3. **mult 1.35 vs margin 1.06**：语义不同，不能互相代替。
+   - `frame_span` 的 1.35 是**构图余量**：剪影回归不希望主体贴边，IoU 才有判别力；
+   - `shot_util` 的 1.06 是**安全边**：交付图希望主体尽量占满，只留 6% 防像素级触边。
+   调用 `frame_span` 时显式传 `mult=margin`，两个默认值不得混用。
+
+## 10 测试状态
+`test_shot_util.py` 11/11 通过（rc=0）：
+旧缺陷测试已**翻转**为 `test_wide_body_no_crop`（横向可见必须 ≥ 1.4），
+新增横躺画幅断言。剩下未答的只有 `edge_touch`（1px 剪影）与 `framed`（2px RGB）的口径差，
+这个不影响取景，留到接 `shot_base.accept` 时一起定。
