@@ -27,6 +27,14 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 而整身实际 26,580 顶点 / 1.166 m。**别拿这个 height_m 当角色身高**（形变 gate、骨长判定都按它算会错一半），
 看整体尺寸用 blend 侧 bbox 或 `run.py budget`。单网格资产不受影响。
 
+**更严重的那层（2026-12-09 更正）：glb 本身就是残的**。`glb_export` 默认只导顶点最多的一件，
+多件资产不加 `--all` 时产出的 glb 只有 1 个网格——甜品店服 62 件里 61 件从未进入交付件，
+而 `geometry` 的 9014/14366/0.6627 正是那一件的读数。判据：`json chunk` 里 `len(meshes)`；
+62 件应为 `62`、约 3.0MB，单件版是 1.5MB/1 个 mesh。
+后果不只是记账：`deliver` 的动作探针只量 glb 里有的件，于是**交付数字比真实读数小**——
+本资产残 glb 报 walk_cycle 帧 12 = 14.59mm，全件版重跑为 **18.69mm（gate 10.47mm，28 边超线）**，
+坏姿态也从「106 个单骨」变成「134 条 / 44 个」。多件资产一律 `glb_export <blend> --all --force` 再 `deliver`。
+
 ## 多服饰（第二套进门）
 
 同角色第二套服装撞五个单服装假设——断点矩阵 docs/715：
