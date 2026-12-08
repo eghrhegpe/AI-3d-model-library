@@ -561,3 +561,39 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 **证据清单新增 E-04**：审计脚本缺负向样本 → 审计沦为形式；同一类错误第三次出现（计数器未验证 → 灌满；审计未验证 → 永远 PASS）。
 
 测试：`test_shot_contract` **23/23**、`test_shot_pixgate` 6/6、`hits_audit --selftest` PASS。
+
+### 14.8 两个探针实测 + 混合入口规则 + source_key 归一
+
+**探针 A（spec 路径，验证 `render_token` 在真实调用下能拿到证据）**：
+
+```
+RIGCHECK_SPEC_HITS=/tmp/probe_hits_spec.jsonl python3 shot.py render \
+  --asset 千恋万花-丛雨 --spec four_view_gray --outdir /tmp/probe_spec4
+→ 台账行：rendered_by=spec, covered=true, grid_emitted=false, spec_hit=true
+```
+
+结论：`cmd_render` 的 argv 里确实带 `-P shot_engine.py`，token 反推成立；**不是**返回空进 unmarked。2.48s 四视图。
+
+**探针 B（legacy 路径 + 显示路径首次产出）**：
+
+```
+run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
+→ 行：spec_hit=true, rendered_by=legacy, covered=false, grid_emitted=true
+→ hits：spec_hit=2 covered=0 接管资产=0 命中资产=2
+  ! spec 命中资产 2 / 接管资产 0（差 2：命中存在但未接管）
+  ! legacy 执行 2 行（有 spec 却仍走旧脚本，不算接管）
+```
+
+这就是「查询涨、接管不涨」的可见证据，早于攒满 20 次。用干净临时台账跑的，旧 5 行 unmarked 文案没有和它混在一起。
+
+**探针里抓到的第四个静默缺口（不在原计划里）**：同一资产 `--glb ../rigcheck-dist/x.glb`（相对）与 `shot.py render --asset`（内部 source 是 `rigcheck-dist/x.glb`）是**两个不同字符串**，`per_asset` 会把一件资产数成两件——「19A+1B」漏洞的路径版本。新增 `source_key()`：原样 → 仓库根（`HERE.parent`）→ `_rigcheck` 内依次找存在的，取 `realpath`；找不到退回原串（不猜）。台账落 `source_key`，`hits` 按它统计。实测 3 行 → 2 个 key（congyu 相对/绝对合并，莲独立）。
+
+**混合入口规则**：`render_token` 同时看到 `shot_engine.py` 与 `shot_turnaround.py` → 返回 `mixed`；`record_hit` 收到 `mixed` 直接 `raise ValueError`（调用点 try 里 → 打 `SPEC_HIT_SKIP`，不挡渲染）。**空值只表示「没有路径信息」，不再兼表示「路径有歧义」**——歧义必须报错，因为一次混合执行既不能算接管，也不该伪装成旧行。
+
+**spec 命中判定单源**：`covering(source)` 是唯一「source → spec」判定，`record_hit` 的 `spec_hit` 与将来 cmd_shots 的路由决策必须调同一个函数（docstring 已写死）。否则会出现 `spec_hit=true` 但路由判不中、covered 不涨且无从排查的分裂态。
+
+**证据清单新增 E-05（原则，优先于 E-01~E-04）**：> 任何参与退役判据的字段，在开始计数前必须有一次「已知输入 → 期望输出」的探针，且结果要落进台账或测试，不能只存在于对话里。
+
+理由：这轮四次同类（计数器未自检 → 被 legacy 灌满；审计无负向 → 可能永远 PASS；`render_token` 未验证调用方式 → 可能静默返回空；`source` 字符串未归一 → 资产被数成两件）。字段名每次都变，结构不变：**语义写对了，证据源没被独立证明能产出那个值**。E-05 是能拦住下一次那条。
+
+测试：`test_shot_contract` **26/26**、`test_shot_pixgate` 6/6、`hits_audit` PASS。
