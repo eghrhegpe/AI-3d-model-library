@@ -102,3 +102,40 @@ aspect  = scene.render.resolution_x / resolution_y（ortho_setup 自动传入）
 旧缺陷测试已**翻转**为 `test_wide_body_no_crop`（横向可见必须 ≥ 1.4），
 新增横躺画幅断言。剩下未答的只有 `edge_touch`（1px 剪影）与 `framed`（2px RGB）的口径差，
 这个不影响取景，留到接 `shot_base.accept` 时一起定。
+
+## 11 触边两口径的裁决 + 基线守门落地
+
+### 11.1 edge_touch vs framed：不合并，但可换算
+| | `shotlib.edge_touch(mask)` | `shot_util.framed(rgb, margin_px)` |
+|---|---|---|
+| 服务对象 | 剪影 IoU 回归（贴边 1px 就让 IoU 假低，必须严厉） | 交付图体检（要容抗锯齿，默认 2px） |
+| 输入 | alpha 二值 mask | RGB 与背景差 |
+| 输出 | 贴边像素数 | 外接框 + 四边明细 + fill |
+
+裁定：**保留两套**（输入与用途都不同），但加换算约束并用测试钉住：
+`edge_touch(mask) > 0` ⇔ `framed(rgb, margin_px=1)` 报触边。
+`test_触边口径与edge_touch可换算` 用「贴顶 / 居中」两例双向验证，12/12 通过。
+
+### 11.2 空图/裁边图不得进基线（accept 守门）
+`shot_base.accept` 新增 `guard=True`：冻结前逐帧跑 `frame_health`（PIL 读 RGB → `framed`）。
+
+- 未过 → `{"error": "frame_unhealthy", "bad": [...]}`，**先拒绝、不写半份基线**；
+- CLI 新增 `--no-guard`（默认开）；
+- 文件名白名单 `detail/close/crop/probe/zoom` 自动跳过（它们是故意裁边的诊断图）。
+
+顺序：`selfcheck（N 视图） → guard（帧健康） → 冻指纹`。
+
+### 11.3 三个真实目录实测（这样才知道会不会误拦）
+| 目录 | 帧数 | 结果 |
+|---|---|---|
+| `reports/shots/bound_c1_1px`（整身绑定对照） | 3 | 全部通过，**不误拦** |
+| `reports/shots/limb_私服2`（局部热力图） | 10 | 拦 8 帧（`skirt_..._heat_front/side` 触及 top） |
+| `reports/shots/group_color_私服`（拼图/UV pack） | 26 | 拦 7 帧（四边全触） |
+
+这两类诊断/拼图目录**当前都没有基线**，所以不构成污染；但说明：
+**文件名白名单不可靠**（`skirt_私服2_heat_front.png` 不含 detail 也照样被拦），
+目录级 `--no-guard` 才是主手段，文件名白名单只算顺手便利。
+
+### 11.4 测试
+- `test_shot_base_guard.py` 3/3：空图+裁边拒绝冻结、`guard=False` 才放行、特写白名单跳过；
+- `test_shot_util.py` 12/12：新增触边换算，旧取景测试仍绿。
