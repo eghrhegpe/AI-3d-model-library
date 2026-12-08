@@ -760,3 +760,59 @@ python3 run.py viewselfcheck --shots DIR --baseline-store baseline_edges.json \
 
 **未完成：** `run.py shots` 尚未自动从 blend 生成 pose sidecar 并推导 env_hash，目前需显式传；
 基线库入 git、`baseline_approved` tag 与三视图聚合仍未做。
+
+### 13.15 全自动 sidecar + env_hash；三视图聚合；3 资产闭环（2026-12-08）
+
+**渲染侧 sidecar。** `shot_turnaround.py` 渲完三视图后落 `<outdir>/pose_sidecar.json`：
+
+- `pose_hash`（复用 `pose_hash.py`，全部 armature 的 `pose.bones.matrix` + `matrix_world`，round 4）；
+- `blender_version / engine / resolution / seed / frame / film_transparent`；
+- `cams`：front/side/back 三台相机的 `matrix_world`（round 6）。
+
+无骨架资产 `pose_hash` 记 null 并写 `pose_error`，不阻断仅渲图；但基线流程会拒绝。
+
+**run.py shots 推导 env_hash。** 渲染完成后读 sidecar，`baseline_store.env_from_sidecar()`：
+
+- 版本号取主版本（`5.2.5-alpha → 5.2`），避免小版本抖动全局失效；
+- `env = stable_hash({engine,w,h,seed,pose_hash,blender_major})`；
+- 手传 `--env-hash` 与推导值不一致 → 硬错误，不静默采信；
+- sidecar 缺失 / pose_hash 为空且用了 `--baseline-store` → 硬错误，不猜默认值。
+
+实测闭环（无需再手敲 hash）：
+
+```
+python3 run.py shots --blend .work/c2_variants/pose_w_thigh90.blend \
+  --outdir reports/visual_proof/pose_std_auto_w90 --size 1024 \
+  --baseline-store .work/c2_baseline/baseline_edges.json --asset-id pose_std_auto
+→ ENV_HASH 3f4bea6baf2fcb46 pose=bc2bf44e2dfff55e
+→ C2 同帧边缘 max 1px / 连续 0 行 / 收缩 0.02% / 聚合 PASS
+```
+
+权重变体与基线姿势 hash 相同，env 自动命中，C2 记录直接写进 `selfcheck.json`。
+
+**三视图聚合（`edge_diff.aggregate_views`）。**
+
+- `back` FAIL → 全局 FAIL（主视角一票否决）；
+- `back` PASS 时，front/right 单视图 FAIL 先记 flagged；若该视图 `shrink > 1%` 或 `shift_over_floor` → 全局 WARN；
+- front 与 right 同时 FAIL → 全局 WARN；
+- 其余 PASS，flagged 仍写进 values 供人工看。
+
+C2 values 增加 `edge_reason / edge_flagged_views`；聚合 verdict 仍 record-only，不改 C2 level。
+单测覆盖：back veto、单边 FAIL 不红、双边 FAIL 升 WARN、面积/位移单票升 WARN、缺 back 单边 WARN。
+
+**3 资产基线登记（首遍渲染即基线，`--approved-by cli`）：**
+
+| 资产 | env_hash | pose_hash | C2 自比对 |
+|---|---|---|---|
+| pose_std_auto（芳乃私服） | `3f4bea6baf2fcb46` | `bc2bf44e2dfff55e` | edge 0px / run 0 / PASS |
+| pose_std_fangnai_uniform（芳乃制服） | `17621d5fc3f58a4c` | `20a8dd36f7262d75` | edge 0px / run 0 / PASS |
+| pose_std_congyu_uniform（丛雨制服） | `e4497e2818797aff` | `a320f0424abc17d0` | edge 0px / run 0 / PASS |
+
+芳乃制服 `SELFCHECK PASS`（0 fail）；丛雨制服 C6 因跨视图配色构成判 fail，C2 仍 0/0 PASS，互不干扰。
+基线库现为 `.work/c2_baseline/baseline_edges.json`，显式审批、无自动漂移。
+
+**回归：** `test_edge_diff` 6/6、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 62/62、
+`test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；preflight 全绿。
+
+**下一步：** 基线库入 git + `baseline_approved` tag；对另外两资产做权重压力变体；积累 10+ 资产后回看
+front/right 的 flagged 误报率，再决定是否给 right 降权。
