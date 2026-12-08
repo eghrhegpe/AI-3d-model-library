@@ -138,3 +138,25 @@ G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺�
 出口：`postbind_suite --quick` 四段（splitgate / bindgate / partgap / contract）全 OK 才算能交付；本例 bindgate G6 cloth p99.9 2.43x、G6t 2.98x + 尖刺 0.27%、G8 walk_cycle/idle 可播（WILD 1 未定位）。
 
 **换装不等于重新绑**：35 DEF 骨与顶点组名沿用宿主，权重必须重算（拓扑不同，权重不可平移）。
+
+## 形变取证：把毫米读数渲成图（2026-12-08 甜品店服实测）
+
+读数说「12.73mm」，人看不出哪里坏。取证顺序固定四步，工具各管一段：
+
+| 步 | 工具 | 用途 | 局限（都是实测踩到的） |
+|---|---|---|---|
+| 1 | `frame_worst --action --frame --top` | 定位最坏边、两端顶点组、世界坐标 | **只量 >1000 顶点里最大的那一件**：62 件资产里最大件 `.017`（7,432 顶点）量了，坏得最狠的 `.016`（裤袜 2,231 顶点）漏掉 |
+| 2 | `run.py pose_render --action --frame` | 同帧前/后/右三视图，看姿态整体像不像 | 正面轴自动判（`facing.py` 依 `ORG-toe.L`）在本资产判成 `+Y`，实际脸朝 `−Y` → 出的「front」是后脑勺 |
+| 3 | `_rigcheck/frame_heat.py`（本机脚本，gitignore 不入库） | 逐顶点「相邻边最大伸长」热力，可 `--only <件名后缀>` 隔离、`--zoom` 特写 | 色阶是 0–15mm 线性；单条 18mm 边长在全身图上只有 1–2 像素，必须隔离件才看得见 |
+| 4 | 拼版（PIL）+ 同帧实拍并排 | 给人看的证据页：热力图 + 无热力实拍 | 实拍若来自 `pose_render` 是 EEVEE 深底，与 Workbench 灰底不同色 |
+
+`frame_heat.py` 的动作编排与 `frame_worst` 同源（`solo_action` + `clear_pose(keep_mode=True)` + `neutralize_double_deform`），读数才与 gate 可比；直接 `animation_data.action = act + frame_set` 会读到叠加姿态，同一帧能读出 17.94 与 12.73 两个「最大」。
+
+**截图前必须滤掉骨架小件**：交付 blend 里 222 骨 metarig 的 `WGT-*` 网格（手套/圆环/方块）是可渲网格，不滤会在角色四周渲出漂浮碎块与白点，看图的人会当成破面。判据：`not ob.name.startswith("WGT-")`。
+
+**三个数字别混**：同一帧同一件也会出现不同读数，报告里必须写清「件名 + 口径」：
+- 交付 `reasons` 的 14.59mm 来自动作探针（`edge_delta` 绝对值，压缩也算）；
+- `frame_worst` 的 12.73mm 是最大件 `.017` 的最大伸长；
+- 全件扫描的 17.94mm 是 `.016`（裤袜）裆部，两腿骨对半拉同一壳。
+
+**「可播」不等于「动作像走路」**：本例 `walk_cycle` 帧域 0–60、只有 7 条骨轨（`thigh_fk.L/R`、`shin_fk.L/R`、`torso`、`upper_arm_fk.L/R`），`upper_arm` 四元数幅度仅 ±0.174（≈20°）、`torso` ±0.026（≈3°）。G8 判「可播 WILD 1」过了，渲出来仍是 T 位十字架 + 原地小幅摆腿。G8 只能判「有没有形变/能不能播」，判不了动作语义——要判这个得另立判据（看脚是否位移、手臂是否离 T 位）。
