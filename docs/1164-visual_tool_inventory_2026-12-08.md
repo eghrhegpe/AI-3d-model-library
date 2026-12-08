@@ -69,3 +69,33 @@
 
 修法（已落地）：两个文件尾部统一加收集器，逐个函数跑、失败打 traceback、`sys.exit(1 if bad)`。
 新增断言：空图判空、居中方块无 touch、贴边方块必须报裁边、纯背景必须报空图不误报裁边。
+
+## 8 第三格：把守门接进出图出口（render_common.render_to）
+
+前面 `assert_framed` 只是库函数，出图路径 41 处仍各自 `bpy.ops.render.render(write_still=True)`，
+等于判据悬空。本轮加唯一出口：
+
+```python
+render_common.render_to(scene, path, guard=None, min_fill=0.02)
+```
+
+- 写图后立刻 `read_png → assert_framed`，空图/裁边直接抛；
+- **默认守卫条件**：`not scene.render.film_transparent` 且未设 `SKIP_SHOT_GUARD=1`。
+  透明背景的分通道渲染（bind_views 的 body/bone 两遍）自动跳过——它对 alpha 图判前景会全中；
+- **`guard=False` 是特写的合法逃生口**：局部放大、贴图对照这类故意裁边的图必须显式关掉，
+  否则被拦。这不是误报，是「默认可交付图必须是整身构图」的设计取舍。
+
+已接三处（覆盖主要交付出图）：
+| 文件 | 位置 | 说明 |
+|---|---|---|
+| mesh_render.py | 视图出图 | 三视图/灰模批量 |
+| shot_turnaround.py | 每向出图 | 与原 front 自检共存 |
+| bind_views.py | 最终合成图 | 透明分通道两遍不动，只守合成后的成品 |
+
+真实回归：`mesh_render --in fanai_all.obj --views front,right` 两图正常写出、未被误拦。
+
+同时修 `read_png` 的内存泄漏：原来每次 `bpy.data.images.load` 都不删，批量守门会在
+`bpy.data` 里堆 `.001/.002` 副本；现在读完即 `images.remove`。
+
+剩余 38 处出图点未接，按「先主线、后外围」梯次推进；不建议一次全换——
+`b1probe/` 等实验脚本的背景/构图可能本来就特殊，需要逐个看再决定 guard 取值。
