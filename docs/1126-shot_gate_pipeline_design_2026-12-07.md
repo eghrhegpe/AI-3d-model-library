@@ -1019,3 +1019,40 @@ warn（palette 仍是唯一 fail 主判据），但这会改已接受的 C6 语�
 
 **C2 仍缺口径。** 95 个目录中 C2 仍 92 pass / 3 na，但没有真实基线分母；不能据此算误报率。
 下一步若继续收敛，应给 C4 建「已审批配件连通块」白名单，而不是继续调 25%/5% 阈值。
+
+### 13.22 输出契约重构：evidence / zoom / checks_summary / 审批说明（2026-12-08）
+
+按 3-3-1 证据预算落地第一刀，不动判据数学。
+
+**evidence 契约。** `view_selfcheck.add()` 增加 `cause / summary / evidence / crop`：
+- `summary` 限制 72 字，`text()` 优先打印 summary，不再把整条 msg 刷到命令行；
+- `evidence` 最多 3 条，每条必须有 `metric`，尽量带 `view + row/bbox`；
+- C2 写 `edge_dev_px(row,side) / run_over_floor / band_fg_delta_frac`；
+- C4 写 `far_px(bbox)` 或 `body_frac(bbox)`；
+- C6 写 `palette_deltae(view) / mean_color_deltae(view) / jaccard`；
+- C1/C3/C5 补 `cause/summary/evidence`，`values` 全量保留为溢出层。
+
+实测 `shoulder45_broken2` 的 CLI 从 7 行长句压到：
+`C2 warn 边缘聚合 FAIL（back_veto） [edge_dev]`，完整 metric 仍在 JSON。
+
+**VRT 放大带。** `vrt_report.make_zoom()` 输出 `<view>_zoom.png`：
+`crop_height = max(80, round(H/8))`（1024→128px，4K→512px），三联 baseline/current/diff，
+`metrics.json` 新增 `zoom_path`；`make_panel` 原有四宫格不动。
+`row 574` 的实例：全局横线仍只粗定位，zoom 里能直接看袖口末端变化。
+
+**无 baseline 的降级图。** `vrt_report.make_evidence_panel()` 输出 current + 红框 + px 标签；
+`run.py shots` 对 C4 fail/warn 且有 `boxes` 的视图生成 `<view>_evidence.png`，
+落到 `reports/vrt/<outdir>/no_baseline/`，并写 `vrt_report_path`。
+C2 仍走 baseline 四宫格；C4 这种“只有当前图”的检查不再只报数字。
+
+**checks_summary。** `manifest.selfcheck_block()` 保留 `c2` 兼容字段，新增通用
+`checks_summary`：非 pass 结论前置，最多 3 条，含 `id/level/cause/summary/evidence/crop`。
+`checks` 数组不再丢弃 cause/evidence/crop。
+
+**基线审批。** `baseline_store.record_views()` 与 CLI `record` 强制 `--note`（变更说明/参考原画），
+entry 写 `approval_note`；无 note 直接 ValueError。已有 entry 无 note 是历史欠账，
+下次 force 覆盖时必须补说明。基线库仍未入 git/tag，作为下一阶段治理项，不阻塞本轮。
+
+**回归：** edge_diff 8/8、baseline_store 5/5、vrt_report 4/4、view_selfcheck 71/71、
+manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
+**未做：** `shot_turnaround` 的 2×2 evidence contact sheet；C6 无 bbox，暂不出图。
