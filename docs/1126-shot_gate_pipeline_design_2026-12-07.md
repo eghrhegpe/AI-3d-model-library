@@ -1319,3 +1319,21 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   （0.890/0.865/0.758/0.583）；与 0.90 阈值一致，新排版没有改变判据。
 - 边界：`bind_views` 的 state×view 矩阵不走这个 4 视图配对逻辑；本规则只在
   「单状态四视图证据表」生效。
+
+### 13.41 继续推广并收口复用：15 个 fixture 正式写回（2026-12-08）
+
+- 复用收口：`diagnostic_order()` 移入 `contact_sheet.py`，`vrt_report.make_contact_sheet()`
+  直接 `CS.diagnostic_order(VC.order(paths))`，不再在 `vrt_report` 保留私有排序副本。
+  单测改从 `contact_sheet` 导入，`test_vrt_report 6/6`。
+- 正式写回：15 个 `reports/fixtures/shots` 四视图目录，全部复用
+  `view_selfcheck.judge()` 生成 `selfcheck.json`、复用 `vrt_report.make_contact_sheet()`
+  生成 `contact_sheet.png` 与 `contact_index.json`；不再另写渲染/拼图路径。
+  写前备份 `reports/fixtures/shots` 到 `/tmp/fixture_contact_promo_backup.tar.gz`。
+- 结果：15/15 生成；`bound_c3_10px` / `inject_c3` / `4/5/10/20px` 共 **5 个 C3 fail**，
+  `1/2/3px` 与 10 个干净件 pass；顶排 `left/right` 同排，fail 标题直接落在两格上。
+- 总覆盖：`reports/shots` 12 个资产 + `reports/fixtures/shots` 15 个 fixture = **27 个四视图
+  证据表**全部使用诊断对排；`reports/analysis` / `reports/legacy` / `reports/vrt` 无四视图目录。
+- 验证：`test_view_selfcheck 77/77`、`test_vrt_report 6/6`、focused 套件全绿，
+  `audit_shots_layout errors 0`。
+- 边界：`bind_views` 的 state×view 矩阵不套用四视图配对；fixture 的 `selfcheck.json`
+  是派生检查记录，旧内容已被新读数覆盖，回滚可用上述备份。
