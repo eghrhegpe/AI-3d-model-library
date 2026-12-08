@@ -1373,3 +1373,18 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   套 2×1 会出现 “PASS 判词 + untested 检查”的假绿，已删除生成物，不写入。
 - 验证：`test_vrt_report 7/7`（新增 3×1 尺寸钉住）、`test_view_selfcheck 77/77`、
   focused 套件全绿、`audit errors 0`；回滚备份 `/tmp/non4_view_promo_backup.tar.gz`。
+
+### 13.44 3 视图重复审计：先兼收并蓄，不按目录铺（2026-12-08）
+
+- 对 73 个 3 视图 fixture 做图像重复审计：按文件名可归为 **15 个测试家族**
+  （`bound_c1` 3、`bound_c2` 5、`bound_c4` 11、`bound_c5` 9、`bound_c6` 6、`gap_c2` 5、
+  `gap_de` 4、`healthy` 6、`inject` 5、`pose_std` 4、`pose_w` 3、`shoulder45` 7、
+  `stress_elbow90` 3、`test_arm10_fk` 1、`trial_elbow` 1）。
+- 按 front 16×16 aHash 距离 ≤6 聚合，73 张只有 **5 个视觉族**：48 / 19 / 4 / 1 / 1；
+  也就是说大多数 3×1 图只是同源模型的读数变体，单独铺 73 张必然“示意图重合”。
+- 精确重复：`bound_c6_de60` 与 `bound_c6_de80` 的 front/right/back 三张图逐字节相同，
+  只有 C6 ΔE 读数不同。
+- 推广策略调整：**不删变体**；下一版按 15 个测试家族生成族表（一行一个变体，右栏信息卡列
+  全量成员与 verdict），个体 `selfcheck.json` 保留。当前不继续按目录追加 3×1 图，避免重复。
+- 审计产物：`variant_audit_2026-08.json` / `.csv`，列出每个目录的 family、visual group、
+  exact-duplicate 标记和 verdict。
