@@ -57,3 +57,90 @@ T1 的准入链是「`checks.bindgate.motion_smoke.ran` → 允许 U3」，但 1
 - T1 至此收口（1108 剩 T3 待积分、T5 已调研、T6 未开工）。
 - 若烟测时长成为常态成本，再评估「同件几何摘要」替代 bytes sha（需 bpy，不进秒级 task card）。
 - `postbind_suite` 的自动 `--register` 已覆盖主路径；手工跑 `bindgate` 的会话仍需自己带 `--register`，判词会明说缺证据。
+
+## 七、第二轮补缝（2026-12-08，用户复核「rig_task 不比对指纹」）
+
+`motion_smoke_ok` 本身没坏，坏在**调用点覆盖**和**路径口径**：
+
+1. **调用点只服务「还没动作」的资产**：`card()` 把烟测检查挂在 `elif not rig.animations` 下。12 件里 8 件已有 `animations`（丛雨/茉子/芳乃/小春/芦花/两件独角兽/莲），重刷权重后卡片直接跳 S6，旧 `ran` 从未被读。最小复现：有动作 + 旧 ran + blend 改字节 → `stage=S6`，blocker 只有「glb 缺失」，而同一份 `checks` 单独调 `motion_smoke_ok` 返回 False。**文档上一轮「已闭环」的说法只对无动作件成立，此处更正。**
+2. **指纹钉在记录路径上**：重绑输出到**新文件**时旧件字节没变、sha 依旧相等，照过。`motion_smoke_ok` 新增 `primary`（账主件 `files.blend`），先比「证据记的件 == 主件」再复算 sha。
+
+三个落地细节（用户指定）：
+
+- **归一化再比**：新增 `same_asset_file(a, b, root)`，相对路径同时按仓根与 `rigcheck-dist` 展开（`files.blend` 相对 `rigcheck-dist` 写、`register` 的 `blend` 相对仓根写），再 `Path.resolve()` 取交集；不直接 `!=`，否则绝对/相对写法会把一致的账误判陈旧。
+- **降级即短路**：烟测移到 U2 通过后的公共位置，陈旧时走 `elif smoke_ran and not smoke_ok` 直接落 U2，后面的 U3/S6 分支不再执行——不会出现「U2 + glb 缺失」混合态。
+- **空主件放行**：`primary` 为空（老账没写 `files.blend`）→ `same_asset_file` 返回 None，跳过这条比对，保持现状，不把无证据老账一锅端。
+
+判词顺序（在原有三档之后）：
+
+1. `ran` 假 → 「动作烟测未跑」；
+2. `g6/g8` FAIL → 原判词不变（先于指纹）；
+3. 记录 `blend`/`blend_sha` 缺失 → 拒；
+4. `primary` 非空且归一化后不是同一份 → 拒（「记录的是 X，账主件是 Y（归一化后仍不是同一份）」）；
+5. 件丢失 / sha 不一致 → 拒（原判词）。
+
+### 实测
+
+| 项 | 读数 |
+|---|---|
+| `test_bind_gate` | 41 项通过（未改动） |
+| `test_rig_task` | **16 项通过**（原 10 + 新增 6）：有动作+重刷 → U2；降级不叠 glb 混合态；绝对 vs 相对同一份不降级；记录≠主件 → U2 且判词点明；`rigcheck-dist` 相对 vs 仓根相对归一化相等 |
+| 12 件回归 | 与 HEAD 版 `card()` 逐件 diff：**NO_DIFF**（U1 4 / U2 绑骨 6 / U2 绑权 2 / U3 0） |
+| 芳乃 | 唯一有证据件，`same_asset_file` 归一化后 `True`，sha `e82b9c21a0e5` 一致 → 不降级 |
+| `toollint` | 仍 FAIL，均为存量/他文件（`baseline_store`、`shot_turnaround`、`split_head_body`、`build_head_crop*`、`manifest.py`）；本轮三文件无新增项 |
+| `docs_lint` | 仍 1 条（`docs/README.md` 缺失），存量 |
+
+### 仍未覆盖
+
+- `files.blend` 指向的主件**本身**被就地重存（同路径换字节）仍靠 sha 拦；若重绑输出新件而账主件字段没跟着改，判词会拒——但它只能拒绝，不能替你决定「哪份算主件」，主件更新是 `deliver`/`manifest` 的活。
+- 无 `checks.bindgate` 的老账（12 件里 11 件）保持原阶段，不做追溯降级；这些件要进 U3 仍必须先跑 `bindgate --register`（无动作件已如此，有动作件在 S6 前不强制）。
+
+## 八、第三轮：把「读数归属」从烟测推广到全部准入证据（2026-12-08）
+
+继续排查同一类洞（字段写了、消费端没读），又抓到三条，都跟「结构绿 ≠ 内容对」同源：
+
+1. **整闸 verdict 没人读**：`motion_smoke_ok` 只看 `motion_smoke.g6/g8`。芳乃账上 `verdict=FAIL`、`g6/g8=OK` → 判据返回 `True`，等于把「U2b 绑权通过」偷换成「动作两项没红」。实测该件确实返回「G6 OK / G8 OK / sha e82b…」。
+2. **GATE_REV 没人读**：`checks.bindgate.rev` 只在登记时写入，判据从 2→3→4 升过三次，旧 rev 的 PASS 仍被当现行结论；`RULE_SOURCES` 里也漏了 `bind_gate`，纯 Python 侧连「当前是第几版」都读不到。
+3. **读数没有被测件归属**：`reports/split/*.json` 没有 `file`，`probe_deform` 报告其实一直写 `blend`，但 `manifest` 固化 `checks.deform_probe` 时把它丢了。于是读数按**资产名**索引——一件资产 9 份 blend、多套服装时，旧读数会被当成现在这份的判词。实测 4 件已交付资产被 REV 1 的整模读数钉在 U1，5 件被无归属的「坏姿态 37–72%」打回 U2。
+
+### 口径与修法
+
+- `motion_smoke_ok` 判词顺序：`ran` → `G6/G8` → **整闸 verdict** → **GATE_REV** → 件指纹（sha / 主件路径）。`RULE_SOURCES` 增 `bind_gate`、`split_gate`。
+- 新增 `_reading_applies(rep, primary, root, rev_key, cur_rev)`：判据版本不同 / 没记被测件 / 被测件与账主件不同 → 读数不作数。`same_asset_file()` 归一化四种写法复用。
+- 生产侧补归属：`split_gate.probe_blend`、`split_audit` 增 `file`（仓相对）与 `src_sha`（16 位）；`probe_deform` 增 `src_sha`；`manifest` 固化时把 `blend/src_sha` 带进 `checks.deform_probe`。
+- **阶段口径校正**：U1 是**绑定前**准入。`rig_task` 只在 `rig.joints` 为空时用拆件读数卡 U1；已绑件把拆件读数降为「注意：仅追溯」，无归属的探针坏姿态数也降为「注意：不可归属，不作 U2 准入门槛」。
+- `card()` 扫盘合并成一次遍历（原两次 `rglob`）：`task --all` 实测 **5.7s → 1.08s**。
+
+### 实测
+
+| 项 | 读数 |
+|---|---|
+| `test_bind_gate` | 41 项通过 |
+| `test_rig_task` | **32 项通过**（原 21 + verdict/rev/拆件归属/探针归属/已绑件 11 项） |
+| `test_split_audit` / `test_split_gate` / `test_manifest_selfcheck` / `test_ledger_metrics` | 12 / 16 / 34 / OK |
+| 芳乃实跑 `split_audit`（bpy 5.3，headless 2.1s） | `file`、`src_sha=e82b9c21a0e5a279`、`gate_rev=3`、`verdict=SPLIT_FAIL_REGEN` |
+
+12 件新快照（旧版是 U1 4 / U2 绑骨 6 / U2 绑权 2）：
+
+| 阶段 | 件 |
+|---|---|
+| S6 交付 | 丛雨、茉子、小春、芦花、莲（5） |
+| U2 绑权 | 芳乃（1，整闸 FAIL） |
+| U2 绑骨 | 蕾娜、两件独角兽、所长、百可花、静羽（6） |
+
+### 代价与边界
+
+- 已绑件不再被历史拆件读数拦住：成品 blend 是**合并后的绑定件**，对成品再跑 `splitgate` 必然 `SPLIT_FAIL_REGEN`（芳乃实测如此）——拆件读数本来就该测**拆件源**（obj/glb），不该测成品。以后读数带 `src_sha`，这类错位能在消费侧直接识别。
+- 旧读数（无 `blend/src_sha`）一律降为「注意」而不是硬拦，避免把无证据老账一锅端；要恢复硬门槛，先重跑对应探针。
+- 尚未做：`probe_deform` 的 `tool_rev` 还没进 stale 判断（只做了归属）；`split` 读数缺 `gate_rev` 的按旧判据处理，已强制重跑。
+
+## 九、第四轮：脚本层收口（2026-12-08）
+
+同一轮排查里顺手处理四处脚本问题，都不改判词口径：
+
+1. **大文件 sha 不再整块进内存**：`run.py` 登记与 `glb` 指纹对比、`motion_smoke_ok` 复算都还是 `read_bytes()`。`.blend/.glb` 上到 GB 级别就是一次内存尖峰；统一改 `rigcheck_util.sha256_of()`（分块 1MB，值不变）。
+2. **`--register` 证据卫生**：读数落在 `/tmp` 时账里只剩 verdict，报告没了就查不回「哪条 G 红」（芳乃旧账就是 `/tmp/s3_fn/bindgate.json`）。现在仓外读数直接 `REGISTER_REFUSE`；同时把 `failed`（G1–G8 里红的代号）固化进 `checks.bindgate`，报告被清理也能读出未过项，判词从「绑权门禁 FAIL」变成「绑权门禁 FAIL（未过项 G1/G7）」。
+3. **`rule_rev` 加缓存**：AST 读判据常量约 5ms/次，`task --all` 一件问两次；判据文件在一个进程里不会变，`lru_cache` 后 `task --all` 1.08s → **0.97s**。
+4. **S6 也看最后一道**：有 `.glb` 不等于能出库。`glb_gate` FAIL 的件现在在「S6 交付」态亮红并给 `glbgate` 命令；原先只判「glb 缺失」。
+
+实测：`test_bind_gate` **43 项**、`test_rig_task` **34 项**、`test_manifest_selfcheck` 34/34；12 件阶段不变（S6 5 / U2 绑权 1 / U2 绑骨 6）。toollint 各项计数与上一轮一致，无新增。边界：旧的 `/tmp` 登记不追溯，只对新登记生效。
