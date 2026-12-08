@@ -96,6 +96,8 @@
    **陷阱：UV 未 Save 时也能导出，文件带的是上次已保存的 UV（新导入件=导入默认；单件实测 3,920 焊后岛、密集细条，非通用阈值），不是当前预览；必须 Save/Apply 后重导，`vt>0` 不能证明布局已保存。**
    **命名：UV-only 件沿用原变体号加 `-uv`，不占新 v 号**（`下2-v2-uv.obj` / `头4-v8-uv.obj`）。写成「副本-v1」会造出假重号，把加工态伪装成新变体（`docs/002` §11 件分组层）。历史遗留的 `*_副本-vN` 一律按“原件同拓扑 + UV”处理，改名不用重跑。
 6. **本地闸**：立刻跑（读数与岛分色图都落 `reports/uv/<资产>/`，控制台 UV 页直接可见，用带落盘的跑法）
+   **口径实测（2026-12-08，整模 v2）**：按钮「展开 UV ● 20」= **20 积分/次**（不是旧话术里的 5）；展开后页内给「免费重试（3 次）」；展开约 60 秒。Save 前后按钮从「保存 / 免费重试」回落到「展开 UV ● 20」，即已保存。
+   **坑：`genintake` 会把 `x-v2-uv.fbx` 误并成 `x-v2-uv-v1.{fbx,obj}`**（它只认 `-vN` 并补号，`-v2-uv` 被当成没带号）——按第 5 条命名法则手工改成 `x-v2-uv.{fbx,obj}`，同时把 `_provenance.json` 里对应的 `fbx`/`obj`/`member`/`origin` 路径一并替换，否则账上留一个不存在的假变体。
    - GLB：`python _rigcheck\glb_uv_peek.py x-uv.glb --json _rigcheck\reports\uv\<资产>\x-uv_uv.json --uvmap _rigcheck\reports\uv\<资产>\x-uv_uv.png`
    - OBJ：`python _rigcheck\uv_peek.py x-uv.obj`
 
