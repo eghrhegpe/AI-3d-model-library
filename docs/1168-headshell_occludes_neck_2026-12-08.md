@@ -41,3 +41,36 @@
 补拆长直发。难点：长发与肩/胸衣贴合，按 z 阈值切必然带入身体面；
 需要「壳 × UV 岛 × 面集」交叉判定，并新增一份 `hair_long` faceset 进 fixtures。
 代价不小，先等确认是否值得返工。
+
+## 6 验收规范落地：`--verify-isolated`（隔离渲染）
+
+面账能被「选错对象」骗（本节 §4 那次就是这么误判的），画面不会。`hair_cut.py` blend 模式新增：
+
+```bash
+blender -b stageB.blend --python _rigcheck/hair_cut.py -- \
+  --blend stageB.blend --faceset fixtures/hair958_faces.json --expect 9558 \
+  --shell-inlay --verify-isolated --outdir out
+```
+
+- 对 `Body_hair / Body / HeadShell` **逐个单独渲四视图**（其余全隐藏）；
+- 每件出 `iso_<件>_{front,left,back,right}.png` + `iso_<件>_sheet.png`；
+- 每张过 `assert_sequence_samples`（某方向全空 = 这件没渲出来，直接抛）；
+- 临时隐藏状态在 `finally` 里恢复，且**在保存 blend 之后执行**，不会污染交付件；
+- 结果路径记进 manifest 的 `verify_isolated`。
+
+实测（stageB.blend 全流程）：
+
+| 件 | 隔离四联 | 结论 |
+|---|---|---|
+| `Body_hair` | 纯头壳 + 长直发（垂到臀）+ 发饰 | 头发**完整**，拆离无残留 |
+| `Body` | 躯干 + 裙 + 腿 + 鞋，**脖子清楚**，无长发 | 拆干净 |
+| `HeadShell` | 一颗蛋壳 | 只作导出内衬，`hide_render=True` |
+
+同一命令的面账仍全部通过：`hair=9,558 / body=35,809 / total=45,367`、顶点 `4,875/22,801/27,676`、
+权重 `mean/min 1.000`、reroot `1,551 / 3,449`。
+
+## 7 §4 那次误判的复盘
+- 我写错隐藏条件（`if o.type != 'MESH' or o.name.startswith('WGT-')` 只隐藏非网格），
+  结果整件模型都还在画面里，被我读成「Body 里还有长发」；
+- 数据本身没有错（`Body_hair` z 0.504–1.000 是发梢到臀，不是缺一段）；
+- 教训写进工具：**涉及「这件到底含什么」的判断，必须走隔离渲染，不看混合画面**。
