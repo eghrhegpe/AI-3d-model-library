@@ -40,7 +40,7 @@
 每个旧脚本塌成一份 **15–30 行 spec**（`shots/specs/<line>/<shot>.yaml`），schema 固定九键：
 
 ```yaml
-asset: rigcheck-dist/碧蓝航线-独角兽
+asset: 千恋万花-丛雨
 views: [front, right]          # 经 view_contract 清洗
 framing: body                 # body | head | closeup | custom
 shading: gray                 # gray(Workbench) | tex(EEVEE) | cel
@@ -50,8 +50,10 @@ output: reports/shots/{asset}
 gates: [blank, crop, selfcheck]
 ```
 
+**朝向不进 spec，进登记表**（2026-12-08 评审）：`shots/front_axis_registry.yaml` 按系列/单位登记，spec 不写 `front_axis`；写了必须与表一致，否则 `shot.py` 直接报错（`FRONT_AXIS_CONFLICT` / `FRONT_AXIS_UNREGISTERED`），**不落到任何默认**。理由：朝向是资产属性，不是镜头属性；19 份 spec 各手写一次就会再分裂出 19 套约定。
+
 - 收益：19 个出图 CLI 变成 19 份 spec；新需求 = 加一份 spec，不是加一个脚本。
-- 风险：诊断类脚本（探针、单骨定位）天生不适合 spec —— 留 `probe` 逃生舱，不硬套。
+- 风险：诊断类脚本（探针、单骨定位）天生不适合 spec —— 进 `probe`（有上限，见 §8），不硬套。
 
 ### 4.2 一台相机（One Camera）
 
@@ -67,7 +69,9 @@ gates: [blank, crop, selfcheck]
 
 ### 4.3 截图内容寻址（Shot CAS）
 
-图名 = `hash(spec ⊕ asset_sha ⊕ engine_ver)`，旁边挂 `*.meta.json`（读数、gate 结果、时间）。
+图名 = `hash(spec_sha ⊕ asset_sha ⊕ engine_ver)`，旁边挂 `*.meta.json`（读数、gate 结果、时间、`cas_id`）。
+
+**`engine_ver` 必须是三元组**（2026-12-08 评审）：`(blender 二进制版本, bpy 版本, 引擎代码 git sha)`。只记 bpy 版本会让 5.2.5 与 5.3.0 出的图撞 hash。本机现状是 `blender=5.2.5 LTS | bpy=5.2.5 LTS | code=<sha>`；将来任何人用 venv 跑一次，code/bpy 字段变化即换 id，CAS 不分裂。
 
 - 基线从「冻结副本 + 指纹」变成「指针」：`shot_base`(296) + `shot_track`(241) + `shot_audit`(195) = **732 行 → 约 200 行**。
 - 「基线被手改」这类问题在 CAS 下不存在——改内容就换 hash，指针自然指不回。
@@ -111,14 +115,16 @@ gates: [blank, crop, selfcheck]
 
 **统计口径（拍板，别再改）**：行数预算**只算 `.py` 物理行**；fixture / JSON / YAML 数据文件不计入行数。为防止用数据文件绕过代码预算，fixture 单独设上限 **≤350 组**（`loc_budget.py --check` 会一起判）。
 
-**提交纪律（双仓）**：主仓 `AI-3d-model-library` 只动 `docs/`；代码落嵌套仓 `_rigcheck`（独立 git 仓，当前 ahead 149）。每个 T 批次产出**两个独立提交**（docs + 代码），body 互相引用对方 commit hash；**禁止**把两个仓的改动混进一个提交——这是「56 文件标题写 docs」那条教训的直接延续，不写死，T2 出口收口时一定重演。
+**提交纪律（双仓）**：主仓 `AI-3d-model-library` 只动 `docs/`；代码落嵌套仓 `_rigcheck`（独立 git 仓，当前 ahead 149）。每个 T 批次产出**两个独立提交**（docs + 代码），body 互相引用对方 commit hash；**禁止**把两个仓的改动混进一个提交——这是「56 文件标题写 docs」那条教训的直接延续，不写死，T2 出口收口时一定重演。另一路会话的未提交改动**不 stash、不代提**，只 `git add` 指定路径。
+
+**引擎启动唯一路径**：引擎只从 `blender_path.find()` 起的**二进制**进程跑（`blender -b --factory-startup -P shot_engine.py`），禁止在系统 python / `bpy` venv 里 `import bpy` 渲染。`shot.py` 已按此实现；这条与「双仓纪律」同级，作为启动侧的机械断言（`test_shot_contract` 守着三元组与入口税）。
 
 ## 6 梯次（8 批，每批独立可回退；删减合计 = −12,278）
 
 | 批 | 动作 | 行数变化 | 验收 | 回滚 |
 |---|---|---|---|---|
 | **T0 快照** | golden fixture（资产 × 机位 × 期望 JSON/图指纹）+ `refgraph` + `loc_budget` 基线 + `shot_ssim` | 0 改（工具另计） | fixture 全绿；基线落盘 | 无（只读） |
-| **T1 删除** | 布局/迁移/清单 8 件 → 留 1；从 `refgraph` 的 ≤5 引用件里删被 spec 覆盖的出图件 | **−2,000**（layout −759 / shoot −1,241） | 全测试绿；三视图逐像素不变 | `git revert` 单提交 |
+| **T1 删除** | 布局/迁移/清单 8 件 → 留 1；从 `refgraph` 的 ≤5 引用件里删被 spec 覆盖的出图件 | **−2,000**（layout −759 / shoot −1,241） | **`loc_budget.py --check` 从 FAIL 转 PASS 或至少降 WARN**（不是「删了一批文件」）；全测试绿；三视图逐像素不变 | `git revert` 单提交 |
 | **T2 出口收口** | 33 处直渲 → `render_to`；20 处自建相机 → `create_ortho_cam`；`shot_util` 并入 `shotlib` | **−226**（底座 1,226→1,000） | 空图 0 次、裁边 0 次、图差 ≤1 LSB | 按脚本分组提交，可单组回滚 |
 | **T3 拼图统一** | 3 件拼图 → sheet writer；标题模板进 spec | **−190**（310→120） | 同索引同图，只允许文字位置差 | 保留旧 writer 一版 |
 | **T4 判据插件** | `view_selfcheck` 拆 metrics；`shot_diff`/`view_compare` 复用 | **−646**（judge 1,928→1,282） | C0–C6 与 4 道闸逐条跑通，判词不变 | 旧 gate 入口保留只读 |
@@ -153,6 +159,7 @@ gates: [blank, crop, selfcheck]
 | CAS 撑爆磁盘 | 截图仓 >20 GB | 冻结基线留像素，诊断图 TTL 7 天，hash 索引可重建 |
 | 像素对比假红 | 抗锯齿导致 3–5 LSB | 阈值分级 + 人工复核清单；**禁止**为过线改构图参数 |
 | 跨版本对照当回归 | Blender 升级后新旧不可能像素一致 | 许可证只发同版本；跨版本输出「差异已记录」清单，不阻断删除 |
+| 非方形画幅把结构差异当回归 | 宽件/横躺件上 legacy ×1.15 与 `frame_span` 差 15–20% | **影子许可证分两档**：① 方形画幅（1:1）要求 SSIM ≥0.999；② 非方形画幅（4:5 / 3:4 / 16:9）只要求「取景差异已记录 + 内容不裁切（四边 margin ≥1px）」，SSIM 降为 warn。前提是先补足 fixture，否则不删（见 §10 阻断项） |
 | 删过头 | gate 数或判据数下降 | 预算表单列「判据数」；删脚本必须附「判据迁到哪」的一行 |
 | 双 Blender 版本并存 | `bpy` venv 5.3.0 vs `blender` 二进制 5.2.5（本机实测） | shadow 必须钉**同一二进制**；`shot.py` 从 `blender_path.find()` 取，不 import bpy 跑渲染 |
 
@@ -174,21 +181,25 @@ gates: [blank, crop, selfcheck]
 | 冻结基线 | 72 文件 **15,378 行**（prod 12,730 / test 2,648） |
 | 删除池 | 生产件 47；DEAD 14 个 / 1,859 行，SEMI 23 个 / 4,411 行，合计 **37 / 6,270 = 49%** |
 | 入口断言 | `shot.py selftest` **PASS**，全仓唯一入口必填参数只有 `asset` |
-| 渲染耗时 | legacy：4 视图 + 拼图 **11.0 s**；引擎：3 视图 **3.66 s**（含 boot；墙钟 6.7 s） |
-| 像素对照 | front / right / back：**SSIM 1.0000、MAE 0.0000、IoU 1.000、位移 [0,0]**（512×512）；同 spec 重跑第二次仍 1.0000（确定性成立） |
-| 回归 | 截图底座 5 个测试模块 **25/25 通过**；`loc_budget.py --check` 按预期报 BUDGET_FAIL（基线本来就超，用于证明门是活的） |
+| 渲染耗时 | legacy：4 视图 **+ 拼图** **11.0 s** / 引擎：3 视图 **3.66 s**（**拼图未计入**；墙钟 6.7 s 含 boot）。**不是同口径对比**，同功能加速读数要等 T3 拼图落地后才成立 |
+| 像素对照 | front / right / back：**SSIM 1.0000、MAE 0.0000、IoU 1.000、位移 [0,0]**（512×512）；同 spec 重跑仍 1.0000。**样本仅 1 资产 × 3 视图 × 1:1 画幅**，只能证「这个资产在这个画幅下一致」，不能外推成「像素一致」的结论 |
+| 回归 | 截图底座 5 个模块 **25/25**、新增契约测试 **6/6** 通过；`loc_budget.py --check` 按预期报 BUDGET_FAIL（基线本来就超，用于证明门是活的） |
 
-**三个会改方案的发现**（都是实测，不是推测）：
+**一个阻断项 + 两个必须登记的约定**（2026-12-08 评审后的定性）：
 
-1. **像素一致只在 1:1 画幅成立**。legacy 的 `ortho_for` = 平面内跨度 ×1.15；引擎用 `frame_span` = mult × max(dz, dx/aspect)。aspect=1 时两者恒等（本例才 1.0000）；4:5 且 `dx/aspect > dz`（宽件/横躺件）时 legacy 会裁 15–20%（1165 已实测）。→ 影子许可证必须补一组**非方形 fixture**，否则宽件资产永远过不了 T2。
-2. **朝向是第三套隐藏口径**。`shotlib._VIEW["front"] = (0,+Y)`（相机在 +Y，等于假设面朝 +Y），`shot_turnaround` 默认 `front = (0,-1,0)`；本件骨架实测判出 **+Y**，spec 必须写 `+Y` 才对得上。→ `front_axis` 不得有默认，必须显式或由 facing 自动判。
-3. **本机两个 Blender**：`bpy` venv 5.3.0 与 `~/opt/blender-5.2.5/blender`。本轮全部走 5.2.5 二进制。→ shadow 许可证必须钉同一二进制；`shot.py` 已只从 `blender_path.find()` 起进程，不在系统 python 里 import bpy。
+1. **【T2 前置阻断】非方形画幅差 15–20%**。legacy `ortho_for` = 平面内跨度 ×1.15；引擎 `frame_span` = mult × max(dz, dx/aspect)。方形下恒等是**巧合**，不是等价证明；4:5 且 `dx/aspect > dz`（宽件/横躺件）时 legacy 会裁 15–20%（1165 已实测）。→ **T2 之前必须补 fixture**（4:5 / 3:4 / 16:9 各 2 件，宽件与横躺件至少各 1），跑 shadow 判「取景逻辑不同」还是「其中一个错了」。若 `frame_span` 是更正确的取景（保证内容不被裁），legacy 的 ×1.15 是历史近似，T2 允许「宽件合法差异」，按 §9 两档判。当前 fixture **不能**用于发宽件许可证。
+2. **【约定】朝向进登记表**：`shots/front_axis_registry.yaml` 已建；`shot.py selftest` 现在三条断言（入口税 / 全部 spec 可解析 / 无二写）。本件实测 +Y 已登记；碧蓝航线按用户口径登记为 +Y、标「待复测」。
+3. **【约定】engine_ver 三元组**：`(blender 二进制版本, bpy 版本, 引擎代码 sha)`。实测 meta 已落 `engine_ver = blender=5.2.5 LTS | bpy=5.2.5 LTS | code=<sha>` 与 `cas_id`；任一字段变化即换 id。
 
-**预算现状**：新增 399 行（`shot*.py` 入簇）+ 274 行（`loc_budget`/`refgraph` 出簇）= 673 行；当前 15,814，比基线 **+436**。这正好说明：T1 若不真删 ≥2,000 行，1/5 就是空话。
+**预算现状**：新增 399 行（`shot*.py` 入簇）+ 274 行（`loc_budget`/`refgraph` 出簇）= 673 行；当前 15,814，比基线 **+436**。T1 的验收是**门从 FAIL 转 PASS / 降 WARN**，不是「删了一批」；删除池 6,270 行（49%）足够把账拉回 15,814 以下并继续下行。
 
-## 11 下一步（48 小时 / 一周 / 两周）
+## 11 下一步（按依赖排，不按批号排）
 
-- **48h**：T1 首批删除清单定稿（从 `refgraph` 37 个候选里按「spec+gate 能否复现」筛 12 个，先从 8 个布局/迁移件开刀）；补非方形 fixture 一组（4:5 宽件）。
-- **一周**：T2 出口收口（33 处直渲进闸）；并行 T3 拼图。
-- **两周**：T4/T5 判定与基线；T6 spec 收口后立 **ADR-010「截图栈单引擎」**。
-- **转正判据**：`loc_budget.py --check` 绿（≤3,100 行）+ 4 道闸全在闸内 + shadow 同版本 300 组过线 + 负向测试全拦 + `shot.py selftest` PASS。
+1. **提交**：已按双仓拆（代码 `ce8d054` / 文档 `9ae3c8c`；本轮修正另起一对提交）。13 个无关改动属另一路会话，不 stash、不代提。
+2. **补 fixture + 扩 shadow 到 5–10 资产**（T2 前置，**不是** T1 的前置）：4:5 / 3:4 / 16:9 各 2 件，宽件与横躺件各 ≥1；shadow 至少覆盖 5–10 资产、多画幅。结论只有两种：「取景逻辑不同但都不裁」（按 §9 第二档）或「有一个真错了」（改引擎/改 legacy 一方）。
+3. **T1 真删**（与第 2 项并行，互不依赖）：删低引用件不涉画幅；验收是 `loc_budget.py --check` 从 FAIL 转 PASS / 降 WARN，不是删了多少文件。
+4. **front_axis 进 schema + registry**（与 T1 并行）：登记表已建、selftest 已三条断言；剩余工作是把其余资产线实测后登记，并把「spec 手写 front_axis」从模板里彻底删掉。
+5. **engine_ver 三元组**：已落 §4.3 与 meta，纯文档 + 已有实现，随本轮一起提交。
+6. **一周**：T2 出口收口（33 处直渲进闸）；并行 T3 拼图（拼图落地后才做同功能计时对比）。
+7. **两周**：T4/T5 判定与基线；T6 spec 收口后立 **ADR-010「截图栈单引擎」**。
+8. **转正判据**：`loc_budget.py --check` 绿（≤3,100）+ 4 道闸全在闸内 + shadow 同版本 5–10 资产 / 多画幅过线 + 负向测试全拦 + `shot.py selftest` PASS。
