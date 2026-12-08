@@ -42,3 +42,19 @@ python3 _rigcheck/run.py shots --blend <blend>      # 12 帧连拍验收
 
 - 茉子 / 小春没有 `*_fk` 控制骨，套不上当前 `walkgen`（需要先补控制骨）。
 - `walk_cycle_v2` 尚未替换 `walk_cycle`、未写 `asset.json`、未重导 GLB。
+
+## 裙骨要动就得烘 action（2026-12-09 甜品店服）
+
+glTF 不导约束，加完裙骨不烘 action，运行时它就是刚性跟随 pelvis —— 看着像"裙子里塞了块板"。
+烘法：逐帧读两条大腿的前摆角（`atan2(v.y,-v.z)`，−Y 为前），`drive=max(0,-L,-R)`，
+裙骨 `rotation.x = −min(amp, k*drive)`，再做 3 帧滑动平均压抖动。
+
+幅度由**腰线渐变段的撕裂缝**卡死，不是随便给：
+| 峰值 | walk_cycle 最坏 | idle 最坏 | 裙摆实测位移 |
+|---|---|---|---|
+| 6° | 6.40mm | 1.41mm | — |
+| **8°（采用）** | **7.80mm** | 1.60mm | 前摆时摆线沿 Y 走 21mm |
+| 10° | 9.79mm | 1.77mm | — |
+
+gate 10.47mm，10° 只剩 6% 余量，再大就要动"腰线补环/加一圈边"才敢上。
+注意：`walkgen` 若重跑会重写 action，烘好的裙摆会被冲掉，得重烘。
