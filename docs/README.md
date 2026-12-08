@@ -61,7 +61,8 @@
 - **W0 贴图验收（mip4 gutter / 2K 结构判定 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
 - **拆件 / 壳清单 / 五轮拆 / 岛裁决 / 切平面** → [`2026-12-08-split_shell_hub.md`](2026-12-08-split_shell_hub.md)
 - **绑骨 / 权重 / 动作（六阶段 SOP + 判据选尺）** → [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)（分流表 10 行 + 现行口径 8 条 + 未决 6 条 + 已作废 4 条）
-- 渲染/查看器、入库链两条 hub 待建（`2026-12-08-docs_convergence_plan.md` 的 B2）；在那之前按下面领域条目走。
+- **入库 / 交付（落点三层 / dist 成品区 / relink / 重出 / VRM 注入）** → [`2026-12-08-intake_delivery_hub.md`](2026-12-08-intake_delivery_hub.md)（分流表 9 行 + 现行口径 7 条 + 未决 5 条 + 已作废 4 条）
+- 渲染/查看器 hub 待建（`2026-12-08-docs_convergence_plan.md` 的 B2 最后一块，归并行线）；在那之前按下面领域条目走。
 
 ### 按问题读
 
