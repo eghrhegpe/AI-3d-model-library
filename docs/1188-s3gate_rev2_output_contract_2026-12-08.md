@@ -3,7 +3,7 @@
 > 一句话：把 s3gate 从「全库一个 0.02 的固定分位」改成「同产线内报分位 + 给前 3 件带坐标」，并把这份清单经 `s3_block` 冻进 `checks.s3gate`——判据与阈值一个字没动，只让读数先被记下来。
 > 服役：现役
 > 来源：s3stats 三试验结论（`/home/user/Doubao/chats/…/s3stats-统计学改良试验-2026-12-08.md`）+ 用户 critique 四条可推项
-> 状态：2026-12-08 建；rev 1→2；无标签、无零分布，仍不做阈值重估
+> 状态：2026-12-08 建；rev 1→2；同日补记（§七）：n<30 降级、真实 GLB 回归、join 率 86.4%、deliver 未跑可见；无标签、无零分布，仍不做阈值重估
 
 ## 结论速览
 
@@ -68,3 +68,33 @@ top3 待核（同线分位排序，附位置）：#36 面80 非流形7 分位92%
 1. 补 seed 记录 + 10 件 × 5 次重跑，量生成端噪声的 MAD（决定零分布路线是否成立）。
 2. 30 件人工判定标签集（分层抽样：hunyuan 8 件全取 + tripo 按面数档各 10 件）。
 3. `deliver` 接法拍板：若接，先做「只记录不拦」一档，跑满 12 件后再谈拦。
+
+## 七、同日补记（critique 五条）
+
+**① 真实 GLB 回归**：新增 `test_s3gate_glb.py`（6 项，6.5s）。合成件用 `icosphere(subdivisions=6)` = 81,920 三角，
+正好落在 `BUDGET_TIERS["pc"].tri = 80,000` 之上、`BIND_BLOCK_TRI = 1,000,000` 之下，`face_pressure` 必返 `WARN`——
+rev=2 崩的就是这条；真实件 `.work/koharu_split_bind_v15.glb`（96,429 tri）存在时才跑（`skipUnless`），
+防「合成件分档边界与真件不同步」。**`FAIL` 在 GLB 路径上不可达**（`face_pressure` 只出 `OK/WARN/BLOCKED`，
+`FAIL` 是 s3gate 自己的判词等级）——所以 `_row()` 对未知等级抛错是防御性的，不是修了第二个崩溃。
+
+**② lineage 粒度**：已是文件级（`build_strata.py` 把一份 `parts.json` 折一条，合计读数再判），
+不存在「件级误归把混元层挪走」。补的是**小样本降级**：`hunyuan_direct` 8 份、`unknown` 9 份标 `small_n`，
+判词只报 P50/max（混元层 P95/P99 与 max 同义）；`topk` 在这些层的语义是「层内相对异常」，
+不是「全库绝对异常」，README 与判词都写明了。
+
+**③ deliver 可见性**：默认关闭期间，交付末尾固定打一行
+`s3gate: not run（checks.s3gate 本次为空；要留读数用 --s3gate auto）`；auto 模式崩溃时把 traceback、
+GLB 路径、资产名写进 `reports/legacy/<asset>_<outfit>_s3gate_error.log`，成功则删旧日志——
+吞掉 traceback 正是 rev=2 那个 KeyError 埋了整天的原因。
+
+**④ 扩表 dry-run**：132 份读数 join `rigcheck-assets/`：直连 16 份（12.1%）、basename 唯一命中 98 份（74.3%）、
+同名多候选 9 份、彻底缺失 9 份 → **86.4% 可自动 join**。结论：扩表可行，但必须按 basename 解析，
+且先处置那两个 6.8%（107 份记录的 `和服/` 目录已改名 `私服/`，直连只有 12.1%）。明细见 `baselines/s3/README.md`。
+
+**⑤ 回归噪音**：6 个既有失败改标 `@unittest.expectedFailure` 并逐条写明负责文件
+（`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例）。
+`unittest` 把 unexpected success 当失败，等价于 `xfail(strict=True)`：修好会变红提醒摘标。
+跑完 353 项 = 347 pass + 6 xfail；另 1 项 `shot_turnaround --front-axis` 白名单断言红，
+来自并行会话提交 `3834134`（重写 `_AXIS_VEC` 后没同步 guardrail），非本改动，保持可见不 xfail。
+
+**顺带**：删掉 docs 根下那篇 0 字节残件（非编号、命名不合规的旧收敛计划，已删）。
