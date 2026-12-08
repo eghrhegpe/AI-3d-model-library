@@ -1547,12 +1547,15 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `asset_pending_left=0`**；17 个 pending 不在当前根上，批量脚本按同一入口可复用，
   但不拿旧快照硬跑。
 - 单资产 `congyu_jindoufu_v4`：四视图已在盘，`selfcheck` PASS；C3 身体镜像
-  IoU 0.986；C2 为 `record-only`（无基线，不是 left 失败）；VRT 目录为空。
+  IoU 0.986。先建 `reports/baseline_edges.json`（env `291c5b7c689a66e7`，
+  pose `1d092fa8e52d4444`，`approved_by=cli`，四视图全录），再跑带
+  `--baseline-store` 的 `run.py shots`；C2 从 record-only 变为 **PASS**
+  （四视图 `edge_max_px=0`），VRT 生成 4 张 panel + 4 张 zoom + `vrt_index.json`。
   `enrich_shot_manifest.py --apply` 给旧 manifest 加法补了 `view_evidence`（4/4）、
   `check_meta`、`check_verdict`，原 `status/source/views` 保留。
 - 双读回归：`dual_evidence_audit.py congyu_jindoufu_v4 --root reports/shots` 旧/新
   两侧均 PASS；再把 12 个真实资产全量跑一遍，12/12 PASS，说明旧读法在四视图上
   不会因多出 left 错位。
-- 真实缺口：当前没有 `baseline_edges.json`，VRT 归档为空。left 要进 C2/VRT，
-  需先 `baseline_store.py record --views front,left,right,back`，再跑带
-  `--baseline-store` 的 `run.py shots`；这是下一轮基线动作，不是本次 schema 动作。
+- 真实缺口已缩小到基线覆盖：congyu 已有四视图基线，其余 11 个资产尚未建
+  `baseline_edges.json`；`vrt_index` 的 `views/view_order` 已修成
+  `front,left,right,back` 与 `shot_manifest` 同序。
