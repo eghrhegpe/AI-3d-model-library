@@ -9,6 +9,7 @@ agent_created: true
 # 3D 资产产线入口
 
 > 分工范式（灵感来自「拆弹专家」类游戏 *Keep Talking and Nobody Explodes*）：**人描述现象，模型按手册计算，给出下一步指示**——用户在网页版/目视现场看到什么就报什么，AI 只持本手册与本地读数推理；AI 不看实时现场，但可以看落盘对照图 / 截图做**观察线索**，不把观察当判据。各阶段卡的「AI × 用户分工」表都是这条的展开。
+> **2026-12-08 起补一条**：网页操作模型也能自己跑（电脑使用），同一张卡按「人怎么点 / 模型怎么代做 / 共用判据」双列写，判据只认页面可读文本、按钮状态与数值读数，截图仍只作线索；花钱步（扣积分/扣额度）一律停在确认前等人点头。写法与已验证动作库见 [web-ui-dual-use](references/web-ui-dual-use.md)。
 
 **三层事实源**：本 skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。阶段、命令、判据阈值、闸门只写在这里；`docs/` 只放 why、A-B 对照、ADR、逐资产验收；同一条只留一处。
 
@@ -45,7 +46,8 @@ agent_created: true
 |---|---|---|
 | 接手资产、看现状、建新角色目录、查这活干过没 | S0 接手 | [s0-intake](references/s0-intake.md) |
 | 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离 | S1 参考图 | [s1-reference](references/s1-reference.md) |
-| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库 | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库；或网页图片模式（立绘→生图→四视图→转 3D） | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 网页操作要人机双写、模型代点页面（上传/点按钮/读额度/截图存证） | 横切（写法） | [web-ui-dual-use](references/web-ui-dual-use.md) |
 | 检查白模几何、拓扑读数、要不要回生成端 | S3a 白模体检 | [s3-white-model-check](references/s3-white-model-check.md) |
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |

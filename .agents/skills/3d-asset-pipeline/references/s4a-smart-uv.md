@@ -76,8 +76,11 @@
 
 ## 网页版逐步操作
 
+> 本节 UI 步模型也可代做（`plane=bu`）：上传/点 Generate/Retry/Save/导出都有人机双列写法与动作库，见 [web-ui-dual-use](web-ui-dual-use.md)。**UV 布局的主观层（哪几件必须分开）仍归人**，模型只负责把这个问题翻译成能看图回答的形式。
+
 0. 把「AI × 用户分工」和「出发前四件事」读给用户，对齐后再开跑。
 1. 打开 `studio.tripo3d.ai` → **3D Workspace** → 选中 S3 的基准版（与本地读数同版）。
+   **域名兜底**：2026-12-08 云主机出口下 `.ai` 系列（含 `studio.tripo3d.ai`）503 `server: envoy`，`.com`（`studio.tripo3d.com`）可用——打不开先换域，别当页面坏了；手机/家用网络能否开 `.ai` 未测（实测底稿 `docs/2026-12-08-tripo_image_mode_webgen.md`）。
 2. 左侧 **UV**（在 Retopo 下）→ **Generate / Unwrap UV**。
 3. **布局的网页版内证据只有 Utilization（利用率）+ 点 UV 岛反向高亮查可见区接缝**——它们只是转述素材，
    **判据以下方 §选版口径 五条清单为准（利用率排最后）**；此时本地工具没有读数可拿——`uv_peek`
