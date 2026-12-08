@@ -99,7 +99,9 @@ blender -b upstream/DeepSeek_Reset_4K_Lite/.../DeepSeek_Reset_4K_Lite.blend \
 实测 13.8 s；彩像素占比从 0.00% 提到 1.21%（强饱和 0.92%），面朝 +X 正确。
 **图的边界**：不出字、不画图例、不标尺度——这些属于说明图，不进流程；
 机读信息落在 `chain.shot_meta`（color/views/all_bones/joints/size/xray）。`--shot-all`
-需要同时给 `--bones`（链判词仍然只算这条链，全骨只影响画什么）。
+只出图时可以不传 `--bones`：`--shot p.png --shot-color chain --shot-joints 1`
+自动画全部 deform 骨，JSON 落 `shot` 块（`bones_drawn` / `facing` / `body_alpha` / `size` / `views`）；
+要链判词才传 `--bones`，此时 `--shot-all` 只影响画什么。左右识别已兼容 `.L.001` / `_R` 这类带序号命名。
 
 证据：`_rigcheck/reports/weights/deepseek_bone_overlay_2026-12-08/readout.json`
 （命令/朝向/耗时/链判词/彩像素比例/文件 sha256；PNG 按 `reports/.gitignore` 不入仓）。
