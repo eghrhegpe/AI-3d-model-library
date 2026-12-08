@@ -32,7 +32,21 @@
 | 存证 | `bu.screenshot()` | 落盘后再归纳，别凭记忆写结论 |
 | 等待异步 | 轮询 `innerText` 直到目标文本出现，失败再截屏 | 生图约 40 秒、多视图约 1 分钟 |
 
-登录态：浏览器 profile 里已有会话，可直接复用；**不要重启或另起 Chrome**。遇登录/验证码，走 `interaction_request_action(type="browserControl")` 请人接管，别猜密码、别绕。
+登录态：浏览器 profile 里已有会话，可直接复用；**不要重启或另起 Chrome**。遇登录/验证码，走 `interaction_request_action(type="browserControl")` 请人接管，别猜密码、别绕。细则见下节。
+
+## 登录与会话：先验判据，再动手
+
+**会话存在哪**：Chrome 以 `--user-data-dir=/runtime/aio/app-data/browser` 起，登录一次后 cookie 落在该目录；同 profile 复用，不重复登录。模型侧**不保存、不代填账号密码**，只记账号档位（Tripo 现为专业版 Pro，到期 2027-01-01）。
+
+| 项 | 判据（机读） | 处置 |
+|---|---|---|
+| 是否已登录 | 页面文本**无**「注册/登录」＋右上角有头像/积分数字/「升级」＋`/assets` 能列出自己的卡 | 任一条不过＝按未登录处理，别继续点上传/提交 |
+| 掉态触发 | 改启动参数重启 Chrome；平台把 `browser-supervisor.json` 回滚成 `--disable-gpu` 后重启 | 重启**可能**掉登录、但不是必然（实测回滚重启后仍在线）；先验上一条再判断 |
+| 掉态后交接 | 看到登录/验证码界面 | `interaction_request_action(type="browserControl", title="请登录…")` 交给人；不代填、不猜码、不换 UA/多开绕（会话在 profile，绕不过且触发风控） |
+| 重登后复核 | ①无「注册/登录」②积分读数与账一致③目标资产在 `/assets` 可见 | 要建模再加 `canvas.getContext('webgl2')` 非空；缺 WebGL 是另一回事，见下节 |
+| 重启后工具侧 | 旧 `ref` 失效、目标页可能空白 | **直接 `bu.navigate(url)` 重建页**，再 `snapshot` 取新 ref；坐标重取 `getBoundingClientRect` |
+
+**硬规矩**：未登录不提交任何花钱/占额度动作（四图填好、价格核好却提交失败＝白填一轮）；登录在、WebGL 不在时症状是「资产卡只出蓝框、底部工具条不出现」，别当登录或权限问题。
 
 ## 已知坑（都在上面那份实测里踩过）
 
