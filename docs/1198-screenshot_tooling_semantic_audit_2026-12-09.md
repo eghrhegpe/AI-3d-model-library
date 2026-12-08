@@ -186,6 +186,43 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 产物归档：`_rigcheck/reports/analysis/deform_extreme_2026-12-09/`（`rb_with_roles.json`、`rb_no_roles.json`、`multi_rebuild.json`、`rebuild_trials.json`）。生产 blend/glb 未改。
 
+## 本轮改动九：拆件 / 分区两条修复路线的实测
+
+### 根因复盘
+
+`weight_rebind.py` 里有 `arm_reach`：件横向跨度 < 0.40 × 身高即判「无手臂」，再由 `strip_arm_bones` 剪掉臂骨。茉子整模 xspan ≈ 0.30 × 身高，正好落在阈值下——臂骨不是没算出来，是被规则主动剪掉。
+
+### 路线 A：先拆件再重建（`part_split` → `weight_rebind --rebuild`）
+
+- `part_split` 干跑 41 件（head 18 / cloth_top 9 / foot 7 / leg 3 / hand 2 / arm 1 / cloth_long 1），`maxdelta=0.0mm`。
+- 拆分后重建：`parts=41 rigid=21 zero=0 max_inf=4 min_sum=1.0`，但**臂骨依旧 0**（`upper_arm.L`=0、`forearm.L`=28.3、`hand.L`=209），全模型只剩 36 根骨有权重。
+- 结论：拆件并不能绕过 `arm_reach`——arm 件只有 1 个，尺寸仍不足以触发；且 21 件被判 rigid（单骨），动态质量更差。
+
+### 路线 B：`region_rebind.py`（新增，按肢体分区重绑）
+
+用**原始主导骨**当区域标签，每个顶点只在「主导骨 ±2 跳、同肢体组」的骨里取 top3 反四次方 + 同区域 Laplacian 平滑。不受件名白名单与 `arm_reach` 影响。
+
+结果（骨质量，原始 → 重绑）：`upper_arm.L` 721→866、`forearm.L` 313→401、`hand.L` 16→124、`thigh.L` 1115→1168、`shin.L` 241→338，53 根骨有权重——**臂链完整保留**。
+
+### 形变读数（新增 `--min-mm` 边长下限，剔除退化边）
+
+原探针报的 `max` 被退化边污染：存在 rest 长 ≈0.02 mm 的重合顶点，比值恒 51.6 且与摆哪根骨无关。加 `--min-mm 1` 后读数才有可比性（原始 166.9 实为 104.3）。
+
+| 版本 | 膝 60° p99 / max / >10x | 肩 45° p99 / max / >10x |
+|---|---|---|
+| 原始（1 影响） | 4.995 / 104.28 / 334 | 9.914 / 241.20 / 752 |
+| 拆件重建 | 臂骨 0，不可用 | — |
+| 区域重绑 | 2.585 / 44.56 / 53 | 9.080 / 96.61 / 662 |
+| 芳乃（4 影响参照） | 1.278 / 10.44 / 1 | 1.510 / 39.32 / 7 |
+
+膝部改善约 2 倍（p99 5.0→2.6，>10x 334→53），肩肘改善约 2.5 倍但绝对值仍差一个量级（p99 9.1，>10x 662）。**仍未达交付线。**
+
+### 另一个坑：DEF 骨受 Rigify 约束驱动
+
+在 .blend 里直接转 `DEF-*` 骨的 pose 无效（Copy Transforms 覆盖），必须转到控制骨，或像探针那样先导 glb。本轮因此写废了一版「两次评估」的度量脚本，读数全 1.0。凡在 blend 内测形变，一律走 glb。
+
+产物：`region_rebind.py`、`deform_extreme_probe.py --min-mm`、`reports/analysis/deform_extreme_2026-12-09/`（`region_trials.json`、`mm_*.json`、`rr*.json`、`srb.json`）。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
