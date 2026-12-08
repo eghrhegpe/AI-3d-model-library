@@ -1247,3 +1247,17 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 回归：`test_view_selfcheck 75/75`，新增“同一对称件 c3_bg_tol=2 pass / 12 fail”钉住旧口径；
   其余 focused 套件全绿。
 - 结论：17 个真实资产批量补 `left` 的 C3 阻塞已解除；但补图仍是独立动作，先不混进本次 C3 修复。
+
+### 13.36 单资产落盘验证：朝武芳乃-私服-v4-4k_rigged（2026-12-08）
+
+- 源 GLB：`rigcheck-dist/千恋万花-朝武芳乃/私服/绑定工作区（tripo-p2.0）/朝武芳乃-私服-v4-4k_rigged.glb`；
+  `--fast 1024` 重渲，旧 front/right/back 与新图 MAE 均 **0.002**，同帧。
+- 正式落 `reports/shots/朝武芳乃-私服-v4-4k_rigged`：
+  `shot_manifest status=verified`、`view_order=front,left,right,back`；
+  `selfcheck PASS`，C3 **0.988**；C4/C6 pass。
+- 删除旧 `_side.png` 重复图后重跑 `view_selfcheck`，仍 PASS，不再出现 side 歧义。
+- `audit_shots_layout errors 0`；`classify_shots` 变为 `asset 1 / asset_pending_left 16`。
+- `contact_sheet.png`（1076×1230）四格齐全，`contact_index.json` 路径全部指向 canonical 目录；
+  `vrt_report --view left` 读新路径，`max_edge_dev_px=0 / PASS`。
+- 发现两个坏目录：`朝武芳乃-私服-v4-2k`、`朝武芳乃-私服-v4-2k_r2` 的目录名/manifest 是 2k，
+  但三张图和 views 全部是 `朝武芳乃-私服-v4-4k_rigged_*`；批量补 left 前必须先归到 legacy 或重渲。
