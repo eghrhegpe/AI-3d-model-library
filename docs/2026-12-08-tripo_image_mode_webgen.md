@@ -74,12 +74,30 @@
 | 分部件生成 / 8K 贴图 | 标「订阅专属」，当前账号无订阅 | 实测字样 |
 | 「会员 4K 免费 100 次」 | 账号是否会员、4K 是否走会员额度都未验 | **用户口径，待核** |
 
-## 七、产物落点
+## 七、官方口径对照（为什么这几件事会这样）
+
+官方开发文档（国际站 API，语义与顺序约束与国内 Studio 一致；价格不一定一致）能解释今天所有“反直觉”现象：
+
+1. **提示词是“编辑指令”，不是“描述”**。`POST /v3/generation/image-to-image` 明确把 `prompt` 定义为 *Editing instruction*（示例是「把银色衣服改成透明玻璃」），并且 `text-to-image` **不收参考图**（不收 → 要图就用 image-to-image）。Studio 图片模式里“图＋文”就是这条语义：文字是改图指令。所以写「T-pose 全身立绘，高清细节，白底」等于命令模型“重画成这个样子”，原图信息被覆盖，F2 由此而来。另有 `template`（`t_pose` / `character_completion` / `3d_enhance` / `variants` / `figure`）——设了模板，prompt 反而可省；**要保真优先用模板，其次才是最短指令**。
+   来源：<https://developers.tripo3d.com/en/docs/generation-image-to-image>
+2. **4K 是后处理放大，不是原生渲染**。本次产物文件名是 `upscaled_*`，且 API 的 `size` 边长上限 3840（`chat_image` 系列最高 3840×2160），4096 边长超出该范围 → 4096 只能来自放大。推论：4K 不会补出原图没有的细节，对建模轮廓没有帮助，别拿它当“更精确的参考”。
+   来源：同文档 `size` 一节。
+3. **多视图顺序是官方写死的 `[front, left, back, right]`**。`image-to-multiview` 的输出 key 就是 front/left/back/right；`multiview-to-model` 的 legacy 位置序也规定为 `[front, left, back, right]`（view-key 形式由服务端归一到该序）。实测槽序 0/1/2/3 = front/left/back/right，Studio 页面按“前/左/右/后”**展示**，两者只是展示顺序不同——这解释了 F7，也解释了为什么按编号猜方向必错。
+   来源：<https://developers.tripo3d.com/en/docs/generation-image-to-multiview> · <https://developers.tripo3d.com/en/docs/generation-multiview-to-model/standard>
+4. **多视图的输入约束是明写的**：源图要“主体清晰、干净背景”；多视图建模要求 **front 不可缺、至少 2 张、同一物体同一光照、建议 ≥256×256**。今天侧视糊（F4）不是 bug，是宽袖+侧身本身超出了它的推断能力；单图多格拼版输入（F3）也不满足“单一主体”的假设。
+5. **两个后端不是“同一模型的两档清晰度”**：
+   - **高精度 H3.5（H 系列）**：三角面，面数上限到 5,000,000，面向打印与高保真视觉；出件后要用拓扑工具再处理才适合绑定。
+   - **智能网格 P2.0（P 系列）**：原生四边面，48–50,000 三角 / 48–25,000 四边，主打游戏与实时管线、可直接绑骨；官方明确 **P2 不支持 `smart_low_poly`、`generate_parts`、`geometry_quality`**。
+   - **`generate_parts`（分部件生成）与 `texture`/`pbr` 互斥**：带贴图的请求会被拒（`1004`），要分件就得关贴图。这解释了“分部件生成”为何单列为订阅项，也解释了它和本仓「先分件再贴图」的链路顺序是反的。
+   来源：<https://developers.tripo3d.com/en/models/p2> · 同上 multiview 文档 `generate_parts` 一节
+6. **价格别混口径**：API 文档里 H3.5 Preview 为 30 积分/次、P2 为 100 积分/次；国内 Studio 面板今天显示 65（划线 135）与 100。**以 Studio 面板为准**，API 价只作量级参考。
+
+## 八、产物落点
 
 - 四视图/4K 图先落 `.work/<主题>/`（本轮 `.work/tripo_image_mode_2026-12-08/tpose_4k/`：`mv0_front`、`mv1_left`、`mv2_back`、`mv3_right`、`sheet_4k_4096.jpeg`）。
 - 要进资产就按 S1 口径放 `<资产>/参考图/补充参考/`，名带「四视图-前/左/右/后 + 日期」；模型包走 S2 的 `genintake`（FBX 权威 + OBJ 派生）。
 
-## 八、未决
+## 九、未决
 
 1. 账号是否会员、会员 4K 额度是否真为 100 次免费。
 2. 建模成品：65/100 那两档对「二创立绘 + 侧视偏糊」的实际拓扑表现，未提交未验。
