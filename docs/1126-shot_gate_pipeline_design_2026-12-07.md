@@ -1294,3 +1294,14 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   若后续出现真正顶差 ≥3px 的资产，仍应 fail。
 - 收尾：12 份 `shot_manifest` 的嵌套 `selfcheck` 用最终 `selfcheck.json` 重写，清掉旧 `_side` 提示；
   `contact_sheet` / `selfcheck_path` 统一为绝对路径，避免清单里残留相对路径。
+
+### 13.39 contact sheet 诊断网格：left/right 同排（2026-12-08）
+
+- 问题：2×2 按 canonical 顺序切两行，`front/left` 在上、`right/back` 在下，
+  `left/right` 落到对角。作为 C3 证据表，镜像对没法一眼对照，比 1×4 还差。
+- 修复：`vrt_report._contact_order()` 对四视图固定排成
+  **上排 left/right、下排 front/back**；非四视图仍按 `view_contract.order()` 切块。
+  不改 2×2 尺寸（仍 1076×1230），只改格子里放谁。
+- 12 个 `contact_sheet.png` 全部重排；`test_vrt_report` 增加 `_contact_order` 断言，6/6。
+- 边界：这是证据表排版，不是视图契约；`view_contract` 的 canonical 顺序不变，
+  渲染、manifest、VRT 的视图路径都不受影响。
