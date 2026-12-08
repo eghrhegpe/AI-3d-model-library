@@ -184,7 +184,7 @@ rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4
 └─ <资产>/<服装>/绑定工作区（<生成线>）/ ← `.blend` 入 git（clone 即得）；glb 派生产物按需挂 Release / 从 blend 重建
 ```
 
-`_rigcheck/` 下共 <!--auto:tool-count-short-->486<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
+`_rigcheck/` 下共 <!--auto:tool-count-short-->492<!--/auto--> 个探针与工具（清单见 `docs/016-tool_index`）。
 
 ## 一条命令出库
 
