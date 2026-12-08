@@ -921,3 +921,38 @@ checks 里的完整 `edge_detail` 仍原样保留；下游不用翻 values 才�
 **回归：** `test_edge_diff` 8/8、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 64/64、
 `test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
 另修了 `rigcheck_util.py` 一处被合并成一行的 `rel, sha = ... if not rel:` 语法损坏（与本轮 C2 无关）。
+
+### 13.19 left 视图激活 C3、VRT max-row 标注、全量批量回归（2026-12-08）
+
+**left 视图。** `shot_turnaround.py` 增加 `left = -side_dir`，四视图顺序 front / left / side / back；
+`pose_sidecar.cams` 同步多一个 `left`。三宫格仍只用 front/side/back（`grid_tags` 过滤），
+避免改航拍拼图与 run.py 三格标注；left 单独成 PNG 供 C3。
+
+**C3 去头顶。** 直接跑 left vs flip(right)，健康芳乃资产全身 IoU 0.856（单侧马尾/发饰），会假红。
+改为只比 bbox 顶部 20% 以下的身体（`C3_HEAD_FRAC=0.20`），全身 IoU 只记录：
+- `shoulder45_clean` 512：全身 0.857 → 身体 0.933，C3 pass。
+- `pose_std_base` 1024：全身 0.856 → 身体 0.938，C3 pass。
+合成边界 `bound_c3_1/2/3px` pass，`4/5/10/20px` 与 `inject_c3` fail，说明去头顶没有把 C3 废掉。
+values 新增 `iou_full`、`head_frac_cropped`；判级仍用 `iou`（身体）。
+
+**VRT max-row 标注。** `edge_diff` 返回值新增 `max_dev_row` / `max_dev_side`；
+`vrt_report.make_panel` 在 baseline/current/heatmap 三格画 `row N` 粉色虚线，
+右下文本写 `max edge ... @ row N (left/right)`。`metrics.json` 同步落 `max_dev_row`。
+实测 `shoulder45_broken2` front：max 89px @ row 574 (left)。
+
+**全量批量回归。** 对 `reports/visual_proof` 下 115 个目录跑 `run.py viewselfcheck`（8 线程）：
+- 21 个是 overlay/limb/viewcompare 产物目录（同视角多张 diff/heat/panel/pose），
+  触发「视图歧义」rc=2，不属渲染目录；有效 94 个。
+- 有效 94：PASS 30 / FAIL 49 / WARN 12 / UNTESTED 3。
+- C3：pass 4 / fail 5 / na 85；C2：pass 91 / na 3。
+- **C2 误报率本轮不能测**：94 个目录里只有 6 组登记过基线，绝大多数 C2 走 record-only，
+  必然 pass。要测误报率必须先给每件资产建 baseline（render + accept），不是重跑 selfcheck 能得到的。
+- VRT 产出成本：`shoulder45_broken2` 3 视图 1.2MB（约 0.4MB/视图）；全量 60 件 × 4 视图约 100MB/轮。
+- 台账 `batch_selfcheck_2026-12-08.json` 已落聊天目录。
+
+**清理。** C2 values 顶层 `corr` / `profile_dev_*` 移入 `legacy_metrics`；
+`manifest._RECORD_ONLY` 增加 `legacy_metrics`，core_digest 仍不受影响。
+下游读旧字段会失效，这是有意的破窗；旧 CSV 与飞书备注暂留作历史。
+
+**回归：** edge_diff 8/8、baseline_store 5/5、vrt_report 4/4、view_selfcheck 66/66、
+manifest 34/34、shot_base 25/25、precommit 通过。
