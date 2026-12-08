@@ -542,3 +542,35 @@ C6 触发项加「palette 侧 / 均值色侧」标注；C5/C6 语义重叠（都
 视觉证明：`C2_gray私服2_profile_2026-12-08.png`（front/back 轮廓叠图 + 宽度曲线）、
 `C2_waist15_visual_2026-12-08.png`（腰部缩窄 15% 的原图/合成图/轮廓叠图）。这两张是本轮唯一的视觉回归材料；
 数值回归（45→53 单测、preflight、56 目录）只证明判据代码没漂，不证明渲染图对。
+
+### 13.9 局部宽度偏差已落记录项，但跨视图绝对值不能定阈值（2026-12-08，`e6c17f4`）
+
+C2 values 新增（**只记录、不判级**）：`profile_dev_max_px`、`profile_dev_max_row`、`profile_dev_frac`、
+`profile_dev_p95_px`。`manifest._core_digest` 排除 `profile_dev_` 前缀，补读数不会被误判成 `inputs_changed`；
+transition 对「只补 C2 记录项」单独写 `metric_switched: C2 profile_dev... record-only`。单测 57/57、manifest 34/34、preflight 全绿。
+
+**62 目录读数（健康 vs 合成畸变）**：
+
+| 目录 | corr | max_dev_px | max_dev_row | max_dev_frac | p95_px |
+| --- | --- | --- | --- | --- | --- |
+| gray_制服 | 0.9991 | 15 | 2 | 5.8% | 3.0 |
+| gray_私服2 | 0.9804 | 246 | 39 | 36.8% | 5.0 |
+| shots_私服2 | 0.9998 | 23 | 30 | 3.4% | 2.0 |
+| shots_制服 | 0.9876 | 45 | 109 | 17.4% | 20.6 |
+| shots_私服2_tex | 0.9916 | 129 | 31 | 19.3% | **31.7** |
+| gap_c2_waist15 | 0.9984 | 24 | 69 | 3.6% | 20.7 |
+| gap_c2_waist10 | 0.9992 | 23 | 30 | 3.4% | 13.7 |
+| gap_c2_waist5 | 0.9997 | 23 | 30 | 3.4% | 7.0 |
+
+**结论（负结果）：跨视图 `max_row_width_dev` 不能直接当阈值。** 健康资产的最大值 45–246 px，
+反而大于腰部缩窄 15% 的 24 px；p95 也一样（健康 tex 31.7 > 腰 15% 20.7）。
+根因是 front/back 的天然轮廓不同（手臂末端单行相位差 246 px、发梢/衣摆边缘、脚底 8 px），
+这些不是缺陷，但会被绝对值度量当成最大偏差。**“健康资产最大值就是天然阈值”在这批真资产上不成立。**
+
+下一步只能走**同视角基线相对化**：固定机位、固定资产，比较「本次 front vs 上次 front」「本次 back vs 上次 back」，
+而不是 front vs back；基线 profile 落 JSON（128 行），用平滑后的 `max |current - baseline| / baseline_max`
+或「连续超差行数」做判据。这样天然 front/back 差异被消掉，只剩绑定/形变引入的变化。
+在该度量未验证前，C2 阈值保持 0.90 不动，0.97/0.98 不落地；现有 `profile_dev_*` 仅用于积累真资产分布。
+
+VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位渲 3 视图，闸门结果与图并排留档；
+数值回归证明代码没漂，VRT 证明度量的语义没漂。
