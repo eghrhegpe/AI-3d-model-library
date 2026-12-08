@@ -624,3 +624,42 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 **切换后第一条真实使用的验收（写死）**：台账三条（多一行 spec_hit=true/rendered_by=spec、covered 涨、grid 仍 0%）**加** 一次视觉对拍：取该次输出与基线同资产同方向比 `strict_diff`，**`hard_px` 非零则这条 covered 作废并回滚**——因为 `render_token` 只看入口名，参数拼错（`--glb` vs `--asset`、视图集指定方式）不会报错，只会渲出不对的图再写 covered。
 
 测试：`test_shot_contract` **27/27**、`hits_audit` A1–A6 + 五条负向样本 PASS。
+
+### 14.10 切换落地：调用点全集 grep / 原子提交 / 首跑对拍
+
+**① `shot_turnaround` 调用点全集（`grep -rn` 仓库级，排除 docs/reports 文本）**：
+
+| 位置 | 性质 | 处理 |
+|---|---|---|
+| `run.py:1534` `cmd_shots` → `run_blender(_script("shot_turnaround"))` | **生产入口** | 本次切换：有 spec → spec 引擎；`--cel` / 无 spec → 仍 legacy |
+| `batch_shots_backfill.py:79` 直接 `subprocess([blender, … shot_turnaround.py])` | **生产入口（第二处）** | 已接 `record_hit(rendered_by=legacy)` —— 不接的话「零调用」只覆盖 cmd_shots 那条路 |
+| `rigcheck_tools.py:390` registry（`entry: "shots"`） | 元数据 | 无需改，指向 run.py verb |
+| `scripts_root_baseline.py:155` / `toollint.py:1264` | 名单/口径 | 无需改 |
+| `test_cel_shader` / `test_regression` / `test_shot_contract` | 测试与源码断言 | 不产生调用 |
+
+结论：生产调用点 **2 处**，都已在台账可见（spec 或 legacy 分类），「零调用」口径第一次覆盖全部生产调用。
+
+**② 一处原子提交 `fe6a000`**：渲染切换 + `phase` 默认值 `post-switch` 同提交。单改一处会产出脏行：
+
+- 渲染切了、phase 没改 → 新行是 spec 渲染却标 `pre-switch`，回滚无法区分；
+- phase 改了、渲染没切 → 新行标 `post-switch` 实为 legacy，A6 只查「有 rendered_by」，会放它进 post-switch 段。
+
+**回滚边界（写在此刻，回滚时照做）**：post-switch 起点 = **commit `fe6a000`**（2026-12-08 19:55 起）。若回滚，把台账中 `timestamp ≥ 2026-12-08T19:55:00` 且 `phase=post-switch` 的行标 `rolled_back`，不计入 covered。
+
+**③ 首跑实测（512，fresh outdir + 临时台账，真实台账未污染）**：
+
+```
+SPEC_ROUTE congyu_school_v4.glb specs=['four_view_gray','three_view_gray'] → spec 引擎
+render four_view_gray … SHOT_OK views=['front','left','right','back'] 2.55s
+render three_view_gray … SHOT_OK views=['front','right','back'] 2.09s
+SPEC_NO_GRID 当前 spec 路径不产出 grid（由 sheet.py spec 模式提供），勿因此退回 legacy
+SPEC_HIT rendered_by=spec views=4/4 covered
+→ 行：phase=post-switch / spec_hit=true / views 4/4 / covered=true / grid=false
+→ 对拍基线四向：SSIM 1.0、hard 0、shift [0,0]
+```
+
+这是第一行「完整的 spec 接管」证据：路径、方向、视觉三重都过。**第一条单独验收**（不连跑），坏一条只回滚一条。
+
+**④ 新暴露的件集缺口（与 grid 并列，不合并）**：spec 引擎不写 `pose_sidecar.json` → `cmd_shots` 打印 `SIDECAR_MISS`，`view_selfcheck` 退化为 `UNTESTED`（C0/C1/C2 未测，不当 pass）。这是既知缺口，等 spec 引擎补 sidecar（与 grid 一起归 sheet/spec 件集补齐）。**它不是 covered 作废的理由**（covered 只管「四向视图是否完整」，自检是另一道闸），但必须留在 reasons 视野里，不能被「SPEC_HIT covered」盖掉。
+
+**⑤ 顺带发现**：`covering` 对同一资产返回**两条 spec**（`four_view_gray` 四向 + `three_view_gray` 三向），切换后一次 `cmd_shots` 会渲 7 张图（2.55s + 2.09s）。不算错，但重复渲了 front/right/back。下一步应给「一次活选哪条 spec」定规则（如四向优先、三向仅兜底），否则 covered 的每次运行成本翻倍。
