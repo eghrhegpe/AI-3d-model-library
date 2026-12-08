@@ -1450,3 +1450,17 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 结论与局限：留白是版式问题，不是证据缺失；下一步应把空白区用于页级 C0–C6
   失败矩阵/页导航，或让信息卡按内容高度收缩，而不是减少每页行数。留白统计基于
   像素扫描，抗锯齿文字可能低估 1–2%；样本仅 18 页族表，不外推到四视图资产页。
+
+### 13.49 页级 C0–C6 失败矩阵：把右栏留白换成判据（2026-08）
+
+- `make_family_sheet()` 的每页 `page.members` 增加 `checks`（C0–C6 的 level）；
+  `draw_info()` 在 `THIS PAGE` 后画 `C0–C6 MATRIX`：`P` pass、`W` warn、`F` fail、
+  `-` 缺测（三视图 C3 自然为 `-`）；矩阵行名去掉 family 前缀，只留变体后缀。
+- 覆盖所有页：单页家族也写 `page` 块；1 行页高度 498，`show_page=false` 跳过，
+  避免矩阵把 compact 卡挤爆。
+- 留白复测：**>50% 的页从 9/18 降到 2/18**；平均留白 **29.2%**（原 45.9%），
+  最大 50.6%；6 行页内容底 1263–1289px，3 行页 1164px，1 行页 479px。
+- 这一版不减少每页行数，页数仍 18；矩阵补的是判据密度，不是把图缩小。
+- 验证：`test_vrt_report 9/9`（新增 page1 matrix checks 断言）、`test_sheet 1/1`、
+  `test_view_selfcheck 77/77`。
+- 边界：矩阵只汇总已有 `selfcheck`，不重算判据；缺 C 项显示 `-`，不能当 pass 读。
