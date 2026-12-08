@@ -165,6 +165,27 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 **结论**：两件都不是“再跑个脚本就好”的量级；茉子要重绑（可行但有工作量），小春 toe 要手动。已把试验脚本与读数归档在 `_rigcheck/reports/analysis/deform_extreme_2026-12-09/`（含 `geom_reweight_trial.py`），生产 blend/glb 一律未改。
 
+## 本轮改动八：`weight_rebind --rebuild` 试跑（单件全身网格不适用）
+
+`weight_rebind.py` 此时已提交、工作树干净，可直接用。在副本上跑两条：
+
+| 跑法 | 结果 |
+|---|---|
+| `--rebuild --k 4 --power 4 --roles --smooth 6` | 角色判成 `skin_shell`，`parts=1 max_inf=4 min_sum=1.0`，但**臂骨权重为 0**（`DEF-upper_arm.L`/`forearm.L`/`hand.L` 全是 0） |
+| `--rebuild --k 4 --power 4 --smooth 6`（不带角色） | `no_zone=['Matsuri_Tripo_Body']`，结果同上，仍只有 23 根骨挂上权重 |
+
+对照原始：45 根骨有权重（`upper_arm.L` 721、`forearm.L` 313）。重建版把臂链整段剪掉，`upper_arm/forearm` 旋转 45°/60° 时逐边比恒为 1.0——**手臂不会动**。
+
+原因：`zone_bones` 是按**件名**给白名单的工具，单件全身网格没有可匹配的件前缀，落到 `skin_shell` 或 `no_zone`，两种都不含臂骨。这不是参数能调的，是工具的前提假设（件已拆开）不满足。
+
+结论与路径：
+
+- 现成的 `--rebuild` 不能直接救茉子；`--fix` 只剪枝不改单影响，也救不了。
+- 我的几何草稿（top3 反四次方 + 平滑）能把膝 166→6.1，但肩/肘仍 150–180x，同样不能交付。
+- 真正可行的是**先拆件再逐件重建**（仓库已有 `part_split`），或给 `weight_rebind` 增加「整模空间分区」白名单（按顶点所在肢体给候选骨）。两条都不是十分钟的活。
+
+产物归档：`_rigcheck/reports/analysis/deform_extreme_2026-12-09/`（`rb_with_roles.json`、`rb_no_roles.json`、`multi_rebuild.json`、`rebuild_trials.json`）。生产 blend/glb 未改。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
