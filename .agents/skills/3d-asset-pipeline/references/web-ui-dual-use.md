@@ -54,7 +54,7 @@
 |---|---|---|
 | 点了没反应、参数没变 | `data-trace-params` 与预期不符 | 多为**浮层遮挡**：先点空白关浮层再点一次 |
 | 主按钮灰、无法提交 | `disabled=true` | 查前置条件（如图片模式要求**提示词非空**才解禁） |
-| 首访 500 报 WebGL 上下文 | 页面标题仍是本站，刷新或换入口能恢复 | 本机 Chrome 无 WebGL 时偶发，不阻断；换入口（首页横幅/侧栏）重进 |
+| 首访 500 报 WebGL 上下文 | 页面标题仍是本站，刷新或换入口能恢复 | 与本机 WebGL 缺失同源：换入口能进页面，但查看器仍不加载；按下节处置，别只反复刷新 |
 | 站点 503 `server: envoy` | curl 与浏览器同结果 | 先换域名（`.com` 可用的情形下不要死磕 `.ai/.cn`）；判据只覆盖当前出口，别断言站点下线 |
 | 只有图没有文 | 提交按钮灰 | 补一句「角色 + 服饰 + 全身立绘 + 白底」这类最短提示词 |
 | 点资产卡只出蓝框、主区不加载、底部没有「分享/导出」 | `canvas.getContext('webgl')` 为 `null` | **WebGL 缺失，不是点击坐标问题**：卡片是 2D 缩略图能选中，查看器要 WebGL 才起得来；见下节 |
@@ -84,6 +84,15 @@ const gl = document.createElement('canvas').getContext('webgl2') ||
 ```
 
 代价是登录态可能掉、要人接管重登一次（见上节「不要重启或另起 Chrome」，重启须人点头）。**不动浏览器就别在桌面端继续找出入口**，直接走手机端「导出」——移动端 WebGL 正常，底部工具条在；导出后按 S2 的 `genintake` 落库。
+
+### 修通步骤（2026-12-08 23:3x 实测，含导出全链）
+
+1. 配置在 `/var/run/gem/browser-supervisor.json`（root:user 0640，须 `sudo` 改）：从 `browser.args` 删 `--disable-gpu`，加 `--use-angle=swiftshader`、`--enable-unsafe-swiftshader`；先备份 `.bak`。
+2. `sudo kill <主 chrome pid>`。supervisor 每轮重读该 JSON，约 10 秒内按新参数重启；核对 `ps`：有 swiftshader、无 disable-gpu、端口仍 9222。
+3. 本机实测这次登录态掉了（页面回「注册/登录」）；重登后积分与资产都在。掉态就 `interaction_request_action(type="browserControl")` 请人扫码/手机号，别代填。
+4. 重登后：工作台右侧资产列点卡片 → 主区加载、HUD 出「拓扑 / 面 / 顶点」→ 底部工具条出现「分享 / 导出 / 局部重试」。
+5. 导出弹窗三条坑：**格式每次默认 FBX**（要 GLB 每次手动切）；**切换格式会把文件名清空**（先选格式、再填名字）；下载用 `bu.wait_for_download(timeout=120)` 直接拿 `path`/`bytes`，别去 Downloads 猜文件名。
+6. 单件完整序列：点卡片 → 等 5–6 秒 → 读 HUD → 点「导出」→ 选格式 → 填名 → 点弹窗里的「导出」（y 更小的那个按钮）→ `wait_for_download`。
 
 ## 何时不交给模型
 
