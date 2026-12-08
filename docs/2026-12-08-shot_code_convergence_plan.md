@@ -483,3 +483,33 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 | E-03 | 1px 平移：逐像素判据可剩 0 个 hard，`best_shift` 确定性抓到 | 靠 hard>0 兜底是运气，不是判据 |
 
 测试现状：`test_shot_contract` **18/18**、`test_shot_pixgate` **6/6**。台账读数：`cmd_shots covered=4 full=1(25%) 资产=2 跨度=0.0d → BLOCKED`，理由含「全功能(grid) 1/4 < 90%」。
+
+### 14.5 covered 定义与「口径自证」——同源裂缝第二次
+
+**实测结论：改造前 `covered` 是假的，而且三处同源。**
+
+| 事实（代码级） | 后果 |
+|---|---|
+| `record_hit` 原式 `covered = bool(covering(source))`——`covering` 只回答「这个 source 有没有 spec」 | 有 spec 的资产**跑一次 legacy** 就 covered=true |
+| `run.py cmd_shots` 无条件走 `shot_turnaround`，却按 covered 记账 | 台账 4 行 covered 全部是 legacy 跑出来的 |
+| 反向缺口：`shot.py render` 是真 spec 渲染，**从来没调用过 `record_hit`** | 唯一能产 covered 的入口是 legacy + `cover` 干查 |
+
+也就是说，A 方案解开了 `valid` 死锁，但把「谁算 covered」从暗处挪到了明处：**在 cmd_shots 接上 spec 命中信号之前，这一列会被 legacy 自己刷满**。
+
+**修法（路径证据制）**：
+
+- `record_hit(..., rendered_by)`，取值 `spec` / `legacy` / `query` / 空；
+- `spec_hit` = 这个 source 有没有 spec（资产属性，单独留列）；
+- `covered = spec_hit and rendered_by == "spec"`；
+- `hits_summary` **不信任行内自称的 covered**，按路径证据重算：legacy 行进 `legacy` 计数、旧行/干查进 `unmarked`（provisional），两者都不计 covered；
+- `cmd_render` 成功后按 `rendered_by="spec"` 记账（引擎不出 grid → `full` 仍 0，比例那一条继续拦）。
+
+**主动退回读数**：5 行旧台账全部 provisional，`covered` 从 4 退到 **0**。代价是 5 行，不是攒到 20 次才发现全是 legacy。
+
+**口径自证纪律（新增，写进本节以免第三次犯）**：任何计数列上线前，必须能回答三问——① 它由哪个代码路径写入？② 这些路径是否**全部**是它想证明的那件事？③ 有没有反向缺口（该写的没写）？本轮三问的答案分别是 `record_hit` / 否（legacy 也在写）/ 有（spec render 没写），三问全否，字段即作废。
+
+**grid_ratio 的真实含义**（写进 reasons 措辞）：`full` 的分子只来自 spec 渲染，而 spec 引擎当前不出 grid，所以 **sheet.py spec 模式接上之前，这个比例恒等于 0，它等的是件集，不是使用次数**。「多跑几次 legacy 把 full 补上去」这条路已在结构上堵死（legacy 的 grid 不计入分子）。
+
+**best_shift 分类输出**：`shift_kind ∈ {none, translated, residual}`——残差≈0 是确定性平移（换渲染器版本后第一个报警的就是它），残差仍明显则更像亚像素/版本差；两者都 FAIL（宁严勿松），但读的时候不用再看数字。
+
+测试：`test_shot_contract` **20/20**（新增 legacy 30 次 covered=0、旧行自称 covered 但无路径证据 → provisional、record_hit legacy 行不得标 covered），`test_shot_pixgate` 6/6。
