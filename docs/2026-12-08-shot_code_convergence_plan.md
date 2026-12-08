@@ -266,3 +266,24 @@ gates: [blank, crop, selfcheck]
 **同时补的计量口子**：`loc_budget.scan()` 原来只按 `CLUSTER_RE` 判簇，清单形同虚设——`sheet.py` 这种不含 `shot/preview/render` 词根的文件天然在簇外，而新引擎 6 个文件一直挂在「未登记新增」里不进总数。现在改为 `scan(names)`：**命中正则 or 已登记 = 簇内**，把「清单即准入」（评审要求）真正写进代码，7 个文件补登记后未登记新增归零。
 
 **当前口径**：簇 **76 文件 prod 13,436 / test 2,811 = 16,247**（基线 15,378 冻结于 T0，之后再新增引擎 637 行 + `sheet.py` 116 行，均在「引擎桶 ≤1,000」设计内）。**T3 剩余**：`contact_sheet`(381) 接入 + `shot_turnaround` 三联归 T6，可再拿 **−250 左右**（381 → 约 130 的 index 模式）。
+
+### 12.2 第三笔：`contact_sheet` 并入 `sheet.py --mode index`（拼图 5 份 → 3 份）
+
+| 笔 | 提交（`_rigcheck`） | 动作 | 簇内行数 |
+|---|---|---|---|
+| 第一笔 | `23e1695` | `legend_render` 退役 | −92 |
+| 第二笔 | `7700acd` | `preview_sheet`(91) → `sheet.py` 的 panels 模式 | −66（91→25 净增，但整份 writer 落到一处） |
+| 第三笔 | `61bed5e` | `contact_sheet`(381) → `sheet.py` 的 index 模式 | −40（381+116=497 → 457） |
+
+**拼图簇内总账：564 → 457 = −107**；实现份数 **5 → 3**（`sheet.py` 两种模式算一份、`shot_turnaround` 内嵌三联归 T6、簇外 `vrt_report`）。这条链原来是「两套 PIL writer 各自长」，现在 `layout_grid / fit_text / dashed / tile_caption / diagnostic_order` 五件套共用，只把**调色板**按模式分开（index 浅底 245,246,248 / panels 深底 24,24,28）——共用几何、分离配色，是这次能零像素差的前提。
+
+**像素证明比 T3 容差更严**：两条真实调用路径各渲一次，合并前后 **5 张 sheet 全部 `maxdiff=0`、异像素 0**（连文字都没有位移，不是「只有文字位置差」）：
+
+- A `reports/analysis/views_arms_制服/views_index.json`：8 状态 × 2 视角，`--max-rows 2` → 4 页，覆盖分页 / MISSING 格 / 每格标题 / 表头判词
+- B `reports/analysis/viewcompare_auto_制服/contact_index.json`：1 行 3 列，`--info-w 430`，覆盖右栏信息卡（VIEW GEOMETRY / Y-PROFILE 曲线 + 4 条 legend / CHECK DIGEST / ANCHOR 六行）+ 四格 guide 线（顶/底 + 25/50/75% + 中轴）
+
+**消费者全部改指向**：`bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`test_bind_views.py`、`test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
+
+**T3 剩余的真实空间**：`sheet.py` 里的信息卡（`draw_info`，约 104 行）是给「人眼联审」的排版逻辑。若把它换成 panels 模式的数据卡（读数照样在、位置从右栏竖排变格内横排），可再拿约 −100，但这是**视觉变更**，必须单独出影子证（不是零像素差，是「读数集合不变」的文字级判据），不与本笔混提。
+
+**顺带的文档副作用（诚实记一笔）**：`docs/016` 的工具表是生成块，删 `contact_sheet`/`preview_sheet` 必然重写整块，于是并行会话那天新加的 `bind_contract.py` 行也被同一块带进来——生成块不能半写，这一行归属属于对方，不是我的改动。
