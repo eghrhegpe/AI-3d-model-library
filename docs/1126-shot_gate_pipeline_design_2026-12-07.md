@@ -1337,3 +1337,24 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `audit_shots_layout errors 0`。
 - 边界：`bind_views` 的 state×view 矩阵不套用四视图配对；fixture 的 `selfcheck.json`
   是派生检查记录，旧内容已被新读数覆盖，回滚可用上述备份。
+
+### 13.42 2×2 + 右栏信息卡：把视图信息拉满（2026-12-08）
+
+- 版式：左 2×2 四视图（顺序仍是 left/right、front/back），右栏 `--info-w 430`
+  信息卡；成图 **1518×1230**，2×2 尺寸不变。`contact_sheet.py` 里新增
+  `draw_info()` / `draw_guides()`，右栏由 `contact_sheet` 统一画，不在 `vrt_report` 另起画布。
+- 信息卡内容：
+  - `VIEW GEOMETRY`：每视图 bbox、fg%、连通块数；
+  - `Y-PROFILE / 纵坐标分布`：四条曲线，x=该行前景宽度、y=图像纵坐标；
+  - `CHECK DIGEST`：C0–C6 逐条判级与摘要；
+  - `ANCHOR / 等比`：top/bottom/height、canvas、C1 tol/dtop/dbot、C3 body/full/head-crop、
+    C4 各视图块数、C6 ΔE；
+  - 四格叠加等比线：所有视图共用 median top/bottom 两条虚线、体高 25/50/75% 三条虚线 + 中轴虚线。
+- 数据复用：`vrt_report.make_contact_sheet()` 复用 `view_selfcheck.load_mask()` /
+  `view_stats()` 取几何，复用 `contact_sheet.diagnostic_order()` 排格；只组装 index，
+  不复制渲染或拼图逻辑。`make_contact_sheet` 的单测新增 `info.profiles` 断言。
+- 推广范围：`reports/shots` 12 + `reports/fixtures/shots` 15 = **27 个四视图证据表**
+  全部生成信息卡，全部 1518×1230；`test_view_selfcheck 77/77`、`test_vrt_report 6/6`、
+  focused 套件全绿、`audit errors 0`。
+- 边界：2×2 + 信息卡只对四视图成立。试推时曾把 3 视图目录也套进 2×2，产生“缺 1 格”；
+  已从 `/tmp/sheets_info_backup.tar.gz` 恢复 fixtures，只保留 15 个四视图，3 视图不生成。
