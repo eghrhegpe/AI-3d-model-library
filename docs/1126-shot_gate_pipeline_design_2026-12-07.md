@@ -1233,3 +1233,17 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 相关回归：`test_view_selfcheck 73/73`、`test_shot_base 25/25`、`test_shot_audit 8/8`、
   `test_vrt_report 5/5`、`test_baseline_store 5/5`、`test_edge_diff 8/8`、`pathwarn 15/15`；
   `test_regression` 4 个失败均为既有无关项（baseline_store 写盘、shell_bbox 并查集、docs 索引）。
+
+### 13.35 C3 隔离实验：0.854 是掩膜口径，不是相机/发丝（2026-12-08）
+
+- 透明 alpha 对照：`congyu_jindoufu_v4` 的 `left` vs `flip(right)` 身体 IoU **0.998**；
+  自建的完全对称测试件 **0.999**。相机镜像矩阵没有系统性错误。
+- 同一图走工作台不透明底：默认 `bg_tol=12` 时，`congyu 0.854`、对称测试件 **0.859**；
+  对称件也低于 0.90，说明阈值不是资产问题，是背景边缘被吃掉一圈。
+- 同一对图单独调 C3 容差：`bg_tol=2` → `congyu 0.986`、`pose_std_base 0.988`、
+  对称测试件 0.990；`bg_tol=6` 已回落到 0.93 左右。
+- 修复：`C3_BG_TOL=2`；`judge()` 只给 C3 重载 left/right 掩膜，C2/C4/C6 仍用 `--bg-tol`；
+  CLI 增加 `--c3-bg-tol`（默认 2）。**不改 `MIRROR_IOU_MIN=0.90`**，不引入 0.82 三档。
+- 回归：`test_view_selfcheck 75/75`，新增“同一对称件 c3_bg_tol=2 pass / 12 fail”钉住旧口径；
+  其余 focused 套件全绿。
+- 结论：17 个真实资产批量补 `left` 的 C3 阻塞已解除；但补图仍是独立动作，先不混进本次 C3 修复。
