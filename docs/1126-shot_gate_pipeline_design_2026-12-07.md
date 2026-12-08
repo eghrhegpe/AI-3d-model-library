@@ -1261,3 +1261,15 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `vrt_report --view left` 读新路径，`max_edge_dev_px=0 / PASS`。
 - 发现两个坏目录：`朝武芳乃-私服-v4-2k`、`朝武芳乃-私服-v4-2k_r2` 的目录名/manifest 是 2k，
   但三张图和 views 全部是 `朝武芳乃-私服-v4-4k_rigged_*`；批量补 left 前必须先归到 legacy 或重渲。
+
+### 13.37 C3 容差全量统计（2026-12-08）
+
+- 范围：`reports/shots`、`reports/fixtures/shots`、`reports/analysis`、`reports/legacy` 中所有
+  同时有 `left/right` 的四视图目录，共 **16 组**；其中 8 组干净对照、8 组包含已知左右偏移/注入缺陷。
+  17 个真实资产目前只有 1 个四视图，因此不是 17 资产的 C3 统计，不能拿这 16 组冒充全资产分布。
+- 干净对照：`bg_tol=12` 有 **5/8 fail**，`bg_tol=2` 为 **0/8 fail**；
+  中位数 **0.8914 → 0.9863**，最小值 **0.8807 → 0.9831**。
+- 缺陷对照：`bg_tol=12` 与 `bg_tol=2` 都 **5/8 fail**；中位数 0.8758 → 0.8772；
+  4/5/10/20px 偏移与 `inject_c3` 在 2 下仍 fail，说明修掩膜没有吞掉真缺陷。
+- 透明 alpha 对照：`congyu` 0.9985、完全对称测试件 0.9995；与工作台 `bg_tol=2` 同向。
+- 结论：C3 的假 fail 集中在干净对照，`bg_tol=2` 修复 5 个；缺陷侧 fail 数不变。阈值 0.90 不动。
