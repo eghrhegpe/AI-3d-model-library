@@ -816,3 +816,35 @@ C2 values 增加 `edge_reason / edge_flagged_views`；聚合 verdict 仍 record-
 
 **下一步：** 基线库入 git + `baseline_approved` tag；对另外两资产做权重压力变体；积累 10+ 资产后回看
 front/right 的 flagged 误报率，再决定是否给 right 降权。
+
+### 13.16 蒙皮压力样本：剧烈塌陷召回、30% 权重微调不误伤；分带面积与动态地板（2026-12-08）
+
+**肘 90° 压力基线。** 从 `pose_std_base` 把 `forearm_fk.L/R` 绕局部 Z 各转 90°（左右镜像），
+得到 `stress_elbow90_clean`；env `b49ae10a242443d7`、pose `3ea3013d9f66b43b`，登记为基线。
+
+| 变体 | 改动 | max edge | 连续行 | 收缩 | shift | 聚合 |
+|---|---|---|---|---|---|---|
+| stress_elbow90_w70 | `DEF-forearm.L` ×0.7（768 顶点） | 193px | 4 行（front） | 0.40% | -1.21px | **PASS**（flagged front） |
+| stress_elbow90_w0 | `DEF-forearm.L` 权重清零（871 顶点） | 190px | 892 行 | 0.51% | -4.99px | **FAIL**（back_veto） |
+
+- w70 的 193px 只是一处发梢单行尖峰，run 仅 4 行、人眼两图几乎无差；front 单视图 FAIL 被聚合压成 PASS，
+  只记 `flagged_views=['front']`——这正是「单视图尖峰不误伤」的预期。
+- w0 是真实的左袖塌陷：back 主视角触发连续超差，聚合直接 FAIL；人眼可见左袖缩短、手部消失。
+  说明「back 一票否决」抓住的是轮廓级真实形变，不是单行毛刺。
+
+**分带面积（`band_fg`）。** `edge_diff.band_fg()` 按 16 行分带统计前景像素；基线库存 `band_fg`，
+比较记 `band_fg_delta_max_frac / band_fg_delta_bands`（阈值 >3%）。合成测试：内部挖洞 10×40px 时
+`max_edge_dev_px=0`（左右外沿不动），但 band 面积差 >3% 且列出所在带——补上「外沿不变的内洞/间隙」盲区。
+C2 values 加 `edge_band_delta_max`；与 C4 分工：C4 管连通域碎屑/断体，C2 分带管主体内部空洞，暂不判级。
+
+**动态地板。** `floor_for(H)=max(2, round(H/512))`：1024→2、2048→4、4K→8。
+`baseline_store.record` 按图高自动写 floor/run_min；`edge_diff.compare_*` 未传 floor 时按当前图高推导；
+VRT 与 C2 都读 entry 的 floor。单测 `floor_for(1024/2048/4096)=2/4/8`。
+
+三个资产基线已重录，带 `band_fg` 与动态 floor；自比对 band 差 0、edge 0/0。
+
+**回归：** `test_edge_diff` 8/8、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 62/62、
+`test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；preflight 全绿。
+
+**未完成：** shoulder45 专项与真实 2048/4K 重渲未做（公式和单测已覆盖，实际抗锯齿读数待验）；
+分带面积尚未参与聚合判级。
