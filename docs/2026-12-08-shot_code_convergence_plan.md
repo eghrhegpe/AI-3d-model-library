@@ -597,3 +597,30 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 理由：这轮四次同类（计数器未自检 → 被 legacy 灌满；审计无负向 → 可能永远 PASS；`render_token` 未验证调用方式 → 可能静默返回空；`source` 字符串未归一 → 资产被数成两件）。字段名每次都变，结构不变：**语义写对了，证据源没被独立证明能产出那个值**。E-05 是能拦住下一次那条。
 
 测试：`test_shot_contract` **26/26**、`test_shot_pixgate` 6/6、`hits_audit` PASS。
+
+### 14.9 切换前最后一道门：views_emitted / phase / 视觉对拍基准
+
+**① `covered` 加第三条件：方向必须齐。** `returncode=0` 只证明「命令跑完了」，不证明「四个方向都写出来了」——某向超时被吞、相机参数异常静默跳过都会返回 0，而 `grid_emitted` 只看 grid 文件在不在，对这种情况完全无感。
+
+- 新增 `views_emitted`：按 outdir 里 `*_<view>.png` 数实际方向数；`views_expect` 是 spec 声明数；
+- `covered = spec_hit and rendered_by=="spec" and views_emitted == views_expect > 0`；
+- 部分成功单独进 `partial` 列，reasons 单列「部分成功 N 行（最少 3/4 方向）」——**不让「今天有几件活只做了一半」被 `covered=0` 掩盖**。
+
+**② `phase` 边界。** `record_hit(..., phase="pre-switch")`；切换那次提交把默认值改成 `post-switch`。`hits_audit` 新增 **A6**：`post-switch` 行必须带 `rendered_by`（非空），并打印 phase 分布。没有它，20 次攒到一半发现切换后第 3 次起有问题时，只能靠手工查记录定位切换点。
+
+**③ 四个缺口在 reasons 里必须各说各的**（不合并成「件集不完整」）：
+
+| 缺口 | 独立措辞 | 等谁 |
+|---|---|---|
+| 方向缺 | 部分成功 N 行（最少 3/4 方向） | 渲染稳定性 |
+| grid 缺 | 全功能(grid) 0/2=0% < 90% | sheet.py spec 模式 |
+| 命中未接管 | spec 命中资产 2 / 接管资产 1（差 1） | 真实使用 |
+| 次数/跨度 | covered 2/20、跨度 3.0 天 < 7 天 | 使用量 |
+
+实测（合成台账 4 行）四条同时出现，互不掩盖。
+
+**④ 探针 C（views 门槛 + 视觉基准）**：spec 实跑输出 `views_expect=4 / views_emitted=4 / covered=true / phase=pre-switch`；产物与基线同资产同方向四张对拍 **SSIM 1.0 / hard_px 0 / shift [0,0]**。这条同时证明两件事：引擎输出确定性成立（否则基线不能当基准），以及**切换后的对拍判据已经可用**。
+
+**切换后第一条真实使用的验收（写死）**：台账三条（多一行 spec_hit=true/rendered_by=spec、covered 涨、grid 仍 0%）**加** 一次视觉对拍：取该次输出与基线同资产同方向比 `strict_diff`，**`hard_px` 非零则这条 covered 作废并回滚**——因为 `render_token` 只看入口名，参数拼错（`--glb` vs `--asset`、视图集指定方式）不会报错，只会渲出不对的图再写 covered。
+
+测试：`test_shot_contract` **27/27**、`hits_audit` A1–A6 + 五条负向样本 PASS。
