@@ -993,3 +993,29 @@ warn（palette 仍是唯一 fail 主判据），但这会改已接受的 C6 语�
 健康资产不再被 C4 硬拦。C4 现在是「发型配件 warn、真实散件 fail」，但 warn 仍偏多。
 
 **回归：** `test_view_selfcheck` 68/68，其余同 §13.19。
+
+### 13.21 C4 发饰放行、C6 mean-only 封顶 warn；出图审计（2026-12-08）
+
+**C4 再收敛。** 顶部 25% 内、≤5% 主体的远端小块，从 `warn` 改 `pass`（`hair_far_px` 仍写 values）。
+理由：这是发型/配件的合法分离，不是缺陷；warn 29 条会把报告稀释成噪声。
+真实散件仍 fail：`bound_c4_169px`、`bound_c4_729px`、`inject_c4`。
+
+**C6 收敛。** `mean_gated` 单独越 6.0 不再 fail，只 warn；C6 的 fail 只由 palette 给出。
+依据：`bound_c6_50/de45/de60/de80/inject_c6` 全部是 palette 侧触发，mean-only 封顶不影响合成召回；
+`pose_std_congyu_uniform`（palette 0.75 / mean 8.76）由 fail 变 warn。
+
+**最终全量（95 个有效目录）：**
+
+- PASS 53 / FAIL 26 / WARN 13 / UNTESTED 3。
+- FAIL 26 全部是 `bound_*` / `inject_*` 合成反例，**无真实资产 fail**。
+- C4：pass 86 / warn 6 / fail 3。
+- C6：pass 81 / warn 8 / fail 5。
+- 剩余 warn：`bound_c4_*` 超大散件、`bound_c5_p20`/`bound_c6_de30`、`gap_de_30..45`、
+  `pose_std_congyu_uniform`（C6 构成差）、`shots_制服`（C4 脚部大块 2927px）。
+
+**出图审计。** 对有效渲染目录逐视图检查：空白、出界、分辨率混杂、跨视图同图复用。
+结果 0 个异常；四视图（front/left/side/back）背景一致（203,203,203,255），
+`pose_std_left1024` C3 身体 IoU 0.938。三宫格仍只拼 front/side/back，left 单图存在。
+
+**C2 仍缺口径。** 95 个目录中 C2 仍 92 pass / 3 na，但没有真实基线分母；不能据此算误报率。
+下一步若继续收敛，应给 C4 建「已审批配件连通块」白名单，而不是继续调 25%/5% 阈值。
