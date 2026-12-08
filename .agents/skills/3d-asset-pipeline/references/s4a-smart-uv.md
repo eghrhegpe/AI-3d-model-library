@@ -94,6 +94,7 @@
    网页版支持 UV 与贴图解耦导出（活例 `v4-uv.glb`：390 岛 / textures=0 / PASS，`docs/204` §六），
    导出先于贴图：GLB（优先）或 OBJ，文件名带 `-uv`，落到资产目录。
    **陷阱：UV 未 Save 时也能导出，文件带的是上次已保存的 UV（新导入件=导入默认；单件实测 3,920 焊后岛、密集细条，非通用阈值），不是当前预览；必须 Save/Apply 后重导，`vt>0` 不能证明布局已保存。**
+   **命名：UV-only 件沿用原变体号加 `-uv`，不占新 v 号**（`下2-v2-uv.obj` / `头4-v8-uv.obj`）。写成「副本-v1」会造出假重号，把加工态伪装成新变体（`docs/002` §11 件分组层）。历史遗留的 `*_副本-vN` 一律按“原件同拓扑 + UV”处理，改名不用重跑。
 6. **本地闸**：立刻跑（读数与岛分色图都落 `reports/uv/<资产>/`，控制台 UV 页直接可见，用带落盘的跑法）
    - GLB：`python _rigcheck\glb_uv_peek.py x-uv.glb --json _rigcheck\reports\uv\<资产>\x-uv_uv.json --uvmap _rigcheck\reports\uv\<资产>\x-uv_uv.png`
    - OBJ：`python _rigcheck\uv_peek.py x-uv.obj`
