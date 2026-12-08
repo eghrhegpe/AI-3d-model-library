@@ -1110,12 +1110,14 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - `vrt_report.make_contact_sheet()` 不再自己 numpy/PIL 拼 2×2：改为组装 index 后调用
   `contact_sheet.main()`，复用其标题/判词/MISSING/分页/CJK 字体；单格 caption 用
   `labels` 显式覆盖。`contact_sheet.tile_caption()` 新增 `labels` 优先分支。
-- 输出落点：`run.py shots` 的 contact sheet / palette 改写到资产目录内
+- 输出落点：`run.py shots` 默认 `reports/shots/<asset>/`；contact sheet / palette 写到资产目录内
   `outdir/contact_sheet.png`、`outdir/palette_panel.png`；C2/C4 证据改写到
   `outdir/vrt/<env_hash>/`、`outdir/vrt/no_baseline/`。新输出不再写顶层 `reports/vrt/<outdir>`。
 - 验证：`test_view_contract` 4/4；view_selfcheck 73/73；vrt_report 5/5；
   bind_views 25 项；baseline 5/5；edge_diff 8/8；manifest 37/37；shot_base 25/25；
   precommit 通过；preflight 全绿。
+- `shot_manifest.json`：`run.py shots` 作为总导演聚合 `views/pose/selfcheck/contact_sheet/color_report/vrt`，
+  对外只给这一份；`pose_sidecar.json`、`selfcheck.json`、`manifest.json` 保留为内部兼容字段。
 - 端到端：`contact_right` 512 与 1024 均输出 `front/left/right/back` 四单图 + 共用
   contact sheet；C3 由 na 激活为实际比较。
 - 遗留（不调阈值掩盖）：`pose_std_base` 在 512/1024 下 C3 身体 IoU 0.881/0.891，
