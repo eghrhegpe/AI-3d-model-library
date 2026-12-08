@@ -158,3 +158,28 @@ i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,which:13,bub
 - 目标、边界、先做哪个：只能由人定（`scope-grill`）。
 - 选版主观层（哪几件该在 UV 上分开、这版接不接）：人看图回答，模型只负责把主观层翻译成可回答的问题。
 - 花钱步：卡上标价，模型停在确认前，人点头再跑。
+
+## 截图坐标 vs 页面坐标（2026-09 01:31 破案，改掉旧口径）
+
+`bu.screenshot()` 出的是 **1800×930**，页面视口是 **1920×993** → 截图是页面的 **0.9375 缩放**。换算只有一条方向：
+
+```
+页面 px = 截图 px / 0.9375          # 例如截图 (900,193) → 页面 (960,206)
+归一   = 页面 px / (1920,993) * 1000 # → (500,207)
+```
+
+旧卡里「页面 = 截图 * 1.067」是同一公式乘反，会把点偏出 60px；`click_xy/drag` 传归一值，**不要**直接传截图像素。判据：点偏了不该重试十次，先量一次手柄/按钮的截图像素，换算后重打。
+
+## 3D 编辑器的坑（局部重试页）
+
+- **两块 WebGL 画布 + swiftshader 会把渲染进程打崩**：页面变 `500 Internal Server Error / Error creating WebGL context`，`canvas.getContext('webgl2')` 返回 null。此时不是网页坏了，是软渲染掉了。
+- 平台会把 `/var/run/gem/browser-supervisor.json` 回滚回带 `--disable-gpu` 的配置；修法 = `sudo` 删 `--disable-gpu`、加 `--use-angle=swiftshader --enable-unsafe-swiftshader`，`sudo kill <主 chrome pid>` 后 ~10s 自动重启，WebGL 复测 true，**登录态会掉，需 `interaction_request_action(browserControl)` 请用户重登**。
+- 该页 `bu.screenshot()` 常 30s 超时（CDP 抓不到帧），改用 `document.body.innerText` 读面数/按钮；等生成结束时再抓一张。
+- 手柄拖拽本身能成，前提是坐标按上面换算（见 s3-white-model-check「重试编辑器」节）。
+
+## 导出弹窗补记（v2 重试件实测）
+
+- 工具栏「导出」标签在页面 `(1254,949)`，点它的中心才开弹窗；开完不要用工具栏那个（y≈949）去当弹窗里的「导出」（弹窗内约 y≈829 截图系）。
+- 格式下拉展开后选项顺序：USD / FBX / OBJ / STL / GLB / 3MF，GLB 在页面约 `(1126,596)`。
+- 文件名用 React setter 写，**切格式不会清名**；下载 `wait_for_download` 返回 `path/bytes`，本次 1,236,064 B。
+- **「保存修改」= 原地覆盖原资产**（ID 不变、HUD 变新面数），不是出新卡；重试名额 ×3→×2，积分不变。
