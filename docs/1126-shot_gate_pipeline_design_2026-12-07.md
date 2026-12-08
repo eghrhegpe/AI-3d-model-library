@@ -1484,3 +1484,25 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   消费，暂不强行加 JSON。
 - 验证：`test_vrt_report 10/10`（新增每视图 metrics + index 断言）、
   `test_shot_audit 9/9`（新增派生图不报缺机位）、`test_shot_manifest 2/2`。
+
+### 13.51 相对归一：`shot_manifest` 增 `view_evidence`，辅助表补身份头（2026-08）
+
+- 审计 470 份产物后发现，信息能力相近但容器不统一：`views` 有 geometry_map /
+  path_map / info.geometry_map 三种形状；`checks` 有完整 list、摘要 list、
+  id→level map 三种载体；状态词混了 `PASS/FAIL`、`pass/fail`、
+  `verified/partial`、`complete` 四条轴。
+- 不重命名旧字段，先做 additive 归一：`shot_manifest` 新增
+  `evidence_schema="view_evidence/v1"` 与 `view_evidence`，以 view 为键携带
+  `path / size / bbox / fg_px / fg_frac / ncomp / checks / vrt`；同时暴露
+  `check_verdict`、`qa_verdict`、`vrt_index`。旧 `views` 路径映射保持不动。
+- `selfcheck` 增 `asset / view_order / generated`；`shot_manifest` 嵌的
+  `selfcheck` 也补齐这三个身份字段，旧 `selfcheck.json` 不批量重写。
+- `contact_index` 增 `schema="contact_index/v1" / asset / generated`（普通页、
+  族表页、分页同构）；`family.json` 增 `schema="family/v1" / view_order`；
+  `vrt_index` 增 `asset / view_order`，与 `views` 同序。
+- 这批是“相对归一”，不是把所有旧产物重写：新产出自带 canonical
+  `view_evidence`；旧 470 份仍按旧结构可读。`view_evidence.checks` 只放
+  id→level，完整 `values/evidence` 仍在 `selfcheck.checks`，不重复搬运大字段。
+- 验证：`test_shot_manifest 3/3`（新增 view_evidence/checks/vrt 断言）、
+  `test_vrt_report 10/10`（contact/family/vrt index 头断言）、
+  `test_view_selfcheck 77/77`、`test_shot_audit 9/9`、`test_sheet OK`。
