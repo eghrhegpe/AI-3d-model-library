@@ -848,3 +848,34 @@ VRT 与 C2 都读 entry 的 floor。单测 `floor_for(1024/2048/4096)=2/4/8`。
 
 **未完成：** shoulder45 专项与真实 2048/4K 重渲未做（公式和单测已覆盖，实际抗锯齿读数待验）；
 分带面积尚未参与聚合判级。
+
+### 13.17 shoulder45 专项与 2048 实测：分带抓腋下，run_min 高分辨率仍有余量（2026-12-08）
+
+**shoulder45。** 在 `pose_std_base` 上把 `upper_arm_fk.L/R` 绕局部 Y 各转 ±45°，得到 `shoulder45_clean`
+（env `48c1cff57a453973`、pose `f4c96bdbec8681b2`）。
+
+| 变体 | 改动 | max edge | 连续行 | shrink | band 最大差 | 聚合 |
+|---|---|---|---|---|---|---|
+| 单组清零 | 仅 `DEF-upper_arm.L` = 0（1335 顶点） | 52px | 1 行 | 0.01% | 0.78% | PASS |
+| 整臂清零 | shoulder/upper_arm/forearm/hand 六组 = 0（5881 顶点） | 89px | 96–99 行 | 0.01% | **13.2%（band 17–22）** | **FAIL（back_veto）** |
+
+单组清零在人眼图上几乎无差：其他权重把袖子撑住了，C2 判 PASS 是正确的不误伤。
+整臂清零后左袖明显塌陷，front/back/right 三视图全部 FAIL，back 一票否决；**`shrink_area_frac` 只有 0.01%，
+但 `band_fg_delta_max_frac` 到 13.2%、命中 band 17–22（腋下/上臂高度）**——分带面积正是抓这种「外沿还在、内部面积没了」的补盲。
+
+这说明：边缘差对腋下遮挡/穿插不一定敏感，分带面积必须一起看；两者同时亮才是强证据。
+
+**2048 实测。** 用 `shoulder45_clean` 在 2048 重渲：
+
+- env `10b1b4114633788f`、floor 自动 = 4、run_min = 8；
+- 同参数重渲 r2：三视图 `max 0px / run 0 / shift 0`，2048 下 EEVEE 仍确定性，AA 没有产生随机游走；
+- 整臂清零变体在 2048：`max 179px / 连续 201 行`，对 run_min=8 有 25 倍余量，floor 4 也远低于 179px。
+  高分辨率下 `H//256` 的 run_min 缩放没有把真实缺陷放过。
+
+**4K 未实测**（单帧成本高）；`floor_for(4096)=8`、`run_min=16` 只有公式与单测覆盖，待补一轮真实重渲。
+
+**manifest 金样刷新：** 发现 `checks.deform_probe.blend` 的被测件归属字段已进 manifest 但金样未更新（与本轮 C2 无关），
+已把 3 个 golden 与 outfit 子块补上 `blend`，preflight 恢复全绿。
+
+**回归：** `test_edge_diff` 8/8、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 62/62、
+`test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
