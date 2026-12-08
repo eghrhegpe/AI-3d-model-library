@@ -43,6 +43,33 @@
 | 首访 500 报 WebGL 上下文 | 页面标题仍是本站，刷新或换入口能恢复 | 本机 Chrome 无 WebGL 时偶发，不阻断；换入口（首页横幅/侧栏）重进 |
 | 站点 503 `server: envoy` | curl 与浏览器同结果 | 先换域名（`.com` 可用的情形下不要死磕 `.ai/.cn`）；判据只覆盖当前出口，别断言站点下线 |
 | 只有图没有文 | 提交按钮灰 | 补一句「角色 + 服饰 + 全身立绘 + 白底」这类最短提示词 |
+| 点资产卡只出蓝框、主区不加载、底部没有「分享/导出」 | `canvas.getContext('webgl')` 为 `null` | **WebGL 缺失，不是点击坐标问题**：卡片是 2D 缩略图能选中，查看器要 WebGL 才起得来；见下节 |
+
+## 桌面 VM 无 WebGL：查看器与导出整条断（2026-12-08 实测）
+
+一行判据（在目标页里跑）：
+
+```js
+const gl = document.createElement('canvas').getContext('webgl2') ||
+           document.createElement('canvas').getContext('webgl');
+// gl === null 即命中
+```
+
+同一根因的三个症状，别分开归因：
+
+- `/workspace/generate` 首访 500（Nuxt 报错），换入口（首页/侧栏）能进页面，但只是轻症；
+- 工作台点资产卡只出蓝框选中，主区仍是「准备好创造新的 3D 模型了吗？」，底部「分享 / 导出 / 局部重试」整条不出现；
+- `/3d-model/<slug>` 详情页只有「立即创建」，没有底部工具条；资产页 `管理` 也不出批量导出。
+
+**不要误判成**：点击坐标漂移（`getBoundingClientRect` → 归一化算对了也一样不加载）；资产卡不可点（能选中，只是进不了 WebGL 查看器）；账号权限/订阅不够（同一账号在手机上工具条齐全）。
+
+**处置**：VM 的 Chrome 启动参数里带 `--disable-gpu`（`ps -eo args | grep chrome` 可查），WebGL 直接不可用。要桌面端导出，只能换软渲染重启：
+
+```
+--use-angle=swiftshader --enable-unsafe-swiftshader
+```
+
+代价是登录态可能掉、要人接管重登一次（见上节「不要重启或另起 Chrome」，重启须人点头）。**不动浏览器就别在桌面端继续找出入口**，直接走手机端「导出」——移动端 WebGL 正常，底部工具条在；导出后按 S2 的 `genintake` 落库。
 
 ## 何时不交给模型
 
