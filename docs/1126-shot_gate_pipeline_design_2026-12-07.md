@@ -1175,3 +1175,18 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 结果：`reports/visual_proof` 软链 **0**；`reports/vrt` 迁移软链 **0**；
   `audit_shots_layout` errors 0；剩余 6 个顶层文件是历史分析产物，不是资产目录。
 - 回归：17 项（含 `test_pathwarn 15/15`、`test_viewer_thumb 8/8`）+ preflight 全绿。
+
+### 13.31 路径解析层前置（2026-12-08）
+
+- 新增 `_rigcheck/paths.py`：`asset_root / fixture_root / analysis_root / legacy_root /
+  vrt_fixture_root` 唯一解析；`compat_visual_proof_root / compat_vrt_root` 只给迁移/体检用。
+- `audit_shots_layout / backfill / migrate / prune / rewrite_* / vrt_report / run.py` 与
+  `test_vrt_report / test_baseline_store` 改用解析函数；测试不再直接拼资产根。
+- `check_path_literals.py`：源码出现 `reports/shots`、`reports/visual_proof`、`reports/vrt`
+  即告警（`paths.py` 为唯一白名单）；当前 39 处，主要是迁移脚本、历史 fixture 和文档字符串。
+- `classify_shots.py` dry-run：144 目录 → `asset 8 / fixture 59 / analysis 16 / legacy 61`。
+  这个结果说明 `asset` 仍混有 `contact_right / manifest_test` 等测试稿，必须先人工过边界，
+  不能直接按前缀 mv；拆分尚未执行。
+- 回归：paths 2/2、view_contract 4/4、view_selfcheck 73/73、vrt_report 5/5、
+  baseline 5/5、edge_diff 8/8、manifest 37/37、shot_base 25/25、迁移/回填/清单/布局/
+  路径改写全绿；preflight 全绿。
