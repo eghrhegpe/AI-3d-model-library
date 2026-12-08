@@ -8,7 +8,7 @@
 
 | 资产 | blend | rows | narrow | broad | legacy | pending | suspect |
 |---|---|---|---|---|---|---|---|
-| koharu | `koharu_split_ikfk.blend` | 16 | 4 | 6 | 4 | 0 | 0 |
+| koharu | `koharu_split_ikfk.blend` | 16 | 2 | 5 | 4 | 5 | 0 |
 | unicorn | `flow2/02x_lidblink.blend` | 3 | 0 | 1 | 0 | 2 | 0 |
 | card1 | `card1_geo_parts_gap.blend` | 2 | 1 | 0 | 0 | 1 | 0 |
 | card2 | `card2_geo_parts_gap.blend` | 2 | 1 | 0 | 0 | 1 | 0 |
@@ -16,11 +16,13 @@
 | c2 | `c2_variants/pose_std_base.blend` | 0 | — | — | — | — | — |
 
 `python3 _rigcheck/manifest_check.py .work/tripo_h35_miko_2026-12-08/breadth_*.json`
-→ `TOTAL rows=23 narrow=7 broad=8 legacy=4 pending=4 suspect=0 problems=0`。
+→ `TOTAL rows=23 narrow=2 broad=8 legacy=4 pending=9 suspect=0 problems=0`。
+
+（首跑 19:41 的旧 koharu 产物仍是 `narrow=7/pending=4`：5 个单侧件被判成 narrow 且无读数。补上 `breadth_without_reading` 检查后重跑 koharu，才归到 `narrow=2/pending=9`。`manifest_check` 原版只校验「已列候选」的字段齐全，漏了「有结论却一个读数都没有」，这条已补。）
 
 - matsuri / c2 的 0 行是**真实结果**：两者是单壳/无服装 token 资产，`w._meshes()` 里没有 `CLOTH_ROLES` 件，不是 armature 选取失败。
 - pending 4 条全部是**结构性单侧件**（`wl2 == wl`，件无对侧骨可给），`single_side: true`，`why` 写明「宽度不参与 A/B，走角色表基底」——按 §十八.5.2 规则 1 只能是 pending。
-- **当前清单不存在 7 条 suspect_rigid**。旧一轮的 7 条来自含 `p99.9<1.01` 命中的旧批次（`sleeve_trim` 那批在 `card2` 旧 list 格式里），迁移到新 schema 后该批已按 `w_var` 判据重新判定，命中数归 0。要复核 7 条必须拿回那批原始 blend 重跑，不能凭旧读数补录。
+- **当前清单不存在 7 条 suspect_rigid**（全仓 `grep "suspect_rigid": true` 零命中）。旧的 `p99.9=1.0` 那批件确实存在，但没有被标成 `suspect_rigid`，而是被更准的 `w_var<0.01` 判成**候选无效**：koharu 的 5 个 `sleeve_trim`（L_03/L_04/L_05/R_02/R_04）共 10 个候选带 `[无效:w_var<0.01]`，全部未当选。`suspect_rigid` 与「候选无效」是两回事：前者是「整件真刚性」，后者是「这一档权重是刚体平移的伪赢家」，当前一批全属后者。
 
 ## 2. 为什么现在还不切
 
