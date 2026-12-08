@@ -1216,3 +1216,20 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   已从原 `reports/shots` 改读 `reports/fixtures/shots`，验证新树可独立支撑测试。
 - `audit_shots_layout` 新口径：17 目录、errors 0、3 个缺 manifest；不再拿 144 的旧数做趋势。
 - 回归 19 项 + preflight 全绿；`test_split_shots_tree` 1/1、`test_classify_shots` 1/1。
+
+### 13.34 view_contract 内部去 side / left 试渲（2026-12-08）
+
+- `view_contract` 增加 `DEFAULT_VIEWS=(front,back,right)`；`side` 只保留为外部输入别名。
+- `shotlib._VIEW` 删除 `side/side_left`；`view_selfcheck._ORTHO` 去 `side`；
+  `view_compare` 默认改 `front,back,right`，视图表改 `left/right`；
+  `run.py viewcompare` 默认同步，`_cel_artifacts` 从查 `side` 改查 `right`；
+  `bind_views` 的 `VIEW_ANGLES` 去 `side`，输入边界经 `normalize_view()` 归一；
+  `contact_sheet` 示例改 `right`；`shot_turnaround` 文档改四视图。
+- `test_view_contract` 加硬断言：内部公开默认集合不得含 `side`，5/5。
+- 试渲 `congyu_jindoufu_v4`（`--fast 1024`）到临时目录：生成 `left`，
+  旧 `front/right/back` 与新图 MAE 0.001–0.002，说明同一口径；
+  但 C3 `left/right` 身体镜像 IoU **0.854 fail**。
+- 结论：批量补 `left` 前先解决 C3；当前 17 个 `asset_pending_left` 不直接覆盖成 C3 fail。
+- 相关回归：`test_view_selfcheck 73/73`、`test_shot_base 25/25`、`test_shot_audit 8/8`、
+  `test_vrt_report 5/5`、`test_baseline_store 5/5`、`test_edge_diff 8/8`、`pathwarn 15/15`；
+  `test_regression` 4 个失败均为既有无关项（baseline_store 写盘、shell_bbox 并查集、docs 索引）。
