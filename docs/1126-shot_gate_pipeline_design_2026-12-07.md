@@ -1506,3 +1506,37 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 验证：`test_shot_manifest 3/3`（新增 view_evidence/checks/vrt 断言）、
   `test_vrt_report 10/10`（contact/family/vrt index 头断言）、
   `test_view_selfcheck 77/77`、`test_shot_audit 9/9`、`test_sheet OK`。
+
+### 13.52 Schema Registry、双写验证与消费者切换清单（2026-08）
+
+- 版本常量集中到 `_rigcheck/schema_constants.py`，各序列化对象独立演进：
+  `view_evidence/v1`、`shot_manifest/v1`、`contact_index/v1`、`family/v1`、
+  `selfcheck=1`、`vrt_index=1`、`render_manifest schema_rev=1`。加法字段不升版；
+  只有语义破坏才升，不能因为改版式误 bump 证据信封版本。
+- `shot_manifest` 进入双写：旧 `views` 路径映射保留，新 `view_evidence` 以 view
+  为键同时写 `path/size/bbox/fg_px/fg_frac/ncomp/checks/check_meta/vrt`。
+  `check_meta` 额外保留 `cause`、`edge_verdict`、`edge_reason`，避免 C2 的
+  `level=warn` 掩盖 `edge_verdict=FAIL` 这一层粒度。
+- 兼容读取：`shot_manifest.evidence_views(doc)` 优先读 `view_evidence`；
+  旧 manifest 自动回退到 `views + selfcheck.checks + selfcheck.views`，
+  新消费者不必自己写两套解析。
+- 双写并行验证脚本 `_rigcheck/dual_evidence_audit.py`：对 3 个活跃 fixture
+  （`pose_std_base` / `bound_c4_1024px` / `bound_c5_p1`）同时跑旧读法和新读法，
+  比较 view 集合、路径、checks、verdict、view_order、edge_verdict。当前
+  `PASS/PASS`、`PASS/PASS`、`FAIL/FAIL`，计数与判词完全一致。
+- 新增 schema 头的下游宽容性：已核 `contact_index` / `family.json` /
+  `vrt_index` 的现有消费者（`sheet.py`、`vrt_report.py`、`audit_shots_layout.py`、
+  `rewrite_manifest_paths.py`）均按具体键读取或 `.get()`，没有严格键集合校验；
+  新增头不会触发硬失败。
+- 消费者切换清单（收割期按此放行）：
+  - `shot_manifest.build`：已双写；唯一写入器，无需切换。
+  - `run.py`：只写不读；继续调用 `shot_manifest.build`。
+  - `backfill_shot_manifest.py`：已通过同一 builder 获得 `view_evidence`。
+  - `audit_shots_layout.py`：当前读 `views/status`；目标读 `evidence_views`，
+    切换条件为 3 资产双写验证 + 报告路径检查仍全绿。
+  - `manifest.py`：当前读 `selfcheck`；目标读 `evidence_views` + `check_meta`。
+  - `status_scan.py`：当前读 `shot_manifest.status/generated`；保持旧读，待
+    `view_evidence` 稳定后再切。
+  - `dual_evidence_audit.py`：已按新读法；作为 contract 放行依据。
+- 纪律：旧 470 份不批量重写；`views` 在 contract 前仍是双写字段。只有所有活跃
+  消费者确认迁移、双写验证连续全绿后，才允许把 `view_evidence` 设为唯一入口。
