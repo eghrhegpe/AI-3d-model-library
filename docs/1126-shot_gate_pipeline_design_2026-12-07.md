@@ -1273,3 +1273,24 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   4/5/10/20px 偏移与 `inject_c3` 在 2 下仍 fail，说明修掩膜没有吞掉真缺陷。
 - 透明 alpha 对照：`congyu` 0.9985、完全对称测试件 0.9995；与工作台 `bg_tol=2` 同向。
 - 结论：C3 的假 fail 集中在干净对照，`bg_tol=2` 修复 5 个；缺陷侧 fail 数不变。阈值 0.90 不动。
+
+### 13.38 批量落盘 11 个 pending：C1 同源掩膜修复 + 四视图清账（2026-12-08）
+
+- 批量前置：从各资产旧 `manifest.json` 提取真实源 `.blend`，11 个 pending 全部可解析；
+  先移到 `reports/legacy/quarantine_2026-08` 的 5 个坏/空目录不参与批量。
+- 探针 `congyu_sym_animated` 暴露 C1 顶差 3px（tol=2）fail，front/right/back 与旧图 MAE 全 **0**。
+  逐容差取 bbox：`bg_tol=12` tops=67/70/69/67（dtop=3）；`bg_tol=2` tops=66/68/68/66（dtop=2）。
+  与 C3 同源：工作台明暗边缘被默认 12 吃掉，不是正交高度真的漂移。
+- 修复：新增 `C1_BG_TOL=2`；`judge()` 给 C1 单独重载全部视图掩膜，C2/C4/C6 仍用 `--bg-tol=12`；
+  CLI 增加 `--c1-bg-tol`（默认 2）。**C1 tol 仍 2px，不改阈值**。
+  回归新增“默认 mask 顶差 3px fail / 专用 mask 顶差 2px pass”，`test_view_selfcheck 77/77`。
+- 正式批量：11 个资产用真实源 `.blend` 重渲到 `reports/shots/<asset>/`，逐目录先备份到
+  `/tmp/batch_actual_backup/`；删除旧 `_side.png` 后重跑 selfcheck。11/11 `verified`、`PASS`：
+  C1 顶差 0–2px；C3 **0.9861–0.9948**；旧 front/right/back MAE 全 **0**（同帧）。
+- 总账：`classify_shots` 变为 **asset 12 / asset_pending_left 0**；`audit_shots_layout errors 0`；
+  `reports/shots` 无 `_side` 重复图；12 个 `contact_sheet.png` 均 1076×1230、2×2 四格齐全；
+  `vrt_report --view left` 读新路径，`max_edge_dev_px=0 / PASS`。
+- 边界：本次 C1 修复只有 `congyu_sym_animated` 一例真实反例 + 合成回归，不据此放宽 C1 tol；
+  若后续出现真正顶差 ≥3px 的资产，仍应 fail。
+- 收尾：12 份 `shot_manifest` 的嵌套 `selfcheck` 用最终 `selfcheck.json` 重写，清掉旧 `_side` 提示；
+  `contact_sheet` / `selfcheck_path` 统一为绝对路径，避免清单里残留相对路径。
