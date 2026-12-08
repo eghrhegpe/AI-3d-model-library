@@ -1388,3 +1388,21 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   全量成员与 verdict），个体 `selfcheck.json` 保留。当前不继续按目录追加 3×1 图，避免重复。
 - 审计产物：`variant_audit_2026-08.json` / `.csv`，列出每个目录的 family、visual group、
   exact-duplicate 标记和 verdict。
+
+### 13.45 三视图族表：15 家族一行一变体（2026-08）
+
+- 模块合并：原 `contact_sheet.py` 已并入 `sheet.py --mode index`；族表复用同一个
+  `draw_info()` / `draw_guides()` 与 `diagnostic_order()`，不再新起渲染器。
+- 新增 `vrt_report.make_family_sheet()`：按 15 个测试家族归组，**一行一个变体、三列
+  front/right/back**；右栏信息卡在原有 VIEW GEOMETRY / Y-PROFILE / CHECK DIGEST /
+  ANCHOR 之后新增 `VARIANTS (n)`，列出全量成员与 verdict。
+- 输出：`reports/fixtures/families/<family>/contact_sheet.png`，共 **15 张族表**；
+  宽度统一 1570，高度按成员数 498–4618。`families_index.json` 记录 family → members、
+  每张尺寸和路径；`family.json` 留族内成员清单。个体 `selfcheck.json` 与单目录
+  `contact_sheet.png` 全部保留，作为变体原始证据，不删除、不覆盖。
+- 覆盖校验：15 张族表共 73 行，73 个成员各出现一次；`bound_c6_de60` 与 `bound_c6_de80`
+  仍作为两行并列，视觉重复但读数不同，不被去重掉。
+- 验证：`test_vrt_report 8/8`（新增族表 3×1 尺寸与 variants 断言）、`test_sheet 1/1`、
+  `test_view_selfcheck 77/77`。
+- 边界：族表以“文件名测试家族”为准，不按 5 个视觉族强行合并；单成员家族
+  （`test_arm10_fk`、`trial_elbow`）仍生成 1 行族表，保持 15 个族名齐全。
