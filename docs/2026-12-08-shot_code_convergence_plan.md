@@ -352,3 +352,26 @@ gates: [blank, crop, selfcheck]
 | 合计 | **732** | 与计划表「1,282→550 = **−732**」**完全相等** |
 
 这说明 T5 的 −732 **不是「压一压」，而是「三件全退役」**：`shot_track` 的目录比对能力与 `shot_audit` 的审计能力都必须先被 spec 引擎/CAS 覆盖，否则删一个就少一条工具。所以 T5 的真实前置是 **T6**，不是独立可做的批次。这条与 T1 同型：目标数字恰好等于某几个文件的总和时，多半意味着「计划把删除量当成了压缩量」。
+
+## 14 T6 垂直切片 #2：正交四向（`four_view_gray`）
+
+**动作**：新增 spec `shots/specs/验收/four_view_gray.yaml`（`views: [front, left, right, back]`、512 灰模、body framing、mult 1.15），`shot.py render --asset 丛雨` 自动发现即可出图，**`--spec` 仍非必填**（`selftest` 两条断言均 PASS）。
+
+**影子证（同 blend 同机位，legacy `shot_turnaround --fast --front-axis +Y` vs 引擎 spec）**：
+
+| 视图 | SSIM | maxdiff | 差异像素 / 263,144 |
+|---|---|---|---|
+| front | 0.99999 | 18 | 1,073（0.41%） |
+| left | **1.00000** | 20 | 520（0.20%） |
+| right | **1.00000** | 3 | 542（0.21%） |
+| back | 0.99999 | 21 | 944（0.36%） |
+
+差异全部落在轮廓边缘的亚像素抗锯齿（灰度差 ≤21，位置不偏），按 T3 已拍板的机械容差（SSIM ≥0.999）**PASS**。这是「旧四视图链可以退役」的第一份完整证据：四向都有人接管，不是三向。
+
+**计时（诚实标注，非同功能）**：legacy 四视图 + grid 拼图 **4.43 s**；引擎四视图 **2.62 s**（**不出 grid**）。四视图本身引擎快约 1.7×，但「拼图未计入引擎」，等 `sheet.py` 的 spec 模式接上后再做同功能计时。
+
+**新增契约测试（`test_shot_contract.py`，9/9 绿）**：
+1. `test_ortho_four_covered`：spec 集合必须覆盖 `front/left/right/back`——否则退役旧链时会静默少一个视角（这正是 T0 那次「三视图看着够用」的坑）；
+2. `test_spec_budget_and_size`：`shading` ∈ {gray, material}、`size ≤ 1024`（spec 不许悄悄变大图吃预算）。
+
+**下一步（仍属 T6）**：`run.py cmd_shots` 的入口改为「先查 spec 命中、未命中才落旧脚本」，这样旧链的**调用次数**能被计数——退役需要的是「调用次数归零」这个读数，不是「代码写得更整齐」。
