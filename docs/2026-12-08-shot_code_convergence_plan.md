@@ -663,3 +663,31 @@ SPEC_HIT rendered_by=spec views=4/4 covered
 **④ 新暴露的件集缺口（与 grid 并列，不合并）**：spec 引擎不写 `pose_sidecar.json` → `cmd_shots` 打印 `SIDECAR_MISS`，`view_selfcheck` 退化为 `UNTESTED`（C0/C1/C2 未测，不当 pass）。这是既知缺口，等 spec 引擎补 sidecar（与 grid 一起归 sheet/spec 件集补齐）。**它不是 covered 作废的理由**（covered 只管「四向视图是否完整」，自检是另一道闸），但必须留在 reasons 视野里，不能被「SPEC_HIT covered」盖掉。
 
 **⑤ 顺带发现**：`covering` 对同一资产返回**两条 spec**（`four_view_gray` 四向 + `three_view_gray` 三向），切换后一次 `cmd_shots` 会渲 7 张图（2.55s + 2.09s）。不算错，但重复渲了 front/right/back。下一步应给「一次活选哪条 spec」定规则（如四向优先、三向仅兜底），否则 covered 的每次运行成本翻倍。
+
+### 14.11 第一次真跑：能跑，而且立刻踩到第五个静默缺口
+
+**能直接跑。** 切换后 `run.py shots` 对两件真实资产各跑一次（512，真实台账），第一轮就出了两条 `covered` 真行——但在修一件事之前，它们是 `views=0/4`。
+
+**第五个缺口：outdir 分裂（相对路径双解）**。`shot_engine.py` 把相对 outdir 按**仓库根**（`parent.parent`）解析，而 `run.py` 的 selfcheck / manifest 按 **cwd（`_rigcheck`）** 写 → 同一个逻辑路径裂成两个物理目录：图在 `reports/shots_spec/…`，`selfcheck.json` 在 `_rigcheck/reports/…`；`count_views` 数到空目录，`covered` 直接为 0。
+
+这跟 `source_key` 是同一类（路径归一），但**探针没抓到**——因为探针全用 `/tmp/…` 绝对路径，绕过了相对路径解析。**这是 E-05 第一次以「实跑」而不是「探针」的形式兑现**：已知输入→期望输出的探针只覆盖了绝对路径这一支。
+
+**修法**：`resolve_outdir()`（与引擎同口径，仓库根），`spec_argv` / `count_views` / `run.py` 统一走它；台账 `outdir` 落 `realpath`。首跑那 2 条脏行按 §14.10 的回滚规则标 `rolled_back`，`hits` 遇到该标记保留证据、不参与任何计数（理由里显示「已回滚 2 行」）。
+
+**修完复跑（真实台账）**：
+
+```
+BLOCKED cmd_shots runs=7 spec_hit=2 covered=2 full=0(0%) 接管资产=2 命中资产=2 跨度=0.0d
+  · congyu_school_v4.glb: 1（全功能 0）
+  · lian_tri_atlas_animated.glb: 1（全功能 0）
+  ! covered 2/20
+  ! 单资产不足 5 次：2 个
+  ! 跨度 0.0 天 < 7 天
+  ! 已回滚 2 行（保留证据，不计 covered）
+  ! 未标路径 5 行（旧行/干查，provisional）
+  ! 全功能(grid) 0/2=0% < 90%
+```
+
+**视觉验收（8 张全过）**：两资产四向与 512 基线对拍 `SSIM 1.0 / hard 0 / shift [0,0]`。
+
+**当前判据状态**：`covered=2`（两资产各 1）、`grid_ratio=0%`、`partial=0`。四条阻塞独立显示，没有一条被另一条盖住。下一步是把 `covered` 攒到每资产 ≥5、跨度 ≥7 天，同时等 sheet.py spec 模式把 grid 与 sidecar 补齐。
