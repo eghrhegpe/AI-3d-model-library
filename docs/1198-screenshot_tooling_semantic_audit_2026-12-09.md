@@ -56,6 +56,17 @@
 - 读取端不变：`sheet.py` 仍按「有 views 用 views，否则读 selfcheck.views」取几何。
 - 12 件生产清单已从 v1 就地升到 v2（无 `info.views`，只改 `schema`），改动前备份在 `reports/archive/contact_index_v1_2026-12-09/`；合计仍 124,688 B，零字节变化。
 
+## 实测：真渲一轮验写入路径
+
+单测覆盖不到的「有 `geometry_ref` 的真实渲」用一件资产走通：丛雨刀服 `congyu_jindoufu_v4.glb`（7.5M，无 spec，走 legacy `shot_turnaround`），512px、输出到 `/tmp/v2verify`（不碰生产目录）。
+
+- 渲染 43.4s，四视图齐，`SELFCHECK PASS`（C0–C6 全 pass，C3 IoU 0.994、C5 IoU 0.831）。
+- `contact_index.json`：`schema=contact_index/v2`，`info` 里**无 `views`**、有 `selfcheck` 引用 → 写入端没有触发硬拒。
+- `contact_sheet.png` 正常出图（1518×1178），说明 `sheet.py` 在「只有 selfcheck 引用」时仍能取到几何。
+- `shot_manifest.json`：`status=verified`、`status_scope=evidence`、`evidence_status=verified`、`qa_verdict=pass`。
+- `shot_audit.py /tmp/v2verify`：条目 5 / 硬错 0 / 告警 0。
+- 生产目录 `reports/shots/congyu_jindoufu_v4/` 的 `contact_sheet.png` mtime 未变（20:39），确认未覆盖。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
