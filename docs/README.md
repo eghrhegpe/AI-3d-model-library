@@ -64,11 +64,12 @@
 - **入库 / 交付（落点三层 / dist 成品区 / relink / 重出 / VRM 注入）** → [`2026-12-08-intake_delivery_hub.md`](2026-12-08-intake_delivery_hub.md)（分流表 9 行 + 现行口径 7 条 + 未决 5 条 + 已作废 4 条）
 - **渲染 / 查看器 / 前端** → [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)（分流表 13 行 + 现行口径 9 条 + 未决 4 条 + 已作废 4 条）
 - **贴图 / UV（施工、取色、岛口径、眼预算、UV 页）** → [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)（分流表 10 行 + 现行口径 7 条 + 未决 4 条 + 已作废 4 条）
+- **白模 / 上游体检（契约五项、朝向、拓扑判据、首行判定）** → [`2026-12-08-white_model_intake_hub.md`](2026-12-08-white_model_intake_hub.md)（分流表 12 行 + 现行口径 8 条 + 未决 5 条 + 已作废 4 条）
 
 ### 按问题读
 
 **流程与标准**
-- 进门：这份资产该长什么样、现在在流程哪一步 → `002-ASSET_STANDARD.md` + `003-PIPELINE.md`（S0–S6 状态机）+ `900-pipeline_overview_2026-11-29.md`（30 秒版）
+- 进门：这份资产该长什么样、现在在流程哪一步 → `002-ASSET_STANDARD.md` + `003-PIPELINE.md`（S0–S6 状态机）+ `900-pipeline_overview_2026-11-29.md`（30 秒版）；体检细节走白模 hub
 - 建全新角色骨架（别手搓 mkdir）→ `run.py new-asset X`（`142` E6）；接手资产先看现状 → `run.py brief . --asset X`
 - 生成侧总纲：文件怎么被 AI 搓出来、拿回来先做什么 → `004-GEN_SIDE_NOTES.md` + `006-AI_PIPELINE_NOTES.md` + `005-VRM_TUTORIAL_PIPELINE.md`；处理口径（白模定位/四边面/拆件贴图/件→骨分路）→ `119-route_generation_part_policy_2026-11-29.md`
 - 批量登记进门（一条命令）→ `705-genintake_batch_registration_2026-12-01.md`（`run.py genintake`）
@@ -90,7 +91,7 @@
 - 审计不要整树展开：先读 `209` §五「已知边界」（原文已声明未改，别当新坑），再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；改前/改后证据在 `146`
 
 **工具与闸门**
-- 用哪个 `_rigcheck` 工具 → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->505<!--/auto--> 个工具五层分流表）
+- 用哪个 `_rigcheck` 工具 → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->510<!--/auto--> 个工具五层分流表）
 - 出门前用数字证明没坏 → `001-RIGCHECK.md`（判据 + 五检 + .blend vs GLB 坑）；观感验收要每次一样的图 → `run.py shots`（用法与渲染坑见 `110`）
 - 改工具代码前先翻债务台账 → `147`（P1×5 + 优化项排序；改前端先看 `160`）；术语 → `017-GLOSSARY.md`
 - docs 引用悬空 / 索引过期 → `docslint .`（判据与误报教训见 `111`）
