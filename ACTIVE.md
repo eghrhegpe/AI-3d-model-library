@@ -18,7 +18,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 | S1 体检 | `obj_peek` 三数 + `budget` 过线 | `docs/001` | — |
 | S2 拆分 | G1–G6 全过 | `docs/1018` | `docs/1133` |
 | S3 白模 / UV | 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
-| S5a 贴图 | 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/w0_final_2026-12-08.md` |
+| S5a 贴图 | 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
 | U1 拆件验收 | 同 S2（G1–G6） | `docs/1018` | `docs/1136` |
 | U2 绑骨 | `glb_gate` PASS + `rigfit` 不 BLOCKED + `gate_rc` | `docs/001` | `docs/1126` |
 | U3 / U4 动作 | `IK_FK=1.0` + `anim_probe` mm + GLB span 成对 | `docs/003` S4 | `docs/102` |

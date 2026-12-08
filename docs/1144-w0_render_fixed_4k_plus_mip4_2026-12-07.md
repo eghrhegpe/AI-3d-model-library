@@ -41,4 +41,4 @@
 
 1. 在新 UV 布局下重算红对（原岛 → 新岛位置），定位 18 对的新 UV 段；
 2. 用同样的 Emission 渲法出「缝附近局部放大」，判 Check2；
-3. 全过后写 `w0_final.md` + 三态结论 + 指纹（stageB 45,367 面 / 48 岛 / bake hash / 日期），parts.json `status: approved`。
+3. 全过后写 `2026-12-08-w0_final.md` + 三态结论 + 指纹（stageB 45,367 面 / 48 岛 / bake hash / 日期），parts.json `status: approved`。

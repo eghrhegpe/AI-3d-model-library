@@ -3,7 +3,7 @@
 > 一句话：T1/T3/T4/T5 已落，剩 T2（拆件退回出口）与 T6（快材质）；按「解锁资产数 / 人天」排，T2 必须先做，且 T1 的烟测证据还缺「绑定文件指纹」这一层防陈旧。
 > 服役：现役
 > 来源：2026-12-07 用户「继续分析任务编排合理性」+ 本机实跑 `run.py task --all`
-> 状态：分析完成；T1 证据链的 `blend/blend_sha` 已在库（`run.py bindgate --register`，非工作树）；**2026-12-08 复核**：T2 已收口，`rig_task` 侧「拿当前 blend 指纹与记录比对」**已接**（`motion_smoke_ok(checks, root)` + `test_rig_task` 10 项，见 `docs/motion_smoke_fingerprint_2026-12-08.md`）；T6 仍未开工
+> 状态：分析完成；T1 证据链的 `blend/blend_sha` 已在库（`run.py bindgate --register`，非工作树）；**2026-12-08 复核**：T2 已收口，`rig_task` 侧「拿当前 blend 指纹与记录比对」**已接**（`motion_smoke_ok(checks, root)` + `test_rig_task` 10 项，见 `docs/2026-12-08-motion_smoke_fingerprint.md`）；T6 仍未开工
 
 ## 一、现状快照（`run.py task --all`，12 件）
 
@@ -21,7 +21,7 @@
 
 T1 把 `checks.bindgate.motion_smoke.ran` 当 U3 准入，但原文只存 `ran/g6/g8`，没存「这份读数对应哪一版绑定文件」。重新刷权重后，旧的 `ran=true` 仍在，U3 会照过——这正是本仓反复出现的「结构绿 ≠ 内容对」的另一种形态。
 
-已补：`bindgate --register` 同时写 `blend`（仓内相对路径）与 `blend_sha`（sha256 前 12 位）。**2026-12-08 已闭环**：`rig_task` 不再扫目录取第一份，而是按证据自己记的路径复算 sha12——指纹不一致 / 缺指纹 / 件丢失三档一律不放行；茉子 9 份 blend 的口径问题由此绕开，不需要另定「哪份算主件」。实现与实测见 `docs/motion_smoke_fingerprint_2026-12-08.md`。
+已补：`bindgate --register` 同时写 `blend`（仓内相对路径）与 `blend_sha`（sha256 前 12 位）。**2026-12-08 已闭环**：`rig_task` 不再扫目录取第一份，而是按证据自己记的路径复算 sha12——指纹不一致 / 缺指纹 / 件丢失三档一律不放行；茉子 9 份 blend 的口径问题由此绕开，不需要另定「哪份算主件」。实现与实测见 `docs/2026-12-08-motion_smoke_fingerprint.md`。
 
 另一个实操洞已修：`postbind_suite` 跑 `bindgate` 时只传 `--json`、没传 `--register`，走套件的资产永远不会留下烟测证据，U3 会被自家规则卡死。现改为从 blend 目录向上 6 层找 `asset.json` 自动带上 `--register`（茉子制服实测第 2 层命中）。
 
