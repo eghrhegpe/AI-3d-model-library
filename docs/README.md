@@ -57,59 +57,49 @@
 
 ### 按线读（主题 hub，先看这个）
 
-- **hair / A′ 图集 / 拆离 / 头跟随 / CLI** → [`2026-12-08-hair_a_prime_hub.md`](2026-12-08-hair_a_prime_hub.md)（分流表 + 现行口径 6 条 + 未决 5 条 + 已作废 4 条）
-- **W0 贴图验收（mip4 gutter / 2K 结构判定 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
+- **hair / A′ 图集 / 拆离 / 头跟随 / CLI** → [`2026-12-08-hair_a_prime_hub.md`](2026-12-08-hair_a_prime_hub.md)（现行口径 6 条 + 未决 5 条 + 已作废 4 条）
+- **W0 贴图验收（mip4 gutter / 2K 结构 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
 - **拆件 / 壳清单 / 五轮拆 / 岛裁决 / 切平面** → [`2026-12-08-split_shell_hub.md`](2026-12-08-split_shell_hub.md)
-- **绑骨 / 权重 / 动作（六阶段 SOP + 判据选尺）** → [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)（分流表 10 行 + 现行口径 8 条 + 未决 6 条 + 已作废 4 条）
-- **入库 / 交付（落点三层 / dist 成品区 / relink / 重出 / VRM 注入）** → [`2026-12-08-intake_delivery_hub.md`](2026-12-08-intake_delivery_hub.md)（分流表 9 行 + 现行口径 7 条 + 未决 5 条 + 已作废 4 条）
-- **渲染 / 查看器 / 前端** → [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)（分流表 13 行 + 现行口径 9 条 + 未决 4 条 + 已作废 4 条）
-- **贴图 / UV（施工、取色、岛口径、眼预算、UV 页）** → [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)（分流表 10 行 + 现行口径 7 条 + 未决 4 条 + 已作废 4 条）
-- **白模 / 上游体检（契约五项、朝向、拓扑判据、首行判定）** → [`2026-12-08-white_model_intake_hub.md`](2026-12-08-white_model_intake_hub.md)（分流表 12 行 + 现行口径 8 条 + 未决 5 条 + 已作废 4 条）
+- **绑骨 / 权重 / 动作（六阶段 SOP + 判据选尺）** → [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)（分流 10 行 + 口径 8 + 未决 6 + 作废 4）
+- **入库 / 交付（落点三层 / dist 成品区 / relink / 重出 / VRM）** → [`2026-12-08-intake_delivery_hub.md`](2026-12-08-intake_delivery_hub.md)（分流 9 + 口决 7 + 未决 5 + 作废 4）
+- **渲染 / 查看器 / 前端** → [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)（分流 13 + 口径 9 + 未决 4 + 作废 4）
+- **贴图 / UV（施工、取色、岛口径、眼预算、UV 页）** → [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)（分流 10 + 口径 7 + 未决 4 + 作废 4）
+- **白模 / 上游体检（契约五项、朝向、拓扑判据、首行判定）** → [`2026-12-08-white_model_intake_hub.md`](2026-12-08-white_model_intake_hub.md)（分流 12 + 口径 8 + 未决 5 + 作废 4）
 
 ### 按问题读
 
 **流程与标准**
-- 进门：这份资产该长什么样、现在在流程哪一步 → `002-ASSET_STANDARD.md` + `003-PIPELINE.md`（S0–S6 状态机）+ `900-pipeline_overview_2026-11-29.md`（30 秒版）；体检细节走白模 hub
-- 建全新角色骨架（别手搓 mkdir）→ `run.py new-asset X`（`142` E6）；接手资产先看现状 → `run.py brief . --asset X`
-- 生成侧总纲：文件怎么被 AI 搓出来、拿回来先做什么 → `004-GEN_SIDE_NOTES.md` + `006-AI_PIPELINE_NOTES.md` + `005-VRM_TUTORIAL_PIPELINE.md`；处理口径（白模定位/四边面/拆件贴图/件→骨分路）→ `119-route_generation_part_policy_2026-11-29.md`
-- 批量登记进门（一条命令）→ `705-genintake_batch_registration_2026-12-01.md`（`run.py genintake`）
-- 什么证据配进 git、reports 又胖了怎么办 → `219-reports_ledger_vs_dump_2026-12-02.md`（账/料总则：唯一存放处进库，可重跑 dump 出库）
+- 进门：资产该长什么样、在流程哪一步 → `002`（预算硬门槛）+ `003`（S0–S6 状态机）+ `900`（30 秒版）；体检细节走白模 hub
+- 新建骨架别手搓目录 → `run.py new-asset X`（`142` E6）；接手先看现状 → `run.py brief . --asset X`
+- 生成侧总纲 → `004` + `006` + `005`；处理口径（白模定位/四边面/拆件贴图/件→骨）→ `119`
+- 批量登记进门（一条命令）→ `705`（`run.py genintake`）
+- 什么证据配进 git、reports 胖了 → `219`（账/料总则：唯一存放处进库，可重跑 dump 出库）
 
-**绑骨与形变**
-- 要不要上 autorig / ARP / Rigify → `100-AUTORIG_TRIALS.md`（绑不动先看 `200`）；Rigify 摆不炸 → `500` §二三（抄模板前先量轴向 → `201` §一）
-- heat 全零 / 二级链断成根关节 → `601-luhua_rig_2026-11-28.md`；部分顶点没权重 → `201` §三
-- 打动作键 / 存量 animated.glb 不动 → `102-matsuri_anim_ikfk_2026-11-28.md`；引擎里播不播得真 → `402-fangnai_walk_dynamic_2026-11-28.md`
-- 形变超线是绑定还是动作 → `103` §形变归因 + `123-deform_attribution_prior_art_2026-11-29.md`
+**绑骨与形变** → 先进 [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)
+- 只查一件事时直达：六阶段与「不许」→ `792`；量什么先选尺子 → `1031`；形变超线归因 → `103`
 
-**贴图与 UV**
-- 零 UV 单网格 → 先 S4a 网页 Smart UV（`docs/730`）再 S5a；数岛 `uv_peek.py` / `glb_uv_peek.py`
-- S5 历史取色证据（反投/手办图/零 UV 烘焙/五版对照）→ `404`、`405`、`104`、`602`
-- 眼睛像素预算与「发/脸分组」值不值 → `736-eye_pixel_budget_hair_face_split_2026-12-02.md`
+**贴图与 UV** → 先进 [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)
+- 验收判据（mip4 gutter / 2K 结构 / 黑块）→ [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
 
-**渲染 / 查看器 / 前端** → 先进 [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)（分流表 13 行：页面功能 / 接口清单 / 单一事实源 / 刷新 / 请求代次 / force 刷新 / 截图验收 / 白模页 / UV 页 / 选版 / 渲染落点 / 查重）
+**渲染 / 查看器 / 前端** → 先进 [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)
 - 只改一件事时直达：页面功能与红线 → `141`（施工记录 `142`）；接口 → `1056`；渲染落点与封面 → `158`；重复文件去留 → `1002`
-- 审计不要整树展开：先读 `209` §五「已知边界」（原文已声明未改，别当新坑），再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；改前/改后证据在 `146`
+- 审计不要整树展开：先读 `209` §五「已知边界」，再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；改前/改后证据在 `146`
 
 **工具与闸门**
-- 用哪个 `_rigcheck` 工具 → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->512<!--/auto--> 个工具五层分流表）
-- 出门前用数字证明没坏 → `001-RIGCHECK.md`（判据 + 五检 + .blend vs GLB 坑）；观感验收要每次一样的图 → `run.py shots`（用法与渲染坑见 `110`）
-- 改工具代码前先翻债务台账 → `147`（P1×5 + 优化项排序；改前端先看 `160`）；术语 → `017-GLOSSARY.md`
-- docs 引用悬空 / 索引过期 → `docslint .`（判据与误报教训见 `111`）
-- 测试该放 L0/L1/L2 哪级、结论写哪一档 → `1157-tiered_test_conclusion_rationale_2026-12-08.md`
+- 用哪个 `_rigcheck` 工具 → `016`（<!--auto:tool-count-short-->512<!--/auto--> 个工具五层分流表）；出门前证明没坏 → `001`（判据 + 五检 + .blend vs GLB 坑）
+- 观感验收要每次一样的图 → `run.py shots`（用法与坑见 `110`）；改工具前翻债务台账 → `147`；改前端先看 `160`
+- docs 引用悬空 / 索引过期 → `docslint .`（判据与误报见 `111`）；术语 → `017`
+- 测试放 L0/L1/L2 哪级、结论写哪档 → `1157`
 
 **资产台账与总账**
-- 这套产线现在做不到什么（按杠杆排序）→ `1005-project_limitations_census_2026-12-02.md`；认错资产的缺口总账 → `1006-asset_identification_gaps_2026-12-02.md`
-- 多服饰交付 / 版本链归属 → `1001-multi_outfit_delivery_schema_2026-12-01.md`；服装名与官方对不上 → `1010`；还缺什么素材/台账 → `1011`
-- 交付件丢了怎么重出 → `1012-unicorn_rebind_p2_runbook_2026-12-05.md`；自动绑骨能不能替 ARP → `1013`
+- 产线现在做不到什么 → `1005`；认错资产的缺口 → `1006`；多服饰交付与版本链 → `1001`；缺什么素材/台账 → `1011`
+- 交付件丢了怎么重出 → `1012`；自动绑骨能不能替 ARP → `1013`
 
 **产线替代方案 / 教程调研**
-- 体素 Q 版产线 / 存量减面降档 → `108`、`109`
-- 布线选型（四边/三角/智能拓扑）→ `009-topology-wireframe.md`；Tripo 返工账与 UV 岛选块 → `403-tripo-rework-ledger.md`
+- 体素 Q 版、存量减面、布线选型 → `108`、`109`、`009`；Tripo 返工账与 UV 岛选块 → `403`
 - 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ `010`–`014`（B 站字幕整理，逐句原话 + ASR 勘误）
-- 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`
-- VRChat 小克那篇能抄多少 → `015`（原文落档，不背书判据）
-- 插件有没有 git 源、能不能钉版本 → `144-plugin_repos_survey_2026-11-30.md`；概念台账 → `145`
-- 库存动画（afraid / angry 等 Tripo clip）→ `_animlib/catalog.md`（用法与读数见 `131`；`clips/` 与 `src/` 本机本地、不可再生，换机前确认在盘）
+- 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`；VRChat 小克那篇能抄多少 → `015`
+- 插件能不能钉版本 → `144`；概念台账 → `145`；库存动画 → `_animlib/catalog.md`（用法 `131`，`clips/` 与 `src/` 不可再生）
 
 ## 收录规则
 
