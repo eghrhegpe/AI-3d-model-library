@@ -1203,3 +1203,16 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 因此拆分前必须先决策 17 个真实资产：补渲 `left` 升级为四视图，还是先作为
   `asset_pending_left` 留在资产根；不能直接按前缀移动。
 - `test_classify_shots` 1/1 通过；`test_paths` 2/2。
+
+### 13.33 reports/shots 拆分执行（2026-12-08）
+
+- `split_shots_tree.py`：按边界 dry-run → 硬链接复制 → `_count`/`samefile` 校验 → `--delete` 删旧；
+  不移动、不复制 `asset_pending_left`。
+- 本次复制 **127 个**目录：`fixtures/shots 89`、`analysis 16`、`legacy 22`；
+  `--verify` 文件数与硬链接校验 **0 mismatch**，再删旧 127。
+- `reports/shots` 从 144 → **17 个真实三视图资产**（`asset_pending_left`）；真实资产没有四视图，
+  不伪装成 `asset`。`legacy` 目标已有文件，新增 22 个目录。
+- `test_vrt_report / test_baseline_store / vrt_report.selfcheck / edge_diff` 的测试素材
+  已从原 `reports/shots` 改读 `reports/fixtures/shots`，验证新树可独立支撑测试。
+- `audit_shots_layout` 新口径：17 目录、errors 0、3 个缺 manifest；不再拿 144 的旧数做趋势。
+- 回归 19 项 + preflight 全绿；`test_split_shots_tree` 1/1、`test_classify_shots` 1/1。
