@@ -529,3 +529,35 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 首跑输出正好把三处漏洞列全：写入口 5 个（`run.py:1537` legacy、`shot.py:123` spec 渲染、`shot.py:210` query、两处测试），台账 5 行全空路径。**它同时抓到了我自己的一次探针污染**（一条 `outdir` 为空的 legacy 行：手工验证 `covered` 时忘了设 `RIGCHECK_SPEC_HITS`），已清掉——这正是「脚本比人可靠」的现场证据。
 
 脚本已进回归：`test_shot_contract` 里 `HitsAudit.test_audit_script_passes` 直接跑它，非 0 即失败。**以后新增任何记账字段，先加一条 A 断言，再加代码。**
+
+### 14.7 三处口径定死（rendered_by 证据化 / 审计负样本 / 资产分两列）
+
+**① rendered_by 从「声明」变「证据」**：新增 `render_token(argv)`，按 argv 里挂的入口反推——`shot_engine.py` → `spec`，`shot_turnaround.py` → `legacy`，判不出给空。`cmd_render` 记账改为 `rendered_by=render_token(argv)`。
+
+同时把 **fallback 这件事写死**：`cmd_render` 只走 spec 引擎，无 spec → 报错退出（rc=2），渲染失败 → **不写台账行**。所以这里自报 `spec` 安全；将来任何 fallback 分支都会先被审计抓到。
+
+`hits_audit` A2b（新增）：写 `rendered_by="spec"` 的调用点**所在函数体内**必须出现 spec 引擎符号（`ENGINE` / `shot_engine.py`），且**不得**出现 `shot_turnaround`；写 `legacy` 的必须有 legacy 入口符号。声明与分支不一致即 FAIL——这正是「字段记录意图」的静态克星。
+
+**② 审计自身的负向样本（E-04）**：`hits_audit.py --selftest` 造四条脏样本，必须各自被抓：
+
+| fixture | 脏样本 | 期望 |
+|---|---|---|
+| F1 | 台账 `covered=true` + `rendered_by=legacy` | A4 FAIL |
+| F2 | 调用点省略 `rendered_by` | A2 FAIL |
+| F3 | 旁路写 `shot_spec_hits.jsonl` | A1 FAIL |
+| F4 | 声明 spec，函数体内含 `shot_turnaround`（fallback） | A2b FAIL |
+
+**`--selftest` 已进回归**（`test_shot_contract::HitsAudit`）。理由写清楚：干净台账 PASS 只证明「没坏」，不证明「能抓坏」；永远 PASS 的审计比没有审计更危险，因为它制造「已审计」的错觉。
+
+**③ 资产数分两列**：
+
+| 列 | 定义 | 是否参与判据 |
+|---|---|---|
+| `spec_hit_assets` | 台账里 `spec_hit=true` 的 source 去重（命中即算，不看谁渲染） | **否**，只作进度显示 |
+| `covered_assets` | `rendered_by="spec"` 的行里出现过的 source 去重 | **是**（「≥2 资产」只认它） |
+
+`reasons` 在两者不等时显式写：「spec 命中资产 2 / 接管资产 1（差 1：命中存在但未接管）」。这样 cmd_shots 只写 `spec_hit` 不切路径时，读数是「命中在涨、接管仍是 0」，缺口一眼可见，不会等到 20 次才发现路径没切。
+
+**证据清单新增 E-04**：审计脚本缺负向样本 → 审计沦为形式；同一类错误第三次出现（计数器未验证 → 灌满；审计未验证 → 永远 PASS）。
+
+测试：`test_shot_contract` **23/23**、`test_shot_pixgate` 6/6、`hits_audit --selftest` PASS。
