@@ -1556,9 +1556,9 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 双读回归：`dual_evidence_audit.py congyu_jindoufu_v4 --root reports/shots` 旧/新
   两侧均 PASS；再把 12 个真实资产全量跑一遍，12/12 PASS，说明旧读法在四视图上
   不会因多出 left 错位。
-- 真实缺口已缩小到基线覆盖：congyu 已有四视图基线，其余 11 个资产尚未建
+- 真实缺口已缩小到基线覆盖：当时 congyu 已有四视图基线，其余 11 个资产尚未建
   `baseline_edges.json`；`vrt_index` 的 `views/view_order` 已修成
-  `front,left,right,back` 与 `shot_manifest` 同序。
+  `front,left,right,back` 与 `shot_manifest` 同序。13.55 已把当前 12 个资产全部补齐。
 
 
 ### 13.54 Contact Sheet: front-first 排版与信息密度（2026-12-08）
@@ -1585,7 +1585,30 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 **复核**：12 个真实资产 contact sheet 全部按新顺序重生成；`test_vrt_report` 10/10；
 三视图/族表尺寸测试同步更新；`test_sheet` OK。
 
-**基线进度**：`congyu_jindoufu_v4`、`fangnai_sym_animated`、`congyu_school_v4`
-已建四视图 baseline 并跑带 `--baseline-store` 的 `run.py shots`；三者 C2 均
-`edge_max_px=0`、`PASS`，VRT 各有 4 panel + 4 zoom + `vrt_index`。剩余 9 个真实资产
-尚未建 baseline。
+**基线进度**：当前 12 个真实资产已全部建四视图 baseline 并跑带
+`--baseline-store` 的 `run.py shots`；C2 均为 `edge_max_px=0`、`PASS`，
+VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
+
+
+### 13.55 12 资产四视图基线闭环与 C2 语义修复（2026-12-08）
+
+**结果**：当前工作树 12 个真实资产全部完成 `baseline_store.py record` 四视图登记，
+并用 `run.py shots --baseline-store` 重跑；12/12 `selfcheck=PASS`、
+`shot_manifest.status=verified`、`C2 edge_views=4`、`edge_max_px=0`、
+`edge_verdict=PASS`。VRT 12 个资产各 4 panel + 4 zoom + 4 `metrics_<view>.json`
++ `vrt_index.json`；contact sheet 12 个全部按 front-first 重生成（1518×1178）。
+
+**C2 语义 bug**：`view_selfcheck.py` 原先在 `add("C2", ...)` 里写死
+`edge_record_only=True`，即使 `baseline_edges` 已命中，JSON 仍显示 record-only。
+修复为 `edge_record_only=not bool(edge_detail)`，并且只在 `worst is None` 时把
+`（record-only）` 拼进消息。重跑 12 个后 `edge_record_only` 全为 false，C2 才真正
+从“记录”进入“同帧边缘比对”；12/12 自比 `edge_max_px=0` 可作为基线稳定性的直接证据。
+
+**源格式**：`朝武芳乃-私服-v4-4k_rigged` 的源是 `.glb`，`run.py shots` 必须走
+`--glb`；走 `--blend` 会报 `File format is not supported`。批量脚本需按源后缀路由，
+不能把 blend/glb 都塞给 `--blend`。
+
+**测试**：`test_view_selfcheck 77/77`、`test_manifest_selfcheck 37/37`、
+`test_vrt_report 10/10`、`test_baseline_store 5/5`、`test_shot_manifest 5/5`、
+`test_sheet OK`、`dual_evidence_audit 12/12 PASS`。审计表在
+`/home/user/Doubao/chats/38458855970923010/four_view_baseline_audit_2026-12.{csv,json,md}`。
