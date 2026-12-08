@@ -99,3 +99,26 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 
 剩余 38 处出图点未接，按「先主线、后外围」梯次推进；不建议一次全换——
 `b1probe/` 等实验脚本的背景/构图可能本来就特殊，需要逐个看再决定 guard 取值。
+
+## 9 第四步：接两张「成品图」脚本，一次抓到三个旧缺陷
+
+接 `asset_facing_sheets.py`（朝向四联，进归档）与 `ref_overlay_render.py`（轮廓蒙版，透明背景）到
+`render_to`。守门一开，`asset_facing_sheets` 连续三次抛错，每个都是真缺陷：
+
+| # | 报错 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | `疑似裁边 x 0..103 / 420, y 0..137` | 相机对准**头部顶点均值**（`z > zmin+0.6H`），画幅却按全身取 | 相机中心改整件 bbox 中心 |
+| 2 | 仍 `x 0..108 / 420`（略好但没解决） | `mesh.vertices.co` 是**局部坐标**，glTF 导入带旋转缩放，直接当世界用 → 整体错位 | `co @ matrix_world[:3,:3].T + translation` |
+| 3 | 不出四联图（只 4 张单图） | 拼图段 `from PIL import Image`，Blender 内无 PIL → **静默失败**（异常在脚本末尾，没人看 rc） | 改 `shot_util.read_png` + numpy 拼接 + `bpy.data.images` 保存 |
+
+修完全绿：四向单帧过守门、`sheet_probe.png` 正常生成（主体完整居中，横向双臂不触边）。
+证据 `_rigcheck/.work/trials/fanai_face_fixture/facing_sheet_guarded.png`。
+
+顺带修的两处口径：
+- 取景尺寸 `(zmax-zmin)*1.05` → `frame_span(max(dx,dy), h, 1.0, mult=1.05)`，这是第 4 份手写取景，已收口；
+- `ref_overlay_render` 的渲染改走 `render_to`——它 `film_transparent=True`，守门自动跳过，
+  只统一出口，保留其原有 alpha 覆盖率自检。
+
+**这一轮的教训值得记**：守门不是「锦上添花的断言」，接上它之后暴露的三条全是**静默错**——
+构图偏、坐标错系、拼图没生成但 rc 绿。三条都属于「图能出、账能平、就是不对」那一类，
+和 1163 相机对空是同一个家族。
