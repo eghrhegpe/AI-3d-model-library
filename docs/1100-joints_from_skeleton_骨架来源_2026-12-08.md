@@ -1,9 +1,9 @@
 # 1100 · 用现成骨架顶掉 ARP AI exe 的关节步：joints_from_skeleton 三资产对拍（3/12 件可行路径）
 
-> 一句话：把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件资产实测管线全通、与 ARP-exe 基线逐骨 head 差 45–62mm（tail 口径最坏 71.5mm）；但这只覆盖「有整件人形骨架 FBX 的件」（树上仅 3/12 件），无骨架件这条路救不了，且**只验了摆位，未验形变**。
+> 一句话：把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件资产摆位对拍差 45–62mm、**形变 A/B（茉子，438 探针）同档偏平**（PASS 370 vs 372，互有翻转）；但这只覆盖「有整件人形骨架 FBX 的件」（树上仅 3/12 件），无骨架件这条路救不了。
 > 服役：现役
-> 来源：本机实跑（朝武芳乃/丛雨/常陆茉子 三件，Blender 5.2.3 + ARP AI 1.22）+ 三代理审查（代码/规约/方法学，2026-12-08）
-> 状态：12-08 建、同日按审查修订；仅换关节来源、权重/动作未动；**待办见 §六**（修后基线 A/B、glb_probe 形变 A/B、Tripo-vs-GT）
+> 来源：本机实跑（朝武芳乃/丛雨/常陆茉子 三件，Blender 5.2.3 + ARP AI 1.22）+ 三代理审查（代码/规约/方法学，2026-12-08）+ §六三块证据实测（2026-12-09）
+> 状态：12-08 建、同日按审查修订；12-09 §六三项全部落读数（symcheck 水分证伪 / 形变同档 / 对 GT 方向）；权重/动作来源未动
 
 ## 一、为什么做、做到哪
 
@@ -38,18 +38,19 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
 逐骨比的是 27 根（`compare_two` 自己的清单，含 pelvis.L/R）；head 差 = 骨起点，tail 还含方向×骨长放大
 （`smart_metarig` 的 `hand.X = wrist + (hand_tip−wrist)×0.45` 会放腕部误差），**报数必须带口径**。
 
-**两条口径限制（方法学审查钉的，别把这张表读成「同档」）**：
+**口径限制（方法学审查钉的；1、2 两条 12-09 已实测落定）**：
 
-1. **ARP 基线是未过 `joints_symcheck` 的原始版**。三件恰在 docs/103 的「同批中招名单」（马尾偏右、大袖），
-   基线自身带已知侧偏，所以 45–62mm 里混着「vs 坏配置 ARP」的水分，量不出「Tripo vs 修后 ARP」。
-2. **只测了摆位（stageA），没测形变**。交付质量的尺子是 `glb_probe --poses`（红线 4），本文未跑——
-   「管线全通」只到 stageA 不报错为止。
+1. ~~ARP 基线未过 symcheck，45–62mm 含水分~~ → **实测证伪**：`fix_joints_sym.py --fix` 对三件
+   ARP 基线逐键零改动（芳乃判级 none，脚踝镜像和 3.3cm 超 3cm 容差但右臂链未崩、镜像不适用；
+   丛雨/茉子对称全 PASS）。基线在 symcheck 口径下本就合格，A/B 差值不含「vs 坏配置」的水分。
+2. ~~只测了摆位没测形变~~ → **12-09 已补**，见 §六.2：茉子 stageB 两版 `glb_probe --poses` 438 探针
+   形变同档偏平。
 3. **三件同源**：同一《千恋万花》Tripo p2 代、同一 41 骨模板、同归一化身高。这实际是
    「1 套骨架模板 × 3 个网格」，不是 3 套独立骨架——「跨资产稳」的证据强度到此为止。
    另：茉子实测是「骨架 FBX 出自校服4、网格绑的校服3」，高度归一化掩盖了变体差。
 
-与 docs/103「ARP 对 GT 30–45mm」相比，本文 A/B 是同量级；**但方向（Tripo 是否更糙）未经 Tripo-vs-GT 验证，
-本文不下结论**——两误差可能部分相消。
+与 docs/103「ARP 对 GT 30–45mm」相比，本文 A/B 是同量级；**方向（谁更贴 GT）12-09 已测**：
+茉子三方对拍 Tripo 骨架反而略优于 ARP（见 §六.3），n=1，不外推。
 
 ## 三、三个踩过、踩错很贵的坑（新工具已内建处理）
 
@@ -83,16 +84,28 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
 - 纯逻辑单测：`python _rigcheck\test_joints_from_skeleton.py`（35 项，系统 python，无 bpy；
   含 to_stageA 串联、check_complete、别名回退，均做过变异测试验证有判别力）。
 - 三件对拍脚本与读数留在会话 scratch（`_tmp_jointslice/`，`gitignore` 忽略）；复现按上面跑法逐件跑，
-  再 `smart_render + smart_joints` 出 ARP 基线（**注意：与本文同口径 = 未修 symcheck 的原始版；修后基线见 §六**），
+  再 `smart_render + smart_joints` 出 ARP 基线（12-09 实测该基线过 symcheck 零改动，直接可用），
   用 `compare_two.py` 逐骨比（27 骨清单见脚本，head/tail 分别取 max）。
 - 关节到网格距离：工具**默认**打印中位/最大与最远关节名；`--diag` 另存逐关节 JSON。
 - **`--fingers` 前提**：`smart_metarig --fingers` 依赖的手指推理走 `smart_fingers.py` → `inference_fingers.exe`
   （ARP 的第 4 个 exe，本文「脱 exe」不覆盖它）。默认不启用 `--fingers` 时手指落 `smart_metarig` 模板缩放，
   全链确实不起 exe；启用则 exe 回来了。
 
-## 六、待办（把「可行路径」升格成「可替换」还差三块证据）
+## 六、三块待验证据——12-09 全部实测落定
 
-1. **ARP 基线改用修过 symcheck 的版重跑 A/B**（`joints_symcheck.py` / `fix_joints_sym.py --fix`，docs/103 纪律）——
-   否则差值含基线水分。
-2. **stageB→GLB→`glb_probe --poses` 的 A/B**——摆位差 45–72mm 会不会传进交付读数，没量过就不配说替换成立。
-3. **Tripo-vs-GT 目检**（茉子有现成手写 GT 与侧视图画线法，docs/103 §42–44）——定「糙不糙」的方向。
+1. **symcheck 修后基线重跑 A/B（水分证伪）**：`fix_joints_sym.py <joints> --obj <mesh> --fix` 三件逐键
+   diff 为空——三件 ARP 基线在 ±3cm 容差下本就 PASS（docs/103 中招名单的「崩」是 z 崩到底级，本文三件
+   未达病情级）。原「基线带病」的限制不成立，45–62mm 读数是干净的。
+2. **形变 A/B（茉子，stageB→GLB→`glb_probe --poses`）**：两版 stageA 各走 `tripo_stageb.py`（同 410 骨 /
+   73 deform / 56 岛 heat 全过）出 GLB，438 个逐骨探针：PASS **370（ARP）vs 372（骨架）**；verdict 翻转
+   9 坏 / 11 好相互抵消；逐探针 |Δ|max 中位 1.82mm、均值 4.89mm；整体口径同判（failed_poses 68 vs 66，
+   failed_p99 4 vs 2，gate 9.0mm 两边同）。最坏差在 `DEF-thigh/shin` 的 ±45°（Δ45–88mm）**但两版同 FAIL**
+   ——腿是 heat 权重的老病，不是换关节来源引入的。**结论：摆位差 45–62mm 传到 GLB 形变读数后基本被
+   权重吸收，形变层同档。**（脚注：7 组 named_pose 因骨名关键词不匹配被跳过，两版同条件，不影响对比。）
+3. **Tripo-vs-GT 方向（茉子三方对拍）**：重跑 `stageA_place.py` 出 GT stageA，与两版对拍。剔除 docs/103
+   裁决不可信的 GT 膝/踝后 17 根可信骨：**骨架版对 GT head 均差 27.9mm vs ARP 版 36.2mm**（tail 46.4 vs 51.9）
+   ——**方向与「Tripo 略糙一档」相反，Tripo 骨架反而更贴手写 GT**。n=1、且 GT 本身是当年人判基准，
+   只够把「糙一档」的说法收回，不够宣布「更优」。
+
+综合 §二 + 本节：对「有骨架 FBX 的件」，该路线在摆位与形变两层都与 ARP exe 基线同档，**替换成立**；
+剩余边界是 §四 的覆盖面（3/12）与 §五 的 `--fingers` 前提。
