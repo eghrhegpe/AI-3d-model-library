@@ -80,6 +80,22 @@
 
 回归：`test_shot_contract` 33 → 38（新增 verb 注册、摘要读取、旧清单回退、空目录退出码、strict 闸）；`test_regression` 353 OK 不变（该文件不在总套内，单独跑）。
 
+## 本轮改动四：render 记账目录与引擎单源（真 bug）
+
+`shot.py render` 不传 `--outdir` 时，引擎按 `spec["output"] or reports/shots_spec` 落图，但记账只用 `--outdir` 数视图 → `outdir=""` → `views_emitted=0` → **`covered` 恒 False**。图渲了却不进台账，这是 e3 段长期 0/0 的直接原因之一。
+
+修法：新增 `_spec_outdir(s, outdir)`，显式 `--outdir` 优先，否则用 spec 的 `output`（相对路径按仓库根），与 `shot_engine.py` 同一口径；记账、sidecar 检查、视图计数都从这一处取目录。
+
+实测（临时账本 `RIGCHECK_SPEC_HITS=/tmp/hits_check.jsonl`，不污染生产）：
+
+- `shot.py render --asset 千恋万花-丛雨 --spec four_view_gray --size 512`：`SHOT_OK` 4 视图，3.2–4.5s。
+- 台账行：`epoch=e3`、`spec_hit=True`、`rendered_by=spec`、`views 4/4`、`covered=True`、`sidecar_emitted=True`。
+- 临时账本汇总：`covered=1 full=1 ev=e3:1/1(100%)`（修前同样这次渲染会记成 covered=False）。
+
+顺带：上一轮渲 `/tmp/v2verify` 时未隔离账本，生产账本多出 1 条指向已删目录的 bare 行；已删除，备份 `reports/shot_spec_hits` 原样留在 `/tmp/shot_spec_hits_backup_2026-12-09.jsonl`，恢复到 `runs=21 / bare=19`。
+
+渲速对照：legacy eevee 512 四视图 43.4s，spec 灰度 512 四视图 3.2–4.5s。灰度档快约 10 倍，是 shading 与启动参数的差别，不是并行化收益——「提速」这条要先证明是不是同一个量，别拿两个档位比。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
