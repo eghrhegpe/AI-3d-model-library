@@ -691,3 +691,40 @@ BLOCKED cmd_shots runs=7 spec_hit=2 covered=2 full=0(0%) 接管资产=2 命中�
 **视觉验收（8 张全过）**：两资产四向与 512 基线对拍 `SSIM 1.0 / hard 0 / shift [0,0]`。
 
 **当前判据状态**：`covered=2`（两资产各 1）、`grid_ratio=0%`、`partial=0`。四条阻塞独立显示，没有一条被另一条盖住。下一步是把 `covered` 攒到每资产 ≥5、跨度 ≥7 天，同时等 sheet.py spec 模式把 grid 与 sidecar 补齐。
+
+### 14.12 攒量前收口：单 spec / 五桶等式 / sidecar / outdir 回归
+
+**① 一次活只选一条 spec（`primary_spec`）**。四向优先、同分按名字、命中即停；`cmd_shots` 与 `shot.py render` 共用这一个函数（选择规则也必须单源，否则两个入口各渲各的）。
+
+改之前的状态：`covering` 返回两条 spec（四向+三向）→ 一次活渲 7 张图、记一行 `views=4/4`。那一行能算「四向齐」纯靠**两 spec 输出同目录同名、front/right/back 互相覆盖**的运气；一旦输出按 spec 名分目录，`count_views` 该数哪个目录就没有答案。实测复跑已是 `SPEC_ROUTE … specs=['four_view_gray']`，只渲一条。
+
+**② 五桶互斥 + 等式断言**。原先 `bare` 与 `unmarked` 会**同一行双计**（`spec_hit=False` 的行走 bare 分支后又落 unmarked）。现在：
+
+| 桶 | 定义 |
+|---|---|
+| `covered` | covered 且路径证据 spec |
+| `partial` | spec 渲染但方向不全 |
+| `legacy` | 有 spec 却由旧脚本执行 |
+| `bare` | 压根没有 spec（纯 legacy 活） |
+| `unmarked` | 路径未标（旧行/干查） |
+
+`runs = covered + partial + legacy + bare + unmarked`，暴露 `equation_ok`；`hits_audit` **A7 独立重算**五桶与 `hits` 输出逐项比对（不共享实现），负向样本 F6：方向齐却标 `covered=false`。
+
+**③ sidecar 进 reasons**（不再只在 stderr 打一次）。台账落 `sidecar_emitted`，`hits` 独立显示「sidecar 缺失 N 行（C0/C1/C2 未测，不当 pass）」，与 grid 缺口并列分列。这样攒到 20 次时不会出现「covered=20、grid=0%，但没人记得 C0/C1/C2 从没被测过」。
+
+**④ `batch_shots_backfill` 活跃性**：标注为**一次性回填**（2026-12-05，9 件已渲完，当前非活跃入口）。若再跑 `--apply`，写的是 `tag=backfill` 的 legacy 行，`hits` 里独立成一行、可见——「legacy 零调用」会因此卡住，但卡得住看得见，不是静默。
+
+**⑤ outdir 回归测试（补 E-05 的盲区）**：`reports/x`、`./reports/x`、`Path("reports/x")` 三种写法 + 两种 cwd（`/tmp` 与 `_rigcheck`）必须得到同一 realpath。原探针全走 `/tmp/...` 绝对路径，正是这里漏掉的。
+
+**复跑读数（真实台账）**：
+
+```
+BLOCKED cmd_shots runs=9 spec_hit=4 covered=4 full=0(0%) partial=0 接管资产=2 命中资产=2 跨度=0.0d
+  · congyu_school_v4.glb: 2　· lian_tri_atlas_animated.glb: 2
+  ! covered 4/20　! 单资产不足 5 次：2 个　! 跨度 0.0 天 < 7 天
+  ! sidecar 缺失 2 行（C0/C1/C2 未测，不当 pass）
+  ! 已回滚 2 行　! 未标路径 4 行
+  ! 全功能(grid) 0/4=0% < 90%
+```
+
+五桶之和 = 9 = runs，等式成立。
