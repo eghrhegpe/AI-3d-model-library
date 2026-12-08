@@ -879,3 +879,45 @@ VRT 与 C2 都读 entry 的 floor。单测 `floor_for(1024/2048/4096)=2/4/8`。
 
 **回归：** `test_edge_diff` 8/8、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 62/62、
 `test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
+
+### 13.18 C2 接 WARN：聚合 verdict 进 overall；VRT 自动归档；台账固化（2026-12-08）
+
+**C2 从 record-only 升 WARN。** `edge_verdict ∈ {FAIL, WARN}` 时 C2 level = `warn`；否则 `pass`。
+`--strict` 只对 `edge_verdict=FAIL` 生效（`escalate_under_strict=True`），单视图 WARN 不升红；
+默认不阻断，跑完 `n_fail` 不变、rc 仍为 0。
+
+实测：
+
+- `shoulder45_broken2`（整臂清零）：C2 `warn`，值 `max 89px / 连续 99 行 / band 13.2% / 聚合 FAIL(back_veto)`；
+  其余 C6 也 fail，所以整体仍 FAIL。
+- `stress_elbow90_w0`：C2 `warn`，`max 190 / 892 行 / 聚合 FAIL`。
+- 单视图横移 5px：聚合 WARN、C2 warn、`escalate_under_strict=False`，`--strict` 不升红。
+
+`run.py shots` 的 `overall` 改为三态：`fail`（有 fail）、`warn`（无 fail 但有 warn）、`pass`；
+`gate` 对应 `hard/soft/pass`。C2 的 warn 现在能进 `selfcheck.json.overall`，但默认 rc 不变。
+
+**VRT 自动归档。** `run.py shots` 检测到 C2 `edge_detail` 且命中基线时：
+
+- 逐视图生成四宫格到 `reports/vrt/<outdir名>/<env_hash>/<view>_panel.png` + `metrics.json`；
+- `selfcheck.json` 写 `vrt_report_path`；
+- 基线库 entry 新增 `shots_dir`（基线图目录），否则只报 `VRT_ERROR`，不阻断。
+- 实测 `shoulder45_broken2`：`VRT_REPORT .../reports/vrt/shoulder45_broken2/48c1cff57a453973`，
+  selfcheck `vrt_report_path` 同步落盘。
+
+**台账固化。** `manifest.selfcheck_block()` 在 selfcheck 块新增 `c2` 摘要：
+
+```
+c2 = {level, edge_verdict, edge_max_px, edge_max_run, edge_band_delta_max, flagged_views}
+```
+
+checks 里的完整 `edge_detail` 仍原样保留；下游不用翻 values 才能看到「过了但有腋下塌陷警告」。
+
+**4K：** 暂缓，留 TODO。2048 已实测确定性（0px）且 201 行缺陷对 run_min=8 有 25 倍余量；
+4096 的 floor=8/run_min=16 仅公式覆盖。
+
+**未做：** `profile_dev_*` / `corr` 仍留在 values 作历史记录，尚未删除或移入 legacy；
+下一个版本清理。VRT 归档目前只在 `run.py shots`，`run.py viewselfcheck` 单跑不生成图。
+
+**回归：** `test_edge_diff` 8/8、`test_baseline_store` 5/5、`test_vrt_report` 4/4、`test_view_selfcheck` 64/64、
+`test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
+另修了 `rigcheck_util.py` 一处被合并成一行的 `rel, sha = ... if not rel:` 语法损坏（与本轮 C2 无关）。
