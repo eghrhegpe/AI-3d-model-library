@@ -751,3 +751,23 @@ BLOCKED cmd_shots runs=10 spec_hit=5 covered=5 full=0(0%) epoch=e1:5 活跃日=1
   ! covered 5/20　! 单资产不足 5 次：2 个　! 跨度 0.0 天 < 7 天
   ! sidecar 缺失 3 行　! 已回滚 2 行　! 未标路径 4 行　! 全功能(grid) 0/5=0%
 ```
+
+### 14.14 攒量期判据收口：A9 / sidecar 归属 / 距 READY
+
+**① A9：epoch 必须名副其实。** `epoch=e1` 的行不许 `grid_emitted=true`。sheet.py spec 模式一接上、第一行带 grid 的 covered 落账，A9 立即 FAIL 并提示「e1 定义被破坏，需开 e2」。
+
+这让 e2 的开辟从「人记得改 `CURRENT_EPOCH`」变成「机制拦住」——原设计最大的失败模式正是：sheet.py 已经出 grid 了，但没人改常量，新行继续记 e1，而 A8 只查字段存在、不查它是否符合定义。A8/A9 是一对：A8 保证**有标签**，A9 保证**标签不骗人**。负向样本 F7 已加（e1 + grid → 必须 FAIL）。
+
+**② sidecar 判据归属：选「显式排除」。**
+
+- 不进 `covered`：`covered` 的语义是「四向视图被 spec 完整接管」；sidecar 缺的是 C0/C1/C2 三项**自检**，塞进去会把 covered 的语义变宽；
+- 不进 `grid_ratio`：两者缺口来源不同（一个等 sheet.py 出件、一个等 sidecar 落盘）；
+- 只作为**已知缺口**记录，reasons 措辞写明「**不参与退役判据**，范围划分：C0/C1/C2 由 view_selfcheck 在 sheet.py 接上后补测」。退役时被问「这 20 次里有几次 sidecar 缺」，答案是范围划分，不是忘了。
+
+**③ 「距 READY」差距行**（不是新机制，是把四个阻塞项翻译成还差多少）：
+
+```
+距 READY：总 5/20 · 跨度 0.0/7d · lian_tri_atlas_animated 差 3 · congyu_school_v4 差 2 · grid 0/18（等 sheet.py spec 模式）
+```
+
+资产缺口按**升序**排（最缺的排最前），跑完一眼知道下一步该跑哪件——攒量期最贵的是时间，其次是「跑了不该跑的那件」。
