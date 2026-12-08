@@ -1464,3 +1464,23 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 验证：`test_vrt_report 9/9`（新增 page1 matrix checks 断言）、`test_sheet 1/1`、
   `test_view_selfcheck 77/77`。
 - 边界：矩阵只汇总已有 `selfcheck`，不重算判据；缺 C 项显示 `-`，不能当 pass 读。
+
+### 13.50 其余 shot/evidence 工具的信息流审查（2026-08）
+
+- 实锤 bug：`vrt_report.make_panel()` 四个视图依次调用时都写同一个 `metrics.json`，
+  最后一个视图覆盖前面三个；`reports/fixtures/shots/shoulder45_broken2/vrt/<env>/`
+  有 3 张 `*_panel.png` 却只有 1 份 `metrics.json`，就是该链路的现场。
+  修复为每视图 `metrics_<view>.json`，并生成 `vrt_index.json`（views / entries / evidence）；
+  旧 `metrics.json` 只在不存在时写一次，保留兼容，不再承担“当前视图”语义。
+- `asset_facing_sheets.py` 过去只出 20 张裸 PNG（4 视角 × 4 资产 + 4 拼图），没有
+  `manifest.json`；现给单图与拼图都补 `shotlib.stamp`，拼图带 `derived_from`，
+  这样 `shot_audit` 不会再把这些图判成“来历不明”。未实跑 Blender，仅做语法检查。
+- `shot_turnaround` 的 `_grid.png` 原来没有 `derived_from`，`shot_audit` 会对拼图
+  报“缺机位”；现补派生来源，并让 `shot_audit` 对带 `derived_from` 的派生图跳过
+  机位告警（单图仍要求 ortho_scale/loc/rot）。
+- 不需要改：`view_compare`（单图 + grid 都 stamp，grid 带 derived_from）、
+  `shot_track` / `shot_diff`（都有可选 `--json`，且只报不判）、`classify_shots`
+  （有 `--json`）。`shot_audit` 仍只有文本输出，作为 advisory 由 `postbind_suite`
+  消费，暂不强行加 JSON。
+- 验证：`test_vrt_report 10/10`（新增每视图 metrics + index 断言）、
+  `test_shot_audit 9/9`（新增派生图不报缺机位）、`test_shot_manifest 2/2`。
