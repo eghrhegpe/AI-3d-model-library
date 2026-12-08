@@ -164,3 +164,20 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 - [纹理与 PBR 产品文档](https://www.tripo3d.ai/zh/product-doc/module-post-processing/texture-pbr) — 2K/4K/8K 口径、去光照、PBR 四图
 - [Texture v3.5 API 文档](https://developers.tripo3d.ai/zh/models/texture) — 质量档、delight 默认行为、按部件重贴
 - [P2.0 游戏角色流程](https://www.tripo3d.ai/zh/tutorials/mesh-game-character-p-2) — 阶段 C：UV → 纹理 → PBR → 绑骨
+
+## 判据：密度极差不是返工令，肉眼不糊就进手搓（2026-12-08 实测）
+
+整模 v2（Tripo 网页 Smart UV 78.5% → 2K 底色）本地读数：median 10,224 px/m，p10 2,648 / p90 25,073 → **p90/p10 = 9.5x**，大岛最糊 3,047.6 px/m，脚本按 >3x 判「拉伸不均」。
+
+用户四视图目检结论：「眼睛都不糊，tripo 的图最懂 tripo，够用」→ 直接以 2K 底色进手搓，不重展 UV、不升 4K。
+
+口径沉淀：
+- **同源互补**：UV 与贴图由同一模型同一次生成，低密度岛的内容本身也糊（生成端按 UV 密度出图），所以「密度不均」在视觉上会被同源糊掉，不等价于「贴图糊」；
+- `texel 密度 p90/p10 > 3x` 只作**候选返工信号**，不单独构成返工理由；真正的判据是 `fv_blur_area` 的合计面积 + 用户目检；
+- 要坐实再去特写：放大某岛暴露出糊，才升档（只补该件 4K，不整件重出）。
+
+反例边界：换贴图来源（外部 PBR 反投、贴图迁移、AI 重绘）时同源互补失效，密度不均会硬暴露，此时必须重展或分区。
+
+## 判据：造型缺口不归贴图阶段
+
+「和服不出手臂」「宽袖侧视一片刀刃」属生成侧（参考里没读出的形体），`局部重试` 只做包围盒内就地重生成、贴图只上色，二者都不补体积。这类缺口写 `known_limits` 交手搓补件/换参考重跑，别在 S5 反复出图。
