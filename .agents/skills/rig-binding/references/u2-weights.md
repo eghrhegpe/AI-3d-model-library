@@ -84,3 +84,15 @@ python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legac
 同角度抬腿左 36.3mm、右 41.7mm；后踢 30° 左 11.8mm、右 21.0mm——差一倍。查顶点组统计即可定位：裤袜件 z 0.45–0.60 的髋带，+X 侧 451 顶点 `thigh.L .57 / pelvis.L .15`，−X 侧仅 229 顶点 `thigh.R .32 / pelvis.R .47`。**一侧按腿驱、一侧按骨盆驱**，所以同一动作两侧读数不齐。
 
 **别用「按 X 镜像 + 近邻匹配」修**：漏 L/R 换名会直接炸到 177mm；补上换名仍有 167mm，最坏落在对侧髋后 y≈+0.07，说明跨裆的单壳上，镜像点的最近邻常常是另一条腿的内侧面。单壳跨双腿的件，髋带权重只能按骨段距离重建（并守 4 影响上限）。
+
+## 外部方案：裆/髋权重与裙摆（2026-12-09 检索，按可用性排序）
+
+| 方案 | 解决什么 | 代价 / 边界 |
+|---|---|---|
+| **Voxel / Surface Heat Diffuse Skinning** 重算权重 | 内置 heat 在髋/裆"大腿抢对侧腿、pelvis 吃半身"是已知老毛病（Rigify 清理指南逐条点名）；体素扩散按体积传热，重叠衣物、非水密壳都不失败，也不跨空间串权重 | 体素版收费；同作者的 Surface Heat 版免费（GitHub `meshonline/Surface-Heat-Diffuse-Skinning`）。算完仍要 `Limit Total 4` + `Clean` + `Normalize` |
+| **切几何（裆缝分件）** | 单壳跨双腿的件，任何权重都救不了；Avalar 文档一句话「topology rules them all」 | 我们这套 62 件可直接在裆缝切开成左右两件，代价是件数+1、UV 不动 |
+| **裙骨（DEF-Skirt 链）** | 裙摆跟着大腿走是权重表问题，不是裙子形状问题；Picaut/Rigify 的裙骨做法：MCH→DEF 链，裙骨挂 pelvis，摆动可用 copy rotation 从大腿取 20–30% | 骨架 joints 数变多，`rig.joints` 与引擎侧一致要重记；动画侧不再靠腿骨带动裙 |
+| **Corrective Smooth 修改器** | 抬腿时髋折/裆部塌陷的视觉软化 | 导出前要 apply，会动拓扑；不解决 36mm 那类结构性撕 |
+| **导出 8 影响（JOINTS_1/WEIGHTS_1）** | glTF 规范允许超 4，Blender 有 `Include All Bone Influences` | Unreal Interchange、Cocos、C4D 都截到 4；**不可依赖**，规范默认仍是 4 |
+
+结论：**先用免费 Surface Heat 重算 + limit4 重测**（不改骨架，半天内可看数）；仍不过就切裆缝；裙摆单列裙骨，别再在单壳上磨权重。
