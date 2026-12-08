@@ -1096,3 +1096,28 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 实测 `pose_std_left1024`：contact 四格齐全（front/left/right/back），
   C6 色板 top 色与渲染主色一致。
 - 回归：view_selfcheck 73/73、vrt_report 5/5、manifest 37/37，preflight 全绿。
+
+### 13.26 输出层契约收敛：view_contract + contact_sheet 单源（2026-12-08）
+
+- 新增 `_rigcheck/view_contract.py` 作为视图命名唯一真相源：
+  `CANONICAL=(front,left,right,back,q34)`；别名 `side→right`、`side_left→left`、
+  `side_right→right`、`persp/perspective→q34`。`normalize_views()` 撞名直接报错；
+  `order()` 统一排序；`require_pair()` 给 C3 这类成对检查显式报缺。
+- `view_selfcheck._ALIAS` 已删除，改为 import `normalize_view`；`side_left` 现在落 `left`，
+  C3 不再因为文件名没别名而静默 na。
+- `shot_turnaround` 输出标签改为 `front/left/right/back`（旧 `side` 仍由契约映射为 `right`）；
+  `shotlib._VIEW` 同时登记 `left/right` 与旧名；`run.py` 三宫格标签同步为 `right`。
+- `vrt_report.make_contact_sheet()` 不再自己 numpy/PIL 拼 2×2：改为组装 index 后调用
+  `contact_sheet.main()`，复用其标题/判词/MISSING/分页/CJK 字体；单格 caption 用
+  `labels` 显式覆盖。`contact_sheet.tile_caption()` 新增 `labels` 优先分支。
+- 输出落点：`run.py shots` 的 contact sheet / palette 改写到资产目录内
+  `outdir/contact_sheet.png`、`outdir/palette_panel.png`；C2/C4 证据改写到
+  `outdir/vrt/<env_hash>/`、`outdir/vrt/no_baseline/`。新输出不再写顶层 `reports/vrt/<outdir>`。
+- 验证：`test_view_contract` 4/4；view_selfcheck 73/73；vrt_report 5/5；
+  bind_views 25 项；baseline 5/5；edge_diff 8/8；manifest 37/37；shot_base 25/25；
+  precommit 通过；preflight 全绿。
+- 端到端：`contact_right` 512 与 1024 均输出 `front/left/right/back` 四单图 + 共用
+  contact sheet；C3 由 na 激活为实际比较。
+- 遗留（不调阈值掩盖）：`pose_std_base` 在 512/1024 下 C3 身体 IoU 0.881/0.891，
+  低于 0.90；同源 `pose_std_left1024` 为 0.938。需先查是发丝/镜像相机还是资产真不对称，
+  再决定是否给 C3 加“1px 膨胀容差”，不得直接降阈值。
