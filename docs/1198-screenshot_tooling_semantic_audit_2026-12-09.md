@@ -3,7 +3,7 @@
 > 一句话：**`status` 只量证据信封，不量 QA**。本轮给 `shot_manifest/v2` 加 `status_scope="evidence"` 与 `evidence_status` 镜像，`shot_audit` 并列汇总并检测漂移；同时更正上一稿「grid 判据已过期」的错误结论——判据早已换成 sidecar，BLOCKED 只是 e3 段还没有新行。
 > 服役：现役
 > 来源：用户「看看项目位置，你能不能继承上述对话」→「试试看」
-> 状态：2026-12-09 收口；`status_scope` 字段与本文同批落地，实测数据为当日重跑
+> 状态：2026-12-09 两刀收口：`status_scope`/`evidence_status` 落地；`contact_index` 升 v2（几何只留引用）。实测为当日重跑
 
 工程：`~/dev/AI-3d-model-library/_rigcheck`（独立仓库，master）。
 本文替代上一轮留在会话目录里的同名草稿（`38458855970923010/screenshot_tooling_semantic_audit_2026-12-09.md`）。
@@ -48,11 +48,19 @@
 
 剩余 2 条 warning 未变：顶层 `reports/vrt` 14 个历史 fixture 目录、5 个测试仍引用 `visual_proof` 路径（删链前必须先清这两处）。
 
+## 本轮改动二：contact_index 升 v2（几何只留一份）
+
+- `CONTACT_INDEX_SCHEMA = "contact_index/v2"`。硬约束：有 `info.selfcheck` 引用时，`info.views` 必须缺省。
+- 写入端：`vrt_report.index_violations()` 在落盘前检查，违约直接 `ValueError`，宁可不产卡也不产两套几何。
+- 审计端：`shot_audit --root` 同时对同一组合报 error（写入硬拒 + 审计兜底）。
+- 读取端不变：`sheet.py` 仍按「有 views 用 views，否则读 selfcheck.views」取几何。
+- 12 件生产清单已从 v1 就地升到 v2（无 `info.views`，只改 `schema`），改动前备份在 `reports/archive/contact_index_v1_2026-12-09/`；合计仍 124,688 B，零字节变化。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
 2. ~~`status` 语义~~：本轮加 `status_scope` + `evidence_status`，审计并列汇总并检测漂移。
-3. **`contact_index` 升 v2**（中低）：12/12 已用 `info.selfcheck` 引用、`info.views` 已移除；schema 仍是 v1，`info.selfcheck` 仍可选。可把「有 selfcheck 时不得再写 views」变成硬约束。
+3. ~~`contact_index` 升 v2~~：`schema=v2`，`selfcheck` 与 `views` 并存时写入硬拒、审计报错；12 件已升。
 4. **20 个无 `view_signature` baseline entry**（低）：基线 68 entry，48 有签名，20 无签名，集中在 `fangnai`/`congyu_sym`/`lian`/`luhua`/`matsuri_tripo` 的旧 env。最新一轮重渲会自然淘汰，不建议回填。
 5. **结构层**：`run.py` 5,507 行、两套渲染入口。「砍半」未批准为执行项，Tier 1 只做不丢能力的收口。
 
