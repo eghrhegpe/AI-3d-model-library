@@ -60,7 +60,8 @@
 - **hair / A′ 图集 / 拆离 / 头跟随 / CLI** → [`2026-12-08-hair_a_prime_hub.md`](2026-12-08-hair_a_prime_hub.md)（分流表 + 现行口径 6 条 + 未决 5 条 + 已作废 4 条）
 - **W0 贴图验收（mip4 gutter / 2K 结构判定 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
 - **拆件 / 壳清单 / 五轮拆 / 岛裁决 / 切平面** → [`2026-12-08-split_shell_hub.md`](2026-12-08-split_shell_hub.md)
-- 绑骨、渲染/查看器、入库链三条 hub 待建（`2026-12-08-docs_convergence_plan.md` 的 B2）；在那之前按下面领域条目走。
+- **绑骨 / 权重 / 动作（六阶段 SOP + 判据选尺）** → [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)（分流表 10 行 + 现行口径 8 条 + 未决 6 条 + 已作废 4 条）
+- 渲染/查看器、入库链两条 hub 待建（`2026-12-08-docs_convergence_plan.md` 的 B2）；在那之前按下面领域条目走。
 
 ### 按问题读
 
