@@ -1430,7 +1430,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
    视觉上仍是同色系；VDC 前几项就把最大的几件撒到红/青/黄绿/蓝紫。
    纯算术落在新件 `palette_util.py`（无 bpy），`test_palette_util.py` 12 项钉住：
    50 件 8bit 互异、色相无撞、最大两件色相差 >0.30、重算稳定、图例网格。
-2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。
+2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。**（2026-12-08 已退役：零调用方，见收敛方案 §12）**
    bpy 文字版（`_render_legend`）受 Workbench 工作室光影响，白字打灰底几乎看不见，
    现已默认关闭、只在显式 `--legend 1` 时出。
 
@@ -1498,7 +1498,7 @@ G3 的**顶点数**那一半是必须的：只报 max 会被几根散点骗过�
 
 - `--preset arms`：rest + 7 个手臂格（左/右 × 上抬/下落/后摆/前摆 + 双臂同抬）
 - `--preset probe`：闸门 G3 的 9 根探针骨各 45°，一眼看「哪根骨是死的」
-- `--preset parts`：rest 一件一色（配 `legend_render.py` 出图例）
+- `--preset parts`：rest 一件一色（原配 `legend_render.py` 出图例，该工具 2026-12-08 已退役）
 - `--heat`：顶点色 = 相对 rest 的**位移(mm)**，0mm 蓝 → 60mm 红
 
 拼表交给 `contact_sheet.py`（PIL + Noto CJK）：每格底下印

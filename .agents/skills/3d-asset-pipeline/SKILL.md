@@ -45,8 +45,8 @@ agent_created: true
 | 用户想做的事 | 阶段 | 先读 |
 |---|---|---|
 | 接手资产、看现状、建新角色目录、查这活干过没 | S0 接手 | [s0-intake](references/s0-intake.md) |
-| 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离 | S1 参考图 | [s1-reference](references/s1-reference.md) |
-| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库；或网页图片模式（立绘→生图→四视图→转 3D） | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离；**网页图片模式一键出四视图**（立绘→生图→多视图） | S1 参考图 | [s1-reference](references/s1-reference.md) |
+| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库；**四视图已过三闸后的模型页提交**（高精度⇄智能网格、报价、子图标） | S2 生成 | [s2-generation](references/s2-generation.md) |
 | 网页操作要人机双写、模型代点页面（上传/点按钮/读额度/截图存证） | 横切（写法） | [web-ui-dual-use](references/web-ui-dual-use.md) |
 | 检查白模几何、拓扑读数、要不要回生成端 | S3a 白模体检 | [s3-white-model-check](references/s3-white-model-check.md) |
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
@@ -66,7 +66,7 @@ agent_created: true
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-> **编号口径**：数字＝顺序、字母＝并列，不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
+> **编号口径**：数字＝顺序、字母＝并列（并列的判据是「**闸门/判据不同**」，不是「输入不同」——同一产物、共用一套判据的两条制造线写在同一卡的并列小节，别另开字母卡；该节撑到 ~40 行或判据互斥时才升卡），不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
 > **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 
 ## 全阶段共用的九条硬闸（违反即停）

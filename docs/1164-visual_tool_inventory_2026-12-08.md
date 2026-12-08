@@ -3,7 +3,7 @@
 ## 1 盘面
 `_rigcheck` 里渲染/视图相关脚本 **65 个**，分四层：
 - 基础设施：`render_common.py`（渲染口径单源：Workbench/EEVEE、`create_ortho_cam`、像素读取）、`shot_base.py`（截图基线 accept/check）
-- 出图：`mesh_render` / `pose_render` / `anim_render` / `bind_views` / `preview_*` / `legend_render` / `ref_overlay_render`
+- 出图：`mesh_render` / `pose_render` / `anim_render` / `bind_views` / `preview_*` / `ref_overlay_render`（`legend_render` 已于同日退役）
 - 对比与审计：`shot_diff` / `shot_audit` / `shot_track` / `render_registry_check`
 - 布局规范：`normalize_views` / `migrate_shots_layout` / `audit_shots_layout`
 
