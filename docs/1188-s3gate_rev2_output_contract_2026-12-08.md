@@ -77,10 +77,15 @@ rev=2 崩的就是这条；真实件 `.work/koharu_split_bind_v15.glb`（96,429 
 防「合成件分档边界与真件不同步」。**`FAIL` 在 GLB 路径上不可达**（`face_pressure` 只出 `OK/WARN/BLOCKED`，
 `FAIL` 是 s3gate 自己的判词等级）——所以 `_row()` 对未知等级抛错是防御性的，不是修了第二个崩溃。
 
-**② lineage 粒度**：已是文件级（`build_strata.py` 把一份 `parts.json` 折一条，合计读数再判），
-不存在「件级误归把混元层挪走」。补的是**小样本降级**：`hunyuan_direct` 8 份、`unknown` 9 份标 `small_n`，
-判词只报 P50/max（混元层 P95/P99 与 max 同义）；`topk` 在这些层的语义是「层内相对异常」，
-不是「全库绝对异常」，README 与判词都写明了。
+**② lineage 粒度与小样本**：已是文件级（`build_strata.py` 把一份 `parts.json` 折一条，合计读数再判），
+不存在「件级误归把混元层挪走」。查的时候顺手撞出**规则本身的双向误分类**（v2）：
+① `shells<=1 && faces>=45000 && bnd==0` 把 1 壳 **1.49M 面**的 `独角兽_幸福乐章` 当混元——
+混元层 n=8 里混进一头大象，该层 nm/千面 `max=0.71` 就是它撑起来的；
+② 混元直出件实测壳数 1–5（茉子/芳乃校服 2 壳、独角兽常服 5 壳，全是 59.9k 面），v2 把它们全扔进 `unknown`——
+账上 8 份、实际 12 份。
+改用混元实测签名 **`bnd==0 && 55000<=faces<=65000 && shells<=6`**（`strata.json` `version:3`）：
+混元层 12 份 / 20 件，nm/千面 max 0.71→0.20；`unknown` 9 份→5 份。仍标 `small_n`（12<30），
+判词只报 P50/max；`topk` 在这些层的语义是「层内相对异常」，不是「全库绝对异常」。
 
 **③ deliver 可见性**：默认关闭期间，交付末尾固定打一行
 `s3gate: not run（checks.s3gate 本次为空；要留读数用 --s3gate auto）`；auto 模式崩溃时把 traceback、
@@ -94,7 +99,7 @@ GLB 路径、资产名写进 `reports/legacy/<asset>_<outfit>_s3gate_error.log`�
 **⑤ 回归噪音**：6 个既有失败改标 `@unittest.expectedFailure` 并逐条写明负责文件
 （`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例）。
 `unittest` 把 unexpected success 当失败，等价于 `xfail(strict=True)`：修好会变红提醒摘标。
-跑完 353 项 = 347 pass + 6 xfail；另 1 项 `shot_turnaround --front-axis` 白名单断言红，
-来自并行会话提交 `3834134`（重写 `_AXIS_VEC` 后没同步 guardrail），非本改动，保持可见不 xfail。
+跑完 353 项 = 346 pass + 6 xfail + 1 红（`test_front_axis_manual_entrypoints_reject_z`，
+来自并行会话提交 `3834134` 重写 `shot_turnaround._AXIS_VEC` 后没同步 guardrail，非本改动，保持可见不 xfail）。
 
 **顺带**：删掉 docs 根下那篇 0 字节残件（非编号、命名不合规的旧收敛计划，已删）。
