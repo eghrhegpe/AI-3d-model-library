@@ -1612,3 +1612,31 @@ VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
 `test_vrt_report 10/10`、`test_baseline_store 5/5`、`test_shot_manifest 5/5`、
 `test_sheet OK`、`dual_evidence_audit 12/12 PASS`。审计表在
 `/home/user/Doubao/chats/38458855970923010/four_view_baseline_audit_2026-12.{csv,json,md}`。
+
+
+### 13.56 Pose mode: as-saved / rest（2026-12-08）
+
+**问题**：`shot_turnaround` 之前固定渲染源文件 `as-saved` 的当前动作帧；
+`koharu_tripo_refit_final_anim` 的 `walk_cycle` 在 `frame=1` 是走路中间态，
+四视图看起来“姿势奇怪”，C5（最像一对）只有 `0.4423`。C2 并不无视动作：
+它用 `pose_hash` 把当前姿势钉住，换动作/换帧会变成 `BASELINE_MISS`；但
+资产形状验收不应拿动作中间态当基准。
+
+**落点**：
+- `run.py shots --pose-mode {as-saved,rest}`，默认 `as-saved`，不改变现有 12 个基线。
+- `shot_turnaround.py` 在 `rest` 模式下只在本渲染进程内：
+  清 armature 的 action，并设 `armature.data.pose_position="REST"`；
+  不 `save_mainfile`，源件零改动。
+- `pose_sidecar.json` 新增 `pose_mode`；`shotlib.stamp` 的 `pose` 字段写
+  `a.pose_mode`，不再写死 `as-saved`。
+- `--pose-mode rest` 暂只支持 legacy `shot_turnaround`；若资产有 spec 路由，
+  `run.py` 显式拒绝，不静默忽略。
+- rest 会改变 `pose_hash` → `env_hash`；旧基线不可复用，必须重新
+  `baseline_store.py record` 并重跑。
+
+**koharu 探针**：
+`walk_cycle@frame1`：`pose_hash=dce6464916a9bf21`，C3 `0.9948`、C5 `0.4423`
+（front/right）。`--pose-mode rest`：`pose_hash=ababb8afdb14edd9`、
+`env_hash=484f2cbfdd0d38b6`，C3 `0.9942`、C5 `0.9023`（back/front）。
+结论：奇怪姿势来自动作中间态；rest 模式能给出可比的 T-pose 形状基线。
+探针在 `koharu_rest_pose_probe_2026-12.json` / `koharu_pose_mode_rest_2026-12.png`。
