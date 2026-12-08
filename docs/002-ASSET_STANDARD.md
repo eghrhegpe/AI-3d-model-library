@@ -342,6 +342,17 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 - 服装层目录名 = refs.outfits 键 = 旧三视图夹前缀，**三者同一词**（全仓已有词表，不发明新写法）；单服装资产可不建服装层，顶层 `refs.character_art` 一条即够。
 - **资产级参考区**：`设定集/`（官方设定资料页，跨服装，只做配色/花纹/表情/换装核对，**不当生成输入**）与 `选稿池/`（选服装候选立绘）住资产根、不进服装层；`layout` 把它们当标准形状，文件名 `<角色>-设定集-<角色页|服装页>.webp`（docs/138 补记）。
 - 丛雨双服装试点（实建 `常服/`+`和服/` 服装层、图搬入槽位、refs 指新位置）：layout 全树 0 硬违规、**该件** `/api/refimgs` guess 空（图已搬进槽位，权威层全认领；其余 11 件旧夹里的图仍走推测层，属双轨期预期）。详见 docs/138。
+
+## 12. 骨架来源纪律（2026-12-08，独角兽事故后定）
+
+**metarig 是骨名唯一权威。** rig 里的每一根骨都必须能回溯到 metarig：去掉 `ORG-/DEF-/MCH-/VIS-/WGT-/IK-/FK-` 前缀后命中 metarig 骨名，或属于 Rigify 生成的控制骨族（`_fk/_ik/_tweak/_parent/_master/_drv/_ik_target/_ik_swing`）。回溯不到的一律视为**外来骨**。
+
+- **禁止 Tripo / ARP / GLB 自带骨进入 rig。** 导入网格只取 MESH；随网格带进来的任何 ARMATURE 一律删除，并记 `foreign_bone_dropped`。确需外部关节坐标，只走 `joints.json` 的数值，不走骨对象。
+- **权重只允许写在 `use_deform=True` 的骨上。** 控制骨（`ORG-`/`MCH-`）组一律算死组；`head`/`neck` 这种既非 metarig 骨、又 `use_deform=False` 的组出现即判死。
+- **绑定期强制过闸**：`_rigcheck/rig_audit.py`。`FAIL_FOREIGN_BONE` / `FAIL_GRAFT` / `FAIL_DEAD_GROUP` 任一命中不得进交付。
+- 事故证据（`stageB_a2.blend`，2026-12-08）：外来骨 `head`、`neck`；graft 5 条（`ORG-spine.005` STRETCH_TO←`head`、`ORG-spine.006` COPY_TRANSFORMS←`head`、`MCH-STR-neck` STRETCH_TO←`head`、`MCH-spine.005` COPY_ROTATION←`head`、`MCH-spine.005` COPY_SCALE←`neck`）；死组 3 件（`Body`/`Body_hair`/`HeadShell` 的 `head` 组）。后果：头转只带 1/3 顶点，剩余挂在死组与手臂骨上。
+- 结论：**这类骨架不修补，重出。** 修补只能救一件资产，规范才能救后续每一件。
+
 ## 置信度
 
 - **高**：VRM/glTF/VRChat 全部数字（规范与官方文档原文）。
