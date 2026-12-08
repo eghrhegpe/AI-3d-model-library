@@ -76,9 +76,9 @@
 | `shot.py audit` → `invalid choice`，审计得记另一条命令 `shot_audit.py` | `shot.py audit [目录\|--root reports/shots] [--json]`，转发同一实现 |
 | `shot.py list` 只列 spec（还没渲的图），看不到已落盘资产的状态 | `shot.py assets [--root] [--json]`：一件一行，视图数/信封/QA/sidecar/卡版本/生成时间 |
 
-`assets` 只读 manifest 与 contact 摘要，不重算几何（重算是另一条账）。实测 12 件：`4/4 verified pass 有 contact_index/v2`，sidecar 缺 0；带 `--json` 可机读。中文资产名的列宽按全角 2 列算，不再错位。
+`assets` 只读 manifest 与 contact 摘要，不重算几何（重算是另一条账）。实测 12 件：`4/4 verified pass 有 contact_index/v2`，sidecar 缺 0；带 `--json` 可机读。中文资产名的列宽按全角 2 列算，不再错位。加 `--strict` 后只闸结构完整度（视图 4/4 + sidecar + 卡 v2），任一不合格退出 1；QA 过不过仍归 `qa_verdict`，不在这道闸里判。生产 12 件实测 `STRICT 通过`。
 
-回归：`test_shot_contract` 33 → 37（新增 verb 注册、摘要读取、旧清单回退、空目录退出码）；`test_regression` 353 OK 不变（该文件不在总套内，单独跑）。
+回归：`test_shot_contract` 33 → 38（新增 verb 注册、摘要读取、旧清单回退、空目录退出码、strict 闸）；`test_regression` 353 OK 不变（该文件不在总套内，单独跑）。
 
 ## 剩余语义债（更新后）
 
