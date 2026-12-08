@@ -1123,3 +1123,20 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 遗留（不调阈值掩盖）：`pose_std_base` 在 512/1024 下 C3 身体 IoU 0.881/0.891，
   低于 0.90；同源 `pose_std_left1024` 为 0.938。需先查是发丝/镜像相机还是资产真不对称，
   再决定是否给 C3 加“1px 膨胀容差”，不得直接降阈值。
+
+### 13.27 迁移/回填脚本收口（2026-12-08）
+
+- `migrate_shots_layout.py`：只收真实目录，已迁移的兼容软链不再计入候选；
+  加 `--vrt`（顶层 `reports/vrt/<asset>` → `<asset>/vrt`）与 `--report` JSON 审计。
+  实测二次 dry-run 候选为 0；`--vrt --apply` 收进 `contact_right`、`contact_test`、
+  `shoulder45_broken2` 三个有对应资产的目录，旧路径留软链。
+- 顶部 `reports/vrt` 剩余 14 个 `rowcheck* / sheetcheck* / c4check / run_*`：
+  它们是测试 fixture，没有同名资产，不能硬塞进 `reports/shots`；保留为 fixture 根。
+- `backfill_shot_manifest.py`：默认 dry-run；给历史 `reports/shots/<asset>/` 补
+  `shot_manifest/v1`。有 selfcheck 且四视图→`verified`；缺视图→`partial`；
+  无图→`empty` 跳过；不伪造 pass/fail，统一 `legacy=true`。实测写入 119、跳过已有 2、
+  空目录 23。
+- 新增 `shot_manifest.py` 唯一构造器；`run.py shots` 与 backfill 共用同一 schema，
+  避免再次出现“清单字段各写各的”。
+- 回归：`test_shot_manifest` 2/2、`test_backfill_shot_manifest` 2/2、
+  `test_migrate_shots_layout` 3/3；其余 9 项与 preflight 全绿。
