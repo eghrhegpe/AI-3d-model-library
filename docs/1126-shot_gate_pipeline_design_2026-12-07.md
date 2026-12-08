@@ -627,3 +627,36 @@ VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位�
   静置 T-pose 基线的 C2 只能声明「几何/姿势未变」，不能声明「权重正常」。
 
 当前 C2 仍 record-only，阈值 0.90 不动；地板与连续行判据在有了标准姿势基线后再切判级。
+
+### 13.12 标准姿势基线与四宫格 VRT 落地：地板 2px、连续 3 行（2026-12-08）
+
+**标准姿势基线。** 以「双臂下沉 5°」为固定姿势（`pose_std_base.blend`），同机位渲三视图作为基线；
+在该姿势下对绑定权重做微调，构造三个健康变体：
+
+| 变体 | 改动 | front max/p95 | back max/p95 | right max | 判级（地板 2, 连续 3） |
+|---|---|---|---|---|---|
+| pose_w_thigh90 | `DEF-thigh.L` ×0.9（2741 顶点） | 1 / 0.65 | 1 / 0.65 | 1 | PASS |
+| pose_w_shin85 | `DEF-shin.L` ×0.85（442 顶点） | 0 | 0 | 0 | PASS |
+| pose_w_pelvis95 | `DEF-pelvis.L` ×0.95（964 顶点） | 0 | 0 | 0 | PASS |
+
+姿势化后权重改动终于能进入剪影，但 10–15% 的权重偏移只产生 **≤1px** 偏差：健康噪声的真实上界是 1px。
+
+**判定规则定版（C2 record-only 口径）：**
+
+- 地板 `FLOOR_PX = 2`（覆盖 1px 健康权重抖动 + 亚像素抗锯齿余量）；
+- 主判据 `max_run_over_floor >= 3`，单行发梢/边缘尖峰不判红；
+- 合成梯度复算（baseline back vs 畸变 back）：腰 5% max 8px / 连续 14 行，腰 10% 16px / 17 行，腰 15% 24px / 18 行；
+  肩 5% 7px / 11 行，肩 10% 15px / 14 行。**腰 5% 与肩 5% 均能越线，健康权重变体全绿**。
+- `corr` 只记录不判级；C2 阈值 0.90 仍不动。姿势与相机、seed 一起冻结进环境指纹。
+
+**四宫格 VRT。** 新增 `_rigcheck/vrt_report.py`：基线 / 当前 / 差异热力图 / 指标与判级；
+指标含 corr、max、p95、over-floor 占比、连续超差行数与 verdict，落 `reports/vrt/<run_id>/`（`*_panel.png` + `metrics.json`）。
+自检 `--selfcheck`（自比对必须 0/PASS），单测 `test_vrt_report.py` 4/4。
+
+演示：
+
+- 绿样：`reports/vrt/run_pose_weight90/front_panel.png`（权重 ×0.9，max 1px，run 0，PASS）；
+- 红样：`reports/vrt/run_waist5/back_panel.png`（腰 5%，max 8px，run 14，FAIL），热力图只亮在腰侧，人工一眼可判。
+
+基线冻结流程：基线图与 profile 一起入库；基线只在确认合法后更新并打 `baseline_approved`；
+判级变化时四宫格即评审材料。C2 仍 record-only，累计 2–3 个资产的标准姿势基线后再切判级。
