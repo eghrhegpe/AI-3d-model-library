@@ -316,4 +316,21 @@ median 0.391 / 一致率 0.033。两种互不相关的方法判同一件不合�
 `test_seam_texture_source_gate.py` 钉住这三档：painted 最低 0.534 ≥0.45、重采样最高 0.050 ≤0.10、豁免档闸=skip。
 至此判据参数表四个：**τ、工作分辨率、零样本取法、texture_source**。
 
+
+### 11.6 落到 status：`unjudgeable` 这一档（2026-12-08 23:30）
+
+不判的件不能只停在文档里，否则下一轮还是"红 0 条"的假绿。做法：
+
+1. **登记册进数据**：`_rigcheck/configs/texture_sources.json`（glb → source + 档案出处 + 登记日）。
+   写进脚本会被 toollint 判"字面量写死资产名"，也会让豁免 diff 难审。
+2. **fail-closed**：未登记（`unknown`）与自动候选一律 `run`——豁免必须由人写进登记册，
+   不能靠"名字像 atlas 就放过"。
+3. **status 单列**：`reports/status.json` 增 `unjudgeable[]`（schema 同步放行，57 键），
+   `run.py status` 末尾打印：
+   `⚠ 不可判 2 件（贴图重采样 → 缝闸豁免，不记红也不记合格）`。
+   实测 `red=4 / yellow=66` 与我进场前一致——**这四个红是两件独角兽的 DELIVERABLE_MISSING，不是缝**。
+
+`test_texture_source_ledger.py` 钉住三条：登记必须带可查出处（`docs/`/`README`/`.md`）、
+未登记与候选一律 run、`status.json` 的 `unjudgeable` 与登记册逐条同源且不出现在红条里。
+
 > 姊妹篇：检查器判别力与落地形态见 `2026-12-08-external_mesh_qa_checkers.md`（本文只管"指标治理机制"，不重复逐项对照工具）。
