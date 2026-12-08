@@ -1190,3 +1190,16 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 回归：paths 2/2、view_contract 4/4、view_selfcheck 73/73、vrt_report 5/5、
   baseline 5/5、edge_diff 8/8、manifest 37/37、shot_base 25/25、迁移/回填/清单/布局/
   路径改写全绿；preflight 全绿。
+
+### 13.32 目录拆分前置边界表（2026-12-08）
+
+- `classify_shots.py` 增加理由与 CSV 输出；边界规则：
+  `viewcompare_/views_/overlay_` → analysis；`bound_/inject_/stress_/gap_/pose_std_/
+  shoulder45_/healthy_/contact_/manifest_/...` → fixture；真实资产前缀但缺 `left` →
+  `asset_pending_left`；无四视图 → legacy。
+- 144 目录结果：`asset 0 / asset_pending_left 17 / fixture 89 / analysis 16 / legacy 22`。
+  **没有真实四视图资产**：`pose_std_base`、`contact_right`、`manifest_test` 等均属测试稿；
+  真实资产目前只有 front/right/back 三视图。
+- 因此拆分前必须先决策 17 个真实资产：补渲 `left` 升级为四视图，还是先作为
+  `asset_pending_left` 留在资产根；不能直接按前缀移动。
+- `test_classify_shots` 1/1 通过；`test_paths` 2/2。
