@@ -1151,3 +1151,16 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   基线 JSON/测试源码无旧路径引用时才删；实测 115 个可清、7 个仍被引用跳过。
 - 这两步把“删软链”从手工操作变成可审计的前置闸：先体检，再 dry-run；有引用就不删。
 - 归档：`/home/user/Doubao/chats/38458855970923010/layout_audit_2026-12-08.json`。
+
+### 13.29 基线路径改写 + 安全软链清理落地（2026-12-08）
+
+- `rewrite_stored_paths.py`：只改 `baseline_edges.json` 的 `shots_dir`，目标必须存在；
+  dry-run 18/18，apply 18 条，`visual_proof` → `reports/shots`。不改任何测量字段。
+- `rewrite_manifest_paths.py`：修 `shot_manifest` 内旧 `visual_proof` 路径；
+  实测 8 份、0 missing，覆盖 `viewcompare_* / manifest_test`。
+- `prune_compat_links.py --apply`：在基线路径改写后执行，删除 120 个无引用兼容软链，
+  保留 2 个（`pose_std_left1024`、`gray_制服`，测试仍引用）；顶层 VRT 迁移软链全删。
+- 清理后 `audit_shots_layout.py`：144 目录、errors 0；顶层 VRT 14 个 fixture、
+  2 个 `visual_proof` 软链、6 个测试源码旧引用（仅测试 fixture，非运行路径）。
+- 回归：新增 `test_rewrite_stored_paths` 1/1、`test_rewrite_manifest_paths` 1/1、
+  `test_layout_scripts` 2/2；全量 14 项 + preflight 全绿。基线仅路径变化，无边缘数据 diff。
