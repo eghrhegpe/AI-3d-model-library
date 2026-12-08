@@ -1559,3 +1559,33 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 真实缺口已缩小到基线覆盖：congyu 已有四视图基线，其余 11 个资产尚未建
   `baseline_edges.json`；`vrt_index` 的 `views/view_order` 已修成
   `front,left,right,back` 与 `shot_manifest` 同序。
+
+
+### 13.54 Contact Sheet: front-first 排版与信息密度（2026-12-08）
+
+**问题**：四视图 2×2 之前按诊断顺序排成 `left/right` 上排、`front/back` 下排，
+第一眼看到的是侧脸，`front` 被推到左下；右栏 Y-PROFILE 四条线同宽、颜色饱和，
+和 `VIEW GEOMETRY / ANCHOR` 的数字叠在一起，视觉上“零散、没有整体感”。
+
+**落点**：
+- `sheet.py` 新增 `VISUAL_ORDER=("front","left","back","right")`；
+  `diagnostic_order()` 对四视图返回该顺序，2×2 行优先即
+  `front / left` 上排、`back / right` 下排（方案 A，Z 字阅读）。
+- 证据索引不跟视觉顺序绑定：`vrt_index` 与 `shot_manifest` 仍是 canonical
+  `front,left,right,back`；只有 `contact_index.info.view_order` 和拼图格位使用
+  `front,left,back,right`。
+- 单资产 contact sheet 启用 `top_labels`：每格图上方 28px 深色条，18px 粗体
+  `FRONT / LEFT / BACK / RIGHT`，右侧同字号 `PASS`（按 fail/warn/pass 上色）；
+  去掉原来图片下方的重复小字。family sheet 不启用，保留行末 `variant · view｜verdict`。
+- Y-PROFILE 改为 1px 细线并混白 45%，只作为四视图外轮廓参考；`CHECK DIGEST`
+  下新增一行 `MAX EDGE <px> · run <n> · flagged <views>`，从 C2 `values` 直接取。
+- 四视图 contact sheet 尺寸从 1518×1230 收到 1518×1178；三视图 3×1 从 2170×698
+  收到 2170×686（top label 增加 28px、底部重复标签减少 40px）。
+
+**复核**：12 个真实资产 contact sheet 全部按新顺序重生成；`test_vrt_report` 10/10；
+三视图/族表尺寸测试同步更新；`test_sheet` OK。
+
+**基线进度**：`congyu_jindoufu_v4`、`fangnai_sym_animated`、`congyu_school_v4`
+已建四视图 baseline 并跑带 `--baseline-store` 的 `run.py shots`；三者 C2 均
+`edge_max_px=0`、`PASS`，VRT 各有 4 panel + 4 zoom + `vrt_index`。剩余 9 个真实资产
+尚未建 baseline。
