@@ -27,7 +27,7 @@
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->469<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->470<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -455,5 +455,5 @@
 | [`motion_smoke_fingerprint_2026-12-08.md`](../motion_smoke_fingerprint_2026-12-08.md) | 账里早有 `blend`/`blend_sha`，但 `motion_smoke_ok()` 只读 `ran/g6/g8`——重刷权重后旧的 `ran=true` 照过 U3。本轮把「按证据自己记的那条 blend 路径复算 sha12」接进唯一判据：指纹不一致 / 缺指纹 / 件丢失，一律不放行。 | 现役 | 2026-12-08 用户「T1 烟测前置 … `rig_task` 不比对指纹，重刷权重后旧 `ran` 仍放行」 | 已落地（`rigcheck_util.motion_smoke_ok(checks, root)` + `rig_task.card(root=)`；`test_bind_gate` 41 项、新增 `test_rig_task` 10 项；芳乃账内证据复算一致，无追溯降级） |
 | [`w0_final_2026-12-08.md`](../w0_final_2026-12-08.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷。**2026-12-08 修订：v2 图集非 hair-only，已作废；改用 v3（CPU 重采样，岛内容 54.2%）重跑 Check1 通过。W0 状态降级为「管线与几何通过、贴图语义有缺陷」。… | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | **conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
 | **合计** | 442 篇 | 现役 216 · 证据 214 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=443 -->
+<!-- src: docs/[0-9]*.md=446 -->
 <!-- /auto -->

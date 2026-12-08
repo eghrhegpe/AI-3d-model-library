@@ -71,6 +71,36 @@ python3 _rigcheck/test_bone_inside.py
 芦花对照 36.9 mm `FIT`。**逐骨 `verdict` 不动**（距离口径，`bare` 在上述形状里会假绿到
 `-386.8 mm → OK`），链模式是另开的一档，别拿它替换 `BARE`。
 
+## 五点六、骨管图的二修：X-Ray 不生效、朝向错、单色（2026-12-08）
+
+本节修的是**图**，判据一条没动。三处实测缺口：
+
+1. **`show_xray` 只在视口生效**：`bone_inside --shot` 渲出来的灰模仍是实心，红管几乎全被布吃掉。
+   旧图里彩色像素占比 0.00%（DeepSeek 首跑）～0.34%（小春 `bones_flat_front`），等于没有信息。
+   现在改**两趟渲染再合成**：趟 1 灰模（透明底）、趟 2 骨管（透明底），numpy 里骨管压灰模；
+   `--shot-xray` 的含义随之变成「灰模残留不透明度」（默认 0.45，chain/status 0.35，0=只看骨）。
+2. **front 硬编码 +Y**：脸朝 ±X 的件（DeepSeek 实测）拍出来是侧视。改走 `facing.resolve_front`；
+   同时给 `facing.py` 补了 Mixamo 的 `LeftToeBase/LeftFoot` 模式，现在打印 `rig(+X via ...)`。
+3. **单色红**：链、左右、逐骨判词都看不出。新增 `--shot-color red|chain|status`；
+   `chain` 按脊柱/左臂/右臂/左腿/右腿着色，`status` 按 `BARE/SKIN/OK` 着色；默认 `red` 不变。
+   另加 `--shot-all`（画全部 deform 骨，不只看 `--bones` 链）、`--shot-joints`（关节球）、
+   `--shot-size`（默认 640×900）、`--axis`（覆写朝向）。
+
+复现（DeepSeek，67 骨全开）：
+
+```bash
+blender -b upstream/DeepSeek_Reset_4K_Lite/.../DeepSeek_Reset_4K_Lite.blend \
+  --python _rigcheck/bone_inside.py -- \
+  --bones mixamorig:LeftArm,mixamorig:LeftForeArm,mixamorig:LeftHand \
+  --shot /tmp/ds_overlay.png --views front,side \
+  --shot-color chain --shot-all 1 --shot-joints 1 --shot-size 1024x1024
+```
+
+实测 13.8 s；彩像素占比从 0.00% 提到 1.21%（强饱和 0.92%），面朝 +X 正确。
+**图的边界**：不出字、不画图例、不标尺度——这些属于说明图，不进流程；
+机读信息落在 `chain.shot_meta`（color/views/all_bones/joints/size/xray）。`--shot-all`
+需要同时给 `--bones`（链判词仍然只算这条链，全骨只影响画什么）。
+
 ## 六、下一步
 
 1. `--skin` 之外再加一档「相对骨长」的门限（手骨 70mm 与大腿 140mm 用同一个 2mm 不合理）；
