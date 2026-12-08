@@ -37,8 +37,8 @@ pose_sidecar.json / shot_manifest.json / manifest.json / contact_sheet.png
 ## 三、钩子放哪：shots，不是 deliver
 
 - `run.py shots` 是唯一产出四视图的命令，帧落 `<outdir>/<stem>_*.png`。钩子放在渲染成功、打印文件清单之后：读 `front/left/right/back`，写 `<stem>_clay.json`，打一行 `CLAY 画高 86.9%｜透光洞 14（0.35%）｜连通块 9｜灰度 151.3`；读数失败打 `CLAY_SKIP`，不挡渲染。
-- deliver 那条链只有 GLB、没有帧，要接必须在 deliver 内调渲染（本机无 Blender），不划算也不符合「deliver 只记账」的定位。
-- **端到端未实测**：本机无 Blender，`run.py shots` 跑不起来；已验证的是 `measure_dir` 在 12 个真实目录上全部成功，钩子代码只多了一段调用。
+- deliver 那条链只有 GLB、没有帧，要接必须在 deliver 内调渲染（~~本机无 Blender~~ 12-09 更正：本机有 5.2.5，见 docs/1196），不划算也不符合「deliver 只记账」的定位。
+- ~~**端到端未实测**：本机无 Blender，`run.py shots` 跑不起来~~ → **12-09 已实测**：`shots --fast` 13.1s、四视图 + selfcheck PASS + `CLAY 画高 87.0%｜洞 14（0.64%）｜块 19｜灰度 154.5`，与本文离线回填一致（docs/1196）。
 
 ## 四、回填产物
 

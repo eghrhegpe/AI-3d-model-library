@@ -50,7 +50,7 @@ silhouette.components: 测「剪影像图有几个分离块」，
 
 `clayqa --write-silhouette DIR` 从灰模图按背景阈值直接导出黑形白底剪影（不依赖 Blender）。灰模不动，剪影并列；灰模答受光与体积，剪影答外轮廓与破洞。
 
-真·渲染剪影（纯黑材质）仍需 Blender，当前环境无 Blender，留给下一轮在出图机上接。
+真·渲染剪影（纯黑材质）仍需 Blender。~~当前环境无 Blender~~ **（2026-12-09 更正：错判。本机 `~/opt/blender-5.2.5-linux-x64/blender` 可执行、`try_find()` 命中，只是不在 PATH；见 docs/1196）**，遗留项改为"在本地实跑一次纯黑剪影"。
 
 ## 五、校准基准件排查（关键发现）
 
@@ -68,7 +68,7 @@ silhouette.components: 测「剪影像图有几个分离块」，
 
 | 项 | 状态 |
 |---|---|
-| `framing_rev` 单源 + stamp/sidecar 写入 | 已完成（渲染端未实跑，无 Blender） |
+| `framing_rev` 单源 + stamp/sidecar 写入 | 已完成（~~渲染端未实跑，无 Blender~~ 12-09 已本地实跑：shots 13.1s、4 视图、selfcheck PASS） |
 | `clayqa` 分组 + `columns` 注释 + `fill_height_pct` | 已完成 |
 | 剪影图导出 `--write-silhouette` | 已完成（灰模派生） |
 | `test_clayqa.py` 3 项（画高 86.9%、对称 IoU=1.0、列注释齐） | 通过 |
