@@ -1140,3 +1140,14 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   避免再次出现“清单字段各写各的”。
 - 回归：`test_shot_manifest` 2/2、`test_backfill_shot_manifest` 2/2、
   `test_migrate_shots_layout` 3/3；其余 9 项与 preflight 全绿。
+
+### 13.28 布局体检与兼容软链清理前置闸（2026-12-08）
+
+- `audit_shots_layout.py`：只读体检 `reports/shots`，输出目录数、manifest 状态、
+  缺 manifest 列表、兼容软链数量与坏链、顶层 VRT fixture、基线旧路径与测试旧引用。
+  实测 144 目录：`verified 6 / partial 114 / missing 24`；119 个 `visual_proof` 软链
+  目标全部有效；顶层 VRT 14 个真实 fixture + 3 个迁移软链；错误 0。
+- `prune_compat_links.py`：默认 dry-run。只有目标存在且在 `reports/shots` 内、且
+  基线 JSON/测试源码无旧路径引用时才删；实测 115 个可清、7 个仍被引用跳过。
+- 这两步把“删软链”从手工操作变成可审计的前置闸：先体检，再 dry-run；有引用就不删。
+- 归档：`/home/user/Doubao/chats/38458855970923010/layout_audit_2026-12-08.json`。
