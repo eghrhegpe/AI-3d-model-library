@@ -69,7 +69,7 @@
 | [`013-huanmao-texcoords-perf.md`](013-huanmao-texcoords-perf.md) | **4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](014-huanmao-texture-alignment-ue-deploy.md) | **5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据** | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->377<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](016-tool_index_2026-11-29.md) | **`_rigcheck/` <!--auto:tool-count-short-->389<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](017-GLOSSARY.md) | **术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](018-novice_3dgen_pipeline_scipop_2026-12-01.md) | **新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -432,6 +432,7 @@
 | [`1077-quad_uv_three_way_2026-12-07.md`](1077-quad_uv_three_way_2026-12-07.md) | **同一张四边面网格（芳乃私服 v4，29,807 面 / 82.7% 四边面）上，Tripo 自带 Smart UV atlas 占用 80.0%、p99 1.88；我们的"可见性缝 + 逐岛圆盘补缝"到 76.3%、p99 2.69 且留 17% 未解面；… | 证据 | 用户要求「换四边面模型看 UV 重展效果」；接 docs/730（拆分件口径）、docs/700（莲 103 件） | 2026-12-07 归档；脚本入仓 `_rigcheck/quad_seam.py`、`_rigcheck/xatlas_quad.py` |
 | [`1078-自制UV路线结案_2026-12-07.md`](1078-自制UV路线结案_2026-12-07.md) | **「UV 拓扑没法用语言模型算出来」这个判断作废**——拆 UV = 切圆盘（拓扑）+ 参数化（SLIM/ABF/LSCM 数值求解）+ 打包（装箱），后两步本来就不该由模型参与；… | 证据 | 本机四边面实验（脚本 `quad_repair.py`、`xatlas_quad.py`，结论 `四边面实验.md`，均落资源区 `姿态审计/UV实验/`） | 12-07 结案；复算口径与 Tripo 基线见正文 |
 | [`1079-入库链历史问题与改进_2026-12-07.md`](1079-入库链历史问题与改进_2026-12-07.md) | 本轮修掉「FBX 转 OBJ 丢 UV」「genintake 变体读数落错仓」「多服饰默认落点撞 A2」三个历史问题，并用甜品店服第二套服装线做全链实测；共性病根是**工具默认值停在旧世界，而口径已经前移**——修默认值 + 加闸，比再写一份说明有效。 | 现役 | 2026-12-07 甜品店服线入库实测（8 件 FBX + 2 件 UV 副本 + S5a 贴图件）+ `_rigcheck` 代码审查 | 12-07 修复落地；A2 存量 7 资产与 `tool_root` 残留默认列改进待办 |
+| [`1085-pmx_baseline_band_2026-12-08.md`](1085-pmx_baseline_band_2026-12-08.md) | 随机 20 件 PMX 角色（中位 5.4 万面 / 299 骨 / 39.5 表情）走 `mmd_tools → GLB → glb_probe rev3` 同口径，**20/20 判 FAIL 但 p99 超线率中位 0%**（最大 4.1%）——商用成品的「好」同样不在裸蒙皮，… | 证据 | 本机实跑（Blender 5.2.3 + mmd_tools 4.5.13；样本种子 42；`_rigcheck/pmx_band_run.py` + `pmx_band_summary.py`；读数 `reports/pmx_baseline_band/`） | 12-08 建；单轮 20 样本，未做参数搜索 |
 | [`1090-换义表由指标派生_2026-12-06.md`](1090-换义表由指标派生_2026-12-06.md) | `part_peek._METRICS` 每条指标多一列 `since`（从哪一版起是现在这个含义），`SEMANTIC_REVS` 由它派生、不再手抄；`uv_peek` 补同一套 `UV_SEMANTIC_REVS`，UV 岛数的旧读数也分「旧」与「不可比」。 | 现役 | docs/1091 的下一步（换义表靠纪律登记，迟早漏） | 2026-12-06 落地；`test_freshness_states` 18 项、回归 335 项全过 |
 | [`1091-读数新鲜度分换义_2026-12-06.md`](1091-读数新鲜度分换义_2026-12-06.md) | `readout_freshness` 原来只有 `rev_skew`（旧判据），现在拆出 `rev_retyped`——当两版之间发生过指标换义（r2 把 `sheet` 从体积改成厚度），那份读数不是"旧"，是**不可比**。 | 现役 | docs/1058 落地后，页面上 4 类原因都挤在一个 `rev_skew` 标签里 | 2026-12-06 落地；`test_freshness_states` 11 项、回归 335 项全过 |
 | [`1093-对照口径逐对判定_2026-12-06.md`](1093-对照口径逐对判定_2026-12-06.md) | `mode` 不再由调用方一刀切。`obj_diff.pair_mode(a, b)` 是唯一判据——去掉 `-vN`/`_vN` 尾缀后同名算「同源改版」，其余算「变体对照」；`variant_scan` 与 `genintake` 两处生产 Δ 的地方都改用它。 | 现役 | docs/1066 的过度修正（把所有对照都当变体，丢掉了同源改版的信号） | 2026-12-06 落地；`test_diff_mode` 16 项（含合成树端到端）、回归 335 项全过 |
@@ -440,8 +441,9 @@
 | [`1097-diff_readout_name_byte_budget_2026-12-07.md`](1097-diff_readout_name_byte_budget_2026-12-07.md) | `_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；… | 现役 | 2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long` | 12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`test_pair_readout_name.py` 4 组，存量 2 件改名迁移 |
 | [`1098-体检提速playbook_2026-12-07.md`](1098-体检提速playbook_2026-12-07.md) | `doctor` 冷跑 **118.5s → 24.4s（4.9 倍）**、命中 **0.66s（约 180 倍）**，靠的不是某个神优化，而是**把“同一件事只做一次”按四个层次各收一遍**，每一层都用对拍钉住判据没变。 | 现役 | 2026-12-07 用户连问“为啥优化完还是好卡”→ 逐项 profile 后的连续四轮提速 | 四层已落地（`gate_snap.py` / `gate_cache.py` / `fastast.py` / `fsmemo.py`），回归 9 条 + 六项对拍 |
 | [`1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md`](1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json` |
-| **合计** | 386 篇 | 现役 175 · 证据 209 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=386 -->
+| [`1100-joints_from_skeleton_骨架来源_2026-12-08.md`](1100-joints_from_skeleton_骨架来源_2026-12-08.md) | 把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件资产实测管线全通、与 ARP-exe 逐骨差 45–62mm（最坏在脚踝/指尖）；但这只覆盖「有骨架 FBX 的件」（树上仅 3 件），无骨架件这条路救不了。 | 现役 | 本机实跑（朝武芳乃/丛雨/常陆茉子 三件，Blender 5.2.3 + ARP AI 1.22） | 12-08 建；仅换关节来源、权重/动作未动 |
+| **合计** | 388 篇 | 现役 176 · 证据 210 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=388 -->
 <!-- /auto -->
 
 ## 按用途读
@@ -465,7 +467,7 @@
 - **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
 - **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
 - **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->377<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
+- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->389<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
 - **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
 - **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
 - **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
