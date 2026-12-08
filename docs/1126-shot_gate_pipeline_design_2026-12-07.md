@@ -956,3 +956,40 @@ values 新增 `iou_full`、`head_frac_cropped`；判级仍用 `iou`（身体）�
 
 **回归：** edge_diff 8/8、baseline_store 5/5、vrt_report 4/4、view_selfcheck 66/66、
 manifest 34/34、shot_base 25/25、precommit 通过。
+
+### 13.20 误报审计：C4 发型配件降级；其余工具的收敛结论（2026-12-08）
+
+**审计口径。** 取 15 个已知健康目录（3 个基线资产、芳乃/丛雨制服、权重变体、材质变体、gray/shots 原图），逐项看 C1–C6。
+结论：
+
+- C1：15/15 pass，无假红；4 个 fail 全在 `bound_c1_*`。
+- C2：15/15 pass；但只有 1 个可比基线（`pose_std_auto_w90`），仍不能算误报率。
+- C3：有 left 的 2 个健康样本全 pass（0.933/0.938）；5 个 fail 全是 `bound_c3_4/5/10/20px` 与 `inject_c3`。
+- C4：**8/15 健康资产假 fail**，全部是芳乃私服双马尾在 back 被拆成远端块（约 1141 px）。
+- C5：15/15 pass；9 个 fail 全在 `bound_c5_*`。
+- C6：14/15 pass；1 个假 fail `pose_std_congyu_uniform`（palette 0.75 但 mean_gated 8.76，J 0.42）。
+
+**C4 收敛。** 远端小块若起点落在主体 bbox 顶部 25% 内（`C4_HAIR_ZONE=0.25`）
+且 ≤5% 主体（`C4_HAIR_MAX_FRAC=0.05`），判为发型/配件，C4 降 `warn` 并 `escalate_under_strict=False`。
+真实散件仍 `fail`：`bound_c4_169px`、`bound_c4_729px`、`inject_c4`。
+效果：健康芳乃私服从 C4 fail 变 warn（`far 1141px` 仍记录在 values），全量 C4 fail 25 → 3。
+但 `shots_制服` 的 2927px 大块仍走原 `far_big` warn；C4 warn 全量 29，需要靠 baseline 白名单再收敛，
+否则 35 个 WARN 会稀释报告注意力。
+
+**C6 未动。** `mean_gated` 的 fail 线仍是 6.0；`pose_std_congyu_uniform` 仍 fail。
+这条是 C6 唯一健康假红，根因是「均值色混入材质构成」的已知盲区。建议把 mean-only 的 fail 上限压到
+warn（palette 仍是唯一 fail 主判据），但这会改已接受的 C6 语义，等拍板，不先斩后奏。
+
+**全量前后对比（有效 95 个目录）：**
+
+| 状态 | C4 降级前 | C4 降级后 |
+|---|---|---|
+| FAIL | 49 | 27 |
+| WARN | 12 | 35 |
+| PASS | 30 | 30 |
+| C4 fail | 25 | 3 |
+
+剩余 FAIL 全部是 `bound_*` / `inject_*` 合成反例 + `pose_std_congyu_uniform`；
+健康资产不再被 C4 硬拦。C4 现在是「发型配件 warn、真实散件 fail」，但 warn 仍偏多。
+
+**回归：** `test_view_selfcheck` 68/68，其余同 §13.19。
