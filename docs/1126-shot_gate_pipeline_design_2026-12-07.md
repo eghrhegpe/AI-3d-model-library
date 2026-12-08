@@ -1416,9 +1416,19 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   每格 `variant · view｜verdict`；不再把全量成员表塞进每页信息卡。
 - 独立族索引页：`reports/fixtures/families/family_index.png`，用 `sheet.py --mode panels`
   的 text card 生成 15 张家族卡，列全量成员与 verdict；新增 `card_w` / `card_h`
-  spec 字段，索引页 2810×2430，5 列×3 行压缩到 4 列×4 行。
+  spec 字段，索引页 2810×2030，4 列×4 行卡片（card_h 420）。
 - 覆盖：15 家族、73 变体、18 页族表；`family.json` 记录每族成员与 pages，
   `families_index.json` 记录 page_count / pages / page_size；
   单目录旧 `contact_sheet.png` 与 `selfcheck.json` 仍保留，不删。
 - 验证：`test_vrt_report 9/9`（新增长族 2 页尺寸与“info 不带 variants”断言）、
   `test_sheet 1/1`、`test_view_selfcheck 77/77`。
+
+
+### 13.47 页内信息卡补页码与页成员（2026-08）
+
+- 分页族表不再复用一张全局 info：`make_family_sheet()` 逐页写 `contact_index_pN.json`，
+  每页 info 增加 `page` 块；`draw_info()` 顶部显示 `PAGE x/y · n/total variants`，
+  底部显示 `THIS PAGE` 成员/verdict 和 `NEXT PAGE → contact_sheet_pN.png`。
+- 信息卡不再列全量成员（全量仍在 `family_index.png`）；页内只负责导航和本页证据。
+- 索引页同步压缩：`card_h` 420，`family_index.png` 从 2810×2430 降到 2810×2030。
+- 验证：`test_vrt_report 9/9`、`test_sheet 1/1`、`test_view_selfcheck 77/77`。
