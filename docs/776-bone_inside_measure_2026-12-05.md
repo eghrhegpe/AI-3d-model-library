@@ -101,6 +101,9 @@ blender -b upstream/DeepSeek_Reset_4K_Lite/.../DeepSeek_Reset_4K_Lite.blend \
 机读信息落在 `chain.shot_meta`（color/views/all_bones/joints/size/xray）。`--shot-all`
 需要同时给 `--bones`（链判词仍然只算这条链，全骨只影响画什么）。
 
+证据：`_rigcheck/reports/weights/deepseek_bone_overlay_2026-12-08/readout.json`
+（命令/朝向/耗时/链判词/彩像素比例/文件 sha256；PNG 按 `reports/.gitignore` 不入仓）。
+
 ## 六、下一步
 
 1. `--skin` 之外再加一档「相对骨长」的门限（手骨 70mm 与大腿 140mm 用同一个 2mm 不合理）；
