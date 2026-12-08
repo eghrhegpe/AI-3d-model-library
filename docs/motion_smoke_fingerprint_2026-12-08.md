@@ -144,3 +144,11 @@ T1 的准入链是「`checks.bindgate.motion_smoke.ran` → 允许 U3」，但 1
 4. **S6 也看最后一道**：有 `.glb` 不等于能出库。`glb_gate` FAIL 的件现在在「S6 交付」态亮红并给 `glbgate` 命令；原先只判「glb 缺失」。
 
 实测：`test_bind_gate` **43 项**、`test_rig_task` **34 项**、`test_manifest_selfcheck` 34/34；12 件阶段不变（S6 5 / U2 绑权 1 / U2 绑骨 6）。toollint 各项计数与上一轮一致，无新增。边界：旧的 `/tmp` 登记不追溯，只对新登记生效。
+
+## 十、复核五条边角（2026-12-08）
+
+1. **缓存与测试**：`rule_rev` 不再按 key 裸缓存，改按 `(path, mtime_ns, size)` 缓存——判据文件被改，键就变，缓存自动失效；`test_rule_rev` 新增「写 fake 判据 → 再断言」用例，不依赖调用方记得 `cache_clear()`。
+2. **旧账 `failed` 容错**：列表 / 字符串 / 缺失三态都处理；缺 `failed` 时判词退回「绑权门禁 FAIL」，不会渲染出「（未过项 ）」；字符串 `"G6"` 也不按字符拆成 `G/6`。两条断言在 `test_rig_task`。
+3. **落点口径收紧**：新增 `is_reports_under(rel, sub)`，`--register` 只认 `reports/bindgate/` 与 `_rigcheck/reports/bindgate/`；`docs/`、`assets/`、`/tmp` 一律拒。6 条纯函数用例在 `test_bind_gate`（含 `bindgate2` 不算 `bindgate/` 的边界）。
+4. **分块 sha 边界**：`sha256_of` 增加 `chunk_size` 参数；新增 `test_sha256_of` 8 项——空文件、恰好 1MB、1MB+1、块大小 1/7/4096/1MB 四种结果一致、`full=True` 等价、`short=12`、缺件返回 None。
+5. **上轮三条回归用例在案**：`test_rig_task` 的 5b「有动作 + 重刷权重 → 仍降 U2」、5c「绝对 vs 相对同一份 → 不降级」、5d「记录路径 ≠ 账主件 → 降 U2」、5e「rigcheck-dist 相对 → 仓根相对 归一化相等」，均在 34+2 项内。
