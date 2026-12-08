@@ -27,7 +27,7 @@
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据 | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->594<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->593<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -486,6 +486,7 @@
 | [`1192-white_model_scope_and_reads_2026-12-08.md`](../1192-white_model_scope_and_reads_2026-12-08.md) | 白模是「形体真相锚点」——它把材质、颜色、贴图噪声全部拿掉，只留轮廓、体积转折和受光。它**不撒谎**（同一件白模与贴图版轮廓差 5.8%），但它**回答不了** UV 拉伸、贴图色差、水密、壁厚、内部穿模——这些必须另走几何读数。… | 现役（分析 + 原型读数工具 `clayqa.py`） | 用户「白模工具好像也就让 AI 哦一下」+ 联网检索的行业口径（Morphic clay render 词条、Tenjisoft 生产流程、Sarah Clarity 的 pass 体系、Arkenyx 剪影测试、NeurIPS Cue3D 评价协议） | — |
 | [`1193-framing_rev_and_clay_readout_groups_2026-12-08.md`](../1193-framing_rev_and_clay_readout_groups_2026-12-08.md) | 按 critique 的顺序先做**版本标记与列注释**，再谈取景。做的过程中发现上一轮我自己报的「主体只占画幅 11%」是**面积占比**，而画高占比其实是 **86.9%**——取景没有病，病在指标口径。取景因此不动，但版本冻结和分组照做。 | 现役 | 用户 critique（取景先冻结版本、剪影图并列、校准前只进旁路、判词并列落地） | — |
 | [`1194-clay_calibration_no_symmetric_baseline_2026-12-08.md`](../1194-clay_calibration_no_symmetric_baseline_2026-12-08.md) | 全库找不到「T-pose + 无单侧饰物」的对称基准件——AI 角色几乎人人有单侧辫/侧马尾。所以镜像 IoU 永远无法校准成质量阈值；把它改用途为**同件版本回归量**（Δ<0.02）。这轮真正拿到的新读数是**剪影透光洞**：网格破洞在渲染上直接透光，这是白模能看见的少数真缺陷之一。 | 现役（`clayqa` 增 `silhouette.holes` / `hole_area_pct`；镜像 IoU 降级为回归量） | 用户 critique 第三条「先排查标准件」 | — |
+| [`1195-clay_hook_actual_state_2026-12-08.md`](../1195-clay_hook_actual_state_2026-12-08.md) | 去查了一眼现场——12 件交付 GLB 的**四视图帧全都在**（`reports/shots/<stem>/` 的 front/left/right/back，标准灰模），所以白模读数今天就能全量回填，不用等渲染。真正没有帧的是 deliver 那条链（它只有 GLB），因此钩子挂在 `run.py shots`。 | 现役（`run.py shots` 渲染完顺手写 `<stem>_clay.json`；已回填 12 份） | 用户「看看实际情况吧」 | — |
 | [`2026-12-08-bind_pipeline_hub.md`](../2026-12-08-bind_pipeline_hub.md) | 绑骨线唯一入口——流程只认 `792` 六阶段，量什么先查 `1031` 选尺子；本页只做分流与「现行口径 / 证据 / 未决 / 已作废」四件事，逐篇细节在 INDEX。 | 现役 | 收编 `792`（SOP）、`1031`（判据选择表）、`100`（autorig 决策）、`132`（权重闸）与本线 30+ 篇实测 | 2026-12-08 建（B2 收敛第二块；hair / W0 贴图 / 拆件壳三 hub 同日建） |
 | [`2026-12-08-docs_convergence_plan.md`](../2026-12-08-docs_convergence_plan.md) | 452 篇不是重复太多（一句话相似度 >0.75 的成对为 0），是**入口太多、分层太浅**：现役 227 篇里真正的现行口径被当日日志淹没。收敛做法是「教程层 → 主题 hub → 证据层」，不删文、不改证词。 | 现役 | 本机实测（本仓 2026-12-08 现状 + docs_lint / docs_meta / 引用计数脚本） | 2026-12-08 建；B1–B3 完成，B2 六条线 hub 全齐（B4 归维护窗口，见 §5） |
 | [`2026-12-08-external_mesh_qa_checkers.md`](../2026-12-08-external_mesh_qa_checkers.md) | 行业工具的判别力同样卡在"代理统计"的精度天花板上，真正的差距在落地形态——范围声明、CI/DCC 必经路径、warning 必须处置的闭环；本文把这些自陈边界与读数摘出来，作为 s3gate 改造的外部参照。 | 证据 | 2026-12-08 本机联网检索（npm / PyPI / arXiv / 官方文档 / 社区帖），链接逐条落表；名字对不上的三条单列 §五 | 2026-12-08 建；只做对照与算法索引，不改任何判据；未进 `_archive/INDEX.md`，索引待 `table --write` |
@@ -501,6 +502,6 @@
 | [`2026-12-08-w0_final.md`](../2026-12-08-w0_final.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷。**2026-12-08 修订：v2 图集非 hair-only，已作废；改用 v3（CPU 重采样，岛内容 54.2%）重跑 Check1 通过。W0 状态降级为「管线与几何通过、贴图语义有缺陷」。… | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
 | [`2026-12-08-w0_texture_gate_hub.md`](../2026-12-08-w0_texture_gate_hub.md) | W0「hair 独立图集」这条验收线的唯一入口：判据只有两条（mip4 gutter / 红对连续）、2K 结构性不合格的原因、重打包为何救不了、黑块真因是 UV active 层，结论档=4K conditional pass。 | 现役 | 汇总 `1134`–`1146` 与 `2026-12-08-w0_final`、`1141`；各篇原始读数仍以原文为准 | 2026-12-08 建（hub；线内新增文档就地补链） |
 | [`2026-12-08-white_model_intake_hub.md`](../2026-12-08-white_model_intake_hub.md) | 每条资产进门都走的这条线——契约五项在 `1137`、总判定在 `001` 与 `run.py s3gate`、朝向在 `172`/`184`、拓扑判据在 `709`/`712`；白模 `BLOCKED` 一律回生成端，不在下游打补丁。 | 现役 | 收编 `1137`（资产卫生契约五项）、`001`（闸门手册）、`222`（s3gate 三态与六瓶颈）、`172`/`184`/`223`（朝向与对照标定）、`709`/`712`（拓扑判据）、`129`/`759`（相对帧与首行判定） | 2026-12-08 建（B2 收敛第六块；拆件/贴图/绑骨/入库/查看器各有 hub，本条管 S1–S3 体检） |
-| **合计** | 489 篇 | 现役 255 · 证据 227 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=497 -->
+| **合计** | 490 篇 | 现役 255 · 证据 227 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=498 -->
 <!-- /auto -->
