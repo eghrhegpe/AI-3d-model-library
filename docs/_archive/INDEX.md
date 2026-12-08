@@ -27,7 +27,7 @@
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据 | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->529<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->531<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -465,6 +465,7 @@
 | [`1169-rig_provenance_audit_2026-12-08.md`](../1169-rig_provenance_audit_2026-12-08.md) | `head`/`neck` 是 Rigify 自己生成的控制骨（parent `MCH-ROT-head/neck`），不是外来骨——从 `stageA.blend` 重新 generate 同样出现。… | 现役 | — | — |
 | [`1170-hair_deadshell_fix_a3_2026-12-08.md`](../1170-hair_deadshell_fix_a3_2026-12-08.md) | `Body_hair` 补回丢失的 Armature modifier，1,551 个死组顶点迁到 `DEF-spine.006`，长发按 z 分三段（`DEF-spine.006` / `hair_01` / `hair_02`），袖口 420 顶点原权不动。`rig_audit` 判词回到 `OK`。 | 现役 | — | — |
 | [`1171-headbone_length_trial_2026-12-08.md`](../1171-headbone_length_trial_2026-12-08.md) | 把 metarig 的 `spine.006` tail 从 z 0.833 延到 0.900（骨长 34.9 mm → 101.8 mm），重新 `rigify_generate` 后，73 根 DEF 骨的 **head 位置最大偏差 0.00 mm**，… | 现役 | — | — |
+| [`1172-headtip_gate_2026-12-08.md`](../1172-headtip_gate_2026-12-08.md) | `smart_metarig.py` 在导入网格后、摆位前加一条断言——`head_tip.z` 低于网格顶超过 `--head-tip-tol`（默认 0.05 m）即拒跑。独角兽原关节被拦下 167 mm，修正后 gap 44.5 mm 正常出 metarig。 | 现役 | — | — |
 | [`2026-12-08-bind_pipeline_hub.md`](../2026-12-08-bind_pipeline_hub.md) | 绑骨线唯一入口——流程只认 `792` 六阶段，量什么先查 `1031` 选尺子；本页只做分流与「现行口径 / 证据 / 未决 / 已作废」四件事，逐篇细节在 INDEX。 | 现役 | 收编 `792`（SOP）、`1031`（判据选择表）、`100`（autorig 决策）、`132`（权重闸）与本线 30+ 篇实测 | 2026-12-08 建（B2 收敛第二块；hair / W0 贴图 / 拆件壳三 hub 同日建） |
 | [`2026-12-08-docs_convergence_plan.md`](../2026-12-08-docs_convergence_plan.md) | 452 篇不是重复太多（一句话相似度 >0.75 的成对为 0），是**入口太多、分层太浅**：现役 227 篇里真正的现行口径被当日日志淹没。收敛做法是「教程层 → 主题 hub → 证据层」，不删文、不改证词。 | 现役 | 本机实测（本仓 2026-12-08 现状 + docs_lint / docs_meta / 引用计数脚本） | 2026-12-08 建；B1–B3 完成，B2 六条线 hub 全齐（B4 归维护窗口，见 §5） |
 | [`2026-12-08-hair_a_prime_hub.md`](../2026-12-08-hair_a_prime_hub.md) | hair 从「贴图错配」到「独立图集 + 拆离 + head 重指 + CLI」这条线的唯一入口：现行口径 6 条、证据链 13 篇、未决项 5 条、已作废 4 条，按问题分流，不必再顺号读。 | 现役 | 汇总 `1146`–`1163` 与本机实跑（各篇原始读数仍以原文为准） | 2026-12-08 建（hub；线内新增文档就地补链，不再各写一份入口说明） |
@@ -478,6 +479,6 @@
 | [`2026-12-08-w0_final.md`](../2026-12-08-w0_final.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷。**2026-12-08 修订：v2 图集非 hair-only，已作废；改用 v3（CPU 重采样，岛内容 54.2%）重跑 Check1 通过。W0 状态降级为「管线与几何通过、贴图语义有缺陷」。… | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
 | [`2026-12-08-w0_texture_gate_hub.md`](../2026-12-08-w0_texture_gate_hub.md) | W0「hair 独立图集」这条验收线的唯一入口：判据只有两条（mip4 gutter / 红对连续）、2K 结构性不合格的原因、重打包为何救不了、黑块真因是 UV active 层，结论档=4K conditional pass。 | 现役 | 汇总 `1134`–`1146` 与 `2026-12-08-w0_final`、`1141`；各篇原始读数仍以原文为准 | 2026-12-08 建（hub；线内新增文档就地补链） |
 | [`2026-12-08-white_model_intake_hub.md`](../2026-12-08-white_model_intake_hub.md) | 每条资产进门都走的这条线——契约五项在 `1137`、总判定在 `001` 与 `run.py s3gate`、朝向在 `172`/`184`、拓扑判据在 `709`/`712`；白模 `BLOCKED` 一律回生成端，不在下游打补丁。 | 现役 | 收编 `1137`（资产卫生契约五项）、`001`（闸门手册）、`222`（s3gate 三态与六瓶颈）、`172`/`184`/`223`（朝向与对照标定）、`709`/`712`（拓扑判据）、`129`/`759`（相对帧与首行判定） | 2026-12-08 建（B2 收敛第六块；拆件/贴图/绑骨/入库/查看器各有 hub，本条管 S1–S3 体检） |
-| **合计** | 466 篇 | 现役 240 · 证据 224 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=471 -->
+| **合计** | 467 篇 | 现役 241 · 证据 224 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=472 -->
 <!-- /auto -->
