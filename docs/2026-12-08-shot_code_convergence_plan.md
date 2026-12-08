@@ -513,3 +513,19 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 **best_shift 分类输出**：`shift_kind ∈ {none, translated, residual}`——残差≈0 是确定性平移（换渲染器版本后第一个报警的就是它），残差仍明显则更像亚像素/版本差；两者都 FAIL（宁严勿松），但读的时候不用再看数字。
 
 测试：`test_shot_contract` **20/20**（新增 legacy 30 次 covered=0、旧行自称 covered 但无路径证据 → provisional、record_hit legacy 行不得标 covered），`test_shot_pixgate` 6/6。
+
+### 14.6 口径自证脚本（把人工推理换成机械枚举）
+
+同一列（`covered`）两次出现「定义 ≠ 想证明的事实」，说明靠人读文档拦不住。`hits_audit.py` 把这条链路全部枚举成五项断言：
+
+| # | 断言 | 违背时的后果 |
+|---|---|---|
+| A1 | `shot_spec_hits.jsonl` 只允许在 `shot.py` 出现 | 旁路写入 / 旁路读，口径分裂 |
+| A2 | 每个 `record_hit(` 调用点必须显式传 `rendered_by` | 漏传 = 默认自称 covered，legacy 又灌满 |
+| A3 | `hits_summary` 必须读 `rendered_by` | 回到「信任行内自称」 |
+| A4 | 台账里 `covered=true` 且 `rendered_by≠spec` → FAIL | 已有脏行没被发现 |
+| A5 | 空 `rendered_by` 旧行允许存在，但打印 provisional 数量 | 假装干净 |
+
+首跑输出正好把三处漏洞列全：写入口 5 个（`run.py:1537` legacy、`shot.py:123` spec 渲染、`shot.py:210` query、两处测试），台账 5 行全空路径。**它同时抓到了我自己的一次探针污染**（一条 `outdir` 为空的 legacy 行：手工验证 `covered` 时忘了设 `RIGCHECK_SPEC_HITS`），已清掉——这正是「脚本比人可靠」的现场证据。
+
+脚本已进回归：`test_shot_contract` 里 `HitsAudit.test_audit_script_passes` 直接跑它，非 0 即失败。**以后新增任何记账字段，先加一条 A 断言，再加代码。**
