@@ -375,3 +375,24 @@ gates: [blank, crop, selfcheck]
 2. `test_spec_budget_and_size`：`shading` ∈ {gray, material}、`size ≤ 1024`（spec 不许悄悄变大图吃预算）。
 
 **下一步（仍属 T6）**：`run.py cmd_shots` 的入口改为「先查 spec 命中、未命中才落旧脚本」，这样旧链的**调用次数**能被计数——退役需要的是「调用次数归零」这个读数，不是「代码写得更整齐」。
+
+### 14.1 旧链退役的「可数读数」：`cover` + `shot_spec_hits.jsonl`
+
+**问题**：上一节证明了「四向有人接管」，但接管率是**代码事实**，不是**运行事实**。旧脚本哪天不再被调用，靠读代码是读不出来的——T1 已经栽过一次（16 个「看起来没引用」的工具，全都有台账/文档/测试在拉着）。
+
+**做法**（`32643d5`）：老链一行不改，渲完记一行账。
+
+- `shot.py cover --source <路径>`：按 spec 的 `source` **精确匹配**（源文件不同就不是同一件活，不做文件名相似度匹配），命中 `COVERED` 退 0，未命中 `BARE` 退 3；
+- `shot.py record_hit()` 追加写 `reports/shot_spec_hits.jsonl`：一行 = 一次调用（`ts/source/mode/outdir/tag/covered/specs/views`），路径可用 `RIGCHECK_SPEC_HITS` 覆盖以便测试；
+- `run.py cmd_shots` 在 legacy 渲染后调它，打 `SPEC_COVERED` / `SPEC_BARE`；**记账失败只打 `SPEC_HIT_SKIP`，不挡渲染**（记账不许成为新的失败点）。
+
+**现测读数**（两份 spec 落地后第一次真实跑）：
+
+```
+SPEC_COVERED congyu_school_v4.glb specs=['four_view_gray', 'three_view_gray']
+SELFCHECK → /tmp/rs_shots/selfcheck.json       # 老链与自洽闸都照常
+```
+
+**新增契约（11/11 绿）**：① 按源路径精确匹配，换源文件必须不命中；② **每次调用各留一行**（合并/覆盖就是假读数）；③ 入口税只管 `render` verb，`render` 必填仍是 `['asset']` 且不含 `spec`——`cover`/`selftest` 是记账与自检，不是截图入口（为这条专门改了 `selftest` 的打印，否则它会把自己也当入口报 FAIL）。
+
+**退役判据（下一批按这个执行）**：某旧脚本可删 = `shot_spec_hits.jsonl` 里该 `tag` 的 `covered` 行**连续 N 次为真**（N≥20，覆盖至少两种资产）+ 该脚本自身入口在 `土`/台账里被摘掉 + 无测试直接 import 它。三个条件缺一不可，缺的那条会像 T1 一样让「删死件」变成「删活件」。
