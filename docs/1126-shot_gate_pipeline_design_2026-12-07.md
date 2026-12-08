@@ -1082,3 +1082,17 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `pass 无断体、无远端碎屑`；新增块仍 fail（单测）。
 - 受控基线 tag 更新为 `baseline-approved-c2-2026-12-08-r2`（新增签名，不改边缘数据）。
 - 局限：白名单签名是 bbox/中心/面积，强形变/换装后需重新审批；仍不能区分“同位置的新缺陷”。
+
+### 13.25 2×2 evidence contact sheet 与 C6 色板（2026-12-08）
+
+- `shot_turnaround` 仍输出 4 单视图 + 3 宫格；新增 `vrt_report.make_contact_sheet()`：
+  按 front/left/right/back 拼 2×2，每格标注 `view · 该视图的 fail/warn cause`；
+  不依赖 Blender 字体，纯 PIL，输出 `reports/vrt/<outdir>/contact_sheet.png`。
+- `make_palette_panel()`：C6 出图降级方案，按视图列 top 6 量化色 + 占比（按占比排序，
+  4bit 桶中心 RGB），输出 `palette_panel.png`。
+- `run.py shots` 自动生成 contact sheet；C6 fail/warn 时同时生成 palette panel，
+  `selfcheck.json` 写 `contact_sheet_path` / `color_report_path`；
+  `manifest.selfcheck_block()` 同步 `contact_sheet` / `color_report`。
+- 实测 `pose_std_left1024`：contact 四格齐全（front/left/right/back），
+  C6 色板 top 色与渲染主色一致。
+- 回归：view_selfcheck 73/73、vrt_report 5/5、manifest 37/37，preflight 全绿。
