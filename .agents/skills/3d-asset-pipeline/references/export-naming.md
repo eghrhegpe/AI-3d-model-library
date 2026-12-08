@@ -36,6 +36,8 @@ UV 件与贴图件都用这一张卡，不重复写两份。
 2. **`贴图生成（2K）` = 只有底色；`贴图生成（2Kpbr）` = baseColor+metalRough+normal(+emissive/AO)**。档位数字必须出现，无后缀的 `贴图生成/` 属历史遗留，不再新增。
 3. **同一 outfit 内只许一种范式**：有分件就用 `<部件>/`（全身 / 头 / 下身），没分件就平铺；UV 件要么统一进 `智能UV/`，要么统一与素模同层用 `-uv` 后缀，不许一条线两种。
 
+**改目录名要同步的账**：`_provenance.json`（character 级 + asset 级）、`_selection.json`、`*_parts.json`（**文件名里也内嵌了路径串，改了要连文件一起改名**）、`status.json`（别手改，跑 `run.py status` 重刷，它只重算不写资产）。`_rigcheck/` 在 `.gitignore:14` 里，账本不进 git，同步只在本地生效——换机器/换副本就得重跑 `status`，别假设账本跟着文件走。
+
 > 2026-12-08 实修：甜品店服曾把 2K 贴图落在服装根下 `贴图生成（tripo3d-p2）/全身/`，与 `生成源（tripo3d-p2）/贴图生成（tripo3d-p2）/` 同名不同级，genintake 的目录派生路径一改就断。已移入 `生成源（tripo3d-p2）/贴图生成（2K）/全身/`，同步 `_provenance.json`(2)、`说明.md`(3)、`S5贴图观感.json`(2)、shots/viewcompare manifest(16)、variants 记录(2)。
 
 ## 改名必须同步四处（否则贴图断链）
@@ -70,3 +72,5 @@ UV 件与贴图件都用这一张卡，不重复写两份。
 - 四处引用同步，旧名残留 = 0；
 - 改名前后的 `glb_uv_peek` / `glb_texture_peek` 读数一致；
 - 归档路径写进资产 `说明.md` 与 `asset.json.files`。
+
+> 2026-12-08 第二批：`甜品店服/生成源（tripo3d-p2）/贴图生成（tripo3d-p2）` → `贴图生成（2Kpbr）`（实为 2K 四件套，MTL 有 map_Kd/map_Pr/map_Pm/normal，8 张 2048、引用 14 处 jpg 缺失 0）。连带改 character `_provenance`(3)、`_selection`(4)、两个 `_parts.json`（含文件名）、`run.py status` 重刷（diff 只落在鞍马小春，其余资产零变动）。
