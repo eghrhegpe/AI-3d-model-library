@@ -38,3 +38,34 @@
 ## 5 结论
 视觉工具不缺数量，缺的是**出图后的自动判据**。这轮把「空图」这一格补上了，
 剩下三格（裁边、批量、manifest）继续按「先加断言、再谈抽象」的顺序补。
+
+## 6 补第二格：裁边检测（assert_framed）
+
+空图守门只答「有没有东西」，不答「东西画全了没有」。加 `foreground_mask / framed / assert_framed`：
+
+- `foreground_mask(arr)`：同一套「外圈中位色」判前景，返回布尔图；
+- `framed(arr)`：给外接框 `x0..x1 / y0..y1`、`touch` 列表（距边 ≤2px 即算触边）、`fill`；
+- `assert_framed(arr)`：先判空图，再判触边，两条错因分开报。
+
+真机实证（私服合并体、同一相机，只改 `ortho_scale`）：
+
+| 取景 | 外接框 | touch | 结果 |
+|---|---|---|---|
+| 正常 ×1.06 | x 3..196 / 200，y 9..271 / 280 | `[]` | PASS，fill 27.3% |
+| 故意 ×0.72 | x 0..199，y 0..279 | left/right/top/bottom | 抛 `疑似裁边：主体触及 left/right/top/bottom 边` |
+
+证据图 `_rigcheck/.work/trials/fanai_face_fixture/shot_util_crop_guard.png`。
+
+## 7 事故：测试文件从来没有被执行过（假绿）
+
+补测试时顺手核对 runner，发现 `run.py` 对 `test_*.py` 是**直接执行取 rc**，而
+`test_shot_util.py` / `test_hair_cut.py` 两个文件都**没有 `__main__` 收集器**——
+`python3 test_xxx.py` 导入即退出，rc 恒 0，结果永远是「✓」。
+
+也就是说：1163 里「7 条测试全通过」这条记录，当时并没有真的跑过断言，只是空转 rc=0。
+这次补上收集器后重跑，两条文件真绿（`test_shot_util` 9/9、`test_hair_cut` 7/7，rc=0），
+所以**结论没错，但过程证据是假的**——必须记下来，因为它和「面集为权威」是同一类问题：
+口径写在注释里、执行入口却是空的。
+
+修法（已落地）：两个文件尾部统一加收集器，逐个函数跑、失败打 traceback、`sys.exit(1 if bad)`。
+新增断言：空图判空、居中方块无 touch、贴边方块必须报裁边、纯背景必须报空图不误报裁边。
