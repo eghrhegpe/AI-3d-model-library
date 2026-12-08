@@ -51,46 +51,70 @@
 全部证据文档的「是什么 / 服役 / 来源 / 状态」全量表在 [`_archive/INDEX.md`](_archive/INDEX.md)——按需查，不进必读路径。
 本页只留进门顺序、按用途读与收录规则；必读 12 篇在 [`../ACTIVE.md`](../ACTIVE.md)。
 
-## 按用途读
+## 按用途读（2026-12-08 收敛：按线 + 按问题，逐篇清单见 INDEX）（2026-12-08 收敛：按线 + 按问题，逐篇清单见 INDEX）
 
-- **进门这份资产该长什么样 / 现在处于流程哪一步、下一步是什么** → `002-ASSET_STANDARD.md` + `003-PIPELINE.md`（S0–S6 状态机）；**建全新角色骨架（别手搓 mkdir）** → `run.py new-asset X`（`142` E6，viewer F10）
-- **要进引擎/VRM 复用现成动画还缺什么** → `002-ASSET_STANDARD.md` §十（DEF-* 中间件 → 最终产物五步缺口清单，2026-11-28 定调暂不动手）
-- **生成侧：文件怎么被 AI 搓出来的 / 拿回来先做什么** → `004-GEN_SIDE_NOTES.md` + `006-AI_PIPELINE_NOTES.md` + `005-VRM_TUTORIAL_PIPELINE.md`；**生成件处理口径总纲（白模定位/四边面/拆件贴图形态/件→骨绑定分路）** → `119-route_generation_part_policy_2026-11-29.md`（结论全部挂 113–118 实跑证据）；**拿回来一批 zip/变体怎么登记进门（一条命令）** → `705-genintake_batch_registration_2026-12-01.md`（`run.py genintake`）；**部件拆分与拆完绑定怎么定（拆的两路理由/贴图单图集/件-骨域四路绑定/长壳三件套/跨壳粘连/过时口径核对）** → `1003-part_split_bind_guide_2026-12-02.md`
-- **想换一条「无 UV、零积分、代码生成」的产线（体素/Q 版）/ 想知道体素件为什么过不了形变闸门** → `108-voxel-chibi-route_2026-11-28.md`（实跑数字 + 7 仓库验活 + 三个坑）；**想给已有资产减面降档 / 存量网面体素化** → `109-voxelize_existing_2026-11-28.md`（5 档全 PASS，3 cm 档 89 KB / 2,218 面，两个硬前提 + 四个坑）；**参考图提示词抄哪份、手办图那套该不该用**（生成网格 vs 投影贴图两条口径）→ `107-genref_prompts_2026-11-28.md`
-- **柳下书 VRM 教程逐集细看（论文级长文档，15 篇）/ 面数预算怎么定 / 出 VRM 皮套走哪 10 步** → `vrm-tutorial/00-总纲-面数预算与全流程.md`（入口，含面数预算专章+全流程拓扑+逐集「能搬什么」）；逐集手法速查回 `005-VRM_TUTORIAL_PIPELINE.md`
-- **布线选型：四边面 vs 三角面 vs 智能拓扑 / 智能拓扑能不能跳过重拓扑** → `009-topology-wireframe.md`（2026 面数分流表）；**拆件加速：按 UV 岛选块（拆头发 15min→1min）** → `403-tripo-rework-ledger.md` §4（UV 岛并查集算法 + bmesh 复刻，已接进 image-to-3d skill 183 行）；**Tripo 角色值不值得跑 / 返工账** → `403-tripo-rework-ledger.md` §1（实战：Tripo 贴图一坨、SP+ARP 权重还得搓、最后买可商用）
-- **要照「虚幻茅场 / openagi」那套跑（爬虫→生成→拆件→贴图→动画→UE）** → `010`–`014`（五篇，全部由 B 站字幕整理，逐句原话 + ASR 勘误都标了）；**UV 岛并查集算法实现**看 `403-tripo-rework-ledger.md` §4，**仓库 docs/ 实测结论**看 `006-AI_PIPELINE_NOTES.md` §五；**这五篇怎么落进流程**（哪个阶段翻哪一节、什么条件下才准用）→ `003-PIPELINE.md`「教程 → 阶段分发表」；**他的视图工坊真跑起来值不值**（本地起页面 + 丛雨 945 岛实测：多视图/深度/遮罩可用、回投 52% 塌）→ `106-view_workshop_trial_2026-11-28.md`
-- **看 yuuki64 小克那篇 VRChat 教程到底能抄多少** → `015`（原文完整落档，不背书判据）+ `006` 第六条（能搬三条 / 存疑四条，全挂证据）。**不进 `003` 分发表**：它没有新数值判据；结构图 + PS 蒙版对齐那两条搬进 `405`/`106`，Tripo 分件贴图那步先数 UV 岛再决定。
-- **智能网格（quad remesh）OBJ 进门** → `400-honami_obj_health_2026-11-28.md`（另见 `600-luhua_obj_health_2026-11-28.md` 的独立复现）；**单图 PBR 路径进门**（obj_peek 三数全 0 免焊）→ `500-koharu_rigify_delivery_2026-11-28.md` §一
-- **立绘重出参考图喂生成端补缺件（手指/发丝/眼窝）** → `502-koharu_refit_aposeless_2026-11-28.md`（提示词两坑 + 新旧顶点对比 + 拓扑变了必须重绑）
-- **零 UV 单网格先走 S4a 网页 Smart UV（Save → 导出 UV-only GLB/OBJ → `uv_peek`/`glb_uv_peek` 过闸）再 S5a 贴图；拆分件直接 S5a** → 3d-asset-pipeline skill 的 `s4a-smart-uv` / `s5a-texture-first` / `docs/730`；**S5 历史本地取色证据**（岛>200 禁的是采样型取色）→ `404`（反投实测）+ `405`（手办图输入）+ `104`（零 UV 底色烘焙）+ `602`（芦花五版对照）；数岛命令 `uv_peek.py x.obj` / `glb_uv_peek.py x.glb`。
-- **判断某个形变超线是绑定问题还是动作问题** → `103` §形变归因（三探针 + 折算标签 + 实测：idle 全安全 / afraid-angry 才崩）；**先查有没有现成做法（指标撞在哪、折算为什么不建议继续投入、临界角怎么用、现成工具能不能替）** → `123-deform_attribution_prior_art_2026-11-29.md`
-- **要不要上 autorig / ARP / Rigify** → `100-AUTORIG_TRIALS.md`；绑不动时先看 `200-ch_congyu_refit_trials.md`
-- **Rigify metarig 怎么摆不炸（5.2 骨名 / connect chain / 关节反推）** → `500-koharu_rigify_delivery_2026-11-28.md` §二三；**抄模板前量本件轴向（VAST 件每件朝向不同）** → `201-congyu_rigify_redo_2026-11-28.md` §一
-- **给 Rigify 骨架打动作键 / 存量 animated.glb 播起来不动** → `102-matsuri_anim_ikfk_2026-11-28.md`（IK_FK=1.0 + GLB 轨道 span 验真）；**动画在引擎里播起来到底真不真（观感验证 + headless 渲帧两坑）** → `402-fangnai_walk_dynamic_2026-11-28.md`
-- **heat 全零 / 二级链骨在 GLB 里断成根关节 / neutral_bone** → `601-luhua_rig_2026-11-28.md`（`_rigcheck/rig_fixup.py` 四件套）；**链密度怎么调、参数扫描怎么跑** → 同文档 §方法设计+两轮实测（`sweep_driver.py` 脚手架在资产 `.work/`）
-- **heat 部分顶点拿不到权重 / .blend 判 BLOCKED 但 GLB 看着没事** → `201-congyu_rigify_redo_2026-11-28.md` §三（最近骨补权已内联 `.work/rig_congyu_v3.py`，脚本已随工作区清仓；v2 独立脚本 `fix_weights_v2.py` 是错轴版留档）
-- **出门前用数字证明没坏** → `001-RIGCHECK.md`（判据、五条检测、`.blend` vs GLB 的坑）+ `_rigcheck/reports/*.json`（读数）
-- **判断某个测试该放 L0/L1/L2 哪一级、结论该写 pass / conditional / untested / na / fail** → `1157-tiered_test_conclusion_rationale_2026-12-08.md`（分级测试结论选型表：每级保证什么、边界交给谁、正向表述模板）
-- **同一个词不知道指哪个（交付指针 vs 阶段指针、两个台账、峰值 vs 撕边最多、五种新鲜度）** → `017-GLOSSARY.md`（规范词 + 别名映射，附全仓实测次数与复算命令；历史文档里的别名不批量替换）
-- **不知道该用哪个 `_rigcheck` 工具** → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->500<!--/auto--> 个工具五层分流全景表：编排/秒检/探针/渲染/存档）
-- **要一张「这套产线现在做不到 / 做不干净 / 挂着没做」的总账（含按杠杆排序）** → `1005-project_limitations_census_2026-12-02.md`
-- **要一张「产线在认出/认对资产上认错过什么」的缺口总账（进门归属/变体选版/指针台账/朝向判据/读数归属，含台账识别类挂起清单）** → `1006-asset_identification_gaps_2026-12-02.md`
-- **要向人指出「哪里坏了」（超线边/接缝在模型哪个位置、绑了哪根骨）** → `105-defect_viewer_2026-11-28.md`（defect_export 三条命令 + three 叠加页，缺陷审查开 X 光）
-- **要改查看器/控制台布局，或问「为什么打开先见全库、白模该看哪页」** → `141-viewer2_stage_console_2026-11-29.md`（阶段页面与红线原则）+ `142-viewer2_impl_plan_2026-11-29.md`（施工记录与 R13 补记）；**当前启动、完整 API 契约与剩余边界** → `105-defect_viewer_2026-11-28.md`；**改前后端契约/读数匹配/探针挑选** → `146-viewer-codedesign_fix_2026-11-30.md`（R13 落地证据）；**变体页四版同看/全版矩阵/白模专用面板** → `155-variant_workspace_redesign_2026-11-30.md`（C→A→B 三条质疑的根治）；**纯 GLB 生成源怎么进变体页/3D 诊断** → `704-GLB_variant_check_2026-12-01.md`（GLB 读取与跨源过滤）；**改封面/各阶段渲染落点/renders 清单** → `158-render_landing_single_source_2026-11-30.md`（一阶段一域 + 单一事实源，封面 3D 主图 + 立绘角标）；**多服装/多生成源串显示、身份维度** → `159-asset_dimensions_outfit_generation_2026-11-30.md`（三层归属 + 两级选择器，台账不炸）；**顶栏/标题行看不见当前服饰、不知道在看哪套衣服** → `197-topbar_outfit_always_visible_2026-12-01.md`（顶栏常驻服装徽标 + 双入口同源，单套也显示）；**多服饰单一事实源稳不稳、哪些预览器自己判服装** → `198-single_source_of_truth_outfit_audit_2026-12-01.md`（渲染器不判服装，断链在派生层；补写 primary_outfit + source 标记）；**阶段轴刷「阶段已解锁」、顺序和 skill 阶段码对不上** → `202-stage_axis_unlock_text_2026-12-01.md`（三套阶段定义归一到 skill 决策表 S0–S6，解锁后说这一步能做什么；权威是 skill 不是 docs/018 七站）；**S3.5 UV 页要不要重构/重排编号、UV 检查是不是只是数字** → `204-s35_bridge_check_2026-12-01.md`（skill 硬规矩不重排编号；三问块是 S5 判据不推翻，补 S3.5 桥接检查 6 项 + 权威源落读数）；**形变页信息叠太多 / 状态写三遍 / 服装在页头 / 「来自 X 不是指针件 X」自相矛盾黄条** → `199-topbar_context_single_source_2026-12-01.md`（顶栏资产上下文单一化 + 判定认读数内部 src_name 而非 json 文件名，只做减法）；**分件为何不再单开阶段入口 / 变体页第五 tab** → `161-parts_tab_merge_2026-11-30.md`（选择态合一 + 深链兼容）；**白模 3D 该诊断什么 / 判据分色 / 点件看判据** → `162-white_model_diagnosis_modes_2026-11-30.md`（五种单选 + 动态指导栏）；**形变页看不懂怎么操作 / 三个 tab 各答什么 / 读数是谁的** → `163-defect_pane_tabs_2026-11-30.md`（概览先落地 + 数据源分组 + 归属黄条）；**tab 要不要塞标题行 / shadow 隔离能不能借 / tab 按能力显隐** → `164-variant_tabs_config_gate_2026-11-30.md`（配置驱动 + 门控 + 横滚，不引 shadow）；**还有啥检查该进 tab / UV 最糊岛在哪怎么办** → `165-uv_hot_spots_2026-11-30.md`（热区身高带投影 + 镜像体检为何放弃）；**UV 页三问各自值不值得看 / 某资产为什么进不去 UV 页 / 热区与分色图谁说了算** → `195-uv_panel_utility_2026-12-01.md`（16 份读数的判别力普查 + 门禁认读数不认阶段）；**锐评台账怎么核销（哪条先做、结清留痕、销账命令）** → `196-critique_viewer_arch_2026-12-01.md`（销账队列视图 + schema 2 留痕，界面只读）；**变体页为何只给表、哪版更好还要问 AI** → `1000-viewer_baseline_chart_2026-12-01.md`（探针落盘候选基准版 + GUI 图表，只画不判）；**检查器这一页还有没有用 / 阶段进度为什么重复四处** → `203-inspector_removal_stage_consolidation_2026-12-01.md`（检查器 100% 复读别处读数 → 整个删除；阶段进度收敛到顶栏看+左栏导航）；**更高效的查重手段 / 同一个文件存了好几份 / 哪份该留 / 文档结论是不是养了两处** → `1002-unified_dedup_2026-12-01.md`（一条 `run.py dedup` 看全三层，A/B/C/D 分级去留，只读不删；docdup 短语层剔除无中文噪声）；**刷新不统一 / 切页切服装后 AI 快照是旧的 / ⟳ 在锐评页点了没反应 / 换资产后拾取件或 UV 热区串到新件** → `208-refresh_uniformity_state_guard_2026-12-01.md`（选择态归属守卫 + emitStateHook 单点汇聚 + 快照补 outfit/gen + critData 随缓存一起失效；扩大搜索续获：服务端 _DIRS/_INTAKE 派生缓存同族失效、index.html 旧阶段码残留、面骨比档位判据双源收进 toollint 六项镜像闸）；**顶栏看「校服」但参考图页显示「默认」那套 / 问前后端职责是否清晰 / 担心事实源在传递过程分裂** → `209-front_back_source_of_truth_chain_2026-12-01.md`（传递链逐跳对拍 + 三处同口径 + 静态闸）；**处置排序不对 / UV 热区身高带标签对不上档位 / 问前端有没有自己算判据** → `211-duty_boundary_judgment_tables_2026-12-01.md`（权重从 FLAG_SPEC.rank 派生 + 身高带三处收敛成单源）；**镜像闸全绿却仍有手抄 / 想给前端加个判据常量** → `213-contract_export_blindspot_2026-12-01.md`（先导出再 import：契约 8→12 项 + 守卫改名字形状与值锁，含反证自测）；**reports 占盘 1.4GB / 帧序列能不能删 / 试验大件放哪 / 子代理报的体积数能信吗** → `214-reports_disk_cleanup_2026-12-02.md`（删零引用 .blend1 + 只删已合成的 5 组帧 + 417MB 迁 legacy，附三条读数证伪）；**公共脚本重跑能不能复现交付件 / 文档里还有多少过时指针 / 死哈希怎么处理** → `215-stale_pointer_switch_2026-12-02.md`（悬空引用 11→0 + 9/9 对拍复验 + 「退役」结论被自己证伪的经过）；**读数里的件路径能不能换机用 / 迁移会不会打脏 mtime 判据** → `217-readout_path_relative_2026-12-02.md`（writer 全量相对化 + `resolve()` 对偶 + 存量 519 处迁移 + 规则 13 闸）；**带贴图件焊接会不会清材质 / 交付 GLB 全白锅在哪** → `1004-redo_weld_textured_input_2026-12-02.md`（65 行只删空槽，清材质在 finale 单图集回接；110 Icosphere 崩溃已修+双输入复跑数）；**图生 3D 后工作区为何炸 / reports 根级还能不能散着放 / dedup 为何慢 / 路径闸报 0 可信吗** → `218-reports_root_freeze_and_dedup_speedup_2026-12-02.md`（根级 328 件冻结进规则 14；引用扫描组合正则提速；规则 13 双漏检证伪）；**什么证据配进 git / reports 又胖了怎么办** → `219-reports_ledger_vs_dump_2026-12-02.md`（账/料总则：唯一存放处进库、可重跑 dump 出库；跟踪集 262.9→9.0MB，例外点名 R5-F1）；**工具仓代码是不是设计过度 / 交付判据为什么吃 stdout / 那批测试有人跑吗** → `220-code_design_audit_2026-12-02.md`（静态水位 + 三条落地 + 两条自我证伪）；**新写浏览器验证脚本样板抄哪份 / 13 份 check 为何各带一份 Edge+CDP 样板 / 文档说差异只有 timeout 够不够** → `221-cdp_harness_extraction_2026-12-02.md`（`cdp_harness.py` 单源 + 差异实为五轴 + 四处数据侧漂移的旧件对照法）
-- **查看器审计不要整树展开**：先读 `docs/105` 当前契约与 `docs/146` 的改前/改后证据，再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；大源码交给子代理回传结论与定位，主代理只复核关键链。
-- **改 `_rigcheck` 工具代码前先翻债务台账**：`docs/147`（Python 工具链审计：P1×5 + A/B/C 档优化项排序，worst_edges/anim_rot_probe/gate 护栏/manifest checks 保全/目录名校验五处正确性缺口）；改前端先看 `docs/160`。
-- **多服饰交付/旁套读数/版本链归属** → `1001-multi_outfit_delivery_schema_2026-12-01.md`（`files.outfits`、`deliver --outfit`、`primary_outfit`）
-- **服装目录名跟官方对不上 / 设定集里叫什么、我们目录叫什么** → `1010-outfit_naming_official_vs_guess_2026-12-05.md`（六角色逐件对照 + 每个资产 `设定集/服装对照.md` + P1 改名工作单）
-- **改名之后还缺什么 / 哪些素材没建模 / 哪些资产没台账** → `1011-asset_library_gaps_2026-12-05.md`（素材缺口 + 台账缺口 + P1.5/P2 建议）
-- **战舰少女-独角兽交付件丢了怎么重出 / p2 线从头跑** → `1012-unicorn_rebind_p2_runbook_2026-12-05.md`（认源读数 + Windows 逐条命令 + 判据 + 台账回写）
-- **重出时 stageA 的关节从哪来 / 想用开源自动绑骨顶掉 ARP AI** → `1013-autorig_unirig_skintokens_eval_2026-12-05.md`（UniRig 与 SkinTokens 的体积/显存门槛、Demo 配额实测、Windows 命令、只取骨架的接法）
-- **接手资产先看现状（阶段/版本链/known_limits/该读什么/.work 有什么）** → `python _rigcheck\run.py brief . --asset X`；**观感裁定/交付验收要每次一样的图** → `python _rigcheck\run.py shots --glb x.glb`（用法与渲染坑都见 `110`）
-- **拿到一个「生成端直出贴图」的分件三角面件，想知道能不能直接交付/能不能绑** → `700-lian_triangle_pipeline_review_2026-11-28.md`（拆分是否无损、贴图是否绕过岛数闸门、开洞/浮空件怎么判、**朝向必须先量**）；**已绑交付件想消除 103 碎图 draw call（货架打包成单图集、不重画不重采样糊点）** → `702-lian_atlas_delivery_2026-11-29.md`（Blender 5.2 四坑 + 与 v1 逐毫对照）
-- **生成件绑骨前预检会不会撞墙（面数/面骨比/焊接/UV/材质）** → `python _rigcheck\run.py rigfit x.obj|x.glb`；**两版生成件改了什么** → `objdiff a.obj b.obj`；**多变体逐件体检数字（件清单/健康/高度带/可疑件）** → `part_peek.py x.obj`（`--compare` 出两版 Δ）；**逐件纯色可视化（件切分/跨件错位一眼看）** → `part_color.py`（Blender 渲）；**docs 引用悬空/忘挂索引** → `docslint .`（判据与误报教训见 `111`，part_peek/color 与 §五登记规范见 `119`）
-- **要不要换工具/换格式** → `101-vrmify_contrast_2026-11-27.md`、`006-AI_PIPELINE_NOTES.md` 的待验清单
-- **看到模之屋/群里的插件：有没有 git 源、能不能钉版本** → `144-plugin_repos_survey_2026-11-30.md`（分流表 + `git ls-remote` 实测 + 落盘纪律）；**这功能是什么机制、该不该搬** → `145-plugin_concepts_2026-11-30.md`（概念台账 + 抖骨/材质传递两条待验）
-- **要库存动画（afraid / angry / agree 等 Tripo 库存 clip）** → `_animlib/catalog.md`（索引进库；`clips/` 与 `src/` 里的动画字节与 FBX/GLB 源是**本机本地、不可再生**，换机/重装前先确认整个目录还在盘）；用法与读数见 `131`，提取/应用见 `_rigcheck/animlib_extract.py` / `animlib_apply.py`
+> 收敛口径：本页只留**入口**（hub / SOP / 判据）。某一篇具体证据的「是什么」去
+> [`_archive/INDEX.md`](_archive/INDEX.md) 按关键词查——那里每篇一行，不要再往本页抄一遍。
+
+### 按线读（主题 hub，先看这个）
+
+- **hair / A′ 图集 / 拆离 / 头跟随 / CLI** → [`2026-12-08-hair_a_prime_hub.md`](2026-12-08-hair_a_prime_hub.md)（分流表 + 现行口径 6 条 + 未决 5 条 + 已作废 4 条）
+- **W0 贴图验收（mip4 gutter / 2K 结构判定 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
+- **拆件 / 壳清单 / 五轮拆 / 岛裁决 / 切平面** → [`2026-12-08-split_shell_hub.md`](2026-12-08-split_shell_hub.md)
+- 绑骨、渲染/查看器、入库链三条 hub 待建（`2026-12-08-docs_convergence_plan.md` 的 B2）；在那之前按下面领域条目走。
+
+### 按问题读
+
+**流程与标准**
+- 进门：这份资产该长什么样、现在在流程哪一步 → `002-ASSET_STANDARD.md` + `003-PIPELINE.md`（S0–S6 状态机）+ `900-pipeline_overview_2026-11-29.md`（30 秒版）
+- 建全新角色骨架（别手搓 mkdir）→ `run.py new-asset X`（`142` E6）；接手资产先看现状 → `run.py brief . --asset X`
+- 生成侧总纲：文件怎么被 AI 搓出来、拿回来先做什么 → `004-GEN_SIDE_NOTES.md` + `006-AI_PIPELINE_NOTES.md` + `005-VRM_TUTORIAL_PIPELINE.md`；处理口径（白模定位/四边面/拆件贴图/件→骨分路）→ `119-route_generation_part_policy_2026-11-29.md`
+- 批量登记进门（一条命令）→ `705-genintake_batch_registration_2026-12-01.md`（`run.py genintake`）
+- 什么证据配进 git、reports 又胖了怎么办 → `219-reports_ledger_vs_dump_2026-12-02.md`（账/料总则：唯一存放处进库，可重跑 dump 出库）
+
+**绑骨与形变**
+- 要不要上 autorig / ARP / Rigify → `100-AUTORIG_TRIALS.md`；绑不动先看 `200-ch_congyu_refit_trials.md`
+- Rigify 摆不炸（骨名 / connect chain / 关节反推）→ `500-koharu_rigify_delivery_2026-11-28.md` §二三；抄模板前先量轴向 → `201-congyu_rigify_redo_2026-11-28.md` §一
+- heat 全零 / 二级链断成根关节 → `601-luhua_rig_2026-11-28.md`；部分顶点没权重 → `201` §三
+- 打动作键 / 存量 animated.glb 不动 → `102-matsuri_anim_ikfk_2026-11-28.md`；引擎里播不播得真 → `402-fangnai_walk_dynamic_2026-11-28.md`
+- 形变超线是绑定还是动作 → `103` §形变归因 + `123-deform_attribution_prior_art_2026-11-29.md`
+
+**贴图与 UV**
+- 零 UV 单网格 → 先 S4a 网页 Smart UV（`docs/730`）再 S5a；数岛 `uv_peek.py` / `glb_uv_peek.py`
+- S5 历史取色证据（反投/手办图/零 UV 烘焙/五版对照）→ `404`、`405`、`104`、`602`
+- 眼睛像素预算与「发/脸分组」值不值 → `736-eye_pixel_budget_hair_face_split_2026-12-02.md`
+
+**查看器 / 前端**（按改动性质选一篇，其余查 INDEX「查看器」）
+- 契约、启动、API 边界 → `105-defect_viewer_2026-11-28.md`；布局与阶段页面红线 → `141-viewer2_stage_console_2026-11-29.md`（施工记录 `142`）
+- 前后端单一事实源 / 顶栏服装 / 职责边界 → `199`、`209`、`211`
+- 刷新不统一 / 切页串件 → `208-refresh_uniformity_state_guard_2026-12-01.md`
+- 查重与去留 → `1002-unified_dedup_2026-12-01.md`（`run.py dedup` 只读不删）
+- 阶段轴/UV 页/S3.5 桥接 → `202`、`204`；变体页四版同看 → `155`；白模诊断 → `162`
+- 各阶段渲染落点与封面 → `158`；顶栏常驻服装徽标 → `197`
+
+**工具与闸门**
+- 用哪个 `_rigcheck` 工具 → `016-tool_index_2026-11-29.md`（<!--auto:tool-count-short-->501<!--/auto--> 个工具五层分流表）
+- 出门前用数字证明没坏 → `001-RIGCHECK.md`（判据 + 五检 + .blend vs GLB 坑）；观感验收要每次一样的图 → `run.py shots`（用法与渲染坑见 `110`）
+- 改工具代码前先翻债务台账 → `147`（工具链审计：P1×5 + 优化项排序）；改前端先看 `160`
+- docs 引用悬空 / 索引过期 → `docslint .`（判据与误报教训见 `111`）；术语不知道指哪个 → `017-GLOSSARY.md`
+- 测试该放 L0/L1/L2 哪级、结论写哪一档 → `1157-tiered_test_conclusion_rationale_2026-12-08.md`
+
+**资产台账与总账**
+- 这套产线现在做不到什么（按杠杆排序）→ `1005-project_limitations_census_2026-12-02.md`；认错资产的缺口总账 → `1006-asset_identification_gaps_2026-12-02.md`
+- 多服饰交付 / 版本链归属 → `1001-multi_outfit_delivery_schema_2026-12-01.md`；服装名与官方对不上 → `1010`；还缺什么素材/台账 → `1011`
+- 交付件丢了怎么重出 → `1012-unicorn_rebind_p2_runbook_2026-12-05.md`；自动绑骨能不能替 ARP → `1013`
+
+**产线替代方案 / 教程调研**
+- 体素 Q 版产线 / 存量减面降档 → `108`、`109`
+- 布线选型（四边/三角/智能拓扑）→ `009-topology-wireframe.md`；Tripo 返工账与 UV 岛选块 → `403-tripo-rework-ledger.md`
+- 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ `010`–`014`（B 站字幕整理，逐句原话 + ASR 勘误）
+- 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`
+- VRChat 小克那篇能抄多少 → `015`（原文落档，不背书判据）
+- 插件有没有 git 源、能不能钉版本 → `144-plugin_repos_survey_2026-11-30.md`；概念台账 → `145`
+- 库存动画（afraid / angry 等 Tripo clip）→ `_animlib/catalog.md`（用法与读数见 `131`；`clips/` 与 `src/` 本机本地、不可再生，换机前确认在盘）
+
+**审计纪律**
+- 查看器审计不要整树展开：先读 `105` 当前契约 + `146` 改前/改后证据，再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；大源码交子代理回传结论与定位
 
 ## 收录规则
 

@@ -31,7 +31,8 @@
 | [`ADR-006`](ADR-006-文档收敛总则.md) | 已定（2026-12-02）：选 A + 900 的「下一步」列一起改生成块（落地记录见文末 §落地） | 文档层收敛选 A：人工位进各篇头部四行，`docs/README` 全量清单改 `auto:docs-index` 生成块；900「下一步」列一并改派生（结 R7-F24） | `docs/` 全树 + 索引/入口层（AGENTS、skill、decisions 索引） |
 | [`ADR-007`](ADR-007-stage-numbering-split.md) | 已定（2026-12-04）：两套编号分治——生成侧 G0–G4、绑定侧保留 S4–S6；S0–S3.5 退役为别名 | 生成侧（网页生成、白模、贴图、焊死）与绑定侧（绑骨、形变、动画、出库）状态本质不同，不共用一条编号线：生成侧用有明确阶段性的 G0–G4，绑定侧沿用 S4–S6；GUI 阶段显示分两行 | `docs/003` 状态机、`status_scan.py` 阶段读取、`_stage_of()` 判域、GUI 状态页/资产页、各资产 `说明.md`/`asset.json` 的既有 S0–S3.5 标注（兼容读、不批量改写） |
 | [`ADR-008`](ADR-008-autorig-skippable.md) | 已定（2026-12-06）：本仓「静态 OBJ → 拆件 → 绑定」这条线不再消费自动绑骨产物 | 自动绑骨插件（rigify / Tripo `*_sym_animated.blend`）可以从这条流水线里跳过 | `bind_flow.py` 新增可选段 `--defrig "L=袖件,R=袖件"`；`_rigcheck/defrig_build.py` 进工具表；丛雨私服已按此重绑 |
-<!-- src: docs/decisions/ADR-*.md=8 -->
+| [`ADR-009`](ADR-009-无骨架优先与权重降级.md) | 已定（2026-12-08，用户定调）：Tripo 网页绑骨与 autorig（heat）权重降为备选；无骨架件按本 ADR 的确定性路线处理 | 无骨架优先：weld 归一口径 + 确定性权重为主，heat / Tripo 绑骨降为备选 | S1 体检入口（新增 weld 归一读数）、`partsplit`（补无骨架分支）、`bind_flow`/`weight_rebind`（heat 不再默认主路径）、`.agents/skills/3d-asset-pipeline`（阶段命令）、`docs/1145`（碎件判据前置换算） |
+<!-- src: docs/decisions/ADR-*.md=9 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
