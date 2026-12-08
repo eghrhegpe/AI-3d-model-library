@@ -1406,3 +1406,19 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `test_view_selfcheck 77/77`。
 - 边界：族表以“文件名测试家族”为准，不按 5 个视觉族强行合并；单成员家族
   （`test_arm10_fk`、`trial_elbow`）仍生成 1 行族表，保持 15 个族名齐全。
+
+### 13.46 族表分页 + 独立族索引页：长族不靠一张巨图（2026-08）
+
+- 分页：族表每页最多 **6 行**，超过则写 `contact_sheet_p1.png` / `_p2.png`；
+  `bound_c4`（11）2 页、`bound_c5`（9）2 页、`shoulder45`（7）2 页，其余 1 页。
+  单页尺寸上限回到 **1570×2558**，不再出现 4618px 的巨图。
+- 信息卡解耦：族表右栏只保留 VIEW GEOMETRY / Y-PROFILE / CHECK DIGEST / ANCHOR 和
+  每格 `variant · view｜verdict`；不再把全量成员表塞进每页信息卡。
+- 独立族索引页：`reports/fixtures/families/family_index.png`，用 `sheet.py --mode panels`
+  的 text card 生成 15 张家族卡，列全量成员与 verdict；新增 `card_w` / `card_h`
+  spec 字段，索引页 2810×2430，5 列×3 行压缩到 4 列×4 行。
+- 覆盖：15 家族、73 变体、18 页族表；`family.json` 记录每族成员与 pages，
+  `families_index.json` 记录 page_count / pages / page_size；
+  单目录旧 `contact_sheet.png` 与 `selfcheck.json` 仍保留，不删。
+- 验证：`test_vrt_report 9/9`（新增长族 2 页尺寸与“info 不带 variants”断言）、
+  `test_sheet 1/1`、`test_view_selfcheck 77/77`。
