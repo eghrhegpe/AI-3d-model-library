@@ -96,6 +96,25 @@
 
 渲速对照：legacy eevee 512 四视图 43.4s，spec 灰度 512 四视图 3.2–4.5s。灰度档快约 10 倍，是 shading 与启动参数的差别，不是并行化收益——「提速」这条要先证明是不是同一个量，别拿两个档位比。
 
+## 本轮改动五：第三件 spec + 绑定核验
+
+上 spec 之前先查「绑定到底成不成立」，用 `glb_gate.py ../rigcheck-dist` 扫 15 件（含非交付）：
+
+- **结构**：全部 `weight_sum_range = 1.000~1.000`、`unweighted_vertices = 0`、`max_influences ≤ 4`、`anatomy verdict = OK`；`PASS 13 / WARN 2 / FAIL 0`。
+- **两个真问题**（WARN 只报其一）：
+  - `matsuri_tripo_animated.glb`：`max_influences = 1`——每点只吃一根骨，关节处会硬折，属硬绑定而非平滑蒙皮。
+  - `koharu_dessert_2k_refit_bind.glb` 与 `koharu_tripo_refit_final_anim.glb`：35 骨版本 `toe 整族 0 权重`，脚趾链在引擎里不会动。
+- 结论：**「绑上了」成立，「绑好了」不成立**——权重数据合法但有两处质量缺口，动画资产还得看实际形变。
+
+第三件 spec 选芳乃（73 骨、权重全绿、带 5 段动画，系列 `千恋万花: +Y` 已实测登记）：
+
+- 新文件 `shots/specs/验收/four_view_gray_fangnai.yaml`，`asset: 千恋万花-朝武芳乃`。
+- 实测 `shot.py render --asset 千恋万花-朝武芳乃 --spec four_view_gray_fangnai --size 512`：3.45s，四视图齐，`SHOT_OK`。
+- 台账（临时账本）：`epoch=e3`、`rendered_by=spec`、`4/4`、`covered=True`、`sidecar=True`。
+- 目检：front 为正脸、back 为后脑勺，`+Y` 与注册表一致。
+
+spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` 上限随之抬到 3，但生产账本仍不加行（临时账本隔离，不制造突击账）。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
