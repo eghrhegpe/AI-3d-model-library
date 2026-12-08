@@ -247,3 +247,22 @@ gates: [blank, crop, selfcheck]
 - `shot_turnaround` 的三联 ← `run.py cmd_shots` 与 `batch_shots_backfill`（**归 T6，不归 T3**）
 
 **结论**：T3 的净减候选是 **−390**（541 → 约 150 的新 writer），而不是 −190；但 `legend_render`（92 行、零调用方）可以**独立先退役**，这一笔不依赖 writer 落地。
+
+### 12.1 已落地两笔（2026-12-08，`legend_render` 退役 + `preview_sheet` 并入 `sheet.py`）
+
+| 笔 | 提交（`_rigcheck`） | 动作 | 行数账（簇内实测） |
+|---|---|---|---|
+| 第一笔 | `23e1695` | 退役 `legend_render.py`（零调用方，改 docs/基线名单/冻结清单留档） | **−92** |
+| 第二笔 | `7700acd` | 新建 `sheet.py`(116) 接 `preview_sheet.py`(91)：`--mode` 分派、布局常数提模块级；`preview_parts` 子进程改调、`test_preview_sheet`→`test_sheet` | **净 +25**（91→116），但拼图 writer 从 2 份变 1 份，`contact_sheet` 的 index 模式可直接接入 |
+
+第二笔**不是删代码**，是「先合流、再收编」：`contact_sheet` 当天仍被并行会话改写（358→381，`9835e8a`/`99a587e`），不能安全并入，所以先让 `preview_sheet` 这条**无并发冲突**的链并到共享 writer，把 `sheet.py` 的布局常数（`BG/FG/DIM/TITLE_H/PAD/LABEL_H`）固定成 `contact_sheet` 迁移时的对齐基准。
+
+**像素证明（机械断言，T3 容差口径）**：同一 blend（`/tmp/congyu_t2.blend`）/ 机位 front,back,q34 / 700×900 / `--sheet`，合并前后 `1454×2070`：
+
+- 文字区外像素：`maxdiff=0`，异像素 **0**
+- 文字区差异：仅 `y 2036–2054 / x 225–373`（页脚 `tool=preview_parts.py + preview_sheet.py` → `sheet.py` 的 19px 单行文字带），文字 bbox 位移 **0 px**（远小于 8px 上限）
+- 结论：**只发生文字位置差 → PASS**
+
+**同时补的计量口子**：`loc_budget.scan()` 原来只按 `CLUSTER_RE` 判簇，清单形同虚设——`sheet.py` 这种不含 `shot/preview/render` 词根的文件天然在簇外，而新引擎 6 个文件一直挂在「未登记新增」里不进总数。现在改为 `scan(names)`：**命中正则 or 已登记 = 簇内**，把「清单即准入」（评审要求）真正写进代码，7 个文件补登记后未登记新增归零。
+
+**当前口径**：簇 **76 文件 prod 13,436 / test 2,811 = 16,247**（基线 15,378 冻结于 T0，之后再新增引擎 637 行 + `sheet.py` 116 行，均在「引擎桶 ≤1,000」设计内）。**T3 剩余**：`contact_sheet`(381) 接入 + `shot_turnaround` 三联归 T6，可再拿 **−250 左右**（381 → 约 130 的 index 模式）。
