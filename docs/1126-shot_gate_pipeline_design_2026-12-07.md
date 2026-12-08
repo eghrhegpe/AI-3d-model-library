@@ -1164,3 +1164,14 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   2 个 `visual_proof` 软链、6 个测试源码旧引用（仅测试 fixture，非运行路径）。
 - 回归：新增 `test_rewrite_stored_paths` 1/1、`test_rewrite_manifest_paths` 1/1、
   `test_layout_scripts` 2/2；全量 14 项 + preflight 全绿。基线仅路径变化，无边缘数据 diff。
+
+### 13.30 测试路径收口与零兼容软链（2026-12-08）
+
+- `test_vrt_report.py`、`test_baseline_store.py` 的实际素材路径从
+  `reports/visual_proof/<asset>` 改为 `reports/shots/<asset>`；
+  `pose_std_base` 标准目录重渲为 1024，避免 512 临时渲染污染 1024 基线口径。
+- 清理最后 2 个兼容软链：`pose_std_left1024`（测试已改规范路径后无引用）、
+  `gray_制服`（`test_pathwarn/test_viewer_thumb` 使用的是各自临时 `rep`，不依赖真实软链）。
+- 结果：`reports/visual_proof` 软链 **0**；`reports/vrt` 迁移软链 **0**；
+  `audit_shots_layout` errors 0；剩余 6 个顶层文件是历史分析产物，不是资产目录。
+- 回归：17 项（含 `test_pathwarn 15/15`、`test_viewer_thumb 8/8`）+ preflight 全绿。
