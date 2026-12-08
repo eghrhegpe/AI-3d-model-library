@@ -728,3 +728,26 @@ BLOCKED cmd_shots runs=9 spec_hit=4 covered=4 full=0(0%) partial=0 接管资产=
 ```
 
 五桶之和 = 9 = runs，等式成立。
+
+### 14.13 攒量期口径：epoch 分代 / 跨度语义 / 活跃日
+
+**① `epoch`：判据证据的“条件标签”。** `CURRENT_EPOCH` 常量在 `shot.py`，`record_hit` 默认写入；**任何影响渲染语义（件集、spec 定义、引擎参数）或判据语义的提交，必须同一提交里改这个值**。判据加一条：`至少 min_runs 次 covered 落在同一个 epoch`，跨代要 `--allow-cross-epoch` 并在文档里写明理由。
+
+预定义：`e1 = spec 接管期（无 grid、无 sidecar）`；**sheet.py spec 模式接上 = e2**。这样“20 次里 M 次在件集补齐前、N 次在之后”说得清，不会在 reasons 消失时把两代混成一代。
+
+旧行回填：6 条 post-switch 但缺 epoch 的行补 `epoch=e1`（它们 grid=false、无 sidecar，与 e1 定义一致）——这是**按定义重构**，不是编造，理由写在本节。
+
+**② 跨度语义写死**：`span_days` 只算**当前有效 covered 行**的首末差；`rolled_back` 行已排除在计数之外，也不参与跨度——否则回滚掉的两行会继续把跨度撑大（“台账首末差” ≠ “有效 covered 首末差”）。
+
+**③ 活跃日 `active_days`**：有 covered 的不同日期数，`--min-active-days` 默认 **0**。这是**有意为之的权衡**：首末差是最省的定义，能挡“一小时 20 次”，挡不住“第 1 天 1 次 + 第 8 天 19 次”。真要防突击时开 `--min-active-days 4`。这句写在此处，免得 7 天后有人问“这 7 天里到底几天在跑”。
+
+**④ A8**：post-switch 行必须带 epoch（缺失 → FAIL）。这是 A7 等式之外的第二个“证据条件”断言——等式证明计数对得上，epoch 证明**这些计数在什么条件下产生**。
+
+**当前读数（真实台账）**：
+
+```
+BLOCKED cmd_shots runs=10 spec_hit=5 covered=5 full=0(0%) epoch=e1:5 活跃日=1 跨度=0.0d
+  · congyu_school_v4.glb: 3　· lian_tri_atlas_animated.glb: 2
+  ! covered 5/20　! 单资产不足 5 次：2 个　! 跨度 0.0 天 < 7 天
+  ! sidecar 缺失 3 行　! 已回滚 2 行　! 未标路径 4 行　! 全功能(grid) 0/5=0%
+```
