@@ -124,6 +124,35 @@ ref 会随重载失效；导航/切卡后必须重新 snapshot。
 
 **8. 列表枚举可直接用 snapshot 全量文本。** `snapshot()` 会列出全部 20 条 anchor（含 slug 尾段与时间），比 `document.querySelectorAll` 靠谱，还能直接 `click(ref)`。前提是同一次快照内操作。
 
+### 改名实操：从卡片 `i` 到提交（2026-12-09 打通，两件 v3/v4 实测）
+
+**定位公式**（页面坐标，`getBoundingClientRect` 取到卡 rect 后直接算）：
+
+```
+i 图标中心 = (card.x + 15, card.y + card.h - 25)
+```
+
+实测卡 `106×106` 时，三个悬浮按钮是 `button` 元素、`20×20`、`y = card.y + h - 21`，横向中心 `card.x+15 / +57 / +81`（i / 星 / ⋯）。**不要用截图量**：截图上 `i` 在 1625、实点在 1677 附近，差 50px 就会点成星标（后果：顶部 toast「已成功添加到我的收藏」，资产被收藏）。
+
+**面板与铅笔**：`i` 命中判据是 `innerText` 出现「模型信息」。铅笔在面板标题行最右，页面坐标约 `(1629, 152)`（截图 1527,142）；**偏 13px 就点到面板外**，点了没反应时先截图确认铅笔像素位置，别连点。
+
+**React 受控输入框**（面板里名称一旦进入编辑态才会出现 `input`）：
+
+```js
+const i = [...document.querySelectorAll('input')]
+            .find(x => x.type !== 'file' && x.value === '动漫女孩3d模型');  // 旧名做锚
+const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+i.focus(); set.call(i, '鞍马小春-制服-全身-v3');
+i.dispatchEvent(new Event('input',{bubbles:true}));
+i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,which:13,bubbles:true}));
+```
+
+`i.dispatchEvent` 的 Enter 与真键盘等价，能触发提交；判据是 `innerText` 含「模型信息已更新」，并再点一次 `i` 看标题是否换成新名（双证）。
+
+**native 键盘别用**：`bu.hotkey("ctrl+a")` 报 `BU_RUNTIME unsupported key: ctrl+a`；要全选就靠上面的 setter 覆盖，不要试 `press_key` 拼字符串。
+
+**面板可能不换对象**：同一批里两条卡的 `22:53:31` 时间戳完全相同，光看时间戳判不出是哪张；**必须看标题名/参考图**。若标题还是旧名说明面板没切，重新点 `i`。
+
 ## 何时不交给模型
 
 - 目标、边界、先做哪个：只能由人定（`scope-grill`）。
