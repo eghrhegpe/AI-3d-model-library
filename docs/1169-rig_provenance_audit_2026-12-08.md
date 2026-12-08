@@ -1,6 +1,6 @@
-# 1169 骨架来源审计（rig_audit.py）：head/neck 是外来骨，不是 Rigify 的
+# 1169 骨架来源审计（rig_audit.py）：head/neck 是 Rigify 控骨，真问题是死组
 
-> 一句话：`stageB_a2.blend` 里 `head`、`neck` 两根骨在 metarig 里根本不存在，却被 5 条约束架在脊柱-头链上当家；头发 1,551 个顶点还写在 `head` 这个 `use_deform=False` 的死组里。审计闸已立，判定 `FAIL_FOREIGN_BONE`。
+> 一句话：`head`/`neck` 是 Rigify 自己生成的控制骨（parent `MCH-ROT-head/neck`），不是外来骨——从 `stageA.blend` 重新 generate 同样出现。真正的问题是头发 1,551 个顶点写在 `head` 这个 `use_deform=False` 的死组里，头转时不动。审计判词 `FAIL_DEAD_GROUP`。
 
 ## 1. 骨从哪来（三层拼合）
 
@@ -8,9 +8,9 @@
 |---|---|---|
 | 形变骨 73 根 | Rigify，由 `_rigcheck/smart_metarig.py` 摆的 metarig 生成 | `stageA.blend` 的 `Metarig` 159 骨，含 `spine.006`，**无 `head`/`neck`** |
 | 权重 | Blender `ARMATURE_AUTO`（bone heat） | `tripo_stageb.py:104` |
-| `head`/`neck` | **外部骨**（非 metarig、非 Rigify 生成） | `use_deform=False`；`ORG-spine.006` 的 COPY_TRANSFORMS 源是 `head` |
+| `head`/`neck` | **Rigify 控骨** | 从 stageA metarig 重新 generate 同样生成；parent `MCH-ROT-head/neck`，`use_deform=False` |
 
-Rigify 的头本来就是 `DEF-spine.006`，没有独立 `DEF-head`——这点正常。异常的是有人把外部 `head` 接成了方向盘。
+Rigify 的头本来就是 `DEF-spine.006`，`head` 只是控制骨（驱动 `ORG-spine.006`）。控制骨合法，**但把权重写在它身上就错了**——那 1,551 个顶点因此不跟任何形变骨。
 
 ## 2. 审计判据（`_rigcheck/rig_audit.py`）
 
@@ -25,10 +25,10 @@ Rigify 的头本来就是 `DEF-spine.006`，没有独立 `DEF-head`——这点�
 
 ## 3. 实测（stageB_a2）
 
-- verdict `FAIL_FOREIGN_BONE`
-- foreign `["neck", "head"]`
-- graft 5 条：`ORG-spine.005` STRETCH_TO←`head`；`ORG-spine.006` COPY_TRANSFORMS←`head`；`MCH-STR-neck` STRETCH_TO←`head`；`MCH-spine.005` COPY_ROTATION←`head`；`MCH-spine.005` COPY_SCALE←`neck`
-- dead_group 3 件：`Body` / `Body_hair` / `HeadShell` 的 `head` 组
+- verdict `FAIL_DEAD_GROUP`
+- foreign `[]`（`head`/`neck` 已证实为 Rigify 控骨）
+- graft `0`（`ORG-spine.006`←`head` 是 Rigify 正常结构）
+- dead_group 3 件：`Body` / `Body_hair` / `HeadShell` 的 `head` 组（`Body_hair` 1,551 顶点）
 
 ## 4. 权重三方案复测（补做，因无 modifier 之前全部无效）
 
