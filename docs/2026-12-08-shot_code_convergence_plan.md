@@ -395,4 +395,4 @@ SELFCHECK → /tmp/rs_shots/selfcheck.json       # 老链与自洽闸都照常
 
 **新增契约（11/11 绿）**：① 按源路径精确匹配，换源文件必须不命中；② **每次调用各留一行**（合并/覆盖就是假读数）；③ 入口税只管 `render` verb，`render` 必填仍是 `['asset']` 且不含 `spec`——`cover`/`selftest` 是记账与自检，不是截图入口（为这条专门改了 `selftest` 的打印，否则它会把自己也当入口报 FAIL）。
 
-**退役判据（下一批按这个执行）**：某旧脚本可删 = `shot_spec_hits.jsonl` 里该 `tag` 的 `covered` 行**连续 N 次为真**（N≥20，覆盖至少两种资产）+ 该脚本自身入口在 `土`/台账里被摘掉 + 无测试直接 import 它。三个条件缺一不可，缺的那条会像 T1 一样让「删死件」变成「删活件」。
+**退役判据（下一批按这个执行）**：某旧脚本可删 = `shot_spec_hits.jsonl` 里该 `tag` 的 `covered` 行**连续 N 次为真**（N≥20，覆盖至少两种资产）+ `toollint`/`scripts_root_baseline` 里该脚本名录被摘掉 + 无测试直接 import 它。三个条件缺一不可，缺的那条会像 T1 一样让「删死件」变成「删活件」。
