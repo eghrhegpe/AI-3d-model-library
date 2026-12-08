@@ -20,7 +20,7 @@
 
 ```
 $ which blender            → 空
-$ ls -l ~/opt/…/blender     → 174 MB, 2026-11-24
+$ ls -l ~/dev/_tools/…/blender → 174 MB, 2026-11-24（原 ~/opt，12-09 迁位，旧路径现为软链）
 $ ~/opt/…/blender -b --version → Blender 5.2.5 LTS，rc=0
 $ python3 -c "import blender_path;print(try_find())"
   → /home/user/opt/blender-5.2.5-linux-x64/blender
@@ -76,3 +76,16 @@ CLAY 四个数与 1195 的离线回填**一字不差**（87.0 / 14 / 0.64 / 19 /
 2. 无骨架件在 shots 链上是合法输入（验收四视图不需要姿势），env 记 `no_armature`，不进姿势基线比对。
 3. 「目录名 = 资产 stem」不是约定，只是默认；任何按目录名拼文件名的读数都要有反推分支。
 4. ENV 只有一台时，"设备没了"先查会话轨迹里的 env 变化，再谈机器——本会话零次 switch。
+
+## 六、位置迁移：从 `~/opt` 到 `~/dev/_tools`（2026-12-09，用户提议）
+
+理由不是机器需求，是**发现成本**：云电脑的新会话很少读全文档，但会 `ls ~/dev`、`find ~/dev -maxdepth 3 -name blender`。`~/opt` 在 `ls ~` 里只显示一个 `opt`，容易被跳过；`which blender` 又是空。
+
+- 物理移动：`~/opt/blender-5.2.5-linux-x64` → `~/dev/_tools/blender-5.2.5-linux-x64`（同盘 rename，秒级，不占额外空间）。
+- 兼容：`~/opt/blender-5.2.5-linux-x64` 留软链指向新目录，旧文档/旧脚本路径仍然有效。
+- 探测：`blender_path.py` 增 `~/dev/_tools/blender*/blender`、`~/dev/blender*/blender`，且**排在 `~/opt` 之前**——显眼位置即当前版本。
+- 自解释：`~/dev/_tools/README.md` 写明版本、为什么在这、旧软链、别复制第二份、怎么确认。
+- 入口：`AGENTS.md` 路由表加一行「Blender 可执行文件在哪」（54→56 行，仍在 70 行闸内）；`run.py status` 打实际路径。
+- 验证：`try_find()` 与 `run.py status` 都返回新路径；`blender -b --version` → 5.2.5 LTS；`shots --fast` 用新路径跑通（见下）。
+
+    BLENDER /home/user/dev/_tools/blender-5.2.5-linux-x64/blender
