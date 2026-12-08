@@ -1,5 +1,10 @@
 # 1160 A′ 落地第三轮：黑球真身、head 顶点组缺失、发根重指
 
+> 一句话：查明黑球=132 个 Rigify 控件（非内衬球）、Body_hair 无 head 顶点组（整头挂胸椎）；新建 head 组后 45° 转头通过。
+> 服役：证据
+> 来源：1156 三项 ⚠ 的复核；`stageB_a2.blend` 实跑
+> 状态：12-08 建；颈下黑带/背面竖条待定性，头壳是否参与导出待定（1161 承接）
+
 ## 1 黑球真身：Rigify 骨骼控件，不是内衬球
 `stageB_a2.blend` 里除 Body/Body_hair/Cam/K/独角兽_Rig/Metarig 外，还有 **132 个 `WGT-RIG-Metarig_*` 网格**（Rigify 骨骼控件）。此前三轮"黑球遮脸"的判读全部错误：
 - 批量 `hide_render=True; hide_viewport=True` 后黑球立刻消失，脸、蓝眼、发饰、裙完整露出；

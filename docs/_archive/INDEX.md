@@ -27,7 +27,7 @@
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据 | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->474<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->486<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -452,8 +452,18 @@
 | [`1149-hair_npr_proto_2026-12-08.md`](../1149-hair_npr_proto_2026-12-08.md) | 不读任何贴图，只用 Principled→ShaderToRGB→硬色阶 + 边缘光 + 环绕高光带 + 竖向发丝暗线，头发即可呈现正确色相与明暗；但单层壳几何决定了「纸片感」无法靠 Shader 消除。 | 证据 | 1148 之后转 NPR 试探 | 2026-12-08 建（原型；结论已由 1150 SOP 收敛） |
 | [`1150-npr_first_sop_2026-12-08.md`](../1150-npr_first_sop_2026-12-08.md) | 当 AI 资产的「几何/UV 合格、贴图错配」时，不要先重绘，先用 NPR 把明暗关系算出来当画稿，再让美术填色，最后用 CPU 管线烘成静态贴图。适用于高碎件率、贴图张冠李戴的生成资产。 | 现役 | 独角兽 hair 四线验证后的收敛 | 2026-12-08 建（SOP） |
 | [`1151-hair_texture_semantics_correction_2026-12-08.md`](../1151-hair_texture_semantics_correction_2026-12-08.md) | 把 basecolor 只保留 hair 岛内、岛外清空后渲染，发区出现的是「白色/浅蓝长发 + 头顶花环」，岛内空白 0.00%、无采样越界；之前「整张都是碎花布」判重了，明确错配仅 9.9% 皮肤，花环 11.9% 属设计。 | 现役 | 白盒隔离测试 | 2026-12-08 建（修正 docs/1146 / 1148 的语义结论） |
+| [`1152-hair_skin_inpaint_2026-12-08.md`](../1152-hair_skin_inpaint_2026-12-08.md) | 一段脚本自动遮瑕，把 hair 图集里 9.9% 皮肤错配压到阈值以下，产出只换色的可用底图（非终稿），免去为纯去色任务开美术工程。 | 现役 | 1151 纠偏（唯一真错配 9.9% 皮肤）之后；本稿 cv2 遮瑕实测 | 12-08 已落地，`hair_b_base_4k` 定为唯一底稿 |
+| [`1153-hair_split_scheme_compare_2026-12-08.md`](../1153-hair_split_scheme_compare_2026-12-08.md) | 用 UV 岛 / 壳级 / 并集三种口径量头发覆盖面（4.35% vs 22.35% vs 26.70%），推翻「UV 岛=头发」的完备性。 | 证据 | 1151 语义纠偏、1152 遮瑕底稿之后的拆分口径复核 | 12-08 建；结论被 1154/1155 采用，UV 岛口径停用 |
+| [`1154-hair_geometry_extraction_2026-12-08.md`](../1154-hair_geometry_extraction_2026-12-08.md) | 按 355 壳分解 + 壳内高度切一刀，从几何（非 UV）提出 hair_all 5,514 面 / UV 20.16%，并反证壳#2 不是头发。 | 证据 | 1153 三方案对比后改走几何口径；本机实跑 | 12-08 建；结论进 1155 输入集 |
+| [`1155-hair_a1_atlas_2026-12-08.md`](../1155-hair_a1_atlas_2026-12-08.md) | A′ 独立图集 9,558 面实测：4K 填充 55.43% / 2K 55.83%；head_top 实为发顶+刘海不是头骨，输入集据此修正。 | 证据 | 1153/1154 口径 + 隔离渲染判读；本机实跑 | 12-08 建；图集进 1156 拆分与 1161 CLI |
+| [`1156-hair_a2_split_impact_2026-12-08.md`](../1156-hair_a2_split_impact_2026-12-08.md) | A′ 拆分落地实测：73 顶点组全继承、归一化后不足 1 的顶点 0、面数账 45,367 与源一致；转头 45° 不通过。 | 证据 | 1155 A′ 图集；Blender `stageB_a2.blend` 实测 | 12-08 建；三项 ⚠（头壳偏前、发根未随头）转 1160 |
+| [`1157-tiered_test_conclusion_rationale_2026-12-08.md`](../1157-tiered_test_conclusion_rationale_2026-12-08.md) | 把项目里的三级主链（L0 3D 契约 → L1 图像自洽 → L2 语义复核）和拆件/纹理/五官三类专项闸的结论口径收成一张选择表——每一级先回答“它要证明什么”，再决定用哪一档结论；正向写法是“本级保证什么、在什么条件下选它、边界交给谁”，而不是把下一级的判断提前到上一级。 | 现役 | 汇总 `1121` 的 L0–L2 顺序与 C0–C6、`1137` 的 L0 五项标定、`1018` 的拆件 G1–G6、`1126` 的硬/软判据、`1133`/`1139`/`1141`/`1146`/`w0_final` 的纹理三态、`1125` §四/§九 的 W2 与 B1 v3-tex 读数 | 2026-12-08 建；口径文档，不改任何现有工具读数与阈值 |
+| [`1160-hair_a3_shell_and_head_reroot_2026-12-08.md`](../1160-hair_a3_shell_and_head_reroot_2026-12-08.md) | 查明黑球=132 个 Rigify 控件（非内衬球）、Body_hair 无 head 顶点组（整头挂胸椎）；新建 head 组后 45° 转头通过。 | 证据 | 1156 三项 ⚠ 的复核；`stageB_a2.blend` 实跑 | 12-08 建；颈下黑带/背面竖条待定性，头壳是否参与导出待定（1161 承接） |
+| [`1161-hair_cut_cli_2026-12-08.md`](../1161-hair_cut_cli_2026-12-08.md) | 把 A′ 固化成 CLI `hair_cut.py`：obj 模式只算账出件，blend 模式真拆+权重+reroot+可选内衬头壳，两模式共用一套面账口径。 | 现役 | 1153–1160 三轮手工落地后固化；本机实跑 + 回归测试 | 12-08 建；obj/blend 两模式与回归测试在库 |
+| [`1162-hair_cut_face442_and_shell_optional_2026-12-08.md`](../1162-hair_cut_face442_and_shell_optional_2026-12-08.md) | 442 面清单属千恋万花-朝武芳乃私服、不能跨资产搬；auto 候选 11 壳挑不出 6 个；头壳改可选件。 | 证据 | 1161 CLI 实测 + docs/1120 壳清单核对 | 12-08 建；结论已落 1163 夹具 |
+| [`1163-fanai_face_fixture_2026-12-08.md`](../1163-fanai_face_fixture_2026-12-08.md) | 把私服 442 面按固定拼接顺序做成独立夹具（face 面 id `[10968,11410)`），face 断言从 unverified 变 pass 且不污染独角兽。 | 证据 | 1162 定的 442 归属；spec `fixtures/fanai_face_442_spec.json` 可重建 | 12-08 建；合并体 sha16 `18a8d5b82ac1b7ed`（2.8 MB 不入库） |
 | [`motion_smoke_fingerprint_2026-12-08.md`](../motion_smoke_fingerprint_2026-12-08.md) | 账里早有 `blend`/`blend_sha`，但 `motion_smoke_ok()` 只读 `ran/g6/g8`——重刷权重后旧的 `ran=true` 照过 U3。本轮把「按证据自己记的那条 blend 路径复算 sha12」接进唯一判据：指纹不一致 / 缺指纹 / 件丢失，一律不放行。 | 现役 | 2026-12-08 用户「T1 烟测前置 … `rig_task` 不比对指纹，重刷权重后旧 `ran` 仍放行」 | 已落地（`rigcheck_util.motion_smoke_ok(checks, root)` + `rig_task.card(root=)`；`test_bind_gate` 41 项、新增 `test_rig_task` 10 项；芳乃账内证据复算一致，无追溯降级） |
 | [`w0_final_2026-12-08.md`](../w0_final_2026-12-08.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷。**2026-12-08 修订：v2 图集非 hair-only，已作废；改用 v3（CPU 重采样，岛内容 54.2%）重跑 Check1 通过。W0 状态降级为「管线与几何通过、贴图语义有缺陷」。… | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
-| **合计** | 442 篇 | 现役 224 · 证据 216 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=448 -->
+| **合计** | 452 篇 | 现役 227 · 证据 223 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=450 -->
 <!-- /auto -->
