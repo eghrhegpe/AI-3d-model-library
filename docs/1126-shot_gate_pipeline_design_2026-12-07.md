@@ -1358,3 +1358,18 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   focused 套件全绿、`audit errors 0`。
 - 边界：2×2 + 信息卡只对四视图成立。试推时曾把 3 视图目录也套进 2×2，产生“缺 1 格”；
   已从 `/tmp/sheets_info_backup.tar.gz` 恢复 fixtures，只保留 15 个四视图，3 视图不生成。
+
+### 13.43 继续推广：3 视图走 3×1 + 紧凑信息卡（2026-12-08）
+
+- 版式自适应：4 视图仍 **2×2（1518×1230）**；3 视图改 **3×1（2170×698）**，
+  右栏信息卡压缩（chart 120px、几何单行、C3 无 left/right 时明确 `n/a`），
+  仍复用 `contact_sheet.draw_info()` / `draw_guides()`，不另起渲染器。
+- 顺序收口：`info["view_order"]` 由 `make_contact_sheet` 写入；三视图几何表按
+  `front / right / back` 展示，不再被四视图的 `left/right/front/back` 硬排序带偏。
+- 推广范围：27 个四视图 + **82 个三视图** = **109 张新证据表**：
+  `fixtures/shots` 73、`analysis` 2、`legacy` 7；另有 1 张历史 `contact_right/vrt`
+  仍是旧 2×2 无信息卡，未纳入。
+- 2 视图不推广：两件 `analysis/viewcompare_*` 只有 front/right，`rep.verdict=UNTESTED`，
+  套 2×1 会出现 “PASS 判词 + untested 检查”的假绿，已删除生成物，不写入。
+- 验证：`test_vrt_report 7/7`（新增 3×1 尺寸钉住）、`test_view_selfcheck 77/77`、
+  focused 套件全绿、`audit errors 0`；回滚备份 `/tmp/non4_view_promo_backup.tar.gz`。
