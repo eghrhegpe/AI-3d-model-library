@@ -115,6 +115,27 @@
 
 spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` 上限随之抬到 3，但生产账本仍不加行（临时账本隔离，不制造突击账）。
 
+## 本轮改动六：形变体检（数据合法 ≠ 形变可用）
+
+新增 `_rigcheck/deform_extreme_probe.py`（Blender 入口，只读）：导入 glb → 指定骨绕局部 X 旋转 N 度 → 取 evaluated mesh → 逐边比较「变形后长度 / 静止长度」，跨主骨的边单独统计。
+
+`DEF-shin.L` 弯 60° 对照：
+
+| 资产 | 影响数 | p99 | max | >2x 边 | >10x 边 | 跨骨边 max |
+|---|---|---|---|---|---|---|
+| `matsuri_tripo_animated` | 1 | 4.595 | **166.86** | 1015 | 338 | 166.86 |
+| `fangnai_sym_animated` | 4 | 1.26 | 10.44 | 69 | 1 | 2.85 |
+
+读数解读：p50/p95 都是 1.0（绝大部分点刚性跟随，正常）；差异全在尾部——单影响资产的跨骨边被拉开 166 倍，等于膝关节撕开；4 影响资产同一位置只到 2.85 倍，是平滑过渡。
+
+视觉证据（膝部特写，同一机位同一角度）：
+`_rigcheck/reports/analysis/deform_extreme_2026-12-09/knee_matsuri.png`（膝部硬折 + 袜口锯齿）、`knee_fangnai.png`（平滑）。
+
+结论：`matsuri_tripo_animated` 属「能绑不能弯」——静止四视图完全正常，一旦做动作膝部撕裂。它适合当静态展示件，不适合当动画件交付。
+
+探针未注册进 `run.py`（该文件此刻有其它会话在改），用法：
+`blender -b --factory-startup -P _rigcheck/deform_extreme_probe.py -- <glb> <bone> <deg> [--json out]`
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
