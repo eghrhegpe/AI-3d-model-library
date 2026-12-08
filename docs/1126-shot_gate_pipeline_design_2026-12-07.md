@@ -1305,3 +1305,17 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 12 个 `contact_sheet.png` 全部重排；`test_vrt_report` 增加 `_contact_order` 断言，6/6。
 - 边界：这是证据表排版，不是视图契约；`view_contract` 的 canonical 顺序不变，
   渲染、manifest、VRT 的视图路径都不受影响。
+
+### 13.40 诊断网格推广：12 个资产正式 + 15 个 fixture 灰度（2026-12-08）
+
+- 正式面：12 个 `reports/shots` 资产的 `contact_index.json` 第一行全部是 `left/right`，
+  0 个反例；2×2 尺寸仍 1076×1230。
+- 灰度面：`reports/fixtures/shots` 里 15 个同时有 `front/left/right/back` 的目录，
+  全部用 `_contact_order` 生成新表到 `/tmp/contact_pair_promo`，**不覆盖测试资产**；
+  15/15 生成成功。
+- 缺陷件验证：`bound_c3_10px` 顶排 `left` / `right` 两格直接并排，标题分别带
+  `C3 fail mirror_asym`，判词 `FAIL`；`inject_c3` 同理。干净件顶排两格都是 `pass`。
+- C3 fail 分布：`1/2/3px` pass（0.971/0.943/0.916），`4/5/10/20px` fail
+  （0.890/0.865/0.758/0.583）；与 0.90 阈值一致，新排版没有改变判据。
+- 边界：`bind_views` 的 state×view 矩阵不走这个 4 视图配对逻辑；本规则只在
+  「单状态四视图证据表」生效。
