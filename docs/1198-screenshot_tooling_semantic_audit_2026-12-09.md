@@ -67,6 +67,19 @@
 - `shot_audit.py /tmp/v2verify`：条目 5 / 硬错 0 / 告警 0。
 - 生产目录 `reports/shots/congyu_jindoufu_v4/` 的 `contact_sheet.png` mtime 未变（20:39），确认未覆盖。
 
+## 本轮改动三：入口税再降两个 verb
+
+`shot.py` 的自我定位是「截图栈唯一入口」，但上轮实际用的时候撞到两个缺口：
+
+| 之前 | 现在 |
+|---|---|
+| `shot.py audit` → `invalid choice`，审计得记另一条命令 `shot_audit.py` | `shot.py audit [目录\|--root reports/shots] [--json]`，转发同一实现 |
+| `shot.py list` 只列 spec（还没渲的图），看不到已落盘资产的状态 | `shot.py assets [--root] [--json]`：一件一行，视图数/信封/QA/sidecar/卡版本/生成时间 |
+
+`assets` 只读 manifest 与 contact 摘要，不重算几何（重算是另一条账）。实测 12 件：`4/4 verified pass 有 contact_index/v2`，sidecar 缺 0；带 `--json` 可机读。中文资产名的列宽按全角 2 列算，不再错位。
+
+回归：`test_shot_contract` 33 → 37（新增 verb 注册、摘要读取、旧清单回退、空目录退出码）；`test_regression` 353 OK 不变（该文件不在总套内，单独跑）。
+
 ## 剩余语义债（更新后）
 
 1. ~~`shot.py` grid 判据~~：已换 sidecar/evidence 口径（`ed838c9`）。
