@@ -258,7 +258,7 @@ blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
    头发被 head 控件**纯平移拖走 56.6 mm、转角 0.0°**——像一块板跟着走，头从头发里"抽走"。**原资产 `congyu_sym_animated.blend` 同测同样是 0.00°**——拆件没引入这条，
    是生成侧 rig 把 head 控件挂在 `MCH-ROT-head` 下、没继承 neck 的结果。
 
-图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）。
+图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）——**已清理**（.work 临时区，2026-12-08 核查），读数见上表三行，结论按正文读。
 断点已定位并修，见 §十·补·二。
 
 ### 十·补·二：断点在 `MCH-ROT-head`，一行属性修（2026-12-06 续二）
@@ -299,8 +299,7 @@ torso["head_follow"] = 1.0             # 头开始吃脖子
 | 修前 | 56.6 mm / **0.0°**（被拖走，不转） | 56.9 mm（控件 0°、壳被 `spine.005` 带走约 20°） |
 | 修后 | 230.0 mm / **29.7°**（≈ 颈摆的 30°） | 122.0 mm |
 
-图：`.work/shots/head_follow/naive_sheet.png`（修前）、`hf1_sheet.png`（修后）——修前头顶出现台阶（蓝头前倾、
-橙发留原地），修后发根随头一起前倾。
+图：`.work/shots/head_follow/naive_sheet.png`（修前）、`hf1_sheet.png`（修后）——**已清理**（.work 临时区，2026-12-08 核查）；修前头顶出现台阶（蓝头前倾、橙发留原地），修后发根随头一起前倾，形态即本句描述。
 
 **残留 16 mm 不是没修好，是另一条**：修后发根相对最近头壳顶点仍有滑移
 max 16.3 / 19.2 / 16.2 mm（修前 1.6 / 11.3 / 1.1 mm——修前小是因为头壳背面也近乎只平移，两侧一起错，
@@ -384,8 +383,8 @@ blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [-
 | 抬左大腿 30° → 左腿 | 61.5 mm | 78.1 mm（跟得更满） |
 | 颈前屈 30° → 头发转角 | 29.5° | 29.5°（没动） |
 
-视觉：`.work/shots/weights/hip_before_sheet.png` / `hip_after_sheet.png`（下身特写，右大臂抬 50°）。
-修前裙子右侧塌成尖刺、腿被拽歪；修后裙子保持伞形。
+视觉：`.work/shots/weights/hip_before_sheet.png` / `hip_after_sheet.png`（下身特写，右大臂抬 50°）——**已清理**（.work 临时区，2026-12-08 核查）。
+修前裙子右侧塌成尖刺、腿被拽歪；修后裙子保持伞形（形态即本句）。
 
 **边界（这轮没啃完，别当成修好了）**
 
@@ -754,7 +753,7 @@ blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> -
 
 - 丛雨的小臂到手指整段**在袖子外面**：源 OBJ 是「手举到头侧」的姿势，骨架是标准垂臂，两者从源头就错位；`upper_arm.R.001` 起骨就离开了网格体积。手臂半径量级 30–40 mm，94 mm 的间隙只能是「骨挂在外面」。
 - 于是权重层的一切读数（breast 51 / upper_arm 0、袖子 96–103 mm、壳轴与臂骨轴夹角 108°）都是这个错位的**后果**：heat 只能把袖子分给离它最近的“该动的东西”，而那东西正好不是手臂骨。
-- 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
+- 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）——**已清理**（.work 临时区，2026-12-08 核查）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
 
 **工具**：不新增脚本。`bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
 
