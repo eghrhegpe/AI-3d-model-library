@@ -1540,3 +1540,19 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   - `dual_evidence_audit.py`：已按新读法；作为 contract 放行依据。
 - 纪律：旧 470 份不批量重写；`views` 在 contract 前仍是双写字段。只有所有活跃
   消费者确认迁移、双写验证连续全绿后，才允许把 `view_evidence` 设为唯一入口。
+
+### 13.53 单资产升级：先补证据信封，再谈批量 left（2026-08）
+
+- 现状对账：当前工作树 `reports/shots` 是 **12 个真实资产、12/12 四视图、
+  `asset_pending_left=0`**；17 个 pending 不在当前根上，批量脚本按同一入口可复用，
+  但不拿旧快照硬跑。
+- 单资产 `congyu_jindoufu_v4`：四视图已在盘，`selfcheck` PASS；C3 身体镜像
+  IoU 0.986；C2 为 `record-only`（无基线，不是 left 失败）；VRT 目录为空。
+  `enrich_shot_manifest.py --apply` 给旧 manifest 加法补了 `view_evidence`（4/4）、
+  `check_meta`、`check_verdict`，原 `status/source/views` 保留。
+- 双读回归：`dual_evidence_audit.py congyu_jindoufu_v4 --root reports/shots` 旧/新
+  两侧均 PASS；再把 12 个真实资产全量跑一遍，12/12 PASS，说明旧读法在四视图上
+  不会因多出 left 错位。
+- 真实缺口：当前没有 `baseline_edges.json`，VRT 归档为空。left 要进 C2/VRT，
+  需先 `baseline_store.py record --views front,left,right,back`，再跑带
+  `--baseline-store` 的 `run.py shots`；这是下一轮基线动作，不是本次 schema 动作。
