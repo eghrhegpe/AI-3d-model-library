@@ -703,3 +703,60 @@ VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位�
 
 C2 暂时仍 record-only；下一步把 `edge_diff` 的 `max_edge_dev_px / max_run / shrink_area_frac / centroid_shift` 写进 values，
 不动判级，等 2–3 个资产的标准姿势基线齐了再切。
+
+### 13.14 C2 接边缘差 + 基线库：corr 退役，pose_hash 稳定（2026-12-08）
+
+**C2 统一口径。** C2 改为 record-only：`corr` 与 `profile_dev_*` 只记不判，level 恒为 pass（缺视图才 untested）；
+同帧边缘指标写入同一 C2 values：
+
+- `edge_max_px / edge_max_run / edge_shrink_frac / edge_centroid_shift / edge_verdict / edge_views`
+- `edge_detail`：逐视图 `max_edge_dev_px / max_run / shrink / centroid_shift / verdict`
+
+实测 `pose_w_thigh90` 对标准姿势基线：三视图 `edge_views=3`、`edge_max_px=1`、`edge_max_run=0`、
+`shrink=0.02%`、`verdict=PASS`；横移 5px 的合成样本 `edge_max_px=5 / verdict=FAIL`，但 C2 level 仍 pass——
+这正是 record-only 的预期。
+
+`manifest._core_digest` 排除 `corr`、`profile_dev_`、`edge_` 前缀；过渡文案改为
+「C2 metric upgraded to edge_diff, record-only; corr/profile_dev retired from verdict」。
+历史健康资产 core_digest 不变；C2 由 fail 变 pass 的资产会显式记 `metric_switched`，不会冒充 inputs_changed。
+
+**pose_hash。** 新增 `_rigcheck/pose_hash.py`（Blender 内运行）：所有 armature 的 `pose.bones[*].matrix`
+与 `matrix_world`，统一 round 4 位后排序哈希。实测：
+
+- `pose_std_base` 与 `pose_w_thigh90`（只改权重）→ `bc2bf44e2dfff55e`，一致；
+- 同 blend 连跑两次 → 一致；
+- `healthy_pose_arm10`（姿势改 10°）→ `809245a19dd22372`，区分成功。
+
+姿势不变、只改权重/材质不会伪造环境变化；姿势一变 hash 必变，基线必须重建。
+
+**baseline_edges.json。** 新增 `_rigcheck/baseline_store.py`：
+
+```
+assets[asset][view][env_hash] = {
+  env_hash, pose_hash, height, left_edges[], right_edges[],
+  floor, run_min, approved_by, approved_at
+}
+```
+
+- `env_hash = stable_hash({engine,w,h,seed,pose_hash,blender})`，数值 round 4；
+- `record` 显式要求 `--approved-by`，同 env 重复记录默认 `exists`，必须 `--force` 才覆盖——**不做 EWMA 自动漂移**；
+- 已登记 `pose_std_base` 三视图到 `.work/c2_baseline/baseline_edges.json`（env `2dd8d7f86067ed9b`）。
+
+用法：
+
+```
+python3 baseline_store.py env --width 1024 --height 1024 --seed 1 \
+    --pose-hash bc2bf44e2dfff55e --blender 5.2.5
+python3 baseline_store.py record --store baseline_edges.json --shots DIR \
+    --env-hash ... --pose-hash ... --approved-by user --views front,back,right
+python3 run.py viewselfcheck --shots DIR --baseline-store baseline_edges.json \
+    --asset-id pose_std_base --env-hash 2dd8d7f86067ed9b
+```
+
+`run.py shots` 也接 `--baseline-store / --asset-id / --env-hash`；未给 env 时直接 `BASELINE_MISS`，不猜其他环境。
+
+**回归：** `test_edge_diff` 5/5、`test_baseline_store` 4/4、`test_vrt_report` 4/4、`test_view_selfcheck` 62/62、
+`test_manifest_selfcheck` 34/34、`test_shot_base` 25/25、`test_precommit_paths` 通过；preflight 五项全绿。
+
+**未完成：** `run.py shots` 尚未自动从 blend 生成 pose sidecar 并推导 env_hash，目前需显式传；
+基线库入 git、`baseline_approved` tag 与三视图聚合仍未做。
