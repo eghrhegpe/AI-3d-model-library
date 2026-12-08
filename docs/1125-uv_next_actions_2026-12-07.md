@@ -322,3 +322,13 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/test_xatlas_pack.py`（4/4）
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
+
+## 九、v3-tex-1.6x：UV 重排与纹理闭环（2026-12-08）
+
+- 几何完全冻结：`b1_v3_features.obj` 的 1669 条 `v` 逐字复制，几何顶点块 sha `569d3198…d55905` 与输入一致；只改 `vt` 与 `b1_v3tex16_atlas_1024.png`。
+- 旧眼 cell 0.25×0.333 无 padding，是纹理放大后下缘被截断的直接原因。新布局：eyeL `[0,0,0.4,0.57]`、eyeR `[0.4,0,0.8,0.57]`，各 410×584 px；其余 10 件在上方 `0.2×0.215` 的 5×2 格。
+- 虹膜在 cell 内放大 1.6×；下缘用下半椭圆（0.82*b）覆盖平直底边；目标 bbox `eyeL [22,113,288,550]`、`eyeR [27,104,341,581]`，`edge_touch` 均为 false。
+- 旧 UV 岛的 L/R 纵向不对称，用 `eyeL` cell 内容整体上移 24 px 抵消（eyeL cell 实际映射显示右眼）；正面 **60/50 @293**，归一 295 为 **60.5/50.4**；eye line **0.2 px**；2048 渲染 **121/100 @585.9**，归一 **60.9/50.4**，eye line 0.4。
+- 图集内容占比 **41.6%**（v3 31.7%，+9.9pp）；cell 分配面积 88.6%。1024 图集即可容纳；2048 为 LANCZOS 上采样，不是新增细节。
+- 仍需注意：虹膜底缘原始平边残留一条暗线（源纹理），不是 cell 截断；cell 间无 1 px padding，接缝未做像素级实测。v4-A 继续冷冻，不作为默认。
+- 产物：`B1_v3tex16_features.obj`、`B1_v3tex16_atlas_1024.png`、`B1_v3tex16_atlas_2048.png`、`B1_v3tex16_on_head_1024.png`、`B1_v3tex16_on_head_2048.png`、`B1_v3tex16_side45_1024.png`、`B1_v3tex16_metrics.json`，均在 `T3_UV_compare/`；工具 `_rigcheck/b1probe/repack.py`，测试 `_rigcheck/test_b1probe_repack.py` 2/2。
