@@ -396,3 +396,30 @@ SELFCHECK → /tmp/rs_shots/selfcheck.json       # 老链与自洽闸都照常
 **新增契约（11/11 绿）**：① 按源路径精确匹配，换源文件必须不命中；② **每次调用各留一行**（合并/覆盖就是假读数）；③ 入口税只管 `render` verb，`render` 必填仍是 `['asset']` 且不含 `spec`——`cover`/`selftest` 是记账与自检，不是截图入口（为这条专门改了 `selftest` 的打印，否则它会把自己也当入口报 FAIL）。
 
 **退役判据（下一批按这个执行）**：某旧脚本可删 = `shot_spec_hits.jsonl` 里该 `tag` 的 `covered` 行**连续 N 次为真**（N≥20，覆盖至少两种资产）+ `toollint`/`scripts_root_baseline` 里该脚本名录被摘掉 + 无测试直接 import 它。三个条件缺一不可，缺的那条会像 T1 一样让「删死件」变成「删活件」。
+
+### 14.2 第二条资产线落地（莲·常服）+ `hits` 汇总
+
+**新 spec**：`shots/specs/验收/four_view_gray_lian.yaml`（永不枯萎的世界与终焉之花-莲，四向 512 灰模；registry 已有实测 `+Y`，无需新登记）。
+
+**影子证（同 blend 同机位，legacy `shot_turnaround --fast` vs 引擎）**：
+
+| 视图 | SSIM | maxdiff | 差异像素 |
+|---|---|---|---|
+| front | 0.99999 | 17 | 254 |
+| left | **1.00000** | 9 | 146 |
+| right | **1.00000** | 11 | 168 |
+| back | **1.00000** | 1 | 207 |
+
+**这比第一份更有说服力**：莲是**另一条系列线**（骨架名 `Lian_Rig`、`l_side` 还标着「非 canonical，rig 左右与标准相反」），仍然零位置偏移——说明 spec 的四向定义不依赖某个资产的骨架习惯，而是依赖「facing + 正交四向」这条口径本身。
+
+**新 verb `shot.py hits`**（退役判据的计算器）：按 `tag` 统计 `runs / covered / bare / 资产数`，输出 `READY` / `BLOCKED`。判据硬编码为 `covered ≥ min(默认 20) 且 资产数 ≥ 2`。
+
+**现读数（机制跑通、次数还差）**：
+
+```
+BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
+```
+
+**新增 3 条负向测试（14/14 绿）**：① 同一资产刷 30 次**仍 BLOCKED**（防「用同一件活刷次数」）；② 两资产各 10 次 → READY；③ `bare` 不影响已有 covered 计数，但必须被记下来（否则「今天有几件活没 spec 接」会被掩盖）。
+
+**下一步**：让真实使用累积读数（每跑一次 `run.py shots` 就是一行），到 `covered ≥ 20` 且两种以上资产时，`shot_turnaround` 才进退役候选；在那之前它继续服役，不删。
