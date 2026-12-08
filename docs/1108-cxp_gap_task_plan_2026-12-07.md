@@ -3,7 +3,7 @@
 > 一句话：拿 `cxp-character-forge` 的 8 步与我们 `run.py stages` 逐条对完，**差距不在工具数量，在「顺序前置」与「表情网络 / 物理」两层**；本单把缺口切成 6 个可独立分派的任务，每项带验收线与冲突风险。
 > 服役：现役
 > 来源：2026-12-07 用户「开始换家得了」（附 CXP 简介与仓库地址）
-> 状态：2026-12-07 立项；**2026-12-08 复核**：T2/T4 已收口（`test_split_gate` 16/16、`test_glb_morph` 10/10）；T1 半程（`motion_smoke` 已进 `bind_gate`、`run.py bindgate --register` 已写 `blend_sha`，但 `rig_task` 仍不比对指纹，陈旧证据会放行）；T3 判据表 + 壳审计已落（`docs/1112`/`1120`，Tripo 四组待积分）；T5 调研收口（`docs/1114`，Houdini 未验）；**T6 未开工**（`run.py` 无 `--cel`）
+> 状态：2026-12-07 立项；**2026-12-08 复核**：T2/T4 已收口（`test_split_gate` 16/16、`test_glb_morph` 10/10）；**T1 完成**（烟测前置 + `blend_sha` 落账 + `rig_task` 同件指纹比对，见 `docs/motion_smoke_fingerprint_2026-12-08.md`）；T3 判据表 + 壳审计已落（`docs/1112`/`1120`，Tripo 四组待积分）；T5 调研收口（`docs/1114`，Houdini 未验）；**T6 未开工**（`run.py` 无 `--cel`）
 > 提交出处：T1/T2/T5 的代码随 `_rigcheck` 的 `c18e43d`（56 文件 / +6280 行，标题为「docs: 引用 docs/1137」）一并落入——该提交不含 T 项字样，按任务名回查会漏；历史上不拆，此处留档。
 
 ## 一、先摆事实（同一口径，两件资产）
@@ -32,11 +32,12 @@
 
 ## 三、任务单（6 项，可并行分派）
 
-### T1 · 动作烟测前置到 U2（P1，0.5 天，纯本仓）✅ 2026-12-07 已完成
+### T1 · 动作烟测前置到 U2（P1，0.5 天，纯本仓）✅ 2026-12-07 立项落地 / 2026-12-08 指纹闭环
 - **改哪**：`stages`（`BIND_STAGES`）判词位 + `bind_gate` 的动作抽检调用点；把「套一段 MMD 动作看肩肘膝颈」从 U3/U4 移到 U2 绑权之后。
 - **验收**：`run.py stages` 文本显示 U2 判词含烟测；`test_bind_gate` 增一条「烟测未跑 → 不得 U3」；既有 `run.py stages --check` 通过。
 - **风险**：`run.py` 正被并行会话改写——已确认其工作树干净后再动。
 - **已落地**：`bind_gate --json` 增 `motion_smoke{ran,g6,g8,clip,cells}`；`--register` 只认账主件（`files.blend`），副件读数拒绝覆盖主账；`run.py bindgate --register <asset.json>` 把同一块落进 `checks.bindgate`；`rigcheck_util.motion_smoke_ok()` 成为唯一判据，`rig_task` 在「没有动作」分支先问烟测，没跑就停在 U2 绑权；`BIND_STAGES` 的 U2 判词与 U3 入口同步。验收：`stages --check` 一致、`test_bind_gate` 32 项（新增「烟测未跑 → 不得 U3」「G6 FAIL → 不得 U3」）。
+- **2026-12-08 指纹闭环**：`motion_smoke_ok(checks, root)` 用账内 `blend`+`blend_sha` 复算当前件；不一致 / 缺指纹 / 件丢失三档一律不放行，`rig_task.card()` 传仓根。`--register` 在 rc∉{0,1}、缺 `--json`、读数没生成时改为明示 `REGISTER_REFUSE`。验收：`test_bind_gate` 41 项、新增 `test_rig_task` 10 项（含「重刷权重后旧 ran 不得放行」端到端）、芳乃现存证据复算一致；细节见 `docs/motion_smoke_fingerprint_2026-12-08.md`。
 
 ### T2 · splitgate 加「退回重生成」出口（P1，0.5 天）✅ 2026-12-07 已完成
 - **改哪**：`split_gate.py` 判词枚举加 `SPLIT_FAIL_REGEN`（拆不开/缺面/破洞 → 回生成端改设定图重出），并在终端给一句「别硬拆」。
