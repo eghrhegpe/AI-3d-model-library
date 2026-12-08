@@ -3,7 +3,7 @@
 > 一句话：拿 `cxp-character-forge` 的 8 步与我们 `run.py stages` 逐条对完，**差距不在工具数量，在「顺序前置」与「表情网络 / 物理」两层**；本单把缺口切成 6 个可独立分派的任务，每项带验收线与冲突风险。
 > 服役：现役
 > 来源：2026-12-07 用户「开始换家得了」（附 CXP 简介与仓库地址）
-> 状态：2026-12-07 立项；**2026-12-08 复核**：T2/T4 已收口（`test_split_gate` 16/16、`test_glb_morph` 10/10）；**T1 完成**（烟测前置 + `blend_sha` 落账 + `rig_task` 同件指纹比对，见 `docs/motion_smoke_fingerprint_2026-12-08.md`）；T3 判据表 + 壳审计已落（`docs/1112`/`1120`，Tripo 四组待积分）；T5 调研收口（`docs/1114`，Houdini 未验）；**T6 完成**（2026-12-08 口径修正 + `--cel` 最小切片落地：茉子 1024 中位 18.88s / 灰模 12.15s = 1.55×，产物 `acceptance=false`，见 `docs/1153`）
+> 状态：2026-12-07 立项；**2026-12-08 复核**：T2/T4 已收口（`test_split_gate` 16/16、`test_glb_morph` 10/10）；**T1 完成**（烟测前置 + `blend_sha` 落账 + `rig_task` 同件指纹比对，见 `docs/motion_smoke_fingerprint_2026-12-08.md`）；T3 判据表 + 壳审计已落（`docs/1112`/`1120`，Tripo 四组待积分）；T5 调研收口（`docs/1114`，Houdini 未验）；**T6 完成**（2026-12-08 口径修正 + `--cel` 最小切片落地：茉子 1024 中位 18.88s / 灰模 12.15s = 1.55×，产物 `acceptance=false`，见 `_rigcheck/reports/cel_preview_timing_2026-12-08.md`）
 > 提交出处：T1/T2/T5 的代码随 `_rigcheck` 的 `c18e43d`（56 文件 / +6280 行，标题为「docs: 引用 docs/1137」）一并落入——该提交不含 T 项字样，按任务名回查会漏；历史上不拆，此处留档。
 
 ## 一、先摆事实（同一口径，两件资产）
@@ -37,7 +37,7 @@
 - **验收**：`run.py stages` 文本显示 U2 判词含烟测；`test_bind_gate` 增一条「烟测未跑 → 不得 U3」；既有 `run.py stages --check` 通过。
 - **风险**：`run.py` 正被并行会话改写——已确认其工作树干净后再动。
 - **已落地**：`bind_gate --json` 增 `motion_smoke{ran,g6,g8,clip,cells}`；`--register` 只认账主件（`files.blend`），副件读数拒绝覆盖主账；`run.py bindgate --register <asset.json>` 把同一块落进 `checks.bindgate`；`rigcheck_util.motion_smoke_ok()` 成为唯一判据，`rig_task` 在「没有动作」分支先问烟测，没跑就停在 U2 绑权；`BIND_STAGES` 的 U2 判词与 U3 入口同步。验收：`stages --check` 一致、`test_bind_gate` 32 项（新增「烟测未跑 → 不得 U3」「G6 FAIL → 不得 U3」）。
-- **2026-12-08 指纹闭环**：`motion_smoke_ok(checks, root)` 用账内 `blend`+`blend_sha` 复算当前件；不一致 / 缺指纹 / 件丢失三档一律不放行，`rig_task.card()` 传仓根。`--register` 在 rc∉{0,1}、缺 `--json`、读数没生成时改为明示 `REGISTER_REFUSE`。验收：`test_bind_gate` 41 项、新增 `test_rig_task` 10 项（含「重刷权重后旧 ran 不得放行」端到端）、芳乃现存证据复算一致；细节见 `docs/motion_smoke_fingerprint_2026-12-08.md`。
+- **2026-12-08 指纹闭环**：`motion_smoke_ok(checks, root)` 用账内 `blend`+`blend_sha` 复算当前件；不一致 / 缺指纹 / 件丢失三档一律不放行，`rig_task.card()` 传仓根。`--register` 在 rc∉{0,1}、缺 `--json`、读数没生成时改为明示 `REGISTER_REFUSE`。验收：`test_bind_gate` 41 项、新增 `test_rig_task` 10 项（含「重刷权重后旧 ran 不得放行」端到端）、芳乃现存证据复算一致；细节见 `docs/motion_smoke_fingerprint_2026-12-08.md`。**同日二次补缝**：上一版只在「无动作」分支核烟测，8 件已有动作的资产重刷后旧 `ran` 仍跳 S6；已把检查移到 U2 后公共位置（陈旧即降 U2 短路）、并加账主件 `files.blend` 的归一化比对（仓根 / `rigcheck-dist` / 绝对 / `./` 四种写法），`test_rig_task` 16 项，12 件判定与 HEAD 逐件 diff 无差异；见同文 §七。
 
 ### T2 · splitgate 加「退回重生成」出口（P1，0.5 天）✅ 2026-12-07 已完成
 - **改哪**：`split_gate.py` 判词枚举加 `SPLIT_FAIL_REGEN`（拆不开/缺面/破洞 → 回生成端改设定图重出），并在终端给一句「别硬拆」。
@@ -73,11 +73,11 @@
   - **默认 = EEVEE 带材质**（验收口径，观感/贴图裁定只认它）；
   - **`--fast` = Workbench 灰模**（结构目检，骨架/姿态/穿模）；
   - **`--cel` = cel 预览**（迭代用：四阶硬色阶 + rim；Z 渐变 / 竖丝 / 天使环仅 `hair=true` 才开，默认关）。
-- **价值定位（2026-12-08 修正）**：T6 的收益是**色块分区与明暗结构可见**，不是省时间。本批 12 件全是 1 材质，`shot_turnaround` 注释里「EEVEE 单件 64s」的前提在这批资产上不成立——茉子 1024 实测 `--fast` 12.15s、`--cel` 18.88s、默认 EEVEE 27.08s；cel 耗时是 EEVEE 的 0.70×（只少 30%），不足以支撑「快材质层」的说法。详见 `docs/1153`。
+- **价值定位（2026-12-08 修正）**：T6 的收益是**色块分区与明暗结构可见**，不是省时间。本批 12 件全是 1 材质，`shot_turnaround` 注释里「EEVEE 单件 64s」的前提在这批资产上不成立——茉子 1024 实测 `--fast` 12.15s、`--cel` 18.88s、默认 EEVEE 27.08s；cel 耗时是 EEVEE 的 0.70×（只少 30%），不足以支撑「快材质层」的说法。详见 `_rigcheck/reports/cel_preview_timing_2026-12-08.md`。
 - **验收**：同件同尺寸、只测 1024、热跑三次取中位，`--cel` ≤2× `--fast` 中位；产物落 `reports/shots_cel_*`，manifest **生成时**写死 `acceptance=false`（不靠目录名区分，目录名会被复制粘贴带走、字段不会）；一张 fast/默认/cel 三联并排图。
 - **不含**：描边（Freestyle / 反向外壳）不做——改轮廓后 C2/C5 不可比，要做得单开目录另立口径。
 - **风险**：cel 的 rim/硬色阶会改变跨视图配色，所以 `--cel` 下**整体跳过** `view_selfcheck`（不做部分降级，避免 ΔE 逻辑混进迭代图），只保留产物存在性/尺寸检查；`--cel` 图不得进入任何验收报告引用。
-- **已落地（2026-12-08）**：`_rigcheck/cel_shader.py`（四阶 + rim，hair 默认关，纯内存覆盖）；`shot_turnaround.py --cel/--cel-hair`（逐机位侧向主光）；`shotlib.stamp(acceptance=)`；`run.py shots --cel`（默认落 `reports/shots_cel_*`、跳过自检、`CEL_BAD` 硬校验）。验收件茉子 1024 热跑三次中位：灰模 12.15s / cel 18.88s（1.55×）/ EEVEE 27.08s；三联图与 manifest 样例见 `reports/shots_cel_matsuri_tripo_animated/`，计时明细见 `docs/1153`。描边未做（按要求单开目录才算）。
+- **已落地（2026-12-08）**：`_rigcheck/cel_shader.py`（四阶 + rim，hair 默认关，纯内存覆盖）；`shot_turnaround.py --cel/--cel-hair`（逐机位侧向主光）；`shotlib.stamp(acceptance=)`；`run.py shots --cel`（默认落 `reports/shots_cel_*`、跳过自检、`CEL_BAD` 硬校验）。验收件茉子 1024 热跑三次中位：灰模 12.15s / cel 18.88s（1.55×）/ EEVEE 27.08s；三联图与 manifest 样例见 `reports/shots_cel_matsuri_tripo_animated/`，计时明细见 `_rigcheck/reports/cel_preview_timing_2026-12-08.md`。描边未做（按要求单开目录才算）。
 
 ## 四、分派建议
 
