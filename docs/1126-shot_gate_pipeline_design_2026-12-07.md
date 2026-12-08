@@ -1056,3 +1056,16 @@ entry 写 `approval_note`；无 note 直接 ValueError。已有 entry 无 note �
 **回归：** edge_diff 8/8、baseline_store 5/5、vrt_report 4/4、view_selfcheck 71/71、
 manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；preflight 全绿。
 **未做：** `shot_turnaround` 的 2×2 evidence contact sheet；C6 无 bbox，暂不出图。
+
+### 13.23 基线治理落地：入库快照 + 审批 tag + 强制说明（2026-12-08）
+
+- 受控副本：`_rigcheck/baselines/c2/baseline_edges.json`（约 580KB，7 资产 / 21 视图条目），
+  原 `.work/c2_baseline/baseline_edges.json` 保留为工作副本。
+- 治理说明：`_rigcheck/baselines/c2/README.md`。
+- 审批快照：annotated git tag `baseline-approved-c2-2026-12-08` 指向首次入库提交 `ccdc8e2`。
+- 迁移字段：历史 entry 补 `approval_note=migrated from .work pre-governance (initial baseline)`
+  和 `approved_tag=baseline-approved-c2-2026-12-08`；只补说明，不改边缘数据。
+- 新记录：`record_views()` 与 CLI `record` 强制 `--note`；entry 写 `approval_note`。
+  同一 `asset/view/env` 仍默认拒绝，覆盖要 `--force` + note。
+- 验证：用受控副本对 `pose_std_auto_w90` 比对，C2 PASS，C0–C6 全绿（C3 仍 na）。
+- 局限：基线文件 580KB 未上 LFS；`shots_dir` 仍是绝对路径，换机需同步渲染图。
