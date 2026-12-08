@@ -1069,3 +1069,16 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   同一 `asset/view/env` 仍默认拒绝，覆盖要 `--force` + note。
 - 验证：用受控副本对 `pose_std_auto_w90` 比对，C2 PASS，C0–C6 全绿（C3 仍 na）。
 - 局限：基线文件 580KB 未上 LFS；`shots_dir` 仍是绝对路径，换机需同步渲染图。
+
+### 13.24 C4 配件白名单：从阈值启发式到基线签名（2026-12-08）
+
+- `view_selfcheck.far_component_signatures(mask)`：提取远端块签名 `bbox/px/cx/cy`。
+- `baseline_store.record_views()` 在 entry 写 `far_components`；受控基线已回填 18/21 条，
+  其余 3 条无远端块。`pose_std_auto` back 有 2 个、`stress_elbow90_clean` back 2 个、
+  `shoulder45_clean` back 1 个。
+- C4 判定：当前远端块若与基线签名中心距 ≤`max(4, H*1%)` 且面积比 0.5–2.0，放行；
+  未命中的远端块才走原 hair/far 规则。这样“已审批发型”不依赖顶部 25% 阈值。
+- 实测：`pose_std_auto_w90` 对 `pose_std_auto` 基线，C4 从「发型/配件远端块放行」变成真正
+  `pass 无断体、无远端碎屑`；新增块仍 fail（单测）。
+- 受控基线 tag 更新为 `baseline-approved-c2-2026-12-08-r2`（新增签名，不改边缘数据）。
+- 局限：白名单签名是 bbox/中心/面积，强形变/换装后需重新审批；仍不能区分“同位置的新缺陷”。
