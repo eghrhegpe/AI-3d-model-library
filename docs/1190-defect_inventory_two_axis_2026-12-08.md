@@ -54,7 +54,7 @@ issues[] = [{issue, severity, detail}]   # critical/major/minor/info，逐条带
 
 ## 四、没解决的：单位
 
-本库 GLB/OBJ 高度都≈1.0（按身高归一），**不是米**。所以 `depth_max_mm` 实际是 `unit×1000`，1 单位≈1.5m 时「92.1mm」是误读。本轮补了 `depth_max_pct_height`（占身高百分比），但 `selfint_peek` 里历史字段仍叫 `_mm`——消费端一律按 `pct_height` 读，别按 mm。
+本库 GLB/OBJ 高度都≈1.0（按身高归一），**不是米**。所以 `depth_max_mm` 实际是 `unit×1000`，1 单位≈1.5m 时「92.1mm」是误读。本轮补了 `depth_max_pct_height`（占身高百分比，身高取包围盒最长边），但 `selfint_peek` 里历史字段仍叫 `_mm`——消费端一律按 `pct_height` 读，别按 mm。
 
 ## 五、硬线实测：同件 ≥2mm 自交 == 0 能不能满足
 
@@ -74,4 +74,4 @@ render 判词改成这条硬线后，全库 22 件可测网格里 **0 件做到*
 1. 把 `defect_inv` 接进 deliver 的 `--defects` 开关（现为独立 CLI，未进必经路径）。
 2. 用**同件 ≥2mm 自交 == 0** 当 render 硬线，先跑 12 件重生成看这条线是否可满足；不可满足就说明当前 split 产线做不到，应该判「需要人工修」而不是「通过」。
 3. 水密从 `print` 轴拆出独立 `print_readiness` 报告，避免和渲染质量混谈。
-4. `--defects` 已进 deliver（auto 只记账、strict 按 render 硬线拦），但端到端 deliver 未实测（并行会话在写共享 asset.json）。
+4. `--defects` 端到端已实测（ch_congyu，asset.json 走 /tmp 副本）：auto 落 `reports/legacy/ch_congyu_defects.json` 并打判词、不拦；strict 在跑完读数后即拒交付。同轮 split_gate 先报 `SPLIT_FAIL_REGEN`，与缺陷账互不影响。
