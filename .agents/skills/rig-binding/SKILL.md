@@ -40,6 +40,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | 外线（Tripo） | [route-tripo](references/route-tripo.md) |
 | 「能不能交」「PASS 到底算不算过」 | S6 交付验收 | [s6-verify](references/s6-verify.md) |
 | 「给张图」「数字绿了但看着不对」「一轮全跑完」 | S6 截图编排流 | [s6-verify](references/s6-verify.md) §截图编排流 |
+| 「各部位都测一遍」「顺序不对」「腿测时裙挡着」 | 逐部位测试 | [part-suite](references/part-suite.md)（髋→膝→踝→腰→…→裙，自动隔离） |
 | 怀疑读数不对 / 绿了但图难看 | 横切 | [false-green](references/false-green.md) |
 | 数字绿了但看着不对 / 想知道哪根骨在拖 | 横切 | [troubleshoot](references/troubleshoot.md)（audit→where→forensics 选择树） |
 
