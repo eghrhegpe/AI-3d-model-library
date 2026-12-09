@@ -1,9 +1,9 @@
-# 1100 · 用现成骨架顶掉 ARP AI exe 的关节步：joints_from_skeleton 三资产对拍（3/12 件可行路径）
+# 1100 · 用现成骨架顶掉 ARP AI exe 的关节步：joints_from_skeleton 四资产实测（4/12 件可行路径）
 
-> 一句话：把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件资产摆位对拍差 45–62mm、**形变 A/B（茉子，438 探针）同档偏平**（PASS 370 vs 372，互有翻转）；但这只覆盖「有整件人形骨架 FBX 的件」（树上仅 3/12 件），无骨架件这条路救不了。
+> 一句话：把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件 FBX 摆位对拍差 45–62mm、**形变 A/B（茉子，438 探针）同档偏平**（PASS 370 vs 372，互有翻转），莲（42 骨 GLB）经显式 `--yaw/--swap` 全链闭合；但只覆盖「有整件骨架可读的件」（4/12），无骨架件这条路救不了。
 > 服役：现役
-> 来源：本机实跑（朝武芳乃/丛雨/常陆茉子 三件，Blender 5.2.3 + ARP AI 1.22）+ 三代理审查（代码/规约/方法学，2026-12-08）+ §六三块证据实测（2026-12-09）
-> 状态：12-08 建、同日按审查修订；12-09 §六三项全部落读数（symcheck 水分证伪 / 形变同档 / 对 GT 方向）；权重/动作来源未动
+> 来源：本机实跑（朝武芳乃/丛雨/常陆茉子 三件 FBX + 莲 GLB，Blender 5.2.3 + ARP AI 1.22）+ 三代理审查（代码/规约/方法学，2026-12-08）+ §六三块证据实测（2026-12-09）
+> 状态：12-08 建、同日按审查修订；12-09 §六三项落读数（symcheck 水分证伪 / 形变同档 / 对 GT 方向）+ GLB 输入与 --yaw/--swap 逃生舱；权重/动作来源未动
 
 ## 一、为什么做、做到哪
 
@@ -21,10 +21,13 @@ ARP 就能从这条路径退出。新工具 `joints_from_skeleton.py` 干的就�
 
 ```
 blender -b --factory-startup -P _rigcheck\joints_from_skeleton.py -- ^
-    --obj <mesh.obj> --fbx <rig.fbx> --out joints.json [--diag diag.json]
+    --obj <mesh.obj> --fbx <rig.fbx|rig.glb> --out joints.json [--diag diag.json]
 blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
     --in <mesh.obj> --joints joints.json --out stageA.blend --drop-face
 ```
+
+42 骨 GLB 系谱（莲）多两个显式逃生舱：`--yawprobe` 打四候选读数 → 人定 `--yaw 0|90|180|270`，
+侧别反了再加 `--swap yes`（莲实测 `--yaw 180 --swap yes`，§四）。默认零参数=41 骨 FBX 原行为。
 
 ## 二、实测（3 件，同走 smart_metarig，骨架来源 vs ARP-exe AI 关节）
 
@@ -65,24 +68,36 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
    所以 Tripo-left 要直接放 json `left_*`，让 `smart_metarig` 内部那次 swap 去落到 `.R` 骨——
    多翻一次会整条肢体镜像（实测差 510mm）。
 
-## 四、硬边界：只覆盖「有整件人形骨架 FBX 的件」
+## 四、硬边界：骨架可读 ≠ 骨架能当尺子
 
-树上 12 个资产里**只有 3 个带整件人形骨架 FBX**（上面这 3 件，42 个 FBX 全量扫过）。其余的准确状态：
-莲的 `…带动作.glb` **有 42 骨 Tripo 骨架**、17 个必需关节全可解析（工具当前只吃 FBX，GLB 路未实现）；
-小春/独角兽系是分件 FBX 或纯网格 GLB（无 skins/joints）；混元 4 件无任何 3D 骨架。
+树上 12 个资产里带**整件人形骨架**的实测盘点（12-09 复核）：
+- **3 件带骨架 FBX**（41 骨 Tripo 系谱，§二）：直接反解，零参数。
+- **莲带动作 GLB**（42 骨另一版命名）：工具已支持 GLB 输入（按扩展名分发），但它是
+  **另一套系谱约定**——rest 朝向与 41 骨版差 180°（趾指 +Y，网格朝 −Y）、`L_*` 落 +X（侧别相反）。
+  显式逃生舱 `--yaw 180 --swap yes` 后全链闭合：closest_mm 8.5/86.4、smart_metarig 零报错、
+  verify_placement 残差 0.07mm——**第 4 件可用，但 yaw/侧别须人定**（判据见下）。
+- 小春/独角兽系是分件 FBX 或纯网格 GLB（无 skins/joints）；混元 4 件无任何 3D 骨架。
+
+**为什么不做自动 yaw 搜索（12-09 实测打回的教训）**：人形 T-pose 网格**前后近对称**，
+「关节离网格」的几何分根本分不开 yaw=0 与 180——实测自动搜索给芳乃错选 180°（med 15.2 vs 13.8，
+只差 1.4mm），直接打穿已提交的三件管线。`--yawprobe` 把四候选的 med/max/趾向三列打出来供人判
+（莲：只有 180 趾向落 −Y 且 med 最低，双信号一致），**定夺留给人**。侧别同理：x 符号判侧在
+不对称姿态（抬一手）下会翻车，所以 `--swap yes` 也是显式开关、默认绝不自动。
+这与 §三.1「别猜 euler」同源：**帧的自由度只能由实测证据逐个钉死，不能靠打分搜索蒙**。
+
 要覆盖无骨架件只能上**骨架预测模型**（SkinTokens，需 ≥14GB 显存，`docs/1013`/`docs/1060`），
 或回退到手写摆位字典（`stageA_place.py` 那路——**资产工作目录里的一次性脚本，不在 `_rigcheck/`**，
 照抄路径会找不到，`docs/1022`）。这与 `docs/1013 §六/§十` 定调一致：模板法是单件人形的正解，
 神经法解决的是「没有骨架」——本文那条「零硬件、本机出 stageA」的路线即 1013 §六 预告的实现落地，
-判词以 1013 §六 为准，本文只补三资产读数。
+判词以 1013 §六 为准，本文只补资产读数。
 
 **与 docs/130 不冲突**：130 判「不用 Tripo 的骨」说的是**权重与整套绑定**（主骨 0 权重、twist 代偿，130/113 已证不可用）。
 本工具只取它的**关节坐标**当尺子摆 metarig，权重仍走 Rigify heat——不是推翻 130。
 
 ## 五、复现与已知前提
 
-- 纯逻辑单测：`python _rigcheck\test_joints_from_skeleton.py`（35 项，系统 python，无 bpy；
-  含 to_stageA 串联、check_complete、别名回退，均做过变异测试验证有判别力）。
+- 纯逻辑单测：`python _rigcheck\test_joints_from_skeleton.py`（46 项，系统 python，无 bpy；
+  含 to_stageA 串联、check_complete、别名回退、yaw/趾向/换侧逃生舱，均做过变异测试验证有判别力）。
 - 三件对拍脚本与读数留在会话 scratch（`_tmp_jointslice/`，`gitignore` 忽略）；复现按上面跑法逐件跑，
   再 `smart_render + smart_joints` 出 ARP 基线（12-09 实测该基线过 symcheck 零改动，直接可用），
   用 `compare_two.py` 逐骨比（27 骨清单见脚本，head/tail 分别取 max）。
