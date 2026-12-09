@@ -160,3 +160,22 @@ python3 _rigcheck/part_sheet.py --dir <dir>
 ## 空骨提示
 
 面板出现「空骨」= 被驱动骨没有任何权重顶点（当前 `DEF-toe.L/R` 就是这样，脚趾区实际由 foot 骨驱动），这行读数是「别的骨在动」，不能当脚趾绑定的结论。
+
+## 空骨 → 判 N/A
+
+被驱动的 DEF 骨在所有测量件里没有任何权重顶点（`DEF-toe.L/R` 就是）时，那一行测的是「别的骨在动」。`part_suite` 现在直接判 **N/A** 并从 FAIL 计数里剔除，面板保留「空骨」条，避免把它当通过。
+
+## 脚趾：不是缺权重，是骨位错（2026-12-09 实测）
+
+- 鞋网格 y ∈ [−0.124, 0.028]，脚尖朝 −Y；而 `DEF-toe.L/R` 在 y 0.051→0.091、z 0→−0.011，**位于鞋跟之外、地面以下**。
+- `DEF-foot.L` 带 `STRETCH_TO → ORG-toe.L`：foot 的尾端永远被拉到 toe 头，所以 toe 位置一改，foot 骨长跟着变。
+- 把 toe 链（`toe_fk/toe_ik/ORG-toe/DEF-toe/MCH-toe_fk`）整体移到鞋头后：踝 10.8 → 15.3–15.5（4 行里 2 行 FAIL），脚趾按新枢轴补权重 → 25.5 FAIL（blame `DEF-foot.L`）。
+- 结论：**补 toe 权重的前置条件是重做整条脚链骨位**（foot_fk / foot_ik / foot_heel_ik / foot_spin_ik / foot_tweak / toe_fk / toe_ik），属于结构性改动，需要全量回归；不能只刷权重。
+
+## LBS 纯扭转的固有上限（选型边界，不是绑定缺陷）
+
+LBS 是 `v' = Σ wᵢ Mᵢ v`，两骨旋转矩阵线性混合时行列式会往 0 走——扭转越接近 180°，网格越像糖纸。所以：
+
+- **屈曲主导**（肘、膝）：LBS 正常，收窄混合带 / 加支撑环即可。
+- **扭转主导**（前臂旋前旋后、挥手、拧门把）：纯 LBS 有上限，残余跟随角度线性增长，权重修不动。
+- 可选手段：给该区域 `use_deform_preserve_volume`/DQS（会带来急性屈曲的「充气外鼓」）、或加 Twist Helper（Copy Rotation 分摊扭转）。本资产 36 DEF、无 Twist 骨、当前 Armature 修改器为纯 LBS —— 这是已知边界，验收口径仍以 GLB 全件为准。
