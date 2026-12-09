@@ -118,6 +118,14 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 预算：单次新增 ≤ 10s（实测 7a 0.3s / 7b 1.3s / 7c 2.9s），`table --check` 的 31s 已是既有成本。开关 `PRECOMMIT_GATE=fast|off`（默认 fast）、`SKIP_PRECOMMIT=1` 照旧放行但必须落 `.git/precommit_skips.log`，19:30 报文统计放行次数——**拦得严而不记账，等于把人训练成惯性 SKIP**。
 风险：989 次/1.2 天的提交节奏下，7a/7c 若误伤会立刻催生大量 SKIP；所以 7b/7c 必须先有"只判本次"判据，不能拿全量存量去拦。
 
+**D9 已闭（`fc151d3`）**：guard 与 doctor 不再把 docslint/toollint/table 各跑两遍。
+
+- 原实现：`_gate` 用 `_IN_GATE` 把 doctor 内部分项一律挡在缓存外，理由是「同一份判词缓存两次、命中顺序会乱」。代价是提交前 `guard` 再 `doctor`，docslint（12–31s）/ toollint（29–43s）/ table（22–31s）全部再算一遍——D9 说的 35s 重叠即此。
+- 改法：允许嵌套命中。缓存键本就是「闸门名 + 该闸门读的那几个仓的指纹」（`gate_cache.GATE_SCOPE`），同名同树判词必然相同；内层写一份、外层整段再写一份，只多占几个 KB。
+- 边界：`--fix`（会改盘）、`--no-cache`、非默认 `--path`（键里没有路径，两个根会串味）一律直跑。
+- 验证：`test_gate_nested_cache` 4 例（doctor 内部吃到单独跑写的 docslint 缓存 / 三条直跑路径），`test_gate_cache` 5/5、`test_gate_snapshot` 7/7 仍绿。
+- **实测局限（如实记）**：缓存键含六仓 `status`，本机并行线在两分钟内让 docslint 键变了三次（`25319e…`→`35c19a…`→`829232…`），真跑 doctor 连续 miss。收益只在「树静止」窗口兑现，机制本身已由单测钉死——别把「这次没命中」读成「机制没生效」。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
@@ -137,7 +145,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
   4. `toollint` **增量收编已闭**：新增未收编 16→**0**（`4905772`）；仍开的是其他产出线增量：exit-code 10、test-exit 16、silent-except 10、reports-root 22、accounts-missing 14、readout-fp 15、banner-visible 5（`chain_gap`/`shots_compare`，`test_toollint_banner` 同步红）、dead-fallback 1、stdio 7、blender-dep 分叉 2。
   5. `viewer_types` **仍开/扩大**：13 个 TS2339（`defect_viewer/js/tools.js` 的 `_rows/_error/_source/value/onclick` 挂在 HTMLElement/Element 上）——viewer 线。
   6. `viewer_ai_contract` **新增/扩大**：11 个 testid 未登记（`vw-layer-twoside`/`vw-pane-tools`/`vw-pathwarn-list`/`vw-pathwarn-ok`/`vw-src-warn`/`vw-tab-tools`/`vw-tools-body`/`vw-tools-count`/`vw-tools-kpis`/`vw-tools-q`/`vw-tools-table`）+ URL 参数 `obj` 未登记；17 个生成式 testid 已豁免——viewer 线。
-- **本路本轮提交**：工具仓 `c898ca9`（E17 豁免）、`0d77227`+`4c40388`（缓存 rev3+测试）、`9f13257`+`244cb83`（snapshot）、`f0b9b29`（tools 登记）、`4a5846d`（自引入 lint 两条）、`4905772`（16 脚本 TOOLS 收编）、`6732f5b`（D6 提示同口径）、`4496749`（D8 status_schema 现算 + D10 树静止栅栏）、`81c43a9`/`3307fb8`/`8e114a7`（D7 7a/7b/7c 三步接线）；主仓 `91899fd`/`7f3dd53`/`1061b1f`/`8cd6ff7`/`ac5e27e`/`c5e7e62`/`8b64d45`/`19e3e35`（ACTIVE/索引/头部；`docs/016` 等并行线改动未混提）。
+- **本路本轮提交**：工具仓 `c898ca9`（E17 豁免）、`0d77227`+`4c40388`（缓存 rev3+测试）、`9f13257`+`244cb83`（snapshot）、`f0b9b29`（tools 登记）、`4a5846d`（自引入 lint 两条）、`4905772`（16 脚本 TOOLS 收编）、`6732f5b`（D6 提示同口径）、`4496749`（D8 status_schema 现算 + D10 树静止栅栏）、`81c43a9`/`3307fb8`/`8e114a7`（D7 7a/7b/7c 三步接线）、`fc151d3`（D9 嵌套缓存）；主仓 `91899fd`/`7f3dd53`/`1061b1f`/`8cd6ff7`/`ac5e27e`/`c5e7e62`/`8b64d45`/`19e3e35`（ACTIVE/索引/头部；`docs/016` 等并行线改动未混提）。
 - **结论**：本路负责的门禁机制项（缓存键、E17、E20、status_schema、D5 快照、D2 登记、自身 lint 增量、16 脚本收编）均已闭；剩余红全部归属产出线，或需外部拍板（unicorn 重出排期、E12 改正述还是抬线、S6 顺序与签字截止日）。D6（toollint 提示「进 docs/016 即可消红」与 `has_entry` 实际口径不一致）尚未修，待拍板是否本轮改文案。
 
 **窗口动作**
