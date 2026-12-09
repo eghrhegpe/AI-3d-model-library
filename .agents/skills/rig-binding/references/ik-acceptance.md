@@ -113,3 +113,40 @@ ARP 的 `MCH` 链）。自绑件（纯 FK、IK 已烘成旋转）没有控制层
 48.4° 屈膝下：绝对增量 p99 9.0–10.1 mm、`max` 17–19 mm；比值 p99 1.66–1.69、`max` 2.3–2.6。
 按「p99 ≤1.20」这条比值门槛，本件在 14° 屈膝以上就过不了；按绝对毫米（gate 8.92 mm）看，48° 屈膝刚刚越线一倍。
 要真过，只有重拓扑膝前（带权重重投）或把摆动相屈膝收进 40° 以内；权重、原地细分两条路已经走完。
+
+## 口径分叉：控制层活的件 vs 死的件，读数不能同列
+
+**判活只需一件工具**：把 `foot_ik.L` 沿 +Z 移 40 mm，量 `DEF-foot.L` 头的位移。
+
+- 39.9–40.0 mm → 控制层活着，IK 通道真的在驱动形变链；
+- 0.0 mm → 控制层空转，摆它不动网格。
+
+21 个交付件实测：**15 活 / 6 死**。死的 6 个是 `koharu_tripo_refit_final_anim(_8ktex)`、
+`matsuri_tripo_animated`、`lian_tri_atlas_animated`、`matsuri_animated`、`koharu_dessert_2k_refit_bind`。
+死因不是骨坏了，是 `ORG-shin.L` 上那对 `COPY_TRANSFORMS` 把 IK 通道 influence 置 0（FK 拷贝 1.0），
+`_anim` 版本批量这么处理——它们已经是 FK 交付件，`foot_ik` 只是摆设。
+
+活控制层件按控制层口径（摆 `foot_ik` 40 mm）读：
+
+| 件 | ratio | 绝对增量 p99 | max | 闭合 |
+|---|---|---|---|---|
+| koharu_tripo_refit_final | 1.032 | 0.95 mm | 4.36 | 0.06 |
+| congyu_school_v4 | 0.957 | 2.15 mm | 3.81 | 0.08 |
+| luhua_sym_animated | 1.000 | 0.49 mm | 0.58 | 0.00 |
+| bind_koharu_obj8k | 1.000 | 1.04 mm | 1.31 | 0.01 |
+| matsuri_ninja_v4_rigged | 1.000 | 1.09 mm | 1.62 | 0.06 |
+| fangnai_private_v4 | 1.000 | 0.52 mm | 1.25 | 0.09 |
+| matsuri_rigged_v4 | 1.000 | 0.10 mm | 0.13 | 0.00 |
+| matsuri_casual_tripo | 0.999 | 0.44 mm | 0.56 | 0.11 |
+| koharu_sym_animated | 0.465 | 0.74 mm | 2.82 | 0.06 |
+| 自绑件 v2（临时 IK 口径） | 1.029 | 9.0 mm | 16.95 | 1.28 |
+
+**两种口径相差一个量级**：控制层活着的件足骨被 `COPY_ROTATION` 锁住，只有踝部做小变形，绝对增量 0.1–2 mm；
+自绑件没有控制层，临时 IK 直接把整条链掰到 48° 屈膝，9–10 mm 是同一动作的代价。
+把这两类塞进一列比值，谁「超线」取决于测量路径而不取决于件本身。
+
+## 台账该怎么改
+
+1. 列头加「口径 A 控制层 / 口径 B 临时 IK」，同件两口径都跑才可横比；
+2. 比值列只做辅助，主判换成绝对增量（与链弯闸同一把尺）；
+3. `_anim` 版直接按 FK 交付，不再进 IK 验收；要按 IK 交就得重新把 IK 通道 influence 打开。
