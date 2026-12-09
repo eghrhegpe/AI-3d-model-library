@@ -175,8 +175,8 @@
 
 按「先砍第二套实现、再收敛同一决策」的顺序做了两项，不碰判据与视觉口径：
 
-- **OBJ 解析单源**：`obj_three.load_raw_obj` 已删除，`load_raw_mesh` 改走 `part_peek.load_mesh → rigcheck_util.load_obj_faces`。负索引归一、FBX 显式报错、GLB 世界矩阵都只保留一处；`obj_three` 不再维护第二份 `v/f` 文本循环。提交 `_rigcheck` `51683d8`。
+- **OBJ 解析单源**：`obj_three.load_raw_obj` 已删除，`load_raw_mesh` 改走 `part_peek.load_mesh → rigcheck_util.load_obj_faces`。负索引归一、FBX 显式报错、GLB 世界矩阵都只保留一处；`obj_three` 不再维护第二份 `v/f` 文本循环。提交 `_rigcheck` `4297b25`。
 - **边分类单源**：新增 `_rigcheck/edge_diag.py`，`obj_three.defect_edges` 与 `suspect_render.edge_classes` 都调 `edge_diag.classify_tris`；前者负责 1-based 面 → 焊后 0-based 三角面，后者保持 numpy T/V 契约。顺带修正「多边形按环扫 vs 先三角化」在四边形上的边集合分叉。v1R3 实测计数仍 125/31，边集合与 `suspect_render` 完全一致；`obj_three` 重生成与旧 three.json 的 `triangles/edges/defect_edges` 逐字段一致。提交 `51683d8`，回归 `tests/test_defect_edges_parity.py`、`tests/test_obj_parser_shared.py`。
-- **变体池单源**：新增 `defect_viewer/js/variant_pool.js`，`variantPool(pm, genDir, {outfit,objOnly})` 返回 `all / genScoped / scoped / healthy / playable / allPlayable`。替换 `openUVDensityPreview`、`openArea3DPreview`、`ensureVariant3D`、`renderV3dPick`、`renderVariant`、`renderPart`、`toggleQuad` 七处各自拼的 `registered && !broken` + gen/outfit 过滤。卡片、chip、3D 首版、四模现在共用同一池，避免再次出现「chip 有、舞台没有」。提交 `_rigcheck` `4b013fa`，回归 `tests/test_variant_pool.mjs`。
+- **变体池单源**：新增 `defect_viewer/js/variant_pool.js`，`variantPool(pm, genDir, {outfit,objOnly})` 返回 `all / genScoped / scoped / healthy / playable / allPlayable`。替换 `openUVDensityPreview`、`openArea3DPreview`、`ensureVariant3D`、`renderV3dPick`、`renderVariant`、`renderPart`、`toggleQuad` 七处各自拼的 `registered && !broken` + gen/outfit 过滤。卡片、chip、3D 首版、四模现在共用同一池，避免再次出现「chip 有、舞台没有」。提交 `_rigcheck` `37d44ae`，回归 `tests/test_variant_pool.mjs`。
 - **真机回归**：深链 v1R3 首屏、分件页 101 行、丛雨私服 tripo→混元 chip 单版且切回 5 版、混元 4模被门控拒绝、丛雨 4模→小春单版落 3D，均通过；控制台无未捕获错误。
 - **仍未做**：门控函数 `applyVariantTabGate` 仍带 `vTab` 兜底副作用；`renderVariant` 尾部自动 `openVariant3D` 未删；URL `syncUrl` 仍多入口。这三项留到下一步单独收敛，不与本次共享重构混在一起。
