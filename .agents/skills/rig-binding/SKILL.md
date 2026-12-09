@@ -37,6 +37,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
+| 「IK 哪块最容易崩」「先修哪个部位」 | U3/U4 摸排 | [ik-hotspots](references/ik-hotspots.md)（六类公认难点 × 七姿态实测） |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
 | 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | 外线（Tripo） | [route-tripo](references/route-tripo.md) |
 | 「能不能交」「PASS 到底算不算过」 | S6 交付验收 | [s6-verify](references/s6-verify.md) |
