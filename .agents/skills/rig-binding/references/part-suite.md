@@ -4,8 +4,19 @@
 > 看不出哪件坏。本页把**顺序、动作、隔离**三件事固定成脚本，一次跑完。
 
 ```
+# 1) 测 + 选出图（每部位最坏一条 + 全部 FAIL）
 blender -b <绑定件>.blend --python _rigcheck/part_suite.py -- --out <dir> [--only leg_hip,waist] [--no-render]
+# 2) 图 + 数据卡拼图册（系统 python，要 PIL）
+python3 _rigcheck/part_sheet.py --dir <dir>
 ```
+
+图册三张，排序各管一件事：
+- `sheet_difficulty.png`：按**难度**——FAIL（max 降序）→ NEAR → PASS；
+- `sheet_body.png`：按**空间关系**——头→颈→肩→肘→腕→胸→腰→髋→膝→踝→趾→裙，每部位取最狠一条；
+- `sheet_part_<部位>.png`：有 FAIL 的部位单出一页，坏动作按严重度排。
+
+每格 = 图 + 数据卡（骨 / 动作与方向 / max / p99 / gate / 超线边 / 最坏件 / 测量件 / 判词色带）；
+测量件为 0 时判词位改成「空骨」。
 
 ## 一、顺序 = 支撑链，不是骨名
 
