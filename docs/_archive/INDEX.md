@@ -27,7 +27,7 @@
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
 | [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据 | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->659<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->662<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -515,7 +515,8 @@
 | [`2026-12-08-w0_final.md`](../2026-12-08-w0_final.md) | 在 hair 独立 4K 贴图集（A′）下，Check1（mip4 边界）与 Check2（红对断裂）均未发现可见缺陷。**2026-12-08 修订：v2 图集非 hair-only，已作废；改用 v3（CPU 重采样，岛内容 54.2%）重跑 Check1 通过。W0 状态降级为「管线与几何通过、贴图语义有缺陷」。… | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
 | [`2026-12-08-w0_texture_gate_hub.md`](../2026-12-08-w0_texture_gate_hub.md) | W0「hair 独立图集」这条验收线的唯一入口：判据只有两条（mip4 gutter / 红对连续）、2K 结构性不合格的原因、重打包为何救不了、黑块真因是 UV active 层，结论档=4K conditional pass。 | 现役 | 汇总 `1134`–`1146` 与 `2026-12-08-w0_final`、`1141`；各篇原始读数仍以原文为准 | 2026-12-08 建（hub；线内新增文档就地补链） |
 | [`2026-12-08-white_model_intake_hub.md`](../2026-12-08-white_model_intake_hub.md) | 每条资产进门都走的这条线——契约五项在 `1137`、总判定在 `001` 与 `run.py s3gate`、朝向在 `172`/`184`、拓扑判据在 `709`/`712`；白模 `BLOCKED` 一律回生成端，不在下游打补丁。 | 现役 | 收编 `1137`（资产卫生契约五项）、`001`（闸门手册）、`222`（s3gate 三态与六瓶颈）、`172`/`184`/`223`（朝向与对照标定）、`709`/`712`（拓扑判据）、`129`/`759`（相对帧与首行判定） | 2026-12-08 建（B2 收敛第六块；拆件/贴图/绑骨/入库/查看器各有 hub，本条管 S1–S3 体检） |
+| [`2026-12-09-deliver_shots_auto.md`](../2026-12-09-deliver_shots_auto.md) | 把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，… | 现役 | 用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」 | 现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补 |
 | [`2026-12-09-skirt_chain_tutorial_alignment.md`](../2026-12-09-skirt_chain_tutorial_alignment.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
-| **合计** | 504 篇 | 现役 257 · 证据 237 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=504 -->
+| **合计** | 505 篇 | 现役 258 · 证据 237 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=505 -->
 <!-- /auto -->
