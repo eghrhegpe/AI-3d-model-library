@@ -216,6 +216,13 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 - **摆姿自检（\`shots_compare\`）**：渲完 \`now\` 前先比 rest/now 顶点最大位移（\`shot_framing.max_disp_mm\`，米→毫米）。<0.1mm 直接 \`POSE_NO_EFFECT\` 退出码 2，不再产出「两张一模一样的对照图」；确认要拍静息对照加 \`--allow-static\`。实测：\`--mode local\` 0.000mm（rc=2，只剩 rest 图）；\`--mode world\` 31.163mm 正常出图（max 22.4mm、红线 9 条）。这条把上一轮「local 模式静默空摆」的坑变成了显式失败。
 
+**拿最近生成的件实测（甜品店服 \`koharu_dessert_2k_refit_bind\`，2026-12-09 10:43 生成）**
+
+- 摆姿 \`DEF-spine X45\`、world 模式、512：\`红线 20 橙 44 max 38.3mm\`（pose_move 107.0mm），三态表里能直接看到腰前屈与围裙/裙片拉伸；读数与 \`checks.deform_probe\` 同口径（该件 known_limits 记 spine X±45 最坏 spike）。
+- \`--preview\` 加 1 环（.017 z0.42–0.62）**只补新边、老边拉伸不变**：20/44/38.3 与现状逐项相同 → 新增 \`PREVIEW_NO_EFFECT\`：清掉旧 expected 图、不写预期态，避免「预期＝现状」被当改善证据。
+- 加 \`--preview-smooth 3\`（环线代理上做 3 轮权重平滑）才有真实预期：**19/29/37.1mm**，静息峰值 69.5→68.2mm；expected 标题不再带 \`_PREVIEW\` 代理件名。
+- 复现：\`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag dessert_x45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --preview "<obj>.017:z:0.42:0.62:1" --preview-smooth 3\`，再 \`python _rigcheck/shots_compare_sheet.py --dir /tmp/x --tag dessert_x45 --view side\`。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
