@@ -223,6 +223,19 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 - 加 \`--preview-smooth 3\`（环线代理上做 3 轮权重平滑）才有真实预期：**19/29/37.1mm**，静息峰值 69.5→68.2mm；expected 标题不再带 \`_PREVIEW\` 代理件名。
 - 复现：\`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag dessert_x45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --preview "<obj>.017:z:0.42:0.62:1" --preview-smooth 3\`，再 \`python _rigcheck/shots_compare_sheet.py --dir /tmp/x --tag dessert_x45 --view side\`。
 
+## 七、形变归因：灰模 / 骨色 / 隔离件
+
+贴图渲染会把轮廓拉伸藏进布料花纹里，看「人体怪不怪」只能靠猜。`shots_compare` 新增三个开关，同一姿势、同一机位才能互相印证：
+
+- `--shade clay`：142 件全换中性灰（0.55 灰、roughness .62），只留形体与光照。第一眼该看的是它。
+- `--shade bones`：按每顶点主权重骨上色（红=脊柱链、绿=腿、蓝=臂、黄=裙/布骨、灰=未绑或其余），看「这一块到底被哪根骨拖走」。
+- `--hide <前缀[,前缀]>`：渲前 `hide_render`，读数与图都只算剩下的件，用来定量「哪一件贡献了多少」。
+- `--shade wire`：线框替面（thickness 1.8mm），看被拉长的具体边；142 件较重，只在锁到单件后再开。
+
+**甜品店服 `DEF-spine X45` 实测（side / world / 1.6m）**：现状 `红线 20 · 橙 44 · max 38.3mm`；灰模下背后的尖刺肉眼可见；骨色图显示裙子上半截归脊柱、下摆归裙骨，腰线上下是硬剪；`--hide .017`（14155v「上衣裙」）后同一姿势变 `红线 0 · 橙 4 · max 10.7mm`——**96% 的异常来自这一件**，不是腿、不是鞋，也不是「裙子形状本身」。.017 里跨腰的肩带/背片一段挂脊柱、一段挂裙骨，单关节 45° 一折就被拉成触手。
+
+复现：`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag clay45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --shade clay`（bones 换 `--shade bones`，隔离加 `--hide "<obj>.017"`）。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
