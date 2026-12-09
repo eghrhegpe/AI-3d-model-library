@@ -187,6 +187,13 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - **仍红 2 类、不动**：`reports-root-frozen` 30（`armL_*`/`g6_*`/`core_g6_*` 是并行实验正在写，挪走打断读数链）；3 份读数绝对路径同源。处置=写侧改落点（`defect/part/` 或 `legacy/`），不在 lint 层清。
 - **新盲区 D14**：`_scripts` 按 HEAD 取名 ⇒ untracked 新件对常规增量闸不可见。实测 `anim_fkwalk.py`（22:48 新建）被误报「冻结名单缺项」，真相是新件撞旧冻结名。pre-commit 有 `extra` 补丁，常规体检没有——同一件东西两条路能看到的东西不一样。
 
+**D13 落地（2026-12-09 24:0x）：账仓增速读数——根级散件从「等人来数」变成可测数**
+
+- `ledger.growth()` + `run.py ledger --growth [--days N] [--top N] [--json]`：`git log --since --diff-filter=A --name-only`（`-c core.quotepath=false` 保中文路径）；同路径跨多次提交只算一件；按二级目录聚类，根级单列。
+- **实测（近 7 天）**：新增 **1155 件 / 165 件每天**；`fixtures/shots` 352、`part/千恋万花-鞍马小春` 84、`fixtures/families` 50、根级 36。这才让「根级冻结 34」有了对照：不是偶发，是每天 165 件里的固定零头。
+- snapshot 加 `ledger.tracked` / `ledger.added_7d` 两键（DOMAIN 已登记，`selftest --only gate_snapshot` 全绿）。
+- 测试 `test_ledger_growth.py` 5 例（只算新增 / 窗口外不计 / 重复路径去重 / 分类 / 非 git 仓）。**坑**：`git commit --date` 只改 author date，`--since` 按 **committer date** 过滤——测试里必须同时设 `GIT_COMMITTER_DATE`，否则「10 天前的老件」会算进 7 天窗口（首跑 3 例红就是这么来的）。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
