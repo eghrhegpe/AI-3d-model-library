@@ -53,6 +53,29 @@ python _rigcheck/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapsho
 - mtime 不入账：重跑 deliver 必变，会把快照变成假红。
 - 本轮的实测时序：加代码前 `IDENTICAL` → 加完代码未跑 deliver 仍 `IDENTICAL` → 跑完 auto（写的是 /tmp 探针件与唯一的探针 id）仍 `IDENTICAL`，生产 12 件一个字节没动。
 
+## 七、同类界面与用量台账（2026-12-09 追加）
+
+`sheet.py` 是「网格 + 右栏信息卡」类界面的唯一落点（568 行；`contact_sheet` / `preview_sheet` 已并入，`legend_render` 退役）。实际消费者与产物口径：
+
+| 界面 | 入口 | 版式 | 判词来源 |
+|---|---|---|---|
+| 交付验收 contact | `run.py shots` → `vrt_report.make_contact_sheet` → `sheet.py --mode index` | 2×2 + 信息卡 | view_selfcheck C0–C6 |
+| 交付现状图（本卡） | `deliver --shots auto` → `run.py shots`（同上） | 同上 | 同上 + `checks.shots` 血缘 |
+| 绑骨对照表 | `bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
+| 版本对比表 | `shots_compare_sheet.py` | 三态 × 两版 + 判词 | `metrics.json` 同尺 |
+| 拆件图册 / spec 预览 | `part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
+
+历史频率（按文件盘点，12-09 18:00）：`reports` 里 `contact_sheet*.png` 134 张（fixture 108 / 生产 shots 12 / legacy 7 / vrt 4），`*_sheet.png` 全仓 199 张（12-08 一天 149 张，12-09 后新增 20 张）。结论是**排障高频、交付低频**——图不缺工具，缺的是交付时的自动留痕（本卡就是在补这一环）。
+
+从本轮起，`sheet.py --caller` 每次成功出图往 `reports/sheet_usage.jsonl` 记一行（失败不记），`sheet_usage.py` 按 caller 汇总：
+
+```
+python _rigcheck/sheet_usage.py            # 谁在调、调多少、最近一次
+python _rigcheck/sheet_usage.py --json out.json
+```
+
+实测（隔离账本）：`run.py shots` 一轮 → `vrt_report index×1`，路径与 sha 齐；出图失败（index 缺 rows/columns）→ 0 行。以后回答「这套界面谁在用」不再靠 `find -newermt` 数文件（那会把 fixture、重渲、归档重复计数）。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
