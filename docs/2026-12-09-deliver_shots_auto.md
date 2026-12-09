@@ -95,6 +95,22 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist --json out.json
 
 实跑：`rigcheck-dist` 当前 0 处（12 件老件尚未重交付），判 OK。四档判词由 `test_deliver_shots_audit.py` 7 条用例钉住。
 
+## 九、端到端验证：新件 + 绑定路径（2026-12-09 追加）
+
+老件全 `SPLIT_FAIL_REGEN`，所以绑定路径一直没验过。改用 obj8k 拆件当「新件」跑了一次完整 deliver（`--shots` 留空）：
+
+```
+python _rigcheck/run.py deliver --asset e2e_new \
+  --blend "rigcheck-dist/千恋万花-鞍马小春/私服/绑定工作区（obj-8K 重绑）/bind_koharu_obj8k_split.blend" \
+  --glb  ".../bind_koharu_obj8k_split.glb" --out /tmp/e2e_new/asset.json --shots-front-axis=-Y
+```
+
+- 总耗时 **1m38s**，其中现状图 **53.5s**（四视图 512）；`asset.json` 不存在 → 默认 auto 生效，五行日志 `复检：交付现状图（--shots auto）`。
+- 链路 1/5 SPLIT_PASS → 2/5 glb_gate PASS → 3/5 check_bind（bind 路径） → 4/5 probe_deform 23.3s（FAILED_POSES 82/438，koharu 权重老债） → 5/5 glb_probe 5.0s（无 action，anim 为空）。
+- `deliver_shots_audit --root /tmp/e2e_new` → **[PASS]**：contact sha 7a32a1ad…、`source_sha256` = `files.glb_sha` 8ba8cc77…、`checks.shots` 已冻结。这是这套工具第一次拿到端到端 PASS 的样本。
+
+顺带补了体检的**分母**：原来只数「有图目录」，12 件老件无图会让判词显示「0 处 OK」，读起来像全仓健康。现在多一行「交付件覆盖：0/12 件有图，缺 12 件（老件未重交付）」，`--json` 也拆成 `{"dirs": [...], "uncovered": [...]}`。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
