@@ -29,6 +29,12 @@
 | **A（旧）** 交付 `.glb` + 内含 `VRMC_vrm` | 现状：文件叫 .glb，VRM 扩展只是「加了」 | 对外交付物认不出是 VRM；进 Unity 要手工改 Rig 类型；每台消费端都要重答「这是不是 VRM」 | 探针/索引/指针零改动 |
 | **B（定案）** 交付 `.vrm`，`.glb` 作中间件 | `vrm_inject` 直接写 `.vrm`；交付腿只出 .vrm；舞台中间件仍是 .glb | 探针与索引要认 `.vrm` 扩展名（解析层不动，仍是 glTF 二进制）；现有 8 件已交付件要补转 | 一份文件同时被 VRChat / VRM 生态 / Unity 认；骨名映射成为交付门槛而不是可选项 |
 
+**进 VRChat 的链路要写明确**（此前只写「引擎」二字，含混）：
+
+`.vrm` → UniVRM 导入 Unity 工程 → Rig 设 Humanoid、Configure 全绿 → 加 VRC Avatar Descriptor（视角/Viseme）+ 发裙发骨链的 PhysBone → SDK `Build & Test` 本地验证 → `Build & Publish` 上传。
+
+VRM **不省这一步**，省的是「配 Humanoid 时逐骨对名」——humanBones 已经在文件里，UniVRM 读得到。反过来说，若走 FBX 直入 Unity，那一步必须手工对 15 骨，且没有 meta/表情预设可继承。骨名五套体系（VRM 1.0 / VRM 0.x / Unity `HumanBodyBones` / mixamo / Rigify）的对照见 [`docs/1070`](../1070-骨名四表对照.md)。
+
 **关键不变量**：VRM 1.0 就是 glTF 二进制容器，`glb_probe` 解析的是同一套 JSON + BIN 块。所以「数值只认 GLB」这条 AGENTS 硬规矩**不被打破**——它约束的是「量在导出件上，不在 .blend 视口」，`.vrm` 正是导出件。要改的只是文件名白名单，不是读数口径。
 
 ## 三、验收口径（拍板后跑这些，看这些数）
