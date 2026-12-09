@@ -144,3 +144,15 @@ join 成一个 → Edit 模式 select_all → mesh.separate(type='LOOSE') → �
 - `UV > Seams from Islands` → 选 seam 边 rip（V，右键取消位移）→ 再 merge by distance → 缝边保留 UV（Blender Artists：LOD/减面保 UV 的标准做法）。
 - 行业口径本来就是「眼白/虹膜/睫毛独立件 + 头发独立件」分离：卡通角色把 Face / Eye(瞳孔) / Eyeball 拆成子网格分别给材质，
   虹膜作为浮层可单独换色/转视线（patoon best-practice；Maya 卡通渲染教程的「UV 滚动/黒目浮游」两条路线）。
+
+### 松件分离后必须按几何 zone 重命名（2026-12-09 实测）
+
+`separate(type='LOOSE')` 产出的对象名继承 GLB 的 uuid（`e586817d_…27.108` 这种），**部件语义名全线丢失**，后果不是难看，是判据失效：
+
+- `bindchain` 的件白名单靠名字做角色推断 → `skirt`/`torso` 步会静默空跑；
+- `bindgate G7` 找不到 `hair` 类件 → 直接 `SKIP`（「无 hair 类件，判据无处落」），等于不做穿模判；
+- `response` 的 `CLASS_HINT` 也全哑。
+
+规矩：分离后立刻按几何 zone 打名（`hair_long_*`（z 0.50–0.99、薄壳）、`cloth_top_*`（0.60–0.85）、`skirt`（0.45–0.60）、
+`arm_L/R`（|y|>0.30、0.65<z<0.80）、`foot_L/R`（z<0.15）、`head_*`），再做 `bindchain`/`bindgate`。
+`eye_L/eye_R` 另按眼区圈定后固定命名（`0.82<z<0.91`、`0.008<|y|<0.070`、`x>0.04`），这是 G4「眼件左右齐」的入口。
