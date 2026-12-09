@@ -194,6 +194,13 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - snapshot 加 `ledger.tracked` / `ledger.added_7d` 两键（DOMAIN 已登记，`selftest --only gate_snapshot` 全绿）。
 - 测试 `test_ledger_growth.py` 5 例（只算新增 / 窗口外不计 / 重复路径去重 / 分类 / 非 git 仓）。**坑**：`git commit --date` 只改 author date，`--since` 按 **committer date** 过滤——测试里必须同时设 `GIT_COMMITTER_DATE`，否则「10 天前的老件」会算进 7 天窗口（首跑 3 例红就是这么来的）。
 
+**D13 黄线（2026-12-09 24:2x）：增速阈值接进读数**
+
+- `growth_alerts()`（纯函数）：单二级目录 > **300 件/7 天**、根级 > **30 件/7 天**，窗口按天数等比缩放。黄不阻断提交——产出节奏本身正常，黄只提示「这个落点正在堆」。
+- 实测黄 2 条：`fixtures/shots` **352** > 300、根级 **36** > 30。
+- `_bucket` 修正：先剥文件名再取目录（`fx/0.json`→`fx`）。原实现把它归成 `fx/0.json`，测试首跑 2 例红才暴露。
+- snapshot 加 `ledger.growth_alerts` 键（DOMAIN 已登记，`selftest --only gate_snapshot` 全绿）；`test_ledger_growth.py` 共 **8 例**（只算新增 / 窗口 / 去重 / 分类 / 非 git / 阈值 / 缩放 / 未触发）。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
