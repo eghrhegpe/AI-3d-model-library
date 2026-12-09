@@ -442,8 +442,9 @@
 | [`1098-体检提速playbook_2026-12-07.md`](1098-体检提速playbook_2026-12-07.md) | `doctor` 冷跑 **118.5s → 24.4s（4.9 倍）**、命中 **0.66s（约 180 倍）**，靠的不是某个神优化，而是**把“同一件事只做一次”按四个层次各收一遍**，每一层都用对拍钉住判据没变。 | 现役 | 2026-12-07 用户连问“为啥优化完还是好卡”→ 逐项 profile 后的连续四轮提速 | 四层已落地（`gate_snap.py` / `gate_cache.py` / `fastast.py` / `fsmemo.py`），回归 9 条 + 六项对拍 |
 | [`1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md`](1099-成品蒙皮闸基线_DeepSeek4K_2026-12-07.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json` |
 | [`1100-joints_from_skeleton_骨架来源_2026-12-08.md`](1100-joints_from_skeleton_骨架来源_2026-12-08.md) | 把 `smart_metarig` 的关节来源从「调 ARP AI 推理 exe」换成「读现成 Tripo 骨架」，三件资产摆位对拍差 45–62mm、**形变 A/B（茉子，438 探针）同档偏平**（PASS 370 vs 372，互有翻转）；… | 现役 | 本机实跑（朝武芳乃/丛雨/常陆茉子 三件，Blender 5.2.3 + ARP AI 1.22）+ 三代理审查（代码/规约/方法学，2026-12-08）+ §六三块证据实测（2026-12-09） | 12-08 建、同日按审查修订；12-09 §六三项全部落读数（symcheck 水分证伪 / 形变同档 / 对 GT 方向）；权重/动作来源未动 |
-| **合计** | 388 篇 | 现役 176 · 证据 210 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=388 -->
+| [`1101-skirt_chain_tutorial_alignment_2026-12-09.md`](1101-skirt_chain_tutorial_alignment_2026-12-09.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
+| **合计** | 389 篇 | 现役 176 · 证据 211 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=389 -->
 <!-- /auto -->
 
 ## 按用途读
