@@ -377,7 +377,9 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 | `L-face` | 91 | + 32 面部（brow/lid/lip/cheek/chin/ear/forehead/jaw/nose/temple/tongue） | + 表情 |
 
 现状：26 件核（21）全齐；L-hand 16、L-face 5、L-min 5（小春旧绑定，无手指，交手势活前要补或声明降级）；`congyu_tpose_p2_bind` 79 骨是 DEF-only（无 ORG/MCH，中间件不是交付件）。
-附加链（发丝 `DEF-hair_long_L_01_01`、`DEF-shell01_01`、`DEF-skirt`）不进任何档，只登记——但新增时先定写法，别继续中划线/下划线混用。
+附加链（发/壳/裙）不进任何档，只登记。**写法已定（2026-12-09，ADR-009 §二十.59）**：`语义_链号.段号.侧`，侧在末尾，与 Rigify 原生 `DEF-f_index.01.L` 同序——
+`DEF-hair_long_01.01.L`（发链 #1 第 1 段左）、`DEF-shell_01.01`（壳 #1 第 1 段）、`DEF-skirt`（单根）。
+旧写法 `DEF-hair_long_L_01_01` / `DEF-shell01_01` 由 `bone_census.parse_attached` 标 `legacy`，只统计不判红；存量 8 根，改真件需单独过一遍（副本实测：改骨名会自动同步顶点组，同姿势形变 sha1 逐位相同）。
 工具：`_rigcheck/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
 
 ## 12. 骨架来源纪律（2026-12-08，独角兽事故后定；同日修正一次）
