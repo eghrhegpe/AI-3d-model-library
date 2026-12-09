@@ -35,6 +35,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 |---|---|---|
 | 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（s3gate→rigfit→splitgate→texprobe） |
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
+| 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
 | 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | 外线（Tripo） | [route-tripo](references/route-tripo.md) |
@@ -94,6 +95,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 6. **数字绿不算过**，必须过识图六项（多肢体/脱体/穿模/手形/落地/长壳），见 [docs/791](../../../docs/791-shot_spec_2026-12-05.md)。
 7. **镜像只补整段缺失，且必须用「替换」模式**。叠加会在运动时浮出（实测第三条腿）；`parent_type='ARMATURE'` 再挂 Armature 修改器会双重变形。
 8. **骨在不在皮里用截面/隔离判**，不用有符号距离。开口布 + 局部翻面会让 `sd` 符号失效，实测报 `-231mm → OK` 而 50mm 内 0 顶点。
+9. **自行绑定只按 B0–B9 走，一次只改一层**（[u2-bind-ladder](references/u2-bind-ladder.md)）。骨长没标定就调权重、权重没闸就挂长壳，都会把根因埋进下一层——茉子制服 v1–v20 的 19 轮里只有 5 个真根因，其余全是层间串扰。
 
 ## 判词速查
 
