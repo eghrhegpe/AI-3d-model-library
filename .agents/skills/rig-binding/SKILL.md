@@ -107,7 +107,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 先查是否骨长/骨位错 |
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
 | `HEAT_EMPTY` | heat 后 100% 顶点无权重 | 先查是否**未焊**（贴图件按 UV 岛拆点，焊 0.1mm 后再绑）；已焊再查零面积面（`polygon.area<1e-10`） |
-| `HEAT_GAP` | 覆盖率 <99%（G2 `heat_cov`） | 残余零权重按最近 DEF 骨段补 1.0，再逐顶点归一，别直接补不归一 |
+| `HEAT_GAP` | 覆盖率 <99%（G2 `heat_cov`） | 残余零权重按最近 DEF 骨段补 1.0，随后逐顶点归一（补完必须归一，直接补 1.0 不归一就会出热边） |
 | `FAIL G6` | 动作抽检超线（skin 2.0 / hair 3.0 / cloth 3.0，p99.9 边长比） | 先查 G1/G2 前提，再看是哪件被拉开 |
 | `FAIL G7` | hair 类穿透 >3 对（整件被搬进别人身体） | 查件名到骨的归属；SKIP=前提不成立（没拆件/无 hair 件） |
 | `TEX_ABSENT` | blend 里 0 张图、资产侧却有贴图源（交付会退成纯色） | `texlink --apply --out` 补图后重导 |
