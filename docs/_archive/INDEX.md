@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->722<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->724<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -211,6 +211,7 @@
 | [`840-cache_freshness_2026-12-06.md`](../840-cache_freshness_2026-12-06.md) | 「预算阈值在代码里有两套」这个假说被实测否掉（23 处 `150` 全是光强/视口/角度），真正留下的唯一红是 4 个交付指针指向的 `.blend/.glb` 不在盘——那是资产侧决定，不是文档层能修。** 顺带修掉 guard 缓存两处：判词不随 HEAD 失效、`--only` 子集跑会覆盖全量缓存。 | 现役 | 用户「继续分析吧」 | 2026-12-06 落地 |
 | [`841-single_source_tool_scripts_2026-12-06.md`](../841-single_source_tool_scripts_2026-12-06.md) | tools 侧 `_scripts` 数的是盘上 glob，docs 侧的 `docgen._tool_counts` 数的是工具仓 HEAD——同一个数两处实现，于是并发会话在写新脚本时，toollint 连报「未挂 1 / 016 未覆盖 1 / 新增未收编 1」三条假红。… | 现役 | 用户「继续分析吧」（接 docs/840 的"两处口径"线） | 2026-12-06 落地 |
 | [`842-eyediag_eye_diagnostic_2026-12-07.md`](../842-eyediag_eye_diagnostic_2026-12-07.md) | 睑卡片这类"贴在已成型的脸上"的补件，靠看图看不出三件事**——它在脸壳内还是外、挂的骨到底推不推得动、行程够不够露出来。本工具把这三件做成读数 + 一张带描边/色标/数值的图。 | 现役 | 战舰少女-独角兽（常服）4K 重绑 · blink 方案返工 | 2026-12-07 建 |
+| [`843-measurement_confounders_2026-12-09.md`](../843-measurement_confounders_2026-12-09.md) | 体检先验口径、再验数值——本轮 6 次「结论翻车」里 5 次不是数据错，是**读错了对象或读到了旧状态**；这张表把每条的症状和现在的自动防护对齐。 | 现役 | 千恋万花-常陆茉子 706 骨架膝修 · 26 件全库体检 · 小春手臂无权重 | 2026-12-09 建 |
 | [`900-pipeline_overview_2026-11-29.md`](../900-pipeline_overview_2026-11-29.md) | 全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](../1000-viewer_baseline_chart_2026-12-01.md) | 控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](../1001-multi_outfit_delivery_schema_2026-12-01.md) | 多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -417,6 +418,6 @@
 | [`2026-12-09-deliver_shots_auto.md`](../2026-12-09-deliver_shots_auto.md) | 把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，… | 现役 | 用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」 | 现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补 |
 | [`2026-12-09-skirt_chain_tutorial_alignment.md`](../2026-12-09-skirt_chain_tutorial_alignment.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
 | [`2026-12-09-易混部位统一摸排.md`](../2026-12-09-易混部位统一摸排.md) | 七类易干扰部位（裙装/长发/袖腋肩/肩带/飘带/内外叠穿/面部附件）的定义、机制与检出信号，加 15 个交付 GLB 的跨类权重与薄片分布摸底——清单与量级，不作判词。 | 现役 | 2026-12-09 公开资料检索 + 全量 GLB 启发式扫描 | 12-09 建 |
-| **合计** | 405 篇 | 现役 251 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=405 -->
+| **合计** | 406 篇 | 现役 252 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=406 -->
 <!-- /auto -->
