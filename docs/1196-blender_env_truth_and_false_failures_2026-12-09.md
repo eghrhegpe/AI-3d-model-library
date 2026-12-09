@@ -1,7 +1,8 @@
 # 1196 · 「有 Blender 的设备锁没了」查因 + 本机 Blender 真相 + 两个假失败 bug（2026-12-09）
 
+> 状态：status 增 BLENDER 行；pose_hash 不再用 SystemExit；measure_dir 不再依赖目录名；2026-12-09 落档（头部 2026-12-09 补）
 > 一句话：**设备没丢，也没被锁**——这个会话的 ENV 集合从头到尾只有一台（云主机，online），第二个设备从未出现在列表里；而"本机没 Blender"是 `which blender` 造成的错判，`~/opt/blender-5.2.5-linux-x64/blender` 一直在、能跑，本轮第一次把 `run.py shots` 端到端跑通（13.1s、四视图、selfcheck PASS）。
-> 服役：现役（status 增 BLENDER 行；pose_hash 不再用 SystemExit；measure_dir 不再依赖目录名）
+> 服役：现役
 > 来源：用户「第五次遇到把有 blender 的设备锁没有了，搞清楚原因」
 
 ## 一、ENV 侧：只有一台，且从未变过

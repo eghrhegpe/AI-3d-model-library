@@ -3,8 +3,9 @@
 > 一句话：拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；证明形变闸量的是「裸蒙皮」，成品靠「蒙皮 + 修正形态键 + 布料」四机制分摊形变质量，裸蒙皮口径天然会把成品也判红。
 > 服役：证据
 > 来源：本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c）
-> 编号：12-07 首次入库即日期名，rebase 时曾被改成 1099，与 `1099-split_gate_g4_eyes` 撞号；编号段已封盘，本篇按新号系统恢复日期名（`docs/README` §编号规则）。
-> 状态：12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json`
+> 状态：12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json`（该读数已清理，本结论已转述，料不进库）
+
+编号说明：12-07 首次入库即日期名，rebase 时曾被改成 1099，与 `1099-split_gate_g4_eyes` 撞号；编号段已封盘，本篇按新号系统恢复日期名（`docs/README` §编号规则）。
 
 ## 一、为什么跑这件
 

@@ -41,7 +41,7 @@ blender --factory-startup -b --python _rigcheck\asset_rig_frame.py -- <仓库根
 
 输出每件：网格 bbox / 网格臂轴 / 骨架臂轴 / 手骨 \|x\|,\|y\| / 脚趾方向 / `same_axis`。
 J2/J3 的现成读数在 `glb_probe` 的 `bone_axis`（J2）与本篇的复现脚本（J3）。
-J4 的网格侧用 `_rigcheck/asset_facing_sheets.py`（渲 +X/−X/+Y/−Y 四联图，贴图着色，肉眼判正脸）。
+J4 的网格侧用 `_rigcheck/archive/dead_tools/2026-12-08/asset_facing_sheets.py`（12-08 判死移出工具仓）（渲 +X/−X/+Y/−Y 四联图，贴图着色，肉眼判正脸）。
 
 ## 四、五件指针件实测（2026-11-29）
 
@@ -63,7 +63,7 @@ J2 高出同批一个数量级（347 vs 20–62），J4 的面朝差 90°，这�
 （历史件 `congyu_tripo_animated` 的 J1 也不过，但它不是指针件。）
 **修复经过与证据见 `docs/503` §3.2。**
 
-J4 的网格侧读法：`_rigcheck/asset_facing_sheets.py` 渲四联图（+X/−X/+Y/−Y，带贴图），
+J4 的网格侧读法：`_rigcheck/archive/dead_tools/2026-12-08/asset_facing_sheets.py`（12-08 判死移出工具仓） 渲四联图（+X/−X/+Y/−Y，带贴图），
 **看哪个视角出正脸**；`workbench` 的 `MATERIAL` 着色才看得见脸（`FLAT`+`SINGLE` 是灰模剪影，
 本轮就差点把后脑勺看成脸）。
 

@@ -46,7 +46,7 @@ body 原始 14,888 顶点，0.1mm 量化焊后 10,080，重复 4,808 个（32.3%
 
 ## 三、图上证据
 
-`_rigcheck/reports/visual_proof/group_color_私服/uv_seam_body_3panel.png`（3072×1024）：
+`_rigcheck/reports/visual_proof/group_color_私服/uv_seam_body_3panel.png`（3072×1024）：（该件已清理，本结论已转述，料不进库）
 
 - 左：pack 前，红=假缝 2,973 条，蓝=真 UV 缝 1,427 条。红边把大片连续 UV 图切成碎片。
 - 中：0.1mm 焊后，红=0，只剩蓝边。图块 119。

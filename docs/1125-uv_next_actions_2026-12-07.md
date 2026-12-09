@@ -236,7 +236,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 **嘴壳调参实测（xatlas 0.0.11）**：`normal_seam_weight` 4 / 50 / 1000 三档输出完全相同（补算法线后也不变），在本机不能作为优先项；`max_cost=1.5` 能消掉嘴壳 overlap，但 **嘴壳 chart 数 16→17**、总 overlap 5→6、cover 63.97→65.59；`max_cost=1.3` 也消嘴壳但总 overlap 11；`1.0` 嘴壳 overlap 回来。结论：**max_cost=1.5 不划算**——它没有减少嘴壳破碎，只是把 overlap 挪到别处。默认保留嘴壳 overlap；只有嘴壳 ΔE >8 且新增 overlap 不可见时，才考虑两阶段 per-shell（尚未实现）。
 
-**嘴壳 16 chart 边界诊断（本轮）**：272 tri / 16 chart，平均 17 tri；3D 边界 70 条，其中 **65 条二面角 ≥30°、59 条 ≥45°**，边界主要落在嘴唇上下缘/内唇折线，不是随机散布。只有 3 个小 chart（1/4/6 tri，合计 11 tri）像残片/端盖。结论：**16 chart 大部分由几何折线支撑，ΔE 检查有意义**；不要把它当“随机切碎”直接否掉。可视化：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`；读数 `mouth_chart_diag.json`。
+**嘴壳 16 chart 边界诊断（本轮）**：272 tri / 16 chart，平均 17 tri；3D 边界 70 条，其中 **65 条二面角 ≥30°、59 条 ≥45°**，边界主要落在嘴唇上下缘/内唇折线，不是随机散布。只有 3 个小 chart（1/4/6 tri，合计 11 tri）像残片/端盖。结论：**16 chart 大部分由几何折线支撑，ΔE 检查有意义**；不要把它当“随机切碎”直接否掉。可视化：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`；读数 `mouth_chart_diag.json`。（该件已清理，本结论已转述，料不进库）
 
 **法线 seam 只读检查**：`atlas_generate()` 默认 `normals=None`，MeshDecl 无 `vertex_normal_data`；嘴壳几何 sharp edge ≥30° 有 **138/429** 条、≥45° 有 87 条，但这些折线没有作为 normal seam 传入。补算平滑顶点法线后再跑仍是 16 chart（无跨法线 seam 事件），因此 `normalSeamWeight` 没有可惩罚对象，`maxCost` 只能盲目切。**NS 与全局 maxCost 两条调参路径对嘴壳关闭**；要特征引导只能输入侧在折线处拆顶点/给分裂法线，否则接受当前 16 chart + ΔE。
 
@@ -306,16 +306,16 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - B1 12 件标定：`_rigcheck/.work/trials/t3_features/b1_parts12.json`（12 个 src 框 + cell；胸针/碎片排除）
 - B1 图集/网格/验收图：`b1_atlas.png`、`b1_features.obj`、`b1_on_skin_1024.png`、`b1_metrics.json`（均在 `_rigcheck/.work/trials/t3_features/`；v1=13壳）
 - B1 v2 产物：`b1_features_clean.obj`（459面/12壳）、`b1_v2_features.obj`（751 tri/12壳）、`b1_v2_atlas.png`、`b1_v2_render_1024.png`、`b1_metrics_v2.json`
-- B1 验收拼板：`_rigcheck/reports/visual_proof/group_color_私服/b1_12parts_1024.png`
+- B1 验收拼板：`_rigcheck/reports/visual_proof/group_color_私服/b1_12parts_1024.png`（该件已清理，本结论已转述，料不进库）
 - W2 硬焊对照：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_hardweld_compare.json`（原始 vs round4；zero_uv 均 107）
 - W2 打包参数扫描：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_pack_sweep.json`（brute cover 64.0%）
-- W2 目视：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_pack_default_vs_brute.png`
-- W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`
+- W2 目视：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_pack_default_vs_brute.png`（该件已清理，本结论已转述，料不进库）
+- W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`（该件已清理，本结论已转述，料不进库）
 - 嘴壳 16 chart 三视面色图：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`
 - 嘴壳 chart 边界/法线读数：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_chart_diag.json`
 - 嘴壳 ΔE 采样计划（排除 3 小 chart，55 条主边界）：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_delta_e_plan.json`
 - B1 代理嘴壳图集/ΔE：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_proxy_b1_atlas_1024.png`、`mouth_delta_e_proxy_b1_1024_2p5.json`
-- skirt 可见性：`_rigcheck/reports/visual_proof/group_color_私服/skirt_overlap_front_true.png`、`skirt_checker_close_front.png`
+- skirt 可见性：`_rigcheck/reports/visual_proof/group_color_私服/skirt_overlap_front_true.png`、`skirt_checker_close_front.png`（该件已清理，本结论已转述，料不进库）
 - W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`

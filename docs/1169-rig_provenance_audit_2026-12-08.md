@@ -1,5 +1,8 @@
 # 1169 骨架来源审计（rig_audit.py）：head/neck 是 Rigify 控骨，真问题是死组
 
+> 服役：证据
+> 来源：2026-12-08 本机实测会话
+> 状态：2026-12-08 落档（头部 2026-12-08 补）
 > 一句话：`head`/`neck` 是 Rigify 自己生成的控制骨（parent `MCH-ROT-head/neck`），不是外来骨——从 `stageA.blend` 重新 generate 同样出现。真正的问题是头发 1,551 个顶点写在 `head` 这个 `use_deform=False` 的死组里，头转时不动。审计判词 `FAIL_DEAD_GROUP`。
 
 ## 1. 骨从哪来（三层拼合）

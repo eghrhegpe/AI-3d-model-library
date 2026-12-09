@@ -57,7 +57,7 @@ cam.location = Vector(center) - forward * dist
 ## 五、证据
 
 - 修前 `viewcompare_制服`：模型格 1 是背面，参考行右侧 512px 纯黑。
-- 修后 `_rigcheck/reports/visual_proof/viewcompare_auto_制服/view_compare_grid.png`：3072×2048，模型行 front/side 与参考行逐格同向；`viewcompare_auto_私服2` 同样对齐。
+- 修后 `_rigcheck/reports/visual_proof/viewcompare_auto_制服/view_compare_grid.png`：3072×2048，模型行 front/side 与参考行逐格同向；`viewcompare_auto_私服2` 同样对齐。（该件已清理，本结论已转述，料不进库）
 - `toollint` OK；`docs_lint .` 0 问题。
 
 ## 六、边界
