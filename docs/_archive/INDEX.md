@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->728<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->730<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -283,6 +283,7 @@
 | [`1067-voxelbind_feasibility_2026-12-06.md`](../1067-voxelbind_feasibility_2026-12-06.md) | 把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），… | 证据 | `verU2/02_reheat.blend` 真跑（Blender 5.2.5），脚本与 4 份读数在 `_rigcheck/papers/` | 12-06 建；单资产单参数，未做参数搜索 |
 | [`1068-viewer_request_races_abort_2026-12-06.md`](../1068-viewer_request_races_abort_2026-12-06.md) | `refreshStat`、`metasFresh`、`loadIntake` 都加了请求代次；`switchData` 现在会 abort 上一条大 defect JSON；`/api/refimgs` 返回 `{}` 时不再读 `g.auth` 抛 TypeError**。… | 现役 | 用户「继续」（接 docs/1062 的缓存代次） | 2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1069-术语口径表_壳与UV岛_反幻觉_2026-12-07.md`](../1069-术语口径表_壳与UV岛_反幻觉_2026-12-07.md) | 同一列在 1112、1120、飞书壳清单里有「岛 / UV岛 / UV 岛」三种叫法，壳的定义漏了「顶点连通」，质心漏了「1 位 cm」——这三处歧义各能让读数差 71 壳、24 岛、稳定键全错；本文把定义、唯一实现、误读后果和硬数字钉在一处，其它文档只引用、不复述。 | 现役 | 2026-12-07 用户「文档方面也要进行消除歧义，防止幻觉先」；承接 `docs/1120` 与飞书「T3 分组件壳清单 v1」 | 术语表与两处原文修订已落；第二资产读数（独角兽 355 壳 / 749 UV 岛）已实算 |
+| [`1070-骨名四表对照.md`](../1070-骨名四表对照.md) | 同一根骨头在五个体系里有五个名字，这张表是它们的唯一对照处——**改顶点组名、配 Humanoid、注 VRM 都查这里，不许凭记忆写**。 | 现役 | ADR-010（交付腿改 .vrm）+ 2026-12-10 `vrm_inject` 两次实测（mixamo 件 0/15 → 15/15；Rigify 件 head 错绑 006） | 2026-12-10 建（初版，含两处已修坑） |
 | [`1071-viewer_force_refresh_nonblocking_2026-12-06.md`](../1071-viewer_force_refresh_nonblocking_2026-12-06.md) | `/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。 | 现役 | 用户「继续」（接 docs/1059 的 status SWR / docs/1068 的请求代次） | 2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1072-viewer_status_cache_flush_2026-12-06.md`](../1072-viewer_status_cache_flush_2026-12-06.md) | `run.py status` 失败且 `status.json` 没变时，不再调用 `_invalidate_status_derived()`；只有文件签名（mtime_ns/size/inode）真的变了才清 `_DIRS_CACHE` 和 `_INTAKE_CACHE`**。… | 现役 | 用户「端口交互还有优化吗」（接 docs/1071 的 force 非阻塞） | 2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1073-viewer_status_boot_nonblocking_2026-12-06.md`](../1073-viewer_status_boot_nonblocking_2026-12-06.md) | 没有 `status.json` 时，`/api/status` 立即返回 `status_boot=true` + `status_refreshing=true` 的空壳，后台唯一线程去跑 `run.py status`；前端沿用现有轮询，文件生成后自动重铺资产表**。只有后台启动失败/冷却期才回 503。 | 现役 | 用户「持续推进」（接 docs/1071 的 force 非阻塞 / docs/1072 的失败不白清缓存） | 2026-12-06 落地；无 status 真实 HTTP 5 次 20.6/1.1/0.8/1.1/0.9ms；`TestStatusRefreshSWR` 11/11、定向 25/25、契约 28/28、无 GL 17+3、注释预算 11 通过 |
@@ -419,6 +420,6 @@
 | [`2026-12-09-skirt_chain_tutorial_alignment.md`](../2026-12-09-skirt_chain_tutorial_alignment.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
 | [`2026-12-09-易混部位统一摸排.md`](../2026-12-09-易混部位统一摸排.md) | 七类易干扰部位（裙装/长发/袖腋肩/肩带/飘带/内外叠穿/面部附件）的定义、机制与检出信号，加 15 个交付 GLB 的跨类权重与薄片分布摸底——清单与量级，不作判词。 | 现役 | 2026-12-09 公开资料检索 + 全量 GLB 启发式扫描 | 12-09 建 |
 | [`2026-12-10-chain-bend-v2.md`](../2026-12-10-chain-bend-v2.md) | 旧流程把 15° 姿势当 45° 档的基线，45° 读数系统性少算 15°；改成一档一进程、零姿势基线后，4 件仍 15° 破线，6 轮扩散只削尖峰不抹结构。 | 现役 | 自测（shots_compare v2 + 15 个交付 GLB） | 12-10 建 |
-| **合计** | 407 篇 | 现役 253 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=407 -->
+| **合计** | 408 篇 | 现役 254 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=408 -->
 <!-- /auto -->
