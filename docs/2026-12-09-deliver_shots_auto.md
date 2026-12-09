@@ -205,6 +205,14 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 测试：\`test_shot_meta\` 6 条（\`meta_line\` 顺序/缺项跳过/空 sha/短 sha、\`footer\` 不改像素），\`test_vrt_report\` 12/12（含 sidecar→info 透传），\`test_sheet\`、\`test_shot_turnaround\` 全绿；回归仍只 viewer 1 红。
 
+**同日第二轮：把抬头铺到剩下三件工具，并修掉两处「抬头说错话」**
+
+- \`part_suite\` 落盘加 \`asset / source_sha8 / generated\`（来自 \`bpy.data.filepath\`），\`part_sheet\` 页眉随之能带 sha；老 \`part_suite.json\` 没有这些键就只显示目录名，不补造。
+- \`eyediag_draw\`：右栏标题下加一行抬头（\`02C_eyelid_open.blend · EYEDIAG_OK · sha a4b84d66 · eyediag · 12-09 21:25\`）；rev 已在下一行「正交 … rev」里，抬头不再重复，否则两行 rev 互相打岔。
+- \`preview_parts\` 页脚补 \`sha d9acff9f  when 12-09 21:28\`（实测 obj8k 两视图，5.2s）。
+- \`shots_compare\` 的 metrics 真字段是 \`now.red / now.max_mm\`，不是 \`red_mm\`——原代码读 \`red_mm\` 一直落到默认 18mm，图例红线口径与数字悄悄脱钩；改为读 \`red\` 并在抬头写 \`max 22.6mm · red 18 · gate 9mm\`。
+- \`shot_meta.meta_line\` 修一处悬空：只给 tool 不给 rev 时，原会输出「eyediag rev」半截；现在有 tool 无 rev 就只写 tool（\`test_shot_meta\` 增 1 条锁住）。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
