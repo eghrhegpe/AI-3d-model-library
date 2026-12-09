@@ -120,6 +120,6 @@
 - 结构破损独立配色：`SEV_COLOR.STRUCT=#e8590c`（比 WARN `#ef9f27` 更深），图例五档；件详情仍写「WARN·结构破损」。
 - `4模同框` 已验：四条下身体变体铺满 2×2，各自独立归一化取景；同步转/缩正常（截图见 `.work` 外，未入库）。
 - 环境坑（非代码）：Chrome 启动参数被回滚成 `--disable-gpu` 时 WebGL2 不可用 → 3D 页空白 canvas 300×150；需改回 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` 并重启。
-- 遗留：变体页 `4模同框` 有一个 variant 的 three.json 404（控制台仅一条 404，未定位到具体 stem）。
+- 四模 404 已结案：控制台唯一 404 来自 `/favicon.ico`，非 three.json 缺失（四条 `obj-three` 全 200）；`index.html` 加 `<link rel="icon" href="data:,">` 后控制台零错误。全量回归 11 份读数与 `snapshot_after.json` 逐字段一致。
 
 **当前前端通道口径**：素模 / 连通块 / 可疑块（=severity 四档色）/ 判据分色（按 flags 类别）/ 高度带。图例已为 ERR 红、WARN 橙、INFO 紫、OK 绿。
