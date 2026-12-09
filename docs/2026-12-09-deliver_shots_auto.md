@@ -164,6 +164,18 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 测试：`test_shot_turnaround` 6 条（取景/方向纯函数）、`test_vrt_report` 增 5 视图单页用例（11/11）；回归 354 条仍只 viewer 那条 1 红。
 
+## 十三、图是网格，但骨骼信息不缺位（2026-12-09 追加）
+
+拍板口径：不给骨骼截图（armature 不进最终渲染；骨代理叠加要双倍渲且只证「骨在这儿」），但**骨骼读数必须跟着图一起落盘**，避免「图里没有 = 信息没有」。
+
+- `shot_turnaround` 把骨架事实写进 `pose_sidecar.json` 的 `rig`：`armatures / armature / bones / bones_deform / bones_def_named / meshes / meshes_weighted / meshes_armature_mod`，并打一行 `RIG armatures=… bones=…`；无骨架件记 `armatures=0` + `note=静态件`，读不出记 `error`（不让静默缺省）。
+- `vrt_report` 读 sidecar，把 `rig` 与 `pose {hash, mode}` 放进 `contact_index.info`；
+- `sheet` 信息卡新增「RIG / 骨骼」块：`armatures 1 · bones 73（DEF 73 / deform 73）`、`meshes 59 · 带权重 58 · 骨骼修改器 58`、`pose 6a5301e8…（as-saved）`。
+
+实测（obj8k，五视图）：信息卡读数为 73 骨 / 59 网格 / 58 带权重（差的那 1 件是卡片件，无顶点组），与 `weight_slot_fix` 后的对象表一致。
+
+这套的分工写死在流程里：**网格图答「形状走没走样」，RIG 块答「骨架规模与绑定覆盖」，JSON 答「差多少毫米」**——三者各管一段，任何一段不出现就算缺信息。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
