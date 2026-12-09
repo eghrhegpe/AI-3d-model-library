@@ -151,6 +151,7 @@
 
 - **深链 `obj` 先消费再回填**：原 `setVariantTab('3d')` 先同步 URL、再 `renderV3dPick().then()` 异步回填，`_vActiveObj` 会抢在深链参数前把第一版铺上；`syncUrl` 又没持久化 `obj`，刷新/分享必回第一版。现改为模块级 `_deepObjPending` + `takeDeepObj()` 一次性消费，`ensureVariant3D(wantArg)` 优先用 want；`syncUrl` 在 3D 直显时写 `obj`。真机：`?obj=…全身-v1-局部重试-v3.obj` 首屏选中 v1R3（存证 `viewer_reliability/deeplink_v1r3_first_load.png`），刷新后仍是 v1R3（`reload_keeps_v1r3.png`）。
 - **深链作用域**：pending 记下 URL 带来的 `asset/outfit`，只在当前资产/服装仍匹配时消费；先换资产再进 3D 不会拿上一资产的版名去新资产里碰运气。未登记版回退第一版并 toast（`unknown_obj_fallback_v1.png`）。
-- **WebGL 缺失提示进舞台**：原先把 `#noglNotice` 插到 `#viewport` 外，3D 页高度为 0 或被面板遮挡时看不见，表现成「空白画布无解释」。现挂进 `#viewport`，`position:absolute` 落在画布上。
-- **读数失败态**：`/api/obj-three` 失败时旧网格/旧摘要仍在，只有 chip 高亮换成新版，等于「选中 A、画面和读数还是 B」。现在失败即隐藏旧网格，摘要改成「读数加载失败（画面已清空，不代表空模型）」，并 toast。注：浏览器侧预取可能让停服后的点击仍命中内存数据，这条失败路径的真机触发未稳定复现，代码分支保留。
+- **WebGL 缺失提示进舞台**：原先把 `#noglNotice` 插到 `#viewport` 外，3D 页高度为 0 或被面板遮挡时看不见，表现成「空白画布无解释」。现挂进 `#viewport`，`position:absolute` 落在画布上；Chrome 参数被回滚时已实测黄条可见（`api_fail_and_nogl_notice.png`）。
+- **读数失败态**：`loadJson` 取数失败时其实返回 `true` 并写 `D.load_error`（看板可带着错误态继续画），所以 3D 页不能只看 `ok`。原行为是旧网格/旧摘要仍在、只有 chip 高亮换新版，等于「选中 A、画面和读数还是 B」。现在 `openVariant3D` 同时检查 `D.load_error`：失败即隐藏旧网格，摘要写「读数加载失败：<错误>（画面已清空，不代表空模型）」。真机强制 `fetch` 抛错验证：`api_fail_state.png`。
+- **同版重试**：`switchData` 原来见 `next === DATA` 就短路，而失败时 `DATA` 已被写成失败 URL，重选同一版永远不再请求。现在短路条件加 `&& !D.load_error`；真机恢复 fetch 后重选同版，正常渲染并恢复摘要（`api_fail_retry_recovered.png`），不用刷新页面。
 - **仍未系统覆盖的可靠性面**：换装/换源瞬间的双请求竞态（已有 `_previewSeq`，未做压测）、四模同框退出/重进的相机状态、浏览器参数被平台回滚成 `--disable-gpu` 时的启动自检。这些登记为下一轮，不在本轮声称已修。
