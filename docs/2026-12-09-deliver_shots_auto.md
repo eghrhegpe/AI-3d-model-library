@@ -236,6 +236,8 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 复现：`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag clay45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --shade clay`（bones 换 `--shade bones`，隔离加 `--hide "<obj>.017"`）。
 
+**通用改法试了三版，都不成立（2026-12-09 夜）**：`--heal-smooth N` 对跨腰件整体做权重扩散（限 4 影响），6 轮只把橙区 44→27、max 38.3→36.0，红线仍 20；`--heal-loops 1` 只在权重跳变 >0.35 的边上补环，这件只找到 46 条，红/橙几乎不动（20/30/36.5）。把髋线以下的脊柱权重硬改到裙骨更糟（33/152/37.8）——髋口出现新断层。原因：这件的问题不是权重跳变，而是整块裙面跟着腰/胸刚性转，裙摆又钉在裙骨上，45° 单关节下就是一块板绕腰折；权重怎么抹都只是把橙区挪位置。结论：`--heal-*` 保留为诊断实验开关（默认关），不作为修法；真要修得动裙子拓扑/加裙骨梯级（下一轮专项）。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
