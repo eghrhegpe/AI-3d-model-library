@@ -126,6 +126,17 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - 验证：`test_gate_nested_cache` 4 例（doctor 内部吃到单独跑写的 docslint 缓存 / 三条直跑路径），`test_gate_cache` 5/5、`test_gate_snapshot` 7/7 仍绿。
 - **实测局限（如实记）**：缓存键含六仓 `status`，本机并行线在两分钟内让 docslint 键变了三次（`25319e…`→`35c19a…`→`829232…`），真跑 doctor 连续 miss。收益只在「树静止」窗口兑现，机制本身已由单测钉死——别把「这次没命中」读成「机制没生效」。
 
+**D11 已上线（`5e5aab9`）；7b 补漏（`8cf31e5`）；账仓缺失件口径单源（`cc8135c`）**
+
+账仓实测（2026-12-09 21:00）：**681 跟踪 / 318 脏**（改 89 · 删 19 · 未跟踪 210）/ **14 件已跟踪却不在盘** / HEAD 停在 30.6h 前。
+
+- 两个病分开判：①「料没了账还记着」——14 件已跟踪却不在盘，文档按 `reports/x.json` 引证时点不开（docs/219 账/料判据），**红**；②「账不可读」——脏件 ≥150 黄、≥400 红（本批产出与历史 WIP 已分不开）。
+- `run.py ledger [--check|--json-out|--list-missing]`：只读、只判词，**不替人提交**——账怎么分批、哪些该 `git rm --cached`，由人拍。`test_ledger` 5 例（干净 OK / 账在说谎 RED / 150 黄 / 400 红 / 非 git 仓 SKIP）。
+- 14 件这条 toollint 早有规则 15 在报；两处各算一遍同一判据（`ls-files` 全表+逐个 exists vs `ls-files --deleted`），实测同集 14/14，已把规则 15 改成 `ledger.scan` 单源。
+- 7b 补漏：原 `--staged` 对**修改的文档**仍扫全文引用，于是 016 里一条存量死指针把「只改别处一行」的提交拦下（正是 7a/7b 要避免的连坐）。改成只判本次 `+` 行；头部四行只在新增文件或本次动了头 40 行时判。实测：016 存量死指针 + 只改别处 → 0 问题 rc=0；同文件新增一行坏引用 → 仍拦 rc=1；全量 lint 零差异。
+- **7c 第一次实战拦截**：`ledger.py` 首次提交被 `toollint --fast` 拦下（`__main__` 里 `try: from rigcheck_util import … except Exception: pass`），改成直接 import（同目录恒在）。闸判对了，不是误伤。
+- 记账：016 计数 696→700→702→704（并行线持续新增件），重刷时撞上一次 `cannot lock ref 'HEAD'`；最终 016 被并行会话的提交带走，**结果正确**（HEAD 里含 `ledger.py` 5 处、覆盖 704/704）。这类并发不是本路能消的，只记事实。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
@@ -145,7 +156,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
   4. `toollint` **增量收编已闭**：新增未收编 16→**0**（`4905772`）；仍开的是其他产出线增量：exit-code 10、test-exit 16、silent-except 10、reports-root 22、accounts-missing 14、readout-fp 15、banner-visible 5（`chain_gap`/`shots_compare`，`test_toollint_banner` 同步红）、dead-fallback 1、stdio 7、blender-dep 分叉 2。
   5. `viewer_types` **仍开/扩大**：13 个 TS2339（`defect_viewer/js/tools.js` 的 `_rows/_error/_source/value/onclick` 挂在 HTMLElement/Element 上）——viewer 线。
   6. `viewer_ai_contract` **新增/扩大**：11 个 testid 未登记（`vw-layer-twoside`/`vw-pane-tools`/`vw-pathwarn-list`/`vw-pathwarn-ok`/`vw-src-warn`/`vw-tab-tools`/`vw-tools-body`/`vw-tools-count`/`vw-tools-kpis`/`vw-tools-q`/`vw-tools-table`）+ URL 参数 `obj` 未登记；17 个生成式 testid 已豁免——viewer 线。
-- **本路本轮提交**：工具仓 `c898ca9`（E17 豁免）、`0d77227`+`4c40388`（缓存 rev3+测试）、`9f13257`+`244cb83`（snapshot）、`f0b9b29`（tools 登记）、`4a5846d`（自引入 lint 两条）、`4905772`（16 脚本 TOOLS 收编）、`6732f5b`（D6 提示同口径）、`4496749`（D8 status_schema 现算 + D10 树静止栅栏）、`81c43a9`/`3307fb8`/`8e114a7`（D7 7a/7b/7c 三步接线）、`fc151d3`（D9 嵌套缓存）；主仓 `91899fd`/`7f3dd53`/`1061b1f`/`8cd6ff7`/`ac5e27e`/`c5e7e62`/`8b64d45`/`19e3e35`（ACTIVE/索引/头部；`docs/016` 等并行线改动未混提）。
+- **本路本轮提交**：工具仓 `c898ca9`（E17 豁免）、`0d77227`+`4c40388`（缓存 rev3+测试）、`9f13257`+`244cb83`（snapshot）、`f0b9b29`（tools 登记）、`4a5846d`（自引入 lint 两条）、`4905772`（16 脚本 TOOLS 收编）、`6732f5b`（D6 提示同口径）、`4496749`（D8 status_schema 现算 + D10 树静止栅栏）、`81c43a9`/`3307fb8`/`8e114a7`（D7 7a/7b/7c 三步接线）、`fc151d3`（D9 嵌套缓存）、`5e5aab9`/`8cf31e5`/`cc8135c`（D11 + 7b 补漏 + 口径单源）；主仓 `91899fd`/`7f3dd53`/`1061b1f`/`8cd6ff7`/`ac5e27e`/`c5e7e62`/`8b64d45`/`19e3e35`（ACTIVE/索引/头部；`docs/016` 等并行线改动未混提）。
 - **结论**：本路负责的门禁机制项（缓存键、E17、E20、status_schema、D5 快照、D2 登记、自身 lint 增量、16 脚本收编）均已闭；剩余红全部归属产出线，或需外部拍板（unicorn 重出排期、E12 改正述还是抬线、S6 顺序与签字截止日）。D6（toollint 提示「进 docs/016 即可消红」与 `has_entry` 实际口径不一致）尚未修，待拍板是否本轮改文案。
 
 **窗口动作**
