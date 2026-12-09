@@ -179,3 +179,21 @@ LBS 是 `v' = Σ wᵢ Mᵢ v`，两骨旋转矩阵线性混合时行列式会往
 - **屈曲主导**（肘、膝）：LBS 正常，收窄混合带 / 加支撑环即可。
 - **扭转主导**（前臂旋前旋后、挥手、拧门把）：纯 LBS 有上限，残余跟随角度线性增长，权重修不动。
 - 可选手段：给该区域 `use_deform_preserve_volume`/DQS（会带来急性屈曲的「充气外鼓」）、或加 Twist Helper（Copy Rotation 分摊扭转）。本资产 36 DEF、无 Twist 骨、当前 Armature 修改器为纯 LBS —— 这是已知边界，验收口径仍以 GLB 全件为准。
+
+## 骨-网格兼容性体检 `_rigcheck/fit_probe.py`（S6 前跑，不阻塞交付）
+
+定位：**预警器不是裁判**。回答「这份骨架和这份网格是不是同一套比例」，不产出 PASS/FAIL。
+
+```bash
+blender -b <blend> --python _rigcheck/fit_probe.py -- --out <json> [--far-mm 60]
+```
+
+每根 DEF 骨算四件东西：`nw`（权重≥0.2 的顶点数）、`near_mm`（骨段到自有权重顶点的最近距离）、`in_hull`（骨中点 1/4·1/2·3/4 三点落在自有权重顶点凸包内的个数）、`cover_ratio`（权重顶点沿骨轴的跨度 / 骨长）。
+
+判级：
+- `EMPTY`（nw=0）→ **硬缺陷**，必报（本次 `DEF-toe.L/R`）。
+- `FAR`（near > max(far_mm, 0.35×骨长) 且 cover_ratio ≤2）→ 硬预警：骨位与网格不匹配。
+- `DRAPE`（near 大但 cover_ratio >2）→ 低置信，标注「疑似长摆垂坠」，不算错。
+- `HULL`（near ≥20mm 且中点全在包外）→ 软预警。
+
+参照物必须是**这根骨自己的权重顶点**，不能拿全网格 BVH：宽袍上全网格会给出 60–70mm 的假信号（手骨埋在袖筒里）。本次结果：硬缺陷只有 toe，`forearm/hand` 四根被判 DRAPE（袖子挂在骨上、铺开 3.7–5.9 倍骨长），`spine.004 / forearm.L/R` 三条软预警（袖子横跨 51–54mm）。

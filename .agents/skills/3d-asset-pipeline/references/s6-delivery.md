@@ -74,3 +74,11 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 `docs/003` S2/S6 · `docs/001` 验收判据 · `docs/110` shots · `docs/105` 查看器 ·
 `docs/138` 存储 v2 · `docs/713/715/716` 多服饰 · `docs/714/717` 生成源指针与选版表述。
+
+## S6 前置：骨-网格兼容性体检（非阻塞）
+
+```bash
+blender -b <blend> --python _rigcheck/fit_probe.py -- --out <diag>/fit_probe.json
+```
+
+只作预警：`EMPTY`（空骨）与 `FAR`（骨位不匹配）需要人判断是否接受为 known_limit；`DRAPE` / `HULL` 是宽袍噪声，记录不处置。
