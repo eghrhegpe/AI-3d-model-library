@@ -1,0 +1,83 @@
+# deliver --shots auto：交付那一刻自动留一张「现状图」（2026-12-09）
+
+> 一句话：**把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）；默认关，失败只落 error.log 不拦交付。
+> 服役：现役
+> 来源：用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」
+> 状态：现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
+
+## 一、为什么现在是这一环
+
+图与数的分工已经定死：metrics 回答「差多少毫米」，视差/现状图回答「谁在前、哪一层」。此前图的产生完全靠人记得跑 `run.py shots`，交付那一刻零留痕；下一轮盘点又回到「只有数字、没有图」，然后重新争论「这条边到底撕没撕」。
+
+真正的缺口不是「工具不会看」，而是**证据不随交付自动落袋**。这一轮只补这一段，不改任何判据。
+
+## 二、三条硬约束（照 --s3gate auto / --defects auto 同款）
+
+1. **不拦交付**：渲染失败只落 `deliver_shots_error.log` + 打印，`checks.shots.ok=false`，退出码仍由闸门决定；
+2. **不吃生产台账**：`shot.py` 的 `record_hit` 会往 `reports/shot_spec_hits.jsonl` 追行，这里用 `RIGCHECK_SPEC_HITS` 指到临时文件、渲完即删（2026-12-09 已踩过「未隔离账本多出一条指向已删目录的 bare 行」）；
+3. **可审计**：`deliver_shots.json` 落 dir / contact sha256 / source glb sha256 / epoch / size / sidecar，manifest 读它冻结成 `checks.shots`——没有血缘，这张图 view_signature 无从认领。
+
+## 三、实测
+
+| 项 | 读数 |
+|---|---|
+| 单次四视图 512（koharu final_anim） | 47.4s，contact sha `504ac221…` |
+| 单次四视图 512（obj8k 58 件） | 30.8s，contact sha `7a32a1ad…` |
+| 端到端（obj8k 静态件，split PASS → gate PASS → shots → manifest） | 全程约 1 分钟，asset.json 写出 `checks.shots.ok=true` |
+| source sha 与 asset.json `files.glb_sha` | 逐位一致（`8f95c9c7…` / `8ba8cc77…`），血缘可对 |
+| 生产账本 `shot_spec_hits.jsonl` | 渲染前后行数不变（28 行），临时账本已删 |
+| 12 件交付件快照（`deliver_snapshot.py --check`） | `SNAPSHOT_IDENTICAL`，默认路径零漂移 |
+
+## 四、用法与代价
+
+```
+python _rigcheck/run.py deliver ... --shots auto            # 默认 512、四视图
+python _rigcheck/run.py deliver ... --shots auto --shots-size 1024
+python _rigcheck/run.py deliver ... --shots auto --shots-front-axis=-Y   # 方向判反的件必须显式给
+```
+
+- **默认关**：四视图是 30–50s 量级，不该拖慢每次交付；只在「这一轮要留现状」时开。
+- **正面轴**：不给就按骨架自动判；koharu 这类脸在 `-Y`、骨向 `+Y` 的件必须显式 `--shots-front-axis=-Y`，否则 FRONT 拍成后脑勺（与 `shots --front-axis` 同一条教训）。
+- 产物跟件走（`<件目录>/体检图/交付现状/`），换机、换工作区都不丢；`palette_panel.png` 是配色标尺，不计视角数。
+
+## 五、改 deliver 之前的现状快照
+
+`_rigcheck/deliver_snapshot.py` 把 12 件 asset.json + `reports/legacy` 全部交付读数按 sha 钉住：
+
+```
+python _rigcheck/deliver_snapshot.py --out _rigcheck/baselines/deliver_snapshot_2026-12-09.json
+python _rigcheck/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapshot_2026-12-09.json
+```
+
+- 退出码 0 = 零漂移；1 = 逐条点名（asset 的 status/bind 变化单独标，因为可能是别路在交付）。
+- mtime 不入账：重跑 deliver 必变，会把快照变成假红。
+- 本轮的实测时序：加代码前 `IDENTICAL` → 加完代码未跑 deliver 仍 `IDENTICAL` → 跑完 auto（写的是 /tmp 探针件与唯一的探针 id）仍 `IDENTICAL`，生产 12 件一个字节没动。
+
+## 七、同类界面与用量台账（2026-12-09 追加）
+
+`sheet.py` 是「网格 + 右栏信息卡」类界面的唯一落点（568 行；`contact_sheet` / `preview_sheet` 已并入，`legend_render` 退役）。实际消费者与产物口径：
+
+| 界面 | 入口 | 版式 | 判词来源 |
+|---|---|---|---|
+| 交付验收 contact | `run.py shots` → `vrt_report.make_contact_sheet` → `sheet.py --mode index` | 2×2 + 信息卡 | view_selfcheck C0–C6 |
+| 交付现状图（本卡） | `deliver --shots auto` → `run.py shots`（同上） | 同上 | 同上 + `checks.shots` 血缘 |
+| 绑骨对照表 | `bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
+| 版本对比表 | `shots_compare_sheet.py` | 三态 × 两版 + 判词 | `metrics.json` 同尺 |
+| 拆件图册 / spec 预览 | `part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
+
+历史频率（按文件盘点，12-09 18:00）：`reports` 里 `contact_sheet*.png` 134 张（fixture 108 / 生产 shots 12 / legacy 7 / vrt 4），`*_sheet.png` 全仓 199 张（12-08 一天 149 张，12-09 后新增 20 张）。结论是**排障高频、交付低频**——图不缺工具，缺的是交付时的自动留痕（本卡就是在补这一环）。
+
+从本轮起，`sheet.py --caller` 每次成功出图往 `reports/sheet_usage.jsonl` 记一行（失败不记），`sheet_usage.py` 按 caller 汇总：
+
+```
+python _rigcheck/sheet_usage.py            # 谁在调、调多少、最近一次
+python _rigcheck/sheet_usage.py --json out.json
+```
+
+实测（隔离账本）：`run.py shots` 一轮 → `vrt_report index×1`，路径与 sha 齐；出图失败（index 缺 rows/columns）→ 0 行。以后回答「这套界面谁在用」不再靠 `find -newermt` 数文件（那会把 fixture、重渲、归档重复计数）。
+
+## 六、没覆盖的
+
+- **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
+- stereo_pair（抖动/红青/并排）**没有**挂进 deliver：单次交付多渲一对 L/R，成本收益不如抖动 GIF 现场看，等 1–5 稳定再谈。
+- 现状图只回答「长什么样」，不替代 metrics 的毫米读数，也不替代验收判词。
