@@ -98,7 +98,10 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 分三步，按"能不能只判本次提交"切：
 
-1. **7a（10 分钟，低风险）**：staged 含 `.agents/skills/**` 或 `AGENTS.md` → 跑 `entry_check.py`（8.4s），`ENTRY_DRIFT` 即 block。这是 E12 一天从 18 涨到 63 的唯一入口，止血最快；只影响改 skill 的提交（占比小）。
+1. **7a 已实施（`81c43a9`，主仓钩子即生效）**：staged 含 `.agents/skills/**` 或 `AGENTS.md` 时，只查**本次新增行**里的禁令句（复用 `entry_check.NEG_RE` 唯一口径），命中即 block。
+   - **原方案被实测证伪**：本想直接跑 `entry_check`（8.4s），但 E12 是**全仓累计数**（存量 63 句），接成全量闸 = 任何人改任何 skill 都被拦到别人清零为止 → 只会逼出 `SKIP_PRECOMMIT`。改成「只判本次新增」后：存量不动、新增必拦。
+   - 实测：禁令行 → 拦（首跑 0.28s，热 0.1s）；正述行（"应先验拓扑再绑定"）→ 放行；非 skill 路径 → 0ms；`PRECOMMIT_GATE=off` → 放行；真实 `git commit` 端到端被拦一次、HEAD 未推进（探针改动已 `git restore --source=HEAD` 还原，工作树干净）。
+   - 注意：`SKIP_PRECOMMIT=1` 放行会记 `.git/precommit_skips.log`（reason=`entry_drift`），19:30 报文统计放行次数。
 2. **7b（半天）**：`docslint --staged`——只判 staged 的 `.md` 自身问题（头部元数据/裸编号/死指针），不看全量存量。**不能直接接全量**：现在 39 项存量，接上去等于任何文档提交都被拦，只会逼出 SKIP_PRECOMMIT。
 3. **7c（1–2 小时）**：`toollint --fast`——只跑增量类判据（scripts-increment/exit-code/test-exit/stdio-guard/banner-visible/dead-fallback），AST 全树一遍复用；接 staged 含 `_rigcheck/*.py` 的提交。
 
