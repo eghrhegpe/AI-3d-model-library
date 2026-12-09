@@ -144,6 +144,26 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 规则：**重出或重拆之后再删台账对应行**，否则那件重交付出的图会被这条历史标记从分母里吞掉。`--historical` 可换路径（测试用）。
 
+## 十二、补上 3/4 视角（q34）：四正交看不见的那条斜向（2026-12-09 追加）
+
+动因：行业 turnaround 的标准第五视图是 3/4（前/3-4/侧/后），它的作用是暴露「两个正交极端都成立、转到中间才走形」的体积问题；我们的裙腰撕裂和染色管网层间错位，最清楚的一帧恰恰是 3/4。
+
+改动三处，视图数量 4 → 5：
+
+| 位置 | 改动 |
+|---|---|
+| `shot_turnaround.py` | 渲染循环加 `("q34", q34_dir(front, side))`（45° 平分向）；取景改走 `shot_framing.ortho_frame`；`tool_rev` 4 → 5 |
+| `vrt_report.py` | 5 视图排版 3 列 3+2 单页（2 列会切出 `contact_sheet_p2`，而交付只认首张）；末行空位按「版式空位」留白，不画 MISSING / 视图名 |
+| `shot.py` | `assets --strict` 的「视图必须 4」改 `views < 4` 才红（rev5 新件 5 张、老件 4 张都合格） |
+
+取景口径单独下沉成 `shot_framing.py`（纯计算不 import bpy）：正交框 = max(相机右轴投影宽, 上轴投影高) × 1.15。立姿角色 q34 与四视图同档，才谈得上「同尺度可比」；宽帽/深裙时自动放宽。
+
+实测（obj8k，512）：**5 帧 69.2s**（原四视图 53.5s），q34 与四正交同一档视野；C1 顶差/底差 0/0、C3 镜像 IoU 0.993 不变——`view_selfcheck._ORTHO` 本就只含四个正交视图，q34 不参与 C1/C3，判词不被污染；`shot_manifest.view_order = front/left/right/back/q34`，`qa_verdict=pass`。
+
+留白处曾画成「MISSING c2」，读起来像一格失败证据；已改成空白格 + 不画视图名（sheet 的 `allow_blank`）。
+
+测试：`test_shot_turnaround` 6 条（取景/方向纯函数）、`test_vrt_report` 增 5 视图单页用例（11/11）；回归 354 条仍只 viewer 那条 1 红。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
