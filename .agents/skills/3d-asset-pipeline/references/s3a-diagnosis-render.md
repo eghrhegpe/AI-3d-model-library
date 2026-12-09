@@ -160,3 +160,13 @@
 - **实现坑**：`setAsset` 在模块初始化阶段就会被调用，早于 `let quadOn`；同步进 `setVariantTab` 会 TDZ 崩页（`Cannot access 'quadOn' before initialization`）。首屏重铺仍交给 vtab 恢复，只有 `window.__viewerReady` 后的用户切换才走新路径；四模判据用 `#viewport` 的 `quad-on` class，不读 `quadOn`。
 - **四模切到单版资产被甩回概览**（本轮新发现）：`applyVariantTabGate` 见当前 `vTab='quad'` 且新版数 <2 时，直接 `vTab='overview'` + `setVariantTab('overview')`，用户从 4模切到只有 1 版的资产会突然离开模型页。修：门控失效时若当前是 quad，先落 `3d`（3D 也禁用才 overview）；`setVariantTab` 对禁用 quad 同样先试 3D；`toggleQuad` 失败分支也回 3D，避免留空 2×2。真机：丛雨 4模 → 切小春（仅 1 版），tab 落 3D、摘要为小春-和服-obj8K（`quad_to_3d_fallback.png`）；深链 `vtab=quad` 到单版资产同样落 3D（`deep_quad_single.png`）。
 - **仍未系统覆盖的可靠性面**：换装/换源瞬间的双请求竞态（已有 `_previewSeq`，未做压测）、四模同框退出/重进的相机状态、浏览器参数被平台回滚成 `--disable-gpu` 时的启动自检。这些登记为下一轮，不在本轮声称已修。
+
+## 十一、variant 刷新收敛（2026-12-09，`_rigcheck` f6f6503）
+
+第十节把「切资产/换装/切源」的三类串台逐个修了，但四个入口仍各自拼一套刷新顺序：`setAsset`、`setOutfit`、gen change、`setVariantTab` 都负责一部分状态、卡片、chip、门控、舞台和 URL。结果是每修一个入口，就在另两个入口留一条同类缺口。本轮只收敛「scope 变更后的 variant 舞台刷新」这一层，不动 `switchData` / `partmap` 数据层。
+
+- **统一事务 `refreshVariantScope({stage})`**：调用方先冻结上一态（`3d` / `quad` / null），更新 asset/outfit/gen 并清 `_vActiveObj/_vPicked`、退出旧四模；事务内 `await renderVariant()` → 等门控/卡片落定 → `await renderV3dPick()` → 按上一态恢复舞台：`quad` 且门控允许才回四模，否则单版 3D；`3d` 回单版。URL 由 `setVariantTab` 最后落一次。
+- **接入范围**：`setOutfit` 和 gen change 先接入（这两条原先连 `renderVariant` 都不 await）；`setAsset` 在 `window.__viewerReady` 后的 3D/四模路径接入，首屏仍走 vtab 恢复（避开 `quadOn` TDZ）。门控函数里的 `quad→3d` 局部兜底保留，作为最后一道保险；门控纯化与删除 `renderVariant` 尾部自动开版留作下一步，不在本轮混入。
+- **连点令牌**：`_variantScopeSeq` 每次进入事务自增；await 回来后 token 不一致就丢弃，不把上一套服装/源的门控和舞台结果盖到新选择上。真机 20ms 内私服→制服→寝間着，最终落寝間着、chip/摘要/URL 全是寝間着。
+- **回归（真机）**：深链 v1R3 首屏正常；小春→丛雨→小春 3D 一致；丛雨私服→制服→私服 一致；私服 tripo→混元 chip 只剩 1 版、切回 tripo 恢复 5 版；丛雨 4模同框 → 切小春（单版）落 3D 且摘要/chip 是小春；深链 `vtab=quad` 到单版资产落 3D。截图存 `.work/tripo_image_mode_2026-12-09/viewer_reliability/`。
+- **未完成**：门控纯化（`applyVariantTabGate` 仍会在当前 tab 失效时改 `vTab`）、`renderVariant` 尾部自动 `openVariant3D` 尚未删除、四模直接切到另一个 ≥2 版资产未单独压测。这些是收敛的剩余步骤，不声称已完成。
