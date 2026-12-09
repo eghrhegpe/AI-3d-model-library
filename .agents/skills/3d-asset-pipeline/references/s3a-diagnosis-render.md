@@ -144,3 +144,13 @@
 - **小春 BLOCKED**：已判定的 `accepted_pending`——不阻塞共享、不回改基线、不降级、不豁免，待下一阶段（重绑或动作降幅）处理。G8 SKIP 不参与加分，不拿它抵消 BLOCKED。
 
 冻结快照（2026-12-09）落 `docs/freeze/2026-12-09-s4-snapshot.{md,json}`：11 份白模读数、commit 归属、判词分层、lint 状态都写进去；读数可追到 commit，不只追到“当时跑过”。
+
+## 十、白模界面可靠性（2026-12-09，深链/刷新/失败态）
+
+目标不是再加视图，而是让「看到的版 = 选中的版 = 读到的数」在刷新、分享、换资产和依赖失效时都成立。本轮只动 `defect_viewer/app.js`（`_rigcheck` 仓 `780bc90`）。
+
+- **深链 `obj` 先消费再回填**：原 `setVariantTab('3d')` 先同步 URL、再 `renderV3dPick().then()` 异步回填，`_vActiveObj` 会抢在深链参数前把第一版铺上；`syncUrl` 又没持久化 `obj`，刷新/分享必回第一版。现改为模块级 `_deepObjPending` + `takeDeepObj()` 一次性消费，`ensureVariant3D(wantArg)` 优先用 want；`syncUrl` 在 3D 直显时写 `obj`。真机：`?obj=…全身-v1-局部重试-v3.obj` 首屏选中 v1R3（存证 `viewer_reliability/deeplink_v1r3_first_load.png`），刷新后仍是 v1R3（`reload_keeps_v1r3.png`）。
+- **深链作用域**：pending 记下 URL 带来的 `asset/outfit`，只在当前资产/服装仍匹配时消费；先换资产再进 3D 不会拿上一资产的版名去新资产里碰运气。未登记版回退第一版并 toast（`unknown_obj_fallback_v1.png`）。
+- **WebGL 缺失提示进舞台**：原先把 `#noglNotice` 插到 `#viewport` 外，3D 页高度为 0 或被面板遮挡时看不见，表现成「空白画布无解释」。现挂进 `#viewport`，`position:absolute` 落在画布上。
+- **读数失败态**：`/api/obj-three` 失败时旧网格/旧摘要仍在，只有 chip 高亮换成新版，等于「选中 A、画面和读数还是 B」。现在失败即隐藏旧网格，摘要改成「读数加载失败（画面已清空，不代表空模型）」，并 toast。注：浏览器侧预取可能让停服后的点击仍命中内存数据，这条失败路径的真机触发未稳定复现，代码分支保留。
+- **仍未系统覆盖的可靠性面**：换装/换源瞬间的双请求竞态（已有 `_previewSeq`，未做压测）、四模同框退出/重进的相机状态、浏览器参数被平台回滚成 `--disable-gpu` 时的启动自检。这些登记为下一轮，不在本轮声称已修。
