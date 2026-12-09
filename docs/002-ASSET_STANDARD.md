@@ -366,6 +366,20 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 - **资产级参考区**：`设定集/`（官方设定资料页，跨服装，只做配色/花纹/表情/换装核对，**不当生成输入**）与 `选稿池/`（选服装候选立绘）住资产根、不进服装层；`layout` 把它们当标准形状，文件名 `<角色>-设定集-<角色页|服装页>.webp`（docs/138 补记）。
 - 丛雨双服装试点（实建 `常服/`+`和服/` 服装层、图搬入槽位、refs 指新位置）：layout 全树 0 硬违规、**该件** `/api/refimgs` guess 空（图已搬进槽位，权威层全认领；其余 11 件旧夹里的图仍走推测层，属双轨期预期）。详见 docs/138。
 
+### 12.2 骨架档位：按 DEF 语义集合判，不按总骨数（2026-12-09 实测，ADR-009 §二十.58）
+
+26 件交付 `.blend` 总骨数 79–706（Rigify 控制层 ORG/MCH 随 metarig 配置膨胀），拿总骨数比没有意义。可比的是形变层 `DEF-` 的语义名（剥 `.001` 段号）：
+
+| 档 | DEF 语义 | 组成 | 能用什么 |
+|---|---|---|---|
+| `L-min` | 21 | spine / pelvis / breast / shoulder·upper_arm·forearm·hand / thigh·shin·foot·toe（双侧） | 躯干四肢；**做不了手势** |
+| `L-hand` | 59 | + 38 手指（`f_*`×3 + `palm`×4 + `thumb`×3，双侧） | **现行标准人形** |
+| `L-face` | 91 | + 32 面部（brow/lid/lip/cheek/chin/ear/forehead/jaw/nose/temple/tongue） | + 表情 |
+
+现状：26 件核（21）全齐；L-hand 16、L-face 5、L-min 5（小春旧绑定，无手指，交手势活前要补或声明降级）；`congyu_tpose_p2_bind` 79 骨是 DEF-only（无 ORG/MCH，中间件不是交付件）。
+附加链（发丝 `DEF-hair_long_L_01_01`、`DEF-shell01_01`、`DEF-skirt`）不进任何档，只登记——但新增时先定写法，别继续中划线/下划线混用。
+工具：`_rigcheck/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
+
 ## 12. 骨架来源纪律（2026-12-08，独角兽事故后定；同日修正一次）
 
 **判据是「可由 metarig 复现」，不是「名字像不像 Rigify」。** 从 `stageA.blend` 的 metarig 执行一次 `rigify_generate`，凡生成的骨（含 `head`/`neck` 这种 `use_deform=False` 的控制骨、`_fk/_ik/_tweak/MCH-/ORG-/DEF-/VIS-`）都合法；**生成不出来的骨才是外来骨**。
