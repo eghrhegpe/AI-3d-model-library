@@ -28,6 +28,10 @@
 | 上传本地文件 | `bu.upload_file("input[type=file]", <绝对路径>)` | 单 `input` 页最稳；上传后核对缩略图 |
 | 有 ref 的控件 | `bu.click(ref)` / `bu.fill_input(ref, text)` | ref 会随重载失效，导航后重取 |
 | 无 ref 的小图标 | 先 `js` 取 `getBoundingClientRect()`，再 `bu.click_xy(w/宽*1000, h/高*1000)` | 侧栏图标、卡片动作行常用这条 |
+| hover-only 浮动按钮 | `elementFromPoint` → 派发 `mouseover/mouseenter/mousemove` → 再取 rect → `click_xy` | 默认 `display:none`，rect 全 0；实例：四视图卡「多视图生成3D模型」（2026-12-09） |
+| 卡片角上的 `i`（hover 才显） | 按 `a[href === location.pathname]` 锁当前卡 → 派发 hover 事件 → 取卡内 `button` 里 `class` 含 `left-1` 的那个 → `click()` | 实例：Tripo 工作台右侧资产卡「模型信息」（2026-12-09）；不锁 href 会点到列表第一张，改错件 |
+| 行内改名 input（无弹窗） | 点名称行右侧铅笔（x>1500）→ `js` 找 `offsetParent` 非空且 `value` 非空的 `input` → 点它 → `ctrl+a` → 写值 → `Enter` | `snapshot` 常不标 textbox；判据「模型信息已更新」＋`h1` 换新。左侧 x≈264 那支笔是生图提示词框，别点 |
+| 门户页吃 WebGL 导致 500 | 先验 `canvas.getContext('webgl2')`；false 就只能换软渲染重启（会掉登录，须人接管） | `/workspace/generate/...` 改名入口依赖它；`/assets` 列表不依赖 |
 | 读状态 | `js("document.body.innerText")` + 正则 | 取额度、积分、按钮文案 |
 | 存证 | `bu.screenshot()` | 落盘后再归纳，别凭记忆写结论 |
 | 等待异步 | 轮询 `innerText` 直到目标文本出现，失败再截屏 | 生图约 40 秒、多视图约 1 分钟 |
