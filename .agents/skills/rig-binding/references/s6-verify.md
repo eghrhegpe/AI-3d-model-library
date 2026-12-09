@@ -134,6 +134,7 @@ blender -b <blend> -P _rigcheck/papers/silhouette_regress.py -- --obj-a <A源.ob
 ## 交付动作
 
 - 重导 GLB / 出 VRM：见 `3d-asset-pipeline/references/s6-delivery.md` §重导与导出（`run.py glb_export` / `run.py vrm`）。
+- **自写导出脚本先放隐藏骨架**：`.blend` 里 armature 的 `hide_get()` 为 True 时，`export_scene.gltf(use_selection=True)` 只写网格，GLB 里 `skins=0`（文件从 2.9 MB 掉到 2.26 MB 是征兆，引擎里角色会整体塌到原点）。导前逐个 `o.hide_set(False)`、清 `rotation/location/scale` 三样，导后读 GLB JSON 复核 `skins=1` 与 `joints` 数（实测 34）。
 - 数字绿了但看不对 / 想知道哪根骨在拖：见 [troubleshoot](troubleshoot.md)。
 
 ## 三条口径
