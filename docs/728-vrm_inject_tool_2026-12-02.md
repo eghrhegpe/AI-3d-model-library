@@ -44,7 +44,7 @@ python _rigcheck/run.py vrm <in.glb> --out <vrm.glb> --name 莲 [--author X] [-v
 
 ## 四、莲样板验证
 
-**输入**：`永不枯萎的世界与终焉之花-莲/绑定成品/lian_tri_atlas_animated.glb`（ADR-002 翻指针后的图集版）
+**输入**：`rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/绑定工作区（tripo-p2.0）/lian_tri_atlas_animated.glb`（ADR-002 翻指针后的图集版）
 
 **注入后**：
 - 文件大小 7,048,228 → 7,050,060 bytes（+1,832 = JSON 块加 VRMC_vrm 扩展）

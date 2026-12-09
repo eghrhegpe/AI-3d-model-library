@@ -76,7 +76,7 @@
 
 归属复核：3 个 FAIL 并不同质——两个 TWIST_FED 在 `生成源（…）/` 目录（鞍马小春-带贴图、
 莲-水手服三角面_带动作），**非交付指针**，Tripo 原始件权重挂 twist 族是生成侧已知事实（100-AUTORIG 线）；
-EMPTY_CHAIN 在**真指针** `千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`（neck/hand/hip/forearm/toe 整族 0 权重，
+EMPTY_CHAIN 在**真指针** `千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`（neck/hand/hip/forearm/toe 整族 0 权重，（dangling-ok：绑定成品已清理）
 known_limits 只登记过「指骨未落在手心」没有这条）。
 
 **决定：不挪文件、不改原件。** 生成源目录是 v3 `model_dirs` 登记与反查生成侧的锚点，

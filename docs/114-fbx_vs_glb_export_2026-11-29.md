@@ -9,8 +9,8 @@
 
 ## 实验
 
-样本：`千恋万花-马庭芦花/绑定成品/luhua_animated.glb`（189 骨 / 28,173 顶点 / idle+walk，无贴图）
-+ `千恋万花-鞍马小春/绑定成品/koharu_textured_pbr.glb`（73 骨 / 179,732 顶点 / 3 张 4096² PBR）。
+样本：`千恋万花-马庭芦花/绑定成品/luhua_animated.glb`（189 骨 / 28,173 顶点 / idle+walk，无贴图）（dangling-ok：绑定成品已清理）
++ `千恋万花-鞍马小春/绑定成品/koharu_textured_pbr.glb`（73 骨 / 179,732 顶点 / 3 张 4096² PBR）。（dangling-ok：绑定成品已清理）
 流程：GLB 导入 Blender → 分别导出 FBX / GLB → 再导回 → 逐项对比读数。脚本一次性探针（Blender 5.2.3 无头）。
 
 ## 读数

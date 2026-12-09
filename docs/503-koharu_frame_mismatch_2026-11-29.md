@@ -6,7 +6,7 @@
 > 状态：11-29
 > 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
-对象：`千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`（`asset.json` 的**当前指针件**）。
+对象：`千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`（`asset.json` 的**当前指针件**）。（dangling-ok：绑定成品已清理）
 性质：**交付缺陷**，不是观感问题。四条闸门全过，但修复前这个件**没法动**。
 **状态**：2026-11-29 晚已修复、已覆盖交付件、已重跑全部探针与观感读数（见 §3.2）。
 修复前的原件备份在 `千恋万花-鞍马小春/.work/backup_pre_reflect_20261129/`。
@@ -125,7 +125,7 @@ o.data.flip_normals()                        # 反射会翻法线，必须翻回
 ### 3.1 修复在 `.blend` 侧已跑通（产物在 `.work/`，未覆盖交付件）
 
 `千恋万花-鞍马小春/.work/koharu_fix_blend.py`：
-开 `绑定成品/koharu_sym_animated.blend` → 网格顶点对平面 x=y 反射 + 翻法线 →
+开 `千恋万花-鞍马小春/私服/绑定工作区（tripo-p2.0）/koharu_sym_animated.blend` → 网格顶点对平面 x=y 反射 + 翻法线 →
 存 `.work/koharu_sym_fixed.blend` → 按**原导出参数**（只导 rig + deform mesh、
 `use_selection` / `export_skins` / `export_animations` / `export_def_bones` /
 `export_influence_nb=4` / `export_yup`，与 `.work/tripo_redo/move_anim_to_sym.py` 一致）
@@ -139,11 +139,11 @@ o.data.flip_normals()                        # 反射会翻法线，必须翻回
 1. 备份：`千恋万花-鞍马小春/.work/backup_pre_reflect_20261129/{koharu_sym_animated.blend,glb}`；
 2. 覆盖：`.work/koharu_sym_fixed.{blend,glb}` → `绑定成品/koharu_sym_animated.{blend,glb}`；
 3. 重跑探针（全部指向**新文件**）：
-   - `glb_gate` → PASS（`_rigcheck/reports/ch_koharu_gate.json`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `python _rigcheck/glb_gate.py 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`）
+   - `glb_gate` → PASS（`_rigcheck/reports/ch_koharu_gate.json`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `python _rigcheck/glb_gate.py 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb`）（dangling-ok：绑定成品已清理）
    - `glb_probe --poses` → `_rigcheck/reports/ch_koharu_deform.json`（已出库，按 docs/219 料不进库）
      （单骨最差 `DEF-spine` 118.9 mm；命名姿态 `torso_twist` 244 mm——**与修复前同量级**，
      躯干几何本身的问题，不是帧错位，见下「读法」）
-   - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）
+   - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）（dangling-ok：绑定成品已清理）
      （idle 0.96 mm / walk 3.85 mm / afraid 0.0 mm，**全 0 超线**）
    - `check_bind` → `OK:73/73 groups→bones`
 4. `manifest.py` 重出 `asset.json`（**`--note` 把三条 known_limits 一起带上**，

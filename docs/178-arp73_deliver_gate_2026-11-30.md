@@ -131,7 +131,7 @@ ARP 骨架要按标准 humanoid 交出去，必须
 ## 七、复现
 
 ```bash
-B="千恋万花-丛雨/绑定成品/ARP绑骨成品.blend"
+B="千恋万花-丛雨/绑定成品/ARP绑骨成品.blend"  # dangling-ok：绑定成品已清理，读数留档
 C=.work/arp73/sleeve_v1
 
 # 结构闸门（原版 vs c 版，一字不差地同三条 FAIL）

@@ -9,6 +9,7 @@ agent_created: true
 # 3D 资产产线入口
 
 > 分工范式（灵感来自「拆弹专家」类游戏 *Keep Talking and Nobody Explodes*）：**人描述现象，模型按手册计算，给出下一步指示**——用户在网页版/目视现场看到什么就报什么，AI 只持本手册与本地读数推理；AI 不看实时现场，但可以看落盘对照图 / 截图做**观察线索**，不把观察当判据。各阶段卡的「AI × 用户分工」表都是这条的展开。
+> **2026-12-08 起补一条**：网页操作模型也能自己跑（电脑使用），同一张卡按「人怎么点 / 模型怎么代做 / 共用判据」双列写，判据只认页面可读文本、按钮状态与数值读数，截图仍只作线索；花钱步（扣积分/扣额度）一律停在确认前等人点头。写法与已验证动作库见 [web-ui-dual-use](references/web-ui-dual-use.md)。
 
 **三层事实源**：本 skill（操作，唯一）/ `docs/`（证据）/ `AGENTS.md`（≤70 行红线）。阶段、命令、判据阈值、闸门只写在这里；`docs/` 只放 why、A-B 对照、ADR、逐资产验收；同一条只留一处。
 
@@ -44,9 +45,11 @@ agent_created: true
 | 用户想做的事 | 阶段 | 先读 |
 |---|---|---|
 | 接手资产、看现状、建新角色目录、查这活干过没 | S0 接手 | [s0-intake](references/s0-intake.md) |
-| 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离 | S1 参考图 | [s1-reference](references/s1-reference.md) |
-| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库 | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 导入立绘、做/裁参考图、T-pose、三视图、侧视正误、袖分离；**网页图片模式一键出四视图**（立绘→生图→多视图） | S1 参考图 | [s1-reference](references/s1-reference.md) |
+| 生成 3D（WorkBuddy 接口 / 指导用户去 Tripo P2）、四变体、zip 入库；**四视图已过三闸后的模型页提交**（高精度⇄智能网格、报价、子图标） | S2 生成 | [s2-generation](references/s2-generation.md) |
+| 网页操作要人机双写、模型代点页面（上传/点按钮/读额度/截图存证） | 横切（写法） | [web-ui-dual-use](references/web-ui-dual-use.md) |
 | 检查白模几何、拓扑读数、要不要回生成端 | S3a 白模体检 | [s3-white-model-check](references/s3-white-model-check.md) |
+| 可疑件要**定位/出图/定责**：分级判据、单一遮罩、边级诊断图、修复与纹理解耦 | **S3a-诊断** | [s3a-diagnosis-render](references/s3a-diagnosis-render.md) |
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S4a 网页 UV** | [s4a-smart-uv](references/s4a-smart-uv.md) |
@@ -54,13 +57,17 @@ agent_created: true
 | 网页导出件改名归档、四处引用同步（UV 件/贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
 | 白模要拆成独立部件 / 补封闭切口（打印、可换装分件；**拆完按件导出成独立单网格件时，每件仍可走 S4a**，只有单文件多 part 才不展 UV） | **S4b 拆分→补全** | [s4b-cloud-split](references/s4b-cloud-split.md) |
 | **脸/眼贴图糊或串色，想让头部单独成件单独出图**（**重出整件是抽卡、不可靠**，只有提权重才可复现） | **S4b-补 头部独立件** | [head-part-texture](references/head-part-texture.md) |
+| 分件头件落回身体、核对头大小与**头发重合**（只比轮廓无区分度，要看发色掩膜） | U1 绑前对位 | [head-hair-fit](references/head-hair-fit.md) |
+| **分件头身分别生成**（U1c）、头件要落回身体：锚点→海选→反推缩放/位移→复测逐行（**别手调 SCALE/HSCALE**） | **U1c 分件对位** | [head-align-search](references/head-align-search.md) |
+| **两件要接成一体**（焊颈、接袖、接裙）：找开口环→配对→桥接→新增非流形/环残留开口复测（**必须显式给锚点环，自动配对在原始网格上不稳**） | **U1d 分件装配** | [u1d-part-join](references/u1d-part-join.md) |
+| **手上没有 OBJ / 只有截图 / 要在手机上做第一次粗对位**：四张同机位 plate + 立绘垫底 → 拖出 `s/DX/DY/DZ` → 导坐标卡（给 GUI 或人用） | **U1c 图版工牌** | [align-workbench](references/align-workbench.md) |
 | 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-> **编号口径**：数字＝顺序、字母＝并列，不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
+> **编号口径**：数字＝顺序、字母＝并列（并列的判据是「**闸门/判据不同**」，不是「输入不同」——同一产物、共用一套判据的两条制造线写在同一卡的并列小节，别另开字母卡；该节撑到 ~40 行或判据互斥时才升卡），不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
 > **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 
 ## 全阶段共用的九条硬闸（违反即停）

@@ -39,6 +39,8 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
 | 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | 外线（Tripo） | [route-tripo](references/route-tripo.md) |
 | 「能不能交」「PASS 到底算不算过」 | S6 交付验收 | [s6-verify](references/s6-verify.md) |
+| 「给张图」「数字绿了但看着不对」「一轮全跑完」 | S6 截图编排流 | [s6-verify](references/s6-verify.md) §截图编排流 |
+| 「各部位都测一遍」「顺序不对」「腿测时裙挡着」 | 逐部位测试 | [part-suite](references/part-suite.md)（髋→膝→踝→腰→…→裙，自动隔离） |
 | 怀疑读数不对 / 绿了但图难看 | 横切 | [false-green](references/false-green.md) |
 | 数字绿了但看着不对 / 想知道哪根骨在拖 | 横切 | [troubleshoot](references/troubleshoot.md)（audit→where→forensics 选择树） |
 
@@ -63,6 +65,9 @@ python3 _rigcheck/run.py weights --blend <blend> --deg 20 --thr 2
 # U2b 绑权判词（七道闸，G1–G7；和 splitgate 的 G1–G6 同名不同义）
 python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legacy/<件名>_bind.json
 
+# U2 出口目视交接：眼部件（眼睑/眼卡/睫毛）在 splitgate 之后必跑
+python3 _rigcheck/run.py eyediag --blend <绑定件>.blend --out reports/<件名>_eyediag.json --sheet reports/<件名>_eyediag.png
+
 # U3/U4 动作
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
 
@@ -74,6 +79,8 @@ python3 _rigcheck/run.py views --blend <blend> --preset arms
 ```
 
 取景怎么框、`MODE ctrl` 与空转怎么读、`CONTAM` 怎么办——见 [limb-probe](references/limb-probe.md)。
+
+**眼部补件另有一条交接**：眼睑/眼卡/睫毛这类「贴在已成型脸上的件」，`splitgate` 过闸后必须过 `eyediag`——它出三个量（到头壳的深度 mm、骨旋转 px、骨平移 mm）和一张标注图，专抓「骨在但推不动」「行程不够露不出」两类假绿；观感仍归人工三态（[docs/842](../../../docs/842-eyediag_eye_diagnostic_2026-12-07.md)）。
 
 Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 
@@ -99,6 +106,8 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `LEAK` | 该骨形变区里别人的权重大 | 查主导骨，做靶向清扫 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 先查是否骨长/骨位错 |
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
+| `HEAT_EMPTY` | heat 后 100% 顶点无权重 | 先查是否**未焊**（贴图件按 UV 岛拆点，焊 0.1mm 后再绑）；已焊再查零面积面（`polygon.area<1e-10`） |
+| `HEAT_GAP` | 覆盖率 <99%（G2 `heat_cov`） | 残余零权重按最近 DEF 骨段补 1.0，再逐顶点归一，别直接补不归一 |
 | `FAIL G6` | 动作抽检超线（skin 2.0 / hair 3.0 / cloth 3.0，p99.9 边长比） | 先查 G1/G2 前提，再看是哪件被拉开 |
 | `FAIL G7` | hair 类穿透 >3 对（整件被搬进别人身体） | 查件名到骨的归属；SKIP=前提不成立（没拆件/无 hair 件） |
 | `TEX_ABSENT` | blend 里 0 张图、资产侧却有贴图源（交付会退成纯色） | `texlink --apply --out` 补图后重导 |

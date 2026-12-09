@@ -11,7 +11,7 @@
 > 本文验证 `173` 开的方案 A 里最便宜的一步：**只把长发拆出来单独重绑**，能否把头发从
 > 肩/根/腿的牵连里彻底摘干净，同时不破坏转头跟随。
 >
-> 底座：`千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`（32,132 顶点单网格 / `rig` 350 骨 / 852 壳）。
+> 底座：`千恋万花-丛雨/绑定成品/ARP绑骨成品.blend`（32,132 顶点单网格 / `rig` 350 骨 / 852 壳）。（dangling-ok：绑定成品已清理）
 > 产物：`.work/arp73/hair_v1/hair_v1.blend`（新件，不覆盖原件）。
 
 ## 一、问题定位：长发被 6 根骨分食
@@ -89,7 +89,7 @@ head.x ── hair_01.l ── hair_02.l      (x>0 侧，本件朝 -Y，对应�
 
 ```bash
 # 底座副本（勿在原件上跑）
-cp "千恋万花-丛雨/绑定成品/ARP绑骨成品.blend" .work/arp73/hair_v1_src.blend
+cp "千恋万花-丛雨/绑定成品/ARP绑骨成品.blend" .work/arp73/hair_v1_src.blend  # dangling-ok：绑定成品已清理，读数留档
 
 # 建发骨链 + 重算权重 + 四态读数 + 渲图
 blender -b .work/arp73/hair_v1_src.blend --python .work/arp73/hair_rebind.py

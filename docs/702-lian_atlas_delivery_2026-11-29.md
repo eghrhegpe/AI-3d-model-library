@@ -55,7 +55,7 @@
 
 ## 五、产物与指针
 
-- **交付件**：`绑定成品/lian_tri_atlas_animated.blend/.glb`（与 v1 `lian_tri_animated.*` 并存，**不覆盖**，多版本 `-vN` 纪律）。
+- **交付件**：`永不枯萎的世界与终焉之花-莲/常服/绑定工作区（tripo-p2.0）/lian_tri_atlas_animated.blend/.glb`（与 v1 `lian_tri_animated.*` 并存，**不覆盖**，多版本 `-vN` 纪律）。
 - **候选 asset.json**：`asset_atlas_candidate.json`（status PASS_WITH_LIMITS，known_limits 6 条已写：几何同 v1 逐毫、单图集 draw call 1、糊点原样、脊柱极限、离骨吸附、UV 岛 6,549 禁采样型取色）。
 - **未翻主指针**：`asset.json` 仍指 v1 `lian_tri_animated.*`。图集版是否转正 = 用户拍板（收益=draw call 103→1 + 接缝光照断层消除；代价=像素预算没变，糊点原样）。
 

@@ -258,7 +258,7 @@ blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
    头发被 head 控件**纯平移拖走 56.6 mm、转角 0.0°**——像一块板跟着走，头从头发里"抽走"。**原资产 `congyu_sym_animated.blend` 同测同样是 0.00°**——拆件没引入这条，
    是生成侧 rig 把 head 控件挂在 `MCH-ROT-head` 下、没继承 neck 的结果。
 
-图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）。
+图：`.work/shots/hair_chain/full_labeled.png`（全身 5 状态 × 2 视角）、`close_labeled.png`（头颈特写 4 × 2）——**已清理**（.work 临时区，2026-12-08 核查），读数见上表三行，结论按正文读。
 断点已定位并修，见 §十·补·二。
 
 ### 十·补·二：断点在 `MCH-ROT-head`，一行属性修（2026-12-06 续二）
@@ -299,8 +299,7 @@ torso["head_follow"] = 1.0             # 头开始吃脖子
 | 修前 | 56.6 mm / **0.0°**（被拖走，不转） | 56.9 mm（控件 0°、壳被 `spine.005` 带走约 20°） |
 | 修后 | 230.0 mm / **29.7°**（≈ 颈摆的 30°） | 122.0 mm |
 
-图：`.work/shots/head_follow/naive_sheet.png`（修前）、`hf1_sheet.png`（修后）——修前头顶出现台阶（蓝头前倾、
-橙发留原地），修后发根随头一起前倾。
+图：`.work/shots/head_follow/naive_sheet.png`（修前）、`hf1_sheet.png`（修后）——**已清理**（.work 临时区，2026-12-08 核查）；修前头顶出现台阶（蓝头前倾、橙发留原地），修后发根随头一起前倾，形态即本句描述。
 
 **残留 16 mm 不是没修好，是另一条**：修后发根相对最近头壳顶点仍有滑移
 max 16.3 / 19.2 / 16.2 mm（修前 1.6 / 11.3 / 1.1 mm——修前小是因为头壳背面也近乎只平移，两侧一起错，
@@ -384,8 +383,8 @@ blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [-
 | 抬左大腿 30° → 左腿 | 61.5 mm | 78.1 mm（跟得更满） |
 | 颈前屈 30° → 头发转角 | 29.5° | 29.5°（没动） |
 
-视觉：`.work/shots/weights/hip_before_sheet.png` / `hip_after_sheet.png`（下身特写，右大臂抬 50°）。
-修前裙子右侧塌成尖刺、腿被拽歪；修后裙子保持伞形。
+视觉：`.work/shots/weights/hip_before_sheet.png` / `hip_after_sheet.png`（下身特写，右大臂抬 50°）——**已清理**（.work 临时区，2026-12-08 核查）。
+修前裙子右侧塌成尖刺、腿被拽歪；修后裙子保持伞形（形态即本句）。
 
 **边界（这轮没啃完，别当成修好了）**
 
@@ -754,7 +753,7 @@ blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> -
 
 - 丛雨的小臂到手指整段**在袖子外面**：源 OBJ 是「手举到头侧」的姿势，骨架是标准垂臂，两者从源头就错位；`upper_arm.R.001` 起骨就离开了网格体积。手臂半径量级 30–40 mm，94 mm 的间隙只能是「骨挂在外面」。
 - 于是权重层的一切读数（breast 51 / upper_arm 0、袖子 96–103 mm、壳轴与臂骨轴夹角 108°）都是这个错位的**后果**：heat 只能把袖子分给离它最近的“该动的东西”，而那东西正好不是手臂骨。
-- 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
+- 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）——**已清理**（.work 临时区，2026-12-08 核查）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
 
 **工具**：不新增脚本。`bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
 
@@ -998,7 +997,7 @@ CLI 复现手写脚本读数一致（3.72× / p99.9 2.96×，最坏边挪到 R �
 | --- | --- |
 | flow 输入（`manifest.json` 的 `src`） | `congyu_sym_animated.blend`，sha `a8165270…`，**25,901 顶点 / 501 骨** |
 | 该文件里有什么 | 5 个 action：`idle`(0–120)、`walk_cycle`(0–60)、`afraid_retarget`、`angry_01_retarget`、`agree_retarget`；`Body` 挂 `ARMATURE` 修改器 |
-| 原版 Tripo OBJ（`私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj`） | **152,868 顶点**，宽 0.78 / 高 1.00，**极值点 y=±0.390 @ z=0.729–0.733**（双臂平伸）= **T 姿态** |
+| 原版 Tripo OBJ（`rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj`） | **152,868 顶点**，宽 0.78 / 高 1.00，**极值点 y=±0.390 @ z=0.729–0.733**（双臂平伸）= **T 姿态** |
 
 也就是说：
 
@@ -1028,7 +1027,7 @@ CLI 复现手写脚本读数一致（3.72× / p99.9 2.96×，最坏边挪到 R �
 | `智能网格/丛雨-和服3.obj` | **50,969** | 26,344 | **46** | 同上 |
 | `智能网格/丛雨-和服4.obj` | **49,692** | 25,574 | **39** | 同上 |
 | `贴图生成（2Kpbr）/丛雨-和服3-v1.obj` | **50,956** | 26,344 | 46 | 同上 |
-| `生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj` | **59,972** | 29,920 | **1** | 无（`usemtl Material`） |
+| `rigcheck-assets/千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj` | **59,972** | 29,920 | **1** | 无（`usemtl Material`） |
 
 - **VAST = Tripo 的厂商标识**，p2 全部带；混元件没有这个头，包围盒也不同（宽 0.888 / 高 1.152，p2 是 0.333 / 1.000）。
   所以「152k 顶点」不是高模：那是 2Kpbr 版的**三角化+UV 拆点**（v=152,868 / tris=50,956），面数仍是 5 万。
@@ -1327,7 +1326,7 @@ heat 按最近骨分配，肩轭离 `upper_arm` 近、离 `shoulder` 远，就�
 | blend | `私服/绑定工作区（tripo-p2.0）/congyu_tpose_p2_bind.blend`（1.2 MB） |
 | sha256 | `4c2538e09c65a86d…` |
 | 旁车记录 | 同目录 `congyu_tpose_p2_bind.json`（源件、流程段、读数、known_limits） |
-| 源件 | `生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj`，50,956 三角面 / T 姿态 |
+| 源件 | `rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj`，50,956 三角面 / T 姿态 |
 | 判词 | **OK**（对交付文件本体复跑过 `bind_audit`，不是对工作区中间件） |
 
 **一命令复现**
@@ -1431,7 +1430,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
    视觉上仍是同色系；VDC 前几项就把最大的几件撒到红/青/黄绿/蓝紫。
    纯算术落在新件 `palette_util.py`（无 bpy），`test_palette_util.py` 12 项钉住：
    50 件 8bit 互异、色相无撞、最大两件色相差 >0.30、重算稳定、图例网格。
-2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。
+2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。**（2026-12-08 已退役：零调用方，见收敛方案 §12）**
    bpy 文字版（`_render_legend`）受 Workbench 工作室光影响，白字打灰底几乎看不见，
    现已默认关闭、只在显式 `--legend 1` 时出。
 
@@ -1499,7 +1498,7 @@ G3 的**顶点数**那一半是必须的：只报 max 会被几根散点骗过�
 
 - `--preset arms`：rest + 7 个手臂格（左/右 × 上抬/下落/后摆/前摆 + 双臂同抬）
 - `--preset probe`：闸门 G3 的 9 根探针骨各 45°，一眼看「哪根骨是死的」
-- `--preset parts`：rest 一件一色（配 `legend_render.py` 出图例）
+- `--preset parts`：rest 一件一色（原配 `legend_render.py` 出图例，该工具 2026-12-08 已退役）
 - `--heat`：顶点色 = 相对 rest 的**位移(mm)**，0mm 蓝 → 60mm 红
 
 拼表交给 `contact_sheet.py`（PIL + Noto CJK）：每格底下印
@@ -1675,6 +1674,32 @@ blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blen
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
+
+#### 十六之十七之八 拆件判词分流：重拆 / 重出（2026-12-07，1108 T2）
+
+`split_gate` 原来只有 PASS / FAIL 两档，FAIL 一律被读成「拆得再细点」。但有一类 FAIL 是拆不出来的：
+整模、两件黏死、生成端缺面。硬拆只会把肉带走，必须回设定图重出。判词因此分三档：
+
+| 判词 | 触发 | 下一步 |
+|---|---|---|
+| `SPLIT_PASS` | 无 ERROR | 进 U2 绑骨 |
+| `SPLIT_FAIL` | 件数够、但 UV 重叠 / 眼件空壳 / 无绑定等可修问题 | 按本指南重拆/补件 |
+| `SPLIT_FAIL_REGEN` | `G1` 件数 < 8（整模/拆不开）；或拓扑缺陷成规模（非流形边 >5% 总边、零面积面 >2% 总面；调用方声明 watertight 时边界边 >2%） | **回生成端改设定图重出，别硬拆**；终端会打印原因 |
+
+实测（本机 6 件，拓扑占比从 `--out` 读数取）：
+
+| 件 | 件数 | 非流形 | 零面积 | 判词 |
+|---|---|---|---|---|
+| 丛雨·制服 | 1 | 0.23% | 0.00% | `SPLIT_FAIL_REGEN`（拆不开） |
+| 莲·常服 | 105 | 0.22% | 0.03% | `SPLIT_FAIL`（G3/G5） |
+| 芳乃·制服 | 1 | 0.02% | 0.00% | `SPLIT_FAIL_REGEN`（拆不开） |
+| 芦花·私服 | 1 | 0.14% | 0.00% | `SPLIT_FAIL_REGEN`（拆不开） |
+| 茉子·制服 | 1 | 0.43% | 0.00% | `SPLIT_FAIL_REGEN`（拆不开） |
+| 小春·私服 | 1 | 0.00% | 0.00% | `SPLIT_FAIL_REGEN`（拆不开） |
+
+**诚实结论**：6 件里拓扑占比最高 0.43%，离 5% / 2% 的阈值差一个数量级——**拓扑分支在现有资产上从未触发，真正决定判词的只有 `G1` 件数**。拓扑码现在的作用是「将来出现成规模缺陷时能说清」，不是「当前已经能识别粘连/破洞/缺面」；置信度只到「合成例判据正确」，没到「真资产判别有效」。另：6 件里 6 件为 1 件整模（含茉子制服 GLB 复核），所以 `SPLIT_FAIL_REGEN` 会覆盖一半资产——它只是**建议回生成端**的判词，不自动触发任何重跑。
+
+**边界**：本线资产是开放壳拼装（衣服/头发卡片），边界边占比天然高（莲 29.6%），所以「破洞」只在调用方声明 `watertight` 时才判；没声明就记 INFO，不据此退单。`readout_audit` 的判词枚举与 `rig_task`/`status_scan` 的 FAIL 分支已同步三档。
 
 - 拆分双刃剑账：`119` §三（单图集口径）、`139`（莲碎图账）、`702`（103 碎图打包 1 图集落地）
 - 绑定四路分法：`119` §四、`117`（103 件 heat 全链）、`200`（硬指定反例）

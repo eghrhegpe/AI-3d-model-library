@@ -38,7 +38,7 @@
 两件新增 `files.gen_obj`（这个字段 `validate_ledger` 里早就有，朝武芳乃在用）：
 
 ```json
-"gen_obj": "常服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/战舰少女-独角兽-v1.obj"
+"gen_obj": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/战舰少女-独角兽-v1.obj"
 ```
 
 路径基准是 `rigcheck-assets/<资产>/`。写入前跑 `validate_ledger(require_full=False)`，只校在场键的类型，不重建整账。文件在盘已核对。

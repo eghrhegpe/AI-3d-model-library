@@ -9,6 +9,40 @@
 
 **本表不写数值。** 阈值一律以 `python3 _rigcheck/run.py spec` 的输出为准——那是从脚本 AST 读出来的当前常量，改代码当天就跟着变；手抄在表里的数会在下一个 commit 变成假话（`docs/794` 就是这么发现 `splitgate` 阈值被复述了四遍）。
 
+## U1 就能用的出图底座（`shotlib`）
+
+拆件跑完 `splitgate` 只是**数字**过；切得对不对（这件到底是外套还是头发、袖子和前襟是不是同壳）
+必须逐件看。这一步在 U1 就该做，别留到 U2 才发现拿错件：
+
+```bash
+blender -b <拆件.blend> -P _rigcheck/papers/part_sweep.py -- \
+    --out shots/u1parts [--only coat,hair] [--min-verts 50] [--label 0]
+```
+
+- 产物 `p<NN>_<件名>_{rest,pose}.png` + `sheet_*.png` + `index.json`（件名/顶点/主导骨/p95/R）；
+- `--only` 按件名前缀过滤，`--from-json <bindgate.json>` 只扫闸门报过的件；
+- 同一件在 U1 和 U2 看到的名字/主导骨要一致，**不一致就是拆件切错了**，回 `part_split`。
+
+出图公共件（相机取景/清 basis/世界朝向对齐/白模剪影/拼图）都在 `_rigcheck/shotlib.py`，
+**不要在 papers 里再写第二份相机代码**——`(pi/2,0,pi)` 手写欧拉角会把图渲成躺着的，
+`frame` 必须走 `(-d).to_track_quat("-Z","Y")`；改 shotlib 等于同时改所有出图脚本。
+单测：`python3 _rigcheck/test_shotlib.py`（纯 numpy，不需要 bpy）。
+
+**每张图都要能自证来历（2026-12-07 起）**：`bind_views`（含 `--preset tpose`） / `silhouette_regress` / `part_sweep`
+出图时会在 `<outdir>/manifest.json` 记下 `file/sha/pix/bytes/tool/tool_rev/blend{path,sha}/cam{ortho_scale,loc,rot}/view/pose/res`。
+拿到一摞图先体检，再谈好不好看：
+
+```bash
+python3 _rigcheck/shot_audit.py shots/u1parts        # 覆盖/指纹/血缘/机位；硬错退 1
+python3 _rigcheck/shot_audit.py 旧目录 --compare 新目录
+#   same / 「几何/权重变了」（机位与 blend 均未变）/ 「换了 blend」/ 「机位变了」
+```
+
+判读口径：只有**机位、姿势、blend sha 全同而像素指纹变了**才是「几何/权重真的变了」；
+blend 换了（切件/重绑）时取景会跟着 bbox 变，只能归「机位类」，**不许**当作几何结论。
+`run.py shots` / `ref_overlay` / `pose_shot` 还没接清单，那些目录跑 `shot_audit` 会报「没有 manifest」——
+这是已知缺口，不是新问题。
+
 ## U1 不是「拆件验收」的别名
 
 拆件是其中一件。U1 问的是**「这份东西能不能进绑定」**，所以是四件事，按下面的顺序跑：
@@ -112,3 +146,36 @@ G4 眼件**不因拆件改变**——拆件不会长出眼球。
 
 `cover`、`solid`、`inside`、`weights`、`normals`、`rigfit` 本身都只出读数，退出码不拦。要拦必须：
 ① `splitgate` / `s3gate` / `texprobe` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件与 `s3gate` 证据位接了）。
+
+## 绑定后「无脑跑一轮」：`postbind_suite.py`
+
+绑好一个角色、准备报绿之前，**只跑这一条**，不要再手敲一堆命令：
+
+```bash
+python3 _rigcheck/postbind_suite.py --blend <绑定件.blend> \
+    [--obj-a <动作生成源.obj>] [--obj-t <贴图生成源.obj>] [--quick|--deep]
+```
+
+默认档 9 个阶段（约 90 秒，云主机 2 核实测）：
+
+| 阶段 | 级别 | 判据 | 红了回哪里 |
+|---|---|---|---|
+| `splitgate` | 致命 | 件数/最大件占比/材质/UV/眼件齐 | 回拆件（`part_split`） |
+| `bindgate` | 致命 | G1–G8（覆盖/死骨/单骨吞权/边长拉伸/穿透/**真实 clip 参与度**） | DEAD→权重；SUSPECT 且骨零键→动作层 |
+| `weights` | 提示 | 按链摆 45° 的精确率 | 只当参考（不算召回） |
+| `audit` | 提示 | 越区距离 | 找 `offzone_top` 那根骨 |
+| `response` | 提示 | 该跟的骨跟没跟上（OWNER_OFF/RIGID/CLASS_HINT） | 权重按件重绑 |
+| `limits` | 提示 | clip 关节角合规/同相/拉长 | 回动作（`anim_walkgen`） |
+| `playback` | 提示 | clip 能不能播（slot/曲线） | 回动作绑定 |
+| `bind_views --preset tpose` | 提示 | 真 T 姿出图（清 basis+全静音+整链对齐） | 人眼看图 |
+| `silhouette` | 致命（给了源才跑） | 源 OBJ 截图回归：rest↔源、T↔源、对称 | 形变没收回 → 切袖缝/重绑 |
+
+- `--quick`：只跑 `splitgate / bindgate / weights`（改权重时 30 秒级）；
+- `--deep`：加 `part_sweep`（逐件隔离出图）；
+- 产出 `<out>/suite.json` + `suite.md`；任一致命 FAIL → 退出码 1。
+
+**为什么把 `silhouette` 列为致命**：G1–G8 只证「动了、没撕裂」，证不了「还像生成源」。
+芦花实测 rest 0.70 / T 0.73（阈值 0.95），顶点最近距 p95 48.7mm——形变被权重拉开了，交付前必须收回去。
+
+**已知会红但现在不该回权重的两处**：`splitgate` 的 G4 眼件（芦花本来没切眼球，是拆件层的 known 缺口）；
+`silhouette` 的差值主要在袖子/前襟（同壳，得先切袖缝）。

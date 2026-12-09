@@ -32,17 +32,24 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 
 | 我要… | 去哪 |
 |---|---|
+| **现在在哪、下一步读哪几篇** | **`ACTIVE.md`**（活性层唯一入口：1 条当前指针 + 12 篇必读；`entrycheck` E21 守） |
 | 这活做不做、值不值、退路在哪、口径该问谁 | `.agents/skills/scope-grill/SKILL.md`（四问 D1–D4 + 反问归属 D5） |
 | 判断这活现在处于哪一步、跑哪条命令 | `.agents/skills/3d-asset-pipeline/SKILL.md` 阶段决策表 |
 | 绑骨、形变、绑定侧闸门 | `.agents/skills/rig-binding/SKILL.md`（八条硬闸 + 阶段决策表） |
 | 六仓落点、提交前自检 | `REPO_MAP.md` |
 | 这个坑踩过没、当时怎么判的 | `docs/README.md` 索引 → `docs/001` / `docs/149` 闸门与死路总表 |
 | 全树现状（不开 Blender） | `python _rigcheck/run.py status`；单件 `run.py brief . --asset X` |
+| Blender 可执行文件在哪 | `run.py status` 的 `BLENDER` 行；`~/dev/_tools/blender-5.2.5-linux-x64/`（PATH 无，代码统一 `blender_path.try_find()`，勿写死） |
 | 这个坑是不是已知、至今没修 | `docs/critiques/README.md`（锐评台账，机读 `_rigcheck/reports/critique/ledger.json`，`run.py critique`） |
 
 ## 写法规矩
 
 新坑只写「一行触发器 + 指针」，超过 3 行下沉 `docs/`；新建 docs 必带四行头部（一句话/服役/来源/状态），
 索引由 `run.py table --write` 生成，手改生成块由 `docslint` 判红。
+
+新文档先问一句「它改变动作吗」：改变 → `docs/decisions/` 的 ADR 或 `ACTIVE.md` 必读；只是读数/对照 → 按
+`YYYY-MM-DD-<topic>.md` 进 `docs/`，并在 `ACTIVE.md` 之外留档。递增编号段冻结在 1145（四位数段已被 `docs_lint`
+判「无三位前缀」），新文档不再领号。共享文档（`ACTIVE.md`、`docs/003`、`docs/002`、`REPO_MAP.md`、本文）
+同一时刻只由一路会话写入，改完立刻跑 `python _rigcheck/run.py entrycheck`。
 
 > 收敛前的 196 行全量原文归档在 `docs/1019-AGENTS_旧版全量归档_2026-12-05.md`——任何一条被删的触发器都能在那查到出处。

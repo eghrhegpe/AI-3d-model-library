@@ -62,7 +62,7 @@
 | `--gate` | **能** | `glb_gate.py` 纯 Python（无 bpy），对 `rigcheck-dist/…/bind_koharu_obj8k.glb` 真跑得 PASS 1/0/0 |
 | `--probe` | 不能 | 需 Blender（`bpy`） |
 | `--anim` | 不能 | 需 Blender |
-| 历史真输入 | 不能 | `reports/legacy/*_gate.json` 记录的是**旧布局** `千恋万花-常陆茉子/绑定成品/matsuri_ninja_v4_rigged.glb`，现盘已搬到 `忍者服/绑定工作区（tripo-p2.0）/`，且只有 `.blend`、glb 不在 |
+| 历史真输入 | 不能 | `reports/legacy/*_gate.json` 记录的是**旧布局** `千恋万花-常陆茉子/忍者服/绑定工作区（tripo-p2.0）/matsuri_ninja_v4_rigged.glb`，现盘已搬到 `忍者服/绑定工作区（tripo-p2.0）/`，且只有 `.blend`、glb 不在 |
 
 所以网的形状和查看器契约夹具一样：**gate 用真读数，probe/anim 用合成件（键位照现码抄）**。
 

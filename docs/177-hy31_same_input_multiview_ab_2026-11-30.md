@@ -128,7 +128,7 @@ python _rigcheck/gen3d_fetch.py --json reports/gen/hy31_congyu.json \
 
 # 体检
 python _rigcheck/obj_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj"
-python _rigcheck/glb_uv_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.glb"
+python _rigcheck/glb_uv_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.glb"  # dangling-ok：件已清理，读数留档
 python _rigcheck/obj_peek.py "千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服4.obj"
 python _rigcheck/glb_uv_peek.py "千恋万花-丛雨/绑定成品/congyu_tripo_animated.glb"
 ```

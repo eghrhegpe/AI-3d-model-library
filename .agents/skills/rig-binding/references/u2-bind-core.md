@@ -109,7 +109,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 裙子/长壳二级摆动（教程对标 2026-12-09）
 
-> 证据在 [docs/1101](../../../docs/1101-skirt_chain_tutorial_alignment_2026-12-09.md)；本节是操作侧一行指针，数值与判据以 1101 与 `u2-weights` 为准。
+> 证据在 [docs/1101](../../../docs/2026-12-09-skirt_chain_tutorial_alignment.md)；本节是操作侧一行指针，数值与判据以 1101 与 `u2-weights` 为准。
 
 - B 站「小裙裙绑骨」教程（8 向 × 45° 扇形骨 + 自动权重 + Damped Track）与 `docs/175` 已验的 8×2 扇区插值方案**同骨架不同实现**：教程 = 175 的 Blender 原生工具版，不是新路线。
 - 要二级摆动（裙摆/发梢飘）：**Damped Track 影响系数 0.3–0.5**（默认 1 硬跟）、**每段追下一段成链**、**根部追髋/头骨**——教程猫耳篇（BV1heWT6iEUA）给的参数，对裙子同样适用。
@@ -129,3 +129,72 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 G1–G6 任一 ERROR 即退 1：件数<8、最大件顶点>45%、材质<3、缺左右眼件、有件没绑定、
 单件面数>60% 都算「拆了等于没拆」。判据与实测见 `docs/1018`；跨阶段闸门总表见
 `rig-binding/references/u1-pre-bind-check.md`。
+
+## 整模换装：贴图件套进已有 rig（2026-12-08 实测，甜品店服）
+
+第二套服装不走分件装配，直接拿**整模贴图件**（单网格带 UV/贴图）换掉宿主 body，再 heat 到既有 DEF 骨。甜品店服实测链：
+
+| 步 | 动作 | 读数/坑 |
+|---|---|---|
+| 1 | 宿主取同角色已绑 blend（本例 `koharu_tripo_refit_final_anim.blend`，222 骨 / 35 DEF / 35 顶点组） | 先把旧体删掉再拆闸，否则 splitgate 件数被旧体占着 |
+| 2 | 朝向：手臂沿 X、脸朝 −Y（与宿主同向）。glb 导入 Blender 已是 up=Z，只需 `Rz(∓90°)`；本例脸朝 +X → `Rz(−90°)` | 别在 Blender 里手动 Rx(90°)：`wm.obj_import` 默认做 Y-up→Z-up，会转两次 |
+| 3 | 尺度按身高比 `s = 宿主高 / 件高`（本例 1.163/1.0 = **1.1634**），再重心归零 | Tripo 每件独立归一化到 1.0，不能假设 s=1 |
+| 4 | **0.1mm 焊**：31,819 → 26,580 顶点（与 `-uv` obj 顶点数一致） | 不焊直接 `ARMATURE_AUTO` → **Bone Heat failed，100% 顶点无权重**（贴图件导出时按 UV 岛拆点，壳碎成 1,421 块） |
+| 5 | heat 后补零权重：按 35 根 DEF 骨段的**最近骨**补 1.0（1,255 顶点 / 4.72%），再逐顶点归一 | 只补不归一时 bindgate G2 只有 99.0% 且最差件 275/7432 未达 ≥0.9 |
+| 6 | 拆件：`separate(type='LOOSE')` → 62 件 | 62 件 / 最大件 28% / UV 重叠 0 → SPLIT_PASS |
+| 7 | 卫生：零面积面按 `polygon.area < 1e-10` 删 | bmesh `calc_area` 会漏掉 1.05e-12 那种；漏一个 contract 就 rc=4 |
+
+出口：`postbind_suite --quick` 四段（splitgate / bindgate / partgap / contract）全 OK 才算能交付；本例 bindgate G6 cloth p99.9 2.43x、G6t 2.98x + 尖刺 0.27%、G8 walk_cycle/idle 可播（WILD 1 未定位）。
+
+**换装不等于重新绑**：35 DEF 骨与顶点组名沿用宿主，权重必须重算（拓扑不同，权重不可平移）。
+
+## 形变取证：把毫米读数渲成图（2026-12-08 甜品店服实测）
+
+读数说「12.73mm」，人看不出哪里坏。取证顺序固定四步，工具各管一段：
+
+| 步 | 工具 | 用途 | 局限（都是实测踩到的） |
+|---|---|---|---|
+| 1 | `frame_worst --action --frame --top` | 定位最坏边、两端顶点组、世界坐标 | **只量 >1000 顶点里最大的那一件**：62 件资产里最大件 `.017`（7,432 顶点）量了，坏得最狠的 `.016`（裤袜 2,231 顶点）漏掉 |
+| 2 | `run.py pose_render --action --frame` | 同帧前/后/右三视图，看姿态整体像不像 | 正面轴自动判（`facing.py` 依 `ORG-toe.L`）在本资产判成 `+Y`，实际脸朝 `−Y` → 出的「front」是后脑勺 |
+| 3 | `_rigcheck/frame_heat.py`（本机脚本，gitignore 不入库） | 逐顶点「相邻边最大伸长」热力，可 `--only <件名后缀>` 隔离、`--zoom` 特写 | 色阶是 0–15mm 线性；单条 18mm 边长在全身图上只有 1–2 像素，必须隔离件才看得见 |
+| 4 | 拼版（PIL）+ 同帧实拍并排 | 给人看的证据页：热力图 + 无热力实拍 | 实拍若来自 `pose_render` 是 EEVEE 深底，与 Workbench 灰底不同色 |
+
+`frame_heat.py` 的动作编排与 `frame_worst` 同源（`solo_action` + `clear_pose(keep_mode=True)` + `neutralize_double_deform`），读数才与 gate 可比；直接 `animation_data.action = act + frame_set` 会读到叠加姿态，同一帧能读出 17.94 与 12.73 两个「最大」。
+
+**截图前必须滤掉骨架小件**：交付 blend 里 222 骨 metarig 的 `WGT-*` 网格（手套/圆环/方块）是可渲网格，不滤会在角色四周渲出漂浮碎块与白点，看图的人会当成破面。判据：`not ob.name.startswith("WGT-")`。
+
+**三个数字别混**：同一帧同一件也会出现不同读数，报告里必须写清「件名 + 口径」：
+- 交付 `reasons` 的 14.59mm 来自动作探针（`edge_delta` 绝对值，压缩也算）；
+- `frame_worst` 的 12.73mm 是最大件 `.017` 的最大伸长；
+- 全件扫描的 17.94mm 是 `.016`（裤袜）裆部，两腿骨对半拉同一壳。
+
+**「可播」不等于「动作像走路」**：本例 `walk_cycle` 帧域 0–60、只有 7 条骨轨（`thigh_fk.L/R`、`shin_fk.L/R`、`torso`、`upper_arm_fk.L/R`），`upper_arm` 四元数幅度仅 ±0.174（≈20°）、`torso` ±0.026（≈3°）。G8 判「可播 WILD 1」过了，渲出来仍是 T 位十字架 + 原地小幅摆腿。G8 只能判「有没有形变/能不能播」，判不了动作语义——要判这个得另立判据（看脚是否位移、手臂是否离 T 位）。
+
+## 同角色换装的首版基线：刚性嫁接 + 重热（2026-12-09 制服实测）
+
+「同一角色换装不能套主线骨架」讲的是**不同衣服、不同摆位**（茉子忍者服 90° 轴差 + 躯干偏 7cm）。
+同角色、同一条 Tripo P2 T-pose 管线的换装，可以先做一次**刚性嫁接**当可诊断基线，成本 20 分钟：
+
+1. 捐件取**已交付 GLB**（`rigcheck-dist/<资产>/<主服装>/绑定工作区…/*_anim.glb`，35 根 DEF 骨），
+   **不要用交付 blend**——实测那份 blend 的 armature 只剩 29 根 metarig 骨（`spine/upper_arm.L`），
+   `cover` 会报 `NO_POINTS`（找 DEF-* 找不到）。
+2. **别用捐件 mesh bbox 算缩放**：交付 GLB 里常混着标记件（小春私服带一个 42 顶点 `Icosphere`），
+   bbox 高 2.167 ≠ 身高 1.166 → 缩放会算成 0.46。用台账身高（`asset.json` / 说明.md 的 1.1663）。
+3. 朝向对齐看 bbox 形状定，别信一句「面朝 +X」：制服件 X 跨 ±0.133（薄=前后）、Y 跨 ±0.422（宽=臂展），
+   即**臂沿 Y、脸朝 ±X**；私服臂沿 X、脸朝 -Y → `Matrix.Rotation(+90°, Z)` + `scale = 目标H / 1.1663`。
+4. 每件 `parent_set(ARMATURE_AUTO)` 重热，再跑 `bindgate`。这一版实测：
+
+| 闸 | 结果 | 读法 |
+|---|---|---|
+| G1 part_share | OK 最大件 33.7% / 41 件 | 拆件形态成立 |
+| G2 heat_cov | **FAIL 58.2%**（`cloth_long_R_01` 10,159 顶点全空） | 长壳热权重必挂，要 `long_shell_chain` |
+| G3 bone_live | OK 上臂 60.6mm/4,012v、大腿 172.5mm/6,727v | **骨确实在皮里**，刚性嫁接方向对 |
+| G4 owner_share | OK 最大骨 13.7% | 权重没被单骨吃光 |
+| G5 bone_extent | WARN 6 根（shoulder/breast/pelvis 0.84–0.90H） | 骨长口径，不是坏件 |
+| G6t torso_bend | **FAIL cloth p99.9 4.38x**（`cloth_top_03` -70°） | 袖/裙壳跨关节拉伸 |
+| G7 penetration | **FAIL 变号 416 / 最深 294mm** | 长壳没链骨，弯下来穿模 |
+| G8 clip_motion | FAIL（walk_cycle/idle 是捐件带来的） | 嫁接必须**先删动画**，否则测的是别人的曲线 |
+
+**结论口径**：嫁接能一次拿到「骨在皮里 + 权重分布」的真相，但**长壳（裙摆/大袖/长发）一定要单独建链**，
+`long_shell_chain.py` 按 z 带圈定（裙 0.4–0.6、袖按袖壳、长发 0.55–0.99 挂 `DEF-spine.006`），
+链骨必须 `DEF-` 前缀。G8 在嫁接阶段一律先清空 action 再跑，别把捐件动画当自己的。

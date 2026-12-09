@@ -42,3 +42,35 @@ python3 _rigcheck/run.py shots --blend <blend>      # 12 帧连拍验收
 
 - 茉子 / 小春没有 `*_fk` 控制骨，套不上当前 `walkgen`（需要先补控制骨）。
 - `walk_cycle_v2` 尚未替换 `walk_cycle`、未写 `asset.json`、未重导 GLB。
+
+## 裙骨要动就得烘 action（2026-12-09 甜品店服）
+
+glTF 不导约束，加完裙骨不烘 action，运行时它就是刚性跟随 pelvis —— 看着像"裙子里塞了块板"。
+烘法：逐帧读两条大腿的前摆角（`atan2(v.y,-v.z)`，−Y 为前），`drive=max(0,-L,-R)`，
+裙骨 `rotation.x = −min(amp, k*drive)`，再做 3 帧滑动平均压抖动。
+
+幅度由**腰线渐变段的撕裂缝**卡死，不是随便给：
+| 峰值 | walk_cycle 最坏 | idle 最坏 | 裙摆实测位移 |
+|---|---|---|---|
+| 6° | 6.40mm | 1.41mm | — |
+| **8°（采用）** | **7.80mm** | 1.60mm | 前摆时摆线沿 Y 走 21mm |
+| 10° | 9.79mm | 1.77mm | — |
+
+gate 10.47mm，10° 只剩 6% 余量，再大就要动"腰线补环/加一圈边"才敢上。
+注意：`walkgen` 若重跑会重写 action，烘好的裙摆会被冲掉，得重烘。
+
+## DEF-only 骨架不能直接跑 `walkgen`（2026-12-09 制服实测）
+
+`run.py walkgen` 的内部按 **Rigify 控制骨**找驱动源（`thigh_fk.L`），从交付 GLB 嫁接来的 **DEF-only 骨架（35 根 `DEF-*`，无 `*_fk` 控制链）**
+会直接 `KeyError: 'thigh_fk.L' not found`，退出 2。两条出路：
+
+1. 先补控制层（Rigify/ARP 生成），再 `walkgen`；
+2. **首版验证用手写 action 驱动 DEF 骨**：对 `DEF-thigh.L/R`、`DEF-shin.L/R`、`DEF-upper_arm.L/R`、`DEF-spine.005`
+   按正弦相位打 `rotation_euler` 关键帧（24 帧一循环、左右反相、小腿只取正相 отрезок），存成 `walk_cycle`。
+
+实测这条能过闸：`bindgate G8 clip_motion OK｜clips walk_cycle｜DEAD 0｜SUSPECT 0`；
+`playback --clip walk_cycle` → `ch=21 slot=… 腿=186.3 臂=81.2 脚摆=31.8 → PLAYS`。
+
+但**数字绿不等于好看**：渲染 7/13/19 帧可见膝、踝、胯处**分件裂开**（袜子/鞋与小腿脱开、裙片与腿之间断缝）——
+这是「松件分离 + 各件独立权重」的必然形态问题，解在 `u1d-part-join`（找开口环桥接/补重叠）或在关节处给相邻件留重叠带，
+不在动作阶段调。

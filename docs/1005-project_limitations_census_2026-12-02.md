@@ -68,7 +68,7 @@ python _rigcheck\run.py brief . --asset <资产>                   # 单资产�
 4. **单图集只在候选位，没进交付**：莲的**主指针**件 `lian_tri_animated.glb` 实测 103 mesh / 103 material / 103 texture
    = 103 draw call，违反 AGENTS 生成侧入口「拆件可以但贴图必须落在单图集」。
    **但这不是「没做」**（本条 12-02 首版写错，已按 §七 更正）：
-   - 本地同网格图集件 `绑定成品/lian_tri_atlas_animated.glb` **已落地**（解包实测 1 mesh / 1 material / 1 image，
+   - 本地同网格图集件 `永不枯萎的世界与终焉之花-莲/常服/绑定工作区（tripo-p2.0）/lian_tri_atlas_animated.glb` **已落地**（解包实测 1 mesh / 1 material / 1 image，
      探针与 v1 逐毫一致），台账在 `asset_atlas_candidate.json`（PASS_WITH_LIMITS），
      翻不翻指针挂在 **ADR-002 待拍板**（`docs/702` 实证 + `说明.md` 2026-12-02 补的新输入）；
    - 今天又入库了**生成端**单图集权威源：`水手服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/莲-水手服-v1-2kpbr`

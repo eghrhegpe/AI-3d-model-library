@@ -1,4 +1,4 @@
-# 1061 · 体素带测地权重（GVB 路线）的正式可行性验证：跑通、更快、更差 2026-12-06
+# 1067 · 体素带测地权重（GVB 路线）的正式可行性验证：跑通、更快、更差 2026-12-06
 
 > 一句话：**把「换权重算法」做成真 A/B**——用 100 行实现体素带测地权重（`voxel_bind_lite.py`），在同一 blend、同一骨架、同一扫描口径下对比逐岛 heat：**权重覆盖 79.5%→100%（G2 从 FAIL 变 OK）、单骨占比 25%→12.5%（G4 更均），但形变全面变差**（skin 1.05×→**16.99×**、cloth 1.00×→**4.92×**、hair 18.99×→18.81× 无改善）。判词：**不采用**；根因是壳带把 ≤2.4 cm 的缝桥接了。
 > 服役：证据
@@ -1025,7 +1025,7 @@ DEAD→回权重，SUSPECT 且骨零键→回动作（补脚踝键/重生成 wal
 新件 `papers/silhouette_regress.py`：同一钉死镜头、白模剪影、源绕自身包围盒中心四向自对齐、
 算 IoU + 左右镜像（对称度以源自身为基准），阈值 0.95。
 
-芦花实跑（`luhua_coat3.fix.blend`，源 = `生成源（tripo3d-p2）/动作生成/马庭芦花-v3.obj`）：
+芦花实跑（`luhua_coat3.fix.blend`，源 = `rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/动作生成/马庭芦花-v3.obj`）：
 
 | 对比 | IoU | 判 |
 | --- | --- | --- |
@@ -1042,6 +1042,22 @@ DEAD→回权重，SUSPECT 且骨零键→回动作（补脚踝键/重生成 wal
 
 所以之前"闸门全绿"确实不代表"像原版"：G1–G8 里没有一条问过源。要 95%，先切袖缝把形变收回去，
 再跑这个回归当门槛。
+
+### 12-07 二次修订：取景并集 + 镜像绕自身中线（旧数退役）
+
+三处口径修正（同一 blend / 同一两版源 / 720×900 复跑）：
+
+1. **取景改 rest ∪ T ∪ 两版源 的并集**（`mode=auto`，宽件按 `dx/aspect` 算），芦花实际 span
+   0.733 × 0.994；12 张剪影 `edge_touch` 全 0——旧实现只按 rest 身高取景，宽件会裁宽。
+2. **`mirror_iou` 改绕剪影自身 bbox 中线**。旧实现绕画面中线：对象在画面里偏十几像素，
+   就把「整体偏移」算成「不对称」——源的 0.6967 是这么来的。修正后源自身 **0.9445**、
+   绑定 T **0.7986**，于是多出一条 **SYM_IOU**：原先"相对源不缺对称"的结论是**度量错**，不是资产对。
+3. **判词接线**：判据抽进 `shotlib.regress_fails`（纯函数，`test_shotlib` 用本段读数当快照）；
+   FAIL 退 1（此前恒 0，`postbind_suite` 只能刮 `VERDICT FAIL` 文本）；没给源时 `SKIP` 退 0
+   （旧实现拿缺省 0 假红 REST_IOU）。
+
+复跑读数：`rest_iou 0.7002`（旧 0.7006）、`t_iou 0.7300`（旧 0.7298）——形变差本身没变，
+变的是对称读数与判词归属。判词 `FAIL REST_IOU T_IOU SYM_IOU`。
 
 ## 七、复现
 
@@ -1060,3 +1076,342 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 ```
 
 读数存档：`papers/voxelbind_ab_{base,voxel}_{sweep,gate}.json` + `voxelbind_ab_voxel_stats.json`。
+
+## 六点十八 · 出图底座抽共享（2026-12-07）
+
+四处出图脚本（`tpose_shot` / `silhouette_regress` / `part_sweep` / `bind_views`）各写一套相机、
+清 basis、世界朝向对齐、白模剪影、拼图，反复踩同一批坑，只有一处留了注释。抽成
+`_rigcheck/shotlib.py`（唯一实现，papers 里不再写第二份相机）：
+
+| 坑 | 现在在哪 |
+|---|---|
+| 存盘件留着上一轮姿势，只静音不清 basis → 渲出旧姿势 | `clear_basis()` |
+| 手写 `(pi/2,0,pi)` 欧拉角 → 图躺着 | `fit()`（`(-d).to_track_quat("-Z","Y")`） |
+| rest/pose 分开取景，位移被缩放骗 | `fit()` 传并集 bbox |
+| 剪影没开 `film_transparent` / 用错 alpha 阈 | `shot_mask()` |
+| 源 OBJ 绕世界原点转 → 公转出画 | `align` 绕自身 bbox 中心（`papers/silhouette_regress.py`） |
+
+顺带修掉一处**不确定**：源 OBJ 的四向自对齐原来取「IoU 最大」，90° 与 270° 常年差在
+千分位（0.7298 vs 0.7316），谁赢会决定 `sym_src_t` 读数（0.6967 与 0.7267 的差别），
+现改为「差 <0.002 视为打平、取小角度」，同一份件两次跑读数不再翻。
+
+判据单测：`_rigcheck/test_shotlib.py`（8 项，纯 numpy，系统 python 直接跑）。
+回归：同一 `luhua_coat3.fix.blend` 重跑，`REST_IOU` 0.7009→0.7006、`T_IOU` 0.7318→0.7298
+（逐点采样从 `data.vertices` 换成 evaluated 网格带来的千分位差），判词不变 `FAIL REST_IOU T_IOU`；
+`postbind_suite` 九阶段判词与抽之前一致，`silhouette` 阶段 21.9s→17.0s。
+
+### 附：`side_of` 三种算法收成一种（2026-12-07）
+
+抽共享时最危险的不是"重复代码"，是**重复但口径不同**。侧别判定原来有三种：
+
+| 出处 | 算法 | 认不出时 |
+|---|---|---|
+| `limb_geom` / `ikfk_wire` | `.L.`/`.R.` 中段，再试结尾 `.L` | `None` |
+| `part_name_truth` / `side_mix_probe` | `".L" in name` 子串 | `None` |
+| `weight_rebind` | 正则 `[._](L\|R)(?:[._]\|$)` | `"L"`（默认左） |
+
+子串版把 `LeftArm` / `.Left` 判成 L；正则版认得出结尾 `_L` 而子串版认不出——同一份资产
+在不同脚本里"带侧名件"不是同一批，`side_mix_probe` 的跨中线标记就跟着飘。
+
+现在统一在 `rigcheck_util.side_of(name, default=None)`（正则、不吃英文单词子串），
+另出 `side_or_x(name, x_mean)` 给绑前的 x 兜底（`part_split` 用），`weight_rebind`
+仍保留默认 `"L"` 的薄壳（资产本身非解剖对称，认不出时不改分区）。
+
+回归：芦花 204 件逐个比对旧子串实现与新口径，**差异 0 件**（说明存量名字都规整）；
+`side_mix_probe` 29 件、`part_name_truth` 8 件对侧 ≥10% 的读数未变；
+`postbind_suite` 九阶段判词未变。`test_side.py` 25 项（含 `LeftArm`/`shoulderR` 陷阱、
+x 兜底优先级、复写守卫）。
+
+### 附二：「件的主导骨」两种口径显式化（2026-12-07）
+
+同名不同义，比重复代码更贵。同一件在 `part_sweep` 与 `clip_part_probe` 里能读出**不同的主导骨**：
+
+| 口径 | 算法 | 出处 | 适用 |
+|---|---|---|---|
+| `count` | 被多少顶点当成主导（每顶点先取最大权重） | `part_sweep`（p95/R 按件讲） | 件级读数、拆件归类 |
+| `sum` | 各骨权重和最大 | `clip_part_probe` 旧实现 | 旧读数要可比时显式传 |
+
+差别在"覆盖面"：一骨主导的顶点少、但在很多别的顶点上还吃 0.9，`sum` 会把它算成主导，
+`count` 不会。测试里专门造了一组读数 `count=spine(13 顶点) / sum=chest(13.2 vs 12.75)` 分开钉住。
+
+现在 `weight_util` 里三件：`dominant`（逐顶点下标，原有）、`dominant_names`（逐顶点骨名，
+`seam_slip` 用）、`dominant_name(..., by="count"|"sum")`（件级，默认 count）。
+`part_split._dominant` 也改成调 `dominant`，不再自己数。
+
+回归：芦花 `part_sweep --only coat,hand` 四件主导骨与抽前逐字一致
+（`coat_01→DEF-shoulder.R`、`hand_L_01→DEF-palm.04.L`、`hand_L_02→DEF-pelvis.R`、
+`hand_R_01→DEF-palm.04.R`）；`test_weight_util` 8 项、`test_part_split` 26 项、
+`test_dominant` 10 项全过；`postbind_suite` 九阶段判词未变。
+
+### 附三：相机对象也只剩一处（2026-12-07）
+
+`shotlib.ortho` 原本自己 `bpy.data.cameras.new`，可仓里早有 `render_common.create_ortho_cam`
+与 `riglib.setup_ortho_camera` 两处正当实现（后者被 `limb_probe` / `pose_render` /
+`hilite_render` / `weight_probe` / `obj_facing` 用）。改成**委托** `render_common.create_ortho_cam`，
+`shotlib` 只负责"取景/摆位"这层，不再持有相机创建逻辑。
+
+`bind_views`（S6 四视那套多视角取景）也并进 shotlib：
+`_meshes → S.skinned`、`_pts → S.points_each`（foreach_get 全量）、`aim(view) → S.place_yaw_pitch`。
+`points_each` 顺手成为全仓最快的逐件世界坐标读法，`shotlib.points/bbox` 都从它来。
+
+**验证**：同一 `luhua_coat3.fix.blend`、同参数（`--preset arms --views front,side`）
+抽前/抽后逐像素比对 **max=0.0000 / mean=0.000000**（PNG md5 不同只因元数据），
+读数 `max 99.3mm / 21726v` 一字未变；`tpose_front/side` 同样 max=0.0000。
+`test_shotlib.py` 22 项（别的线又加了 `frame_span`/`edge_touch`/`regress_fails` 判据），
+复写守卫扩到 `bpy.data.cameras.new`。`run.py toollint` 400/400 覆盖、判词 OK。
+
+## 六点十九 · 先验工具输出、再谈切袖缝（2026-12-07）
+
+"卡在 silhouette 0.70/0.73，去切袖缝"这个动作之前，先确认**读数本身能不能信**。
+
+### 19.1 读数输出标准体检：64 份里 28 份硬不合规
+
+`_rigcheck/readout_audit.py`（系统 python，四条能机器判的规则：版本键 / 判词词表 /
+非有限数 / 空读数）。对芦花 `.work/fixshots` 全量 64 份：
+
+| 漂移 | 实例 | 后果 |
+|---|---|---|
+| 版本键三种写法 | `rev`（bindgate/limits/playback）、`tool_rev`（audit/response/weights）、**缺失**（silhouette/suite/tpose moves/views index） | 没法判"这份读数是不是旧工具产的" |
+| 版本值是字符串 | `response.json: tool_rev="response_probe/2"` | 机器排序/比较会崩，只能人看 |
+| 一多半读数**没有判词** | weights / limits / playback / audit | 数字绿了但没有"过/不过"的字段，下游只能自己再写一遍阈值 |
+| 单位混用 | `audit.tol_m`（米）、`weights.thr_mm`（毫米）、`bindgate.min_move_mm` | 跨文件拼表时最容易把 50mm 当 50m |
+
+本轮已修（只补不改名，避免下游断）：`silhouette.json` 加 `tool_rev: 3`、`suite.json` 加
+`schema_rev: 1`。仍留给各自 owner：`response.json` 的版本值要拆成数字 rev + 工具名两字段；
+`weights/limits/playback/audit` 要不要出 `verdict` 属于"只报不拦"的设计取舍，需拍板。
+
+判据自测：`python3 _rigcheck/test_readout_audit.py`（8 项：缺版本/版本非数字/自由句 FAIL/NaN）。
+
+### 19.2 切袖缝：四条口径，先量再切
+
+`_rigcheck/papers/sleeve_seam_probe.py`（**只读**，不动几何、不写 blend）：
+对指定件算三条几何口径 + 一条拓扑口径的「袖占比 / 跨界边数 / 缝长」。
+
+芦花 `luhua_coat3.fix.blend` 实测：
+
+| 口径 | coat_01（n=4625，uv 岛=1） | 判读 |
+|---|---|---|
+| A 距离带（离臂链 <50mm） | 袖 49.3%，跨界边 670，缝 **11858mm** | 切得开但缝太长：会把前襟一起带走 |
+| B 肩平面（\|x\|>肩根×0.6） | 袖 83.3%，边 564，缝 10546mm | 过宽——前襟大半被算进袖，等于把披风切成两半 |
+| C 肘轴半空间（肘外为袖） | 袖 47.8%，边 **194**，缝 **3423mm** | 最像"袖"：切口短、只断在肘外 |
+| D UV 岛 | **1 个岛** | 直接否掉：UV 也连成一片，靠 UV/材质分离会错位 |
+
+对照件：`cloth_long_L_01`（n=1900）在 C 口径下袖占比 **100%**、`cross=0` —— 说明 C 对"整件本来就是袖/裙片"的件退化成无边界，**必须先按件筛**（件名/主导骨）再套口径。
+
+### 19.3 读数怎么算过（切完要看的五个数）
+
+| 读数 | 阈值 | 出处 |
+|---|---|---|
+| `G6 cloth p99.9 边长比` | ≤ 2.75（现口径）/ 3.0（闸门） | bindgate G6 |
+| `silhouette REST_IOU / T_IOU` | ≥ 0.95 | silhouette_regress |
+| 袖件单独摆 90° 的 `p95` | ≥ 30mm 且 R ≥ 1.5（不再"跟着躯干不动"） | part_sweep |
+| 割缝两侧 rest 间隙 | ≤ 1.5mm（贴合面口径，否则 G7 变号） | bindgate G7 前提 |
+| 新增件数 / 材质数 | 件数 +2（左右各一），材质不增 | splitgate G1/G3m |
+
+### 19.4 批量化：一条命令扫一件资产的候选件
+
+```bash
+# 单 blend 内多件（一次启动，各自落 json）
+B=/home/user/opt/blender-5.2.5-linux-x64/blender
+$B -b <blend> -P _rigcheck/papers/sleeve_seam_probe.py -- \
+   --parts coat_01,cloth_long_L_01,body_02 --out <dir>/seam.json
+
+# 多资产批量（同一套口径，落一张表）
+for b in <blend1> <blend2>; do
+  $B -b "$b" -P _rigcheck/papers/sleeve_seam_probe.py -- \
+     --parts "$(python3 _rigcheck/run.py parts --blend "$b" 2>/dev/null | tr '\n' ',' | sed 's/,$//')" \
+     --out "seams/$(basename "$b" .blend).json"
+done
+```
+
+筛件规则（先筛再切，避免 C 口径在整件布片上退化）：取 `uv_islands==1` 且
+`C_elbow_axis.share_sleeve` 落在 **25–55%** 的件作为候选；其余只记录不切。
+切完照旧跑 `postbind_suite`（9 阶段）——`silhouette` 从"看形变"变成"验证切对了"。
+
+## 六点二十 · 切袖缝实测：两条口径都切坏了（2026-12-07）
+
+先把「能切的工具」真跑了一遍，再决定要不要切。结论：**在我方 A 姿资产上，几何口径切不出袖子。**
+
+### 20.1 实跑读数（`coat_01`，n=4625 / 8968 面）
+
+| 口径 | 分类用的坐标 | 进袖面 | 混合面 | 缝 | 结果 |
+|---|---|---|---|---|---|
+| C 肘外半空间 | T 姿求值 | 3217 (35.9%) | 342 | 342 边 / 14617mm | 切成**上下两段**：袖件是一根裙子柱，不是袖 |
+| C 肘外半空间 | rest（A 姿） | 4142 (46.2%) | 194 | 194 边 / 3423mm | 同上，且更宽 |
+| A 距离带 r=50 | T 姿求值 | 3184 (35.5%) | 620 | 628 边 / 18117mm | 袖件是**沿手臂的碎条**，中间破洞 |
+| A 距离带 r=70 / 90 | T 姿求值 | 4846 / 6016 | 780 / 828 | — | 越切越多，60% 都进了"袖" |
+
+视觉证据（`sleeve_cut_ab.png`）：上排 A@50、下排 C，都是"身形还完整、袖件稀碎/错位"。
+主导骨也印证切错了：切出的袖件 `dom=DEF-thigh.R`（C）或 `DEF-shoulder.R`、R=0.26（A），
+说明它拿到的还是躯干/大腿权重，不是臂骨。
+
+### 20.2 为什么切不出来（这是根因，不是参数没调好）
+
+我方资产是 **A 姿**，且这件外套的权重 100% 压在脊柱链上：
+
+- 用 rest 坐标切 → 手臂自然下垂，肘外半空间 = 膝以上所有东西（裙摆全进"袖"）；
+- 用 T 姿求值坐标切 → 架臂抬起来了，**但外套不跟着动**（没臂骨权重），于是"离臂骨近"
+  只剩肩口那一圈，袖筒本体仍在原位 → 切出来是碎条。
+
+即"切袖子"需要"袖子在哪"的知识，而"袖子在哪"恰恰要靠权重（或人工）给——
+**用几何口径去补权重的循环依赖**。调 r 只是在两种错法之间挪。
+
+### 20.3 三条可行路径（按风险/成本排序）
+
+| 路径 | 做什么 | 能修哪个读数 | 风险 |
+|---|---|---|---|
+| P1 人工缝线 | 在 Blender 里沿袖笼画一条缝线（或用 `bpy.ops.mesh.knife_project` 沿臂轴投影切），一次性 | G6 + silhouette 都可能到 | 需要人点几下；可复用到同版型 |
+| P2 用 T 姿源重建 | 源 OBJ 是 T 姿（手臂水平筒），在**源上**按"离臂轴 < r"切最干净；再对回我方资产/重绑 | G6 最彻底 | 要重做 UV/贴图对照，工作量最大 |
+| P3 不切、改带宽 | 把袖区权重做成沿臂轴的梯度（现有 `weight_rebind` 的 coat 区 + `COAT_SLEEVE_R`），缝留着 | 只可能压 G6，silhouette 仍低 | 披风形态不会消失（同壳的极限） |
+
+### 20.4 工具现状（先落地、默认不伤资产）
+
+- `seam_core.py`：三条口径 + 缝长统计的**纯 numpy 唯一实现**（probe 与 cut 共用）；
+- `papers/sleeve_seam_probe.py`：只读测量，`--all 1` 可扫全件并出候选表；
+- `papers/sleeve_seam_cut.py`：**默认 dry-run**，真切要 `--dry-run 0`；
+  切完落 `<part>` + `<part>_sleeve_01` 两件，边界面归身形（避免重叠壳触发 G7 误报）。
+
+建议下一步先走 P1：一件资产一次性缝线，成本最低、可验证；P2 作为"同版型批量化"的方案留档。
+
+
+### 20.5 12-07 几何差落盘：IoU 之外，差在多少 mm²、落在哪
+
+`papers/silhouette_regress.py` 现在每次对齐后多出 `rest_geom` / `t_geom` 与两张叠图
+（灰=重合、红=源有绑定缺、蓝=绑定多出），毫米/像素用「已知世界身高 / rest 剪影像素高」标定
+（本次 994.4mm / 666px = **1.493 mm/px**；Ortho 下线性，裁边已被 `edge_touch` 先拦）。
+
+芦花 `luhua_coat3.fix.blend` 实测（720×900，`--iou 0.95`，`/tmp/silh_geom/`）：
+
+| 段 | IoU | 差异面积 | 块数 | 最大一块 | 第二块 | 第三块 |
+|---|---|---|---|---|---|---|
+| rest↔A 源 | 0.7002 | **62,129 mm²**（0.062 m²） | 42 | 108×496mm @(-110,-88) | 96×500mm @(+116,+80) | 125×193mm @(-34,-401) |
+| T↔T 源 | 0.7300 | **87,692 mm²**（0.088 m²） | 70 | 260×142mm @(+240,+225) | 234×255mm @(-187,+290) | 90×194mm @(+37,-400) |
+
+`ratio = 差异像素 / 并集像素`，与 IoU 严格互补（0.2998 ↔ 0.7002、0.270 ↔ 0.7300），
+两条口径对得上。位置是相对 ref 剪影包围盒中心的 dx/dz（毫米，z 向上）。
+
+**读法**：rest 的两条 500mm 竖条落在左右裙摆/袖缘（红片沿两侧外缘），底部一块在裙摆下缘与脚；
+T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定缺），底部一块仍在裙摆/脚。
+这跟 docs/1067 §20 的「外套 100% 脊柱权重、切袖子会碎条」是同一件事在**画面几何**上的投影：
+差不是一圈均匀缩边，而是集中在两条侧缘 + 两臂。
+
+**边界**：块是按 4 邻域连的，薄斜边会碎成多条（42/70 块里大多数是细条，top3 才是主区）；
+块命名只按位置（左右/底部），没有件级 mask，**不能**说成"袖子差 18,000mm²"这种件级结论。
+叠图只定位、不判好坏；判定仍走 `regress_fails` 的 IoU/对称/身高比。
+
+## 六点二十一 · 检查方式补齐：出图清单 + 两轮比对，以及和已有截图工具的分工（2026-12-07）
+
+> 一句话：之前的图是**裸 PNG**——没有 blend 指纹、没有机位参数、没有工具版本，出图目录彼此不可比。
+> 现在每个出图脚本写 `<出图目录>/manifest.json`，`shot_audit.py` 做覆盖/指纹/血缘/机位四条体检，
+> `--compare` 把两轮差异分成「几何/权重真变了 / 换了 blend / 机位变了」三类。判词: **工具侧 OK，但只覆盖 4 个出图入口**。
+
+### 21.1 已有截图工具 vs 本轮工具：分工与共同缺口
+
+| 入口 | 输入 | 视角/状态 | 读数 | 判词 | 产物 |
+|---|---|---|---|---|---|
+| `run.py shots` → `shot_turnaround.py` | glb/obj/blend | 正交 front/side/back + 三联拼图 | **无** | **无** | `reports/shots_*` PNG |
+| `bind_views.py` | blend | preset arms/probe/parts × views | `max mm / verts` | **无** | PNG + `views_index.json` |
+| `papers/part_sweep.py` | blend | 逐件隔离 rest/pose | p95 / R / 主导骨 | **无** | 带标签 sheet + `index.json` |
+| `papers/tpose_shot.py`（本线） | blend | 真 T 姿 front/side | 无 | 无 | PNG |
+| `papers/silhouette_regress.py`（本线） | blend + 源 OBJ | rest/T 剪影 vs 源 | IoU / 对称 / 身高比 | **有**（OK/FAIL，退 1） | PNG + `silhouette.json` |
+| `ref_overlay.py` | 设定图 + blend | 设定图↔模型叠加 | 无 | 无 | 叠图 |
+
+共同缺口（这才是"检查方式"要补的，不是再画一张图）：
+1. **图不自证**：不知道是哪份 blend（sha）、哪个机位（ortho_scale/loc/rot）、摆的什么姿势、哪版工具渲的；
+2. **不可比**：两轮出图没有逐像素回归，只能人眼"看着差不多"；
+3. **看不清"为什么变"**：图变了，是权重变了、机位变了，还是拿错 blend 渲的——三者混在一起。
+
+### 21.2 补法：清单（`shotlib.stamp`）+ 体检（`shot_audit.py`）
+
+`shotlib` 新增 `file_sha` / `pixel_sha` / `cam_state` / `stamp`；`stamp` 往 `<outdir>/manifest.json`
+**合并**写条目（不覆盖别的工具写的），字段：
+`file / sha(文件) / pix(像素指纹) / bytes / tool / tool_rev / blend{path,sha} / cam{ortho_scale,loc,rot} / view / pose / res / extra`。
+
+**像素指纹是必需的**：同一 blend 同一机位两次渲染，PNG 字节常常不同（元数据），
+但像素逐位相同。拿文件 sha 比对会把"没变"报成"变了"（实测 t1/t2 文件 sha 不同、`pix` 相同）。
+
+接入 4 处：`papers/tpose_shot.py`、`papers/silhouette_regress.py`、`papers/part_sweep.py`、`bind_views.py`。
+`postbind_suite.py` 在 `tpose_shot` 之后新增 **`shot_audit` 阶段（advisory）**，对 `shots/` 与 `silhouette/` 各跑一次。
+
+### 21.3 实跑读数（芦花 `luhua_coat3.fix.blend`）
+
+| 用例 | 命令 | 结果 |
+|---|---|---|
+| 正常出图 | `tpose_shot --out t1` → `shot_audit t1` | 条目 2 / 硬错 0 / 告警 0 |
+| 两次同参跑 | `t1 --compare t2` | added 0 / removed 0 / **same 2**（文件 sha 不同、像素相同，没误报） |
+| 改分辨率 | `t1 --compare t3`（`--res 640x800`） | 2 张判「机位/姿势/blend 变了」，**不报几何变化** |
+| 换 blend | `t1 --compare t4`（`/tmp/cut/a50.blend`） | 同上（切件后 bbox 变 ⇒ 取景也变，归机位类，不冒充几何结论） |
+| 只改像素 | `t1 --compare t5`（人为改一条 `pix`） | **「几何/权重变了」1 张**，命中即退 1 |
+| suite 全跑 | `postbind_suite --obj-a --obj-t` | 9→10 阶段，`shot_audit OK`；总判仍 `FAIL silhouette` |
+
+### 21.4 现状边界（不要当成"检查已经齐了"）
+
+- 覆盖 **4 个出图入口**；`run.py shots`（`shot_turnaround.py`）、`ref_overlay.py`、`pose_shot.py` 仍是裸 PNG。
+- `shot_audit` 只判"图有没有来历、和上轮差在哪"，**不判图好不好**；好坏仍走 gate / response / silhouette 的读数。
+- 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
+  要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。
+- `blend` 换了但机位也换了时，比对只能归"机位类"，**不能**说成"几何变了"——这是刻意保守。
+
+
+**12-07 晚合并注**：`papers/tpose_shot.py` 已并入 `bind_views.py --preset tpose`（同一段清 basis/全静音/臂链世界对齐 + Workbench 单色灰 + fit z），
+并入前后芦花 front/side 逐像素 **mean=0、max=0**；上文对 `tpose_shot` 的引用作为 12-07 当日记录保留，现行命令以 `bind_views --preset tpose` 为准。
+
+## 六点二十二 · 绑定对象优先级：先立层级，再谈袖子（2026-12-07）
+
+> 一句话：和服外套的袖子被摆成"披风"，不是权重参数没调好，而是**次序错了**——
+> 骨架先对不上源（rest 0.7002 / T 0.7300，阈值 0.95），外套的袖子与前襟还是**同一壳**
+> （`coat_01` n=4625、uv 岛=1、30.7% 顶点在中线另一侧）。这两条不解决，调袖宽/调骨链都是空转。
+> 判词：**PRIORITY_BLOCKED**（S0 未过）；件级另有 `SHELL_MIXED` 1 件、P0 违规 12 项、P1 违规 2 项。
+
+### 22.1 层级定义（按"能不能不完美"排序，不按件名字母序）
+
+| 层 | 对象 | 要求 | 违规判词 | 现状（芦花 coat3） |
+|---|---|---|---|---|
+| **S0** | 骨架 / 比例 | rest、T 与生成源剪影 IoU ≥0.95，身高比 | `PRIORITY_BLOCKED`：后续件级判词一律作废 | **未过**（0.7002 / 0.7300） |
+| **P0** | 皮肤：body/head/hand/foot/leg/neck | 必须跟；R≤1.0；不许 owner_off | `R_OVER` / `OWNER_OFF` | 12 项（`body_01` R 3.95、`hand_L_02` 挂 `DEF-pelvis.R`、`body_02` owner_off） |
+| **P1** | 贴身内层：`cloth_top*` / `cloth_long*` / 内衬 | R≤2.0，允许带宽 | `R_OVER` | 2 项（`cloth_top_08` 2.11、`cloth_top_15` 3.96） |
+| **P2** | 外层大件：coat/cloak/sleeve/skirt | R≤3.0；**禁止单骨刚性**；横跨中线判 `SHELL_MIXED` | `SHELL_MIXED` / `SINGLE_BONE_BIG` | `coat_01`：SHELL_MIXED（中线混装 30.7%、dom `DEF-shoulder.R` 0.28、R 0.47） |
+| **P3** | 饰品/花簇/小件（n<120） | 单骨刚性可接受；R≤2.0、不独立漂 | `R_OVER` | 0 项命中 |
+| **P4** | 装饰：眼/眉/睫/贴画 | 允许静止，但必须挂躯干链 | `DECO_ON_EXTREMITY` | 0 项命中 |
+
+读法：**P0 是"不许错"，P2 是"允许近似"**。袖子从来不该按 P0 的精度要求去判——
+它该判的是"动起来有没有跟着臂、会不会把前襟一起掀"。而 `coat_01` 现在两条都违反：
+R 0.47（臂抬 90° 它几乎不动 = 没跟），同时中线混装 30.7%（前襟被算进袖）。
+
+### 22.2 为什么 S0 一票否决
+
+`silhouette rest=0.7002 / t=0.7300` 意味着**绑定件的轮廓与生成源差三成**。
+在这种前提下：
+- 说"袖子跟手了"没有意义——源里袖子在哪儿都还没对上；
+- 说"权重 p95 41.5mm"没有意义——误差基准本身就歪。
+
+所以先做的是：**骨架/比例对源**（或直接换 T 姿源重建，见 §20.3 P2），不是继续扫 `COAT_SLEEVE_R`。
+
+### 22.3 工作顺序（写死，避免来回跳）
+
+1. **S0 对齐**：修骨架/比例，或按 §20.3 P2 用 T 姿源重建后再切；`silhouette` 过 0.95 才进下一步。
+2. **P0 收口**：`hand_L_02`（86 顶点挂 `DEF-pelvis.R`）、`body_01`（R 3.95）、`body_02`（owner_off）。
+   这些是"皮肤跟着骨盆/脊柱乱走"，比袖子严重得多，且改起来便宜。
+3. **拆 `coat_01`**：袖子与前襟分离（或明确接受"披风式"并写进 known_limits）——
+   不拆，任何权重方案都会在"袖子动=前襟掀"和"袖子不动=没跟"之间二选一。
+4. **P1 小件**：`cloth_top_08/15` 收 R。
+5. **P3/P4** 只在出问题时看，不主动扫。
+
+### 22.4 工具
+
+```bash
+blender -b x.blend -P _rigcheck/bind_priority.py -- \
+    [--response response.json] [--silhouette silhouette.json] [--out <dir>]
+# 产物：priority/priority.json（S0 结论 + 逐件 tier/bbox/中线混装/读数/违规）
+# 判词：PRIORITY_OK(0) / PRIORITY_NEEDS_SPLIT(1) / PRIORITY_BLOCKED(2)
+```
+
+`postbind_suite.py` 在**最后**（silhouette 之后）加 `priority` 阶段（advisory，判词 `BLOCKED/FAIL/OK`），
+这样它能把同轮的 S0 结论带进来；顺序放在最后是刻意的：它读的是别的阶段的产物，不是独立探针。
+
+### 22.5 边界（别把这些当成"已经判完了"）
+
+- 中线混装是**几何启发**（两侧顶点各 ≥15%）+ 只看 x，不认 UV 岛、不认材质：薄片斜挂可能漏判。
+- P2 的 R≤3.0 只是**上限**，不是合格线；"袖子跟没跟臂"要人看 `std_coat3b` 那组 45° 图。
+- 层级→件的映射靠**件名前缀**（coat/cloth_top/body…）；改名后 tier 会飘，这是已知脆弱点。
+- `priority` 是 advisory：它红了不会挡 suite 总判（现在总判仍由 `silhouette` 的 critical FAIL 决定）。
