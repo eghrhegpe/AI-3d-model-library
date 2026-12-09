@@ -32,7 +32,8 @@
 | [`ADR-007`](ADR-007-stage-numbering-split.md) | 已定（2026-12-04）：两套编号分治——生成侧 G0–G4、绑定侧保留 S4–S6；S0–S3.5 退役为别名 | 生成侧（网页生成、白模、贴图、焊死）与绑定侧（绑骨、形变、动画、出库）状态本质不同，不共用一条编号线：生成侧用有明确阶段性的 G0–G4，绑定侧沿用 S4–S6；GUI 阶段显示分两行 | `docs/003` 状态机、`status_scan.py` 阶段读取、`_stage_of()` 判域、GUI 状态页/资产页、各资产 `说明.md`/`asset.json` 的既有 S0–S3.5 标注（兼容读、不批量改写） |
 | [`ADR-008`](ADR-008-autorig-skippable.md) | 已定（2026-12-06）：本仓「静态 OBJ → 拆件 → 绑定」这条线不再消费自动绑骨产物 | 自动绑骨插件（rigify / Tripo `*_sym_animated.blend`）可以从这条流水线里跳过 | `bind_flow.py` 新增可选段 `--defrig "L=袖件,R=袖件"`；`_rigcheck/defrig_build.py` 进工具表；丛雨私服已按此重绑 |
 | [`ADR-009`](ADR-009-无骨架优先与权重降级.md) | 已定（2026-12-08，用户定调）：Tripo 网页绑骨与 autorig（heat）权重降为备选；无骨架件按本 ADR 的确定性路线处理 | 无骨架优先：weld 归一口径 + 确定性权重为主，heat / Tripo 绑骨降为备选 | S1 体检入口（新增 weld 归一读数）、`partsplit`（补无骨架分支）、`bind_flow`/`weight_rebind`（heat 不再默认主路径）、`.agents/skills/3d-asset-pipeline`（阶段命令）、`docs/1145`（碎件判据前置换算） |
-<!-- src: docs/decisions/ADR-*.md=9 -->
+| [`ADR-010`](ADR-010-交付物定为VRM.md) | 已定（2026-12-10，用户定调）：「记录交付物为 vrm」——对外交付件统一为 `.vrm`，方向按 VRChat 链（Tripo 绑骨 → 人形骨架 → 权重转移 → 骨链 → VRM → 引擎）走 | 交付物定为 VRM（1.0 容器 + 标准骨名），GLB 降为中间件 | 交付腿扩展名（`.glb` → `.vrm`）、`vrm_inject`（由「可选加扩展」升为交付必经步）、`rig_names`（补 VRM 族与手指/spine/chest/neck/shoulder）、台账与指针的扩展名统计、`docs/002` §九 格式三腿 |
+<!-- src: docs/decisions/ADR-*.md=10 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，

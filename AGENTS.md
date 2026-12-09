@@ -20,7 +20,7 @@ skill 住隐藏目录 `.agents/`（`ls` 看不见，直接 Read；`git ls-files 
 1. **底模先干净再往下**：生成件有缺陷 → 让用户局部重绘，修好再进绑定。
 2. **已绑权重的资产拓扑冻结**：先查权重；有权重就只改骨与权重（`docs/1004`）。
 3. **预算门禁**：面数与骨数按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest），过门禁才开绑。
-4. **数值只认 `blender -b` + GLB**：`.blend` 视口 ≠ 引擎；交付数字只认 `glb_probe --out`。
+4. **数值只认 `blender -b` + 导出件**：`.blend` 视口 ≠ 引擎；交付数字只认 `glb_probe --out`。交付腿是 `.vrm`（VRM 1.0 容器 = glTF 二进制，读数口径不变，[`ADR-010`](docs/decisions/ADR-010-交付物定为VRM.md)），`.glb` 起作中间件。
 5. **白模只放行到分支**：A 整模 UV→贴图 / B 拆分→直接贴图，二选一；进绑骨前先定分支。
 6. **拆分形态是出口硬条件**：绑定件与成品都要过 `run.py splitgate`（G1–G6，`docs/1018`）。
 7. **选版说「基准版」不说「最优」**：读数 + 可复核命令 + 留局部重绘出口。
