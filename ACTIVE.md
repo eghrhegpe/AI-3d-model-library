@@ -178,6 +178,15 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - 收口：`entry_check` 判词 **ENTRY_OK**（E12 **0 句** / E17 全可达 / E20 同步 / E21–E23 全 OK）——本窗口第一次全绿。
 - 依据：E12 的意图是「禁令只许住在 AGENTS 红线层」；`references/` 是「怎么干」的说明书，讲祈使否定无法执行，讲正述才可照做。
 
+**toollint 清账（2026-12-09 23:5x）：A/B 两批 9 类红清零，剩 2 类属并行实验在途**
+
+- **A 类（机械修，40 处）**：`stdio-guard` 7→0（入口 `ensure_utf8_stdio()`）；`exit-code` 10→0（`SystemExit("msg")` 退 1 而 run.py 只拦 ≥2 ⇒ deliver 假绿；改 `stderr 打印 + exit 2`，同文件同类一并清到 14 处）；`blender-dep` 分叉 2→0（proof_marks→`blender_file`、apply_align_card→`None`=run.py 不直调）；台账坏 entry 1→0（D12 时 entry 误写 `freeze_prune`，应为子命令 `freeze`）。
+- **`test-exit` 15→0 是订正判据，不是改脚本**：做 `_tmp` 探针把 `test_paths` 的 assert 反掉，实测 rc=1——「`__main__` 直调 test_* 就红」属判据过严。豁免收紧为「`__main__` 块内无 try 且被调函数体内有未被吞的 assert/raise」，`main()` 与 `globals()` 过滤循环两种形态一并认；配 7 例快照测试 `test_toollint_test_exit.py`（正反各半，防下次收宽）。
+- **B 类**：`readout-abs-path` 261→0（`relocate_paths.py --write` 260 份 / 1576 处，往返不符 0 跳过）；`silent-broad-except` 7→0（逐处收窄异常类型，2 处改 stderr 提示）；`banner-visible` 5→0（**不是抬线**：digest 是 run.py keep 摘要白名单，GATE/MUTED/CAM/DIST/PREVIEW_SKIP 不进台账，横幅等于被吞）。
+- **C 类写侧 fence（唯一真闭法）**：`readout-fp` 15→0——`glb_texture_peek` 输出补 `src_sha` + 具名 `tool_rev`（R38-F8 裸 rev 不可归属），15 份存量按源 GLB 短 sha 回填。写侧不加 fence，清读数只是把红挪到下一次。
+- **仍红 2 类、不动**：`reports-root-frozen` 30（`armL_*`/`g6_*`/`core_g6_*` 是并行实验正在写，挪走打断读数链）；3 份读数绝对路径同源。处置=写侧改落点（`defect/part/` 或 `legacy/`），不在 lint 层清。
+- **新盲区 D14**：`_scripts` 按 HEAD 取名 ⇒ untracked 新件对常规增量闸不可见。实测 `anim_fkwalk.py`（22:48 新建）被误报「冻结名单缺项」，真相是新件撞旧冻结名。pre-commit 有 `extra` 补丁，常规体检没有——同一件东西两条路能看到的东西不一样。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
