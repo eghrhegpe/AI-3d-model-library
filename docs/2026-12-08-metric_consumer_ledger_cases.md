@@ -1395,6 +1395,25 @@ input/output 取时刻 t，对 rotation 做 slerp、对 t/r/s 做 lerp（STEP �
 材质/贴图/图片索引链、scene 根节点。三件（原件、rigged 件、静态件）**错误 0**。
 这条只覆盖“能不能被解析”，不覆盖“解析后对不对”。
 
+**32.8 剥掉未引用 bufferView：17.0 → 9.0 MB，三道测试全过。** `compact_glb.py` 从
+scenes→nodes→meshes/skins/animations/materials 出发走引用链，链外的 accessor、bufferView、
+image 一律丢，BIN 按保留顺序重排后再序列化。
+
+| 项 | 剥前 | 剥后 |
+|---|---|---|
+| 文件 | 17.0 MB | **9.0 MB**（原件 8.33 MB） |
+| BIN | 16.79 MB | **8.76 MB** |
+| images | 6（3 新 + 3 旧副本） | **3** |
+| 三张贴图字节 | — | 与原件 rigged 里那三张 sha 一致 |
+| 结构自检 | — | **错误 0** |
+| 动画曲线回归 | — | 5 条 × 3 帧，偏差仍 **0.000000 m** |
+
+第一次写出来 buffer byteLength 比实际 bin 少 2 字节——JSON 先算出长度、之后才把 BIN 补到 4 字节
+对齐，顺序错了。validator 抓出来了，改成先补齐再写长度。
+
+剥完还是比原件大 1.7 倍，原因很直白：三张 2048 PNG（约 8.5 MB）顶替了原来的三张 JPEG/PNG。
+想再小就得动编码（baseColor 存 JPEG q90 会掉质量，属于新决策，不在本轮）。
+
 **32.4 仍欠的两件。** ①体积 15.1 MB（原 8.33 MB）：导出保留原 BIN 再追加，旧顶点缓冲和
 旧法线/粗糙图都还在。剥离未引用 bufferView 需要重写导出器（试过一版，索引重映射写坏）。
 ②只做了 numpy LBS + 光栅化对比，没进真引擎（Unity/Blender）跑动画，曲线/ik 层面仍未验。
