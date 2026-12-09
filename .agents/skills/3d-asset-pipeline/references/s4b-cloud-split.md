@@ -100,3 +100,16 @@
 - [网格分割 API](https://developers.tripo3d.ai/zh/docs/mesh-segment) — v2 默认、输入格式与 150MB 上限
 - [网格补全 API](https://developers.tripo3d.ai/zh/docs/mesh-complete) — 前置 task_id、两种补全模式
 - [Tripo 功能总览](https://www.tripo3d.ai/zh-Hant/help/getting-started/what-features-does-tripo-have) — 「模块可任意组合」的官方表述（与项目互斥口径冲突，需复核）
+
+## 拆件前必须先焊（2026-12-09 制服 v2 实测）
+
+`part_split.py --no-rig` 直接吃 **gltf 导入的 blend** = 灾难：gltf 按顶点索引展开，同一个壳被打成孤立三角形，
+实测 **284 件，其中 169 件是 `v=3 f=1` 的三角碎片**（z 带命名还都落进 `cloth_top_*`，看不出是垃圾）。
+先 `redo_weld.py`（0.1mm 口径）焊到 26,183 顶点 / **41 壳**，再 `part_split --no-rig` → 41 件，
+`splitgate` 复跑 G1 件数 41 / G2 最大件顶点 **34%** / G6 最大件面数 **36%** 全绿，只剩 G5「无绑定」——
+那是拆完还没绑的正常状态，不是退件理由。
+
+判据：**件数 ≈ 焊后壳数**才算拆对；件数远大于壳数、且大量 3 顶点件 = 忘了焊。
+拆件保留 UV（`part_split` 逐 loop 复制 UV + 材质槽 + `material_index`），**铁律「UV 与拆分互斥」不适用于
+「先整模 UV→贴图、后按壳拆给绑定」这个顺序**：图集本来就按壳分岛，拆开只是分对象，2K 贴图原地可用
+（`run.py texprobe` 在拆后 blend 上仍是 `packed=True OK`）。
