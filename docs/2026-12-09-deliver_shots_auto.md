@@ -210,7 +210,8 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 - \`part_suite\` 落盘加 \`asset / source_sha8 / generated\`（来自 \`bpy.data.filepath\`），\`part_sheet\` 页眉随之能带 sha；老 \`part_suite.json\` 没有这些键就只显示目录名，不补造。
 - \`eyediag_draw\`：右栏标题下加一行抬头（\`02C_eyelid_open.blend · EYEDIAG_OK · sha a4b84d66 · eyediag · 12-09 21:25\`）；rev 已在下一行「正交 … rev」里，抬头不再重复，否则两行 rev 互相打岔。
 - \`preview_parts\` 页脚补 \`sha d9acff9f  when 12-09 21:28\`（实测 obj8k 两视图，5.2s）。
-- \`shots_compare\` 的 metrics 真字段是 \`now.red / now.max_mm\`，不是 \`red_mm\`——原代码读 \`red_mm\` 一直落到默认 18mm，图例红线口径与数字悄悄脱钩；改为读 \`red\` 并在抬头写 \`max 22.6mm · red 18 · gate 9mm\`。
+- \`shots_compare\` 的抬头/图例语义**被真实样本纠正过一次**：最初以为 \`now.red\` 是阈值、把图例改成读 \`red\`，真跑一帧（obj8k，\`DEF-spine z:30\`，max 22.4mm，红线 9 条、橙 205 条）才看清 \`red\` 是**超线边数**、\`red_mm\` 才是**阈值（2×gate）**。最终：抬头写 \`max 22.4mm · red 9 / 橙 205 · gate 9.0mm\`，图例仍按 \`red_mm=18\`；抽成纯函数 \`header_lines()\` 由 3 条测试锁住（阈值不是计数、资产取 blend 名不是目录名、缺 \`red_mm\` 回落 2×gate）。
+- \`shots_compare_sheet\` 状态不足三态时不再留第三个黑格（宽随状态数收）；抬头资产名改取 \`rep["blend"]\` 的文件名，真实样本的 \`/tmp\` 目录名不再冒充资产。
 - \`shot_meta.meta_line\` 修一处悬空：只给 tool 不给 rev 时，原会输出「eyediag rev」半截；现在有 tool 无 rev 就只写 tool（\`test_shot_meta\` 增 1 条锁住）。
 
 ## 六、没覆盖的
