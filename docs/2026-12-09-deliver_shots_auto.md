@@ -76,6 +76,25 @@ python _rigcheck/sheet_usage.py --json out.json
 
 实测（隔离账本）：`run.py shots` 一轮 → `vrt_report index×1`，路径与 sha 齐；出图失败（index 缺 rows/columns）→ 0 行。以后回答「这套界面谁在用」不再靠 `find -newermt` 数文件（那会把 fixture、重渲、归档重复计数）。
 
+## 八、新件默认开 + 现状图体检（2026-12-09 追加）
+
+- **触发策略改了**：`--shots` 留空时，`--out` 指向的 asset.json 不存在（=这件第一次交付）自动按 `auto` 走；老件重交付仍默认关。判据写在 `run.py::_resolve_shots_mode`，单测覆盖三种组合。
+- **体检入口**：图落在 `<件目录>/体检图/交付现状/`，`shot_audit --root reports/shots` 扫不到，所以单列一支：
+
+```
+python _rigcheck/deliver_shots_audit.py --root rigcheck-dist --json out.json
+```
+
+三问：`contact_sheet.png` 与 `deliver_shots.json` 在不在；contact 的 sha256 与账是否一致（防手改）；账里的 `source_sha256` 是否等于同件 `asset.json` 的 `files.glb_sha`、`checks.shots.contact_sha256` 是否与盘上一致。
+
+| 判词 | 条件 |
+|---|---|
+| PASS | 图文账三方一致 |
+| WARN | 渲染失败有账无图；老件未冻结 `checks.shots`（预期，不该判红） |
+| FAIL | 缺账/缺图/图被改/血缘不符 |
+
+实跑：`rigcheck-dist` 当前 0 处（12 件老件尚未重交付），判 OK。四档判词由 `test_deliver_shots_audit.py` 7 条用例钉住。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
