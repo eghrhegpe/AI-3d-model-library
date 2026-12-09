@@ -116,6 +116,10 @@
 - 根因不是登记脚本，是 `status_scan` 的时间比较：账本 `generated` 带 `+08:00`、文件 `mtime` 是 naive，`mt - gen_dt` 直接 TypeError → 整件资产 `SCAN_ERROR` → `variant_scan` 读不到 `model_dirs`（parts=0）→ viewer 永远「0 版登记」。已加 `_local_naive` 统一口径，并用 `tests/test_status_mtime_tz.py` 锁死。
 - 修复后 `variant_scan --root rigcheck-assets --asset 千恋万花-鞍马小春 --force`：parts=37（glb=10）/ diffs=24 / uv=38。重试件全部可点选。
 - 真机目检（甜品店服 / 全身-v1-局部重试-v3 / 可疑块）：连衣裙（WARN·结构）整件橙，袖 INFO 紫，腿 OK 绿——**连通件之间无串色**；但件内部无法区分领口与裙摆，验证了「件级填色只作总览，边级图才是定位」这一分工。
-- 遗留：资产下拉在带 `outfit` 深链时显示占位（数据已加载，仅为显示态），未修；`4模同框` 等变体页其余能力未逐项目检。
+- 深链修复（已验）：`gasset` 每次重填 options 后回填 `curAsset.dir`（此前顶栏永远显示「— 选择资产 —」而数据已加载）；`openVariant3D` 末尾补一次 120ms 延时 `resize`（首帧 resize 可能早于 `v3d-open` 布局，canvas 停在 300×150 → 空白舞台）。
+- 结构破损独立配色：`SEV_COLOR.STRUCT=#e8590c`（比 WARN `#ef9f27` 更深），图例五档；件详情仍写「WARN·结构破损」。
+- `4模同框` 已验：四条下身体变体铺满 2×2，各自独立归一化取景；同步转/缩正常（截图见 `.work` 外，未入库）。
+- 环境坑（非代码）：Chrome 启动参数被回滚成 `--disable-gpu` 时 WebGL2 不可用 → 3D 页空白 canvas 300×150；需改回 `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` 并重启。
+- 遗留：变体页 `4模同框` 有一个 variant 的 three.json 404（控制台仅一条 404，未定位到具体 stem）。
 
 **当前前端通道口径**：素模 / 连通块 / 可疑块（=severity 四档色）/ 判据分色（按 flags 类别）/ 高度带。图例已为 ERR 红、WARN 橙、INFO 紫、OK 绿。
