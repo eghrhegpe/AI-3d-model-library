@@ -127,6 +127,23 @@ python _rigcheck/run.py deliver --asset e2e_new \
 
 结论：分母 0/12 短期内无解，除非接受「历史件」标记；`deliver_shots_auto` 的价值只在**新件**和**重出件**上兑现。快照：`_rigcheck/baselines/deliver_whitelist_2026-12-09.json`。
 
+## 十一、12 件老件标历史（2026-12-09 拍板）
+
+拍板：不再追 12 件老件的现状图，全部标「历史件」，从体检分母里摘出去。台账是 `_rigcheck/baselines/deliver_historical.json`，由白名单一次生成：
+
+```
+python _rigcheck/deliver_whitelist.py --root rigcheck-dist --mark _rigcheck/baselines/deliver_historical.json
+```
+
+台账每行 `dir/asset/level/why`，理由保留判档依据（6 件 HISTORICAL 是文件丢失/无 files 字段，5 件 REGEN 是整模，1 件 REWORK 是 105 件未绑碎件）。体检默认读它：
+
+```
+python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
+# 交付件覆盖：有图 0 / 标历史 12 / 待补 0（共 12）
+```
+
+规则：**重出或重拆之后再删台账对应行**，否则那件重交付出的图会被这条历史标记从分母里吞掉。`--historical` 可换路径（测试用）。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
