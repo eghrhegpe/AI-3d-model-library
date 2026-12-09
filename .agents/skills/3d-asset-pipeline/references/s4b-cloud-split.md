@@ -126,3 +126,21 @@
 
 正确顺序（已贴图件）：`part_split --no-rig` 直接按壳分（284 件里带碎片没关系）→ **只在单件内部** `remove_doubles` →
 不要跨壳合并；需要减碎片就按件删零面积面，别在整模上做。
+
+### 正解：`separate(type='LOOSE')` + 件内焊（2026-12-09 复核通过）
+
+已贴图件的拆件不要走 `redo_weld` 全域焊，改走 Blender 原生松件分离：
+
+```
+join 成一个 → Edit 模式 select_all → mesh.separate(type='LOOSE') → 每件各自 remove_doubles(0.1mm)
+```
+
+实测（制服 v2 2K 件）：**294 件、顶点 30,169 → 30,169（`match=True`，一个不丢）**，UV 全保；
+`shots --front-axis +X` 复查眼睛是完整琥珀虹膜（对比“先焊整模”版的白色珠子，差异一眼可见）。
+松件分离不做零面积面清理、不跨壳合并，所以眼片那 18–25 顶点的小壳原样保留。
+代价是部件表里多出 175 个 `<40` 顶点碎片壳，按需在绑前按件删或并到最近大件，不要回整模重焊。
+
+社区同源的两个通用招（做更重的清理时用）：
+- `UV > Seams from Islands` → 选 seam 边 rip（V，右键取消位移）→ 再 merge by distance → 缝边保留 UV（Blender Artists：LOD/减面保 UV 的标准做法）。
+- 行业口径本来就是「眼白/虹膜/睫毛独立件 + 头发独立件」分离：卡通角色把 Face / Eye(瞳孔) / Eyeball 拆成子网格分别给材质，
+  虹膜作为浮层可单独换色/转视线（patoon best-practice；Maya 卡通渲染教程的「UV 滚动/黒目浮游」两条路线）。
