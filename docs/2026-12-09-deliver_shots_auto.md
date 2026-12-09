@@ -214,6 +214,8 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 - \`shots_compare_sheet\` 状态不足三态时不再留第三个黑格（宽随状态数收）；抬头资产名改取 \`rep["blend"]\` 的文件名，真实样本的 \`/tmp\` 目录名不再冒充资产。
 - \`shot_meta.meta_line\` 修一处悬空：只给 tool 不给 rev 时，原会输出「eyediag rev」半截；现在有 tool 无 rev 就只写 tool（\`test_shot_meta\` 增 1 条锁住）。
 
+- **摆姿自检（\`shots_compare\`）**：渲完 \`now\` 前先比 rest/now 顶点最大位移（\`shot_framing.max_disp_mm\`，米→毫米）。<0.1mm 直接 \`POSE_NO_EFFECT\` 退出码 2，不再产出「两张一模一样的对照图」；确认要拍静息对照加 \`--allow-static\`。实测：\`--mode local\` 0.000mm（rc=2，只剩 rest 图）；\`--mode world\` 31.163mm 正常出图（max 22.4mm、红线 9 条）。这条把上一轮「local 模式静默空摆」的坑变成了显式失败。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
