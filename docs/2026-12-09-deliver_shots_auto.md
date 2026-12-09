@@ -111,6 +111,22 @@ python _rigcheck/run.py deliver --asset e2e_new \
 
 顺带补了体检的**分母**：原来只数「有图目录」，12 件老件无图会让判词显示「0 处 OK」，读起来像全仓健康。现在多一行「交付件覆盖：0/12 件有图，缺 12 件（老件未重交付）」，`--json` 也拆成 `{"dirs": [...], "uncovered": [...]}`。
 
+## 十、分母的答案：12 件老件今天全部补不了图（2026-12-09 追加）
+
+现状图覆盖 0/12，不是「忘了跑」，是这 12 件在当前闸下都不合格。用 `deliver_whitelist.py` 实测（GLB 走 `probe_glb` 3–4s/件，源 blend 走 `run.py splitgate` 7–8s/件，不估）：
+
+| 档 | 件数 | 含义 |
+|---|---|---|
+| REDELIVER_OK | **0** | 可直接重跑 deliver 补图 |
+| RESPLIT_NEEDED | **0** | 重导即可 |
+| REWORK_NEEDED | **1** | 莲 `ch_lian`：源 blend 105 件，但 103/104 未绑定、最大件占 50% 顶点——是 tripo 碎件，不是拆好的绑定形态 |
+| REGEN_NEEDED | **5** | 丛雨/茉子/芳乃/小春/露华：源 blend 与交付 GLB 都是 1 件整模，拆不开，只能回生成端重出 |
+| HISTORICAL | **6** | 两份独角兽的交付件已清仓丢失（12-03 记账）；蕾娜/所长/百可花/静羽心愿的 asset.json 根本没有 `files` 字段 |
+
+关键反例是莲：只看「blend 105 件」会误判成 RESPLIT_NEEDED，实测重导出后 `splitgate` 判 `SPLIT_FAIL`（G2 大头 + G5 无绑定）。所以白名单判档必须看 blend 的**门禁判词**，不是件数。
+
+结论：分母 0/12 短期内无解，除非接受「历史件」标记；`deliver_shots_auto` 的价值只在**新件**和**重出件**上兑现。快照：`_rigcheck/baselines/deliver_whitelist_2026-12-09.json`。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
