@@ -17,6 +17,8 @@
 | 规范细节已核对过 | VRM 1.0 扩展名是 `VRMC_vrm`（非 `VRMC_humanoid`）；必需 15 骨 = hips/spine/head + 每侧 upperArm/lowerArm/hand/upperLeg/lowerLeg/foot；chest/neck/手指/twist 在 1.0 可选、0.x 必需 |
 | 骨名侧只认两套族 | `rig_names.py`：9 个语义族 × {Rigify `DEF-*`, mixamo `mixamorig:*`}；VRM 的 `J_Bip_*` 族、手指、`spine/chest/neck/shoulder` 均未进 |
 | 朝向基准已经是 VRM 的 | `facing.py`：facing=+Y(Blender) = −Z(引擎，VRM 0.x)，2026-11-30 定 |
+| 但注入对交付件是 **0/15**：只试 `DEF-` 前缀，交付件实为 mixamorig 系 | 2026-12-10 实测「常陆茉子-制服-绑定-v2.glb」当场 15/15 全缺；同批修好后 **15/15、22 根 VRM 骨**、`.vrm` 2.92 MB |
+| 语义反推不能跨族 | Rigify 的 hips 落在 `DEF-spine`，mixamo 骨盆叫 `mixamorig:Hips`——按 def_suffix 反推会把 hips 错绑到 Spine，故 mixamo 表按 VRM 语义名单独列 |
 
 所以「交付物是 VRM」不是换容器，是把已经注入好的那份文件**正名为交付件**，并把骨名那一层补齐——教程第 2 步「改顶点组名字改成对应名字」和第 8 步「Rig=Humanoid 全绿」，本质上都是「骨名对照表有没有」这一个问题。
 
