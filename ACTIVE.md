@@ -137,6 +137,16 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - **7c 第一次实战拦截**：`ledger.py` 首次提交被 `toollint --fast` 拦下（`__main__` 里 `try: from rigcheck_util import … except Exception: pass`），改成直接 import（同目录恒在）。闸判对了，不是误伤。
 - 记账：016 计数 696→700→702→704（并行线持续新增件），重刷时撞上一次 `cannot lock ref 'HEAD'`；最终 016 被并行会话的提交带走，**结果正确**（HEAD 里含 `ledger.py` 5 处、覆盖 704/704）。这类并发不是本路能消的，只记事实。
 
+**D12 已上线（`81fea77`，2026-12-09 22:30）：冻结名单可裁可验**
+
+- 病：三份名单写着「只减不增」，但**减**这一步一直没人做。名单越长豁免面越大，而红只对名单外生效——实测 readout 89 条里 73 条在拦、16 条是死条目；reports_root 111 条里只剩 **16** 条在拦，95 条豁免的是早已归档的散件（缺项率 86%）。这种名单上的「没红」不能当「没问题」。
+- `run.py freeze [--check|--prune [--write]|--json-out]`：按缺项率判失真（>50% 黄、>80% 红）；`--prune` 用 AST 定位元素行**逐行删**，注释与分组原样保留；跨行元素、与括号同行的元素一律跳过不硬删（宁可少删不破坏文件）。
+- 已裁：readout 89→73（缺项 16→0）、reports_root 111→**16**（95→0）、scripts 192 不动（缺项本就是 0）。**全量 toollint 对拍「新增数一字不差」**（readout 15 / reports-root 22 / 其余 0 差异）——删的是死豁免，不是活判据；裁完 `freeze --check` 三份全 OK。
+- 上半（进快照）：`gate_snapshot` 加 `freeze.readout_gone / reports_gone / accounts_missing`（现读 **0 / 0 / 14**），DOMAIN 三键已登记，`test_collect_keys_are_registered` 绿。
+- 自证：新脚本首次 `toollint --fast` 就被自己的闸拦下（`gate_snapshot` 里 `except Exception: pass`），改精确 `ImportError` 后 OK——7c 第二次实战拦截。
+- 016 刷新到 **709 个脚本 / 708 入库 + 1 临时**（含 `freeze_prune.py` / `test_freeze_prune.py`），`table --check` 0 过期。
+- 局限：`--prune` 只删「文件已不在盘 / 已不再命中」的条目，判的是**名单有效性**不是「这条豁免当初该不该批」；后者的审计仍靠名单里人手写的理由注释（本次裁剪逐条保留）。
+
 **待确认 / 待修（挂账在案，不进本轮红项）**
 
 - **交付签字截止日期未知**：仓库无事实源（`grep` 「签字 / 交付截止」只命中判据层的「签字」，无日期），需向交付方确认。默认排法 = **T6 → T1 → C2×12**（2K 已拍「不保留」，W0 全身 2K 停投积分）。反转条件：截止日期在**一周内** → C2×12 提到 T6 之前；否则维持默认。
