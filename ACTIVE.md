@@ -94,6 +94,19 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 - `E21` 12 条 / 指针 1 处；`E22` 0 重复 0 并列；`E23` 11 条 0 非现役；`table --check` 0
 
+**2026-12-09 19:30 预检报文（本路 `--no-cache` 全跑；缓存键 rev3）**
+
+- **guard**：`GUARD_BLOCKED`（block 3 = entry/docs/tools，warn 0）。`table --check` **0 过期块**（已闭）；`entry_check` 判词 ENTRY_DRIFT：**E12 63 句**（17:30 为 61，+2 来自 `align-workbench.md`/`export-naming.md`）、E17 全可达、E20 689/689 同步。
+- **doctor 6 红**（18:50 为 7，`table` 已闭），按差集分类：
+  1. `status` **仍开**：4 条 `DELIVERABLE_MISSING`（两件独角兽 blend/glb，`known_limits` 已记账 2026-12-03 清仓丢失；处置=回 S2 重出，非判据传染）。
+  2. `layout` **仍开**：6 硬/1 软（茉子 1 + 小春 5，UV 线生成件；归属与根治二选一见 17:30 表）。
+  3. `docslint` **仍开但 50→39**：死证据指针 11 处/7 篇；新增多篇缺头部（1169–1173、1193–1197、`2026-12-07-deepseek_skin_baseline.md` 等，多为「状态」字段）——文档/证据线。
+  4. `toollint` **增量收编已闭**：新增未收编 16→**0**（`4905772`）；仍开的是其他产出线增量：exit-code 10、test-exit 16、silent-except 10、reports-root 22、accounts-missing 14、readout-fp 15、banner-visible 5（`chain_gap`/`shots_compare`，`test_toollint_banner` 同步红）、dead-fallback 1、stdio 7、blender-dep 分叉 2。
+  5. `viewer_types` **仍开/扩大**：13 个 TS2339（`defect_viewer/js/tools.js` 的 `_rows/_error/_source/value/onclick` 挂在 HTMLElement/Element 上）——viewer 线。
+  6. `viewer_ai_contract` **新增/扩大**：11 个 testid 未登记（`vw-layer-twoside`/`vw-pane-tools`/`vw-pathwarn-list`/`vw-pathwarn-ok`/`vw-src-warn`/`vw-tab-tools`/`vw-tools-body`/`vw-tools-count`/`vw-tools-kpis`/`vw-tools-q`/`vw-tools-table`）+ URL 参数 `obj` 未登记；17 个生成式 testid 已豁免——viewer 线。
+- **本路本轮提交**：工具仓 `c898ca9`（E17 豁免）、`0d77227`+`4c40388`（缓存 rev3+测试）、`9f13257`+`244cb83`（snapshot）、`f0b9b29`（tools 登记）、`4a5846d`（自引入 lint 两条）、`4905772`（16 脚本 TOOLS 收编）；主仓 `91899fd`/`7f3dd53`/`1061b1f`/`8cd6ff7`/`ac5e27e`/`c5e7e62`（ACTIVE/索引/头部；`docs/016` 等并行线改动未混提）。
+- **结论**：本路负责的门禁机制项（缓存键、E17、E20、status_schema、D5 快照、D2 登记、自身 lint 增量、16 脚本收编）均已闭；剩余红全部归属产出线，或需外部拍板（unicorn 重出排期、E12 改正述还是抬线、S6 顺序与签字截止日）。D6（toollint 提示「进 docs/016 即可消红」与 `has_entry` 实际口径不一致）尚未修，待拍板是否本轮改文案。
+
 **窗口动作**
 
 - 2026-12-09 19:30 预检：跑 `entry_check` 全量 + 跳过闸扫描（`git log --since="2026-12-08 07:28" --format=%H -- _rigcheck`，逐提交 `git diff-tree --no-commit-id --name-only -r` 判 `^docs/016`；`SKIP_PRECOMMIT=1` 的放行事件读 `.git/precommit_skips.log`）。两个读数分开看：扫描/skip 只答「闸触发与跳过」；「那路会话是否安静」只由 `entry_check` 红项数回答——当前 6 项残留没有一项经过 precommit 闸。预检绿 ≠ 截止时绿（预检只用于决定是否启动对齐）。
