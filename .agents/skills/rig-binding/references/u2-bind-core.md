@@ -26,6 +26,27 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 
 预算：面数与骨数按 `rigcheck_util.BUDGET_TIERS` 四档（pc / mobile / vrchat-pc / quest，含手指链；数值只在常量里改）。过门禁才开绑。
 
+## 默认口径：动漫派生角色按 DeepSeek 娘基线（2026-12-09 定）
+
+动漫/立绘派生的角色（茉子线、莲线这一类）**默认按下面这套做**；Rigify/ARP 属例外路线，仅在人形标准资产或要迁进引擎主管线时启用。本类资产的首选是可复用动画映射 + 近似刚体装饰件。
+
+| 维度 | 默认口径 | 数值 / 证据 |
+|---|---|---|
+| 骨架 | **Mixamo（`mixamorig:` 命名）** | DeepSeek 娘 67 根骨全 deform，54 根分到权重、13 根零权重（`docs/1111`） |
+| 头发 | **近似刚体**：Head 主导 + 后段少量躯干，肢端骨零权重 | Hair 4,600 顶点：Head 58% / Spine2 29% / Spine1 12% |
+| 裙摆 | **近似刚体**：Hips 主导，腿骨只拿一点 | Skirt_Vellum 3,694 顶点：Hips 96% / 双 UpLeg 合计 2% |
+| 需要摆动时 | 先刚体、再**侧向混合**，α 从 0.5 起 | `frac = clamp((hip_z − 0.02 − v.z)/0.45, 0, 1) * α`；抬腿 60° 越界 2424 → α0.5 2186 / α0.7 2104 / α0.9 2056 |
+| 权重盘点 | `weight_inventory.py` 的**世界空间口径** | 不认 rigify 骨名（`mixamorig` 下 rigify 肢端名单直接失效），所以只能按坐标/有权率/影响骨数判 |
+| 接缝 | `seam_slip.py` 当第五项检测 | 静息下 ≤6mm 且主导骨不同的点对视为接缝，摆骨后量位移差；DeepSeek 娘基线：同壳 0 / 跨件 75.78mm |
+| 验收姿态 | `yaw60 / arm90 / leglift60 / stance / combo` | 五姿态批测后读数进 `accept.json` |
+
+**这套口径自带两个已知缺陷，绑前先认领**：
+
+1. **影响骨数 >4 会被 GLTF 截断**（DeepSeek 娘 Body 有 714 顶点超 4）——绑完先 `weight_hist_probe` 看直方图，超 4 的顶点要压到 ≤4 或记 `known_limits`；
+2. **arm90 时头发穿手臂**（Body 内顶点 rest 374 → arm90 639 → combo 990）——这是「头发近似刚体」的代价，处置三选一：接受静帧 / arm-side 遮蔽 / 上 springbone；不先声明就会在验收时被当成新 bug。
+
+**例外路线登记**（避免下次被当候选）：Tripo Rig 绑骨只作预览与动画曲线源（见 [route-tripo](route-tripo.md)）；Rigify 元人形套动漫件属例外；裙摆摆动走「先刚体基线 → 混权不够再谈 springbone」。
+
 ## 两条摆位路线（docs/003 S2）
 
 | 路线 | 适用 | 三步 |
