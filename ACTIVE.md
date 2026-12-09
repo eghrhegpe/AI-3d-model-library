@@ -65,7 +65,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 | `E17` 不可达文档 | **0** | 45 → 0（已闭） | 本路：豁免域补 `.work/`、`_rigcheck/reports|archive|baselines`、`docs/freeze/`（那是料/交接件，不是文档）；唯一残留 8 篇 1164/1165/1166/1167/1168/1177/1182/1183 补头部后经 INDEX 可达，selftest 22 例盖住 |
 | `E20` 工具计数 | **0**（659/659） | 已闭 | 本路（`table --write` 重算，工具计数 657 → 659） |
 | `docs_lint` | **50 项 / 3 提醒** | 66 → 50（8 篇补头后 −16） | 跨三路：死证据指针 11 处 7 篇（`1108`/`1123`/`1125` 的 `visual_proof` 目录已出库）、裸编号 `1099` 歧义 4 处，均为「处置归属」而非新增漂移 |
-| `doctor` | 见当次输出（`table` 已闭） | 6 → 8 | `status`/`status_schema`/`layout` 为新增三项，需按资产台账定位归属后再判 |
+| `doctor` | **7 项**：`status` `layout` `table` `docslint` `toollint` `viewer_types` `viewer_ai_contract` | 6 → 8 → 7（`status_schema` 已闭、`table` 随新件过期） | **`status` = 资产 4 红，不是文档红传染**：`run.py status` 的 rc 只看 `doc["red"]`（`status_scan` 末行），与 guard 判词无关；4 条全为 `DELIVERABLE_MISSING`——`战舰少女-独角兽/常服/绑定工作区（tripo-p2.0）/unicorn_tripo_animated.blend|.glb`、`碧蓝航线-独角兽/幸福乐章/绑定工作区（tripo-p2.0）/unicorn_animated.blend|.glb`，两份 `asset.json` 的 `known_limits` 均已记账「2026-12-03 清仓丢失、全盘复核无存件」，`status` 均为 `PASS_WITH_LIMITS`；`status_scan` 对丢失件**不看 known_limits、无条件报红**，故处置只有一条：回 S2 重跑 deliver（`.work/unicorn_bind_4k_2026-12-07` 停在 12-08 20:21，未在重出）；`table`/`layout`/`toollint`/`docslint` 见本表其他行；`viewer_types`/`viewer_ai_contract` 属 viewer 线 |
 
 - 缓存键 rev3（本路）：脏文件补 (size, mtime_ns)——旧键只摘 status 文本，同一批脏文件再改内容仍命中旧判词（`table --write` 后 `--check` 假红 5 块、precommit 拿旧判词拦提交）。`test_gate_cache` 5/5、`entry_check --selftest` 22 例盖住。
 
