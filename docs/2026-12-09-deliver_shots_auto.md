@@ -176,6 +176,35 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 这套的分工写死在流程里：**网格图答「形状走没走样」，RIG 块答「骨架规模与绑定覆盖」，JSON 答「差多少毫米」**——三者各管一段，任何一段不出现就算缺信息。
 
+## 十四、抬头信息统一：图离开会话也要读得懂（2026-12-09 追加）
+
+判词、关键数、sha、工具版本、时间，以前散在图外的 stdout 与 JSON 里；把图发给别人或过两周再看，只剩「一张网格图」。这一轮给四个截图工具补同一行抬头，口径下沉成纯函数 `shot_meta.py`（不 import bpy / PIL）：
+
+\`\`\`
+资产 · 判词 · 关键数 · sha <前8> · 工具 rev · 时间 [· extra]
+\`\`\`
+
+- 缺项跳过、不伪造；时间恒在；sha 只取前 8 位（全值仍在 sidecar / manifest）。
+- 装不下一行时按「·」折两行（宁可占两行，也不截掉时间）。
+
+| 工具 | 抬头落点 | 内容来源 |
+|---|---|---|
+| \`shot_turnaround\` | \`pose_sidecar.json\` 写 \`source_name/source_sha8/tool_rev/rendered_at\`（rev 5→6） | 源 GLB 绝对路径的 sha256 |
+| \`vrt_report\`（contact） | \`contact_index.info.meta\` → 信息卡首行；标题也用资产名（不再是临时 outdir 名） | 读 sidecar，判词取 C0–C6 |
+| \`bind_views\` | \`doc["info"]\`（subtitle/meta/rig/extra）+ 信息卡；打印 \`VIEWS META worst=…\` | 每格 \`max_mm\` 取最坏一格；骨架规模 |
+| \`part_sheet\` | 页眉第二行（难度/空间/单部位三套图册同一行） | \`FAIL n/总格 · gate mm\` |
+| \`shots_compare_sheet\` | 顶部一行（三态对照表） | \`tag · gate mm · 判词\` |
+
+信息卡同时补了「没有就不画」：无几何读数时不画空表头 \`VIEW GEOMETRY\`（bind_views 的 mm 读数在每格标题里）、判词为空不画「判词」行、无 profiles 不画空坐标图、无 checks 不画 \`CHECK DIGEST\`/\`ANCHOR\` 的空壳——空壳比缺省更像 bug。
+
+实测：
+- 五视图 contact（obj8k 512）：\`bind_koharu_obj8k_split · WARN · 5 images · sha 8ba8cc77 · shot_turnaround rev6 · 12-09 21:05\`（折两行）；sha 与 \`files.glb_sha\` 一致。
+- \`bind_views --preset parts --views front,right\`（约 6s）：卡面 \`armatures 1 · bones 410（DEF 73 / deform 73）\`、\`meshes 58 · 带权重 58 · 骨骼修改器 58\`，抬头带 sha \`d9acff9f\` 与 rev3。
+- \`part_sheet\` 老样本（.work/bind_2026-12-08/diag/part_suite）：页眉 \`diag · PASS · 0/12 格 FAIL · gate 10.5mm · part_sheet rev1 · 12-09 21:03\`。
+- \`shots_compare_sheet\` 用合成三态图验版式（真实 metrics 样本本轮没找到，字段全部按缺省跳过），抬头正常。
+
+测试：\`test_shot_meta\` 6 条（\`meta_line\` 顺序/缺项跳过/空 sha/短 sha、\`footer\` 不改像素），\`test_vrt_report\` 12/12（含 sidecar→info 透传），\`test_sheet\`、\`test_shot_turnaround\` 全绿；回归仍只 viewer 1 红。
+
 ## 六、没覆盖的
 
 - **绑定件全链**没跑通端到端：现有 12 件交付 GLB 在今天的新拆件闸下全是 1 件（`SPLIT_FAIL_REGEN`），重跑 deliver 会在 1/5 就被拒；这不是本轮的回归，是「老件不可复现」那条旧债。静态件路径（obj8k 58 件）已端到端验证，绑定件路径的代码与静态路径共用同一个 `_deliver_shots` 与同一段 `--shots` 透传，等有能过拆件闸的件再补一次实测。
