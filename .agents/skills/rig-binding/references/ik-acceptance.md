@@ -150,3 +150,22 @@ ARP 的 `MCH` 链）。自绑件（纯 FK、IK 已烘成旋转）没有控制层
 1. 列头加「口径 A 控制层 / 口径 B 临时 IK」，同件两口径都跑才可横比；
 2. 比值列只做辅助，主判换成绝对增量（与链弯闸同一把尺）；
 3. `_anim` 版直接按 FK 交付，不再进 IK 验收；要按 IK 交就得重新把 IK 通道 influence 打开。
+
+## 死控制层抢救实验：翻 influence 没用，是骨被删了
+
+对 6 个空转件把 `ORG-*` 上的 IK 拷贝打开、FK 拷贝关掉（每件翻 28 条 `COPY_TRANSFORMS`），再摆 `foot_ik` 40 mm：
+
+| 件 | 翻转条数 | DEF-foot 位移 | 顶点 p99 位移 |
+|---|---|---|---|
+| koharu_tripo_refit_final_anim | 28 | 0.0 mm | 0.0 mm |
+| matsuri_tripo_animated | 28 | 0.0 mm | 0.0 mm |
+| lian_tri_atlas_animated | 28 | 0.0 mm | 0.0 mm |
+
+原因不是权重，是**骨不在了**：这 6 件每侧都缺 `MCH-foot_ik`、`shin_ik`、`MCH-thigh_ik`，
+`foot_ik` 成了孤儿，IK 通道没有中间链可走。翻 influence 只是把开关拨到空档。
+
+结论：
+
+- 这 6 件按 FK 交付，台账「交付模式」列据此可定——不是「没标定」，是「IK 结构不存在」；
+- 要给它们 IK，得重建这三根中间骨（或在原 rig 里重出一版再精简），不是开关问题；
+- 台账里这 6 件的 IK 读数只代表 Blender 解算器在该网格上的表现，不代表这套 rig 能按 IK 用。
