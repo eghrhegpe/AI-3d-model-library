@@ -31,7 +31,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 路线 | 适用 | 三步 |
 |---|---|---|
 | **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图，产物 `<outdir>\{front,side,top}.jpg`——**JPG 不是 PNG**，给 `smart_joints` 推理用，不是给用户看的图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
-| 骨架反解（免 exe，仅 3/12 件） | 已有 Tripo 整件骨架 FBX | `joints_from_skeleton.py --obj --fbx --out` 直接出 joints.json 顶掉 `smart_joints`，再走 `smart_metarig.py`；只到 stageA，A/B 读数与待验清单见 docs/1100 |
+| 骨架反解（免 exe，仅 4/12 件） | 已有 Tripo 整件骨架 FBX/GLB | `joints_from_skeleton.py --obj --fbx --out` 直接出 joints.json 顶掉 `smart_joints`，再走 `smart_metarig.py`；42 骨 GLB 系谱先 `--yawprobe` 再显式 `--yaw/--swap`（自动搜索实测会打穿 FBX 件，docs/2026-12-08-joints_from_skeleton §四）；只到 stageA，A/B 读数见 docs/2026-12-08-joints_from_skeleton |
 | 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典——**这是资产工作目录里的一次性脚本，不在 `_rigcheck/`**，照抄路径会找不到（docs/1022）；新件按 `smart_metarig.py` 的惯例写 |
 
 实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
