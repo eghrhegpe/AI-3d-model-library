@@ -94,7 +94,7 @@ PY
 | 一轮全过/到底卡哪 | `postbind_suite.py` | 10 阶段一把跑，致命红了退出码 1，出 `suite.md` |
 | 图是哪份 blend/哪版工具渲的 | `shot_audit.py` | 体检 `manifest.json`（覆盖/指纹/blend 血缘/机位），`--compare` 分清「几何变了」与「机位变了」 |
 
-排序：**先 `postbind_suite` 定位阶段，再按 FAIL 的那一格去调单件工具**，不要反过来一张张手出。
+排序：**先 `postbind_suite` 定位阶段，再按 FAIL 的那一格去调单件工具**，按定位结果改单件工具，不逐张手出。
 
 ```bash
 python3 _rigcheck/postbind_suite.py --blend <blend> --obj-a <A源.obj> --obj-t <T源.obj>
