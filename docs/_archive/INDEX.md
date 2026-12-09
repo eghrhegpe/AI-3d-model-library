@@ -16,8 +16,6 @@
 | [`002-ASSET_STANDARD.md`](../002-ASSET_STANDARD.md) | 绑定前口径：面数/骨/面骨比预算硬门槛 + 交换格式取用规则（交换腿默认 OBJ，GLB 验形变交付） | 现役 | 外标+实测+自定 | 11-28 扩 |
 | [`003-PIPELINE.md`](../003-PIPELINE.md) | 全流程状态机 S0–S6** + 各资产当前阶段 + 推进规则（说明.md 承载阶段指针） | 现役 | 本机实跑汇总 | 11-28 落档 |
 | [`004-GEN_SIDE_NOTES.md`](../004-GEN_SIDE_NOTES.md) | 生成侧入口实测：输入互斥、ViewType 白名单、多视图限制 | 现役 | 本机调用 WorkBuddy 3D 接口 | 11-28 迁入 |
-| [`005-VRM_TUTORIAL_PIPELINE.md`](../005-VRM_TUTORIAL_PIPELINE.md) | 柳下书 VRM 教程 0–15 集逐集手法整理 | 证据 | B 站 UP「中二少年柳下书」 | 11-27 落档 |
-| [`006-AI_PIPELINE_NOTES.md`](../006-AI_PIPELINE_NOTES.md) | 五条 AI 产线调研 + 待验清单 | 证据 | B 站简介+评论区 + openagi 仓库实测 | 11-28 增补 |
 | [`007-PAPERS.md`](../007-PAPERS.md) | 论文怎么读、读哪几篇、为什么论文给不了 gate 答案 | 现役 | 本机读 PDF | 11-28 迁入 |
 | [`008-bl_scripts_audit.md`](../008-bl_scripts_audit.md) | `_rigcheck` 脚本盘点：每个探针实际量什么、哪些会骗人 | 现役 | 读码 + 抽查 | 11-27 |
 | [`009-topology-wireframe.md`](../009-topology-wireframe.md) | 布线/拓扑三层结论 + 2026 面数分流表 | 现役 | B 站多源字幕 | 11-27 落档 |
@@ -26,8 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md`](../015-vrchat-xiaoke-modeling-tutorial-2026-11-28.md) | 外部教程原文落档（yuuki64 小克）：**只存原文不背书判据 | 证据 | 社区专栏（用户粘贴转录） | 11-28 落档 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->709<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->716<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -130,41 +127,12 @@
 | [`197-topbar_outfit_always_visible_2026-12-01.md`](../197-topbar_outfit_always_visible_2026-12-01.md) | 顶栏常驻服装徽标 + 双入口同源，单套也显示 | 证据 | 本机实跑 | — |
 | [`198-single_source_of_truth_outfit_audit_2026-12-01.md`](../198-single_source_of_truth_outfit_audit_2026-12-01.md) | 渲染器不判服装，断链在派生层；补写 primary_outfit + source 标记 | 证据 | 本机实跑 | — |
 | [`199-topbar_context_single_source_2026-12-01.md`](../199-topbar_context_single_source_2026-12-01.md) | 顶栏资产上下文单一化 + 判定认读数内部 src_name 而非 json 文件名，只做减法 | 证据 | 本机实跑 | — |
-| [`200-ch_congyu_refit_trials.md`](../200-ch_congyu_refit_trials.md) | 丛雨改判三方向全失败 + 孤岛骨链/中继骨链边际收益 | 证据 | 本机实跑 | 11-27 |
-| [`201-congyu_rigify_redo_2026-11-28.md`](../201-congyu_rigify_redo_2026-11-28.md) | 丛雨重做绑骨交付（抄模板前量轴向 / FACE_KEEP 对照 / heat 部分无解） | 证据 | 本机实跑 | 11-28 |
-| [`202-stage_axis_unlock_text_2026-12-01.md`](../202-stage_axis_unlock_text_2026-12-01.md) | 三套阶段定义归一到 skill 决策表 S0–S6，解锁后说这一步能做什么；权威是 skill 不是 docs/018 七站 | 证据 | 本机实跑 | — |
-| [`203-inspector_removal_stage_consolidation_2026-12-01.md`](../203-inspector_removal_stage_consolidation_2026-12-01.md) | 检查器 100% 复读别处读数 → 整个删除；阶段进度收敛到顶栏看+左栏导航 | 证据 | 本机实跑 | — |
-| [`204-s35_bridge_check_2026-12-01.md`](../204-s35_bridge_check_2026-12-01.md) | skill 硬规矩不重排编号；三问块是 S5 判据不推翻，补 S3.5 桥接检查 6 项 + 权威源落读数 | 证据 | 本机实跑 | — |
-| [`208-refresh_uniformity_state_guard_2026-12-01.md`](../208-refresh_uniformity_state_guard_2026-12-01.md) | 刷新不统一审计**：`_uvManual` 被自动退档覆盖不是孤例——两族共 8 处。位置语义状态跨上下文续命（`_vPicked`/`_uvHotSrc` 换资产靠索引不越界静默套新件）；… | 证据 | 静态 node --check + 契约语法校验 | 12-01 建 |
-| [`209-front_back_source_of_truth_chain_2026-12-01.md`](../209-front_back_source_of_truth_chain_2026-12-01.md) | 前后端事实源传递链审计**：主服装被推导三次，`_refimgs` 不看 `files.primary_outfit` + 前端二次退档 → 实测 5 个资产顶栏「校服/和服/常服」而参考图页显示「默认」。接回声明名 + 删二次选主服装 + `toollint/outfit-source` 静态闸；对拍 8/8 对齐 | 证据 | toollint 静态闸 + 后端函数对拍 | 12-01 建 |
 | [`210-texture_review_gap_and_plan_2026-12-01.md`](../210-texture_review_gap_and_plan_2026-12-01.md) | 贴图审核现状盘点与落地路线**：判据早写全（A组S3.5人工/B组S5自动），缺的是收编——PBR槽位齐不齐、外链贴图闭合、散图尺寸全无脚本（grep零命中），全压 `S3.5检查.json` 手填。… | 现役 | 三只读子代理并行盘点（脚本/判据/GUI架构） | 12-01 建（12-06 立为 Q6 主文档，§零 收编 195/204/1007 的分工） |
-| [`211-duty_boundary_judgment_tables_2026-12-01.md`](../211-duty_boundary_judgment_tables_2026-12-01.md) | 职责边界续审**：处置权重手抄表与 FLAG_SPEC.rank 语义反转、身高带阈值三处各写一份且热区标签按等分错位；前者改从 rank 派生、后者收进 rigcheck_util 单源，toollint 镜像闸扩至 8 项 | 证据 | toollint 8 项镜像 + ES module 权重逐档对拍 + 分档 12 点比对 | 12-01 建 |
-| [`212-texture_review_gui_pane_2026-12-01.md`](../212-texture_review_gui_pane_2026-12-01.md) | 贴图审核 GUI 面板落地**：`glb_texture_peek.py`+`run.py texture`（第一刀）+ 照UV页抄的贴图页（第二刀，两问：槽位/成本）。7文件落点表 + 三条踩坑（生成式静态testid登记错段/deferred漏加/8123旧后端404）全命中210预警清单。… | 证据 | 本机实跑（doctor全绿 + 8125真浏览器） | 12-01 建 |
-| [`213-contract_export_blindspot_2026-12-01.md`](../213-contract_export_blindspot_2026-12-01.md) | 镜像闸为什么抓不到手抄**：`app.js` 的 `UV_GATE_ISLAND=200` / 裸 `80000` / `60` 一路绿，根因是生成件**没导出**这三个值（前端无从 import）+ 守卫按固定名字白名单只扫 `configs.js`。… | 证据 | 反证塞回手抄必红 + toollint 12 项绿 + js-syntax 7 源 + 真浏览器 UV 页 238 testid 缺[] | 12-01 建 |
-| [`214-reports_disk_cleanup_2026-12-02.md`](../214-reports_disk_cleanup_2026-12-02.md) | reports/ 盘上清理账（1.44GB→604MB）**：删零引用 `.blend1` 162MB、删**已合成**的 5 组帧序列 200.8MB、ARP/graft 四个大件 417MB 迁 `legacy/lian_graft/`（有活读取方，只能迁不能删）。… | 证据 | 逐组同名 gif/mp4 校验 + `graft_summary` 重跑 joint 数一致 + `git ls-files` 509 不变 | 12-02 建 |
 | [`215-stale_pointer_switch_2026-12-02.md`](../215-stale_pointer_switch_2026-12-02.md) | 过时指针切换轮**：文档悬空引用 11→0（三类分判：改文档 / 改扫描器 / `dangling-ok`）、8 篇死哈希加注、4 个 writer 的 `source` 改仓库相对路径（消费侧兼容老读数）、`$dst` 46MB MMD 安装包移出仓库。… | 现役 | `blender -b` 逐件 sha256 对拍 + `reports/tripo_public_scripts_recheck_2026-12-02.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——复核即把 9 份手抄脚本在对应资产 `.work/tripo_redo/` 重跑一遍，见 `136` §补记）+ `run.py status` red 0 | 12-02 建 |
-| [`216-reports_residual_png_cleanup_2026-12-02.md`](../216-reports_residual_png_cleanup_2026-12-02.md) | 214 的续片：残余散图清理（604→599 MB）**。删根级 11-29 试验日调试 PNG ×24（15.2 MB，逐张查未跟踪+manifest 零命中+全仓零引用）；**「零引用≠可删」两条实证**——`shots_*` 按命令引用、md5 重复的 uvmap 各有独立 JSON 路径引用。… | 证据 | 逐条引用方回查 + `git status` 删除零改动 | 12-02 建 |
-| [`217-readout_path_relative_2026-12-02.md`](../217-readout_path_relative_2026-12-02.md) | 读数路径口径切换**：writer 全量改 `repo_rel`（含 `seam_slip` 漏掉的 else 分支、Blender 侧 `bpy.data.filepath`、… | 证据 | 干跑数=独立量数 519、复扫 0；接缝归属 7→7、`assets[].status` 差异 {}、red 0/yellow 16；闸扫描 1.69s | 12-02 建 |
 | [`218-reports_root_freeze_and_dedup_speedup_2026-12-02.md`](../218-reports_root_freeze_and_dedup_speedup_2026-12-02.md) | 根级 328 件冻结进规则 14；引用扫描组合正则提速；规则 13 双漏检证伪 | 现役 | 本机实跑 | — |
 | [`219-reports_ledger_vs_dump_2026-12-02.md`](../219-reports_ledger_vs_dump_2026-12-02.md) | 账/料总则：唯一存放处进库、可重跑 dump 出库；跟踪集 262.9→9.0MB，例外点名 R5-F1 | 现役 | 本机实跑 | — |
 | [`220-code_design_audit_2026-12-02.md`](../220-code_design_audit_2026-12-02.md) | 工具仓代码设计审计**：146 件 / 34.3k 行、142 件平铺无包、118 件自带 `sys.path.insert`、1,043 处 `print` / **0 处 `logging`**、共享报告写入器 0 个——件与件之间靠 stdout 文案认识；… | 现役 | HEAD `a89564e` 静态测量 + `run.py selftest` 9/9 + `toollint/blender-dep：分叉 0 / 未声明 58 / 共 66` | 12-02 建 |
-| [`221-cdp_harness_extraction_2026-12-02.md`](../221-cdp_harness_extraction_2026-12-02.md) | 213 §六 欠片落地：13 份 CDP 样板抽 `_rigcheck/cdp_harness.py`**（2,861→1,924 行，净 −765）。… | 证据 | 13 份逐份实跑 + 四处漂移旧件对照 + `wc -l` 现测 | 12-02 建 |
-| [`222-s3_inspection_bottleneck_and_s3gate_2026-12-02.md`](../222-s3_inspection_bottleneck_and_s3gate_2026-12-02.md) | 白模检测链三路证据盘点（工具/台账/实测）定六瓶颈落三条：P0 并内核（并查集/OBJ 解析/量化键收单源，两件真树位级回归）、P2 判据单源（`S3_*` 常量进 rigcheck_util，数值逐字不变）、P1 新增 `run.py s3gate` 一条链总判定（pass/fail 进退出码+JSON；… | 证据 | 并行子代理三路（工具盘点/台账提取/真树实测）+ 位级 `cmp` 回归 ×2 件 + `test_s3gate.py` 8 例 + `selftest` 15/15；工具仓提交 `402068a`（被兄弟会话 add -A 卷入，跨会话混交记账 §五）+ `23c5544` | 12-02 建 · 12-02 二轮补 §四（余项按可行域三分：对照自动化地基已齐、机械收口随时、卡样本缓做）· 12-02 三轮：①已跑，预设证伪（判别器=躯干带误差非整体 back-IoU），见 `docs/223` |
 | [`223-white_model_backview_contrast_calibration_2026-12-02.md`](../223-white_model_backview_contrast_calibration_2026-12-02.md) | ref_overlay 接入白模 OBJ + `--view back`，茉子 v1–v4 背板标定**证伪预设**：整体 back-IoU 对桥无判别力（0.757 vs 0.768–0.790），… | 现役 | `ref_overlay.py`/`ref_overlay_render.py` 白模接入改造 + 茉子 v1–v4 × {front,back} 八连跑（`.work/backview_cal_20261202/`）+ 零回归对照（茉子交付 GLB 正面改前后判定数字位级同）+ `selftest` 16/16 | 12-02 建 · 12-02 四轮补 §七（跨资产复现：对照带极差 ≤0.016 稳、浮出=0 与历史目检相符、绝对地板被姿势差证伪→判据形态=同批横向比值）· 五轮补 §八（全树对账、manifest ref-view bug 修、丛雨常服死键清理·无头截图纠正初判）· 六轮补 §8.2/8.4（守卫拒真病因=refine_mask 满幅条带伪影·非素材，已修工具守卫拒面 7/44→0）· 判别器口径仍待带**正标签**（已知桥）的第二样本 |
-| [`224-official_outfit_naming_2026-12-02.md`](../224-official_outfit_naming_2026-12-02.md) | 联网核官方服饰名 + 逐套看仓库立绘，丛雨四套里**三套对上官方**（神刀服/校服/居家服≈睡衣），唯独主指针「和服」对不上官方任何名字（官方列表无「和服」词）；且上轮「常服=和服旧名」的定案**存疑**——官方「常服」是独立一套且「与神刀服相仿（暗色）」，不是粉色和服。 | 证据 | 联网搜狗百科/萌娘百科/vgover/hpoi + 逐套 Read 仓库原始立绘（丛雨四套全看） | 12-02 建 · 丛雨已核、芳乃半核（缺巫女装）、茉子半核（忍者服对上）、小春/芦花/蕾娜未核（搜索限流）· 「和服」这套官方对应**未钉死 |
-| [`300-matsuri_rigify_trial_2026-11-27.md`](../300-matsuri_rigify_trial_2026-11-27.md) | 茉子 Rigify 绑骨三版摆位对照（T-pose / 整转 / 逐骨摆位） | 证据 | 本机实跑 | 11-27 |
-| [`400-honami_obj_health_2026-11-28.md`](../400-honami_obj_health_2026-11-28.md) | 芳乃 v1–v4 智能网格 OBJ 体检（输出端没焊接） | 证据 | 本机实跑 | 11-28 |
-| [`401-honami_noweights_misjudge_2026-11-28.md`](../401-honami_noweights_misjudge_2026-11-28.md) | 芳乃 BLOCKED 冤案：无权重顶点误判 + 重导 GLB 必复刻导出参数 | 证据 | 本机实跑 | 11-28 |
-| [`402-fangnai_walk_dynamic_2026-11-28.md`](../402-fangnai_walk_dynamic_2026-11-28.md) | 芳乃 walk 动画引擎侧观感验证（Godot headless，两坑） | 证据 | 本机实跑（Godot headless） | 11-28 |
-| [`403-tripo-rework-ledger.md`](../403-tripo-rework-ledger.md) | Tripo 返工账 + openagi UV 岛并查集拆件算法（已复刻进 bmesh） | 证据 | 本机实战 + 仓库实测 | 11-28 落档 |
-| [`404-fangnai_texture_trials_2026-11-28.md`](../404-fangnai_texture_trials_2026-11-28.md) | 芳乃贴图试验：反投不适用（碎岛）+「跑前先写前提假设」的预检教训 | 证据 | 本机实跑 | 11-28 |
-| [`405-fangnai_texture_figurine_pipeline.md`](../405-fangnai_texture_figurine_pipeline.md) | 芳乃贴图手办图流水线（S5）：输入图标准 + 四视图像素对齐 | 证据 | 本机实跑 | 11-28 |
-| [`500-koharu_rigify_delivery_2026-11-28.md`](../500-koharu_rigify_delivery_2026-11-28.md) | 小春绑骨交付实测：5.2 metarig 无 neck/head + 链式摆位 + 删 face 子树 | 证据 | 本机实跑 | 11-28 |
-| [`502-koharu_refit_aposeless_2026-11-28.md`](../502-koharu_refit_aposeless_2026-11-28.md) | 换 T 姿参考图重生成补缺件（提示词两坑 + 重绑待拍板） | 证据 | 本机实跑 | 11-28 |
-| [`503-koharu_frame_mismatch_2026-11-29.md`](../503-koharu_frame_mismatch_2026-11-29.md) | 小春指针件网格相对骨架差一个反射（已修复并提升进交付件） | 证据 | 本机实跑（无头） | 11-29 |
-| [`504-fangnai_leg_rig_2026-11-29.md`](../504-fangnai_leg_rig_2026-11-29.md) | 芳乃骨架左右标注不一致的根因（几何非命名）与腿骨重摆（已修并提升） | 证据 | 本机实跑（无头） | 11-29 |
-| [`505-fangnai_anim_tear_trials_2026-11-29.md`](../505-fangnai_anim_tear_trials_2026-11-29.md) | 芳乃剩余动作超线边归因 + 四组修法全部否决（留证，不提升） | 证据 | 本机实跑（无头） | 11-29 |
-| [`506-anim_defect_viewer_2026-11-29.md`](../506-anim_defect_viewer_2026-11-29.md) | 动作撕裂在资产控制台里看得见（`anim_defect_export.py` + viewer 接线） | 证据 | 本机实跑（无头 + 浏览器） | 11-29 |
 | [`600-luhua_obj_health_2026-11-28.md`](../600-luhua_obj_health_2026-11-28.md) | 芦花 v1–v4 同批 OBJ 体检（独立复现 400 结论） | 证据 | 本机实跑 | 11-28 |
 | [`601-luhua_rig_2026-11-28.md`](../601-luhua_rig_2026-11-28.md) | 芦花全管线绑定 + 链密度参数扫描（heat 全零 / GLB 导出坑 / 后台摆姿口径） | 证据 | 本机实跑 | 11-28 |
 | [`602-luhua_texture_trials_2026-11-28.md`](../602-luhua_texture_trials_2026-11-28.md) | 芦花贴图五版对比 + 岛数 gate 复现 + 第三轮校准推翻第二轮 | 证据 | 本机实跑 | 11-28（当晚三改） |
@@ -517,6 +485,6 @@
 | [`2026-12-08-white_model_intake_hub.md`](../2026-12-08-white_model_intake_hub.md) | 每条资产进门都走的这条线——契约五项在 `1137`、总判定在 `001` 与 `run.py s3gate`、朝向在 `172`/`184`、拓扑判据在 `709`/`712`；白模 `BLOCKED` 一律回生成端，不在下游打补丁。 | 现役 | 收编 `1137`（资产卫生契约五项）、`001`（闸门手册）、`222`（s3gate 三态与六瓶颈）、`172`/`184`/`223`（朝向与对照标定）、`709`/`712`（拓扑判据）、`129`/`759`（相对帧与首行判定） | 2026-12-08 建（B2 收敛第六块；拆件/贴图/绑骨/入库/查看器各有 hub，本条管 S1–S3 体检） |
 | [`2026-12-09-deliver_shots_auto.md`](../2026-12-09-deliver_shots_auto.md) | 把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，… | 现役 | 用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」 | 现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补 |
 | [`2026-12-09-skirt_chain_tutorial_alignment.md`](../2026-12-09-skirt_chain_tutorial_alignment.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
-| **合计** | 505 篇 | 现役 258 · 证据 237 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=505 -->
+| **合计** | 473 篇 | 现役 258 · 证据 205 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=473 -->
 <!-- /auto -->

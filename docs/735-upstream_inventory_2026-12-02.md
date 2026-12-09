@@ -99,5 +99,5 @@
 
 - [docs/734](734-part_prompt_landscape_2026-12-02.md) — 分件提示词：上游竞品与网络参考项目怎么做
 - [docs/108](108-voxel-chibi-route_2026-11-28.md) — 体素路线（上游引用最集中的一篇）
-- [docs/006](006-AI_PIPELINE_NOTES.md) — AI 管线笔记（上游方法来源之一）
+- [docs/006](../_archive/gen-1/006-AI_PIPELINE_NOTES.md) — AI 管线笔记（上游方法来源之一；2026-12-09 随第一代试错记录归档进 `_archive/gen-1/`）
 - [docs/010](010-huanmao-crawler-modeling-uv.md) – [docs/014](014-huanmao-texture-alignment-ue-deploy.md) — openagi 教程的权威阅读版
