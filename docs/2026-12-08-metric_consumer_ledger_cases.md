@@ -1212,4 +1212,51 @@ spread 不变），但 gutter 的物理含义（4 texel = DXT 防渗色）不允
 只能用于 UV/贴图核对；要做成可替换的绑定件，还得按 `vmapping` 把权重/关节重新映射一遍
 （~5.8 万顶点 × 4 骨骼权重，可做，但属于另一条链）。
 
+## 三十、文献对照：这些结论哪些有出处，哪些是我们自己量的（2026-12-09 17:00）
+
+先说清楚：**前面二十九节没有参考任何论文**，所有数字都是在本机对这批资产实测的。这不是谦虚，
+是纪律——本项目之前出过"把设计建议伪装成外部佐证"的事故（AMARBARO / Game-Ready 两处编造），
+所以这一节只做一件事：把已有结论和公开文献对一遍，标出哪些有支持、哪些是自定口径。
+
+### 30.1 有文献支持的四条
+
+| 我们的做法/结论 | 文献 | 对应关系 |
+|---|---|---|
+| 打包是组合优化，xatlas 是行业基线 | 《Learning based 2D Irregular Shape Packing》(ACM TOG 2023)：UV packing 是 NP-complete/APX-hard，xatlas 作为 baseline，方法比它高 5–10% packing ratio | 我们 §23 的 0.558 覆盖极限不是"工具烂"，是这个问题的已知难度 |
+| 按 bbox 分块打包必然浪费（我们 §26 分桶失败） | 《TABI: Tight and Balanced Interactive Atlas Packing》(arXiv 2026)：明确点名 FastAtlas 按 bbox 打包"leaves the space between charts and their bounding boxes wasted" | 我们实测 bbox 填充 18%，和文献描述的机制完全一致 |
+| chart 之间要留 margin，为 mipmap/双线性服务 | LSCM (Lévy et al., SIGGRAPH 2002)：packing 阶段"an additional margin is added to avoid unwanted blends caused by mip-mapping"；MS UVAtlas 文档：gutter 允许双线性插值与 mipmap，避免边界伪影 | 我们 §16 的 gutter 规则不是拍脑袋，是老问题 |
+| 4 texel 下限的物理来源 | MS 《Block Compression (Direct3D 10)》：BC1 按 4×4 texel 块编码 | 我们"padding ≥4px 防渗色"的推理成立 |
+
+### 30.2 我们自定、无文献对应的四条
+
+- `spread 闸 = 24`（岛密度离散度阈值）：文献里没有这个指标，是我们用 `shrink_islands` 标定出来的。
+- `欠面积 84%`（低于需求密度的体表面积）：比"平均密度"更贴近观感，但属于自定口径。
+- `DN/cm 内容能量` 与四象限判词：没有现成标准；它源于"密度冗余 ≠ 信息冗余"这条我们自己的实测。
+- `gutter 按相对宽度给 + 4px 下限` 的公式形式：文献只说"要 margin"，没给这个写法。
+
+这些要标成"本项目自定"，不能引用文献背书。
+
+### 30.3 一处必须躲开的坑
+
+检索时又看到 threedium.io 那篇文章引"Maria Panfilova（CD Projekt Red），Digital Dragons 2024,
+'Texture Density Standards for Open-World Characters'"。**这条无法核实**，而且该站点正是上一轮
+编造引证的同源——即使它给出的"512–1024 px/m"和我们的 785 接近，也不能当出处用。
+texel density 的量级用 RebusFarm / StraySpark / Clinton Crumpler 的实务文档就够（它们彼此一致：
+背景 512、主角 1024、近景 2048+ px/m）。
+
+### 30.4 文献指向的一条新路（顺手试了一个数）
+
+浙大《Texture Atlas Compression Based on Repeated Content Removal》(2023) 的思路是：图集里
+重复的局部内容可以只存一份，再改 UV 指过去。我们这批资产是平涂色块，重复率本应很高。实测
+（莲的重打包 2048 图，8×8 块，颜色量化到 16 级后比对）：
+
+| 口径 | 唯一块 / 总块 | 可省 |
+|---|---|---|
+| 原样比对（8 bit 精确） | 61567 / 62755 | 1.9% |
+| 量化 16 级（容忍抖动） | 50205 / 65536 | **23.4%** |
+
+也就是说 8-bit 抖动掩盖了重复；按 16 级容差看，**近四分之一的块是重复的**。这条比继续抠
+packing 更有前景（它省的是显存与带宽，不需要重绘），但要落地得改 UV 指向，属于"重打包"之外的
+第二条链——而且我们已经在 §21 证明重打包本身几乎无损，只差这一步。
+
 > 姊妹篇：检查器判别力与落地形态见 `2026-12-08-external_mesh_qa_checkers.md`（本文只管"指标治理机制"，不重复逐项对照工具）。
