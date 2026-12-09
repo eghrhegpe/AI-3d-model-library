@@ -31,6 +31,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 路线 | 适用 | 三步 |
 |---|---|---|
 | **自动摆位（首选）** | 站立 A/T-pose | `smart_render.py`（三视图，产物 `<outdir>\{front,side,top}.jpg`——**JPG 不是 PNG**，给 `smart_joints` 推理用，不是给用户看的图）→ `smart_joints.py`（exe 推理）→ `smart_metarig.py --joints`（摆位） |
+| 骨架反解（免 exe，仅 3/12 件） | 已有 Tripo 整件骨架 FBX | `joints_from_skeleton.py --obj --fbx --out` 直接出 joints.json 顶掉 `smart_joints`，再走 `smart_metarig.py`；只到 stageA，A/B 读数与待验清单见 docs/1100 |
 | 手写摆位（回退） | 坐姿/多脚/非常规角色 | `stageA_place.py` 手写字典——**这是资产工作目录里的一次性脚本，不在 `_rigcheck/`**，照抄路径会找不到（docs/1022）；新件按 `smart_metarig.py` 的惯例写 |
 
 实测：DEF-spine 最坏 134mm 优于手写 220mm；手指推理 `--fingers` 默认不启用。
@@ -105,6 +106,14 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 - **边际收益趋平就停**（`187`）：权重平滑 smooth 32→64 只从超线姿态 168→167、最坏 62→58mm，
   64 次还新增 `EMPTY_CHAIN` 警告——停在 32 做复核，不无脑加迭代次数。
   改善形变 ≠ 骨架已进肢体（`187` 腿骨仍报 outside），平滑不等于摆位修复。
+
+## 裙子/长壳二级摆动（教程对标 2026-12-09）
+
+> 证据在 [docs/1101](../../../docs/2026-12-09-skirt_chain_tutorial_alignment.md)；本节是操作侧一行指针，数值与判据以 1101 与 `u2-weights` 为准。
+
+- B 站「小裙裙绑骨」教程（8 向 × 45° 扇形骨 + 自动权重 + Damped Track）与 `docs/175` 已验的 8×2 扇区插值方案**同骨架不同实现**：教程 = 175 的 Blender 原生工具版，不是新路线。
+- 要二级摆动（裙摆/发梢飘）：**Damped Track 影响系数 0.3–0.5**（默认 1 硬跟）、**每段追下一段成链**、**根部追髋/头骨**——教程猫耳篇（BV1heWT6iEUA）给的参数，对裙子同样适用。
+- 4 段骨 vs 2 段骨未做 A/B；175 的 2 段已验抬腿 30° 裙摆 0 位移。搬教程 4 段前过 `weights --deg 20` + `bindgate` 闸门，别只信「随手转一根跟手了」。
 
 ## 详读指针
 
