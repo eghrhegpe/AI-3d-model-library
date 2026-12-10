@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 18 条：ACTIVE 14 / STALE 0 / WITHDRAWN 4；check 报错 0。
+合计 19 条：ACTIVE 15 / STALE 0 / WITHDRAWN 4；check 报错 0。
 
 ## WITHDRAWN
 
@@ -81,4 +81,8 @@
   - 口径 `silhouette_profile_peak`；件 `deli v7 + ref10`；依赖 C-1210-17
   - 复跑：`python3 _rigcheck/head_ratio.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/body_meter.json --png /tmp/hr.png`
   - 反证条件：若参照件本身也是 0.95H 之后才见峰，则"最晚"不成立
+- **C-1210-19** 眼尺读数只有一件参照（小春制服 h3.1），只能当「本件 vs 该件」的对照，不能当跨件判据 → `LIMITED -`
+  - 口径 `single_reference`；件 `src h31 原件 glb 单件`；依赖 C-1210-02,C-1210-03,C-1210-04
+  - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --units-per-px 0.063762 --total-h-units 100 --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
+  - 反证条件：补齐 ≥3 件同角色族参照后，若 iris_over_dist 全落在 0.30–0.40，这条限制可解除
 
