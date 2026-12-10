@@ -176,3 +176,21 @@ blender -b -P _rigcheck/skeleton_link.py -- --glb x.glb --out y.glb [--groups le
 blender -b -P _rigcheck/batch_link_probe.py -- --outdir /tmp/linked --json /tmp/blp.json
 blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zero --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
 ```
+
+### 8.6 夹具说明（这到底在测什么）
+
+**不是控制器。** 摆姿是 `pose_util.set_world(DEF-spine.001/.002/.003, "x", 15°)` 三节 FK 各 1/3，整套骨架 73 根里 0 条 IK、0 条约束；`.blend` 与 `.glb` 同源。之前出现过的 `COPY_TRANSFORMS` 是甜品店服那套 blend 的遗留，不是这一套。
+
+**为什么看着怪。** 夹具是纯腰椎折弯：没有髋屈、没有膝关节、没有地面反力，三节同向叠加等于把上背当一根杆子掰到底。45° 是应力上限（找断点用），不是日常动作档位。真正的日常前屈是髋屈 30–50° + 腰椎分担，视觉上会自然得多。
+
+**读数怎么读。** 红线 = 相邻顶点边长变化超过 2×gate 的边数（茉子 gate 8.92mm，即 17.8mm），橙线 = 门限到 2 倍门限之间。它数的是"这块布被拉开了多少处"，不是面积。
+
+三档实拍（缝合版，茉子制服）：
+
+| 档位 | 红线 | 橙 | max |
+|---|---|---|---|
+| 静息（zero 基线） | — | — | 5.4mm |
+| 三节各 5°（共 15°，日常档） | 696 | 272 | 64.7mm |
+| 三节各 15°（共 45°，极限档） | 1314 | 132 | 191.0mm |
+
+图：`交付现状样张/形变夹具/夹具三档_静息15度45度.png`、`夹具说明_45度.png`（含上背特写与参数面板）。
