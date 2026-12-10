@@ -169,3 +169,59 @@ ARP 的 `MCH` 链）。自绑件（纯 FK、IK 已烘成旋转）没有控制层
 - 这 6 件按 FK 交付，台账「交付模式」列据此可定——不是「没标定」，是「IK 结构不存在」；
 - 要给它们 IK，得重建这三根中间骨（或在原 rig 里重出一版再精简），不是开关问题；
 - 台账里这 6 件的 IK 读数只代表 Blender 解算器在该网格上的表现，不代表这套 rig 能按 IK 用。
+
+### 更正：那 6 件不是缺骨，是开关停在 FK
+
+上一节的「缺 `MCH-foot_ik` / `shin_ik` / `MCH-thigh_ik` 三骨」是错判，原因两条：
+
+1. 骨名猜错了 —— 健康件里根本没有这三个名字，真名是 `MCH-foot_ik.parent.L`、`MCH-shin_ik.L`。
+   拿错名字去查，必然"查不到"，就被读成"缺骨"。
+2. 翻 28 条 influence 翻不动，是因为这些 influence 挂着驱动器，手改的值当场被驱动值盖回去；
+   而驱动器在 `-b --factory-startup`（Python 自动执行关闭）下根本不求值，屏幕上看到的
+   `constraint.influence` 是文件里存的原始值，不是求值后的值。
+
+真正的开关是 Rigify 的 IK/FK 语义：`thigh_parent.{L,R}["IK_FK"]` 与 `upper_arm_parent.{L,R}["IK_FK"]`，
+**0 = IK，1 = FK**。6 件全部停在 1。
+
+20 件逐件体检（`foot_ik.L` 抬 40 mm，量 `DEF-foot.L` 头位移）：
+
+| 件 | 骨数 | IK_FK | 现状位移 | 拨到 0 后 |
+|---|---|---|---|---|
+| congyu_jindoufu_v4 | 410 | 0 | 39.93 | 39.93 |
+| congyu_school_v4 | 410 | 0 | 39.92 | 39.92 |
+| congyu_sym_animated | 501 | 0 | 40.00 | 40.00 |
+| matsuri_tripo_animated | 410 | 1 | 0.00 | **40.00** |
+| matsuri_animated | 706 | 1 | 0.00 | **39.96** |
+| matsuri_rigged_v4 | 706 | 0 | 40.00 | 40.00 |
+| matsuri_ninja_v4_rigged | 412 | 0 | 39.94 | 39.94 |
+| matsuri_casual_tripo | 410 | 0 | 39.89 | 39.89 |
+| fangnai_sym_animated | 501 | 0 | 39.99 | 39.99 |
+| 朝武芳乃-居家服-v4-4k_rigged | 410 | 0 | 39.99 | 39.99 |
+| 朝武芳乃-私服-v4-4k_rigged | 410 | 0 | 39.91 | 39.91 |
+| koharu_dessert_2k_refit_bind | 223 | 1 | 0.00 | **39.94** |
+| bind_koharu_obj8k | 410 | 0 | 39.99 | 39.99 |
+| koharu_sym_animated | 501 | 0 | 39.94 | 39.94 |
+| koharu_tripo_refit_final_anim | 222 | 1 | 0.00 | **39.94** |
+| koharu_tripo_refit_final | 222 | 0 | 39.94 | 39.94 |
+| koharu_tripo_refit_final_anim_8ktex | 222 | 1 | 0.00 | **39.94** |
+| luhua_sym_animated | 501 | 0 | 40.00 | 40.00 |
+| lian_tri_atlas_animated | 501 | 1 | 0.00 | **39.93** |
+| congyu_tpose_p2_bind | 79 / 单骨架 | 无 IK_FK 属性 | — | — |
+
+结论改写：
+
+- 19 件 Rigify 类全部**具备 IK 能力**，差的是开关停在哪一侧；6 件停在 FK，拨一下就回来，
+  不再需要"重建三根骨"或"回原 rig 重出"。
+- `congyu_tpose_p2_bind` 是唯一真没有控制层的：79 骨、单骨架、无 `thigh_parent`，按 FK 交付成立。
+- 台账里"6 件空转"这条要改成"6 件存盘时停在 FK"，不是缺陷。
+
+两条工具陷阱（会让读数凭空归零，必须写进探针口径）：
+
+- 读开关状态要读**求值后**的约束：`arm.evaluated_get(dg).pose.bones[...].constraints[...].influence`；
+  直接读原 datablock 的 `constraint.influence` 拿到的是存盘原始值。
+- `-b --factory-startup` 下 `bpy.app.autoexec_fail=True`，非 simple 表达式的驱动器不执行；
+  这批文件里的 influence 驱动器存成了常量表达式，重写成 `var` 才恢复随开关变化。
+  探针跑之前必须先 `IK_FK=0` 并复核求值 influence ≥ 0.9，否则量到的是 FK 的 0.0 mm。
+
+另：`*.work/animfix/*.ikfk1.blend` 这批"修复件"里 `IK_FK` 是 1.0 —— 按 Rigify 语义那是 FK 侧，
+和文件名意图相反，引用前要先确认。
