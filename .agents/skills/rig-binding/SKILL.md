@@ -85,6 +85,12 @@ python3 _rigcheck/run.py deliver --poses <asset> && python3 _rigcheck/run.py sho
 python3 _rigcheck/run.py views --blend <blend> --preset arms
 ```
 
+**views 的读数口径（2026-12-11 起）**：默认 `--heat-mode stretch`，caption 是「+X.Xmm ·
+N 边超线」，热力画的是**边长伸长**——它只反映相邻顶点有没有被拆开，对刚体运动免疫，
+和 `glb_probe` 的 `gt_edge` 同一个口径。旧口径 `--heat-mode disp` 仍可用但**别拿它当质量分**：
+单骨转 θ 时任何顶点位移恒为 2L·sin(θ/2)，抬臂 90° 必然报 379mm（=肩到指尖），
+那是杠杆臂不是缺陷，实测 7 个姿态吻合到 0.6% 以内。
+
 取景怎么框、`MODE ctrl` 与空转怎么读、`CONTAM` 怎么办——见 [limb-probe](references/limb-probe.md)。
 
 **眼部补件另有一条交接**：眼睑/眼卡/睫毛这类「贴在已成型脸上的件」，`splitgate` 过闸后必须过 `eyediag`——它出三个量（到头壳的深度 mm、骨旋转 px、骨平移 mm）和一张标注图，专抓「骨在但推不动」「行程不够露不出」两类假绿；观感仍归人工三态（[docs/842](../../../docs/842-eyediag_eye_diagnostic_2026-12-07.md)）。
