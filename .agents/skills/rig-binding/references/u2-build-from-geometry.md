@@ -12,7 +12,8 @@
 |---|---|---|
 | `rig_stub.py` | 凭空立整副骨：`biped` 19 骨 / `chain` n 段；关节全部由**网格自身**测量派生 | 默认先走这个（莲实测 11.6s 出结果） |
 | `rig_build_tpose.py` | 分件基座 → 手臂骨位（按分件横向跨度认件，不靠命名） | 已拆件的基座 |
-| `rig_build_lian.py` | 未分件单件 → 手臂链（端点实测 + 比例定关节 + 截面/宽厚比互证腕位） | 单件、袖子遮肘 |
+| `joints_from_skeleton.py` | **真值源**：从同源带骨件（Tripo FBX/GLB）反解关节，Kabsch 拟合 + yaw 探针 | 只要存在带骨件就先走它 |
+| `rig_build_lian.py` | **[DEPRECATED 2026-12-11]** 与 `rig_from_obj` 重复，仅留作对照 | 不作入口 |
 | `joint_prior.py` | 关节落点口径：肘 0.560 / 膝 0.499（按肢体内部比例，**不按 z 高度**），容差 ±0.10 | 任何要定关节的场合 |
 
 历史教训别重推：[`docs/1073`](../../../../docs/1073-未绑定网格抓取与基线骨架.md)（五个坑）、
@@ -25,13 +26,41 @@
 A-pose 下手臂与躯干互相遮挡，「顶点归手臂还是躯干」本身二义。**不是 T-pose 就回生成端重导**，
 姿态换算出来的关节位没法验收（`core/pose.py` `TOL_T` = 15°），非 T 件按 U1 退生成端重导。
 
+## 第 0 步：先找同源带骨件（真值优先，别用几何猜）
+
+同一个角色如果还有 Tripo 出的带骨版（glb/fbx），关节就在里面——按 §二十.160 只认 JSON
+（`animations[]` / `skins[]`），不看文件名里的 `_带动作` 三个字。
+
+```
+# 只读关节读数（纯 python，秒级）——判「网格侧兜底准不准」用这个
+run.py raw glb_rig_probe -- <rig.glb>
+# 要把骨架搬进 smart_metarig 流程时才用这个（输出 joints.json，带 yaw 探针）
+run.py raw joints_from_skeleton -- --obj <mesh.obj> --fbx <rig.glb> --out <joints.json> [--yawprobe]
+```
+
+两者读的是同一副骨架、目的不同：`glb_rig_probe` 出**读数**（肩/肘/腕的 d 与占比），
+`joints_from_skeleton` 出**可复现的骨架值**（喂 smart_metarig）。别拿后者当前者的替代品。
+
+判据用 `--yawprobe` 看四个候选的读数后人工定 `--yaw` / `--swap`（T-pose 前后近对称，几何分打不开 0/180，自动搜会误伤）。
+
+莲的实测对照（d 按本件 bbox 归一，同一件三种来源）：
+
+| 关节 | 同源带骨件（真值） | `rig_from_obj` 兜底 | `rig_build_lian`（已废） |
+|---|---|---|---|
+| 肩 | 0.0860 / 0.0696 | 0.155 | 0.100（假设） |
+| 肘 | 0.1954 / 0.1790 | 0.2701（注入） | 0.210（等分推定） |
+| 腕 | 0.3416 / 0.3178 | 0.370 | 0.319 |
+
+结论：**网格侧兜底会偏 30–70mm，且两侧不对称时只有一个真值**（同件 L/R 腕差 24mm）。
+兜底只在没有带骨件时用，产物必须标 `injected` / `measured`。
+
 ## 五步
 
 ```
 # 1 整副基线骨（默认；19 骨，关节实测派生，11 秒
 run.py skelbuild --in <T-pose.obj> --out <基座.blend> --builder rig_stub --preset biped --json <关节表.json>
-# 2 部位级细建（只在基线骨某段明显不对时做）
-run.py skelbuild --in <T-pose.obj> --out <基座2.blend> --builder rig_build_lian
+# 2 部位级细建（只在基线骨某段明显不对、且没有带骨件时做）
+run.py skelbuild --in <T-pose.obj> --out <基座2.blend> --builder rig_from_obj
 # 3 落位验收（两条，缺一不算）
 run.py cover --blend <基座.blend> --radius 40 --isolate <部位>
 run.py section --a <基座.blend> --part <件名> --z <高度> --out <切面.png>
