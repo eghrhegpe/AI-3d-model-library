@@ -225,3 +225,54 @@ ARP 的 `MCH` 链）。自绑件（纯 FK、IK 已烘成旋转）没有控制层
 
 另：`*.work/animfix/*.ikfk1.blend` 这批"修复件"里 `IK_FK` 是 1.0 —— 按 Rigify 语义那是 FK 侧，
 和文件名意图相反，引用前要先确认。
+
+## 口径A 控制层统一复测（19 件，开关钉到 IK）
+
+新探针 `_rigcheck/ik_mode_probe.py` 与 `ik_accept.py` 的分工：前者在 `.blend` 上量**控制层**（真实
+MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。两者读数差一个量级，台账必须写清来源。
+
+口径A 的跑法（每条都不是可选项，少一条就会退回假读数）：
+
+1. 把 `thigh_parent.{L,R}` / `upper_arm_parent.{L,R}` 的 `IK_FK` 置 0；
+2. 读 `arm.evaluated_get(dg)` 上 ORG-{thigh,shin,foot} 的 IK 拷贝求值 influence，须 ≥0.95，否则判 MISMATCH；
+3. 抬 `foot_ik` 40 mm，量 DEF-foot 头位移、foot 权重>0.5 顶点的位移中位数、闭合、
+   膝角增量、小腿+足区（排除膝上 30 mm 带与短边）的绝对毫米增量。
+
+19 件读数（ratio = 位移中位数/40mm；p99 为绝对毫米）：
+
+| 件 | verdict | L | R | 拉伸 max L/R |
+|---|---|---|---|---|
+| bind_koharu_obj8k | OK | 1.000 / 1.04 | 1.000 / 1.11 | 1.206 / 1.239 |
+| congyu_jindoufu_v4 | OK | 1.000 / 0.65 | 1.000 / 1.00 | 1.137 / 1.554 |
+| congyu_school_v4 | OK | 0.957 / 0.69 | 0.913 / 0.81 | 1.204 / 1.263 |
+| congyu_sym_animated | PARTIAL | NA（左脚最大权重 0.45） | 0.993 / 0.61 | — / 1.134 |
+| fangnai_sym_animated | OK | 1.000 / 0.69 | 1.000 / 0.68 | 1.103 / 1.121 |
+| koharu_dessert_2k_refit_bind | PARTIAL | 1.071 / 0.78 | NA（右脚最大权重 0.78） | 1.135 / — |
+| koharu_sym_animated | OK | 0.999 / 1.69 | 1.000 / 1.49 | **2.105** / 1.754 |
+| koharu_tripo_refit_final | OK | 1.032 / 0.96 | 1.026 / 0.93 | 1.134 / 1.141 |
+| koharu_tripo_refit_final_anim | OK | 1.032 / 0.96 | 1.026 / 0.93 | 1.134 / 1.141 |
+| koharu_tripo_refit_final_anim_8ktex | OK | 1.032 / 0.96 | 1.026 / 0.93 | 1.134 / 1.141 |
+| lian_tri_atlas_animated | OK | 0.999 / 0.50 | 1.000 / 0.60 | 1.138 / 1.135 |
+| luhua_sym_animated | OK | 1.000 / 1.02 | 0.987 / 1.55 | 1.262 / 1.277 |
+| matsuri_animated | OK | 1.000 / 0.16 | 0.990 / 0.37 | 1.028 / 1.120 |
+| matsuri_casual_tripo | OK | 0.999 / 0.41 | 1.000 / 0.51 | 1.081 / 1.203 |
+| matsuri_ninja_v4_rigged | OK | 1.000 / 0.94 | 1.000 / 0.67 | 1.190 / 1.176 |
+| matsuri_rigged_v4 | OK | 1.000 / 0.11 | 0.985 / 0.62 | 1.078 / 1.120 |
+| matsuri_tripo_animated | OK | 1.000 / 0.05 | 1.000 / 0.05 | 1.004 / 1.004 |
+| 朝武芳乃-居家服-v4-4k_rigged | OK | 1.000 / 0.66 | 1.000 / 0.74 | 1.910 / 1.376 |
+| 朝武芳乃-私服-v4-4k_rigged | OK | 1.000 / 0.48 | 1.000 / 0.44 | 1.117 / 1.139 |
+
+读数结论：
+
+- 控制层面 17 件干净：闭合 ≤0.06 mm，绝对拉伸 p99 ≤1.69 mm；唯一超 2.0 的是 `koharu_sym_animated` 左侧
+  max 2.105（与它 0.465 跟手的老缺陷同族，仍待查）。
+- 两件 PARTIAL 是**真缺陷**，不是探针问题：单侧没有任何顶点的 DEF-foot 权重超过 0.5，
+  跟手无从计算。`congyu_sym_animated` 左脚 531 个顶点最大 0.45、均值 0.29；`koharu_dessert` 右脚
+  692 个顶点最大 0.78、>0.5 的只有 136 个，权重散在多张分件壳上。两者都应进 P2 权重重投名单。
+- 口径不可互换：`matsuri_rigged_v4` 在台账（GLB 临时 IK）记 ratio 2.072 / max 2.454，
+  口径A 同件 1.000 / 1.078、abs p99 0.11 mm。差的那部分不是资产毛病，是临时 IK 少 MCH 链、
+  关节被硬折出来的。
+
+探针的防呆点（写进代码注释，避免再退回）：开关必须钉 IK 并复核求值 influence；
+本侧无脚主导顶点时须报 `NO_FOOT_VERTS` + `foot_max_w`，ratio 记 NA——
+上一轮「6 件空转」和这一轮「两件跟手 0」都是靠"看起来是 0"骗过人的。
