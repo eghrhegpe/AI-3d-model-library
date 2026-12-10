@@ -83,7 +83,7 @@
 | R46-2026-12-10-uv-dualview | 2026-12-10 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
 | R47-2026-12-10-viewer-tool-drift | 2026-12-10 | 工具、流程 | 6 | 6/0/0 | 5/0/0/1 |
 | R48-2026-12-11-viewer-visual-design | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
-| R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 1 | 1/0/0 | 0/0/0/1 |
+| R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 7 | 7/0/0 | 0/0/0/7 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -178,6 +178,12 @@
 | R45-F8 | 工具 | 已复核 | 挂起 | code_index.py 只扫 *.py（code_index.py:61 glob），前端符号无反查通道——「这… | — |
 | R47-F5 | 流程 | 已复核 | 挂起 | 控制台没有 U1/U2/S6 的页面（PANESET 8 页只有形变/动作），绑定侧只有质检视角；U2 的 post… | 计划：后续单独开绑定侧页（U1/U2/S6）：先把 postbind_suite/suite.json 接成只读面板，再决定是否拆页 |
 | R49-F1 | 工具 | 已复核 | 挂起 | P0 · 假绿：variant_reads.js:64 的 sel-baseline 类只判断 base.regis… | 计划：把 base.freshness !== 'fresh'（或 trusted === false）并入 .sel-baseline.warn 条件，warn 行改独立黄/红样式；0 fresh 时不画绿色推荐，指标条降灰并标注「读数不可信」；先重跑 variant_scan 刷新 _selection.json。 |
+| R49-F2 | 工具 | 已复核 | 挂起 | P1 · 默认态无读图说明：app.js:498 白模 3D 默认 vMode='edge'（满屏画红/品红缺陷边）… | 计划：GUIDE 补 edge 条目（红边=缺陷边口径一句 + 下一步）；edge 模式默认展开图例或在 v3dSummary 下常驻一行口径说明。 |
+| R49-F3 | 工具 | 已复核 | 挂起 | P1 · 同屏两条互相矛盾的画布操作提示：#viewport 浮层提示写死「拖动旋转 · 滚轮缩放 · 点姿态自动对… | 计划：viewport-hint 按 borrower/stage 换文案（variant→点连通块看判据），与 .vhint 合一处维护。 |
+| R49-F4 | 工具 | 已复核 | 挂起 | P1 · 4模同框浮层遮挡 + 单版读数残留：1280×720 实测 vDock（250×144）压住右上象限 38… | 计划：toggleQuad 进/出时同步隐藏/恢复 vResTag；quad 模式 dock 收起或改底部横条；5 版时提示「已取前 4 版」或允许选版；名称与门控统一（≥2 即开、文案改「多模同框」）。 |
+| R49-F5 | 工具 | 已复核 | 挂起 | P2 · 数据表不标「当前在看哪版」：variant_reads.js:47 sel-row 的 top 类绑 v.… | 计划：sel-row 增加 current 标记（_vFocus === v.name 时加类），点击行反向切 3D 版。 |
+| R49-F6 | 工具 | 已复核 | 挂起 | P2 · 「白模」页概览卡挂的是分色图：vcard img src 为 part_color 连通块分色渲染 *_p… | 计划：概览卡缩略图与页面命名对齐：要么改标题/tooltip 说明「缩略图=分色图」，要么接 clayqa/灰模帧作第一张；alt 补件名。 |
+| R49-F7 | 工具 | 已复核 | 挂起 | P2 · 同屏两个「面数」不同口径不标注：概览卡 bg 显示 f 27,400（part_peek 的 OBJ 多边… | 计划：卡片与 resTag 统一口径或改标签（f 多边形 / tri 三角面），顶带行注明「三角化后」；与首页预算 tri 对齐。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -192,7 +198,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 310 | 55 |
+| 工具 | 316 | 61 |
 | 流程 | 35 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
