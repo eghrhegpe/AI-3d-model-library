@@ -360,3 +360,23 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 旋钮备忘（都是刚踩到的，写进代码别忘）：`ik_mode_probe.py` 现支持 `--footrot`（脚掌朝向钉到 foot_ik）
 与 `--nostretch`（静音 STRETCH_TO 判可达）；`--footrot` 对本件无效（DEF-foot 本来零旋转，
 过冲来自骨拉伸而非朝向），MMD 参照件靠 `足首` 的 DAMPED_TRACK 才是真朝向控制。
+
+## 口径B（GLB 临时 2 骨 IK）对 Rigify 类件不可用——台账那列需重建
+
+这轮把 `congyu_sym_animated` 修后导出 GLB，顺手用 `ik_accept.py`（口径B）复测，撞出两件事：
+
+1. **缺陷是真的**：原 GLB 左脚 0 个顶点有 `DEF-foot.L` 权重（`NO_FOOT_VERTS`）；v5 修复件导出后左脚
+   409 个顶点、右手 293 个，两侧对得上 —— 说明缺的不是探针，是交付件本身。
+2. **口径B 在这类件上量不出东西**：同件 rest 闭合 5.974 mm（探针文档写着「rest 闭合应 <0.1mm」却一直没拦），
+   抬 40 mm 后闭合 45.6 mm、ratio 0.271；换成「健康件」`koharu_tripo_refit_final_anim.glb`，
+   rest 闭合 0.473 mm、抬完 **40.279 mm**，ratio 0.085。原因早前已登记为死路：
+   裸 2 骨 IK 加到 DEF-shin 会被 `ORG-*` 上的 `COPY_TRANSFORMS` 覆盖，脚根本不跟。
+
+已给 `ik_accept.py` 补两道闸，把垃圾读数挡在台账外：
+
+- `closure_rest > 0.5 mm` → `SELFCHECK_FAIL`（目标没落在末端骨上，后面全错）；
+- 抬完位移 `closure > 5 mm` → `IK_OVERRIDDEN`（IK 被上层约束覆盖，脚没跟）。
+
+两道闸一开，Rigify 类 GLB 基本都判 INVALID。结论：**验收主判只能是口径A（.blend 控制层）**，
+口径B 只对「DEF 骨直连、没有 ORG/MCH 覆盖」的 FK 型 GLB 有效。台账里 ratio 那一列若是口径B 出的，
+读数无法解释，须按口径A 重建；在此之前不与口径A 的绝对毫米混排。
