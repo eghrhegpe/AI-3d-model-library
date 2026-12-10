@@ -194,3 +194,23 @@ blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zer
 | 三节各 15°（共 45°，极限档） | 1314 | 132 | 191.0mm |
 
 图：`交付现状样张/形变夹具/夹具三档_静息15度45度.png`、`夹具说明_45度.png`（含上背特写与参数面板）。
+
+## 九、出图工具：从"截图"到"能看懂的报告"
+
+旧的出图只有一张 frame：人物占画面一角、没有门限/读数/档位、看不出在测什么。新增 `_rigcheck/shot_report.py` 把渲染帧变成报告图：
+
+- **自动裁主体**：`shots_compare --alpha 1` 出透明底（配合 `--floor 0` 去掉地面），按 alpha 裁框；没有 alpha 的旧帧用四角中位色估背景。
+- **角标自动读 metrics**：`--metrics` 传 `shots_compare` 的 `*_metrics.json`（与 `--frames` 等长，用 `-` 占位），每格自动排"红线 / 橙 / max / gate"。
+- **缺陷热区**：`shots_compare` 现在把超阈边中点用 `world_to_camera_view` 投到像素坐标，写进 metrics 的 `hl_px`；报告图据此在裁剪后的图上点红点，不再依赖渲染管。
+- **版式**：`--title/--sub/--foot` 三栏文字（标题、口令、图例），`--cols` 控列数，`--annot "idx:x0,y0,x1,y1|文本"` 画部位框。
+- 顺带把高亮管半径做成参数 `--tube-mm`（默认 5mm）：2.2mm 在 960px 下只有 0.7px，图上等于没有。
+
+产物：`交付现状样张/形变夹具/报告_三档_自动标注.png`（三档 + 红点热区 + 读数角标）。
+
+```
+blender -b -P _rigcheck/shots_compare.py -- --glb x.glb --alpha 1 --floor 0 --outdir /tmp/r \
+  --view side --gate 8.92 --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
+python _rigcheck/shot_report.py --frames a.png b.png c.png \
+  --labels "静息|15°|45°" --metrics "- a_metrics.json b_metrics.json" \
+  --title "…" --foot "…" --cols 3 --out report.png
+```
