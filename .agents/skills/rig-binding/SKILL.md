@@ -34,6 +34,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 用户说 | 阶段 | 读 |
 |---|---|---|
 | 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（s3gate→rigfit→splitgate→texprobe） |
+| 「一具骨架都没有」「从网格建骨」「NO_ARMATURE」 | U2 建骨（U2 前置） | [u2-build-from-geometry](references/u2-build-from-geometry.md)（端点实测→比例定关节→`skel`→section/cover） |
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
@@ -54,10 +55,13 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 python3 _rigcheck/run.py s3gate <obj|glb> --bind-intent bind --json reports/s3gate/<件名>.json  # 白模能不能用（BLOCKED 即止）
 python3 _rigcheck/run.py rigfit <obj|glb> --bones 150 --tier pc                                 # 绑了会撞哪堵墙（只报）
 python3 _rigcheck/run.py splitgate <blend|glb>                                                  # 拆件形态 G1–G6
-python3 _rigcheck/run.py texprobe <blend>                                                       # 贴图在不在（MISSING 即止）
+python3 _rigcheck/run.py texprobe <blend> --json reports/tex/<件名>.json                            # 贴图在不在（MISSING 即止；读数必落盘）
 
 # 部位级目视（说「这条腿没问题」之前必须先出部位图）
 python3 _rigcheck/run.py limbprobe <绑定件>.blend --bone foot.L --deg 35 --tag footL
+
+# U2 前置：零骨架建骨（views 报 NO_ARMATURE 才走；只产骨位，不建 Armature、不绑权重）
+python3 _rigcheck/run.py skelbuild --in <T-pose.obj> --out <基座.blend> --builder rig_stub --preset biped
 
 # U2 骨与皮的包含关系：必须隔离，只量一个区间
 python3 _rigcheck/run.py cover --blend <blend> --radius 40 --isolate leg.L
@@ -105,6 +109,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 |---|---|---|
 | `SPLIT_FAIL` | 拆件六条判据有 ERROR | 按 1003 两条理由重拆 |
 | `SPLIT_BLOCKED` | status 层拆件未过（已接线，不必再挂） | 跑 `splitgate` 拿 G 码，按码补结构 |
+| `NO_ARMATURE` | 文件里 0 个 Armature | 走 [u2-build-from-geometry](references/u2-build-from-geometry.md) 建骨，别手搓骨链 |
 | `EXPOSED` | 该骨方位覆盖 < 0.60 | 先隔离复测，再判骨偏/真缺 |
 | `THIN_BONE` | 骨长 < 40mm，桶撑不满 | 不判，视作正常 |
 | `LEAK` | 该骨形变区里别人的权重大 | 查主导骨，做靶向清扫 |
