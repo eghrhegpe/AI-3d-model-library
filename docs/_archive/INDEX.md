@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->982<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->1012<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -288,6 +288,7 @@
 | [`1071-骨骼映射五层判据.md`](../1071-骨骼映射五层判据.md) | 骨名 15/15 全中也可能整份废掉**——先查是不是一棵树（L0），再查名字、父链、比例、驱动；这张表就是判据与阈值，别只查骨名存在。 | 现役 | 2026-12-10 `bone_map_check.py` 三件实测（Tripo DEF 73 骨 / DEF 75 骨 / mixamo 34 骨）+ `vrm_inject` 单根门禁实测 | 2026-12-10 建（含三类已踩误报、两处待决）回答的问题不是"骨名对不对"，而是"这份资产的骨架映射能不能真的驱动一个人形"。 |
 | [`1072-viewer_status_cache_flush_2026-12-06.md`](../1072-viewer_status_cache_flush_2026-12-06.md) | `run.py status` 失败且 `status.json` 没变时，不再调用 `_invalidate_status_derived()`；只有文件签名（mtime_ns/size/inode）真的变了才清 `_DIRS_CACHE` 和 `_INTAKE_CACHE`**。… | 现役 | 用户「端口交互还有优化吗」（接 docs/1071 的 force 非阻塞） | 2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1073-viewer_status_boot_nonblocking_2026-12-06.md`](../1073-viewer_status_boot_nonblocking_2026-12-06.md) | 没有 `status.json` 时，`/api/status` 立即返回 `status_boot=true` + `status_refreshing=true` 的空壳，后台唯一线程去跑 `run.py status`；前端沿用现有轮询，文件生成后自动重铺资产表**。只有后台启动失败/冷却期才回 503。 | 现役 | 用户「持续推进」（接 docs/1071 的 force 非阻塞 / docs/1072 的失败不白清缓存） | 2026-12-06 落地；无 status 真实 HTTP 5 次 20.6/1.1/0.8/1.1/0.9ms；`TestStatusRefreshSWR` 11/11、定向 25/25、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1074-PMX参照骨架契合度.md`](../1074-PMX参照骨架契合度.md) | 能当，但只能当躯干+腿的模板，手臂不行；而且要挑参照件——凌波那副比芭芭拉那副差一倍。 | 现役 | — | — |
 | [`1074-viewer_webgl_context_retry_2026-12-07.md`](../1074-viewer_webgl_context_retry_2026-12-07.md) | `stage3d`/`uv3d` 丢失 WebGL 时显示可见提示；“重试恢复”不再调 Three 的 `forceContextRestore()`，改为在丢失前抓住 `WEBGL_lose_context` 扩展对象并直接 `restoreContext()`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1073 的 status boot 非阻塞） | 2026-12-07 落地；CDP 真实页面丢失→点按钮→恢复通过；`TestViewerWebGLContextUi` 2/2、定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1075-viewer_preview_commit_guard_2026-12-07.md`](../1075-viewer_preview_commit_guard_2026-12-07.md) | `switchData()` 现在返回 `true` 仅当数据已提交（或本来就是同一份）；abort、旧代次、加载失败、`opts.fresh` 期间被抢都回 `false`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1074 的 WebGL 恢复） | 2026-12-07 落地；CDP 白模 3D 冒烟 0 条 `__vlog` 失败、viewport 2 canvas；定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1076-viewer_force_refresh_background_2026-12-07.md`](../1076-viewer_force_refresh_background_2026-12-07.md) | `/api/status?force=1` 不再在锁空闲时同步跑 `run.py status`；它启动唯一后台刷新，本次立即回旧 payload + `status_refreshing=true`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1071 的锁忙非阻塞 / docs/1073 的首刷 boot） | 2026-12-07 落地；锁空闲 force 真实 HTTP 23.8/2.6/2.2ms；`TestStatusRefreshSWR` 12/12、定向 28/28、契约 28/28、无 GL 17+3、注释预算 11 通过 |
@@ -424,6 +425,6 @@
 | [`2026-12-10-chain-bend-v2.md`](../2026-12-10-chain-bend-v2.md) | 旧流程把 15° 姿势当 45° 档的基线，45° 读数系统性少算 15°；改成一档一进程、零姿势基线后，4 件仍 15° 破线，6 轮扩散只削尖峰不抹结构。 | 现役 | 自测（shots_compare v2 + 15 个交付 GLB） | 12-10 建 |
 | [`2026-12-10-绑定区抽入清单.md`](../2026-12-10-绑定区抽入清单.md) | 石山清空前只抽方法级可复用的 22 条进工具仓并登记台账，单件手术留在原地。 | 现役 | 用户「绑定区正在清空，用的上的脚本要尽快抽入共享」+ `rigcheck-binding/**/绑定过程石山/` 逐条 docstring 盘点 | 12-10 抽入完成；13 条仅 ast 过 + 1 条空跑，未逐条真跑 |
 | [`2026-12-10-脚本大统一方案.md`](../2026-12-10-脚本大统一方案.md) | 工具仓 1048 个脚本的现状读数（200 组真副本、台账 875 未登记、6 种判决方言）与 B0–B4 统一批次，先锁快照再动刀。 | 现役 | 用户「其他会话也抽了不少，该思考脚本大统一的问题了吧」+ `_rigcheck/script_audit.py` 实测 | B0 快照已落地（快照/正控均验过）；B1–B4 未开工，等范围与目录形态拍板 |
-| **合计** | 412 篇 | 现役 258 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=413 -->
+| **合计** | 413 篇 | 现役 259 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=416 -->
 <!-- /auto -->
