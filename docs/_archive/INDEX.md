@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->732<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->736<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -419,7 +419,8 @@
 | [`2026-12-09-deliver_shots_auto.md`](../2026-12-09-deliver_shots_auto.md) | 把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，… | 现役 | 用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」 | 现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补 |
 | [`2026-12-09-skirt_chain_tutorial_alignment.md`](../2026-12-09-skirt_chain_tutorial_alignment.md) | B 站知知呜Blender《给小裙裙添加动画骨骼》（BV1z94v6TEZ4，88s）的教程路线与 11-30 已验证的 `175` 扇区插值方案是**同骨架不同实现**——8 向扇形骨、挂髋、无碰撞的取舍完全一致；… | 证据 | B 站 BV1z94v6TEZ4 字幕原文（2026-12-09 拉取，全文 38 段）+ 同作者建模篇 BV1cWxZ6PEP5 / 猫耳绑骨篇 BV1heWT6iEUA + 本机 `docs/175` 裙摆分件重绑实测 | 12-09 建 |
 | [`2026-12-09-易混部位统一摸排.md`](../2026-12-09-易混部位统一摸排.md) | 七类易干扰部位（裙装/长发/袖腋肩/肩带/飘带/内外叠穿/面部附件）的定义、机制与检出信号，加 15 个交付 GLB 的跨类权重与薄片分布摸底——清单与量级，不作判词。 | 现役 | 2026-12-09 公开资料检索 + 全量 GLB 启发式扫描 | 12-09 建 |
+| [`2026-12-10-bone-naming.md`](../2026-12-10-bone-naming.md) | 交付层统一用 VRM 1.0 的 camelCase 槽名（hips / leftUpperArm …），编辑层保留 DEF-xxx.L/.R，中间靠一张别名表；Tripo 交付件按别名能 15/15 填满 Unity Humanoid 必填槽，不改一根骨。 | 现役 | 仓内 59 个 GLB 的 joint 名盘点 + 上游 mmd_tools 翻译表（272 条）+ VRM1 fixture | 12-10 建 |
 | [`2026-12-10-chain-bend-v2.md`](../2026-12-10-chain-bend-v2.md) | 旧流程把 15° 姿势当 45° 档的基线，45° 读数系统性少算 15°；改成一档一进程、零姿势基线后，4 件仍 15° 破线，6 轮扩散只削尖峰不抹结构。 | 现役 | 自测（shots_compare v2 + 15 个交付 GLB） | 12-10 建 |
-| **合计** | 408 篇 | 现役 254 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=408 -->
+| **合计** | 409 篇 | 现役 255 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=409 -->
 <!-- /auto -->
