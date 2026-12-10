@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->940<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->970<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -422,6 +422,7 @@
 | [`2026-12-09-易混部位统一摸排.md`](../2026-12-09-易混部位统一摸排.md) | 七类易干扰部位（裙装/长发/袖腋肩/肩带/飘带/内外叠穿/面部附件）的定义、机制与检出信号，加 15 个交付 GLB 的跨类权重与薄片分布摸底——清单与量级，不作判词。 | 现役 | 2026-12-09 公开资料检索 + 全量 GLB 启发式扫描 | 12-09 建 |
 | [`2026-12-10-bone-naming.md`](../2026-12-10-bone-naming.md) | 交付层统一用 VRM 1.0 的 camelCase 槽名（hips / leftUpperArm …），编辑层保留 DEF-xxx.L/.R，中间靠一张别名表；Tripo 交付件按别名能 15/15 填满 Unity Humanoid 必填槽，不改一根骨。 | 现役 | 仓内 59 个 GLB 的 joint 名盘点 + 上游 mmd_tools 翻译表（272 条）+ VRM1 fixture | 12-10 建 |
 | [`2026-12-10-chain-bend-v2.md`](../2026-12-10-chain-bend-v2.md) | 旧流程把 15° 姿势当 45° 档的基线，45° 读数系统性少算 15°；改成一档一进程、零姿势基线后，4 件仍 15° 破线，6 轮扩散只削尖峰不抹结构。 | 现役 | 自测（shots_compare v2 + 15 个交付 GLB） | 12-10 建 |
-| **合计** | 410 篇 | 现役 256 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=410 -->
+| [`2026-12-10-绑定区抽入清单.md`](../2026-12-10-绑定区抽入清单.md) | 石山清空前只抽方法级可复用的 22 条进工具仓并登记台账，单件手术留在原地。 | 现役 | 用户「绑定区正在清空，用的上的脚本要尽快抽入共享」+ `rigcheck-binding/**/绑定过程石山/` 逐条 docstring 盘点 | 12-10 抽入完成；13 条仅 ast 过 + 1 条空跑，未逐条真跑 |
+| **合计** | 411 篇 | 现役 257 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=411 -->
 <!-- /auto -->
