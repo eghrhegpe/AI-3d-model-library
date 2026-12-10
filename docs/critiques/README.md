@@ -82,6 +82,8 @@
 | R45-2026-12-05-exploration-broadened | 2026-12-05 | 工具、文档、流程 | 8 | 6/0/2 | 0/0/1/7 |
 | R46-2026-12-10-uv-dualview | 2026-12-10 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
 | R47-2026-12-10-viewer-tool-drift | 2026-12-10 | 工具、流程 | 6 | 6/0/0 | 5/0/0/1 |
+| R48-2026-12-11-viewer-visual-design | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
+| R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 1 | 1/0/0 | 0/0/0/1 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -175,6 +177,7 @@
 | R45-F6 | 文档 | 线索 | 挂起 | reports 一词两义未进术语表：主仓顶层 reports/=生成侧中间件（docs/004/124 认领 rep… | — |
 | R45-F8 | 工具 | 已复核 | 挂起 | code_index.py 只扫 *.py（code_index.py:61 glob），前端符号无反查通道——「这… | — |
 | R47-F5 | 流程 | 已复核 | 挂起 | 控制台没有 U1/U2/S6 的页面（PANESET 8 页只有形变/动作），绑定侧只有质检视角；U2 的 post… | 计划：后续单独开绑定侧页（U1/U2/S6）：先把 postbind_suite/suite.json 接成只读面板，再决定是否拆页 |
+| R49-F1 | 工具 | 已复核 | 挂起 | P0 · 假绿：variant_reads.js:64 的 sel-baseline 类只判断 base.regis… | 计划：把 base.freshness !== 'fresh'（或 trusted === false）并入 .sel-baseline.warn 条件，warn 行改独立黄/红样式；0 fresh 时不画绿色推荐，指标条降灰并标注「读数不可信」；先重跑 variant_scan 刷新 _selection.json。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -189,7 +192,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 304 | 54 |
+| 工具 | 310 | 55 |
 | 流程 | 35 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
