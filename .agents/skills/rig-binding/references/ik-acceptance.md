@@ -677,3 +677,21 @@ python3 _rigcheck/seam_relax.py --blend X.blend --out X.relaxed.blend --json r.j
 接入：`seam_relax.py --foot-claim`（探针报 `NO_FOOT_VERTS` 时自动先补这一刀，再走开带平滑）。
 `koharu_dessert` 整件跑完：R 由 NA → **0.01 mm**，L 本来就 1.57 在基线内未动。
 注意 L 侧 ratio 1.071 属**可达域超程**（可达目标约 30mm 以下），与接缝不是同一问题。
+
+## 全库自查（19 件）与防呆
+
+`seam_relax.py --survey-file .work/survey_list.txt` 只读普查结果：**17 件可测全部 ≤3.69mm**
+（最差 `koharu_sym` 左 3.67）、`NO_SWITCH` 2、**defect 0、over 0**。两件 NO_SWITCH 是
+Tripo 单骨架件（79 骨、无 `IK_FK` 控制层）与 MMD 人工作者参照件，按口径不计。
+
+清单里 `matsuri_casual_tripo`、`matsuri_tripo_animated` 两条旧路径已随资产分线失效，
+曾导致一次假 `ERROR`（probe rc=0 但无 `IKM` 行 = 文件根本没打开）。**普查报 ERROR 先看路径**，
+再怀疑缺脚骨组/缺 `thigh_parent`。
+
+## 脚本能力边界（三轮探索的结论）
+
+- `seam_relax` 管接缝峰值：z 带内、邻接环内平滑权重。骨架级拉伸依赖（`STRETCH_DEP`）它不动。
+- `foot_claim` 管脚骨主导：踝下带内设权重下限，等比让位。两者都是**纯权重层**，不动几何/骨。
+- 两者都管不了的：**可达域超程**（`ratio` 越 1.05 且峰值反而不高，如甜品店 L 1.071）——
+  目标位移超出腿长能撑到的范围，只能降目标（30mm/25mm）记数，不是接缝缺陷。
+- 两侧符号不一致仍是最高频坑：脚本已内建「按最差边自身 x 符号开带 + 降幅不足翻号重试」。
