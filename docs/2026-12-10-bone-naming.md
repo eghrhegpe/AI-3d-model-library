@@ -207,6 +207,18 @@ blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zer
 
 产物：`交付现状样张/形变夹具/报告_三档_自动标注.png`（三档 + 红点热区 + 读数角标）。
 
+### 9.1 密度图与聚焦（12-10 晚补）
+
+散点会看得人眼花，换成密度图，并且只给一块区域：
+
+- `--heat density`：投影点落进 `1/48` 网格累计，高斯平滑后按密度上红黄渐变，低密度透明；`--heat dots` 退回散点。
+- `--focus auto`：按缺陷点包围盒裁一块再按目标高度重采样，边距取包围盒尺寸的 1 倍，保证肩/腰/头留得住；`--zoom` 再叠缩放。
+- 画面宽度按标题/脚注折行算，脚注支持 `\n` 换行，避免文字被裁。
+
+产物：`交付现状样张/形变夹具/聚焦_上背撕裂_密度.png`。
+
+两个坑（已修）：① 密度图的点必须先乘网格尺寸再取整，否则全部落在 (0,0) 格，只剩左上角一团；② `world_to_camera_view` 之前必须 `view_layer.update()`，否则相机矩阵还是上一次位姿，热区整体偏移。
+
 ```
 blender -b -P _rigcheck/shots_compare.py -- --glb x.glb --alpha 1 --floor 0 --outdir /tmp/r \
   --view side --gate 8.92 --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
