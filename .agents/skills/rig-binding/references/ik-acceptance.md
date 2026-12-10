@@ -409,3 +409,44 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 工具备忘：`ik_worst_edges.py` 输出边的绝对增量、静止边长、中点坐标、两端前三权重，用来把毫米定位到具体接缝；
 `wclean_cross.py` 的侧别判定须覆盖 `.L.001` / `.R.001`，只判尾缀会漏掉一半串权（本轮踩到一次，改完居家服
 交叉权从 4,901 处涨到 5,528 处、max 从 7.16 落回 4.98）。
+
+## 全库串权普查：18/18 都有，但不是 abs max 的来源
+
+`wclean_cross.py --count-only` 扫 19 件（`congyu_tpose_p2_bind` 无控制层，另计）：
+
+| 件 | 跨侧 | 手指跑腿 |
+|---|---|---|
+| cong yu_school_v4 | 10,802 | 177 |
+| koharu_tripo_refit_final / _anim / _8ktex | 10,080 | 0 |
+| koharu_sym_animated | 32,350 | 0 |
+| koharu_dessert_2k_refit_bind | 6,097 | 0 |
+| fangnai_sym_animated | 6,722 | 0 |
+| 朝武芳乃-居家服 | 5,528 | 1,829 |
+| luhua_sym_animated | 5,470 | 248 |
+| lian_tri_atlas_animated | 4,903 | 411 |
+| matsuri_animated / rigged_v4 | 4,366 | 0 |
+| congyu_jindoufu_v4 | 3,877 | 1,393 |
+| congyu_sym_animated | 8,387 | 850 |
+| congyu_tpose_p2_bind | 8,379 | 104 |
+| matsuri_casual_tripo | 3,146 | 0 |
+| matsuri_ninja_v4_rigged | 3,088 | 0 |
+| 朝武芳乃-私服 | 2,253 | 138 |
+| bind_koharu_obj8k | 1,072 | 0 |
+| matsuri_tripo_animated | 938 | 0 |
+
+结论不是「赶紧全库清」，而是**不能批量清**。6 件做完整 A/B：
+
+| 件 | 清前 max L/R | 清后 max L/R | 判定 |
+|---|---|---|---|
+| congyu_jindoufu | 1.40 / 6.58 | 1.40 / 3.35 | 净改善 |
+| 朝武芳乃-居家服 | 6.31 / 3.88 | 4.98 / 2.47 | 净改善 |
+| congyu_school_v4 | 2.09 / 2.57 | **4.49** / 0.82 | 左右互换：最差点搬家 |
+| fangnai / koharu refit / koharu_dessert | — | 不变 | 无收益 |
+| luhua / koharu_sym | 3.73 / 5.70、5.37 / 3.53 | 不变 | 最差点是同侧混权与台阶 |
+
+所以串权的定位是：**它确实普遍（骨热绑定在 Tripo 几何上必出），但它决定不了 p99/max**；
+清掉只会换一个位置出问题。正确做法是逐件 A/B、只在「跨侧污染恰好落在最差边」时动手，
+且清完必须复核 max 是否转移。
+
+真正压不住的是四件：`luhua` 5.70（同侧 `.001` 混权）、`koharu_sym` 5.37（0.28 权重台阶）、
+`koharu_tripo_refit_final*` 5.19、`朝武芳乃-居家服` 4.98（清完仍高于参照 3.69）。
