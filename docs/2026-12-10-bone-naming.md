@@ -55,3 +55,44 @@
 python _rigcheck/rig_name_map.py --glb <交付.glb>          # 打 15 槽覆盖与逐槽来源
 python _rigcheck/rig_name_map.py --glb x.glb --json out.json
 ```
+
+## 七、实战驱动验证（12-10 补）
+
+只对名字做映射不算数，必须转一根骨看皮动不动。新增 `_rigcheck/pose_probe.py`：按槽位解析骨 → 硬复位（`matrix_basis` 单位阵）→ 只转该槽 → 量骨尾位移、下游骨位移、评估后顶点的平均/最大位移。
+
+同一件资产（茉子制服）在四种命名下各抬一次左腿（`leftUpperLeg` 绕 X 60°）：
+
+| 命名 | 解析到的骨 | 大腿尾 | 膝 | 脚 | 顶点平均 / 最大 / 动过的比例 | 判定 |
+|---|---|---|---|---|---|---|
+| Tripo `DEF-` | `DEF-thigh.L` | 121.7 | 358.3 | 544.5 | 38.3 / 532.5 / 12.8% | PASS |
+| Mixamo 34 骨 | `mixamorig:LeftUpLeg` | 205.7 | 433.6 | 478.4 | 17.6 / 480.4 / 6.0% | PASS |
+| VRM1 改名 | `leftUpperLeg` | 121.7 | 358.3 | 544.5 | 38.7 / 532.5 / 12.8% | PASS |
+| MMD 日文名 | `左足` | 121.7 | 358.3 | 544.5 | 38.7 / 532.5 / 12.8% | PASS |
+
+（单位 mm；VRM1 / MMD 两列是把 Tripo 原件只改名、不改骨不改权重后导出再测，读数与原件逐位一致——说明改名本身不损形变。）
+
+### 但"能抬腿"不等于"能动"
+
+转 **根**（hips）60°，同一操作两种骨架给出完全不同的结果：
+
+| 骨架 | 转 hips 后 膝位移 | 脚位移 | 判定 |
+|---|---|---|---|
+| Tripo `DEF-` | 0.0 | 0.0 | **ROOT_NO_LEG** |
+| Mixamo | 234.2 | 506.1 | PASS |
+
+根因在层级，不在名字：Tripo 交付骨架里 `DEF-thigh.L` 的 `parent=None`（腿链 `thigh → thigh.001 → shin → shin.001 → foot` 内部连通，但整条链不挂在 `DEF-spine` 下）。所以单腿抬起正常，**整身位移、转身、下蹲这类"根动腿随"的动作会让腿留在原地**；Mixamo 的 `LeftUpLeg` 挂在 `Hips` 下，正常。
+
+`pose_probe` 因此把这一条单列成 `ROOT_NO_LEG` 判词，退出时和 `NO_WEIGHT`/`NO_FOLLOW` 一起报。
+
+### 顺带修掉的一个映射 bug
+
+改名半途的资产会同时存在 `spine` 与 `DEF-spine.002`。旧 `map_names` 按正则顺序走，`spine` 槽会被 `DEF-spine.002` 抢走（实测：改名为 VRM1 后 `spine` 仍解析到 `DEF-spine.002`）。已改为**标准名优先**（`hips/spine/…` 与 `下半身/上半身/左足…` 先命中），正则只作兜底。MMD 的 hips 有 `下半身` 与 `センター` 两种约定，都收进标准名。
+
+### 复现
+
+```
+blender -b -P _rigcheck/pose_probe.py -- --glb <x.glb> --slots leftUpperLeg,hips --render out/
+blender -b -P _rigcheck/rename_apply.py -- --glb <x.glb> --family vrm1|mmd --out y.glb
+```
+
+图：`交付现状样张/抬腿实战/抬腿实战_四格式.png`（四格式抬腿前后）、`转根实测_层级差异.png`（Tripo vs Mixamo 转根）。
