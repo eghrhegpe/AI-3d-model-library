@@ -24,7 +24,7 @@
 | [`012-huanmao-morph-texturelayer-anim.md`](../012-huanmao-morph-texturelayer-anim.md) | 3/5**：形态键比例重定向 + 纹理图层/UV 遮罩 + 动画四层 | 现役 | B 站字幕 | 11-28 |
 | [`013-huanmao-texcoords-perf.md`](../013-huanmao-texcoords-perf.md) | 4/5**：纹理坐标当可编程 2D 画布 + 性能四维 | 现役 | B 站字幕 | 11-28 |
 | [`014-huanmao-texture-alignment-ue-deploy.md`](../014-huanmao-texture-alignment-ue-deploy.md) | 5/5**：多级多角度正向投射 + 一体/拆解双贴图流程 + UE 模块化拆件绑定 | 现役 | B 站字幕 | 11-28 |
-| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->736<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
+| [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` <!--auto:tool-count-short-->738<!--/auto--> 工具全景索引**：五层分流，每工具一句用途 | 现役 | 全量盘点 | 11-29 |
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
@@ -285,6 +285,7 @@
 | [`1069-术语口径表_壳与UV岛_反幻觉_2026-12-07.md`](../1069-术语口径表_壳与UV岛_反幻觉_2026-12-07.md) | 同一列在 1112、1120、飞书壳清单里有「岛 / UV岛 / UV 岛」三种叫法，壳的定义漏了「顶点连通」，质心漏了「1 位 cm」——这三处歧义各能让读数差 71 壳、24 岛、稳定键全错；本文把定义、唯一实现、误读后果和硬数字钉在一处，其它文档只引用、不复述。 | 现役 | 2026-12-07 用户「文档方面也要进行消除歧义，防止幻觉先」；承接 `docs/1120` 与飞书「T3 分组件壳清单 v1」 | 术语表与两处原文修订已落；第二资产读数（独角兽 355 壳 / 749 UV 岛）已实算 |
 | [`1070-骨名四表对照.md`](../1070-骨名四表对照.md) | 同一根骨头在五个体系里有五个名字，这张表是它们的唯一对照处——**改顶点组名、配 Humanoid、注 VRM 都查这里，不许凭记忆写**。 | 现役 | ADR-010（交付腿改 .vrm）+ 2026-12-10 `vrm_inject` 两次实测（mixamo 件 0/15 → 15/15；Rigify 件 head 错绑 006） | 2026-12-10 建（初版，含两处已修坑） |
 | [`1071-viewer_force_refresh_nonblocking_2026-12-06.md`](../1071-viewer_force_refresh_nonblocking_2026-12-06.md) | `/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。 | 现役 | 用户「继续」（接 docs/1059 的 status SWR / docs/1068 的请求代次） | 2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过 |
+| [`1071-骨骼映射五层判据.md`](../1071-骨骼映射五层判据.md) | 骨名 15/15 全中也可能整份废掉**——先查是不是一棵树（L0），再查名字、父链、比例、驱动；这张表就是判据与阈值，别只查骨名存在。 | 现役 | 2026-12-10 `bone_map_check.py` 三件实测（Tripo DEF 73 骨 / DEF 75 骨 / mixamo 34 骨）+ `vrm_inject` 单根门禁实测 | 2026-12-10 建（含三类已踩误报、两处待决）回答的问题不是"骨名对不对"，而是"这份资产的骨架映射能不能真的驱动一个人形"。 |
 | [`1072-viewer_status_cache_flush_2026-12-06.md`](../1072-viewer_status_cache_flush_2026-12-06.md) | `run.py status` 失败且 `status.json` 没变时，不再调用 `_invalidate_status_derived()`；只有文件签名（mtime_ns/size/inode）真的变了才清 `_DIRS_CACHE` 和 `_INTAKE_CACHE`**。… | 现役 | 用户「端口交互还有优化吗」（接 docs/1071 的 force 非阻塞） | 2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1073-viewer_status_boot_nonblocking_2026-12-06.md`](../1073-viewer_status_boot_nonblocking_2026-12-06.md) | 没有 `status.json` 时，`/api/status` 立即返回 `status_boot=true` + `status_refreshing=true` 的空壳，后台唯一线程去跑 `run.py status`；前端沿用现有轮询，文件生成后自动重铺资产表**。只有后台启动失败/冷却期才回 503。 | 现役 | 用户「持续推进」（接 docs/1071 的 force 非阻塞 / docs/1072 的失败不白清缓存） | 2026-12-06 落地；无 status 真实 HTTP 5 次 20.6/1.1/0.8/1.1/0.9ms；`TestStatusRefreshSWR` 11/11、定向 25/25、契约 28/28、无 GL 17+3、注释预算 11 通过 |
 | [`1074-viewer_webgl_context_retry_2026-12-07.md`](../1074-viewer_webgl_context_retry_2026-12-07.md) | `stage3d`/`uv3d` 丢失 WebGL 时显示可见提示；“重试恢复”不再调 Three 的 `forceContextRestore()`，改为在丢失前抓住 `WEBGL_lose_context` 扩展对象并直接 `restoreContext()`。… | 现役 | 用户「继续分析其余隐患」（接 docs/1073 的 status boot 非阻塞） | 2026-12-07 落地；CDP 真实页面丢失→点按钮→恢复通过；`TestViewerWebGLContextUi` 2/2、定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过 |
@@ -421,6 +422,6 @@
 | [`2026-12-09-易混部位统一摸排.md`](../2026-12-09-易混部位统一摸排.md) | 七类易干扰部位（裙装/长发/袖腋肩/肩带/飘带/内外叠穿/面部附件）的定义、机制与检出信号，加 15 个交付 GLB 的跨类权重与薄片分布摸底——清单与量级，不作判词。 | 现役 | 2026-12-09 公开资料检索 + 全量 GLB 启发式扫描 | 12-09 建 |
 | [`2026-12-10-bone-naming.md`](../2026-12-10-bone-naming.md) | 交付层统一用 VRM 1.0 的 camelCase 槽名（hips / leftUpperArm …），编辑层保留 DEF-xxx.L/.R，中间靠一张别名表；Tripo 交付件按别名能 15/15 填满 Unity Humanoid 必填槽，不改一根骨。 | 现役 | 仓内 59 个 GLB 的 joint 名盘点 + 上游 mmd_tools 翻译表（272 条）+ VRM1 fixture | 12-10 建 |
 | [`2026-12-10-chain-bend-v2.md`](../2026-12-10-chain-bend-v2.md) | 旧流程把 15° 姿势当 45° 档的基线，45° 读数系统性少算 15°；改成一档一进程、零姿势基线后，4 件仍 15° 破线，6 轮扩散只削尖峰不抹结构。 | 现役 | 自测（shots_compare v2 + 15 个交付 GLB） | 12-10 建 |
-| **合计** | 409 篇 | 现役 255 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=409 -->
+| **合计** | 410 篇 | 现役 256 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=410 -->
 <!-- /auto -->
