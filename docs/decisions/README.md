@@ -33,7 +33,8 @@
 | [`ADR-008`](ADR-008-autorig-skippable.md) | 已定（2026-12-06）：本仓「静态 OBJ → 拆件 → 绑定」这条线不再消费自动绑骨产物 | 自动绑骨插件（rigify / Tripo `*_sym_animated.blend`）可以从这条流水线里跳过 | `bind_flow.py` 新增可选段 `--defrig "L=袖件,R=袖件"`；`_rigcheck/defrig_build.py` 进工具表；丛雨私服已按此重绑 |
 | [`ADR-009`](ADR-009-无骨架优先与权重降级.md) | 已定（2026-12-08，用户定调）：Tripo 网页绑骨与 autorig（heat）权重降为备选；无骨架件按本 ADR 的确定性路线处理 | 无骨架优先：weld 归一口径 + 确定性权重为主，heat / Tripo 绑骨降为备选 | S1 体检入口（新增 weld 归一读数）、`partsplit`（补无骨架分支）、`bind_flow`/`weight_rebind`（heat 不再默认主路径）、`.agents/skills/3d-asset-pipeline`（阶段命令）、`docs/1145`（碎件判据前置换算） |
 | [`ADR-010`](ADR-010-交付物定为VRM.md) | 已定（2026-12-10，用户定调）：「记录交付物为 vrm」——对外交付件统一为 `.vrm`，方向按 VRChat 链（Tripo 绑骨 → 人形骨架 → 权重转移 → 骨链 → VRM → 引擎）走 | 交付物定为 VRM（1.0 容器 + 标准骨名），GLB 降为中间件 | 交付腿扩展名（`.glb` → `.vrm`）、`vrm_inject`（由「可选加扩展」升为交付必经步）、`rig_names`（补 VRM 族与手指/spine/chest/neck/shoulder）、台账与指针的扩展名统计、`docs/002` §九 格式三腿 |
-<!-- src: docs/decisions/ADR-*.md=10 -->
+| [`ADR-011`](ADR-011-UV岛定义以glb_uv_peek共享UV顶点为准.md) | 已定（2026-12-11，用户定调：把 R53-F2 定死）：viewer 的 200 岛闸门与 UV 检查页只认 `glb_uv_peek.uv_islands`；2D 图必须按同一连通规则着色，截断时只报「可见子集」 | UV 岛 = 三角形经共享 UV 顶点（世界位置与 UV 都量化到 1e-5 后相同）连通的并查集；整件数只认 `glb_uv_peek.uv_islands`，2D 图不再另立一套岛定义 | `_rigcheck/glb_uv_peek.py`（口径真源）、`_rigcheck/defect_viewer/js/uv_islands.js`（前端并查集改为顶点连通）、UV 检查页 2D 注记/截断提示、R53-F2、`docs/1197` 等引用 `uv_islands` 的读数；`uv_peek.uv_islands_welded` 仍只服务 S3/S4a 跨版选版，不进入 viewer 闸门 |
+<!-- src: docs/decisions/ADR-*.md=11 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
