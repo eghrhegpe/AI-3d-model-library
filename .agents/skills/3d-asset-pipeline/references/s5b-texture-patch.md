@@ -12,6 +12,9 @@ python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
 ```
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
+> **口径（ADR-011，2026-12-11 定死）**：viewer / UV 检查页的 200 岛闸门读 `glb_uv_peek.uv_islands`
+> （共享 UV 顶点并查集，整件 GLB 读数）；`uv_peek.uv_islands_welded` 是 S3/S4a 跨版选版的 0.1mm 焊后口径，
+> 两者不互比、不互相替代。2D 图按同一连通规则着色；`uvmesh` 截断时只报「2D 可见子集」并并列整件读数。
 白模若 UV=0（如 Tripo P2 私服四版），贴图需走重贴流程，权威对照只对照拓扑不对照贴图（docs/714）。
 
 **闸门只管「采样型取色」，为什么？**（why 层 → [tutorial-texture-routes](tutorial-texture-routes.md) §三 UV 三问）：
