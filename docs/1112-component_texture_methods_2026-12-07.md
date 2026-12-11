@@ -509,7 +509,7 @@ bake 每个三角形都把整张 `512×512` 布尔掩膜填一遍：4,554 三角
 | 文件 | 作用 |
 |---|---|
 | `_rigcheck/piece_texture.py` | CLI：`shells / export / pack / bake / render / verify` |
-| `_rigcheck/_bpy_piece.py` | bpy 后端：`probe / pack / render`（Standard 视图、自动 ortho） |
+| `_rigcheck/bpy_piece.py` | bpy 后端：`probe / pack / render`（Standard 视图、自动 ortho） |
 | `_rigcheck/tests/test_piece_snapshot.py` | 现状快照断言（19 项，含 65 壳、28,089 簇、脸件 2,565 面、填充 64.4%、眼壳 bbox） |
 
 ### 19.2 逐条修补对照
