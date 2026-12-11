@@ -107,7 +107,7 @@ amplitude = a + b·clip(brow_drop,±.6) + c·(aspect−.5) + d·gauss(v/H;−.22
 实测这条链的代价：apron 处 dome 已到 **0.122**，即峰值 0.45mm 的位移台阶被夹断在 chart 边缘。
 若我们的头模 UV 岛比它细，这个台阶会落在更靠近睑缘的位置——**这是移植时要盯的量，不是"眉骨 0%"**。
 
-![先验实测四联图](../.work/probes/lid_prior_probe.png)
+*（四联图：amplitude 面 / dome 与 apron 截断 / aspect 灵敏度 / 边界曲率；位图不进账仓，随交付附件给）*
 
 ### 6.3 Blender 边界是真成本，但他们的入口是诚实的
 
