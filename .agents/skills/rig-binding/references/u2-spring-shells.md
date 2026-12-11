@@ -117,6 +117,26 @@ blender -b --factory-startup -P _rigcheck/anim_cycle_test.py -- <blend> out.json
 
 我们现况：6–8 链 × 3 节、无体积、`SKIRT_COL=0`（裙-腿碰撞关闭）——缺的正是第 1 条。
 
+
+## 碰撞体为什么不是万能钮（实测 + 权威对照）
+
+`rebuild-lian --skirt-collider --skirt-collider-r 0.055` 重建后跑同一条 55° 循环，读数与无碰撞**一模一样**：
+
+| | 无碰撞 | r=0.055 |
+|---|---|---|
+| rigid 沾污 / 峰值点 | 65.0% / 472 | 65.0% / 472 |
+| spring 沾污 / 峰值点 | 72.5% / 477 | 72.5% / 477 |
+
+原因：大腿面半径实测 p50 = 54（右）/66（左）mm、近裙段 p95 = 106–135mm。r=55mm 的胶囊**埋在腿肉里**，
+挡不住陷到外层的那 8.5mm。而一旦真碰到（squat.mid 屈膝 90°），motion 直接把裙推开：胶后闸报 `squat.mid sag=82.0mm`（阈值 8.0）FAIL。
+
+**窗口不存在**：埋着不动 ↔ 一碰就飞，中间没有甜区。权威做法也不是"开碰撞就完事"：
+- MagicaSoft 官方裙指南（BoneCloth/MeshCloth）：碰撞体只是第 1 步，防穿还靠 **Penetration（Surface/Collider）限制穿透深度**、`Keep shape` 限制粒子偏离原形；
+- VRM 1.0 `VRMSpringBoneJoint` 只有 stiffness / dragForce / gravityPower / hitRadius + ColliderGroup，**没有** penetration limit、没有 keep shape、没有质量；
+- MMD 靠刚体+关节+非冲突组（足与裙设成非冲突则裙根本不动；突穿用"阻止刚体"）。
+
+结论：在 VRM 弹簧骨这层，裙穿模**修不掉**，只能选择"埋着不管（报 KNOWN）"或"抬高到引擎侧/MMD 侧布料"。别在这条路上继续加碰撞体。
+
 ## 读数基线（莲，交付件）
 
 - 裙静止垂落 7.7mm、发 32.6mm；风峰 gust p99 31.7mm；惯性 lag max 42.1mm
