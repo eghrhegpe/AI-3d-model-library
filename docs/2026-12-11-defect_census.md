@@ -679,3 +679,36 @@ check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
 > **并发事实**：另一会话在本轮期间提交了 `0039ea0`（把我 9 个死兜底文件 + `run.py` 原子写一并吞进他的 commit）、
 > `461f661`（`anim_cycle_test`），并在我提交前后新增 `pmx_skirt_probe.py` / `torso_densify.py`。
 > 本轮所有结论都带 HEAD + 时刻；提交一律按显式路径。
+
+## 十七、外部校准：这些做法站得住吗（2026-12-11 23:4x 联网核对）
+
+把本轮的决定逐条拿去和公开文档对，**分三档而不是一律"权威"**：
+
+| 本轮做法 | 外部对照 | 档 |
+|---|---|---|
+| `selftest` 分母恒为全部、跳过单列 | pytest 六档退出码里 `5 = no tests collected`（空跑不算通过）；pytest 在**全部跳过时也返回 0**，所以"看 rc=0 就当过了"本身不成立 | **A** |
+| 只罚新增 / 存量冻结名单 | golangci-lint FAQ 原话：「不修存量，只禁新增」；SonarQube Clean as You Code 的 quality gate 只看新代码 | **A** |
+| 冻结名单里已消失的条目要点名删除 | ESLint bulk suppressions：残留抑制会报错并要 `--prune-suppressions`；`reportUnusedDisableDirectives` 同旨 | **A** |
+| 读数里不留仓内绝对路径 | LLVM：「build outputs **must not** contain absolute paths」；reproducible-builds 的 `BUILD_PATH_PREFIX_MAP`；ESP-IDF 用 `-fprefix-map` 统一替换 | **A** |
+| 缓存键必须含"判据版本" | Bazel action key 由 command / flags / **toolchain** 一起算；工具链不进 key ⇒ 同一源码 key 分裂 | **A** |
+| git hook 里剥 `GIT_*` | `githooks(5)`：hook 里要操作别的仓就得清这些变量；实用写法 `unset $(git rev-parse --local-env-vars)` | **A** |
+| 裸 `except` 一律不放过 | PEP 8 原话：裸 `except` 会吞 `SystemExit` / `KeyboardInterrupt`；flake8-bugbear `B036` 专盯「吞了 BaseException 又不 re-raise」 | **A** |
+| `SystemExit("原因")` 改成 stderr + `SystemExit(2)` | Python 文档：非 int 参数「打印对象值，退出码为 1」——**字符串退出码必然塌成 1**，正是本轮要拆开的那条 | **A** |
+| 原子写（同目录 + 唯一临时名 + replace） | `atomicwrites`：临时文件放**同目录**以保证同一文件系统，再原子改名；`os.replace` 自 3.3 起是跨平台原子替换件 | **B**（做法一致，但见下「要补的边界」） |
+| `(d.get(k) or {})` 代替 `get(k, {})` | 无外部标准，纯 `dict.get` 语义推论（默认值只在键**缺失**时生效，键在值为 `None` 时照样返回 `None`） | 推论 |
+| `2 = 没判成` | **没有权威能背书这个具体含义**。业界对 2 是分裂的：pytest `2 = 被中断`、`3 = 内部错误`；ruff/ESLint `2 = 工具自身异常`；grep `2 = 出错`；bash `2 = 用法错`。能被外部支持的只有「1 之外的失败要单独分档」这一层 | **B** |
+| 不用 `sysexits.h` 的 64/70 | 有据：Python 文档称这类约定「generally underdeveloped」；OpenBSD 的 man 直接写「Do not use them」 | **A**（"不用"是对的） |
+| 语义判据走 AST（`def-drift` 只认 `Module.body` 直接子节点） | flake8 / pyflakes / pylint 都建在 AST 上；「正则能匹配字面、不能判断结构」 | **A** |
+| 横幅 digest 前缀、台账 `runner`/`entry` 词表、"临时脚本"按命名判 | **无外部对照**——纯本项目治理约定。能自证的只有「同一条约定在全仓一致 + 有测试钉住」 | **C** |
+
+### 17.1 三处需要收敛的地方（结论不变，但说法要改）
+
+1. **"原子写"要说边界**：同目录临时文件 + `os.replace` 保证的是「读者不会看到半截文件」，**不保证掉电后仍在**——那要 `flush` + `fsync` 目录。§十六 里的表述按这个改口，别让人以为断电也安全。
+2. **`2 = 没判成` 只能算「本项目口径」**：写进 `gate_rc` 时明确说「与 pytest 的 2 不是一回事」，否则谁拿项目脚本当 pytest 会误读。`rc-wording` 那 2 处挂账正是这条的遗留。
+3. **正则 vs AST 别一刀切**：`banner-visible`（找行内词）、`blender-path`（找路径字面量）属**词汇级**判据，正则是对的；只有 `def-drift`、`SystemExit(字符串)` 这种要判"结构"的才必须 AST。本轮两类都做了，但要写清边界，避免后人把词汇级也改成 AST 白忙一场。
+
+### 17.2 自证的极限
+
+A 档能说明「做法与业界一致」，不能说明「本项目落地正确」——后者只有本仓的测试与读数能答：
+`test_selftest_verdict`（三桶）、`test_repo_prefixes`（前缀表）、`test_readout_abs_baseline`（豁免形状）、
+`test_docgen_root_dup`（副本闸）、`test_gate_rc`（rc 单源）。五个文件加起来 34 项断言。
