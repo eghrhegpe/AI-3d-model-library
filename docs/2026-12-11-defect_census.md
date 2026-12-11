@@ -1,0 +1,158 @@
+# 工程缺陷登记：闸门自己没跑成，是最贵的一类红（2026-12-11）
+
+> 一句话：**这个仓不缺判据，缺的是「判据有没有真的跑成」这一层**——两条闸门在 HEAD 上一个直接崩、一个红 16 条，而三处对外数字（README / 016 自动计数 / 实测）互相对不上。
+> 服役：现役
+> 来源：2026-12-11 16:20–17:10 全仓实测（主仓 `595b62e` / 工具仓 `73421e8`），不是文档转述
+> 状态：D-01~D-03 已修（工作树，未提交）；D-04 起按序待办
+
+## 一、快照与口径（17:06 快照，主仓 `595b62e` / 工具仓 `73421e8`）
+
+先钉锚。同一棵树在 70 分钟里被我数到四次不同值：**1124（16:22）→ 1127（16:44）→ 1129（17:06）→ 1133（17:29）**。
+所以下面每个数字都带取法；**不带 HEAD 的「脚本 N 个」第二天就是错的**，本文各节因此各自标时刻，不做互相引用。
+
+| 量 | 值 | 取法 |
+|---|---|---|
+| 顶层 `.py` | **1129 个 / 216,101 行** | `ls _rigcheck/*.py`；行数逐文件 `splitlines()` |
+| 编排台账 | **397 条** | `rigcheck_tools.TOOLS` |
+| 未收编 | **434 个（38.4%）** | `toollint/tools-registry` |
+| 坏 entry | **36 个**（其中 32 个统一填 `main`） | 同上 |
+| 疑似重复 | **36 个** | 同上 |
+| 测试件 | **319 件 / 1,706 个 `test_` 方法** | 根级 `test_*.py` |
+| `core/` 包 | 27 文件 / 2,655 行 = **1.2%** | `find core -name "*.py"` |
+| `run.py` | 6,447 行 / 97 子命令 / `main()` 单函数 1,055 行 | `add_parser(` 计数 + AST |
+| docs | 431 篇 / 41 MB | `ls docs`；`du -sh` |
+| git 仓 | **6 个** + 3 个 upstream 克隆 | `find -maxdepth 4 -name .git` |
+| 命令行约定 | 446 处摸 `sys.argv`，只 231 个用 `argparse` | 行首匹配 |
+
+## 二、P0：本次已修
+
+### D-01 台账一条 `runner: "data"` 让 toollint 崩在最后一步
+
+- **症状**：`toollint` 打印完全部检查行后抛 `ValueError: 未知 runner 'data'`，退出码是 traceback，读起来像「有违规」，实际是「没跑成」。
+- **根因**：`pose_golden` 指向 `fixtures/pose/golden_lian.json`（纯数据基准，只有 `digest` 有用），但 `rigcheck_tools.ALIASES` 没有 `data` 键；`runner_kind()` 按设计 raise，而 `check_blender_dep()` 没接。
+- **修法**：`ALIASES` 增加 `"data": "none"`（语义=run.py 不直接调用），与既有 `blender+python` 别名同一处理路径。
+- **验证**：`python3 _rigcheck/toollint.py; echo $?` → `rc=1`，末行 `toollint：FAIL`（判词），`toollint/blender-dep：台账宿主声明分叉 0`。
+
+### D-02 「未知 runner」应当 rc=2 拒判，不是 traceback
+
+- **判据来源**：`CheckUnavailable` 的既有注释——「检查器自己没跑成必须 rc=2，不能是 0」。
+- **修法**：`check_blender_dep()` 内捕获 `ValueError` → 抛 `CheckUnavailable`（点名是哪条台账），`run()` 已有分支把它翻成 `rc=2 + 拒绝判合格`。
+- **验证**（注入式，不改文件）：临时往 `TOOLS` 塞一条 `runner="zzz"`，`check_blender_dep` 抛 `CheckUnavailable`，消息含台账名与合法词表。
+- **回归**：`test_tool_registry.py` / `test_tools_api.py` / `test_toollint_test_exit.py` 均 rc=0。
+
+### D-03 docs_lint 16 条 → 0 条
+
+| 组 | 条数 | 处置 |
+|---|---|---|
+| 编号 `1071` 撞号 | 1 | 无资产依赖的 `1071-viewer_force_refresh_nonblocking_2026-12-06.md` 改号 `1084`，H1 + INDEX + 5 处裸引用同步 |
+| 裸编号 `1071` 歧义 | 4 | 全部落在 `2026-12-08-viewer_hub.md`，改 `1084` |
+| `.work` 临时读数死指针 | 10 | 逐行自陈（`读数已转述；.work 是临时区，按 docs/219 料不进库`）——原文读数已随 `.work` 清理，无法改指活件 |
+| `reports/mouth_chart_diag.json` | 1 | 该行另有一枚 reports 指针，改用**点名式集合自陈**（两枚都点名） |
+
+- **验证**：`python3 _rigcheck/docs_lint.py .` → `docs-lint：0 个问题 / 3 条提醒`，`rc=0`。
+
+> 改号不是「改个数字」：`docs/1072`、`1073`、`1076` 里 5 处 `docs/1071` 指的是 **viewer** 那篇，不同步就会静默指到骨骼那篇——**撞号的红，靠是把引用一起改掉才消，光改名会把它变成不报错的错**。
+
+### D-04 台账 `entry` 只能填真子命令：词表收成一个实现 + 单测兜写入端
+
+**症状**：36 条 entry 不是子命令（30 个 `main`、2 个 `-`、2 个 `none`、1 个 `inside-parity`、1 个 `run`）。下游（`code_index` / `script_inventory` / `refgraph`）据此判断「这个脚本有没有入口」，于是它们读到一个**看起来有、实际不存在**的子命令。
+
+**根因不是数据，是两份判据**：
+- `toollint` 用 `re.findall(r'add_parser\(\s*"([A-Za-z0-9_]+)"')` —— **不认连字符**
+- `run.py` 的 skillxref 用 `re.findall(r'sub\.add_parser\("([a-z][a-z0-9_-]*)"')` —— **不认 `add_parser` 前不是 `sub.` 的写法**
+
+两份都错得不一样。实测代价：`rebuild-lian`、`coverage-lian` 是**真子命令**，前者被 toollint 当成不存在，后者连名字都查不到。
+
+**修法（三层）**：
+1. 新 `subcommands.py`：读 `run.py` 的 **AST**（不是文本正则）建表——`x = *.add_parser("名")` 绑变量、`x.set_defaults(func=cmd_y)` 绑处理函数，逐函数按 `(lineno, col_offset)` 走（第一版用全局表，`g`/`s`/`b` 这些变量名复用把 98 个子命令撞成 86 个）。手写分派的 `raw` 显式补进 `SPAWN`。
+2. 两个消费方改同一实现：`toollint.check_tools_registry()` 与 `run.py` skillxref 都调 `subcommands.names()` / `check()`。`check()` 只认三种值：**专用子命令名 / `raw` / `None`**（`raw` = 无专用子命令但 `run.py raw <键>` 能直跑；`None` = run.py 不直接调）。
+3. **写入端**：`test_subcommands.py` 把「台账 400 条 entry 全部通过 `check()`」和「`raw` 只挂在 python/blender_* 的 runner 上」写成断言。手改 `rigcheck_tools.py` 写个 `"main"`，跑一次 `selftest --only subcommands` 就红，不用等 toollint 那 40 秒。
+
+**数据校正（36 条）**：能唯一派生到专用子命令的写子命令名（`part_retarget → retarget`、`coverage_lian → coverage-lian`）；其余可直跑的 32 条写 `raw`；4 条 lib/none（`pose_golden` / `weight_ops` / `joint_prior` / `hair_arc`）写 `None`。
+
+**验证**：`toollint/tools-registry：坏entry 0`；`test_subcommands.py` 18/18；`test_tool_registry` / `test_tools_api` / `test_code_index` / `test_refgraph_liveness` 全 rc=0。
+
+> 这条修的时候正在被验证：改到一半，另一个会话又新加了 `axis_guard` / `test_axis_guard` / `coverage_lian` 三条 `main`。**同一个错误在 20 分钟里复现了 3 次**——所以修的不是那 36 条数据，是那条允许写 `main` 的路。
+
+
+## 三、P1：待办（每条给复现）
+
+| ID | 现象 | 复现 | 现在退出码 |
+|---|---|---|---|
+| D-05 | 422 个脚本未收编，其中 33 个疑似重复 | `toollint/tools-registry` 行 | 1 |
+| D-06 | README 写 `120+ 脚本`，016 自动计数 1124，实测 1129 | `head -1 _rigcheck/README.md`；`grep auto:tool-count docs/016-*.md` | — |
+| D-07 | `_rigcheck/tests/` 10 个文件无人执行（含 12 KB `test_gate_regression.py`） | `grep -rn '"tests"' _rigcheck/run.py`（无命中） | — |
+| D-08 | `run.py` 97 子命令里 86 个不在 `docs/001`；`main()` 1,055 行 | 子命令名与 001 全文求差 | — |
+| D-09 | 1129 个文件平铺，唯一包 `core/` 占 1.2%；446 处手摸 `sys.argv` | 见上表取法 | — |
+| D-14 | ~~`coverage-lian` 宿主声明分叉~~ → **误判，已撤销**（详见 D-14′） | 见下 |
+
+### D-14′：一次「读一遍 import 就下结论」的自我否证（2026-12-11 17:5x）
+
+我先前记的 D-14 是：`cmd_coverage_lian` 用 `sys.executable` 起一个 `import bpy` 的脚本，所以「当下必
+`ModuleNotFoundError`」。**这个判断是错的**，错在我只 grep 到 `import bpy` 就推行为。
+
+真实现场：`coverage_lian.py` 是**双模**——
+- 外层（普通 python）：读 `asset.json`、起子进程、出表；
+- 内层（`blender -b --factory-startup -P <本文件> -- <blend> --facts`）：`main()` 在 argparse **之前**
+  拦 `--facts`，只有这条分支才 `import bpy`。
+
+所以 `runner="py"` 是对的，`sys.executable` 也是对的。错的只有判据：`toollint` 拿「文件碰不碰 bpy」
+和「runner 是不是 blender_*」硬比，**双模脚本在这条判据下必然被误报**。
+
+修法（不是加白名单）：`toollint._self_spawns_blender()`，AST 找一处 func 链以 `subprocess.` 起头、
+实参里同时有 `-P` 常量与 `__file__` 引用的调用。三件齐才算双模，缺一件照样报分叉。
+`test_toollint_dual_host.py` 6 项：三件齐 / 无 spawn / 无 `-P` / `-P` 传别人文件 / 真件 / 整树名单，
+其中「无 spawn 仍判分叉」是防止这条例外退化成豁免名单的负向用例。
+
+| 闸门 | 结果 |
+|---|---|
+| `toollint` 宿主分叉 | **1 → 0**（`import bpy 未进台账 227` 只报数，原样） |
+| `test_toollint_dual_host` | 6/6 |
+| 全闸红项 | 13 → 12 |
+
+**这条比它原本要抓的 bug 更值钱**：`import bpy` 只证明「某条分支会用到 bpy」，不证明「入口就要 bpy」。
+把静态可观测的东西（有一行 import）当成行为结论（跑起来会炸），和 README 写「120+ 脚本」是同一类错——
+**都是拿旧快照当现状**。
+
+
+## 四、P2：卫生
+
+| ID | 现象 | 证据 |
+|---|---|---|
+| D-10 | 主仓根躺着 0 字节的 `0` 和 1,007 字节的 `--mm`（`> --mm` 手滑产物），白名单 `.gitignore` 让它们连 `git status` 都不出现 | `ls -la 0 --mm` |
+| D-11 | pre-commit 默认是提示器：`TEST_GATE`/`INVENTORY_GATE` 默认 0，放行只需 `SKIP_PRECOMMIT=1`；已有 3 条绕过记录 | `_rigcheck/hooks/pre-commit`；`precommit_skips.log` |
+| D-12 | 6 个 git 仓三层嵌套（主仓 > `_rigcheck` > `reports`），另有 3 个 upstream 克隆无 `.gitmodules` 无版本锁定 | `find -maxdepth 4 -name .git` |
+| D-13 | `ACTIVE.md`（37 KB）当活性状态文件放在仓库根 | `ls -l ACTIVE.md` |
+
+## 五、复现总表
+
+```sh
+python3 _rigcheck/toollint.py; echo $?          # 期望：判词 rc=1（有红）或 rc=2（拒判），不许 traceback
+python3 _rigcheck/docs_lint.py .; echo $?       # 期望：0 个问题 rc=0
+python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
+```
+
+## 六、已知边界（不修的理由）
+
+- **存量未收编 31 个不动**：docs/218 定的是「只罚增量不罚存量，冻结即止损」，一次清完会把当轮的判据网一起动掉。
+- **1129 → 目标 ~300 的收敛是独立工程**：要按 6 个域（gate / probe / anim / uv / bind / viewer）搬包并留兼容壳，不能混在修闸门这一轮里做。
+- **本登记只覆盖「能机器复现」的缺陷**：判据本身对不对（阈值、分档、容差）不在本表范围。
+
+## 七、本次收口（2026-12-11 18:0x，工具仓 `90efb82`）
+
+| 闸门 | 命令 | 结果 |
+|---|---|---|
+| toollint | `python3 _rigcheck/toollint.py` | **rc=1，末行 `toollint：FAIL`，12 条红，无 traceback**（D-01/D-02/D-04/D-14′ 消除：`坏entry 0`、`宿主声明分叉 0`） |
+| docs_lint | `python3 _rigcheck/docs_lint.py .` | **rc=0，`0 个问题 / 3 条提醒`** |
+| 生成块 | `python3 _rigcheck/run.py table --check` | **0 个过期** |
+| 建立新表 | `python3 _rigcheck/subcommands.py` | **98 条子命令 + `raw`**，`bad_entry` 从 36 → 0 |
+| 定向回归 | `test_subcommands`(18) / `test_toollint_dual_host`(6) / `test_tool_registry` / `test_tools_api`(8) / `test_code_index` / `test_refgraph_liveness` / `test_toollint_*` / `test_docs_lint_*` | 全部 rc=0 |
+
+**闸门修好的标志不是变绿，是红项开始说人话**——但「人话」也得复核。这一轮 `坏 entry` 归零后跳出来的
+第一条红（宿主分叉）看着像真缺陷，追下去是**判据自己太粗**（详见 D-14′），于是下一轮修的是判据。
+**红项从「假数据」到「真缺陷」到「判据误报」，三级都走一遍，才算把一条闸门调通。**
+
+
+> **并发现场**：这两小时里工具仓 HEAD 走了 `73421e8 → 242b981 → 269f07a → 9f5f180`，主仓 `595b62e → 10f8dad → 5f11ff1`；根级脚本 1124 → 1133。改号那一笔只被提交了一半——文件名进了 HEAD，H1 还是 `# 1071`，因为另一个进程在 `git mv` 与改 H1 之间提交。同一时间里，`main` 这个假 entry 又在新加的 3 个脚本上复现了一遍。**这两个现象都指向同一条纪律：状态类结论必须带 HEAD 与时刻，否则它只是某一秒的截图。**
+
+

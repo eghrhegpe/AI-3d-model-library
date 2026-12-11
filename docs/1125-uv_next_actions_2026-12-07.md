@@ -89,7 +89,7 @@
 - 测试设计混杂（必须写死）：参考图是**整脸 320×240 裁片**，不是逐件 eyeL/eyeR/mouth 图；`part_names` 只有 `['baked']`，没有逐壳语义。Tripo 只能把整脸往整模上做全局投影，眼球壳采到周围肤色是可预期结果。**这张图不能证明“Tripo 不会画五官”**，只能证明“T3 无部件标签/无部件参考的生产条件不适用”。
 - 语义读数：同机位 1024² 渲染，眼部蓝紫虹膜像素 **16.0% → 0.0%**，暗部 **25.9% → 6.4%**；眼部 ΔE76 均值 **30.9**（p95 68.4）、嘴 **20.9**、眉 **18.0**（阈值 8）。眼球壳无虹膜/高光，嘴壳成肤块。
 - 结论：W0 记为 **「不适用（输入形态不适配）」**，不是“Tripo 能力判决”。Tripo face_close **不得进入 B1/B2/Tripo 三路评分**；`b1_v2_features.obj` 不再重复投。公平测需 per-part reference + per-shell `part_names`；T3 生产没有这种输入，故不追加积分。若要用 Tripo，合理路线是**最小 head_crop 整头 2K → 按稳定键拆回 12 壳**（另立 W0b）；整头/整发有全局上下文，可能出结果，但拆壳后仍要复核接缝与 texel。
-- 证据：`_rigcheck/.work/trials/t3_w0/w0_tripo_face_close_result.json`；对照图 `w0_b1_vs_tripo_1024.png`、`w0_eye_zoom_b1_vs_tripo.png`。
+- 证据：`_rigcheck/.work/trials/t3_w0/w0_tripo_face_close_result.json`；对照图 `w0_b1_vs_tripo_1024.png`、`w0_eye_zoom_b1_vs_tripo.png`。（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 
 **W0b 前置（2026-12-08，0 积分 dry-run）**
 - `shell_key.py` 已落地：质心主键（全局 bbox 对角线 2%）、面数容错（±10% 或 ±5 面）、bbox 重叠兜底；输出 pairs/merged/split/unmatched。
@@ -106,7 +106,7 @@
 - 余额 5970→5960，扣 10。
 - 同尺：Tripo 正头（−10°）虹膜 **56/44 px**，B1 v3 **37/31 px**；眼中心距 292.7 vs 295.0；眼线高差 1.4 vs 0.6。旧 54/43 是 +10° 偏头读数，不能作正头证据；**B1 v3 也已重渲正前方，不再用 v2 的平移图。**
 - 视觉：完整头上下文下 Tripo **能画出皮肤/眉/紫瞳/嘴/发**，证明 W0 的 12 散件失败不是“不会画五官”；但左眼虹膜明显过大（+68.8%），右眼 +10.3%，嘴是一条淡线，2048 图集有重复/接缝。**判定：五官先验有效，但不采纳为 T3 贴图；B1 v2 仍是生产中轴，Tripo 只作整体脸部参考/回退，不再追加积分。**
-- 证据：`_rigcheck/.work/trials/t3_w0b/out/w0b_result.json`；`w0b_original_vs_tripo.png`、`w0b_b1_vs_tripo_1024.png`、`w0b_eye_zoom_b1_vs_tripo.png`。
+- 证据：`_rigcheck/.work/trials/t3_w0b/out/w0b_result.json`；`w0b_original_vs_tripo.png`、`w0b_b1_vs_tripo_1024.png`、`w0b_eye_zoom_b1_vs_tripo.png`。（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 
 **W0b UV 75.4% 复测（2026-12-08，10 积分）**
 - 用户克隆 `head_crop_w0b_副本` project `05372500-ecb0-4f9a-8d4f-70e9a3d3b760`，智能 UV operator `9862622a-4b68-4bbb-9182-651ad8781042`，页面 UV 利用率 **75.4%**；FBX 仍 9,429 顶点 / 9,876 面 / `o head_part`。
@@ -236,7 +236,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 **嘴壳调参实测（xatlas 0.0.11）**：`normal_seam_weight` 4 / 50 / 1000 三档输出完全相同（补算法线后也不变），在本机不能作为优先项；`max_cost=1.5` 能消掉嘴壳 overlap，但 **嘴壳 chart 数 16→17**、总 overlap 5→6、cover 63.97→65.59；`max_cost=1.3` 也消嘴壳但总 overlap 11；`1.0` 嘴壳 overlap 回来。结论：**max_cost=1.5 不划算**——它没有减少嘴壳破碎，只是把 overlap 挪到别处。默认保留嘴壳 overlap；只有嘴壳 ΔE >8 且新增 overlap 不可见时，才考虑两阶段 per-shell（尚未实现）。
 
-**嘴壳 16 chart 边界诊断（本轮）**：272 tri / 16 chart，平均 17 tri；3D 边界 70 条，其中 **65 条二面角 ≥30°、59 条 ≥45°**，边界主要落在嘴唇上下缘/内唇折线，不是随机散布。只有 3 个小 chart（1/4/6 tri，合计 11 tri）像残片/端盖。结论：**16 chart 大部分由几何折线支撑，ΔE 检查有意义**；不要把它当“随机切碎”直接否掉。可视化：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`；读数 `mouth_chart_diag.json`。（该件已清理，本结论已转述，料不进库）
+**嘴壳 16 chart 边界诊断（本轮）**：272 tri / 16 chart，平均 17 tri；3D 边界 70 条，其中 **65 条二面角 ≥30°、59 条 ≥45°**，边界主要落在嘴唇上下缘/内唇折线，不是随机散布。只有 3 个小 chart（1/4/6 tri，合计 11 tri）像残片/端盖。结论：**16 chart 大部分由几何折线支撑，ΔE 检查有意义**；不要把它当“随机切碎”直接否掉。可视化：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`；读数 `mouth_chart_diag.json`。（`mouth_16charts_3d.png`、`mouth_chart_diag.json` 均已清理，本结论已转述，料不进库）
 
 **法线 seam 只读检查**：`atlas_generate()` 默认 `normals=None`，MeshDecl 无 `vertex_normal_data`；嘴壳几何 sharp edge ≥30° 有 **138/429** 条、≥45° 有 87 条，但这些折线没有作为 normal seam 传入。补算平滑顶点法线后再跑仍是 16 chart（无跨法线 seam 事件），因此 `normalSeamWeight` 没有可惩罚对象，`maxCost` 只能盲目切。**NS 与全局 maxCost 两条调参路径对嘴壳关闭**；要特征引导只能输入侧在折线处拆顶点/给分裂法线，否则接受当前 16 chart + ΔE。
 
@@ -302,8 +302,8 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 第二资产读数：本文 §一；源件 `.work/unicorn_bind_4k_2026-12-07/uni_body_m.obj` 未改
 - B1 底料：`_rigcheck/.work/trials/t3_features/features_weld_packed.obj`（30 岛 / 48.6%）；来源 `T3_face_atlas/features_only.obj`
-- B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`）
-- B1 12 件标定：`_rigcheck/.work/trials/t3_features/b1_parts12.json`（12 个 src 框 + cell；胸针/碎片排除）
+- B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`）（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
+- B1 12 件标定：`_rigcheck/.work/trials/t3_features/b1_parts12.json`（12 个 src 框 + cell；胸针/碎片排除）（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - B1 图集/网格/验收图：`b1_atlas.png`、`b1_features.obj`、`b1_on_skin_1024.png`、`b1_metrics.json`（均在 `_rigcheck/.work/trials/t3_features/`；v1=13壳）
 - B1 v2 产物：`b1_features_clean.obj`（459面/12壳）、`b1_v2_features.obj`（751 tri/12壳）、`b1_v2_atlas.png`、`b1_v2_render_1024.png`、`b1_metrics_v2.json`
 - B1 验收拼板：`_rigcheck/reports/visual_proof/group_color_私服/b1_12parts_1024.png`（该件已清理，本结论已转述，料不进库）
@@ -312,12 +312,12 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 目视：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_pack_default_vs_brute.png`（该件已清理，本结论已转述，料不进库）
 - W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`（该件已清理，本结论已转述，料不进库）
 - 嘴壳 16 chart 三视面色图：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`
-- 嘴壳 chart 边界/法线读数：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_chart_diag.json`
-- 嘴壳 ΔE 采样计划（排除 3 小 chart，55 条主边界）：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_delta_e_plan.json`
+- 嘴壳 chart 边界/法线读数：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_chart_diag.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
+- 嘴壳 ΔE 采样计划（排除 3 小 chart，55 条主边界）：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_delta_e_plan.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - B1 代理嘴壳图集/ΔE：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_proxy_b1_atlas_1024.png`、`mouth_delta_e_proxy_b1_1024_2p5.json`
 - skirt 可见性：`_rigcheck/reports/visual_proof/group_color_私服/skirt_overlap_front_true.png`、`skirt_checker_close_front.png`（该件已清理，本结论已转述，料不进库）
-- W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`
-- W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`
+- W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
+- W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
 - W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/test_xatlas_pack.py`（4/4）

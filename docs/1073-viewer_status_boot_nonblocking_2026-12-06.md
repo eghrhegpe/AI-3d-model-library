@@ -2,7 +2,7 @@
 
 > 一句话：**没有 `status.json` 时，`/api/status` 立即返回 `status_boot=true` + `status_refreshing=true` 的空壳，后台唯一线程去跑 `run.py status`；前端沿用现有轮询，文件生成后自动重铺资产表**。只有后台启动失败/冷却期才回 503。
 > 服役：现役
-> 来源：用户「持续推进」（接 docs/1071 的 force 非阻塞 / docs/1072 的失败不白清缓存）
+> 来源：用户「持续推进」（接 docs/1084 的 force 非阻塞 / docs/1072 的失败不白清缓存）
 > 状态：2026-12-06 落地；无 status 真实 HTTP 5 次 20.6/1.1/0.8/1.1/0.9ms；`TestStatusRefreshSWR` 11/11、定向 25/25、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
@@ -32,7 +32,7 @@ with _STATUS_LOCK:
       {"generated":"（首次生成中）","assets":[],"status_boot":true,"status_refreshing":true}
       ```
     - 启动失败或失败冷却中：回 503 `status 首次生成失败: …`。
-  - **有旧 status.json + force**：保留 docs/1071 的非阻塞锁路径。
+  - **有旧 status.json + force**：保留 docs/1084 的非阻塞锁路径。
   - **有旧 status.json + 过期**：保留原后台刷新路径。
 - 这份 boot payload 仍走公共字段补齐（`shots_dirs`、`viewer`、`env`、`dirs_error`），前端结构不缺项。
 - 后台线程沿用 `_status_refresh_worker`；成功写文件后下一次普通 `/api/status` 就是正常 assets 列表。

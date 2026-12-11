@@ -1,4 +1,4 @@
-# 1071 · 手动刷新不再被后台 status 锁拖满 120s
+# 1084 · 手动刷新不再被后台 status 锁拖满 120s
 
 > 一句话：**`/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。
 > 服役：现役

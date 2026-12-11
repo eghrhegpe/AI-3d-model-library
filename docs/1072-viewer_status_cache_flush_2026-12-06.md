@@ -2,7 +2,7 @@
 
 > 一句话：**`run.py status` 失败且 `status.json` 没变时，不再调用 `_invalidate_status_derived()`；只有文件签名（mtime_ns/size/inode）真的变了才清 `_DIRS_CACHE` 和 `_INTAKE_CACHE`**。成功刷新、`rc=1` 写出新文件仍照常失效。
 > 服役：现役
-> 来源：用户「端口交互还有优化吗」（接 docs/1071 的 force 非阻塞）
+> 来源：用户「端口交互还有优化吗」（接 docs/1084 的 force 非阻塞）
 > 状态：2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06

@@ -46,7 +46,7 @@
 ## 四、落地物
 
 - 工具转正：`_rigcheck/hair_attr.py`（`--src/--out/--ang`，默认 50°，输出 `parts.json`）。
-- `parts.json`：`.work/unicorn_bind_4k_2026-12-07/parts.json`，含 `hair_ids` 列表、`parts` 逐岛 role/faces/review、`pending_front`。
+- `parts.json`：`.work/unicorn_bind_4k_2026-12-07/parts.json`，含 `hair_ids` 列表、`parts` 逐岛 role/faces/review、`pending_front`。（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - 四视图：`split/islands_4view.png`（红=39758 左手、绿=36101 右手）、`split/island64295_4view.png`（红=64295 颈侧）。
 - 手的两岛在 parts 里应记 `hand`，不进 hair；下一步在 `parts.json` 补 `hand_ids=[39758,36101]`。
 
