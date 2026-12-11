@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
-范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/defect_viewer/js/fetch_json.js`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/defect_viewer/js/fetch_json.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

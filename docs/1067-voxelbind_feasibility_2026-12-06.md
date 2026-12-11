@@ -1095,7 +1095,7 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 千分位（0.7298 vs 0.7316），谁赢会决定 `sym_src_t` 读数（0.6967 与 0.7267 的差别），
 现改为「差 <0.002 视为打平、取小角度」，同一份件两次跑读数不再翻。
 
-判据单测：`_rigcheck/test_shotlib.py`（8 项，纯 numpy，系统 python 直接跑）。
+判据单测：`_rigcheck/tests/test_shotlib.py`（8 项，纯 numpy，系统 python 直接跑）。
 回归：同一 `luhua_coat3.fix.blend` 重跑，`REST_IOU` 0.7009→0.7006、`T_IOU` 0.7318→0.7298
 （逐点采样从 `data.vertices` 换成 evaluated 网格带来的千分位差），判词不变 `FAIL REST_IOU T_IOU`；
 `postbind_suite` 九阶段判词与抽之前一致，`silhouette` 阶段 21.9s→17.0s。
@@ -1180,7 +1180,7 @@ x 兜底优先级、复写守卫）。
 `schema_rev: 1`。仍留给各自 owner：`response.json` 的版本值要拆成数字 rev + 工具名两字段；
 `weights/limits/playback/audit` 要不要出 `verdict` 属于"只报不拦"的设计取舍，需拍板。
 
-判据自测：`python3 _rigcheck/test_readout_audit.py`（8 项：缺版本/版本非数字/自由句 FAIL/NaN）。
+判据自测：`python3 _rigcheck/tests/test_readout_audit.py`（8 项：缺版本/版本非数字/自由句 FAIL/NaN）。
 
 ### 19.2 切袖缝：四条口径，先量再切
 

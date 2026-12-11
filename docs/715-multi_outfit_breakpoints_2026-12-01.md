@@ -52,7 +52,7 @@
 | `rigcheck_util.py` | 新增共享函数 `duplicate_variant_stems(rec)` / `variant_readout_stem(md_dir, rel, duplicate)`，读写两侧共用一套命名规则 |
 | `variant_scan.py` | 逐件读数与 Δ 文件名按共享规则生成；只在跨源重名时加前缀，存量文件名不变 |
 
-### 回归测试（`python _rigcheck\test_ledger_metrics.py -v`）
+### 回归测试（`python _rigcheck\tests\test_ledger_metrics.py -v`）
 
 - `RefMetadataSurgical`：`--ref-view` 一次登记 `tpose` + `sheet`，且不动 `files/bind/geometry/rig/checks`。
 - `OverlayOutfitRef`：服装基准解析、顶层回退、未登记服装返回空、显式 `--ref` 永远优先。

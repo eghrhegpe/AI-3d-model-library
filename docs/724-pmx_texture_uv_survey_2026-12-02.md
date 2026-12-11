@@ -111,7 +111,7 @@ UV 不是贴图本身，而是**把 3D 表面顶点映射到 2D 贴图坐标**�
 ```powershell
 python _rigcheck\pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm模型合集" --tex `
   --json _rigcheck\reports\legacy\pmx_tex_scan_2026-12-02.json
-python _rigcheck\test_pmx_peek.py
+python _rigcheck\tests\test_pmx_peek.py
 # 单个文件明细（材质/贴图/岛/壳）：
 python _rigcheck\pmx_peek.py "x.pmx" --tex
 ```

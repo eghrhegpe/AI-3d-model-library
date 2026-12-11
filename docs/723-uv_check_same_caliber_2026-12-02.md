@@ -71,7 +71,7 @@ rev2 的 `island_inflated` 为抓「混元 v1 1,913 岛 vs 2 壳（956×）」�
 不再报「未焊件」。`docs/139` 的生成块已随 `run.py table --write` 刷新（旧判词里的「1913 岛 vs 2 壳」
 是 rev2 误报的存档形态，引用时按本条读）。
 
-回归测试：`_rigcheck/test_uv_peek.py` 三组合成用例（已焊单壳 300 岛不得误报、真重复顶点
+回归测试：`_rigcheck/tests/test_uv_peek.py` 三组合成用例（已焊单壳 300 岛不得误报、真重复顶点
 2→1 岛判未焊、`map_Ns/map_refl` 计入贴图）；`run.py selftest` 17/17 通过。
 
 ## 五、UV 分析的前 / 中 / 后（AI 回复固定三段）
@@ -108,6 +108,6 @@ rev2 的 `island_inflated` 为抓「混元 v1 1,913 岛 vs 2 壳（956×）」�
 ```powershell
 python _rigcheck\uv_peek.py 千恋万花-常陆茉子\.work\uv_retry\v4\常陆茉子-私服-v4.obj
 python _rigcheck\uv_peek.py 千恋万花-常陆茉子\.work\uv_samecal\priv-v4\私服-v4_welded.obj  # 焊后岛数应同为 629
-python _rigcheck\test_uv_peek.py
+python _rigcheck\tests\test_uv_peek.py
 python _rigcheck\run.py selftest --only uv
 ```

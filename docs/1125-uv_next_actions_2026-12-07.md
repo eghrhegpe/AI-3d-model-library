@@ -17,7 +17,7 @@
 
 复验：9 组输出 OBJ 与旧距离焊版 **逐字节相同**，岛数/面积全部不变（body 119 / 0.6646，hair 64 / 0.6352，hand 4 / 0.4515）。`1069` 指出的「距离焊不是项目口径」这条冲突关闭。
 
-**反例测试**：新增 `_rigcheck/test_weld_remap.py`（4/4 通过），用两组距离 2e-6 / 5e-5、但跨越 round4 量化格边界的顶点证明两种口径真的会给出不同结果：`round4` 判 2 个、`distance` 判 1 个（覆盖用户指出的“中间尺度 0.00005”）。生产工具已改为共用 `weld_remap.round4_remap_obj`，不再把“碰巧等价”当定义。
+**反例测试**：新增 `_rigcheck/tests/test_weld_remap.py`（4/4 通过），用两组距离 2e-6 / 5e-5、但跨越 round4 量化格边界的顶点证明两种口径真的会给出不同结果：`round4` 判 2 个、`distance` 判 1 个（覆盖用户指出的“中间尺度 0.00005”）。生产工具已改为共用 `weld_remap.round4_remap_obj`，不再把“碰巧等价”当定义。
 
 ### 2. 第二资产：独角兽
 
@@ -319,8 +319,8 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
-- W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/test_shell_bbox_match.py`（1/1）
-- W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/test_xatlas_pack.py`（4/4）
+- W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
+- W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
 - 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
 
 ## 九、v3-tex-1.6x：UV 重排与纹理闭环（2026-12-08）
@@ -331,4 +331,4 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - 旧 UV 岛的 L/R 纵向不对称，用 `eyeL` cell 内容整体上移 24 px 抵消（eyeL cell 实际映射显示右眼）；正面 **60/50 @293**，归一 295 为 **60.5/50.4**；eye line **0.2 px**；2048 渲染 **121/100 @585.9**，归一 **60.9/50.4**，eye line 0.4。
 - 图集内容占比 **41.6%**（v3 31.7%，+9.9pp）；cell 分配面积 88.6%。1024 图集即可容纳；2048 为 LANCZOS 上采样，不是新增细节。
 - 仍需注意：虹膜底缘原始平边残留一条暗线（源纹理），不是 cell 截断；cell 间无 1 px padding，接缝未做像素级实测。v4-A 继续冷冻，不作为默认。
-- 产物：`B1_v3tex16_features.obj`、`B1_v3tex16_atlas_1024.png`、`B1_v3tex16_atlas_2048.png`、`B1_v3tex16_on_head_1024.png`、`B1_v3tex16_on_head_2048.png`、`B1_v3tex16_side45_1024.png`、`B1_v3tex16_metrics.json`，均在 `T3_UV_compare/`；工具 `_rigcheck/b1probe/repack.py`，测试 `_rigcheck/test_b1probe_repack.py` 2/2。
+- 产物：`B1_v3tex16_features.obj`、`B1_v3tex16_atlas_1024.png`、`B1_v3tex16_atlas_2048.png`、`B1_v3tex16_on_head_1024.png`、`B1_v3tex16_on_head_2048.png`、`B1_v3tex16_side45_1024.png`、`B1_v3tex16_metrics.json`，均在 `T3_UV_compare/`；工具 `_rigcheck/b1probe/repack.py`，测试 `_rigcheck/tests/test_b1probe_repack.py` 2/2。

@@ -116,7 +116,7 @@ eyelid_R 52v/67f 深度(可靠子集) min -0.59 max 0.41 均 -0.23mm | reliable 
 # 生成/更新 golden（口径有意变更时才更新，并在 docs 记理由）
 python _rigcheck/run.py eyediag --blend <blend> --out <golden.json>
 # 回归
-EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/test_eyediag_snapshot.py
+EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/tests/test_eyediag_snapshot.py
 ```
 
 容差写死：深度 ±0.5mm、旋转 ±2px（≈0.6mm）、平移 ±0.1mm、可见变化 ±0.02；**件集合 / 骨架名 / 判词必须逐字相同**，变了就是结构变了。
@@ -127,7 +127,7 @@ EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/test_eyediag
 所有 diff 数字都建立在"同一输入两次渲染像素相同"上，所以这条先测：
 
 ```bash
-EYEDIAG_BLEND=<blend> python _rigcheck/test_eyediag_render.py   # 默认 SKIP，约 2 分钟
+EYEDIAG_BLEND=<blend> python _rigcheck/tests/test_eyediag_render.py   # 默认 SKIP，约 2 分钟
 ```
 
 实测结果（同机、同 Blender 5.2.5）：

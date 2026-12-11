@@ -37,7 +37,7 @@
 
 ## 三、验证
 
-单测：`python3 _rigcheck/test_shot_diff.py` → 37/37；`test_shot_track.py` → 22/22；`test_pixlib.py` → 16/16；`test_shotlib.py` → 25/25。`toollint`：OK（index-coverage 410/410，新增未收编 0）。
+单测：`python3 _rigcheck/tests/test_shot_diff.py` → 37/37；`test_shot_track.py` → 22/22；`test_pixlib.py` → 16/16；`test_shotlib.py` → 25/25。`toollint`：OK（index-coverage 410/410，新增未收编 0）。
 
 真实图上一刀（1024×1024 实拍件，注入 1px×62 竖线）：
 
@@ -65,7 +65,7 @@ VERDICT REPORT（只报变化，好坏由用户判；不进闸门）
 
 ```bash
 cd /home/user/dev/AI-3d-model-library
-python3 _rigcheck/test_pixlib.py && python3 _rigcheck/test_shot_diff.py && python3 _rigcheck/test_shot_track.py
+python3 _rigcheck/tests/test_pixlib.py && python3 _rigcheck/tests/test_shot_diff.py && python3 _rigcheck/tests/test_shot_track.py
 python3 _rigcheck/run.py shotdiff <改前.png> <改后.png> --heatmap /tmp/heat.png
 python3 _rigcheck/run.py shots --blend <blend> --outdir <新目录> --diff-prev <上次目录>
 ```

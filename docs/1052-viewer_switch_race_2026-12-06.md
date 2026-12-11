@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；契约 28/28、定向回归 12 条
 
 日期：2026-12-06
-范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/viewer_contract_check.py`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/viewer_contract_check.py`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

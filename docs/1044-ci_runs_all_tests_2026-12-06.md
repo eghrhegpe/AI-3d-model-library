@@ -1,6 +1,6 @@
 # 82 个测试文件从未在 CI 里跑过：闸门只跑了一个文件（2026-12-06）
 
-> 一句话：CI 的回归步骤一直是 `python main/_rigcheck/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。仓里另有 82 个 `test_*.py`（383 个用例）——它们只在有人手工 `python -m unittest discover` 时才执行。本地 discover 实测 **673 条全过、60 秒**，所以这不是「写了跑不过」，是「写了没人跑」。
+> 一句话：CI 的回归步骤一直是 `python main/_rigcheck/tests/test_regression.py`，而 `test_regression.py` 只跑**它自己模块里**的 290 个用例。仓里另有 82 个 `test_*.py`（383 个用例）——它们只在有人手工 `python -m unittest discover` 时才执行。本地 discover 实测 **673 条全过、60 秒**，所以这不是「写了跑不过」，是「写了没人跑」。
 > 服役：证据
 > 来源：本机实测（`Ran 673 tests ... OK`，60.4s）
 > 状态：已落地
@@ -11,7 +11,7 @@
 
 - `test_regression.py` 的 `__main__` 是 `unittest.main()`，只跑本模块；
 - 文件头注释里写的 `python -m unittest discover -s _rigcheck -p "test_*.py"` 只是**备选跑法**，CI 从没用过；
-- `ci.yml` 的回归步骤写死 `python main/_rigcheck/test_regression.py`。
+- `ci.yml` 的回归步骤写死 `python main/_rigcheck/tests/test_regression.py`。
 
 这条和 P4 的四类假绿是同一族：**闸门看着绿，但它看的范围比「全部测试」小**。
 
@@ -48,7 +48,7 @@
 ## 五、验收
 
 - `python -m unittest discover -s _rigcheck -t _rigcheck -p "test_*.py"` → 673 条 OK（本机）；
-- `python _rigcheck/test_regression.py` → 291 条 OK（新增守卫 1 条）；
+- `python _rigcheck/tests/test_regression.py` → 291 条 OK（新增守卫 1 条）；
 - CI 推上去后按 discover 跑，run 页应显示约 673 条。
 
 ## 六、还没做的
