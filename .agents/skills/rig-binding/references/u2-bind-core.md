@@ -130,7 +130,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 裙子/长壳二级摆动（教程对标 2026-12-09）
 
-> 证据在 [docs/1101](../../../docs/2026-12-09-skirt_chain_tutorial_alignment.md)；本节是操作侧一行指针，数值与判据以 1101 与 `u2-weights` 为准。
+> 证据在 [docs/1101](../../../../docs/2026-12-09-skirt_chain_tutorial_alignment.md)；本节是操作侧一行指针，数值与判据以 1101 与 `u2-weights` 为准。
 
 - B 站「小裙裙绑骨」教程（8 向 × 45° 扇形骨 + 自动权重 + Damped Track）与 `docs/175` 已验的 8×2 扇区插值方案**同骨架不同实现**：教程 = 175 的 Blender 原生工具版，不是新路线。
 - 要二级摆动（裙摆/发梢飘）：**Damped Track 影响系数 0.3–0.5**（默认 1 硬跟）、**每段追下一段成链**、**根部追髋/头骨**——教程猫耳篇（BV1heWT6iEUA）给的参数，对裙子同样适用。
