@@ -107,7 +107,7 @@ amplitude = a + b·clip(brow_drop,±.6) + c·(aspect−.5) + d·gauss(v/H;−.22
 实测这条链的代价：apron 处 dome 已到 **0.122**，即峰值 0.45mm 的位移台阶被夹断在 chart 边缘。
 若我们的头模 UV 岛比它细，这个台阶会落在更靠近睑缘的位置——**这是移植时要盯的量，不是"眉骨 0%"**。
 
-![先验实测四联图](../../.work/probes/lid_prior_probe.png)
+![先验实测四联图](../.work/probes/lid_prior_probe.png)
 
 ### 6.3 Blender 边界是真成本，但他们的入口是诚实的
 
@@ -141,5 +141,9 @@ def test_lazy(self):
 → 被 `_selftest_verdict` 归进 env-miss（今天 145 件的 env-miss 全是 bpy，所以没暴露）
 ```
 
-修法很轻：env-miss 只在「**traceback 顶帧就是 ImportError** 且模块名 ∈ `BLENDER_ONLY`」时成立，
-其余一律算红。否则任何人写一句懒导入，就能把一条真红永久压进"未跑"。
+修法很轻：env-miss 只在「**unittest 没有总结行**（`Ran N tests` / `FAILED (`）」时成立——
+有总结行说明测试真跑了，红了就是红；没有才按缺的模块名分桶（bpy 系 → 0，别的 → 2）。
+
+**已修并提交**（工具仓 `6475194`）：`run._selftest_classify` + `_selftest_ran`，
+`tests/test_selftest_envmiss.py` 六例双向钉（顶层 import bpy 仍 skip、skip 垫片仍 skip、
+懒导入失败算红、懒导入 bpy 失败也算红、`Ran N` 出现即不算未跑、红桶非空 rc 必为 1）。
