@@ -35,3 +35,7 @@ rigcheck-assets/
 rigcheck-binding/
 rigcheck-dist/
 _archive/
+
+# 版本化 hook（ADR-009 §二十.224）：只做转发，实现留在 _rigcheck/hooks/
+!.githooks/
+!.githooks/pre-commit
