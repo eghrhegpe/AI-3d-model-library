@@ -85,7 +85,7 @@
 | R48-2026-12-11-viewer-visual-design | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
 | R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 7 | 7/0/0 | 6/0/0/1 |
 | R50-2026-12-11-viewer-crosspage-consistency | 2026-12-11 | 工具、流程 | 6 | 0/6/0 | 2/1/2/1 |
-| R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 4 | 4/0/0 | 4/0/0/0 |
+| R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -197,7 +197,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 326 | 58 |
+| 工具 | 327 | 58 |
 | 流程 | 35 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
