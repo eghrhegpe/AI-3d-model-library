@@ -586,3 +586,96 @@ print(f"selftest：{ran - len(bad)}/{ran} 通过")
 TIMEOUT 8 个是 20s 预算给的（`test_view_selfcheck` 单跑 43s），不是回归；
 FAIL 3 里 `test_shot_contract` 缺 `configs/shot_cluster.json`（仓里没有），
 `test_subcommands` 与 `test_toollint_banner` 已随本条修掉。
+
+## 十六、长工程模式：按类别清存量红（2026-12-11 22:0x–23:1x）
+
+前面的收口都是「按条」——一条红一次修。这一轮换口径：**同一类判据的存量一次清完，每类都以「规则归零 + 编译/冒烟 + 相关测试通过 + 提交」收口**，不留"大部分修了"的状态。
+
+| 类别 | 判据原读数 | 现在 | 做法 |
+|---|---|---|---|
+| Blender 路径旁路 | 15 | **0** | 5 个双模脚本（`hair_seam` / `hair_weight_field` / `hair_wind_test` / `mesh_hygiene` / `seam_budget`）各自 `os.environ.get("BLENDER") or "<本机安装位>"` → 统一 `blender_path.try_find()` + `_blender()`（取不到打 stderr + `SystemExit(2)`）；规则样本 10 处按既有机制打 `# noqa: B2` |
+| `SystemExit(字符串)` | 21 | **0** | 14 个文件改成 `print(原因, file=sys.stderr)` + `raise SystemExit(2)`；AST 只认「参数是字符串字面量 / f-string / % 格式」的 Raise，不碰 `SystemExit(main())` |
+| 死兜底 `d.get(k, {}).get(x)` | 35 | **0** | 9 个文件统一成 `(d.get(k) or {}).get(x)`——本仓读数里 `null` 是常态，`get(k, {})` 在值为 `None` 时必 `AttributeError` |
+| 原子写 | 1 | **0** | `run.py` 的 `dst + ".tmp"` 改成带 `pid` + `time_ns`，并 `try/finally` 清残件 |
+| 静默吞未知异常 | 8 | **0** | 类型已知的窄化（无 `spring_bone1` / 老版本 EEVEE 无属性 / 插件已注册）；数据会消失的保留宽捕获但**打 stderr 点名**；`leg_halo.py` 那个裸 `except` 连 `KeyboardInterrupt` 都吞 |
+| 读数含仓内绝对路径 | 17 | **0**（豁免 1） | 见 16.1 |
+| 根级「临时脚本」 | 1 | **0** | 见 16.3 |
+| 生成器养着根级 docs 副本 | 1 | **0** | 见 16.4 |
+
+### 16.1 判据的口径取决于「调用方怎么传 root」
+
+清「读数含仓内绝对路径」时，同一个函数两种调用给出两个答案：
+
+```python
+check_readout_abs_paths(Path(".."))   # → 88 份
+check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
+```
+
+差的 85 份全是 `"../.work/c2_variants/x.blend"` 这种**合法的仓内相对路径**。
+根因在 `_repo_prefixes(root)`：它把 `root.as_posix()` 原样当前缀，传相对根就得到 `"../"`。
+一条为"可移植性"而设的闸门，自己会随调用方式把结论翻 29 倍。
+
+改：前缀表**只收绝对形态**（POSIX `/…` 或 `C:/…`），相对形态一律丢弃。
+`tests/test_repo_prefixes.py` 钉住「相对调用与绝对调用前缀表相同」。
+
+### 16.2 改了判据，缓存不失效（闸门自己的假绿）
+
+同一轮里还发现：逐件缓存（键 = 路径 + size + mtime）的签名只含**前缀**，不含**判据口径**。
+于是我改了匹配方式、文件没动 ⇒ 旧结论继续命中缓存 ⇒ lint 依旧报 3 份，而绕过缓存实为 88 份。
+**判据一改，缓存必须整体失效**：签名补版本位（`v2`）。
+
+顺带记一条**没做成**的尝试：本以为可以把判据收窄成「只认以仓根开头的 JSON 值」（`"<prefix>`），
+结果发现这写法把**空前缀**变成了"任意一个引号"⇒ 全仓 JSON 全体命中。已回退。
+最后改成显式名单 `readout_abs_baseline.FROZEN`，只收两类**不可相对化**的路径，且必须写清理由：
+
+| 件 | 为什么不改 |
+|---|---|
+| `reports/anim_check.json` | Blender 报错原文整句落盘（`Cannot read file "…"`）：路径是**证据**，改掉即篡改日志 |
+| `reports/critique/ledger.json`（后经复核已不再命中，条目已删） | 审阅台账 `claim` **正文**里引用触发路径：属叙述不属字段 |
+
+判据现为 **新增 0 / 存量豁免 1**。`tests/test_readout_abs_baseline.py` 锁名单形状：
+只收 `reports/` 下的文件、文件必须存在、理由必须说清为什么不相对化。
+
+### 16.3 「临时脚本」判的是名字，不是文件
+
+`_bpy_piece.py` 被规则当一次性补丁点名，但它其实是 **`piece_texture.py` 依赖的 Blender 侧内核**
+（`probe` / `pack` / `render` 三子命令）——临时的是名字不是文件。
+改名 `bpy_piece.py` + 补台账（`blender_script` / `entry None` / `digest BPYPIECE`）+ 同步两处测试路径。
+现在「临时 0」。
+
+这条的教训值得单列：**一条按命名约定判的规则，会在"名字起错了但东西是真的"时逼人去删真件**。
+规则本身没错（它只是告警），但要有人对着告警做"改名"而不是"删除"。
+
+### 16.4 生成器替一份没人读的副本续命
+
+仓库根有一份 `016-tool_index_2026-11-29.md`，与 `docs/` 下同名件**逐字相同**、从未入库。
+`docgen._targets` 的兜底 `_md_walk` 会扫到根级 md ⇒ 每跑一次 `run.py table --write`，
+这份副本就被跟着重写 ⇒ 两份永远"一样新"，出问题时看不出该信哪份（实测：根级副本 mtime 随每次生成器运行跳）。
+
+改：`_is_root_dup` 只认**内容逐字相同**才拒写（`README.md` 例外——它是 GitHub 首页的有意镜像，两份都进 git）。
+两次踩坑都写进 docstring：按「有没有同名文件」判会把根 README 挡掉；只按文件名排除 README 又放过真副本。
+副本已隔离到 `.work/quarantine/docs_root_dups_2026-12-11/`（内容原样 + 来源说明）。
+`tests/test_docgen_root_dup.py` 钉五种形态。
+
+### 16.5 写侧单源在 passthrough 处断了一次
+
+`manifest.py` 固化探针结果时，`deform_probe.armature` / `.blend` 是**原样透传**，没过 `_norm`
+⇒ `asset.json` 里只有这一段锁死本机绝对路径（全仓唯一命中件：`千恋万花-鞍马小春`）。
+改 `_norm(probe.get("blend"))`；既有读数同步归一（JSON 往返除该字段外逐字不变）。
+
+模式：**"写侧已统一走 `_norm`" 这句话只对显式调用的字段成立**，透传字段是漏网区。
+
+### 16.6 本轮读数（工具仓 `9bb203d` / `4ecccd7`，主仓 `e10fa78`，资产仓 `6e7466c`）
+
+| 项 | 值 |
+|---|---|
+| `toollint/index` | 826 个根级脚本（工具 539 / 独立 158 / 库 129 / 根级测试 0 / tests/ 344）/ 未挂 0 / 临时 0 |
+| `tools-registry` | 台账 557 / 盘上 826 / 缺文件 0 / 坏 entry 0 / 未收编 0 |
+| `readout-abs-path` | **新增 0 / 存量豁免 1** |
+| `blender-path` / `exit-code` / `atomic-tmp` / `def-drift` | 全 0 |
+| `dead-fallback` / `silent-broad-except` | 新增 0 / 存量 19、41（规则"只罚新增"，存量按类清） |
+| 仍红 | `reports/` 根级新增散件 96（另一会话在写，未动）；`rc-wording` 2（改要同步调用方，挂账） |
+
+> **并发事实**：另一会话在本轮期间提交了 `0039ea0`（把我 9 个死兜底文件 + `run.py` 原子写一并吞进他的 commit）、
+> `461f661`（`anim_cycle_test`），并在我提交前后新增 `pmx_skirt_probe.py` / `torso_densify.py`。
+> 本轮所有结论都带 HEAD + 时刻；提交一律按显式路径。
