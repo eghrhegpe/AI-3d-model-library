@@ -87,7 +87,7 @@
 | R50-2026-12-11-viewer-crosspage-consistency | 2026-12-11 | 工具、流程 | 6 | 0/6/0 | 3/1/2/0 |
 | R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
 | R52-2026-12-11-viewer-visual-polish | 2026-12-11 | 工具 | 8 | 6/0/2 | 5/0/0/3 |
-| R53-2026-12-11-viewer-inspect-views | 2026-12-11 | 工具、流程、贴图、动作、形变 | 14 | 12/0/2 | 0/0/0/14 |
+| R53-2026-12-11-viewer-inspect-views | 2026-12-11 | 工具、流程、贴图、动作、形变 | 15 | 12/0/3 | 10/0/1/4 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -188,20 +188,10 @@
 | R52-F4 | 工具 | 线索 | 挂起 | 线索 · 子代理报「.dempty 指引 0×0 藏在 display:none 面板，用户永远看不到」，主代理复测… | 计划：激活 defect 页 + 无 GLB 资产复现，确认 dPoseTable 空态是否真不可见，再定采纳/证伪 |
 | R52-F6 | 工具 | 已复核 | 挂起 | P2 · 字号阶梯无刻度：源码侧实测 10 档（9/10/11/12/13/14/15/17/20/22），孤档 1… | 计划：塌缩 6 档（10/11/12/14/17/20）：13→12、15→14、22→20、删 14 单例并入 15→14 链；与 F1 一并做需一轮视觉回归 |
 | R52-F8 | 工具 | 线索 | 挂起 | 线索 · viewer.css:1106–1186（.nogl-note/.job-list/.tools-*/.p… | 计划：尾段补缩进+分节注释，顺带把段内裸 hex 换 token；可与 F5 同车 |
-| R53-F1 | 贴图 | 已复核 | 挂起 | P1 · UV 双视图把 120k 顶点截断静默当全件：小春 koharu_tripo_refit_final_an… | 计划：短期：读 /api/uvmesh 的 truncated，在 3D 卡打「几何截断」badge，2D 岛数改用读数 r.uv_islands 并注明「2D 近似/截断子集」，不再把 10,246 当整件；中期：按 mesh 分块加载或后端全量轻量化，保证 2D 图完整。 |
-| R53-F2 | 贴图 | 已复核 | 挂起 | P2 · 同一「UV 岛」在页面上三套口径并存：读数 517（glb_uv_peek 共享顶点并查集）、2D 视图 … | 计划：先定闸门口径（建议以 glb_uv_peek 的共享顶点并查集为唯一判据），2D 图改名「2D 连通块（近似）」或复用同一实现；UI 同时给出两个数时标注差值原因；与 R11-F1/R38-F43 合并结清。 |
-| R53-F3 | 动作 | 已复核 | 挂起 | P1 · 动作表「帧」列实为采样帧数，却与「最坏帧」原片帧号并排：小春 walk_cycle 显示「帧 13 / 最… | 计划：表头改「采样帧」，并加 tooltip「采样帧数（约 25%），最坏帧为原片帧号」；若 asset.json 有总帧/采样率则并排显示，否则明确「总帧未记录」。 |
-| R53-F4 | 动作 | 已复核 | 挂起 | P1 · 动作页头部在服装不符时先 early-return、后赋值 #animAsset：小春页显示「归属 未登记… | 计划：先算头部（gate 用 anim_probe.gate_mm → status.gate_mm）、再判 early-return；无逐帧 meta 但有 anim_summary 时写「动作段摘要 N 段 · 逐帧读数未登记」，不再说「本资产无动作读数」。 |
-| R53-F5 | 形变 | 已复核 | 挂起 | P1 · 形变页资产级 glb_gate PASS 不读新鲜度：丛雨 files.glb.stale=content… | 计划：glbGateBriefHtml(gg, {stale, flags}) 增行：stale=content_changed → 黄条「读数过期：交付件指纹已变，PASS 是旧件判词」；有 RULE_REV_UNKNOWN → 「判据版本未固化」；不把报告项升级成 pass/fail，只做披露。 |
-| R53-F6 | 流程 | 已复核 | 挂起 | P2 · 指针「槽位回找」静默改路径，页面按 raw 判归属：丛雨 asset.json 的 files.glb.r… | 计划：归属改从 files.glb.path 解析（rigcheck-dist/<asset>/<outfit>/...），并在概览/形变页显示 resolved_by 与 raw→path 对照；回找不到时继续报缺件，不把回找当 exact。 |
-| R53-F7 | 工具 | 已复核 | 挂起 | P2 · 左栏切页不写 URL：showPane(k) 只切 pane/标题，不调 syncUrl；rail 处理器… | 计划：在 rail 处理器的 showPane 后统一 syncUrl()（defect 分支也补），或让 showPane 默认 sync 但内部恢复调用时带 {sync:false}；回归：四页切换后 location.search 的 tab 与可见页一致，刷新同页。 |
-| R53-F8 | 工具 | 已复核 | 挂起 | P2 · 共用 3D canvas 的无障碍名固定为「3D 形变视图」，并宣称「逐条超线边与接缝读数在『读数表』子页… | 计划：updateCanvasLabel 按当前页给视图名（白模 3D/UV 3D/动作逐帧/形变），形变专属提示只在 defect 页追加；静态 label 改中性「3D 视图（读数加载中）」。 |
-| R53-F9 | 贴图 | 已复核 | 挂起 | P3 · UV 成本卡的「尺寸 / 零面积三角」把两个判据塞进一格：`合规`只回答 POT 尺寸，254 个零面积三… | 计划：拆两格：「贴图尺寸」与「零面积三角」；零面积按 tris 占比着色并标容忍线；不改判据。 |
-| R53-F10 | 工具 | 已复核 | 挂起 | P1 · 白模 3D 摘要把「未跑分件探针」显示成绿色 0 可疑：摘要的 n_suspect 只来自 partmap… | 计划：摘要优先用 obj_three 现算 parts 的 suspect 数，并标「未登记，3D 现算」；无现算数据时显示「—」而不是绿色 0。卡片 title 区分 broken 与未登记；未登记可开 3D 时明确写「分件现算」。 |
-| R53-F11 | 贴图 | 已复核 | 挂起 | P1 · S5 桥卡「X/Y 已确认」把目视三态与去光照/分辨率/PBR 产物等非目视项混进同一分母：uv.js:5… | 计划：桥卡拆分「目视 fv_* X/Y 已判」与「全项 X/Y 已过」两个计数；resourceBar 用 fv_* 判观感进度，decision/产物项只作前置条件；不改三态判据。 |
-| R53-F12 | 贴图 | 已复核 | 挂起 | P1 · UV 页顶部绿色 PASS 落在「无贴图/无密度」件上：芳乃 朝武芳乃-私服-v4-uv.glb 读数 t… | 计划：无贴图且无 pbrTwin/密度时，chip 改「布局可查 · 密度未测」并置 warn 色，title 说明 PASS 只覆盖 UV 布局/方法；有 pbrTwin 时沿用同源 PBR 读数并标来源。 |
+| R53-F2 | 贴图 | 已复核 | 挂起 | P2 · 同一「UV 岛」在页面上三套口径并存：读数 517（glb_uv_peek 共享顶点并查集）、2D 视图 … | 计划：页面已把 2D 数改标「2D 连通块」并并列「读数岛」，但并集定义未统一（丛雨 549 vs 517、小春截断 10,246 vs 1,322）；下一步定闸门口径（建议 glb_uv_peek 共享顶点并查集为唯一判据）或复用同一实现，与 R11-F1/R38-F43 合并结清。 |
 | R53-F13 | 工具 | 线索 | 挂起 | 线索 · 白模「跨度/跨≥3 带长壳」用写死 Y 轴包围盒：app.js:506-513 bandSpan 读 bb… | 计划：用 part 的 y_band/up 轴元数据算 bandSpan，或统一由后端带出 band 跨度；找一个非 Y-up GLB 实测后再定采纳/证伪。 |
 | R53-F14 | 工具 | 线索 | 挂起 | 线索 · 同批选版线索表把缺失指标渲染成 0：variant_reads.js:56-60 `Number(v.me… | 计划：缺失值保留 null 并显示「—」/不计条长，排序与「基准版」选择排除无读数版本；用部分指标资产做回归。 |
+| R53-F15 | 工具 | 线索 | 挂起 | 线索 · partjson 缓存无 TTL/失效：app.js:744/1375 与 variant_reads.j… | 计划：给 partjson 缓存加读数 mtime/sha 键或 visibilitychange 失效，与 partmap 同规则；重跑探针后不按 ⟳ 也能看到新数。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -212,12 +202,12 @@
 |---|---|---|
 | 结构 | 3 | 0 |
 | 绑定 | 1 | 1 |
-| 形变 | 5 | 2 |
-| 动作 | 2 | 2 |
-| 贴图 | 5 | 5 |
+| 形变 | 5 | 1 |
+| 动作 | 2 | 0 |
+| 贴图 | 5 | 1 |
 | 文档 | 73 | 15 |
-| 工具 | 340 | 66 |
-| 流程 | 36 | 15 |
+| 工具 | 341 | 64 |
+| 流程 | 36 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
