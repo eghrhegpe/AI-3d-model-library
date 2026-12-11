@@ -138,19 +138,26 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 - **1129 → 目标 ~300 的收敛是独立工程**：要按 6 个域（gate / probe / anim / uv / bind / viewer）搬包并留兼容壳，不能混在修闸门这一轮里做。
 - **本登记只覆盖「能机器复现」的缺陷**：判据本身对不对（阈值、分档、容差）不在本表范围。
 
-## 七、本次收口（2026-12-11 18:0x，工具仓 `90efb82`）
+## 七、本次收口（2026-12-11 17:51，主仓 `a1f6437` / 工具仓 `7b7a69f`）
 
 | 闸门 | 命令 | 结果 |
 |---|---|---|
 | toollint | `python3 _rigcheck/toollint.py` | **rc=1，末行 `toollint：FAIL`，12 条红，无 traceback**（D-01/D-02/D-04/D-14′ 消除：`坏entry 0`、`宿主声明分叉 0`） |
+| 台账/盘上 | 同上 `tools-registry` 段 | 台账 **403** / 盘上 **1141** / 缺文件 0 / 未收编 **427**（约 37%）/ 疑似重复 33 |
 | docs_lint | `python3 _rigcheck/docs_lint.py .` | **rc=0，`0 个问题 / 3 条提醒`** |
-| 生成块 | `python3 _rigcheck/run.py table --check` | **0 个过期** |
-| 建立新表 | `python3 _rigcheck/subcommands.py` | **98 条子命令 + `raw`**，`bad_entry` 从 36 → 0 |
+| 生成块 | `python3 _rigcheck/run.py table --check --no-cache` | **0 个过期** |
+| 建立新表 | `python3 _rigcheck/subcommands.py` | **100 条子命令 + `raw`**（16:22 是 97，17:29 是 98，现在满 100），`bad_entry` 36 → 0 |
 | 定向回归 | `test_subcommands`(18) / `test_toollint_dual_host`(6) / `test_tool_registry` / `test_tools_api`(8) / `test_code_index` / `test_refgraph_liveness` / `test_toollint_*` / `test_docs_lint_*` | 全部 rc=0 |
 
 **闸门修好的标志不是变绿，是红项开始说人话**——但「人话」也得复核。这一轮 `坏 entry` 归零后跳出来的
 第一条红（宿主分叉）看着像真缺陷，追下去是**判据自己太粗**（详见 D-14′），于是下一轮修的是判据。
 **红项从「假数据」到「真缺陷」到「判据误报」，三级都走一遍，才算把一条闸门调通。**
+
+**提交本身也撞了三次。** 两仓 pre-commit 各拦一次（工具仓：`subcommands.py` 直跑打印缺
+`ensure_utf8_stdio`，自测 18/18 通过也照拦，因为那是「跑起来对不对」、这是「Windows 控制台会不会炸」；
+主仓：生成块计数随工具仓 HEAD 变，必须先 `table --write` 再 `add`），
+另有两次 `cannot lock ref 'HEAD'` —— 另一个进程在同一秒提交。**这就是并发仓库里「改完」和「入库」是两件事。**
+
 
 
 > **并发现场**：这两小时里工具仓 HEAD 走了 `73421e8 → 242b981 → 269f07a → 9f5f180`，主仓 `595b62e → 10f8dad → 5f11ff1`；根级脚本 1124 → 1133。改号那一笔只被提交了一半——文件名进了 HEAD，H1 还是 `# 1071`，因为另一个进程在 `git mv` 与改 H1 之间提交。同一时间里，`main` 这个假 entry 又在新加的 3 个脚本上复现了一遍。**这两个现象都指向同一条纪律：状态类结论必须带 HEAD 与时刻，否则它只是某一秒的截图。**
