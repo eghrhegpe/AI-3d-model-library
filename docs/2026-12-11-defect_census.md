@@ -432,3 +432,51 @@ error: Error building trees
 | `test_shell_key` | 1 例 | 依赖 `.work/trials/.../b1_v2_features.obj`（未入库的临时件） |
 | `test_shot_contract` | 1 例 | 依赖 `configs/shot_cluster.json`（仓里没有） |
 | `test_regression` 的 5 例 | — | 依赖 `reports/` 历史读数与 critique 台账锚点，属并发会话的数据面 |
+
+---
+
+## 十三、§10.6 第 3 条落地：让「静默」和「判不了」各自出声
+
+工具仓 `beee498`（2026-12-11 21:2x）。
+
+### 13.1 规则 27：同模块「同名不同签名」→ rc=1
+
+原来是测试（`test_riglib_single_def.py`），**只保 `riglib.py` 一个文件**——`riglib` 那次事故修完，
+同样的写法换到别的文件就没人管。现在升进 `toollint`：
+
+| 判据 | 射程 | 结果 |
+|---|---|---|
+| 顶层 `def`/`class` 同名、签名不同 | 根级 + `core/` + `probes/` | **0 处**（扫过，干净） |
+| 同名、同签名顺序重定义 | 同上 | 不报（`hair_bind.find(x)` 那种合法覆盖） |
+| 写进 `if/else`、`try/except` 的分流重定义 | 同上 | 不报（有意为之，不误报） |
+| 文件语法错误 | 同上 | 进 `unparsed` → **rc=2**，不许读成合格 |
+
+为什么"不误报"这条要专门写：`def` 写进分支里是平台分流与可选依赖的常规写法，
+判据一旦把这种也算红，人就会给它加白名单，然后真事故也顺着白名单过去。
+
+### 13.2 `main_rc`：全闸唯一出口，rc 语义钉死
+
+| rc | 含义 | 人该做什么 |
+|---|---|---|
+| 0 | 判完了，无违规 | 不管 |
+| 1 | **判完了，有违规** | 去改被检查的代码 |
+| 2 | **没判成**（依赖缺、内部异常、文件解析不了） | 去修检查器/补依赖，**别改被检查的代码** |
+
+改动点：`toollint` 内部异常过去是 traceback + `rc=1`——**读起来像"有违规"**，
+于是人去改的正是被检查的代码（`run_fast` 用 3 元组解包 4 元组命中，一有命中整条 lint 崩，
+rc=1，正是这个脸）。现在 `CheckUnavailable` 与任何未捕获异常一律 → 2，并打印
+「rc=2 —— 这是『没判』，不是『有违规』」。`--fast` 的收尾从 `OK/FAIL` 两档改成 `OK/FAIL/拒判` 三档。
+
+测试：`tests/test_def_drift.py` 5 例（异签名报 / 同签名不报 / 分支内不报 / def 撞 class 报 / 语法错误进 unparsed）、
+`tests/test_gate_rc.py` 3 例（拒判→2 / 内部异常→2 / 有违规仍→1）。
+
+### 13.3 还没覆盖到的（下一刀）
+
+`main_rc` 只包住了 `toollint`。其余入口仍是"内部异常 = rc 1"：
+
+- `docs_lint.py`、`script_inventory.py`、`run.py` 各子命令：异常即 traceback 退出；
+- `run.py selftest`：单文件 subprocess 汇总，靠 `--known-fails` 兜，缺依赖与真红混在同一栏。
+
+统一到同一个 `0/1/2` 表的做法是先把 `main_rc` 抽成 `gate_rc.py` 的公共函数，再逐个入口换掉。
+现在没做，是因为**要先确认每个入口的调用方怎么读 rc**（hook 里 `-ne 0` 的写法会把 2 当红，
+换完得同步改 hook，否则"拒判"会被读成"提交被拒"）。
