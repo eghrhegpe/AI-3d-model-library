@@ -72,7 +72,7 @@ python3 _rigcheck/run.py normals --blend <blend>                    # 只体检
 python3 _rigcheck/run.py normals --blend <blend> \
   --fix-consistency --fix-flip /tmp/x_norm.blend                    # 修完另存
 python3 _rigcheck/run.py solid --blend /tmp/x_norm.blend --walk arm  # 复测
-python3 _rigcheck/test_normals_audit.py
+python3 _rigcheck/tests/test_normals_audit.py
 ```
 
 ## 六、下一步

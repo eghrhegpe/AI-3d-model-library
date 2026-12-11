@@ -60,7 +60,7 @@ export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 python3 _rigcheck/run.py solid \
   --blend "rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/.work/animfix/congyu_walkik.blend" \
   --out _rigcheck/reports/weights/congyu_solid.json
-python3 _rigcheck/test_bone_solid.py
+python3 _rigcheck/tests/test_bone_solid.py
 ```
 
 ## 六、下一步

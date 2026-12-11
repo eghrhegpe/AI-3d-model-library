@@ -40,7 +40,7 @@
 ## 四、验证
 
 ```bash
-python _rigcheck/test_verdict.py          # 12/12
+python _rigcheck/tests/test_verdict.py          # 12/12
 python _rigcheck/run.py status            # 8 件 DEFORM_FAIL_KNOWN，4 件 S3_PASS
 python _rigcheck/run.py brief . --asset 千恋万花-丛雨
 python _rigcheck/run.py table rigcheck-dist   # 6 红：之前是 0（不是干净，是没查）

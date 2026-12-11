@@ -67,5 +67,5 @@
 ```bash
 python _rigcheck/run.py limits --blend "<件>.blend"            # 全部 action
 python _rigcheck/run.py limits --blend "<件>.blend" --clip walk_cycle --strict
-python _rigcheck/test_anim_limits.py                           # 10 项判定 + 4 条守卫
+python _rigcheck/tests/test_anim_limits.py                           # 10 项判定 + 4 条守卫
 ```

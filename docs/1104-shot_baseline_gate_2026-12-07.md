@@ -69,7 +69,7 @@ python3 _rigcheck/shot_base.py check  --shots <本次目录> --name <资产> [--
 ## 七、复现
 
 ```
-python3 _rigcheck/test_shot_base.py
+python3 _rigcheck/tests/test_shot_base.py
 python3 _rigcheck/shot_base.py accept --shots /tmp/e2e/a --name e2e_a --store /tmp/e2e/base
 python3 _rigcheck/shot_base.py check  --shots /tmp/e2e/b --name e2e_a --store /tmp/e2e/base   # rc=0
 python3 _rigcheck/shot_base.py check  --shots /tmp/e2e/c --name e2e_a --store /tmp/e2e/base   # rc=1 细缝

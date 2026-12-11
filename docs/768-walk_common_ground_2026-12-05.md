@@ -63,4 +63,4 @@ python _rigcheck/run.py walkgen --blend <件>.ikfk1.blend --write <件>.walkik.b
 python _rigcheck/run.py limits  --blend <件>.walkik.blend --clip walk_cycle_v2
 ```
 
-`python _rigcheck/test_anim_walkgen.py`（相位 5 + 约束 3 + 守卫 8）钉住：共同地面、两段式打键、奇点种子、压脚顺序、smooth 默认 0。
+`python _rigcheck/tests/test_anim_walkgen.py`（相位 5 + 约束 3 + 守卫 8）钉住：共同地面、两段式打键、奇点种子、压脚顺序、smooth 默认 0。

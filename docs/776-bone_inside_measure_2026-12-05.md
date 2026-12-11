@@ -59,7 +59,7 @@ export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 python3 _rigcheck/run.py inside \
   --blend "rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/.work/animfix/congyu_walkik.blend" \
   --out _rigcheck/reports/weights/congyu_inside.json
-python3 _rigcheck/test_bone_inside.py
+python3 _rigcheck/tests/test_bone_inside.py
 ```
 
 ## 五点五、链模式 `--bones` + 出图（2026-12-06，`docs/1003` §十六）

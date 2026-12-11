@@ -65,5 +65,5 @@ python _rigcheck/run.py playback --blend "<件>.blend" --clip idle,walk_cycle
 # 修（另存，不覆盖）
 python _rigcheck/run.py playback --blend "<件>.blend" --fix \
     --write "<件目录>/.work/animfix/<name>.ikfk1.blend"
-python _rigcheck/test_anim_playback.py     # 27 项纯函数/源码守卫
+python _rigcheck/tests/test_anim_playback.py     # 27 项纯函数/源码守卫
 ```

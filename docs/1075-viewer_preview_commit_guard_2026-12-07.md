@@ -6,7 +6,7 @@
 > 状态：2026-12-07 落地；CDP 白模 3D 冒烟 0 条 `__vlog` 失败、viewport 2 canvas；定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-07
-范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

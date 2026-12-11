@@ -6,7 +6,7 @@
 > 状态：2026-12-07 落地；锁空闲 force 真实 HTTP 23.8/2.6/2.2ms；`TestStatusRefreshSWR` 12/12、定向 28/28、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-07
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

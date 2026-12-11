@@ -65,5 +65,5 @@
 
 ```bash
 python3 _rigcheck/run.py cover --blend <blend>        # 签名里已带桶串
-python3 _rigcheck/test_bone_cover.py                  # 24 项
+python3 _rigcheck/tests/test_bone_cover.py                  # 24 项
 ```

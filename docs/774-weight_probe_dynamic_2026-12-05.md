@@ -73,7 +73,7 @@ export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 python3 _rigcheck/run.py weights \
   --blend "rigcheck-dist/千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/.work/animfix/congyu_walkik.blend" \
   --chain hand,leg --out _rigcheck/reports/weights/congyu.json
-python3 _rigcheck/test_weight_probe.py
+python3 _rigcheck/tests/test_weight_probe.py
 ```
 
 读数落在 `_rigcheck/reports/weights/{congyu,fangnai,luhua,lian}.json`（`weights/` 料不进库，按上面命令可重跑再生），`tool_rev` 随判据固化。

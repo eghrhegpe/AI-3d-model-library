@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/viewer_serve.py`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

@@ -82,7 +82,7 @@ verdict = "BARE" if bare > skin else "OK"
 ```bash
 export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 python3 _rigcheck/run.py cover --blend <blend> --out _rigcheck/reports/weights/<name>_cover.json
-python3 _rigcheck/test_bone_cover.py
+python3 _rigcheck/tests/test_bone_cover.py
 ```
 
 ## 七、下一步

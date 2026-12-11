@@ -94,7 +94,7 @@ GLB 版能把材料/贴图内嵌闭合，OBJ 版反而暴露了 2 条悬空贴�
 
 ## 五、回归
 
-`_rigcheck/test_multipart_audit.py` 合成 2 部件 GLB（A 带 UV+32² 贴图、B 裸件）钉：
+`_rigcheck/tests/test_multipart_audit.py` 合成 2 部件 GLB（A 带 UV+32² 贴图、B 裸件）钉：
 逐件岛数=1 / drawcall=primitive 数 / `TINY_TEX` / `NO_UV` / `NO_TEX` / 材质越界出 `L0_ERROR` /
 索引≥顶点数出 `INDEX_GE_VERTS` / 坏头退出码 1 / 合法件退出码 0；OBJ 侧另钉 `o` 分件、
 逐件岛数、`MISSING_TEX_FILE` 与 32² 小图；两路 summary 均带 `rev`/`file` 溯源（2026-12-04 第二批，

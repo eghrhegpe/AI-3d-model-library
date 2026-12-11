@@ -65,7 +65,7 @@ R33-F3 要求拆细。落地在 `_rigcheck/status_scan.py` 的 `_status_class(re
 
 全树落位实测（`run.py status .`，2026-12-02 晚）：莲 → `ENGINE_READY`，其余 7 件交付件 →
 `VALIDATED_WITH_LIMITS`，4 个无 `asset.json` 的目录 → `NOT_EVALUATED`。`RIGGED_INTERMEDIATE`
-与 `QUALITY_BLOCKED` 无真实资产落位，由 `_rigcheck/test_status_class.py`（12 项合成 rec）钉住。
+与 `QUALITY_BLOCKED` 无真实资产落位，由 `_rigcheck/tests/test_status_class.py`（12 项合成 rec）钉住。
 
 ## 五、修复后复核（数值只认 blender -b）
 

@@ -6,7 +6,7 @@
 > 状态：2026-12-07 落地；CDP 真实页面丢失→点按钮→恢复通过；`TestViewerWebGLContextUi` 2/2、定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-07
-范围：`_rigcheck/defect_viewer/js/webgl_context_ui.js`（新增）、`stage3d.js`、`uv3d.js`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/defect_viewer/js/webgl_context_ui.js`（新增）、`stage3d.js`、`uv3d.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 

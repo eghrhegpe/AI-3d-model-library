@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；无 status 真实 HTTP 5 次 20.6/1.1/0.8/1.1/0.9ms；`TestStatusRefreshSWR` 11/11、定向 25/25、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/test_regression.py`
+范围：`_rigcheck/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 
