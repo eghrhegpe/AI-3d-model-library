@@ -200,7 +200,7 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 | 测试 `__main__` 不传失败码 | 2 | 判据漂移时 selftest 判别力为零 |
 | `raise SystemExit(字符串)` | 5 | 退出码是 **1**，而 `run.py` 只拦 rc≥2 → **deliver 假绿** |
 
-## 九、剩下 12 条红（18:3x 快照，工具仓 `36143db`）
+## 九、剩下 9 条红（18:5x 快照，工具仓 `b068e58`）
 
 这不是"没修"，是**待收敛台账**：每一条都有明确判据与计数，谁接谁往下走。
 
@@ -211,7 +211,7 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 | Blender 路径旁路（唯一实现 `blender_path.py`） | 10 | 复制口径 |
 | 代码字面量写死资产名/服装名 | 10 | 改名即静默失效 |
 | 读数含仓内绝对路径 | 17 | 换机即废 |
-| 脚本读到从未绑定的名字（`pose_sweep.py` 的 `mm`/`MIN_EDGE`/`SWEEP_REV`） | 8 | **跑到即 NameError**，下一个该修的 |
+| ~~脚本读到从未绑定的名字~~ **已修 `b068e58`**：批23 重构把 `mm`/`MIN_EDGE` 搬进 `core.metrics`、`SWEEP_REV` 直接丢了，而 8 处仍在读旧名 → 这条工具「存在且不可用」 | 8 → 0 | **跑到即 NameError** |
 | 静默吞未知异常 | 7 | 假绿 |
 | 死兜底 `.get(k, {}).get(x)` / `seq[0] or cand[0]` | 35+ | 值为 None 时崩 |
 | `clear_pose` 未 `keep_mode=True` | 1 | 四元数骨被改成欧拉 |
