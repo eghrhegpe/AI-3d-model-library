@@ -80,14 +80,6 @@
 | R43-2026-12-05-codedesign | 2026-12-05 | 工具、流程、文档 | 8 | 8/0/0 | 6/0/0/2 |
 | R44-2026-12-05-exploration | 2026-12-05 | 工具、文档、流程 | 7 | 7/0/0 | 3/0/1/3 |
 | R45-2026-12-05-exploration-broadened | 2026-12-05 | 工具、文档、流程 | 8 | 6/0/2 | 0/0/1/7 |
-| R46-2026-12-10-uv-dualview | 2026-12-10 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
-| R47-2026-12-10-viewer-tool-drift | 2026-12-10 | 工具、流程 | 6 | 6/0/0 | 5/0/0/1 |
-| R48-2026-12-11-viewer-visual-design | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
-| R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 7 | 7/0/0 | 6/0/0/1 |
-| R50-2026-12-11-viewer-crosspage-consistency | 2026-12-11 | 工具、流程 | 6 | 0/6/0 | 3/1/2/0 |
-| R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
-| R52-2026-12-11-viewer-visual-polish | 2026-12-11 | 工具 | 8 | 6/0/2 | 5/0/0/3 |
-| R53-2026-12-11-viewer-inspect-views | 2026-12-11 | 工具、流程、贴图、动作、形变 | 15 | 12/0/3 | 11/0/1/3 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -180,17 +172,6 @@
 | R45-F5 | 文档 | 已复核 | 挂起 | 入口层症状反查缺失：症状词 fanout 高（超线 82/焊 78/岛数 56/穿模 20 篇，docs/ 全树）；… | — |
 | R45-F6 | 文档 | 线索 | 挂起 | reports 一词两义未进术语表：主仓顶层 reports/=生成侧中间件（docs/004/124 认领 rep… | — |
 | R45-F8 | 工具 | 已复核 | 挂起 | code_index.py 只扫 *.py（code_index.py:61 glob），前端符号无反查通道——「这… | — |
-| R47-F5 | 流程 | 已复核 | 挂起 | 控制台没有 U1/U2/S6 的页面（PANESET 8 页只有形变/动作），绑定侧只有质检视角；U2 的 post… | 计划：后续单独开绑定侧页（U1/U2/S6）：先把 postbind_suite/suite.json 接成只读面板，再决定是否拆页 |
-| R49-F6 | 工具 | 已复核 | 挂起 | P2 · 「白模」页概览卡挂的是分色图：vcard img src 为 part_color 连通块分色渲染 *_p… | 计划：白模页概览卡缩略图换纯灰 clay 渲染（现挂分色图）：需 part_peek 侧出 clay 截图或前端灰底重绘，属新读数链路，留 S2 下一轮 |
-| R50-F1 | 工具 | 待复核 | 采纳 | 跨页空态语言不统一：八页签各写各的空态——概览用 ascii-sphere 呼吸球（home.js:38）、动作用 … | viewer.css 新增 .empty-state 公共 chrome（padding/border/radius/font-size:12px/line-height + code 命令样式 + .empty-cap 说明）+ .err 失败态变体（warn 色系区分『出错』与『真空』）+ .in-table 表格内变体（去整卡 chrome 贴合列宽）。tools.js 4 处 .empty 改 .empty-state（加载/无匹配走基础态；读不出/有毛病走 .err）——工具页 .empty 零定义是最大收益点，从 21.7px 裸字变 44.6px 有盒卡片、对比度 16.02→5.17（归一到 AA 区间）。defect_tabs.js .dempty 加 .empty-state.in-table（保留表格上下文 14px 2px、无边框无背景、11px，对比度 5.45 过 AA）。浏览器 CDP 复测两处真渲染出 chrome、对比度全过 AA。回归：a11y_check 全过、stage_labels 13/13、nogl 17/17、10 mjs 全过。范围收敛如实记：anim/ref/uv 三处不动——anim 的 .guide 琥珀卡+.anim-skeleton 骨架、ref 的 .ref-empty 槽位格、uv 的 .s35-bridge.empty 桥卡（带 publish/testid 状态副作用）都是页级特异且 chrome 自洽，强抽 .empty-state 反而破坏页级语义（A 源码审计 + B 浏览器量测双向印证）。【颜色占位事实修正】：原计划『待 R52-F5 落地 --empty-* token 后替换』——但 R52-F5 已结清（commit 5e2acb6）却只收了 --warn-*/--row-hover/--focus-ring，未做 --empty-tx/--empty-bg/--empty-line；故 .empty-state 颜色现用 --dim/--line/--warn-* 占位即当前最优，空态 token 尚未立项，留待后续单收。A 发现的 5 个碎片空态类（.pose-empty/.uv-hot-empty/.s35-art-empty/.s35-obs-empty/.cmd-empty）本轮未收，留单独轮。 |
-| R50-F2 | 工具 | 待复核 | 采纳 | pane 内联样式破例：.pane 统一 padding:22px 26px 28px（viewer.css:143… | index.html:346/350 删 pane-tools/pane-ledger 的内联 padding/flex-direction（只留 display:none 初始态）；viewer.css:145 新增 #pane-ledger{padding:0;flex-direction:column} 收编台账页意图（pane 当 flex 容器、边距由内部 .ltabs/.lsec 自管），工具页归一到 .pane 默认 padding:22px 26px 28px。showPane 内联 display:flex 与 class flex-direction:column 不冲突（不同属性）。回归：test_viewer_stage_labels 13/13、test_viewer_nogl 17/17、viewer_a11y_check 全过。 |
-| R50-F6 | 工具 | 待复核 | 采纳 | 数据表全部缺表格语义：工具页/锐评队列/概览检查表/动作段表/贴图表/形变表六处 <table class="pt"… | 13 处有表头的表补 scope：tools.js(7)/crit_panel.js(20，三张表)/home.js(3)/anim.js(5)/util.js(117 行 3)/uv.js(19，三张表)/variant_reads.js(12，含行首 th 用 scope=row)；viewer_a11y_check.py 加第 12 类断言「有表头的表每个 th 带 scope」，真浏览器 CDP 验过（台账 crit 页全过）。局限如实记：texture.js:105 与 util.js:150 两张是无头表（纯 tbody 数据行）不适用 scope；台账页排序是 select 下拉（index.html:362）非表头点击，无 aria-sort 可加——原 claim 的 aria-sort 半句对下拉排序不适用。回归：a11y_check 全过、stage_labels 13/13、nogl 17/17、10 个 mjs 单测全过。 |
-| R52-F4 | 工具 | 线索 | 挂起 | 线索 · 子代理报「.dempty 指引 0×0 藏在 display:none 面板，用户永远看不到」，主代理复测… | 计划：激活 defect 页 + 无 GLB 资产复现，确认 dPoseTable 空态是否真不可见，再定采纳/证伪 |
-| R52-F6 | 工具 | 已复核 | 挂起 | P2 · 字号阶梯无刻度：源码侧实测 10 档（9/10/11/12/13/14/15/17/20/22），孤档 1… | 计划：塌缩 6 档（10/11/12/14/17/20）：13→12、15→14、22→20、删 14 单例并入 15→14 链；与 F1 一并做需一轮视觉回归 |
-| R52-F8 | 工具 | 线索 | 挂起 | 线索 · viewer.css:1106–1186（.nogl-note/.job-list/.tools-*/.p… | 计划：尾段补缩进+分节注释，顺带把段内裸 hex 换 token；可与 F5 同车 |
-| R53-F13 | 工具 | 线索 | 挂起 | 线索 · 白模「跨度/跨≥3 带长壳」用写死 Y 轴包围盒：app.js:506-513 bandSpan 读 bb… | 计划：用 part 的 y_band/up 轴元数据算 bandSpan，或统一由后端带出 band 跨度；找一个非 Y-up GLB 实测后再定采纳/证伪。 |
-| R53-F14 | 工具 | 线索 | 挂起 | 线索 · 同批选版线索表把缺失指标渲染成 0：variant_reads.js:56-60 `Number(v.me… | 计划：缺失值保留 null 并显示「—」/不计条长，排序与「基准版」选择排除无读数版本；用部分指标资产做回归。 |
-| R53-F15 | 工具 | 线索 | 挂起 | 线索 · partjson 缓存无 TTL/失效：app.js:744/1375 与 variant_reads.j… | 计划：给 partjson 缓存加读数 mtime/sha 键或 visibilitychange 失效，与 partmap 同规则；重跑探针后不按 ⟳ 也能看到新数。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -201,12 +182,12 @@
 |---|---|---|
 | 结构 | 3 | 0 |
 | 绑定 | 1 | 1 |
-| 形变 | 5 | 1 |
-| 动作 | 2 | 0 |
-| 贴图 | 5 | 0 |
+| 形变 | 4 | 1 |
+| 动作 | 0 | 0 |
+| 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 341 | 64 |
-| 流程 | 36 | 14 |
+| 工具 | 297 | 54 |
+| 流程 | 34 | 13 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
