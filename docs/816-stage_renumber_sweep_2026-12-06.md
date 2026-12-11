@@ -59,7 +59,7 @@
 
 ```
 python _rigcheck/run.py skillnum          # 只报
-python _rigcheck/run.py skillnum --strict # 有残留 rc=2
+python _rigcheck/run.py skillnum --strict # 有残留 rc=1（1=有违规 / 2=没判成，2026-12-11 归位）
 ```
 
 扫 `.agents/skills/rig-binding/**/*.md`，匹配裸 `S2/S3/S4/S5`。豁免：`S6`、带字母的生成侧号（`S3a/S3b/S3c/S4a/S4b/S5a/S5b`）、`S3.5`、`docs/` 引用行、「生成侧 S3」、`S3GATE`/`s3gate` 机器名、迁移说明行。
