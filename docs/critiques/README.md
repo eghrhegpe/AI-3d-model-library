@@ -86,7 +86,7 @@
 | R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 7 | 7/0/0 | 6/0/0/1 |
 | R50-2026-12-11-viewer-crosspage-consistency | 2026-12-11 | 工具、流程 | 6 | 0/6/0 | 2/1/2/1 |
 | R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
-| R52-2026-12-11-viewer-visual-polish | 2026-12-11 | 工具 | 8 | 6/0/2 | 0/0/0/8 |
+| R52-2026-12-11-viewer-visual-polish | 2026-12-11 | 工具 | 8 | 6/0/2 | 5/0/0/3 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -184,13 +184,8 @@
 | R50-F1 | 工具 | 待复核 | 挂起 | 跨页空态语言不统一：八页签各写各的空态——概览用 ascii-sphere 呼吸球（home.js:38）、动作用 … | 计划：抽一个 .empty-state 公共类（icon+一句原因+下一步命令），六处空态改用它；.empty 补定义或归一。 |
 | R50-F2 | 工具 | 待复核 | 采纳 | pane 内联样式破例：.pane 统一 padding:22px 26px 28px（viewer.css:143… | index.html:346/350 删 pane-tools/pane-ledger 的内联 padding/flex-direction（只留 display:none 初始态）；viewer.css:145 新增 #pane-ledger{padding:0;flex-direction:column} 收编台账页意图（pane 当 flex 容器、边距由内部 .ltabs/.lsec 自管），工具页归一到 .pane 默认 padding:22px 26px 28px。showPane 内联 display:flex 与 class flex-direction:column 不冲突（不同属性）。回归：test_viewer_stage_labels 13/13、test_viewer_nogl 17/17、viewer_a11y_check 全过。 |
 | R50-F6 | 工具 | 待复核 | 采纳 | 数据表全部缺表格语义：工具页/锐评队列/概览检查表/动作段表/贴图表/形变表六处 <table class="pt"… | 13 处有表头的表补 scope：tools.js(7)/crit_panel.js(20，三张表)/home.js(3)/anim.js(5)/util.js(117 行 3)/uv.js(19，三张表)/variant_reads.js(12，含行首 th 用 scope=row)；viewer_a11y_check.py 加第 12 类断言「有表头的表每个 th 带 scope」，真浏览器 CDP 验过（台账 crit 页全过）。局限如实记：texture.js:105 与 util.js:150 两张是无头表（纯 tbody 数据行）不适用 scope；台账页排序是 select 下拉（index.html:362）非表头点击，无 aria-sort 可加——原 claim 的 aria-sort 半句对下拉排序不适用。回归：a11y_check 全过、stage_labels 13/13、nogl 17/17、10 个 mjs 单测全过。 |
-| R52-F1 | 工具 | 已复核 | 挂起 | P1 · 9px 微缩文字压可读下限：data 页实测 26 个叶子元素 9px——.vhint「拖动旋转·滚轮缩放… | 计划：9px 档并到 10px，small/.vhint 走字号 token；重排后体检矩阵列宽已松（5 列→表 1003px），抬 1px 不挤 |
-| R52-F2 | 工具 | 已复核 | 挂起 | P1 · defect 页统计行 ellipsis 拦腰砍真值：.s 行容器 225px + white-space… | 计划：.s 改 white-space:normal 允许换行（行内本就以 · 分节），或给被裁行补 title 全量 |
-| R52-F3 | 工具 | 已复核 | 挂起 | P2 · transition:all 泛滥 + 字号孤档：主代理复测全站 transition 分布 {all:2… | 计划：交互面过渡收敛为 color/background/border/transform 显式列表 token；13px 并 12 或 14 |
 | R52-F4 | 工具 | 线索 | 挂起 | 线索 · 子代理报「.dempty 指引 0×0 藏在 display:none 面板，用户永远看不到」，主代理复测… | 计划：激活 defect 页 + 无 GLB 资产复现，确认 dPoseTable 空态是否真不可见，再定采纳/证伪 |
-| R52-F5 | 工具 | 已复核 | 挂起 | P1 · 同语义多套方言（源码线核心丑点，主代理亲验）：①「警告」一个语义 11 个 hex 变体（#ffb347×… | 计划：补语义 token：--warn-tx/#ffb347 --row-hover --empty-tx --focus-ring 收口 + .chip 基类；纯替换零布局风险，R48 主按钮归一的同款做法 |
 | R52-F6 | 工具 | 已复核 | 挂起 | P2 · 字号阶梯无刻度：源码侧实测 10 档（9/10/11/12/13/14/15/17/20/22），孤档 1… | 计划：塌缩 6 档（10/11/12/14/17/20）：13→12、15→14、22→20、删 14 单例并入 15→14 链；与 F1 一并做需一轮视觉回归 |
-| R52-F7 | 工具 | 已复核 | 挂起 | P2 · 内联 style 208 处绕 token（源码审计计数，viewer.css 另有 255 唯一 hex… | 计划：新规则：JS 模板色一律走 class（.warn-tx/.ok-tx）；index.html 杂色并 token；存量 208 处按页分批迁，R48 口径框中性化同款收尾 |
 | R52-F8 | 工具 | 线索 | 挂起 | 线索 · viewer.css:1106–1186（.nogl-note/.job-list/.tools-*/.p… | 计划：尾段补缩进+分节注释，顺带把段内裸 hex 换 token；可与 F5 同车 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
@@ -206,7 +201,7 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 335 | 66 |
+| 工具 | 335 | 61 |
 | 流程 | 35 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
