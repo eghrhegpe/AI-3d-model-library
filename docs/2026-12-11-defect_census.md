@@ -200,7 +200,41 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 | 测试 `__main__` 不传失败码 | 2 | 判据漂移时 selftest 判别力为零 |
 | `raise SystemExit(字符串)` | 5 | 退出码是 **1**，而 `run.py` 只拦 rc≥2 → **deliver 假绿** |
 
-## 九、剩下 9 条红（18:5x 快照，工具仓 `b068e58`）
+## 八之二、D-16：同一个模块里把同名函数定义了两次（最贵的一条）
+
+修 D-10 里那个「1 处 `clear_pose` 没传 `keep_mode`」时，顺手看了一眼 `riglib.clear_pose` 的定义，发现：
+
+```
+riglib.py:120   def clear_pose(arm, keep_mode=False):
+riglib.py:854   def clear_pose(arm, flush=None):     ← 后来的这份赢
+riglib.py:358   def render_still(outdir, tag, vname, scene=None):
+riglib.py:1077  def render_still(scene, path):       ← 后来的这份赢
+```
+
+Python **不报错也不警告**，模块级同名函数后者覆盖前者。于是：
+
+| 事实 | 数字 |
+|---|---|
+| `clear_pose(arm, keep_mode=True)` 调用点 | **46 处 / 25 个文件** → 全部 `TypeError: unexpected keyword argument` |
+| `render_still(outdir, tag, vname)` 调用点 | **3 个涂色脚本** → `TypeError: takes 2 positional arguments` |
+| 谁会看见 | 没人。当年 Blender 侧缺 `--python-exit-code`（D-15），异常退出码是 0 |
+
+**这是本次审计里唯一一条「一大片功能整体失效且没有任何信号」的缺陷。**
+anim 家族（anim_probe / anim_limits / anim_walkgen / anim_defect_export / anim_playback /
+anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条上，
+而它们此前每一个都显示「跑过了」。
+
+修法：`clear_pose` 合成一份 `(arm, keep_mode=False, flush=None)`，参数取并集；
+`render_still` 保留 `test_regression` 认定的 3 参规范形，窄接口改名 `render_and_save` 并同步 2 处调用。
+新增 `test_riglib_single_def.py`（6 例）：签名取并集、keep_mode 不碰模式、默认仍设 XYZ、
+两个渲染接口分家、**全仓无「同名不同签名」的顶层 def**、以及负向用例
+「`hair_bind.find` 那种同签名顺序重定义不算」——判据必须能区分这两种。
+
+同期把 toollint 的双模判据升到第二版：`cmd = [..., "-P", os.path.abspath(__file__)]` 再
+`subprocess.run(cmd)` 是更常见的写法，第一版只认「字面量直接当实参」，于是把
+`hair_wind_test.py` 这种真双模又判成了分叉（7 例全过）。
+
+## 九、剩下 9 条红（19:0x 快照，工具仓 `dc99e89`）
 
 这不是"没修"，是**待收敛台账**：每一条都有明确判据与计数，谁接谁往下走。
 
@@ -214,7 +248,7 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 | ~~脚本读到从未绑定的名字~~ **已修 `b068e58`**：批23 重构把 `mm`/`MIN_EDGE` 搬进 `core.metrics`、`SWEEP_REV` 直接丢了，而 8 处仍在读旧名 → 这条工具「存在且不可用」 | 8 → 0 | **跑到即 NameError** |
 | 静默吞未知异常 | 7 | 假绿 |
 | 死兜底 `.get(k, {}).get(x)` / `seq[0] or cand[0]` | 35+ | 值为 None 时崩 |
-| `clear_pose` 未 `keep_mode=True` | 1 | 四元数骨被改成欧拉 |
+| ~~`clear_pose` 未 `keep_mode=True`~~ **已修 `dc99e89`**（顺手挖出 D-16：同名双定义） | 1 → 0 | 四元数骨被改成欧拉 |
 | 原子写临时名定值 | 1 | 并发互踩 |
 | 未挂进 016 / 016 未覆盖 | 各 1 | 索引漏件 |
 
