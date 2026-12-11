@@ -35,7 +35,7 @@
 | [`ADR-010`](ADR-010-交付物定为VRM.md) | 已定（2026-12-10，用户定调）：「记录交付物为 vrm」——对外交付件统一为 `.vrm`，方向按 VRChat 链（Tripo 绑骨 → 人形骨架 → 权重转移 → 骨链 → VRM → 引擎）走 | 交付物定为 VRM（1.0 容器 + 标准骨名），GLB 降为中间件 | 交付腿扩展名（`.glb` → `.vrm`）、`vrm_inject`（由「可选加扩展」升为交付必经步）、`rig_names`（补 VRM 族与手指/spine/chest/neck/shoulder）、台账与指针的扩展名统计、`docs/002` §九 格式三腿 |
 | [`ADR-011`](ADR-011-UV岛定义以glb_uv_peek共享UV顶点为准.md) | 已定（2026-12-11，用户定调：把 R53-F2 定死）：viewer 的 200 岛闸门与 UV 检查页只认 `glb_uv_peek.uv_islands`；2D 图必须按同一连通规则着色，截断时只报「可见子集」 | UV 岛 = 三角形经共享 UV 顶点（世界位置与 UV 都量化到 1e-5 后相同）连通的并查集；整件数只认 `glb_uv_peek.uv_islands`，2D 图不再另立一套岛定义 | `_rigcheck/glb_uv_peek.py`（口径真源）、`_rigcheck/defect_viewer/js/uv_islands.js`（前端并查集改为顶点连通）、UV 检查页 2D 注记/截断提示、R53-F2、`docs/1197` 等引用 `uv_islands` 的读数；`uv_peek.uv_islands_welded` 仍只服务 S3/S4a 跨版选版，不进入 viewer 闸门 |
 | [`ADR-011`](ADR-011-提交期路径闸改为按身份判.md) | 已定（2026-12-11）：工具侧（一人一份清单 + 按身份判 + `SKIP` 出口 + 分支可见性）已落地；红线 10 已改（`git commit -- <本次路径>`，见 §五.1） | 提交期路径闸从「并集白名单」改成「我这一份」，并配一条纪律：提交只写本次路径，不用 `git add -A` | `_rigcheck/precommit_paths.py`（`.session_paths` 多份、`PRECOMMIT_SESSION` 身份、`branch_note`）、`_rigcheck/.gitignore`（清单不入库）、`AGENTS.md` 红线 10、所有并行会话的提交习惯 |
-<!-- src: docs/decisions/ADR-*.md=12 -->
+<!-- src: docs/decisions/ADR-*.md=12 _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
