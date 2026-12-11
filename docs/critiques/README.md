@@ -80,6 +80,12 @@
 | R43-2026-12-05-codedesign | 2026-12-05 | 工具、流程、文档 | 8 | 8/0/0 | 6/0/0/2 |
 | R44-2026-12-05-exploration | 2026-12-05 | 工具、文档、流程 | 7 | 7/0/0 | 3/0/1/3 |
 | R45-2026-12-05-exploration-broadened | 2026-12-05 | 工具、文档、流程 | 8 | 6/0/2 | 0/0/1/7 |
+| R46-2026-12-10-uv-dualview | 2026-12-10 | 工具 | 2 | 2/0/0 | 2/0/0/0 |
+| R47-2026-12-10-viewer-tool-drift | 2026-12-10 | 工具、流程 | 6 | 6/0/0 | 5/0/0/1 |
+| R48-2026-12-11-viewer-visual-design | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
+| R49-2026-12-11-viewer-white-model-layout | 2026-12-11 | 工具 | 7 | 7/0/0 | 6/0/0/1 |
+| R50-2026-12-11-viewer-crosspage-consistency | 2026-12-11 | 工具、流程 | 6 | 0/6/0 | 2/1/2/1 |
+| R51-2026-12-11-viewer-info-flow | 2026-12-11 | 工具 | 5 | 5/0/0 | 5/0/0/0 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -172,6 +178,11 @@
 | R45-F5 | 文档 | 已复核 | 挂起 | 入口层症状反查缺失：症状词 fanout 高（超线 82/焊 78/岛数 56/穿模 20 篇，docs/ 全树）；… | — |
 | R45-F6 | 文档 | 线索 | 挂起 | reports 一词两义未进术语表：主仓顶层 reports/=生成侧中间件（docs/004/124 认领 rep… | — |
 | R45-F8 | 工具 | 已复核 | 挂起 | code_index.py 只扫 *.py（code_index.py:61 glob），前端符号无反查通道——「这… | — |
+| R47-F5 | 流程 | 已复核 | 挂起 | 控制台没有 U1/U2/S6 的页面（PANESET 8 页只有形变/动作），绑定侧只有质检视角；U2 的 post… | 计划：后续单独开绑定侧页（U1/U2/S6）：先把 postbind_suite/suite.json 接成只读面板，再决定是否拆页 |
+| R49-F6 | 工具 | 已复核 | 挂起 | P2 · 「白模」页概览卡挂的是分色图：vcard img src 为 part_color 连通块分色渲染 *_p… | 计划：白模页概览卡缩略图换纯灰 clay 渲染（现挂分色图）：需 part_peek 侧出 clay 截图或前端灰底重绘，属新读数链路，留 S2 下一轮 |
+| R50-F1 | 工具 | 待复核 | 挂起 | 跨页空态语言不统一：八页签各写各的空态——概览用 ascii-sphere 呼吸球（home.js:38）、动作用 … | 计划：抽一个 .empty-state 公共类（icon+一句原因+下一步命令），六处空态改用它；.empty 补定义或归一。 |
+| R50-F2 | 工具 | 待复核 | 采纳 | pane 内联样式破例：.pane 统一 padding:22px 26px 28px（viewer.css:143… | index.html:346/350 删 pane-tools/pane-ledger 的内联 padding/flex-direction（只留 display:none 初始态）；viewer.css:145 新增 #pane-ledger{padding:0;flex-direction:column} 收编台账页意图（pane 当 flex 容器、边距由内部 .ltabs/.lsec 自管），工具页归一到 .pane 默认 padding:22px 26px 28px。showPane 内联 display:flex 与 class flex-direction:column 不冲突（不同属性）。回归：test_viewer_stage_labels 13/13、test_viewer_nogl 17/17、viewer_a11y_check 全过。 |
+| R50-F6 | 工具 | 待复核 | 采纳 | 数据表全部缺表格语义：工具页/锐评队列/概览检查表/动作段表/贴图表/形变表六处 <table class="pt"… | 13 处有表头的表补 scope：tools.js(7)/crit_panel.js(20，三张表)/home.js(3)/anim.js(5)/util.js(117 行 3)/uv.js(19，三张表)/variant_reads.js(12，含行首 th 用 scope=row)；viewer_a11y_check.py 加第 12 类断言「有表头的表每个 th 带 scope」，真浏览器 CDP 验过（台账 crit 页全过）。局限如实记：texture.js:105 与 util.js:150 两张是无头表（纯 tbody 数据行）不适用 scope；台账页排序是 select 下拉（index.html:362）非表头点击，无 aria-sort 可加——原 claim 的 aria-sort 半句对下拉排序不适用。回归：a11y_check 全过、stage_labels 13/13、nogl 17/17、10 个 mjs 单测全过。 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
@@ -186,8 +197,8 @@
 | 动作 | 0 | 0 |
 | 贴图 | 0 | 0 |
 | 文档 | 73 | 15 |
-| 工具 | 297 | 54 |
-| 流程 | 34 | 13 |
+| 工具 | 327 | 58 |
+| 流程 | 35 | 14 |
 <!-- src: _rigcheck/reports/critique/ledger.json=1 -->
 <!-- /auto -->
 
