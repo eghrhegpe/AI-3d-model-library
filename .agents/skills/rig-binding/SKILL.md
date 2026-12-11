@@ -36,7 +36,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（s3gate→rigfit→splitgate→texprobe） |
 | 「一具骨架都没有」「从网格建骨」「NO_ARMATURE」 | U2 建骨（U2 前置） | [u2-build-from-geometry](references/u2-build-from-geometry.md)（端点实测→比例定关节→`skel`→section/cover） |
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
-| 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸） |
+| 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸；九步命令都在该页，主线不重复） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
 | 「接物理就裂」「全刚体没缝，一接物理就大缝」「头顶裂了」「发片穿出去」 | U2 长壳连续性 | [u2-longshell-continuity](references/u2-longshell-continuity.md)（拆件保留、权重走场、`seam_budget` 静态量缝） |
 | 「裙子/头发不动」「加弹簧骨」「静息就垂一截」「一动就炸毛」 | U2 弹簧骨 | [u2-spring-shells](references/u2-spring-shells.md)（`rebuild-lian` 一条命令 + 三档 env + 物理三事实） |
@@ -122,7 +122,9 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
    逐壳决定权重，边界上必然出现 30mm 级的缝。量它用 `seam_budget`（静态，不跑物理），见 [u2-longshell-continuity](references/u2-longshell-continuity.md)。
 10. **判「坏没坏」用双面光照出图（EEVEE）**。Workbench 单面会把背面压成整片方块暗斑，
    实测让人连查三轮假根因（先 z-fighting、再面法线、其实只是预览器）。
-11. **自行绑定只按 B0–B9 走，一次只改一层**（[u2-bind-ladder](references/u2-bind-ladder.md)）。骨长没标定就调权重、权重没闸就挂长壳，都会把根因埋进下一层——茉子制服 v1–v20 的 19 轮里只有 5 个真根因，其余全是层间串扰。
+11. **自行绑定按 B0–B9 走，一次只改一层**（[u2-bind-ladder](references/u2-bind-ladder.md)）。
+    这不是流程洁癖：茉子制服 v1–v20 的 19 轮里只有 5 个真根因，其余全是层间串扰——
+    骨长没标定就调权重、权重没闸就挂长壳，都会把真根因埋进下一层、下一轮再挖出来。
 
 ## 判词速查
 
