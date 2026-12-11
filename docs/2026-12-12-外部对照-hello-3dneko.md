@@ -3,7 +3,7 @@
 > 一句话：**hello-3dneko 的强项是"模型返回之后的五步合成链"（重拓扑/UV/烘焙/反投/表情/发束），我们的强项是"可追责的验收链"；差的是能判的对象，不是判据。**
 > 服役：现役
 > 来源：本机读码 + 实跑（对方 162 测试单命令全绿 70.4s）；两仓 HEAD `5d5701d` / `1fb17a4`
-> 状态：2026-12-12 00:50 对照完成；四个迁移候选已排序，均未动工
+> 状态：2026-12-12 00:50 对照完成；07:0x 补 §六 三件实测（先验系数/截断机制/我们的 env-miss 洞）
 
 
 对照对象 `/home/user/dev/_ref/hello-3dneko`（`Lynays/hello-3dneko` v0.3.1，上游 `caishi490-pixel/hello-3dneko` 的增强发行版），
@@ -75,3 +75,71 @@ HEAD `1fb17a4`。本仓 HEAD `5d5701d`。两边都是 **BYOK 外部模型**（�
 
 > 口径声明：以上行数为 2026-12-12 00:50 快照；本机无 Blender，dojo / retopo / 烘焙均**未实跑**，只做代码与测试面核对。
 > 他们的 162 测试在本机 **实跑通过**（`rc=0`，70.4s，13 skip），这一条是实测而非引用。
+
+## 六、实测三件（2026-12-12 07:0x，同一台机）
+
+### 6.1 表情先验不是「19 模型」，是 38 只眼上冻住的 5 个系数
+
+`lid_geometry.py` 第一行注释就写着 `Frozen topology-balanced fit on 38 eyes`，模型本体是：
+
+```
+COEFFICIENTS = (0.09215, 0.00673, -0.00247, 0.01573, 0.04824)
+amplitude = a + b·clip(brow_drop,±.6) + c·(aspect−.5) + d·gauss(v/H;−.22,σ.12) + e·gauss(v/H;.30,σ.14)
+```
+
+拿真代码跑出来的读数（眼睛宽度 W=26mm 折算）：
+
+| 量 | 实测 |
+|---|---|
+| 峰值位移 | **0.141 eye-w = 3.67 mm**（在 v/H≈+0.30 的上睑隆起带） |
+| 次峰（下睑 −0.22） | 0.092 eye-w = 2.39 mm |
+| aspect 0.30→0.60 的峰值变化 | 0.1409→0.1401（**±0.3%**） |
+| brow_drop −0.3→+0.3 | 0.1385→0.1425（**±1.5%**） |
+
+**结论：这个先验对眼型和眉骨落差几乎不敏感，可以原样迁移，不需要在我们的脸上重新拟合。**
+真正贵的是它前面的测量层（halfedge 边界配对焊接 + 薄板 PDE 解 + 4 个 Gaussian 残差场），不是这 5 个数。
+
+### 6.2 截断机制不是 dome 核，是薄板边界夹紧——README 的"眉骨 0.00%"来源不同
+
+`lid_dome` 在 `d = 0.5·aspect` 处**饱和到 1**（不是衰减到 0），0.225 eye-w ≈ 5.85mm 之外恒为 1。
+所以"眼窝外位移 0.00%"不可能是核函数的功劳，而是 **chart 域（apron 0.06 eye-w）+ thin-plate 的 free 掩码夹紧**。
+
+实测这条链的代价：apron 处 dome 已到 **0.122**，即峰值 0.45mm 的位移台阶被夹断在 chart 边缘。
+若我们的头模 UV 岛比它细，这个台阶会落在更靠近睑缘的位置——**这是移植时要盯的量，不是"眉骨 0%"**。
+
+![先验实测四联图](../../.work/probes/lid_prior_probe.png)
+
+### 6.3 Blender 边界是真成本，但他们的入口是诚实的
+
+拿我们的成品 GLB（常陆茉子 v8）直接喂：
+
+```
+python run_pipeline.py face-expressions prepare --input <ours>.glb --work /tmp/face_demo
+→ Gate or worker: Set HELLO_3DNEKO_BLENDER_EXE / BLENDER_BIN or pass --blender
+→ rc = 2（不是 0），并把这次拒绝写进 knowledge.jsonl
+```
+
+rc=2 而不是 0 —— 他们的入口纪律在这条路径上是对的（对照我们 `gate_rc` 的 0/1/2 语义，同一套话）。
+代价也很直白：**没有 Blender，这条链一步都走不动**，宿主侧只有 landmark/绘制/审计能跑。
+
+### 6.4 测试形态：差 9 倍，差在进程模型不在用例质量
+
+| | 他们 | 我们 |
+|---|---|---|
+| 一次全量 | 162 用例 / **70.4s** / 单进程 `unittest discover` | 355 文件 / **≈11.4 分钟**（实测 145 件/280s 外推）/ **每件一个 subprocess** |
+| 直接 `import bpy` 的测试 | 4 / 29 文件 | 12 / 355 文件 |
+| 缺环境表达 | `HELLO_3DNEKO_BLENDER_EXE=blender-not-installed…` + 13 个显式 skip | `ModuleNotFoundError` 正则 → env-miss 桶 |
+
+顺手审了我们自己的判词，**发现一个已存在但今天没被踩到的洞**（负控实测）：
+
+```
+# 懒导入 + 真断言失败
+def test_lazy(self):
+    import no_such_optional_dep
+    self.assertEqual(no_such_optional_dep.X, 1)
+→ 真 rc=1，但输出里有 "ModuleNotFoundError: No module named 'no_such_optional_dep'"
+→ 被 `_selftest_verdict` 归进 env-miss（今天 145 件的 env-miss 全是 bpy，所以没暴露）
+```
+
+修法很轻：env-miss 只在「**traceback 顶帧就是 ImportError** 且模块名 ∈ `BLENDER_ONLY`」时成立，
+其余一律算红。否则任何人写一句懒导入，就能把一条真红永久压进"未跑"。
