@@ -357,3 +357,78 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 **这条只登记不修**：重写方是并发会话的文档生成流程，改它的取数范围要动别人正在改的代码；
 而且它现在**以「静默删行」的形式出现**——没有任何报错，`docs_lint` 只是变红，人会以为是自己的锅。
 这正是 §10.5 预测 2 的形态：并发事故不报错，以**数据错乱**出现。
+
+---
+
+## 十二、§10.6 第 1 条落地：把「追加区」从 `rigcheck_tools.py` 里切出去
+
+工具仓 `fd093dc` / `663795d` / `e98e5a4` / `64583bf`（2026-12-11 20:4x~21:0x，台账 552 → **554**）。
+
+| | 之前 | 之后 |
+|---|---|---|
+| `rigcheck_tools.py` | 1,818 行 | **1,193 行** |
+| 追加区（`TOOLS["x"] = {...}`） | 混在同一文件末尾 578 行 | `ledger_appended.py` 的 `apply(T)` |
+| 台账条数 | 552 | 554（等价搬迁 + 收编 `deform_ledger`） |
+| 缺 `purpose` 的条目 | 44 | **0** |
+| 能直跑却登记成「纯库」 | 4 | **0** |
+| `toollint/index` 读数 | 「821 个脚本 … 测试 0」 | 「821 个**根级**脚本 … 根级测试 0 / **tests/ 338**」 |
+| 新增未收编 | 0 | 0（新件入账后仍是 0） |
+
+为什么只切追加区、不动字面量区：**新脚本的登记永远落在文件末尾**，那 578 行才是每天被改的地方；
+字面量 327 条是沉底的历史，切它收益小、风险大（且并发会话正在改同一棵树）。
+
+等价校验：切前把 `TOOLS` 序列化成 `/tmp/tools_pre_split.json` + 键序，切后**逐条比对内容与顺序都一致**。
+
+### 十二之一、D-19：我给这个仓加了一个同名遮蔽（自己造的，当场抓到）
+
+第一版把追加区放进 `ledger/` 包。可本仓早就有 `ledger.py`——**包目录会把同名模块整个盖住**，
+`import ledger` 拿到的是包，`ledger.scan()` 当场 `AttributeError`，`test_ledger` / `test_ledger_growth` 变红。
+
+- 报红的位置**不在我改的代码上**，读起来像「那两个测试坏了」——这就是遮蔽类缺陷的典型脸；
+- 我的等价校验只比了 `TOOLS`，没比模块级导出，所以第一次搬还把 `DELIVER_CHAIN` 埋进了函数，
+  `run.py` 的 `from rigcheck_tools import DELIVER_CHAIN` 直接 `ImportError`（自测第一条就炸）。
+
+修法：改成**单模块 `ledger_appended.py`**（不与任何现有模块重名），模块级保留
+`DELIVER_CHAIN` / `_BUCKET_CLI_12_05` / `_B_PROBES`，`apply(T)` 只做写入。
+**教训写进判据**：`tests/test_ledger_split.py` 里有两条结构护栏——
+
+1. 「`rigcheck_tools.py` 超过 1,350 行就红」→ 防止有人把追加区又搬回去（改法回到改同一个文件）；
+2. 「有 `__main__` 的脚本不许写 `runner=None`」→ 防止「能跑的登记成跑不了」。
+
+### 十二之二、D-20：pre-commit 把 `GIT_*` 导给了测试，提交报出一个「不存在的文件」
+
+现象：一次正常 `git commit` 被拦，报
+
+```
+fatal: unable to read 9e26dfeeb6e6...
+error: invalid object 100644 9e26dfe… for 'fx/0.json'
+error: Error building trees
+```
+
+`fx/0.json` 在**任何一个仓的索引和 HEAD 树里都不存在**（六个仓全查过），`git fsck` 也没有它。
+真因：钩子把 `GIT_INDEX_FILE` 等变量导出给了它跑的测试；`tests/test_ledger_growth.py` 会建临时仓、
+在里面 `git add/commit` 造样例（样例目录正是 `fx/`），于是那句 `git -C <临时仓> commit`
+**拿的是外层仓的索引建树** → 报一个只在临时仓里存在过的路径。
+
+- 已有 `test_precommit_paths.py` / `test_bypass_log.py` 做过同样的 `GIT_*` 剥离，`test_ledger_growth.py` 漏了；
+- 已补同样的剥离（六个变量），并在 `GIT_INDEX_FILE` 被污染的环境里复跑验证（8 例 OK）；
+- 这条的正确读法：**报错文案把「环境变量泄漏」说成「仓库损坏」**，人会去 `fsck`、去删 `.git/index`，
+  越修越远。`--no-verify` 能绕过，但那是把门禁关掉换一次提交。
+
+### 十二之三、两处「把当天欠账当永久事实」的断言
+
+- `test_stock_buckets_add_up` 断言「本仓应有存量未收编（基线非空）」——收编到 0 之后它必红。
+  已改成只校验一致性（存量 ⊆ 桶、两处同集），存量多少由数据决定。
+- `tests/test_ledger_growth.py` 搬进 `tests/` 后 `import ledger` 直接 `ModuleNotFoundError`（缺路径引导），
+  已按同批测试的写法补 `HERE` 回退。
+
+### 十二之四、还红的（都不是本轮引入）
+
+| 项 | 数 | 性质 |
+|---|---|---|
+| Blender 路径旁路 | 15 | 存量，唯一实现是 `blender_path.py`，要逐处换调用 |
+| 读数里含仓内绝对路径 | 17 份 | 存量，写侧已收口，读侧要 `relocate_paths.py --write` |
+| `reports/` 根级散件 | 96 | 根级冻结中，新件进 `defect/part/<资产>/` |
+| `test_shell_key` | 1 例 | 依赖 `.work/trials/.../b1_v2_features.obj`（未入库的临时件） |
+| `test_shot_contract` | 1 例 | 依赖 `configs/shot_cluster.json`（仓里没有） |
+| `test_regression` 的 5 例 | — | 依赖 `reports/` 历史读数与 critique 台账锚点，属并发会话的数据面 |
