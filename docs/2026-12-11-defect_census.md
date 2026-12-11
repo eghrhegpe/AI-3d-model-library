@@ -81,7 +81,7 @@
 |---|---|---|---|
 | D-05 | 422 个脚本未收编，其中 33 个疑似重复 | `toollint/tools-registry` 行 | 1 |
 | D-06 | README 写 `120+ 脚本`，016 自动计数 1124，实测 1129 | `head -1 _rigcheck/README.md`；`grep auto:tool-count docs/016-*.md` | — |
-| D-07 | `_rigcheck/tests/` 10 个文件无人执行（含 12 KB `test_gate_regression.py`） | `grep -rn '"tests"' _rigcheck/run.py`（无命中） | — |
+| D-07 | `_rigcheck/tests/` 8 个 `test_*.py` 无人执行（含 12 KB `test_gate_regression.py`）——**已修**：`selftest` 收进来，接进当天就红了一条真缺陷（D-15） | `grep -rn '"tests"' _rigcheck/run.py`（原无命中） | 0 |
 | D-08 | `run.py` 97 子命令里 86 个不在 `docs/001`；`main()` 1,055 行 | 子命令名与 001 全文求差 | — |
 | D-09 | 1129 个文件平铺，唯一包 `core/` 占 1.2%；446 处手摸 `sys.argv` | 见上表取法 | — |
 | D-14 | ~~`coverage-lian` 宿主声明分叉~~ → **误判，已撤销**（详见 D-14′） | 见下 |
@@ -115,7 +115,28 @@
 **都是拿旧快照当现状**。
 
 
-## 四、P2：卫生
+### D-15：21 个 Blender 调用点会让「脚本炸了」变成「退出码 0」——**只看不修，等你点头**
+
+`test_gate_regression.t_all_callers_flag`（12 KB，此前从未被执行过）断言的是一条真纪律：
+每个 `subprocess` 起 Blender 的调用都**必须**带 `--python-exit-code <n>`，且排在 `-P` **之前**。
+不带它，Blender 里那段脚本抛异常，进程照样 `rc=0`——**闸门把「炸了」读成「全绿」**。
+
+接进 `selftest` 后当场红，实测 **14 个文件 / 21 个调用点**：
+
+| 文件 | 点数 | 文件 | 点数 |
+|---|---|---|---|
+| `test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
+| `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
+| `pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam_relax.py` / `smoke_start.py` / `test_pose_canonical.py` / `uv_regen.py` / `uv_swap.py` | 各 1 |
+
+**为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
+它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
+21 处是机械改动，但「谁在什么时候承受这批新红」不是机械决定。
+
+已知口径缺陷：该断言是对**源码文本**跑正则，会数进字符串/注释里的调用写法
+（本轮我自己的测试夹具就被数了 2 处，已在夹具里补 flag 消除噪音）。
+
+
 
 | ID | 现象 | 证据 |
 |---|---|---|
@@ -148,6 +169,7 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 | 生成块 | `python3 _rigcheck/run.py table --check --no-cache` | **0 个过期** |
 | 建立新表 | `python3 _rigcheck/subcommands.py` | **100 条子命令 + `raw`**（16:22 是 97，17:29 是 98，现在满 100），`bad_entry` 36 → 0 |
 | 定向回归 | `test_subcommands`(18) / `test_toollint_dual_host`(6) / `test_tool_registry` / `test_tools_api`(8) / `test_code_index` / `test_refgraph_liveness` / `test_toollint_*` / `test_docs_lint_*` | 全部 rc=0 |
+| 新入口（D-07） | `python3 _rigcheck/run.py selftest --only gate_regression` | **接进来即红**：`4/5 PASS（1 SKIP：缺 fixture 源，已按 docs/219 清理）+ 1 FAIL = D-15** |
 
 **闸门修好的标志不是变绿，是红项开始说人话**——但「人话」也得复核。这一轮 `坏 entry` 归零后跳出来的
 第一条红（宿主分叉）看着像真缺陷，追下去是**判据自己太粗**（详见 D-14′），于是下一轮修的是判据。
