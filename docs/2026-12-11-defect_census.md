@@ -532,3 +532,57 @@ rc=1，正是这个脸）。现在 `CheckUnavailable` 与任何未捕获异常�
 | 台账 / 未收编 / 坏 entry / 未挂 | 554 / 0 / 0 / 0 |
 | `docs_lint` | 0 问题 |
 | `tests/test_gate_rc.py` | 11 例全过（含 `run._run_check` 三条映射） |
+
+---
+
+## 十五、"没跑成"不再进分母：`selftest` / `testrun` 的读数
+
+工具仓 `8542acf`（2026-12-11 22:2x）。
+
+### 15.1 旧读数的形状
+
+`run.py selftest` 原来：
+
+```python
+ran = len(files) - len(envmiss)      # 缺依赖的从分母里减掉
+print(f"selftest：{ran - len(bad)}/{ran} 通过")
+```
+
+**9 个测试一行没执行，汇总印的是「324/330 通过」**——分母里没有它们，读数看不出缺口。
+（`testrun.py` 的 SKIP(needs bpy) 同理：只要没有 FAIL 就 `return 0`。）
+
+改成三桶：`判了 328/330，通过 328/328`，分母永远是全部测试件；`rc` 按缺的东西分两种：
+
+| 缺的模块 | rc | 理由 |
+|---|---|---|
+| `numpy` / `PIL` …（本机可装） | **2（没判成）** | 装一下就能判，不装就是没判 |
+| `bpy` / `mathutils` / `bmesh` …（只有 Blender 有） | 0，但覆盖数照实印 | 本机永远跑不了，另有 Blender 容器；钉成 2 只会逼人加豁免，豁免一多就等于没有闸 |
+
+这条区分是刻意的：**"永久不可能"与"现在没做"不是一回事**。前者要写进覆盖口径，后者要堵。
+
+### 15.2 `testrun` 同步
+
+`SKIP` 原因非 `bpy`、且非预算耗尽 → `rc=2` 并点名是哪几个没打判据（"这些 test_*.py 一条判据都没有"）。
+
+### 15.3 顺带抓到两条新件欠账（不是本轮代码引入）
+
+| 件 | 问题 | 怎么发现的 |
+|---|---|---|
+| `anim_freq`（新脚本） | 台账 `entry="main"`——非法值 | `test_subcommands.py`：D-04 那条「台账 entry 必须合法」的断言，**第一次真的派上用场** |
+| `anim_freq.py` | 自检输出裸 `SELFTEST`，缺 digest 前缀 | `test_toollint_banner.py` 的「冻结名单与盘上一致」 |
+
+两条都不是我改出来的，但**都是我这一轮建的判据报出来的**——判据的价值就在这儿：
+上午写它的时候它们还零命中，晚上有新人加脚本就立刻红。
+
+### 15.4 当前读数
+
+| 项 | 值 |
+|---|---|
+| `testrun --fast`（20s 超时） | 334 文件：PASS 286+27 / SKIP 9（全 bpy）/ TIMEOUT 8 / FAIL 3 |
+| `selftest` | 三桶读数，缺依赖单列且不进分母 |
+| `toollint` | 台账 555 / 盘上 824 / 未收编 0 / banner 新增 0 存量 0 / rc-wording 2（挂账） |
+| 我建的五条判据测试 | `test_subcommands` 18 / `test_toollint_banner` 5 / `test_selftest_verdict` 5 / `test_gate_rc` 11 / `test_ledger_split` 5，全过 |
+
+TIMEOUT 8 个是 20s 预算给的（`test_view_selfcheck` 单跑 43s），不是回归；
+FAIL 3 里 `test_shot_contract` 缺 `configs/shot_cluster.json`（仓里没有），
+`test_subcommands` 与 `test_toollint_banner` 已随本条修掉。
