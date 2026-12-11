@@ -38,6 +38,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
+| 「裙子/头发不动」「加弹簧骨」「静息就垂一截」「一动就炸毛」 | U2 弹簧骨 | [u2-spring-shells](references/u2-spring-shells.md)（`rebuild-lian` 一条命令 + 三档 env + 物理三事实） |
 | 「接物理就裂」「全刚体没缝，一接物理就大缝」「头顶裂了」「发片穿出去」 | U2 长壳连续性 | [u2-longshell-continuity](references/u2-longshell-continuity.md)（拆件保留、权重走场、`seam_budget` 静态量缝） |
 | 「IK 哪块最容易崩」「先修哪个部位」 | U3/U4 摸排 | [ik-hotspots](references/ik-hotspots.md)（六类公认难点 × 七姿态实测） |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
@@ -75,6 +76,9 @@ python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legac
 
 # U2 出口目视交接：眼部件（眼睑/眼卡/睫毛）在 splitgate 之后必跑
 python3 _rigcheck/run.py eyediag --blend <绑定件>.blend --out reports/<件名>_eyediag.json --sheet reports/<件名>_eyediag.png
+
+# U2 弹簧骨（裙/发）：一条命令重建，env 全部写死，闸 PASS 才装
+python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install --force]   # 25–34s
 
 # U3/U4 动作
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
@@ -124,6 +128,8 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `LEAK` | 该骨形变区里别人的权重大 | 查主导骨，做靶向清扫 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 先查是否骨长/骨位错 |
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
+| `PHYSICS_NOOP` | 弹簧在但形变≈0（物理没接上） | 查 `enable_animation`/时间轴/收敛前一帧，不算 PASS |
+| `SAG_OVER` | 静息垂落超线（裙 8/10mm，发 40/60mm） | 先查 env 与骨位，再谈刚度 |
 | `SEAM_OVER` | 邻壳张缝超预算（p99 >3mm 或超预算对 >1%） | 换连续权重场（`hair_weight_field`），**别焊网格** |
 | `HEAT_EMPTY` | heat 后 100% 顶点无权重 | 先查是否**未焊**（贴图件按 UV 岛拆点，焊 0.1mm 后再绑）；已焊再查零面积面（`polygon.area<1e-10`） |
 | `HEAT_GAP` | 覆盖率 <99%（G2 `heat_cov`） | 残余零权重按最近 DEF 骨段补 1.0，随后逐顶点归一（补完必须归一，直接补 1.0 不归一就会出热边） |
