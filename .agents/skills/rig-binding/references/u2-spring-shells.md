@@ -50,6 +50,18 @@ python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install
 3. **加骨不等于会动**。给发件补 10 束短片（683 顶点、每束 2 节）：风响应 mean 2.5mm / max 10.9mm，
    视觉不可辨；主运动仍来自那 2 条 0.27m 长链。其中一片 51.5mm 的静息离群跟刚度无关（1.4→4.0 只从 51.5 降到 47.8），是骨位/力臂问题。
 
+## 频率：拐点要变成比例才算判据
+
+`SAG_OVER` / `SEAM_OVER` 是状态量，一测就有；「90° 抬腿不可用」这类是**阈值型**，
+只有拐点没有频率就排不出优先级。拿库存动作算比例：
+
+```
+python3 _rigcheck/anim_freq.py --clips _animlib/clips --bone "thigh|leg" --thr 35,60
+```
+
+口径：四元数幅值 θ = 2·acos|w|（含扭转，对髋屈取上界）；输出每根腿骨 max / p90 / >35° 帧占比。
+`_animlib/clips` 被 `.gitignore` 的 `*` 挡掉，二进制只在生成端机器上——本机跑会退化成自检（rc=4），不是工具坏了。
+
 ## 读数基线（莲，交付件）
 
 - 裙静止垂落 7.7mm、发 32.6mm；风峰 gust p99 31.7mm；惯性 lag max 42.1mm
