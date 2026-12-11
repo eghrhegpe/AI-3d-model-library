@@ -1,6 +1,6 @@
 ---
 name: rig-binding
-description: 本项目绑定侧唯一入口，按阶段路由：U1 绑定前检查（白模能不能用、能不能拆）→ U2 绑骨（骨在不在皮里、穿模脱体）→ U2 绑权（串权、抬手带头发、裙子被拖走）→ U3/U4 动作（走路插地、甩手）→ S6 交付验收（PASS 算不算过）。数字绿了但图难看查 false-green；用户说「手怎么这么怪」「走路像僵尸」也从这里进。每阶段一条命令一份 reference。
+description: 本项目绑定侧唯一入口，按阶段路由：U1 绑定前检查（白模能不能用、能不能拆）→ U2 绑骨（骨在不在皮里、穿模脱体）→ U2 绑权（串权、抬手带头发、裙子被拖走）→ U2 长壳连续性（发片开缝、接物理就裂、头顶像裂了）→ U2 弹簧骨（裙子头发不动、静息就垂一截、一动就炸毛）→ U3/U4 动作（走路插地、甩手）→ S6 交付验收（PASS 算不算过、整体覆盖表）。数字绿了但图难看查 false-green；用户说「手怎么这么怪」「走路像僵尸」也从这里进。每阶段一条命令一份 reference。
 agent_created: true
 ---
 
@@ -16,7 +16,7 @@ agent_created: true
 
 ## 开工三行（每次先写）
 
-- **本轮阶段**：S1 素材（生成侧，未进绑定线）/ U1 绑定前检查 / U2 绑骨 / U2 绑权 / U3/U4 动作 / S6 交付验收，一次只推一个。
+- **本轮阶段**：S1 素材（生成侧，未进绑定线）/ U1 绑定前检查 / U2 绑骨 / U2 绑权 / U2 长壳连续性 / U2 弹簧骨 / U3/U4 动作 / S6 交付验收，一次只推一个。
 - **停止条件**：出现什么读数或图就可以收口。
 - **读取预算**：最多读 2 份 reference，超了拆下一轮。
 
@@ -44,6 +44,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
 | 「IK 到底算不算过」「脚跟不上目标」 | U3/U4 读数 | [ik-acceptance](references/ik-acceptance.md)（四条口径：跟手/拉伸/闭合/对称，两侧取最差） |
 | 「Tripo 网页绑的骨架能不能用」「只取动画曲线」 | 外线（Tripo） | [route-tripo](references/route-tripo.md) |
+| 「交付声明都验过了吗」「哪些结论没判据」「整体过没过」 | S6 覆盖表 | `python3 _rigcheck/coverage_lian.py`（C0–C14：声明 × 判据 × 状态） |
 | 「能不能交」「PASS 到底算不算过」 | S6 交付验收 | [s6-verify](references/s6-verify.md) |
 | 「给张图」「数字绿了但看着不对」「一轮全跑完」 | S6 截图编排流 | [s6-verify](references/s6-verify.md) §截图编排流 |
 | 「各部位都测一遍」「顺序不对」「腿测时裙挡着」 | 逐部位测试 | [part-suite](references/part-suite.md)（髋→膝→踝→腰→…→裙，自动隔离） |
@@ -88,6 +89,7 @@ python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
 
 # S6 交付验收
+python3 _rigcheck/coverage_lian.py [blend] --no-pose     # 覆盖表：交付声明 × 判据 × 状态（约 15s，FAIL 即退 1）
 python3 _rigcheck/run.py deliver --poses <asset> && python3 _rigcheck/run.py shots --blend <blend>
 
 # S6 出图（截图是流程默认动作，不是可选项）
@@ -136,7 +138,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 | `PASS_NO_DEFORM` | 没测 | 记为未测，不算通过 |
 | `PHYSICS_NOOP` | 弹簧在但形变≈0（物理没接上） | 查 `enable_animation`/时间轴/收敛前一帧，不算 PASS |
 | `SAG_OVER` | 静息垂落超线（裙 8/10mm，发 40/60mm） | 先查 env 与骨位，再谈刚度 |
-| `SEAM_OVER` | 邻壳张缝超预算（p99 >3mm 或超预算对 >1%） | 换连续权重场（`hair_weight_field`），**别焊网格** |
+| `SEAM_OVER` | 邻壳张缝超预算（p99 >3mm 或超预算对 >1%） | 换连续权重场（`hair_weight_field`）；焊接会毁 UV 与材质分区 |
 | `HEAT_EMPTY` | heat 后 100% 顶点无权重 | 先查是否**未焊**（贴图件按 UV 岛拆点，焊 0.1mm 后再绑）；已焊再查零面积面（`polygon.area<1e-10`） |
 | `HEAT_GAP` | 覆盖率 <99%（G2 `heat_cov`） | 残余零权重按最近 DEF 骨段补 1.0，随后逐顶点归一（补完必须归一，直接补 1.0 不归一就会出热边） |
 | `FAIL G6` | 动作抽检超线（skin 2.0 / hair 3.0 / cloth 3.0，p99.9 边长比） | 先查 G1/G2 前提，再看是哪件被拉开 |
@@ -155,5 +157,5 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 |---|---|---|
 | 骨位/骨长、权重、弹簧参数、长壳连续性 | 几何缺失/破面、拆件形态、UV 与材质分区 | 判据阈值、判词语义、渲染口径 |
 
-推回对面必须带三样：可复现命令、机读证据、一句「为什么只能在这一侧修」。
+推回对面须带三样：可复现命令、机读证据、一句「为什么只能在这一侧修」。
 缺一样就退回 = 把返工成本转给对面，本轮已吃过一次（把发片开缝错判成生成侧卡片结构）。
