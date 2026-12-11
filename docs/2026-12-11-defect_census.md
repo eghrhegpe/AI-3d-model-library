@@ -712,3 +712,59 @@ check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
 A 档能说明「做法与业界一致」，不能说明「本项目落地正确」——后者只有本仓的测试与读数能答：
 `test_selftest_verdict`（三桶）、`test_repo_prefixes`（前缀表）、`test_readout_abs_baseline`（豁免形状）、
 `test_docgen_root_dup`（副本闸）、`test_gate_rc`（rc 单源）。五个文件加起来 34 项断言。
+
+## 十八、第二轮按类清：rc 归位 / 原子写边界 / 死兜底 19 / 基线自剪（2026-12-11 23:5x–00:2x）
+
+接着 §十七 点出的两处「要收敛」，一次做完四类，每类都是「规则归零 + 测试 + 提交」。
+
+| 类别 | 原读数 | 现在 | 做法 |
+|---|---|---|---|
+| `rc-wording`（把 2 说成「有违规」） | 2 处 | **0** | `skillnum --strict` / `stages --check` 从 `return 2` 改 `return 1`，帮助文本同步；`docs/816` 的示例同步 |
+| 原子写边界 | 只保证「看不到半截」 | 补齐 fsync | `write_json` / `atomic_write_text` 写后 `flush + fsync(文件)`，`replace` 后再 `fsync(目录)`（POSIX 尽力） |
+| `dead-fallback`（`get(k, {}).get(x)`） | 19 | **0** | 5 个文件（`cdp_harness` 1 / `home_shot` 1 / `manifest` 1 / `v3d_check` 4 / `vmode_check` 12）统一 `(d.get(k) or {})` |
+| 三份基线里的失效条目 | 名单缺项 25 + 可收紧 6 + 名单值偏高 4 | **0** | 新增 `toollint.py --prune [--write]`（对标 `eslint --prune-suppressions`） |
+| 横幅前缀不在 digest | 2 处 | **0** | `anim_cycle_test` 补 `RESTPUSH`、`pmx_skirt_probe` 补 `PARSE_FAIL` |
+
+### 18.1 rc 归位为什么不能只改字符串
+
+`skillnum --strict` 与 `stages --check` 是**真的**在「有残留 / 不一致」时 `return 2`。
+只改帮助文本等于文档说谎；只改返回值不改文本，读帮助的人还会以为 2 是有违规。
+两处一起改，并且把「1 = 有违规 / 2 = 没判成」写进帮助文本本身——**判据要长在会被读到的地方**。
+`tests/test_rc_wording.py` 双向钉住：全仓零命中 + 合成违规必须被检出 + 合规写法放行。
+
+### 18.2 原子写：把「原子」和「持久」拆开说
+
+原来只做「唯一临时名 + `os.replace`」。它保证的是**命名原子性**，分三种情形：
+
+| 情形 | 原来 | 现在 |
+|---|---|---|
+| 并发读者看到半截文件 | 不会 | 不会 |
+| 进程被杀留下半截目标件 | 不会（临时件在 `finally` 清） | 不会 |
+| **掉电后仍是新内容** | **没人管** | `flush` + `fsync(文件)` + `fsync(目录)`（POSIX 尽力） |
+
+三条性质都进了 `tests/test_atomic_write.py`（并发读只见完整 JSON / 临时件清干净 / `newline=""` 保 CRLF / fsync 真被调用）。
+成本实测：200 次 `write_json` 0.17s、200 次 `atomic_write_text` 0.15s（≈0.8ms/次），够便宜，不必开开关。
+
+### 18.3 基线自剪：第一次跑就抓到自己「静默 no-op」
+
+`--prune` 第一版按「一行一条」扫基线，而 `name_lint_baseline` 里既有
+`"repack_scale_probe.py": {"莲·常服": 1},` 这种**单行内联块**，也有「块里只剩一项、前后都没逗号」的形态。
+结果：**计划剪 6 条、实际一条没落地**，人眼看 lint 读数才发现。
+
+修复不是"多写个分支"就完事，而是把「没剪到」变成可观测的失败：
+`_prune_text` 返回 `hit`，调用方收集 `missed` 并 `rc=2` 打印「计划了但没剪到」。
+现在三种形态（后逗号 / 前逗号 / 独条）都认，`tests/test_baseline_prune.py` 六例钉住。
+
+> 这就是本项目最顽固的一类缺陷：**工具说做了、其实没做**。凡是"批量改写"的入口，
+> 都要有一个「计划数 vs 落地数」的对照，否则它比不写更坏——它把欠账标成已还。
+
+### 18.4 当前读数（工具仓 `efa3154`，主仓 `393f473`）
+
+| 项 | 值 |
+|---|---|
+| `toollint` 唯一红项 | `reports/` 根级新增散件 **96**（另一会话正在写，未动） |
+| `rc-wording` / `dead-fallback` / `atomic-tmp` / `banner-visible` / `blender-path` / `def-drift` | 全 **0** |
+| `scripts-increment` | 名单缺项 **0**（25→0） |
+| `hardcoded-asset-name` | 冻结 62（68→62，全是「字面量已 0 次」） |
+| `silent-broad-except` | 新增 0 / 存量 41（STOCK 已按实测下调：viewer_serve 14→11，3 个测试件 1→0） |
+| `index / coverage` | 829 个根级脚本 / 未挂 0 / 016 覆盖 829/829 |
