@@ -1,0 +1,63 @@
+# 千恋万花 ACG 角色自绑管线（AI-3d-model-library）
+
+> 用 Tripo / 混元生成二次元少女资产，在 Blender 5.2 里重绑骨、验形变、出成品。
+> 主仓纯文档（白名单只收 `*.md` / `asset.json`）；工具在 `_rigcheck/`（839 脚本 / 27 个 core 模块 / 17 条门禁）。
+> 这个文件是给 AI 的「一个文件一行」入口地图，比读到 README 第 40 行快。
+
+## Repository Map
+
+- [README.md](README.md): 三分钟跑通（`status` 真输出截图 + 装 Blender 七级查找 + 公开 clone 预期红项）
+- [AGENTS.md](AGENTS.md): agent 进场宪法（≤70 行，红线 + 路由；不做教程）
+- [REPO_MAP.md](REPO_MAP.md): 六仓落点表（改 `.blend` 不改 `.glb` / `git check-ignore` 逐落点实测）
+- [docs/README.md](docs/README.md): 文档索引
+- [docs/001-RIGCHECK.md](docs/001-RIGCHECK.md): 闸门手册（三步用法 / 判据口径 / 五条检测 / GLB 导出标准）
+- [docs/002-ASSET_STANDARD.md](docs/002-ASSET_STANDARD.md): 绑定前口径（面数 / 骨数 / 面骨比预算 + 交换格式规则）
+- [docs/003-PIPELINE.md](docs/003-PIPELINE.md): 全流程状态机 S0–S6 + 推进规则
+- [docs/_archive/INDEX.md](docs/_archive/INDEX.md): 全部历史文档索引（5 列，新文档必须进）
+- [.agents/skills/](.agents/skills): 操作层（`3d-asset-pipeline` S0–S6 路由 / `rig-binding` B0–B9 阶梯）
+
+### 工具仓 `_rigcheck/`
+
+- [run.py](_rigcheck/run.py): 唯一入口（`status` / `doctor` / `gate` / `deliver` / `brief` / `audit` / `glb_export` / `table` / `docslint` / `serve`）
+- [blender_path.py](_rigcheck/blender_path.py): Blender 七级查找（`RIGCHECK_BLENDER` → `BLENDER_EXE` → `PATH` → `~/dev/_tools/blender*` → `~/opt` → `/opt` → `/usr/local/bin`·`/snap/bin`）
+- [core/](_rigcheck/core): 27 个共享模块，关键 11 个：
+  - [`verdict.py`](_rigcheck/core/verdict.py): 判决唯一词表与唯一出口（六档 Verdict）
+  - [`geom.py`](_rigcheck/core/geom.py): 几何（`bake_world` 烘 `matrix_world` / `world_bounds` 取真 bbox）
+  - [`topo.py`](_rigcheck/core/topo.py): 拓扑（连通块 / 边界边 / 非流形）
+  - [`weight.py`](_rigcheck/core/weight.py): 蒙皮权重（LBS / DQS / 归一化）
+  - [`pose.py`](_rigcheck/core/pose.py): 姿态（`reset_pose` / `set_bone_euler`）
+  - [`eval.py`](_rigcheck/core/eval.py): 顶点求值（`vert_array` / `evald` / `vert_map`）
+  - [`cli.py`](_rigcheck/core/cli.py): CLI 工具（`opt` / `payload` / `parse_range` / `exit_calls`）
+  - [`proportions.py`](_rigcheck/core/proportions.py): 比例 / 骨长自参照（P1 跨件一致性）
+  - [`skirt.py`](_rigcheck/core/skirt.py): 裙层穿模计数（BVH 三角重叠，全仓唯一实现）
+  - [`rigpick.py`](_rigcheck/core/rigpick.py): 骨架选择器（以 Body 的 Armature 修改器为唯一依据）
+  - [`uv_island.py`](_rigcheck/core/uv_island.py): UV 岛（最糊岛投影到身高带）
+- [tests/](_rigcheck/tests): 测试（383 个 `.py`，VRT + 门禁回归）
+- [probes/](_rigcheck/probes): 探针（28 个，b15–b39）
+- [fixtures/](_rigcheck/fixtures): 可版本化面集清单（`hair958_faces.json` / `fanai_face_442_faces.json`，互不可混用）
+
+## Quick Commands
+
+```bash
+# 状态：秒级，9 件资产真表（不需要 Blender）
+python3 _rigcheck/run.py status
+
+# 体检：公开 clone 上 6/8 红是预期（缺件登记在 run.py 的 PUBLIC_EXPECTED）
+python3 _rigcheck/run.py doctor --public
+
+# 整棵树结构闸门：只读 GLB 二进制，约 6 s / 56 文件
+python3 _rigcheck/run.py gate .
+
+# 单资产全链：结构→绑定→形变→动作→asset.json（715k 顶点约 80 s，退出码 1 = BLOCKED）
+python3 _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb \
+  --out rigcheck-dist/ch_x/asset.json --note "已知限制写这里"
+```
+
+## 关键概念（新人卡点）
+
+- **S0–S6**：资产生成侧阶段（**S0 生成**图→OBJ / **S1 入库体检**OBJ→选版 / **S2 绑骨**OBJ→rigged GLB / **S3 扫描调参**可选 / **S4 动画** / **S5 贴图·UV** / **S6 出库**）
+- **G0–G4**：生成线编号（G0 参考 / G1 白模 / G2 贴图 / G3 焊死 / G4 选版；与 S 线不共用，ADR-007）
+- **Verdict 六档**：`PASS` / `REVIEW` / `BLOCKED` / `SPLIT_BLOCKED`（拆件没过）/ `DEFORM_FAIL_KNOWN`（形变超线已知未修）/ `STAGE_UNKNOWN`
+- **主指标**：边长**绝对增量（mm）**，gate 线 = **身高 × 0.9%**——不用拉伸比（独角兽边长中位数 1.55mm，1mm 位移就算出 60% 拉伸比）
+- **面集为权威**：头发集 / 贴片组必须是可版本化的面集清单（`fixtures/*.json` + sha16），`按高度/面积/壳数` 的自动规则只能当体检，不能当部件口径
+- **判定栏的红不是模型坏了**：是这一关没过的具体读数（`DEFORM_FAIL_KNOWN` = 形变超线已知未修，不是回归）
