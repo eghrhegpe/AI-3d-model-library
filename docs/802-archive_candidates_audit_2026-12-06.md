@@ -3,7 +3,7 @@
 > 一句话：`archive --list` 报的 14 个「可退役件」逐个查过，**没有一件能退**——它们全在 `docs` 里被当操作指令（`pmx_roundtrip` 在 001 验收判据、`geodesic_bind` 在 774 权威、`bone_extent` 在 001/002/008）。给判定补第 ⑥ 条后候选归零；但归零不代表干净，代表这 14 件是「文档在教、工具仓不认」的台账缺口。
 > 服役：现役
 > 来源：用户「archive 的 14 个候选逐个过一遍，看是否还有被文档引用但未被测试覆盖的残留」；`archive.plan()` + docs 全文扫描实测
-> 状态：已落地（判定）；台账待补
+> 状态：已落地（判定 + 台账，2026-12-12 收口）：A 类 5 件与 C 类 `pmx_roundtrip`/`gen3d_fetch` 已在 TOOLS；C 类最后一件 `add_island_bones` 补台账；001 的 PMX 命令段加「路线已停用」注记
 
 ## 一、14 件的引用画像
 
@@ -74,3 +74,10 @@ B 类 6 件是「不该登记但要说明」，剩下 75 件才是各轮实验�
 1. A 类 5 件补 `TOOLS`（要确认 doc 号：774/002/739/760/200，已有 016 行可对照）。
 2. C 类 3 件的文档引用降级为「历史做法」，否则下一轮 `archive` 还是筛不出来。
 3. B 类 6 件在 016 加「专项 probe」标记，让「未登记」有分类而非一律欠账。
+
+## 五、收口（2026-12-12）
+
+- A 类 5 件：`geodesic_bind` / `bone_extent` / `component_audit` / `binding_sanity` / `fix_weights` 均已在 `TOOLS`（实测）。
+- C 类：`pmx_roundtrip`、`gen3d_fetch` 已在 `TOOLS`；最后一件 `add_island_bones` 此前缺失，已补 `runner="blender_file"`、`digest=("ISLANDS(>= ", "DRY_RUN", "SAVED")`、`doc=001`。
+- 001 的「PMX → GLB 往返实测」一节已加注：PMX 路线停用，命令仅留作历史复现。
+- B 类 6 件按原判「专项 probe · 文档驱动」，不进主链。
