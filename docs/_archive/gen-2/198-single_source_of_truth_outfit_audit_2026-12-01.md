@@ -54,7 +54,7 @@
   丛雨 `[('常服','asset.json'),('和服','derived:refs')]`；
   朝武芳乃 `[('校服','asset.json'),('私服','derived:refs'),('居家服','derived:refs')]`；
   常陆茉子 `[('校服','asset.json')]`；鞍马小春 `[('和服','asset.json')]`。
-- `python _rigcheck/test_ledger_metrics.py`：**58 tests OK**。
+- `python _rigcheck/tests/test_ledger_metrics.py`：**58 tests OK**。
 - 浏览器实测：常陆茉子顶栏服装从「默认」变为「校服」；切换联动与 URL 同步保持上一轮行为。
 
 ## 四、剩余边界（没接，故意留着）

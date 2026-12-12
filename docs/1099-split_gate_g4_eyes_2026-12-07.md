@@ -66,5 +66,5 @@
 
 - [docs/793](793-dedup_split_and_skill_move_2026-12-06.md) — 拆分门禁 G1–G6 与 rev2 的 G3 换尺子
 - [docs/1067](1067-voxelbind_feasibility_2026-12-06.md) — 「G3 判据错位」的原始论证（同一种病）
-- [docs/1007](1007-texture_first_pipeline_2026-12-02.md) — 贴图优先与画眼件的观感口径
+- [docs/1007](1007-目视判定执行规范.md) — 贴图优先与画眼件的观感口径
 - [docs/010](010-huanmao-crawler-modeling-uv.md) — 「UV 岛即部件」的上游方法论

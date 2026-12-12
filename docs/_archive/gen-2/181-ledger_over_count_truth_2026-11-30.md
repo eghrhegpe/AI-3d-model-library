@@ -1,6 +1,6 @@
 # 181 — 台账「超线边」是子集和：交付链同族审计与固化（2026-11-30）
 
-> 一句话：**台账「超线边」是子集和，8 件实测低报 3.6~16 倍**：口径链三处各砍一刀（`probe_deform` 砍 15 → `manifest` 砍 5 → `status_scan` 求和）把「最坏 5 姿态之和」标成了总数（显示 51,293 / 真值 348,964，6.8×）。修法三层：`over_total` 全量真值 + 出处两键、`deform_summary` 三字段并存标口径、界面降级可见。**认探针报告只能认 `worst[:3]` 轮次指纹**（`armature`/`gate_mm`/`poses_run` 跨资产跨轮次会撞），按文件名找报告首版把 45,751 / 84,677 两个错轮次值写进了交付件；另两条：盘上旧 `*_anim.json` 重固化会把 R21-F2 幻影动作名写回交付件（故走外科 `--backfill-over`）、`files.glb.stale=copy_only` 早已有闸别再提新闸
+> 一句话：台账「超线边」是子集和，8 件低报 3.6~16 倍（显示 51,293 / 真值 348,964）；修三层：over_total 真值 + 三字段并存 + 界面降级；认报告只能认 worst[:3] 轮次指纹
 > 服役：证据
 > 来源：`manifest --backfill-over` 8/8 + `.work/probe_home_over.py` 5/5 + 回归 14/14 / 契约 13/13 / a11y 14/14
 > 状态：11-30
@@ -147,7 +147,7 @@ metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/�
 
 - `manifest --backfill-over`：**8/8 件**写入真值与出处（逐件语义 diff 只多四个键）。
   过程中被护栏拒掉的错误源有三次：错资产一次（丛雨报告→独角兽件）、错轮次两次（芳乃/小春，见 §四③）。
-- `--ref-view`/`--ref-art` 回归：`python _rigcheck/test_ledger_metrics.py RefMetadataSurgical -v` **5/5**；
+- `--ref-view`/`--ref-art` 回归：`python _rigcheck/tests/test_ledger_metrics.py RefMetadataSurgical -v` **5/5**；
   `toollint/manifest-ref-safety` 实跑通过（只改 refs、裸重建与混参均拒）。另取
   `千恋万花-朝武芳乃/asset.json` 的临时副本实跑 `--ref-view`：`bind=ok`、`files.blend/glb` 原指针保留、
   `geometry/rig/checks` 均在，非 refs 段 deep-equal。

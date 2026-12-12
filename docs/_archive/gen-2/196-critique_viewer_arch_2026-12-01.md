@@ -62,7 +62,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 
 **写路径补全**（R23-F3/F4）：`--edit-finding <id>`（改 claim/category/tier/evidence）、
 `--add-finding` 写时逐条校验证据路径存在性（剥 `:行号`）、`--id` 缺省自动分配 `R{轮次}-F{next}`。
-`_rigcheck/test_ledger_metrics.py` 写路径测试 0 → 5 类（39 项全绿）。
+`_rigcheck/tests/test_ledger_metrics.py` 写路径测试 0 → 5 类（39 项全绿）。
 
 **迁移自证**（`--migrate-history`，幂等）：连跑两遍 `ledger.json` deep-equal；
 迁移前后 `claim`/`landed`/`plan`/`evidence` 四字段逐字节相等（临时脚本验完删）。

@@ -140,7 +140,7 @@ gates: [blank, crop, selfcheck]
 
 1. **快照**：每组 fixture 的 PNG 与 JSON 都落指纹；像素 `SSIM ≥ 0.999` 或 `ΔE ≤ 0.5`，JSON 做字段级 diff。
 2. **同机位**：shadow 模式两版共用同一 `create_ortho_cam` 参数；差异必须分类为「允许（抗锯齿/采样）」或「禁止（构图/裁边/朝向）」——禁止项出现即该批不算过。**同版本内**比对；跨版本只记差异、不发许可证。
-3. **门禁回归**：`run.py tests` 全绿；`doctor` 红项不增；`docslint` 不增。
+3. **门禁回归**：`run.py selftest` 全绿；`doctor` 红项不增；`docslint` 不增。
 4. **预算断言**：每批结束跑 `loc_budget.py --check`，超预算即 FAIL，不进下一批。
 5. **入口税断言**：`shot.py selftest` 必须 PASS——全仓唯一入口的必填参数里不允许出现任何 spec 路径；`--spec` 只作单镜头覆盖。
 6. **负向测试**：故意造空图、裁边图、手改基线，新栈必须照样拦——只测「通过」等于没测。
@@ -633,7 +633,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 |---|---|---|
 | `run.py:1534` `cmd_shots` → `run_blender(_script("shot_turnaround"))` | **生产入口** | 本次切换：有 spec → spec 引擎；`--cel` / 无 spec → 仍 legacy |
 | `batch_shots_backfill.py:79` 直接 `subprocess([blender, … shot_turnaround.py])` | **生产入口（第二处）** | 已接 `record_hit(rendered_by=legacy)` —— 不接的话「零调用」只覆盖 cmd_shots 那条路 |
-| `rigcheck_tools.py:390` registry（`entry: "shots"`） | 元数据 | 无需改，指向 run.py verb |
+| `rigcheck_tools.py:390` registry（`entry: "shots"`） | 元数据 | 无需改，指向 run.py shots |
 | `scripts_root_baseline.py:155` / `toollint.py:1264` | 名单/口径 | 无需改 |
 | `test_cel_shader` / `test_regression` / `test_shot_contract` | 测试与源码断言 | 不产生调用 |
 

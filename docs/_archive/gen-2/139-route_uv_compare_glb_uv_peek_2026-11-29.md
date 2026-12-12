@@ -97,7 +97,7 @@ python _rigcheck\glb_uv_peek.py "永不枯萎的世界与终焉之花-莲\三角
 真高整个丢掉。小春交付件的三张贴图实测头字节 `precision=8 height=4096 width=4096 ncomp=3`，
 旧读法输出 `769x4096`——与本文件首轮表里那个反复出现的「769 宽」是同一个魔数，不是 Tripo 真给了 769。
 PNG 件（`IHDR`@16）不受影响。**修复 + 单测**：`_rigcheck/glb_uv_peek.py`（`image_size()`）、
-`_rigcheck/test_image_size.py`（旧实现在 4 个 JPEG 用例上全错，PNG 用例两侧都对）。
+`_rigcheck/tests/test_image_size.py`（旧实现在 4 个 JPEG 用例上全错，PNG 用例两侧都对）。
 
 **被污染的三列**：`tex_desc`、岛级/三角级 `px_per_m`（密度式 `sqrt(uva*tw*th/p3a)` 直接吃尺寸）、`total_texels`。
 方图按 `sqrt(769/真宽)` 低估（4096² → ×0.433，即真值 = 旧值 ×2.31；8192² → ×3.26）；
@@ -271,7 +271,7 @@ PNG 件（`IHDR`@16）不受影响。**修复 + 单测**：`_rigcheck/glb_uv_pee
   碧蓝 **134 MB**、茉子/芦花 8192² = **268 MB**、莲 103 张碎图合计反而只有 **19 MB**。
   这把 §首轮那句「103 张的显存错觉」彻底反转：**显存贵的是大图集件，draw call 贵的才是碎件**，两笔成本要分开说。
 
-**回归**：`python _rigcheck\test_uv_verdict.py`（8 用例含真件数字 + 合成 BLUR_MAJOR）。
+**回归**：`python _rigcheck/tests/test_uv_verdict.py`（8 用例含真件数字 + 合成 BLUR_MAJOR）。
 读数一律 REV 2026-12-01b 重跑；旧 rev 读数不做横比。
 **页面怎么落这三问、以及「UV 贴图与角色上的效果差在哪五层」→ `docs/192`**（本文只留读数与判据）。
 
