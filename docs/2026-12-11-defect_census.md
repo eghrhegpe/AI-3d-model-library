@@ -1217,3 +1217,19 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 1. 把 318 处按文件切出"最值得先改的 20 件"（写文件的、`"w"` 模式的优先——异常路径可能留半截）；
 2. `except → return None` 63 条分档（边界合法 / 掩盖失败），只修后者；
 3. 裙摆几何三份 `wverts` 收口——验收判据是"同一条裙三个检查读数差 = 0"，不是"代码变短"。
+
+### §二十五.6 规则 27：`json.dump(obj, open(p,"w"))`（122 处 / 105 文件）
+
+**形状**：`ast` 找 `json.dump` 的第二参是**裸 `open()` 调用**（不是变量）。全仓 122 处，105 个文件；根级 118。
+
+**为什么算缺陷**：仓里早就有 `rigcheck_util.write_json(path, obj, atomic=True)`（:912，tmp + fsync + rename）和 `atomic_write_text`（:1044）。手搓的代价不是慢，是**半截**：进程崩在中途、断电、被 `kill -9`，目标文件就是坏 JSON。而 §二十一把规则 16 改成"解析失败=红"之后，这只能让你**发现**读数坏了，救不回被覆盖的那份。
+
+**落地**：
+- `toollint_rules.inline_json_dump / check_inline_json_dump`（按文件冻结，只拦增量）；
+- `_rigcheck/json_atomic_baseline.py` 冻结 105 文件 / 122 处；`tests/test_json_inline_dump.py` 4 例；
+- 挂全量 + `run_fast` 钩子一行；`rulebench` 负控 + 债务表；
+- 读数：`toollint/json-atomic：新增 0 / 存量 122（105 个文件）`。
+
+**上线即生效的证据**：同一跑次里 `open-ww` 报 `cloth_bake_ssd.py:415` 新增 1——并发会话刚加的件，第一条规则就咬住了。规则是活的。
+
+**顺带说清楚`write_json` 该怎么用**：`rigcheck_util.write_json(p, obj)` 默认 `atomic=True`；读回时 `json.load` 半截会炸——这正是期望行为，比拿到半份读数继续算账要好。
