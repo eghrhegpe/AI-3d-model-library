@@ -2289,7 +2289,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 三、三个不是纯路径的缺陷
 
 - **路由表 11 条 tool 裸名**：`criteria/repair_routes.json` 里 `weight/weight_smooth.py` / `weight/weight_fix_apply.py` / `weight/weight_slot_fix.py` 三个文件已进 `weight/`，路由表还指向根。`test_repair_router` 的"动作工具必须在盘上"判据直接抓住。
-- **`test_deliver_rc` 的假执行器按 label 分发**：族目录化后 label 变成 `glb/glb_probe.py`，只认 `glb_probe.py` → 未预期 label。注意 `run_blender` 会把**整段脚本路径当 label 传回**（`run(cmd, label or script)`），所以归一必须在 stub 入口 `rsplit("/", 1)[-1]`，不能只改调用点。
+- **`test_deliver_rc` 的假执行器按 label 分发**：族目录化后 label 变成 `glb/glb_probe.py`，只认 `glb/glb_probe.py` → 未预期 label。注意 `run_blender` 会把**整段脚本路径当 label 传回**（`run(cmd, label or script)`），所以归一必须在 stub 入口 `rsplit("/", 1)[-1]`，不能只改调用点。
 - **`test_raw` 断言整段路径**：`'bone/bone_extent.py' != 'bone/bone_extent.py'`。改为比 `Path(...).name`，并补一条"这个相对路径在仓里确实存在"——否则名字对了、路径错了也过。
 
 #### 四、关键观察：断链是活水
