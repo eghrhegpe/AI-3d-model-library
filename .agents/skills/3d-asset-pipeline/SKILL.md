@@ -69,7 +69,7 @@ agent_created: true
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
-> **编号口径**：数字＝顺序、字母＝并列（并列的判据是「**闸门/判据不同**」，不是「输入不同」——同一产物、共用一套判据的两条制造线写在同一卡的并列小节，别另开字母卡；该节撑到 ~40 行或判据互斥时才升卡），不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/003`，历史文档保留原编号当档案。
+> **编号口径**：数字＝顺序、字母＝并列（并列的判据是「**闸门/判据不同**」，不是「输入不同」——同一产物、共用一套判据的两条制造线写在同一卡的并列小节，别另开字母卡；该节撑到 ~40 行或判据互斥时才升卡），不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/_archive/003-PIPELINE.md`，历史文档保留原编号当档案。
 > **静态件**：百万面展示件/雕像/道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定/形变/动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` ≠ 绑定通过，只是「从未绑过」的机读声明。
 > **交付现状图**：`run.py deliver --shots auto` 在固化前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）；新件默认开、老件默认关（30–50s 量级），失败只落 error.log 不拦交付，正面轴判反的件要显式 `--shots-front-axis`；体检用 `deliver_shots_audit.py --root rigcheck-dist`。图管「谁在前/哪一层」，毫米读数仍归 metrics。
 

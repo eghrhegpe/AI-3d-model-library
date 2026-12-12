@@ -72,10 +72,10 @@
 | [`601-luhua_rig_2026-11-28.md`](../601-luhua_rig_2026-11-28.md) | 芦花全管线绑定 + 链密度参数扫描（heat 全零 / GLB 导出坑 / 后台摆姿口径） | 证据 | 本机实跑 | 11-28 |
 | [`602-luhua_texture_trials_2026-11-28.md`](../602-luhua_texture_trials_2026-11-28.md) | 芦花贴图五版对比 + 岛数 gate 复现 + 第三轮校准推翻第二轮 | 证据 | 本机实跑 | 11-28（当晚三改） |
 | [`603-generation_defects_ledger_2026-11-28.md`](../603-generation_defects_ledger_2026-11-28.md) | 各角色生成端缺件缺陷台账 +「缺顶点回生成端 / 缺骨走脚本侧」判据 | 证据 | 本机实跑 | 11-28 |
-| [`700-lian_triangle_pipeline_review_2026-11-28.md`](../700-lian_triangle_pipeline_review_2026-11-28.md) | 莲「三角面原始模型」三件套观感评审（拆分无损，拦路虎是拓扑开洞） | 证据 | 本机实跑（headless EEVEE/Workbench） | 11-28 落档 |
-| [`701-lian_route_uv_repaint_experiment_2026-11-28.md`](../701-lian_route_uv_repaint_experiment_2026-11-28.md) | 莲三角面 vs 四边面路线：补「UV 重绘」实测 | 证据 | 本会话实测 | A 选项落地见 `702` |
+| [`700-lian_triangle_pipeline_review_2026-11-28.md`](700-lian_triangle_pipeline_review_2026-11-28.md) | 莲「三角面原始模型」三件套观感评审（拆分无损，拦路虎是拓扑开洞） | 证据 | 本机实跑（headless EEVEE/Workbench） | 11-28 落档 |
+| [`701-lian_route_uv_repaint_experiment_2026-11-28.md`](701-lian_route_uv_repaint_experiment_2026-11-28.md) | 莲三角面 vs 四边面路线：补「UV 重绘」实测 | 证据 | 本会话实测 | A 选项落地见 `702` |
 | [`702-lian_atlas_delivery_2026-11-29.md`](../702-lian_atlas_delivery_2026-11-29.md) | 莲图集版落地到交付件：103 碎图打包 1 图集，draw call 103→1 | 证据 | 本机实跑（无头） | 11-29 |
-| [`703-viewer_probe_wiring_gap_2026-12-01.md`](../703-viewer_probe_wiring_gap_2026-12-01.md) | 形变页探针接线缺口：5 条探针×页面接入矩阵 + 「页面绿但不可用」三件实锤 + 台账 R24 落地/收口（接缝真值并进 defect/anim 导出 schema） | 证据 | 双子代理只读审计 + 主代理复算 | 12-01 建 |
+| [`703-viewer_probe_wiring_gap_2026-12-01.md`](703-viewer_probe_wiring_gap_2026-12-01.md) | 形变页探针接线缺口：5 条探针×页面接入矩阵 + 「页面绿但不可用」三件实锤 + 台账 R24 落地/收口（接缝真值并进 defect/anim 导出 schema） | 证据 | 双子代理只读审计 + 主代理复算 | 12-01 建 |
 | [`704-GLB_variant_check_2026-12-01.md`](../704-GLB_variant_check_2026-12-01.md) | GLB 变体进控制台**：`part_peek`/`obj_three` 纯 stdlib 支持 + `status_scan`/`variant_scan`/`viewer_serve`/变体页接线；百可花 v1/v3/v4 三版 3D/四版同框实测 + 跨源泄漏与取景两修 | 证据 | 本机实跑（8199 GUI 全动线 + 四项回归） | 12-01 建 |
 | [`705-genintake_batch_registration_2026-12-01.md`](../705-genintake_batch_registration_2026-12-01.md) | 生成批登记一条命令 `run.py genintake`**：14 分入库轮的耗时拆解（~15 条散命令 / 同批文件解析 4~5 遍 / 119 §五 有规范无入口）→ 解包改名（121 防骗名）+ 逐件体检 + 两两 Δ + 刷 status/变体页 + 可贴表收进单进程，零新判据；… | 证据 | 本机实测（同批 zip 端到端 + 上轮值对照） | 12-01 建 |
 | [`706-uv_overlap_peek_2026-12-01.md`](../706-uv_overlap_peek_2026-12-01.md) | UV 壳重叠读数试点 `glb_uv_overlap_peek.py`**：真实裁剪面积（非布尔判定）、同材质内分桶、两级尘埃豁免 + 9 例自测；全树 8 件基线 <0.3%、芳乃指针件 7.56% 异常（旧线 2.7% 链上定位）、小春混合绕向 51%、茉子 302 镜像壳；… | 证据 | 本机实测（8 件指针 GLB + 合成自测） | 12-01 建 |
@@ -443,5 +443,5 @@
 | [`2026-12-12-未结清项台账.md`](../2026-12-12-未结清项台账.md) | 现役文档里「待拍板 / 待补 / 待接」的 6 项汇总**：从 271 篇现役的「状态」行扫出，逐条给出待什么、卡在谁 | 现役 | 本机扫描（docs/*.md 头部状态字段，判据：含「待拍板/待补/待做/待定」且服役=现役） | 12-12 建；**6 条全部结清**：802 / 808 / 1046 / 1047 / 1048 / 818 |
 | [`2026-12-12-裙骨绑定SOP.md`](../2026-12-12-裙骨绑定SOP.md) | 裙骨绑定的操作口径**：先跑级联探针 → route 诊断 → 按信号选路线；历史与数字全在 ADR，正文不复述 | 现役 | 本机实跑（ADR-009 二十.242/.243/.244） | 12-12 建 |
 | **合计** | 430 篇 | 现役 273 · 证据 155 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=430 -->
+<!-- src: docs/[0-9]*.md=427 -->
 <!-- /auto -->

@@ -13,28 +13,13 @@
 
 ## 一、整条流水线（两层）
 
-### 底层：通用状态机 S0–S6（`003-PIPELINE.md`，唯一权威）
+### 底层：两套编号（现行，详见 `.agents/skills`）
 
-```
-S0 生成      S1 体检      S2 绑骨       S3 扫描      S4 动画      S5 贴图        S6 出库
-图→网格  →  三数门禁  →  摆位+Rigify → 参数扫描   → 重定向+    → PBR直用/图集  → deliver
-(Tripo/     (obj_peek:   (ARP/手写    (可选,     idle/walk    单图集,        asset.json
- WorkBuddy)  连通块/      metarig+    链密度)    (IK_FK=1.0)  糊点原样       status 由事实
-  控面6万    边界边/      heat)      (601 链)                          推导, --poses 必带
-  --face-count)  重合顶点)
-               面数门禁: run.py budget . --tier pc/mobile/prop
-```
+生成侧 `3d-asset-pipeline`：`S0 接手 → S1 参考图 → S2 生成 → S3 白模体检·格式·选版 → S4a 整模 UV / S4b 拆分 → S5 贴图 → S6 入库`
 
-每个阶段的**出口判据**（数字闸门，不是感觉）：
+绑定侧 `rig-binding`：`U1 绑定前检查 → U2 绑骨·绑权 → U3 局部动作 / U4 全身动作 → S6 交付验收`
 
-| 阶段 | 出口 = 过什么 | 不过怎么办 |
-|---|---|---|
-| S0 | 参考图合规（`107` 两口径）+ 九特征点齐 | 回生成端补图/重绘 |
-| S1 | `obj_peek` 三数（连通块/边界边/重合顶点）+ `budget` 过线 | 焊接 / 减面 / 补骨，**再**谈权重 |
-| S2 | `glb_gate` 结构 PASS + `rigfit` 不 BLOCKED | 查 5.2 摆位七条（AGENTS §新资产绑骨入口） |
-| S4 | `anim_probe` mm + GLB 轨道 span 成对读（`102` 假动画判据） | 打键前没设 `IK_FK=1.0` 就是假动画 |
-| S5 | `glb_uv_peek` 岛数 ≤200（采样型取色）/ 糊点定位 | >200 岛只做结构型平涂（`602`） |
-| S6 | `deliver --poses` status 推导 | BLOCKED 时退出码 1，`audit`/`where` 定位 |
+出口判据按 `ACTIVE.md` §二（判据 → 真源 → 最新证据）查。**不要用 2026-11 月的旧 S 编号**（那一套是 `S2=绑骨 / S4=动画 / S5=贴图`），旧版全文在 `_archive/003-PIPELINE.md`。
 
 ### 上层：同构件快车道（Tripo 重做线，`116` + `117` + `120` SOP + `122` 工具账）
 
