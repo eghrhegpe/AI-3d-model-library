@@ -1139,3 +1139,36 @@ def verify(uv_layers=0, manifold=False):
 2. `except → return None` 126 条（两边合计）里，先分"边界合法"与"掩盖失败"两档，
    只修后者；参考仓的 `studio_mcp.py` 三处值得单独看。
 3. 第三轮换**跨文件形状**：同名函数多实现、口径常量散落、`sys.path` 操纵——这些需要图而不是单文件 AST。
+
+### 24.7 第三轮：跨文件同源分叉（需要图，不是单文件 AST）
+
+判据：同名函数在 ≥2 个文件里、且源码相似度落在 0.55–0.995（完全一样 = 无害重复；
+差异大 = 本来就不同）。`main/__init__/run/setUp` 排除。
+
+| | hello-3dneko | 本仓 `_rigcheck` |
+|---|---|---|
+| 跨文件同名函数组 | 43 | 355 |
+| 疑似同源分叉对数 | 12 | 22 |
+| 最像的一对 | `download` 4 份，0.78–0.90（都在 `pipeline/modeling_providers.py`） | `rot_w` 0.986、`eval_world` 0.975（`skirt_cascade_probe.py` ⟷ `skirt_stress_pose.py`） |
+
+两边都有真问题，形状相同、位置不同：
+
+- **他们**：`modeling_providers.py` 里 4 个 `download()`（第 446/613/760/867 行）两两相似 0.78–0.90——
+  四个下载后端各抄一份，改超时/重试规则时要改四处，漏一处就是"某个后端永远不重试"。
+- **我们**：`rot_w` / `eval_world` 这两个几何小工具在 `skirt_cascade_probe.py` 与
+  `skirt_stress_pose.py` 里各有一份，相似度 0.986 / 0.975；`wverts`（权重求和）在三处
+  （`skirt_ray_pen` / `skirt_clearance_probe` / `skirt_vol`）相似 0.879。
+  **裙摆类检查共用同一套几何判据却各抄一份**——这比"代码丑"严重：两份一旦分叉，
+  同一条裙在两个检查里会得出不同结论。
+
+### 24.8 本轮的净产出与下一步
+
+产出：`_rigcheck/probe_catalog.py`（10 种形状，7 例自检）、`toollint.py --tree`（9 条通用判据递归）、
+判据三态（pass/fail/skip）、视野读数、`SCOPE` 开关。全部有负控/自检。
+
+下一步按欠账大小排：
+
+1. **407 处 `open()` 裸用** → 新规则 + 冻结基线（只拦增量），同 `scripts_root_baseline` 形状。
+2. **裙摆几何三份 `wverts` / 两份 `eval_world`** → 收口成一个 `skirtgeom` 共用件，
+   用「同一裙、三个检查、同一读数」做验收（差异必须为 0）。
+3. `except → return None` 126 条（两边合计）分档，只修掩盖失败那档。
