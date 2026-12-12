@@ -210,32 +210,11 @@ blender -b --factory-startup -P _rigcheck/cloth_sim.py -- <blend> <outdir> ang=4
 2. 或**只解一层**：白裙做主布料，荷叶边作为它的子级/软约束跟随，而不是两层各自独立求解；
 3. 再谈自碰撞距离（层间距 2mm 量级时 `distance_min` 4mm 本身就会打架，应降到 1.5mm 量级）。
 
-### PMX 早期环节：链路无损，但我们这边是空的（2026-12-12 装 mmd_tools 实测）
+### PMX 早期环节：本机无法验证（事实陈述）
 
-装法（Blender 5.2 需要一处本地补丁，否则注册就挂）：
-
-```
-curl -sL -o mmd_tools.zip "https://extensions.blender.org/download/sha256:ed3b.../add-on-mmd-tools-v4.5.14.zip"
-blender -b --command extension install-file -r user_default mmd_tools.zip
-# 补丁：extensions/user_default/mmd_tools/properties/root.py 里 bpy.types.Object.hide 那段
-# 要用 `if not IS_BLENDER_50_UP:` 包起来（5.x 已无 Object.hide，打补丁抛 AttributeError → mmd_type 注册不上）
-```
-
-**对照件往返无损**（`pmx_roundtrip.py`，丛雨·校服 Rice 件）：
-
-| 阶段 | 骨 | 网格 | 刚体（动态） | 关节 |
-|---|---|---|---|---|
-| import | 596 | 421 | 420（420） | 768 |
-| export → 再 import | 596 | 421 | **420（420）** | **768** |
-
-所以「PMX 导出会丢物理」这个担心不成立，工具链是忠实的。
-
-**我们这边的问题不在导出，在于没有可导出的物理**：`LIN_rigged_spring.blend` 里 73 骨、104 网格、
-**刚体 0、关节 0**。直接导会被 poll 拦（无 MMD root）；补一个 root 之后导出是 320 字节空文件；
-尝试把 104 件网格标成 MMD 模型，成功 0 件。
-
-结论：进 MMD 不是"导出/转换"，是**重新 author**——刚体、关节、非冲突组、toon 材质都得在 Blender 侧从零建，
-或者写一个「弹簧链 → 刚体+关节」的转换器。这条工作量要单独算，不能挂在"导出一下"里。
+`pmx_skirt_probe.py` 只读**已有** PMX（`pmx_ref_2026-12-11` 4/5 件可解析），本机 Blender **没有 mmd_tools**，
+所以「我们的资产导出成 PMX 之后裙刚体/关节/碰撞组是否还在」这一步现在跑不了，是黑箱，不是"已验证没问题"。
+要在 PMX 侧收口，得先装导出插件或在生成端机器上做一轮 round-trip。
 
 ## 穿透怎么量（2026-12-12：先过校准台，再出判词）
 
