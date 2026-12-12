@@ -912,3 +912,69 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 要补指纹得重算：`island_stats` 需要 UV 岛统计（`uv_island_stats.py` 可离线跑），`parts` 只需
 读 OBJ 数面数（`obj` 解析，**不需要 Blender**）。也就是说这 4 条里有 2 条其实当下就能补——
 只是优先级低于主线，登记在此，不假装解决。
+
+## 二十二、37 条规则的分组能力，以及"再引入一个参考项目"会打掉哪几条（2026-12-12 09:0x）
+
+### 22.1 先把量程补全：账上原来漏了钩子
+
+`rulebench` 此前从 `toollint(full)` 的打印里取规则名，得 28 条。但 pre-commit 跑的是
+`run_fast` 的 10 条，其中 **9 条不在账上**（`exit-code / test-exit / dead-fallback /
+polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / banner-visible`）。
+
+> 也就是说：**每次提交都会用的那道门，90% 无法被负控证伪**。尺子一直在量一条没人走的门。
+
+补全方式：从 `rules = [...]` 那张表里取名字（钩子走循环打印，字面量正则抓不到——这本身
+就是"读数依赖打印文案"的脆弱处）。现读数：**规则 37 / 声明负控 8 / 存量无尺 29 / 未声明 0**。
+37 里有 1 组同规则双名（`asset-name` ≡ `hardcoded-asset-name`），实体规则 **36** 条。
+
+### 22.2 分组能力表
+
+| 组 | 条数 | 有负控 | 组内规则 | 引入新项目后 |
+|---|---|---|---|---|
+| G1 入口/台账/索引 | 8 | **2** | tools-registry、scripts-increment、index、index-coverage、entry-conv、shim-copies、accounts-missing、banner-visible | 3 条直接不适用（见 22.3-2） |
+| G2 代码卫生（静态） | 9 | **1** | unbound-name、exit-code、test-exit、dead-fallback、polygon-fan、atomic-tmp、import-order、silent-broad-except、def-drift | 只看根级文件 → 子目录全瞎 |
+| G3 判词/输出纪律 | 2 | **2** | rc-wording、stdio-guard | 绑定本仓 0/1/2 语义 |
+| G4 口径镜像 | 6 | **0** | uv-mirror、flag-spec-mirror、render-common-mirror、uv-code-tables、outfit-source、tripo-config | 只比自家脚本之间，新项目永不进来 |
+| G5 读数契约 | 4 | **2** | readout-fp、readout-abs-path、reports-root-frozen、three-cache-fresh | 键名/落点写死，且会拿本仓名单跨项目假红 |
+| G6 Blender/资产 | 6 | **1** | blender-path、blender-dep、pose-mode、manifest-ref-safety、hardcoded-asset-name、asset-name | 名字表来自本仓 status.json |
+| G7 文档 | 2 | **0** | docs-refs、docs-work-refs | 绑定 `docs/NNNN-` 与 016 五层 |
+
+能证伪的只有 G3（2/2）与 G5（2/4）。**G4 六条一条尺都没有，却是最容易被"新参考项目"撬动的
+那一组**——它们判的全是"我们自己的几个脚本说法一致"。
+
+### 22.3 六类失效（都做了实测，不是推测）
+
+造一个"新参考项目"的迷你树（`pipeline/` 3 个违规文件 + 根级 `main.py` + 自己的 `reports/`），
+四个违规文件分别踩 unbound-name / dead-fallback / exit-code / 写死资产名：
+
+1. **子目录失明**。`_scan()` 是 `here.glob("*.py")`，扁平。实测：`unbound-name` 0 命中、
+   `exit-code` 0、`dead-fallback` 只报根级那 2 处、`asset-name` 0 —— 子目录里 3 个违规文件
+   **一条都没抓到**。全仓现状：全树 1,337 个 `.py`，根级 847，子目录 **490（37%）** 在静态规则视野外
+   （其中 `core/` 27、`parts/` 11、`papers/` 24、`import bpy` 103 个）。
+2. **入口不是 `run.py` 就崩**。`check_tools_registry` 对没有 `run.py` 的树直接
+   `FileNotFoundError` → rc=2「没判」。新项目用 `main.py` / pytest 口径时，台账整条不适用，
+   而读数呈现的是"拒判"，不是"不适用"。
+3. **读数契约不可移植**。`SCOPES` 写死 `part/uv/defect/texture/s3gate` 六个落点、键名写死
+   `src_sha* + *rev*`。实测新项目自带的 topology 读数（键为 `edge_len_p95`、`flipped`，落在它自己的 reports 下）
+   **完全不在判据范围**（0 判）；反过来，它还会拿**本仓**的 `FROZEN_FILES` 去比，报出
+   "名单缺项 4"——跨项目假红。
+4. **资产名规则静默跳过**。`asset_names()` 从本仓 `reports/status.json` 派生；没有该文件就
+   `return set()`，规则 25 直接空转（注释写的是"不误红"，代价是新项目的角色名写死永远不报）。
+5. **口径镜像只对内**。`uv-mirror` / `flag-spec-mirror` / `render-common-mirror` 判的是
+   **我们自己 3~11 个脚本之间**的常量是否一致。新项目自带一套 UV/TEX 码表时，两条码表
+   永远不会被放在一起比。
+6. **结构假设**。`accounts-missing` 见不到 `reports/.git` 就 `return None`（账仓没分家时的
+   兼容分支）；第五个仓并进来、或账仓不再独立时，这条静默跳过而不是报"我不适用"。
+
+反方向也实测过：按我们的规矩把新件铺到**根级**，一个文件就是 4 条红
+（`scripts-increment` + `index-coverage` + `tools-registry` 未收编 + 016 缺行，`phantom_calib.py`
+当天的实况）。两条路都不通：**放子目录 → 全瞎；放根级 → 四条红修不动，只能 `SKIP_PRECOMMIT=1`。**
+
+### 22.4 该改的三处（按性价比排序）
+
+1. `_scan()` 加 `scope`：默认根级，显式白名单可递归；并把"这次扫了多少文件"打进读数——
+   **失明要可数**，否则 490 个文件永远是隐形的。
+2. 读数契约外置成每项目一份 `readout_contract.json`（键名 + 落点 + 名单文件），
+   `readout_fp_baseline` 按项目分文件，禁止跨项目共用一张 FROZEN。
+3. `tools-registry` / `entry-conv` 对"没有 run.py 的树"返回 **skipped**（并计入读数），
+   不再 `FileNotFoundError` 冒充"拒判"。
