@@ -1233,3 +1233,40 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 **上线即生效的证据**：同一跑次里 `open-ww` 报 `cloth_bake_ssd.py:415` 新增 1——并发会话刚加的件，第一条规则就咬住了。规则是活的。
 
 **顺带说清楚`write_json` 该怎么用**：`rigcheck_util.write_json(p, obj)` 默认 `atomic=True`；读回时 `json.load` 半截会炸——这正是期望行为，比拿到半份读数继续算账要好。
+
+### §二十五.7 `_cliop` 全仓无定义：15 个脚本的 arg() 一调必炸
+
+**发现路径**：不是专门找的。规则 27 落地后想把 7 处 `open(p,"w")` 改原子写，`bind_flow.py` 改错了引用名（`ru` 未绑定）被 `unbound-name` 当场抓住——顺着看同一份报错列表，15 条长得一模一样的 `_cliop` 冒出来。
+
+**病根**：15 个 skirt/cloth 脚本（`skirt_vol` / `skirt_vis` / `skirt_hit_audit` / `cloth_sim` …）都写着
+
+```python
+def arg(name, default):
+    return _cliop(argv, name, default, eq=True)
+```
+
+而 `_cliop` **全仓无定义**：`grep -rn "def _cliop"` 命中 0 次。不是漏 import，是那个函数从来没被写出来过。后果：任何脚本只要调用 `arg()` 就 `NameError`——`skirt_vol.py:122` 第一行就调 `arg("angles", ...)`，也就是说这些脚本**一步都跑不动**。
+
+为什么长期没被发现：全部是 `blender -P` 专跑路径，pytest 摸不到；语法检查看不见（未绑定名是运行时错误）；它们上次真跑大概是几个月前，之后参数被硬编码改了默认值，谁也没再走命令行分支。
+
+**修法**：`rigcheck_util.cliop(argv, name, default=None, eq=True)` 做唯一实现——先认 `--k=v` / `k=v`（`eq=True` 的来历），再认 `--k v`；都没有给 default，且 default 原样返回（不转类型，调用方自己 `float()` / `split()`）。15 个脚本统一 `return ru.cliop(...)`，import 放到 `sys.path` 自举**之后**（放前面会被规则 26 的姊妹判据抓：import 早于路径自举，Blender 下起不来）。
+
+**读数**：`unbound-name 16 → 0`；`tests/test_cli_opt.py` 5 例（等号双横线 / 裸等号 / 空格形 / 缺省原样 / 带 flag 无值不吞下一个 flag）。
+
+**教训**：这次的价值不在"修了 15 个文件"，而在**判据串联**——一条规则抓到一个小错（`ru` 未绑定），同一张报错表里另一类名字（`_cliop`，出现 15 次）就现形了。判据真正的作用是**让人看见同一类错误的规模**，单点修复只是附带。
+
+### §二十五.8 并发事故：另一会话正在做同一件事，而且做坏了一半
+
+改完复跑，`import-order` 从 0 跳到 **24**。看 `git status`：104 个文件被改，`anim_check.py` 的 diff 是
+
+```
++from rigcheck_util import write_json  # noqa: E402  （读数落盘唯一写法：…）
+-json.dump(list(old.values()), open(p, "w"), ...)
++write_json(p, list(old.values()), indent=1)
+```
+
+即另一会话正在做**和我同一天同一件事**（json → write_json 原子写），批量 104 个文件。方向对，细节错：24 个 Blender 脚本在文件头直接 `from rigcheck_util import write_json`，而这些脚本**没有 `sys.path` 自举**——`blender -b -P anim_check.py` 下 `rigcheck_util` 根本不在 `sys.path` 上，脚本立刻 `ModuleNotFoundError` 起不来。
+
+正确写法只有两种：①`sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` 之后 import；②在用到的地方局部 import（`def _w(p,o): from rigcheck_util import write_json; ...`）。批量替换脚本不会自己想到这一层——**这正是"新规则上线即咬住并发新件"的第二次实证**：`import-order` 判据存在的意义就是替这种批量改造兜底。
+
+处置：这 24 个文件是别人在飞的工作面，**不动**（改了会撞车）。已把明细与修法留在本节，等他们提交后再统一收。
