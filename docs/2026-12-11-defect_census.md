@@ -2043,3 +2043,53 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 #### 五、提交
 
 工具仓：`5dd523b`（registry.find_script + bone_side + 4 处断链）、`a0afb14`（再 8 处断链）。
+
+---
+
+### 三十一.12 搬迁进行中的摸排：把断链扫描做成工具（2026-12-12 晚）
+
+并发会话正在做第二轮大分层（13 个族目录：`anim bone glb hair hand head part pmx pose seam shot uv weight`），
+工作区一度有 60 个 rename 未提交。这轮不碰承重墙，只做两件不会撞的事：把扫描器固化成工具、把 `cx` 的修复验证到可落盘。
+
+#### 一、`link_check.py`：三次假阳教出来的判据
+
+三轮手工扫描（4 + 8 + 6 处）后固化成工具。判据演进本身就是记录：
+
+| 版本 | 判据 | 假阳 |
+|---|---|---|
+| v1 | 字面量 `"x.py"` + 上下文有 `subprocess/os.system/sys.executable` | 把**已走 `find_script`** 的点报成没修（14 处里 6 处） |
+| v2 | 排除 `find_script/_find(/src_path(` | 测试夹具字符串（`test_toollint_dual_host` 里写的 `pose_canonical.py`）、同目录 `join(__file__, "x.py")` |
+| v3 | + 排除夹具/同目录/`__init__.py` | **只认"执行"**，漏了"读源码"——`test_anim_limits` 等 7 个测试 `read_text` 拼根路径，报 `FileNotFoundError: .../anim_limits.py` |
+| v4 | `_CALL` 加 `read_text/read_bytes/open(` | 只剩自指（工具自己的测试必须含示例断链） |
+
+当前 `--strict` 可用于门禁。**这三轮共 18 处真断链全部由它或它的前身发现**。
+
+#### 二、`cx` 的修复已验证到"可落盘"，但没落
+
+`head_cx_probe.py` 六例：
+
+| case | body 偏差 | skin 偏差 |
+|---|---|---|
+| symmetric / face_off20 | 0.0 | 0.0 |
+| **hair_left_big** | **−32.5px** | 0.0 |
+| **hair_right_big** | **+32.0px** | 0.0 |
+| twintail_sym / bang_left | 拒判 P1_SKIN / P1_CHIN | — |
+
+改法只有一行（`cx` 的列范围从 `body` 换成 `skin`）。在 120 张 golden 上重算：**cx 零变化**——
+因为合成语料里根本没有"单侧发"形状。这条同时说明两件事：改动零回归；**现有尺子盖不到这条**。
+
+没落盘的原因：`head/head_anchor_core.py` 此刻是 `AM`（并发会话已 stage 了搬迁，工作区另有修改）。
+此时 `git commit --only` 会让新旧路径并存，只能等搬迁提交后应用。
+
+#### 三、`family()` 覆盖是健康的
+
+634 个真实名字里 555 归 `other`（87.5%），但那是件名/`MCH-*` 控制骨/组名。
+只看 `DEF-` 骨：82 根里 **79 根有族**（96.3%），漏的 3 根是 `DEF-shell01_01/02`、`DEF-skirt`。
+`DEF-skirt` 在全库只出现 1 次（作为某根骨的子骨），不值得为它改族表。
+
+#### 四、提交
+
+`b2fac36`（cx 探针）、`6f91ab9`（link_check + 5 例测试）、`46338e6`（4 处读源码型断链 + 判据补 read_text）。
+
+余 8 处断链位于并发会话正在修改的文件里（`probe_b17_dead`、`test_anim_*`、`test_bone_*`、`test_hair_cut`），
+搬迁提交后 `python3 _rigcheck/link_check.py` 一键可见。
