@@ -1270,3 +1270,39 @@ def arg(name, default):
 正确写法只有两种：①`sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` 之后 import；②在用到的地方局部 import（`def _w(p,o): from rigcheck_util import write_json; ...`）。批量替换脚本不会自己想到这一层——**这正是"新规则上线即咬住并发新件"的第二次实证**：`import-order` 判据存在的意义就是替这种批量改造兜底。
 
 处置：这 24 个文件是别人在飞的工作面，**不动**（改了会撞车）。已把明细与修法留在本节，等他们提交后再统一收。
+
+### §二十五.9 json 原子写清零：122 → 0（一天之内）
+
+两边并行做同一件事，加起来把这一类关死：
+
+| 谁 | 改了什么 | 处数 |
+|---|---|---|
+| 另一会话 | 批量 104 文件 json → write_json | ~95 |
+| 本会话 | 关键读数/合同 7 处（首日） | 7 |
+| 本会话 | 剩余 27 处（AST 逐点重写，含多行调用） | 27 |
+| 合计 | | **122 → 0** |
+
+**基线归零但表留着**：`json_atomic_baseline.FROZEN = {}`。空表不是摆设——下次谁再手搓一行 `json.dump(x, open(p,"w"))`，读数立刻从 `新增 0 / 存量 0` 变成 `新增 1 / 存量 0` 并判红，不需要重新建表。**冻结清单的价值在"闸门形状"，不在"数字大不大"。**
+
+**顺带收益**：`open-ww` 318 → **196**（同一批裸 open 随 json.dump 一起消失），豁免合计 739 → **456**。
+
+**转换口径（给后来者）**：`json.dump(OBJ, open(P,"w"), indent=1)` → `write_json(P, OBJ, indent=1)`。两处语义变化要知道：①没写 `indent` 的从「默认分隔符」变「紧凑分隔符」（`{"a": 1}` → `{"a":1}`），JSON 语义不变、字节变了；②`ensure_ascii` 统一成 False，中文不再转 `\uXXXX`。这两点对读侧无影响（都是 `json.load`），但**别拿字节哈希当指纹**——`readout_fp` 用的是内容归一化后的指纹，不受影响。
+
+### §二十五.10 25 个 Blender 脚本：批量改造的代价与自举写法
+
+§二十五.8 里说的 24 处，收尾时是 **25** 处。分两种：
+
+**A. 全文件没有自举（16 个）**：`anim_check` / `chain_gap` / `part_join` / `rig_structure` / `skirt_lod` … 文件头直接 `from rigcheck_util import write_json`。`blender -b -P anim_check.py` 下 `sys.path[0]` 是 Blender 二进制目录，脚本目录**不在**——`ModuleNotFoundError`，脚本起不来。
+
+**B. import 排在自举之前（9 个）**：`fit_probe` / `island_pick` / `shell_map` / `split_atlas` / `weight_influence_audit` … 文件里确实有 `sys.path.insert`，但在 import 之后。同一句话：`sys.path` 还没改就 import，等于没改。
+
+**统一修法**（写死在脚本头部，两行）：
+
+```python
+import os as _os, sys as _sys  # noqa: E402  （Blender -P 下脚本目录不在 sys.path）
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+```
+
+已用 `tests/test_blender_bootstrap.py` 把这个条件**复现成测试**：`python -c "exec(compile(...), {'__file__': p})"` 从另一个 cwd 跑，此时 `sys.path[0]` 是 cwd 不是脚本目录——和 Blender 同构。不自举 → `ModuleNotFoundError`；自举 → `pong`。这条测试比"我记得 Blender 是这样"可靠，也是以后任何人改批量脚本时的护栏。
+
+**为什么这类错只有判据能兜**：批量替换脚本看的是"这行长得对不对"，看不见"这行在目标运行时能不能 import"。`import-order` 判据看的是**位置关系**（import 相对自举的先后），恰好是批量替换最容易破坏、单测最难覆盖的那一层（全部 bpy 依赖，pytest 起不来）。
