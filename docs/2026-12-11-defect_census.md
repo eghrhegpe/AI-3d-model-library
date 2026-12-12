@@ -1588,3 +1588,53 @@ fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
 | 抓到真缺陷 | 3 类（NaN 序列化、判据崩溃、22 个 CLI 栈） |
 | 已修 | 2 类（NaN、判据 errors=replace）；第 3 类冻结追踪 |
 | 新增动态判据 | 1（`fuzz_census --check`） |
+
+### 30.5 只测「路径不存在」漏了三分之二的崩法
+
+轴 1 修完（22 → 0）之后补两轴，同一批 167 个脚本：
+
+| 轴 | 崩法 | 数量 | 退出码 |
+|---|---|---|---|
+| missing（`@@@`） | `FileNotFoundError` | 22 | 多为 1 |
+| dir（目录当文件） | `IsADirectoryError` / 卡死 | 2 | 1 |
+| empty（空文件） | `JSONDecodeError` / `ValueError: file too small` / `UnidentifiedImageError`… | 14 | **全部 1** |
+
+关键不是"又打了栈"，是 **rc=1**。本仓 rc=1 的语义是「有违规」——**崩溃冒充判词**：闸门看起来跑过、结论看起来是"这批资产有问题"，实际检查器一个字都没判。轴 1 我只修了"路径不存在"，等于只堵了三分之一。
+
+### 30.6 改成一条不变量，不逐脚本打补丁
+
+逐脚本加 `if not p.exists()` 只治 missing 轴。真正的不变量只有一句：
+
+> **没正常返回，退出码就是 2（拒判）。**
+
+`proc_io.exit_cli` 因此改成：除 `SystemExit` / `KeyboardInterrupt` 外的任何异常 → 一行
+
+```
+× 跑不完（ValueError）：file too small
+  （这是「拒判 rc=2」，不是「有违规 rc=1」。要全栈：RK_TRACE=1）
+```
+
+记：**默认不打栈**（用户要的是"输入有问题"，不是 traceback），但异常类型必须在——否则排不了错；要全栈 `RK_TRACE=1`。
+
+这条不变量顺手抓到我自己的一个 bug：`critique_log` 里 `os` 没 import，`NameError` 被 exit_cli 变成干净的 rc=2 而不是一整屏栈。
+
+### 30.7 一个空目录卡 21 秒：两处成本模型错
+
+`critique_log.py <空目录>` 原本 >25s 不退出。两处独立错误：
+
+1. **每个缺失 token 各 `rglob` 一次**：成本 = 缺失数 × 全仓文件数（实测 318 次调用里 13,642 次 `rglob`）。改成 `_name_index`：一个根只 `os.walk` 一遍、边遍历边剪掉 `.git/.work/upstream/legacy`，`lru_cache` 缓存，之后是集合查表。
+2. **根不像仓库时回落到本仓**：`effective_tool_root` 找不到 `_rigcheck/reports` 就返回 `REPO_ROOT`——用户指一个空目录，脚本沉默地去扫**我自己的仓**（4,104 个目录、10s 纯 CPU）。这不是慢，是答非所问。改成：根下没有 `_rigcheck/` 就只在根里找。
+
+改完：空目录 21s → **0.3s**；本仓自身 20s → 5.1s。
+
+### 30.8 三轴判据与负控
+
+`fuzz_census.py --axis {all,missing,dir,empty}`，基线键从 `file` 改成 `file:axis`（一条脚本可能只坏一个轴）。
+
+| 项 | 值 |
+|---|---|
+| 扫描规模 | 166 脚本 × 3 轴 = **498 次** |
+| 崩溃 | **0** |
+| 判据成本 | 约 2 分钟（8 worker） |
+| 负控 | 临时丢一个裸脚本 → 抓 `zz_neg:missing` + `zz_neg:dir`，rc=1 |
+| 登记 | `rulebench.CONTROLS["cli-fuzz"] = tests/test_cli_guarded.py` |
