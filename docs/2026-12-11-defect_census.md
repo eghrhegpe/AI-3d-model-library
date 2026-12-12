@@ -1987,3 +1987,59 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 | `head_anchor_probe -n 480` | **327/327 判出**，中位 0~1px，max 4px |
 
 提交：工具仓 `a8fa9d4`。
+
+---
+
+### 三十一.11 大规模摸排：411 个测试 + 全仓引用扫描（2026-12-12）
+
+方法三条腿：全量 `run.py selftest`（411 个测试件）、全仓"引用已搬迁脚本"扫描、语义量对拍。
+
+#### 一、测试面：9 红 → 0，全是同一个根因
+
+首轮 **9 个红**，逐个归因后发现**没有一个是算法错**，全部是族目录化（part/ anim/ uv/ core/ hair/ pose/）之后路径没同步：
+
+| 红 | 根因 |
+|---|---|
+| `test_no_import_side_effect` / `test_outfit_scope` | 读源码用 `ROOT / "x.py"`，脚本已进族目录 |
+| `test_argv_scanners_spec` / `test_parse_argv_spec` | 同上（`part_color` / `weight_format_check`） |
+| `test_anim_readout` / `test_anim_verdict` | `anim_render.py`、`criteria/anim_clip.json` 都在根 |
+| `test_pose_canonical` / `test_pose_negative` | 调 `pose_canonical.py`、`fixtures/pose/` 仍用根路径 |
+| `test_refgraph_liveness` | 台账 `file` 已带族目录（`pose/pose_shot.py`），比对仍用全名 → **在用脚本查不到 entry，会被判可退役** |
+
+#### 二、引用面：94 处点名旧脚本，其中 4 处会真执行
+
+扫描 744 根级脚本 + 94 子目录脚本，`"x.py"` 字面量命中"已搬走"的 94 处；按 `subprocess/os.system/sys.executable` 上下文筛，**4 处会真跑挂**：
+
+- `run.py:936` 发件权重场（`hair_weight_field.py`）——**子命令直接崩**
+- `e1_gate.py` / `e1_synthetic_test.py`（`part_peek.py`）
+- `tests/test_part_sheet.py`（`part_sheet.py`）
+
+修法不是逐个硬编码 `part/`，而是新增 `registry.find_script(here, name)`：根 → legacy → 各族目录，一处口径。**12 处全部改用它**，新增 5 例测试钉住。
+
+#### 三、语义量：两个从没量过的量都有问题
+
+| 量 | 实测 | 状态 |
+|---|---|---|
+| `cx`（面中线） | 单侧大发 `hair_left_big`：偏 **−32.5px = 98.5% 脸宽** | **未修** |
+| `cx` | 单侧刘海 `bang_left` / 侧发饰 `side_prop`：直接 `P1_CHIN` **拒判** | **未修** |
+| `bone_side`（侧别） | 634 个真实骨名里 **6 个判不出**（`DEF-hair_long_L_01_01` 这类下划线中段） | 已修（委托 `core/side.py`） |
+
+`cx = (x0+x1)/2` 是头区最左/最右列的中点——**任何单侧头发都会把它拉过去**，而 `align_workbench` 用它算左右对齐偏移 `dx`。ACG 资产几乎都有单侧刘海，这条量级最大。
+
+#### 四、肩线基准：三次局部补丁全部翻车，放弃
+
+想修上一节留下的"尖下巴 54 张 P1_SKIN"，试了三条路，每条都在另一种形状上崩：
+
+| 试探 | 结果 |
+|---|---|
+| `_face_peak` 中位 → 75 分位 | 发饰若也是肤色，分位被抬高，肩线永不判 |
+| 肩线基准换成 `median(肤色宽)` | 窄肩图（躯干 100 vs 脸 80）1.5 倍永不触发，`shoulder=y_bot` |
+| 只加下限 `max(ref, median)` | 纯对称基线图 `shoulder` 从 45 变 **399**，比原缺陷更糟 |
+
+结论写在这里：**同一个"区间最大值"既要对平滑增长（尖下巴）不敏感、又要对孤立尖峰（发饰）敏感，是矛盾需求**。再叠补丁只会在形状之间来回翻。要修必须重设计基准（例如按"宽度是否被下方延续"分段），留给下一轮，**本轮已回退到干净状态**。
+
+复验：`test_head_valley` / `test_head_anchor_core` / `test_head_anchor_hostile` / `test_part_features_semantics` 全 OK，hostile 0/11。
+
+#### 五、提交
+
+工具仓：`5dd523b`（registry.find_script + bone_side + 4 处断链）、`a0afb14`（再 8 处断链）。
