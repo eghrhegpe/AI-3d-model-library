@@ -1337,3 +1337,42 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 **修法**：基准 = **第一处模块级 `sys.path.insert`**（顶格，或顶格 `if …:` 的下一层缩进），不再要求 dirname，不再把函数体内的插入当基准。
 
 这是"改规则"，但性质是**修尺子**不是**纵容违例**：旧基准与"模块级 import 能不能解析"没有因果关系；新基准与之一一对应。判断标准只有一条——改完之后，规则还能不能抓住真正起不来的文件？能：`tests/test_blender_bootstrap.py` 里"不自举必 ModuleNotFoundError"的例子仍然红。
+
+## §二十六 第四轮摸牌：语法层「跑到就炸」的十类
+
+前几轮摸的是资源/并发/编码（§二十四），这一轮换口味：专找**静态可判定、运行时必炸**的形状。新增 `_rigcheck/probe_syntax.py`，10 个探针，同一把尺子跑两个仓。
+
+| 探针 | 查什么 | 本仓 `_rigcheck`（1,371 件 / 24.6 万行） | 参考仓 hello-3dneko（168 件 / 5.3 万行） |
+|---|---|---|---|
+| fmt-arity | `"%s %d" % (a,)` 占位符 ≠ 实参 | **0** | 0 |
+| dup-def | 同作用域重名 def，后者覆盖前者 | **3**（根级 1） | 0 |
+| unreach | `return/raise` 之后的代码 | **1** | 0 |
+| join-abs | `os.path.join(a, "/abs")` 前缀被丢 | **0** | 0 |
+| ret-finally | `finally` 里 return/break | **0** | 0 |
+| bare-raise | except 外的裸 `raise` | **0** | 0 |
+| float-eq | 与浮点常量 `==` | 97（48 文件） | 5（3 文件） |
+| dict-mut-iter | 遍历中 pop/del 同一容器 | **0**（首版 6 条全是假阳性） | 0 |
+| max-empty | `max(xs)` 无 default | 1,981（515 文件） | 263（36 文件） |
+| except-pass | `except X: pass` | **115**（70 文件；根级 97/56） | 30（13 文件） |
+
+**结论分三档**（沿用 §二十四 的规矩：精度不足的不出结论、能咬住增量的做成规则、规模太大只做画像）：
+
+**① 做成规则（存量冻结，只拦增量）**
+- **规则 28 `except-pass`**：`except (AttributeError, TypeError): pass` 这类，把"崩掉的分支"变成"看起来跑完了"。与既有 `silent-broad-except` 的区别：那条抓「宽 except + 返回空」，这条抓「窄类型 + 完全不动」。基线 `except_pass_baseline.FROZEN` = **97 处 / 56 文件**，测试 4 例。
+- **规则 29 `dead-defs`**：重复 def + 不可达代码，基线 0（挖到的 4 处**当场修完**）：
+  - `hair_bind.py` 两份并查集都叫 `find`：第 35 行那份用 `parent`、第 229 行那份用 `par`，后者静默覆盖前者 → 第二份改名 `_find_par`，两套索引空间各归各；
+  - `tests/test_docs_lint_evidence.py` 两个同名测试（138 / 440 行）：**前一个从未被 pytest 收集**，且断言与后者逐字相同 → 删前一份；第三处同名（148 行）同理删前一份；
+  - `tests/test_bind_na.py:86`：`raise SystemExit(...)` 之后的 `print("PASS")` 永远不执行 → 改成 `if rc == 0: print(...)` 再 `raise SystemExit(rc)`。**这条最讽刺：一个"PASS 提示"从来没打印过，谁也没发现，因为测试退出码是对的。**
+
+**② 只做画像，不做判据**
+- `max-empty` 1,981 处：空序列 `max([])` 确实会 ValueError，但绝大多数序列在构造处就不可能为空（`[o for o in bpy.data.objects if ...]` 之后紧跟 `[0]` 才是真风险）。这个数当**风险画像**用——本仓 8.0 处/kLOC、参考仓 5.0 处/kLOC，同一量级，不值得为它加闸。
+- `float-eq` 97 处：抽样 12 条，**大半是有意的**——`worst == 0.0` 是等价性对拍（同一串运算比字节）、`hf == 1.0` 是缩放因子恒等。按 §二十四 的教训，精度不足的探针不升级成规则，否则就是"抓不住就改规则"的反面教材。
+
+**③ 两边都是 0**
+`fmt-arity` / `join-abs` / `ret-finally` / `bare-raise` / `dict-mut-iter` 全 0。**0 不是"没查"，是"查了没有"**——五个探针都各有 2-3 个负向用例守着（`tests/test_probe_syntax.py`），改坏了会先红。
+
+**探针自己错了两次（同 §二十四 的教训，再记一笔）**：
+1. `fmt-arity` 首版报 60 处，全是 `"%s %s" % pair`（右边是元组变量，数量运行时才知道）→ 只认**元组字面量/常量**，剩 1 处又是 `%-*s`（`*` 吃两个实参）的漏算，补上后归 0。
+2. `dict-mut-iter` 首版报 6 处，全是 `for nm in w: w[nm] = …`——**只换值不动键不改大小，Python 允许**。收窄到 pop/del/clear 后归 0。
+
+两次都是「尺子先错」，跟 §二十四 的 `unseeded-random` 一模一样：**探针必须先在已知正确的代码上跑出 0，再去量别人的仓**。
