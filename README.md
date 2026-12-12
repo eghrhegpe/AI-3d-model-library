@@ -31,6 +31,35 @@ python3 _rigcheck/run.py doctor      # 8 项串跑，约 15 秒
 
 `doctor` 报红在公开 clone 上是**预期行为**——原因见 [公开 clone 的预期红项](#公开-clone-的预期红项不是仓库坏了)。
 
+### 装 Blender（只有要跑绑定/出图才需要）
+
+`status` / `doctor` / `table` 这些**不需要 Blender**。要跑 gate、出图、形变验收才要。
+
+本仓在 **Blender 5.2 LTS** 上开发和验收（当前基线 5.2.5），4.x 未验证。从 [blender.org/download](https://www.blender.org/download/lts/) 下 Linux x64 / macOS 的压缩包，解压即可，不用安装。
+
+让 `run.py` 找到它，任选一种：
+
+```bash
+# ① 环境变量（最稳，也最不容易被别的 Blender 顶掉）
+export RIGCHECK_BLENDER=/path/to/blender-5.2.5-linux-x64/blender
+
+# ② 放进 PATH
+export PATH="/path/to/blender-5.2.5-linux-x64:$PATH"
+
+# ③ 解压到约定位置（什么都不用设）
+#    ~/dev/_tools/blender-5.2.5-linux-x64/blender
+```
+
+查找顺序是固定的七级：`RIGCHECK_BLENDER` → `BLENDER_EXE` → `PATH` 里的 `blender` → `~/dev/_tools/blender*` → `~/opt/blender*` → `/opt/blender*` → `/usr/local/bin`·`/snap/bin`。
+
+验证（打出路径就成了）：
+
+```bash
+python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; print(blender_path.find())"
+```
+
+`SystemExit: 找不到 blender` 说明七级都没命中——最常断在「解压到了一个不在上面列表里的目录」，回填 `RIGCHECK_BLENDER` 即可。
+
 ## 馆藏现状
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
