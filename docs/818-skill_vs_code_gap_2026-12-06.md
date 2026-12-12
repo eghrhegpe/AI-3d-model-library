@@ -5,7 +5,7 @@
 > 一句话：把 `rig-binding` 的 9 份卡逐条对上代码，**命令全都在、判词缺 3 个、U1 四件事只有 1 件能落账、deliver 根本不看拆件**。所以"照着卡做"会在三个地方静默断掉。
 > 服役：现役
 > 来源：用户「继续阅读技能预期流程与当前项目的实际落差」
-> 状态：已落地（落差已机检化；接线待定）
+> 状态：12-12 接线（落差 2/3 已接入 `glb_gate`）
 
 ## 一、先立一把尺
 
@@ -90,3 +90,18 @@
 3. `rigfit` 只报不拦，可以先接成 `checks.rigfit` 信息位。
 4. 等 1–3 稳定后再决定 deliver 是否拦 split——那时候有数据支撑。
 5. `_verdict` 加一条：`bind in ("-", "na")` → `NOT_DELIVERED`，别让素材件占着 `PASS_NO_DEFORM`。
+
+## 六、接线完成（2026-12-12）
+
+按建议 A 接进 `glb_gate`：
+
+- **落差 2（拆件 FAIL 照交）**：`glb_gate.gate()` 新增 `_split_verdict_for()`——按 `rigcheck-dist/<资产>/...`
+  反推资产名，读 `reports/split/<资产>.json`；判 `SPLIT_FAIL / SPLIT_FAIL_REGEN / MONOLITH`
+  则直接 `FAIL`（code=`SPLIT_NOT_ACCEPTED`）。**没有读数不判**（未知不编红）。
+- **落差 3（素材件误判已交付未测形变）**：无 skin 的件现在写 `rec["skinned"]=False` +
+  `INFO ASSET_NOT_DELIVERED`，与 status 层的 `STAGE_UNKNOWN`/`NOT_DELIVERED` 对得上。
+
+测试：`tests/test_glb_gate_split_gap.py` 7 项锁住（FAIL 拦 / PASS 不拦 / 无报告不拦 / 素材件可辨）。
+
+尚未做（留作后续）：把 `splitgate --json` 落盘到 `reports/split/` 让 12-05 那 4 份旧读数能刷新
+（818 §五 第 1 步，属写盘动作、需单独跑）。
