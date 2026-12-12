@@ -1376,3 +1376,50 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 2. `dict-mut-iter` 首版报 6 处，全是 `for nm in w: w[nm] = …`——**只换值不动键不改大小，Python 允许**。收窄到 pop/del/clear 后归 0。
 
 两次都是「尺子先错」，跟 §二十四 的 `unseeded-random` 一模一样：**探针必须先在已知正确的代码上跑出 0，再去量别人的仓**。
+
+## §二十七 第五轮：文本编码清零 + 两处「判据失明」（冒烟替判据先抓到）
+
+### 27.1 规则 30：文本 `open()` 无 `encoding`
+
+全仓 130 处 / 91 文件（根级 69 / 54）。Linux 上 locale 是 UTF-8，侥幸全通；换 Windows（默认 GBK）读 UTF-8 读数直接 `UnicodeDecodeError`。这类错**只在换机器时现形**，本机永远测不出来。
+
+当日清零：AST 批改只给**文本模式**补 `encoding="utf-8"`，二进制（`rb`/`wb`）不动。69 → 0，`FROZEN = {}` 留空当哨兵。
+
+### 27.2 规则 31：同函数裸 `return` 与返回值混用
+
+21 处 / 19 文件。样例 `anim_walkgen.press_foot()`：一个分支 `return`（None）、一个分支 `return degrees(...)`（float）。调用方拿去减一个 float 就是 `TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'`。这条不批改（语义需要人判断该返回什么），冻结后只拦增量。
+
+### 27.3 判据失明点一：`LOCAL_MODS` 是硬编码的
+
+`import-order` 判据只认 `{"riglib","rigcheck_util","testkit","core","pose_sweep","pose_util"}` 六个名字。仓里**真有** `limits.py`，十几个 Blender 脚本 `import limits`——规则对它们完全失明。
+
+怎么发现的：pre-commit 冒烟跑 `mesh_health.py` / `part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
+
+修法：`local_mods(here)` = 硬编码名单 ∪ 根目录实际 `*.py` 文件名。**名单必须从盘上取，不能靠人记**——规则写的时候漏一个名字，就等于给整类文件开了永久白名单。
+
+补完又冒出 7 条真命中（`bind_gate` / `hand_accept` / `hand_follow` / `hand_web_cut` / `mesh_health` / `part_join` 六处 import 早于自举），已全部补自举。
+
+### 27.4 判据失明点二：「含 `import bpy`」用的是子串判断
+
+`rigcheck_util.py` 的模块 docstring 里写着「本文件不 import bpy，任何脚本都能用」，规则遂把这个纯 Python 库当成 Blender 入口脚本，拿它第 1458 行的自举当基准，把第 9 行 `import slots` 判红。
+
+修法：AST 找 `Import/ImportFrom`，且**只认模块级**——函数内的 `import bpy`（`rigcheck_util.py:1493` 那种局部用）不改变文件性质。
+
+### 27.5 规则 28 抓到我自己
+
+改 `local_mods` 时写了 `try: … except OSError: pass`，下一个跑次 `toollint/except-pass：新增 1`，指向 `toollint_rules.py:760`——**上午刚立的规则，下午抓住了写规则的我自己**。改成 `is_dir()` 先判，不需要 try。
+
+这是本轮最有说服力的一条：判据不看作者是谁。规则若只对别人生效、对写规则的人无效，那它就是个装饰品。
+
+### 27.6 读数
+
+| 项 | 值 |
+|---|---|
+| 规则 | 43 |
+| 声明负控 | 14 |
+| 无尺（带理由） | 29 |
+| 未声明 | 0 |
+| open-encoding | 130 → **0** |
+| mixed-return | 21 冻结 |
+| import-order | 7 → **0**（补 6 处自举 + 修 2 个失明点） |
+| 全量 `toollint` | **OK**（本会话第一次全绿） |
