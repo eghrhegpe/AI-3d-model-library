@@ -2,7 +2,7 @@
 
 > 一句话：**活性层唯一入口**：1 条在途指针 + 1 张阶段判据表 + 12 篇必读；其余 430 篇是证据，只在需要时经 `docs/README.md` 全量清单反查。
 > 服役：现役（本页自身；由 `entrycheck` E21 守着条目数与链接）
-> 来源：docs 治理 2026-12-08，骨架取自 `docs/003`（状态机）+ `docs/900`（总览）
+> 来源：docs 治理 2026-12-08；骨架取自 `.agents/skills` 现行 S/U 阶梯（`3d-asset-pipeline` S0–S6 / `rig-binding` U1–U4），旧版状态机 `003` 已退役进 `_archive`
 > 状态：2026-12-08 建；主线切换或验收收口时只改 §一 一段
 
 ## 一、当前指针（全仓只有这一处）
@@ -23,8 +23,8 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 | S5a 贴图 | 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
 | U1 拆件验收 | 同 S2（G1–G6） | `docs/1018` | `docs/1136` |
 | U2 绑骨 | `glb_gate` PASS + `rigfit` 不 BLOCKED + `gate_rc` | `docs/001` | `docs/1126` |
-| U3 / U4 动作 | `IK_FK=1.0` + `anim_probe` mm + GLB span 成对 | `docs/003` S4 | `docs/102` |
-| S6 入库 | `deliver --poses` 推导；五件事仍主动推迟 | `docs/003` S6 / `ADR-001` | — |
+| U3 / U4 动作 | `IK_FK=1.0` + `anim_probe` mm + GLB span 成对 | `rig-binding` U3/U4 | `docs/102` |
+| S6 入库 | `deliver --poses` 推导；五件事仍主动推迟 | `ADR-001` | — |
 
 ## 三、12 篇必读（不读就会做错动作）
 
@@ -32,7 +32,6 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - [`.agents/skills/3d-asset-pipeline/SKILL.md`](.agents/skills/3d-asset-pipeline/SKILL.md) — 判阶段、给命令；缺它会把命令跑在错的阶段
 - [`.agents/skills/rig-binding/SKILL.md`](.agents/skills/rig-binding/SKILL.md) — 绑定侧八条硬闸
 - [`REPO_MAP.md`](REPO_MAP.md) — 六仓落点；模型字节进主仓会静默消失
-- [`docs/003-PIPELINE.md`](docs/003-PIPELINE.md) — S0–S6 / U1–U5 状态机与推进规则
 - [`docs/001-RIGCHECK.md`](docs/001-RIGCHECK.md) — 闸门手册；凭肉眼判「没坏」就在这翻车
 - [`docs/002-ASSET_STANDARD.md`](docs/002-ASSET_STANDARD.md) — 面数 / 骨数 / 面骨比预算，过门禁才开绑
 - [`docs/1007-目视判定执行规范.md`](docs/1007-目视判定执行规范.md) — 观感层四步三态；把观感当读数会写出假通过
@@ -46,7 +45,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - 进本页的条件只有一个：**新会话不读它会做错动作**。读数、A/B、失败记录、逐资产验收一律不进。
 - 证据的住处：`docs/` + [`_archive/INDEX.md`](docs/_archive/INDEX.md) 全量清单。本仓物理路径不动，层级靠本页与清单区分。
 - 新文档先问「它改变动作吗」：改变 → `docs/decisions/` 的 ADR 或本页；只是读数/对照 → 按 `YYYY-MM-DD-<topic>.md` 进 `docs/`。
-- 编号段已封盘（2026-12-08 起不再领号，末号见 `_archive/INDEX.md`）；共享文档（本页、`003`、`002`、`REPO_MAP.md`、`AGENTS.md`）同一时刻只由一路会话写入。
+- 编号段已封盘（2026-12-08 起不再领号，末号见 `_archive/INDEX.md`）；共享文档（本页、`002`、`REPO_MAP.md`、`AGENTS.md`）同一时刻只由一路会话写入。
 
 ## 五、维护窗口（2026-12-08 07:28 设，截止 2026-12-10 07:28）
 
@@ -161,7 +160,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 **D13 第二刀（2026-12-09 22:2x）：100–199 段 69 篇归档 gen-2，累计 101 篇 ≈ 20%**
 
-- 判据：编号 100–199（项目最早批量试错期 11-28~12-01）+ 服役=证据。这批结论已被 `002`/`003`/各 hub 页接任，引用形态与第一刀同型（编号文字提及）。
+- 判据：编号 100–199（项目最早批量试错期 11-28~12-01）+ 服役=证据。这批结论已被 `002`/各 hub 页 / `.agents/skills` 接任，引用形态与第一刀同型（编号文字提及）。
 - 累计 `docs/` 506→**405**（−101，−20%），INDEX 全量清单 505→**404** 行。
 - 机制零新增：复用第一刀的三处让步（`aed5299`），编号索引已含 `_archive/**`。
 - 收口读数：docslint 38（不增）、E17 全可达（gen-2/README 69 条链接兜底）、`table --check` 0。
