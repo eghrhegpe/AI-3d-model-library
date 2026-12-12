@@ -2273,3 +2273,37 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 提交
 
 `1ac3b24`（语料 + 护栏 + p75 中间态）、`cf14c30`（v3 终版）、`7553ffb`（arm_sweep）。
+
+---
+
+### §三十一.17 断链 18 → 0：一轮清完，但它是活水
+
+#### 一、五条红同源
+
+全量 selftest 11 条红里，`test_anim_limits` / `test_bone_cover` / `test_raw` / `test_deliver_rc` / `test_repair_router` 五条同一个根因：并发会话把 `glb_*`、`mesh_*`、`weight_*`、`bind_*`、`split_*` 批量搬进族目录，调用点没跟。表现为三种：文件读不到（FileNotFoundError）、假执行器没收到预期 label（AssertionError）、断言整段路径不匹配。
+
+#### 二、修法：拿扫描器的结论当替换源
+
+不手改。直接 `link_check --json` 取 `moved_to`，逐行把 `"<裸名>"` 换成 `"<族/裸名>"`，覆盖三种写法：双引号、单引号（`flowcheck.py` 那处）、条件表达式（`e1_gate.py` 的 `"glb/glb_uv_peek.py" if ext == ".glb" else "uv_peek.py"`，只改 else 支）。18 处一轮清完 → 0。
+
+#### 三、三个不是纯路径的缺陷
+
+- **路由表 11 条 tool 裸名**：`criteria/repair_routes.json` 里 `weight_smooth.py` / `weight_fix_apply.py` / `weight_slot_fix.py` 三个文件已进 `weight/`，路由表还指向根。`test_repair_router` 的"动作工具必须在盘上"判据直接抓住。
+- **`test_deliver_rc` 的假执行器按 label 分发**：族目录化后 label 变成 `glb/glb_probe.py`，只认 `glb_probe.py` → 未预期 label。注意 `run_blender` 会把**整段脚本路径当 label 传回**（`run(cmd, label or script)`），所以归一必须在 stub 入口 `rsplit("/", 1)[-1]`，不能只改调用点。
+- **`test_raw` 断言整段路径**：`'bone/bone_extent.py' != 'bone_extent.py'`。改为比 `Path(...).name`，并补一条"这个相对路径在仓里确实存在"——否则名字对了、路径错了也过。
+
+#### 四、关键观察：断链是活水
+
+提交 `cf8507a`（断链清零）后 30 秒内，并发会话提交 `7677982`「收尾：rig/mesh 迁移的族外引用改写落库（30 文件）」，断链立刻从 0 回到 5（全是测试）。再按同一方法修一轮 → 0（提交 `a29f14a`）。
+
+结论：断链数不是一次性指标。只要有人在搬文件，它就会持续新增。能做的只有两件——提交前跑一遍、红了就修；以及把它接进门禁，让"搬文件不跟调用点"在提交时就红。后者暂缓：并发会话高频提交期间接进去，会把它们全部挡住。
+
+#### 五、验证
+
+受影响的 9 个测试：`test_bind_audit` 12 项、`test_bind_gate` 104 项、`test_split_audit` 12 项、`test_verdict_map` 47/47、`test_view_contract` 5/5、`test_anim_limits` 10+4、`test_bone_cover` 30 项、`test_hair_cut` 8/8、`test_glb_export` OK；`test_regression` 355 tests / 327s OK（skipped=1, expected failures=5）。
+
+#### 六、提交
+
+`1ee5c7c`（路由表 11 条 + deliver_rc label）→ `2ed34cc`（test_raw 断言）→ `8f0a330`（stub 入口归一）→ `6d11c00`（run.py 三处子命令路径，含主入口 `unpack` 双处）→ `cf8507a`（12 文件）→ `a29f14a`（5 文件）。
+
+遗留待办：`link_check --strict` 接 pre-commit（等并发会话停手）。
