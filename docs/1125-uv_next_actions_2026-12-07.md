@@ -79,7 +79,7 @@
 
 **双糊前置（已跑）**：512 版同机位 512² 渲染，iris 宽 **16 / 19 px**、梯度均值 **7.17 / 8.30**；B1 1024² 是纯 iris **32 / 39 px**（v2 同尺重测）、梯度 **8.65 / 7.37**（仅 v1 参考，v2 未重测；66 含蓝发，已作废）。512 不是“已糊到不可辨”，但眼宽明显低于 30 px 线；所以 W0 全身 2K 降为可选项，不提前判双糊；若跑只跑 face_close texture-only。B1 把 iris 宽翻了一倍。
 
-**输入保护**：W0 开跑前把 S00 包与 512 图集复制到本项目 `.work/t3_w0_inputs/`，在本文记「源路径 + 复制路径 + sha256」；跨会话目录一清理，W0 就找不到底料。本轮已复制 5 个 S00 文件 + 4 个 512 文件，清单与 sha256 见 `.work/t3_w0_inputs/inputs_manifest.json`（S00 OBJ `9713a00e…`，`face_packed_v2.obj` `179cd610…`）。
+**输入保护**：W0 开跑前把 S00 包与 512 图集复制到本项目 `.work/t3_w0_inputs/`，在本文记「源路径 + 复制路径 + sha256」；跨会话目录一清理，W0 就找不到底料。本轮已复制 5 个 S00 文件 + 4 个 512 文件，清单与 sha256 见 `.work/t3_w0_inputs/inputs_manifest.json`（该件随 .work 清理，本结论已转述，料不进库）（S00 OBJ `9713a00e…`，`face_packed_v2.obj` `179cd610…`）。
 
 **W0 实测结果（2026-12-08，Tripo Studio）**：按用户批准跑 `b1_v2_features.obj`（459 面 / 12 壳 / 751 tri，不含脸皮），2K standard。前 6 次 `texture_model` 全部 `failed/100`；第 7 次补上 `part_names=['baked']` 后 **success**。结论不是“进不了管线”，而是 **管线能进，但输入形态不适配部件级重绘**。
 
@@ -307,18 +307,18 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - B1 图集/网格/验收图：`b1_atlas.png`、`b1_features.obj`、`b1_on_skin_1024.png`、`b1_metrics.json`（均在 `_rigcheck/.work/trials/t3_features/`；v1=13壳）
 - B1 v2 产物：`b1_features_clean.obj`（459面/12壳）、`b1_v2_features.obj`（751 tri/12壳）、`b1_v2_atlas.png`、`b1_v2_render_1024.png`、`b1_metrics_v2.json`
 - B1 验收拼板：`_rigcheck/reports/visual_proof/group_color_私服/b1_12parts_1024.png`（该件已清理，本结论已转述，料不进库）
-- W2 硬焊对照：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_hardweld_compare.json`（原始 vs round4；zero_uv 均 107）
-- W2 打包参数扫描：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_pack_sweep.json`（brute cover 64.0%）
+- W2 硬焊对照：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_hardweld_compare.json`（原始 vs round4；zero_uv 均 107；该件已清理，本结论已转述，料不进库）
+- W2 打包参数扫描：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_pack_sweep.json`（brute cover 64.0%；该件已清理，本结论已转述，料不进库）
 - W2 目视：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_pack_default_vs_brute.png`（该件已清理，本结论已转述，料不进库）
 - W2 overlap 定位图：`_rigcheck/reports/visual_proof/group_color_私服/xatlas_brute_overlap_cells.png`（该件已清理，本结论已转述，料不进库）
 - 嘴壳 16 chart 三视面色图：`_rigcheck/reports/visual_proof/group_color_私服/mouth_16charts_3d.png`
 - 嘴壳 chart 边界/法线读数：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_chart_diag.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - 嘴壳 ΔE 采样计划（排除 3 小 chart，55 条主边界）：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_delta_e_plan.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
-- B1 代理嘴壳图集/ΔE：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_proxy_b1_atlas_1024.png`、`mouth_delta_e_proxy_b1_1024_2p5.json`
+- B1 代理嘴壳图集/ΔE：`_rigcheck/.work/trials/t3_quad_hardweld/mouth_proxy_b1_atlas_1024.png`、`mouth_delta_e_proxy_b1_1024_2p5.json`（该件已清理，本结论已转述，料不进库）
 - skirt 可见性：`_rigcheck/reports/visual_proof/group_color_私服/skirt_overlap_front_true.png`、`skirt_checker_close_front.png`（该件已清理，本结论已转述，料不进库）
 - W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
-- W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
+- W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`（该件已清理，本结论已转述，料不进库）
 - W0 贴错壳检查：`_rigcheck/shell/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
 - 对照实验包：`<work>/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
