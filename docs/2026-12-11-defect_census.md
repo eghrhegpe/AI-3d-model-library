@@ -2356,3 +2356,37 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 六、提交
 
 工具仓 `3b2a794`（chain + shot + hits_audit + baseline + 测试）。
+
+---
+
+### §三十一.19 本轮收口：断链 18 → 0，真红 11 → 4
+
+#### 一、账
+
+| 指标 | 起点 | 终点 |
+|---|---|---|
+| `link_check` 断链 | 18 | **0** |
+| selftest 红 | 11 | 11 条里 **3 条是假红**（单独跑绿：cross_family_import / glb_export / shot_contract，selftest 子进程环境与并发改文件所致），**真红 4** |
+| 包遮蔽同名模块 | 2 例未发现 | chain + shot 全修，并加护栏 |
+| 新增护栏 | — | `test_family_dir_does_not_shadow_root_module` |
+
+本轮修掉的测试（12）：`test_deliver_rc`、`test_repair_router`、`test_tool_draft`、`test_raw`、`test_anim_limits`、`test_bone_cover`、`test_shot_contract`（37 errors → 39 OK）、`test_gate_regression`、`test_glb_tex_dump`、`test_skirt_eval`（18 errors）、`test_skirt_gt`（6 errors）、`test_cross_family_import`。
+
+#### 二、剩余 4 条真红（都有明确归属）
+
+1. **`test_ledger_split`**：`rigcheck_tools.py` 1360 行 > 1350 上限。是并发会话新加条目顶破的守卫。**不调阈值**——按它自己写的提示，新条目应进 `ledger/appended.py`。归属并发会话。
+2. **`test_parser_snapshot`**：`参数表与基线逐条一致` 失败。某脚本改了 argparse 参数、基线没跟。需要先看差异再决定"改基线"还是"参数改错了"——不能盲目重生成。
+3. **`test_salvage_triage`**：分类期望 `ONESHOT` 与实际不符（`('ONESHOT', '短探针（2 行 / defs=0 / 无 CLI）')`）。
+4. **`test_toollint_banner`**：banner-visible 判据 5 项 2 项不过。
+
+这 4 条都不是这轮改动引入的，是并发迁移/新条目带来的漂移，留给下一轮逐条定性。
+
+#### 三、扫描器空白（本轮新发现）
+
+`link_check` 只认两种写法：`HERE / "x.py"`、`"x.py"` 裸字面量。**`os.path.join(ROOT, "_rigcheck" + "/<脚本>.py")` 这种「从仓库根拼 _rigcheck」的写法它看不见**——`test_gate_regression` 里 4 处（bind_flow / split_contract ×3 / split_risk）就是这么断了却没被报，靠测试自己 FileNotFoundError 才暴露。
+
+下一轮给 `link_check` 加第三条判据：`_rigcheck/<name>.py` 形式的字面量，去 `_rigcheck/<脚本>.py` 与 `_rigcheck/<族>/<脚本>.py` 两处找。
+
+#### 四、提交
+
+`1ee5c7c` → `2ed34cc` → `8f0a330` → `6d11c00` → `cf8507a` → `a29f14a` → `3b2a794`（chain+shot）→ `d01e60c`（护栏）→ `880d212`（hair_attr shell 路径）→ `8f02bef`（skirt+gate_regression）→ `ab9cc0b`（glb_tex_dump）。
