@@ -139,6 +139,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
 | **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
+| **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、S4–S6 日记同址 | https://github.com/eghrhegpe/rigcheck-dist |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
 | **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
