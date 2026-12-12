@@ -147,6 +147,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - 上半（进快照）：`gate_snapshot` 加 `freeze.readout_gone / reports_gone / accounts_missing`（现读 **0 / 0 / 14**），DOMAIN 三键已登记，`test_collect_keys_are_registered` 绿。
 - 自证：新脚本首次 `toollint --fast` 就被自己的闸拦下（`gate_snapshot` 里 `except Exception: pass`），改精确 `ImportError` 后 OK——7c 第二次实战拦截。
 - 016 刷新到 **709 个脚本 / 708 入库 + 1 临时**（含 `freeze_prune.py` / `test_freeze_prune.py`），`table --check` 0 过期。
+  （**别把 709 当现状**：这是当时快照。此后 330+ 个 `test_*.py` 移出本表、又续增了一批服役脚本，现行条数见 016 文末「（共 N 个）」与 `<!-- src: -->` 计数——016 表头本就写明「条数在文末表内，不在此重复」，本页这一句是唯一还抄着数字的地方。）
 - 局限：`--prune` 只删「文件已不在盘 / 已不再命中」的条目，判的是**名单有效性**不是「这条豁免当初该不该批」；后者的审计仍靠名单里人手写的理由注释（本次裁剪逐条保留）。
 
 **D13 第一刀已落地（2026-12-09 23:55）：第一代试错记录 32 篇整段归档**
