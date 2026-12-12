@@ -1529,3 +1529,62 @@ md5 = 7d76508e643042b583f4b1998c1e207f  （三份完全相同）
 | 探针总数 | 18 |
 | 本轮新规则 | 0（有意不加） |
 | 规则总数 | 44 |
+
+## §三十 动态攻击：四件套，两个真缺陷
+
+前面九轮都是**静态看代码**。这轮换法：构造测试和畸形参数，把仓当黑盒打。
+
+### 30.1 原子写：文档说「读者看不到半截」，实测一遍
+
+规则 27 的 `write_json` 声称 tmp + fsync + rename。三种攻击：
+
+| 攻击 | 做法 | 结果 |
+|---|---|---|
+| 并发写 + 并发读 | 8 进程 × 120 次写同一路径，另一循环持续 `json.loads` | 读取 > 50 次，**0 次半截** |
+| SIGKILL 中途 | 子进程写 8MB payload 时被杀 | 目标文件仍是**上一次完整内容**（generation=1），无残留 tmp |
+| 多线程唯一 tmp | 8 线程 × 60 次并发写同进程 | 无异常、最终合法、**0 个残留 `.tmp`** |
+
+这是 `write_json` 的「原子」第一次被实测而不是被相信。三项全绿——**这条不用改，但要留测试**，因为它今天被两个会话同时依赖。
+
+### 30.2 真缺陷一：`write_json` 写出非法 JSON（NaN）
+
+```python
+write_json(p, {"gap": float("nan")})     # 写出：{"gap":NaN}
+```
+
+`NaN` / `Infinity` **不是合法 JSON**（RFC 8259）。Python 的 `json` 默认放行，本仓读侧也是 Python，所以永远看不见；但浏览器、`jq`、Go、Rust 的解析器一律失败。**换任何一门语言读账仓，整个文件就废了。**
+
+当前账仓里 0 个文件含 NaN（跑前扫过），所以是**潜在**缺陷——但 `0/0`、`np.mean([])`、除零后静默 `inf` 落进读数只需要一次。
+
+修法：`write_json(..., allow_nan=False)` 设为默认。要写 NaN 必须显式 `allow_nan=True`，等于写的人签字。
+
+### 30.3 真缺陷二：判据自己会被一个非 UTF-8 文件打死
+
+给每条规则喂：二进制垃圾、空文件、语法错误、GBK 编码、1MB 超大、400 层嵌套：
+
+```
+check_dead_fallback: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 128
+```
+
+`toollint` 读到这种文件直接抛，进程 rc=2。而**rc=2 在钩子语义里是「没判」**，不是「有违规」——比判红更危险：闸门看起来跑了，实际什么都没判。
+
+修法：`toollint_rules.py` 里 5 处 `read_text(encoding="utf-8")` 补 `errors="replace"`。同时确认：1MB 文件里埋的违规**仍能被看见**（不能因为大就跳过）。
+
+### 30.4 真缺陷三（量化）：22/167 个 CLI 在坏参数下抛 traceback
+
+`fuzz_census.py` 给 167 个「非 bpy + argparse」脚本喂一个不存在的路径 `@@@`：
+
+```
+fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
+```
+
+典型输出：`FileNotFoundError: [Errno 2] No such file or directory: '@@@'` 加一整屏栈。正确行为是 `× 输入不存在：@@@` + rc=2。
+
+冻结进 `fuzz_baseline.FROZEN`（22 个），`fuzz_census.py --check` 只拦新增。**这是本仓第一条动态判据**——它不看代码，只看行为。
+
+| 项 | 值 |
+|---|---|
+| 新增测试文件 | 4（atomic / hostile readout / rules-under-garbage / cli fuzz） |
+| 抓到真缺陷 | 3 类（NaN 序列化、判据崩溃、22 个 CLI 栈） |
+| 已修 | 2 类（NaN、判据 errors=replace）；第 3 类冻结追踪 |
+| 新增动态判据 | 1（`fuzz_census --check`） |
