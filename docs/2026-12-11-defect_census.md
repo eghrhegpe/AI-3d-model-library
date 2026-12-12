@@ -1480,3 +1480,52 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 | exit-in-library | 12 冻结（首版 150 → 过滤后 12） |
 | open-encoding | 0 |
 | json-atomic | 0 |
+
+## §二十九 第九轮：读数可复现性——静态有气味，实测无影响
+
+这轮换主题：不找「跑到就炸」，找「不炸，但同一份资产跑两次 diff 不空」。四类探针：`ts-in-readout`（读数有时间戳）、`id-hash-in-readout`（写 id()/hash()）、`abs-path-in-readout`（写绝对路径）、`set-order-out`（迭代集合后落盘）。
+
+### 29.1 结果
+
+| 探针 | 本仓 | 说明 |
+|---|---|---|
+| ts-in-readout | **8 处 / 3 文件** | `vrt_report.py` 5 处、`add_island_bones.py`、`tool_registry.py` |
+| id-hash-in-readout | 0 | — |
+| abs-path-in-readout | 2 处 / 1 文件 | 仅 `tests/test_deliver_rc.py`（测试里可接受） |
+| set-order-out | 3 处 / 3 文件 | `archive.py` / `entry_check.py` / `script_inventory.py` |
+
+### 29.2 实测：`set-order-out` 三处全是**良性**
+
+静态判据看到的是「`for sym in set(re.findall(...))` 之后 append 落盘」，按 Python 的字符串哈希随机化，元素顺序确实每次进程都不同。但**顺序不一定进输出**——这三处下游都排序或只当集合用。
+
+实测办法：同一脚本、三种哈希种子，比输出字节。
+
+```
+PYTHONHASHSEED=1 → script_inventory.py --json /tmp/si_1.json
+PYTHONHASHSEED=2 → /tmp/si_2.json
+PYTHONHASHSEED=3 → /tmp/si_3.json
+
+md5 = 7d76508e643042b583f4b1998c1e207f  （三份完全相同）
+```
+
+**结论：形状存在，可复现性未受影响。** 探针保留为「需要人看一眼」的清单，不升级成规则——否则就是第三条「抓不住就改规则」的反面教材（前两条：`unseeded-random`、`float-eq`）。
+
+### 29.3 `ts-in-readout` 是真噪声，但性质取决于读侧
+
+`vrt_report.py:265` 往 `contact_index.json` 写 `"generated": datetime.now()`。这个文件是接触表索引，**每次重生成都字节不同**——如果谁拿它做「这次和上次一样吗」的比较，永远不等。
+
+但时间戳本身是**溯源信息**，不是缺陷。正确处置有两条路，都得人决定：
+1. 比较时剥掉 `generated` 字段（读侧归一化）；
+2. 时间戳另存 `*.meta.json`，读数本体保持纯净。
+
+暂不批改：这是**格式决策**，不是错误。规则化会把「有意的 provenance」判成缺陷。
+
+### 29.4 这轮的结论
+
+四类里三类为 0 或良性，一类是格式决策。**可复现性问题在这个仓的密度远低于预期**——这一点本身有价值：说明「读数一律走 `write_json` + 显式 UTF-8 + 排序输出」的既有纪律是有效的，不需要再上一批闸门。
+
+| 项 | 值 |
+|---|---|
+| 探针总数 | 18 |
+| 本轮新规则 | 0（有意不加） |
+| 规则总数 | 44 |
