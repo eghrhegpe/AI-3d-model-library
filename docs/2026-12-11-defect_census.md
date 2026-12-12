@@ -2132,3 +2132,34 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 #### 提交
 
 `78c60a6`（跨族 import 两处 + stale_copies + test_cross_family_import）、本次（stale 可删判定）。
+
+### 三十一.14 同名遮蔽根治：`metrics.py` → `image_metrics.py`
+
+#### 改哪一侧：选引用少且不在并发里的那侧
+
+| | 根 `metrics.py` | `core/metrics.py` |
+|---|---|---|
+| 语义 | 图像&调色板：`deltae2000`/`palette_profile`/`view_stats` | 应变内核：`edge_lengths`/`spike_rate`/`rank_score` |
+| 行数 | 306 | 153 |
+| 引用 | 4 处裸 import | 5 处 `core.metrics` + 3 处文档 |
+| 并发 | 干净 | **`pose/pose_sweep.py` 正在被改** |
+
+两边的引用数相当，但 `core.metrics` 是"边长/尖峰唯一实现"的语义锚点（`topo`/`riglib`/`measure_metrics`/`probe_b21` 四处注释都写着这句），
+改名会拆掉这条链；加上 `pose_sweep` 在并发里，改性 core 那侧要么撞车要么留半截。
+所以改根那份，新名字取实际语义：`image_metrics`。
+
+#### 为什么改名比加护栏更彻底
+
+改名后误用是 `ModuleNotFoundError: No module named 'metrics'`——**显式、指向根因**。
+不改名的话，误用表现为 `module 'metrics' has no attribute 'deltae2000'`——指向调用点，人会去查 `deltae2000` 怎么没了，而不是查 sys.path 顺序。
+
+#### 改动与验证
+
+- 4 个 importer：`baseline_store`、`edge_diff`、`view_selfcheck`、`tests/test_metrics_pure`（含测试内 `_imports(HERE/"metrics.py")` 源码路径与文案）
+- `view_selfcheck` 的 25 个 re-export 名字**全部命中**新模块（`V.x is image_metrics.x` 仍成立）
+- `test_metrics_pure` 新增 `test_name_collision_gone`：根级再出现 `metrics.py` 即红。**反证做了**——`touch metrics.py` 后 4/5，删掉后 5/5
+- 复验：`test_metrics_pure` 5/5、`test_view_selfcheck` 77/77、`test_edge_diff` 8/8、`test_baseline_store` 6/6
+
+#### 提交
+
+工具仓 `16a6de1`；主仓 `70ca661`（016 表格一行）。
