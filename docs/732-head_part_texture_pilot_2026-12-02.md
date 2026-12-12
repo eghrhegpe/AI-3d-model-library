@@ -31,7 +31,7 @@
 
 ## 三、目标件：常陆茉子 · 休闲服 v3
 
-全库 60 件 Tripo 白模扫描（`_rigcheck/head_split_scan.py`，读数 `_rigcheck/reports/legacy/head_split_scan_2026-12-02.json`）：
+全库 60 件 Tripo 白模扫描（`_rigcheck/head/head_split_scan.py`，读数 `_rigcheck/reports/legacy/head_split_scan_2026-12-02.json`）：
 
 - **头部与身体无跨带壳（可分）只有 9/60 件**；
 - 已交付版本**基本都不可分**（茉子校服3 span=2、忍者服 v4 span=1）→ 本轮是**方法验证**，不是交付改版；
@@ -42,7 +42,7 @@
 
 | 步 | 动作 | 产出 |
 |---|---|---|
-| 0 | `run.py s3gate` + `head_split_scan.py` 过闸 | 基线读数 |
+| 0 | `run.py s3gate` + `head/head_split_scan.py` 过闸 | 基线读数 |
 | 1 | 分离头部：网页 Tripo Segment，失败则本地 bisect 脚本切（切完补切口） | `head_part.obj` + `body_part.obj` |
 | 2 | 头件**单独上传** Tripo → Smart UV → Save → 导出 UV-only 件（未 Save 会拿到旧 UV，docs/727 §陷阱） | 头件 UV-only 导出件 |
 | 3 | `uv/uv_peek.py` + `uv/uv_area_budget.py` 读数 | 头件岛数 / density / 碎壳数 / 渲染图 |
@@ -63,7 +63,7 @@
 ## 六、执行卡
 
 已写进 skill：`.agents/skills/3d-asset-pipeline/references/head-part-texture.md`（S4b-补）。
-工具：`_rigcheck/head_split_scan.py`（头身分离可行性扫描）、`_rigcheck/uv/uv_area_budget.py`（面积预算表 + 连通件渲染图）。
+工具：`_rigcheck/head/head_split_scan.py`（头身分离可行性扫描）、`_rigcheck/uv/uv_area_budget.py`（面积预算表 + 连通件渲染图）。
 
 ## 七、修订（2026-12-02 晚，贴图版实测后）
 

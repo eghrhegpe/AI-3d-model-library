@@ -114,7 +114,7 @@ python3 _rigcheck/run.py spec --selfcheck  # 每个判据抽一个阈值 +1，�
 
 九条全部可执行。注意 `splitgate`/`split` 的 `rc=1` 是**门禁语义**（判 FAIL 就非零），不是故障；`status`/`docslint`/`entrycheck` 三个守卫均为 0。
 
-实跑又抓到第二例「脚本支持、CLI 没接」：`bone_cover.py` 早就实现了 `--isolate`（`in_scope()`/`_skipped`），但 `run.py cover` 的 parser 没这个参数，`cmd_cover` 也不往下传。于是 `task` 给出的下一步 `cover --blend ... --isolate leg.L` 一敲就报 `unrecognized arguments`。已补 parser + 透传，`isolate=leg.L pts=3848` 确认生效。
+实跑又抓到第二例「脚本支持、CLI 没接」：`bone/bone_cover.py` 早就实现了 `--isolate`（`in_scope()`/`_skipped`），但 `run.py cover` 的 parser 没这个参数，`cmd_cover` 也不往下传。于是 `task` 给出的下一步 `cover --blend ... --isolate leg.L` 一敲就报 `unrecognized arguments`。已补 parser + 透传，`isolate=leg.L pts=3848` 确认生效。
 
 这与 `splitgate` 的 `KeyError` 是同一类病：**判据在脚本里实现了，入口没登记**。凡是「文档第一步」的命令，都该进这张实跑表，而不是只做 `--help` 冒烟。
 

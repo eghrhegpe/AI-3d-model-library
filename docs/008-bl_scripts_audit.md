@@ -81,7 +81,7 @@
 | 旧脚本 |  Formal 替代 |
 |---|---|
 | `bl_bonecheck.py:14-24` | `anim/anim_probe.py` |
-| `bl_domcheck.py:14-30` | `weight/weight_audit.py` / `bone_extent.py` |
+| `bl_domcheck.py:14-30` | `weight/weight_audit.py` / `bone/bone_extent.py` |
 | `bl_needle2.py:34-41` | `probe_deform.py` / `frame_worst.py` |
 | `bl_dbgskin.py:8-29` | `glb/glb_gate.py` / `glb/glb_probe.py` |
 | 各自挑骨架 | 统一走 `riglib.py`（`AGENTS.md:58-59`） |

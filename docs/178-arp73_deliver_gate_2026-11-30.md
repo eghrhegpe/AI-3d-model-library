@@ -155,7 +155,7 @@ python _rigcheck/run.py deliver --asset ch_congyu_arp73 \
 ## 八、已知限制
 
 1. **`--asset ch_congyu_arp73` 是临时 id**，只为让 `deliver` 的报告不覆盖正式件；`asset_c.json` 在 `.work` 下，不是资产目录。
-2. **族表判词（`rig_families.py`）没改**。第二节的「补 stretch 映射」只是离线假设（`bone_mass.py` 里的 B 口径），没有改闸门。要不要把 `*_stretch` 纳入族表是独立决策——它会同时改变 8 件 Rigify 交付件的读数，须先全树回放。
+2. **族表判词（`rig/rig_families.py`）没改**。第二节的「补 stretch 映射」只是离线假设（`bone_mass.py` 里的 B 口径），没有改闸门。要不要把 `*_stretch` 纳入族表是独立决策——它会同时改变 8 件 Rigify 交付件的读数，须先全树回放。
 3. 形变步的 `.blend` 侧读数（head/shoulder 那两行）来自 blocked=144 之前的半程，最终结论用的是 GLB 侧 2,106 姿态；两侧不可跨口径比绝对值。
 4. 逐骨驱动表用的是 ±45° 单轴、以「该骨主导」的顶点为准；不构成「该骨承担多少质量」的换算（那是 `bone_mass.py` 的活）。
 5. 小腿只有 341 点主导，但腿系总 10,937 点里含大量和服下摆/袜——本表不区分布料与皮肤，`docs/175` 已单独处理裙摆。

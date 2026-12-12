@@ -12,7 +12,7 @@
 
 | 缺口 | 复核时状态 | 本轮 |
 |---|---|---|
-| 白模 OBJ 朝向无判据 | `facing.py` 用法行写了 `<glb|blend|obj>`，但 `analyze_scene()` 第一行就要 ARMATURE → 零骨架件传进去只会「判不出」；`mesh_render.py` 里「正面朝 +X（实测）」是假定 | 新增 `obj_facing.py` |
+| 白模 OBJ 朝向无判据 | `facing.py` 用法行写了 `<glb|blend|obj>`，但 `analyze_scene()` 第一行就要 ARMATURE → 零骨架件传进去只会「判不出」；`mesh/mesh_render.py` 里「正面朝 +X（实测）」是假定 | 新增 `obj_facing.py` |
 | 关节 ≥3 圈循环边无命令 | `002` §三 的硬要求，全仓 `.py` 零命中，要到形变闸门才暴露 | 新增 `joint_loops.py` |
 | 缺件发现 | `e1_gate.py` 自己写着「脚本测不出『缺件』」 | **不动工具**，维持多变体 `objdiff` + 目检 |
 

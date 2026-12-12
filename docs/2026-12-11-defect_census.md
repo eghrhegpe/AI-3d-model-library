@@ -127,7 +127,7 @@
 |---|---|---|---|
 | `tests/test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
 | `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
-| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
+| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
 
 **为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
 它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
@@ -1332,7 +1332,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 批改后 `import-order` 报了 2 条，看着像我又改错了，查下来是**规则基准选错**：
 
 - `pose/pose_canonical.py`：第 36 行 `sys.path.insert(0, HERE)`、第 38 行 `sys.path.insert(0, dirname(HERE))`、import 在第 37 行——**完全正确**（36 行已经自举了），但规则偏好"带 dirname 的那条"，基准落到 38 行 → 判 import 早于自举。
-- `rig_stub.py`：模块级第 31 行已自举，函数体内第 103 行又插一次——规则取了 103 行当基准 → 第 32 行的 import 被误判。
+- `rig/rig_stub.py`：模块级第 31 行已自举，函数体内第 103 行又插一次——规则取了 103 行当基准 → 第 32 行的 import 被误判。
 
 **修法**：基准 = **第一处模块级 `sys.path.insert`**（顶格，或顶格 `if …:` 的下一层缩进），不再要求 dirname，不再把函数体内的插入当基准。
 
@@ -1393,7 +1393,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 `import-order` 判据只认 `{"riglib","rigcheck_util","testkit","core","pose_sweep","pose_util"}` 六个名字。仓里**真有** `limits.py`，十几个 Blender 脚本 `import limits`——规则对它们完全失明。
 
-怎么发现的：pre-commit 冒烟跑 `mesh_health.py` / `part/part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
+怎么发现的：pre-commit 冒烟跑 `mesh/mesh_health.py` / `part/part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
 
 修法：`local_mods(here)` = 硬编码名单 ∪ 根目录实际 `*.py` 文件名。**名单必须从盘上取，不能靠人记**——规则写的时候漏一个名字，就等于给整类文件开了永久白名单。
 
@@ -1434,7 +1434,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 |---|---|
 | `cdp_harness.py` | 7 |
 | `new_asset.py` | 3 |
-| `rig_build_tpose.py` | 2 |
+| `rig/rig_build_tpose.py` | 2 |
 
 性质：同一句 `sys.exit(2)`，当脚本跑是契约；被 import 成库之后，一次参数错误就把调用方进程杀掉；`input()` 更直接——无人值守管线永远挂在那儿。修法是抛异常，由入口统一转退出码。
 
@@ -1713,13 +1713,13 @@ python3 glb/glb_ruler.py -- --out          # → IndexError（16 份全中）
 | 文件 | 原行数 | 现 | 口径 |
 |---|---|---|---|
 | `texture_transfer.py` | 29 | 4 | 严格 + 缺参 stderr + rc=2 |
-| `mesh_render.py` | 28 | 4 | 严格 + `need --in and --outdir` |
+| `mesh/mesh_render.py` | 28 | 4 | 严格 + `need --in and --outdir` |
 | `part/part_color.py` | 28 | 4 | 同上 |
 | `group_color.py` | 26 | 4 | 严格但 `stderr + rc=2`（文案不同） |
 | `sleeve_isolate.py` | 13 | 4 | 宽松，返回元组 |
 | `arm_mirror_fix.py` | 11 | 4 | 宽松，`--dry-run` 开关 |
-| `bone_align_audit.py` | 9 | 4 | 宽松 |
-| `bone_geom_audit.py` | 9 | 4 | 宽松 |
+| `bone/bone_align_audit.py` | 9 | 4 | 宽松 |
+| `bone/bone_geom_audit.py` | 9 | 4 | 宽松 |
 
 1295 → 1183 行（-112），70 条 golden 样本逐条等价。手写 `--` 扫描器从 13 个降到 **3 个**：`rig_stub`(136 行) / `zone_split`(122) / `tex_link`(102)——这三份的解析嵌在 `main()` 里、和业务交缠，另立项。
 
@@ -1729,7 +1729,7 @@ python3 glb/glb_ruler.py -- --out          # → IndexError（16 份全中）
 
 ### 31.6 同一件事的两份实现：不一致的不是算法，是"判不出时怎么办"
 
-`anchors()` 在 `head_align_apply.py` 与 `head_align_viz.py` 各一份（49 / 38 行，结构相似 0.87）。
+`anchors()` 在 `head/head_align_apply.py` 与 `head/head_align_viz.py` 各一份（49 / 38 行，结构相似 0.87）。
 120 张确定性合成掩膜（种子 20261212）对拍，结论分两层：
 
 | 情形 | 数量 | 结果 |
@@ -1741,7 +1741,7 @@ python3 glb/glb_ruler.py -- --out          # → IndexError（16 份全中）
 也就是说：**两份的差异不在"算得准不准"，在"不知道该不该算"**。viz 拿着"头顶贴边、头可能被裁"的图，
 依然吐出一组 `y_chin / cx / h`，再照着画对齐框——错的东西被画得很像对的。
 
-改法：`head_anchor_core.py` 做唯一实现，阈值全部具名（`ROW_MIN_PX` / `FACE_MIN_PX` / `EDGE_ROWS` /
+改法：`head/head_anchor_core.py` 做唯一实现，阈值全部具名（`ROW_MIN_PX` / `FACE_MIN_PX` / `EDGE_ROWS` /
 `CHIN_RATIO` / `CHIN_RATIO_LADDER` / `SHOULDER_RATIO`），成功给读数、失败给码。两个脚本变薄壳，
 各自保留原来的报错口径（apply 的 `fail()` 记账、viz 的错误 dict）。
 
@@ -1811,7 +1811,7 @@ viz 在两边都判得出的图上读数不变；两份脚本里不许再出现�
 
 #### 并发事故：我的改动被别人提交吞了
 
-`head_anchor_core.py` 与 `tests/test_head_anchor_core.py` 的改动，被另一会话的
+`head/head_anchor_core.py` 与 `tests/test_head_anchor_core.py` 的改动，被另一会话的
 `ad77fa6 分层: part 族 14 件入 part/` 一起带进了仓库（对方用了 `-a`）。代码内容无误
 （HEAD 里是谷底版、5 处关键符号都在），但归属错了、审计链断了。这正是 `AGENTS.md` 第 10 条
 要防的情况，只是这次方向相反——我成了被吞的一方。**已提交的改动不要为了"重写归属"去回滚**，
@@ -2114,7 +2114,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 #### 二、资源路径：干净
 
 第一版判据"字面量 + 文件不存在"报 422 个，全是测试虚拟名（`a.glb`/`x.png`）和 CLI 占位（`asset.json`）——**尺子太宽**。
-收窄到"带目录 + 首段是仓库资源目录"后：15 处字面量，11 处不存在，逐条看**全是测试自建临时路径**（`reports/bindgate/a.json` 之类），真资源 4 处全部存在。
+收窄到"带目录 + 首段是仓库资源目录"后：15 处字面量，11 处不存在，逐条看**全是测试自建临时路径**（`reports/bindgate/…json` 之类（示例，非指针）），真资源 4 处全部存在。
 **搬迁没有破坏任何资源引用**。
 
 #### 三、台账：`file` 字段 0 缺失，但 590 个脚本未登记
@@ -2125,7 +2125,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 #### 四、14 对遗留副本：纯引导重构，13 个可直接删
 
 逐对 diff 加 `-I` 实测后确认：**族份 = 根份 + 顶部三行引导，逻辑零改动**（`glb_gate` 看似多删两行，实际是旧的 `__main__` 里那条 `-I` 补丁被顶部引导取代，`python3 -I` 实测照样跑到 argparse）。
-裸 import 依赖扫描：**13 个根份无人 import，可直接删**；唯一例外 `glb_uv_peek` 被根份 `glb_texture_peek.py:33` 依赖——而它自己也是遗留副本，**删序**：先 `glb_texture_peek.py`，再 `glb_uv_peek.py`。
+裸 import 依赖扫描：**13 个根份无人 import，可直接删**；唯一例外 `glb_uv_peek` 被根份 `glb/glb_texture_peek.py:33` 依赖——而它自己也是遗留副本，**删序**：先 `glb/glb_texture_peek.py`，再 `glb/glb_uv_peek.py`。
 
 `link_check` 的 `stale_copies()` 现在输出 `droppable` / `root_imported_by`，把这份清单变成每次报告自带的一行。
 
@@ -2133,11 +2133,11 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 
 `78c60a6`（跨族 import 两处 + stale_copies + test_cross_family_import）、本次（stale 可删判定）。
 
-### 三十一.14 同名遮蔽根治：`metrics.py` → `image_metrics.py`
+### 三十一.14 同名遮蔽根治：`b1probe/metrics.py` → `image_metrics.py`
 
 #### 改哪一侧：选引用少且不在并发里的那侧
 
-| | 根 `metrics.py` | `core/metrics.py` |
+| | 根 `b1probe/metrics.py` | `core/metrics.py` |
 |---|---|---|
 | 语义 | 图像&调色板：`deltae2000`/`palette_profile`/`view_stats` | 应变内核：`edge_lengths`/`spike_rate`/`rank_score` |
 | 行数 | 306 | 153 |
@@ -2155,9 +2155,9 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 
 #### 改动与验证
 
-- 4 个 importer：`baseline_store`、`edge_diff`、`view_selfcheck`、`tests/test_metrics_pure`（含测试内 `_imports(HERE/"metrics.py")` 源码路径与文案）
+- 4 个 importer：`baseline_store`、`edge_diff`、`view_selfcheck`、`tests/test_metrics_pure`（含测试内 `_imports(HERE/"b1probe/metrics.py")` 源码路径与文案）
 - `view_selfcheck` 的 25 个 re-export 名字**全部命中**新模块（`V.x is image_metrics.x` 仍成立）
-- `test_metrics_pure` 新增 `test_name_collision_gone`：根级再出现 `metrics.py` 即红。**反证做了**——`touch metrics.py` 后 4/5，删掉后 5/5
+- `test_metrics_pure` 新增 `test_name_collision_gone`：根级再出现 `b1probe/metrics.py` 即红。**反证做了**——`touch b1probe/metrics.py` 后 4/5，删掉后 5/5
 - 复验：`test_metrics_pure` 5/5、`test_view_selfcheck` 77/77、`test_edge_diff` 8/8、`test_baseline_store` 6/6
 
 #### 提交
@@ -2259,7 +2259,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 五、族目录静默失格（我自己踩的）
 
-新脚本命名 `hair_shape_probe.py` 放进 `head/`（15 个合规 + 1 个不合规）→ `head/` 整体掉出 `family_dirs` → `find_script` 静默回退根路径 → 断链与测试批量崩，报错只说"文件读不到"。
+新脚本命名 `head/hair_shape_probe.py` 放进 `head/`（15 个合规 + 1 个不合规）→ `head/` 整体掉出 `family_dirs` → `find_script` 静默回退根路径 → 断链与测试批量崩，报错只说"文件读不到"。
 改名 `head_hair_shape_probe` 后恢复。已加两条护栏：
 
 - 多数文件带族前缀却未被评为族目录 → 红（反证：`touch head/zz_bad.py` → `'head' not found in {...}`）

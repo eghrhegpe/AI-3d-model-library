@@ -33,9 +33,9 @@
 ## 三、结论：两层命名
 
 1. **交付层 = VRM 1.0 槽名**（`hips`、`spine`、`chest`、`neck`、`head`、`leftShoulder`、`leftUpperArm`、`leftLowerArm`、`leftHand`、`leftUpperLeg`、`leftLowerLeg`、`leftFoot`、`leftToes`）。理由：它是唯一同时定义必填槽、且被 Unity Humanoid / UniVRM / VRChat 工程直接消费的规范；全小写、无前缀、侧别在词首，跨引擎不歧义。
-2. **编辑层保留 `DEF-xxx.L/.R`**。Blender 的镜像、对称、顶点组名、我们现有工具（`rig_names.py`、`shots_compare.py`）都吃后缀 `.L/.R`；改成交付名反而要每次解析前缀。
+2. **编辑层保留 `DEF-xxx.L/.R`**。Blender 的镜像、对称、顶点组名、我们现有工具（`rig/rig_names.py`、`shots_compare.py`）都吃后缀 `.L/.R`；改成交付名反而要每次解析前缀。
 
-中间加一层别名（`_rigcheck/rig_name_map.py`，20 个槽位 × 六族正则），只做名到槽的映射，不改骨、不改权重。
+中间加一层别名（`_rigcheck/rig/rig_name_map.py`，20 个槽位 × 六族正则），只做名到槽的映射，不改骨、不改权重。
 
 ## 四、实测：15 件交付 GLB
 
@@ -52,8 +52,8 @@
 ## 六、复现
 
 ```
-python _rigcheck/rig_name_map.py --glb <交付.glb>          # 打 15 槽覆盖与逐槽来源
-python _rigcheck/rig_name_map.py --glb x.glb --json out.json
+python _rigcheck/rig/rig_name_map.py --glb <交付.glb>          # 打 15 槽覆盖与逐槽来源
+python _rigcheck/rig/rig_name_map.py --glb x.glb --json out.json
 ```
 
 ## 七、实战驱动验证（12-10 补）
@@ -1154,7 +1154,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 
 **并发事故**：`parts/arm.py` 曾被 `fbfa595`（parts 换参考系那次）整体重写，`prep()` 肘环与 `ELB/SPAN` 被覆盖，导致随后几轮读数跑在**无环网格**上（臂边 11 931 vs 有环 12 257，最坏边之差 0.95 vs 0.98）。已重建并在 `repair_armpit` 分支提交（`63e2060`），`PREP arm verts=26547` 恢复。
 
-**工具**：`body_proportion.py`（头宽双口径/肩宽/袖壳起点，`--render` 三视图，已登记 TOOLS）、`arm_sweep.py`（参数逐档跑 `rig_parts2.py` + 自动拼图 + `summary.json`，支持 SH_T/SPAN/LOOPN/ARMPIT/SHW）。渲染侧修掉一个坑：`CROP` 分支设的 `resolution` 被后面的默认值覆盖，导致所谓"近景"其实一直是 640×900 全身——现在每档自己带分辨率。
+**工具**：`body_proportion.py`（头宽双口径/肩宽/袖壳起点，`--render` 三视图，已登记 TOOLS）、`arm_sweep.py`（参数逐档跑 `rig/rig_parts2.py` + 自动拼图 + `summary.json`，支持 SH_T/SPAN/LOOPN/ARMPIT/SHW）。渲染侧修掉一个坑：`CROP` 分支设的 `resolution` 被后面的默认值覆盖，导致所谓"近景"其实一直是 640×900 全身——现在每档自己带分辨率。
 
 ## 11.36 腋下支撑环：三项独立读数都判「无效」，撤回（ARMPITN 默认 0）
 
@@ -1543,7 +1543,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
     z <  裆：z' = z·L'/L
     z ≥  裆：z' = L' + (z−裆)·(1−L')/(1−裆)
 
-腿伸长多少，躯干就反向压缩多少。**跑这个之后必须显式传 `--hip-prior L'`**，否则生成器还按 0.47 找髋，骨架会落在旧高度、腿再长也是错位。这条已加进生成器：`rig_parts2.py --hip-prior 0.500` → `HIPPRIOR 0.500 -> z_hip=0.5000`。
+腿伸长多少，躯干就反向压缩多少。**跑这个之后必须显式传 `--hip-prior L'`**，否则生成器还按 0.47 找髋，骨架会落在旧高度、腿再长也是错位。这条已加进生成器：`rig/rig_parts2.py --hip-prior 0.500` → `HIPPRIOR 0.500 -> z_hip=0.5000`。
 
 **腰臀缩放踩的两个坑（都已修）**：
 
@@ -1587,7 +1587,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 - 跑姿与关节上限表（L6/L7）未在新比例上复跑；靴筒膝口洞（L7）仍在。
 - B 方案（腰口随胸椎部分跟随）仍未开。
 
-产物：`body_adjust.py`、`body_metrics.py`、`rig_parts2.py --hip-prior`、`anim/anim_ik_walk.py` 基线闸门；
+产物：`body_adjust.py`、`body_metrics.py`、`rig/rig_parts2.py --hip-prior`、`anim/anim_ik_walk.py` 基线闸门；
 交付 `v8_比例可调_腿50腰508臀560_绑定_T姿_待复核.glb`、`v8_比例可调_腿50腰508臀560_walk+idle_待复核.glb`；
 图 `v8_比例调整_改前后_侧视对照.png`。
 

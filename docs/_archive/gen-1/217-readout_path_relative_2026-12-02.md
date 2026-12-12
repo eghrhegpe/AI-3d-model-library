@@ -30,7 +30,7 @@
 | `obj_peek.py:130`、`part/part_peek.py:182/415`、`obj_three.py:146` | `file` | `os.path.abspath(path)` |
 | `defect_export.py:311/312`、`anim/anim_defect_export.py:248` | `glb`、`probe_ref` | `os.path.abspath(...)`（`source` 在 `215` 已切） |
 | `probe_deform.py:361`、`nla_diag.py:23` | `blend` | `bpy.data.filepath`（Blender 侧给的就是绝对） |
-| `seam_slip.py:259` | `source` 的 **else 分支** | `bpy.data.filepath`（`if` 分支早已 `repo_rel`，只漏了走 blend 的那条） |
+| `seam/seam_slip.py:259` | `source` 的 **else 分支** | `bpy.data.filepath`（`if` 分支早已 `repo_rel`，只漏了走 blend 的那条） |
 | `status_scan.py:_resolve_ptr` | `files.blend.path`、`files.glb.path` | `str(hit)`（解析后的绝对 Path） |
 | `status_scan.py:1193` | 顶层 `root` | `str(root)` → 现在是 `.` |
 

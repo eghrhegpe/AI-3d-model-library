@@ -93,7 +93,7 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 已接三处（覆盖主要交付出图）：
 | 文件 | 位置 | 说明 |
 |---|---|---|
-| mesh_render.py | 视图出图 | 三视图/灰模批量 |
+| mesh/mesh_render.py | 视图出图 | 三视图/灰模批量 |
 | shot/shot_turnaround.py | 每向出图 | 与原 front 自检共存 |
 | bind_views.py | 最终合成图 | 透明分通道两遍不动，只守合成后的成品 |
 

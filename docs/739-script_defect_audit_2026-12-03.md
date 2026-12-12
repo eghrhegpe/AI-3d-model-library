@@ -49,7 +49,7 @@
 
 ### 2.2 判据自身的假绿
 
-- **R38-F59 / F66 / F67（`rig_families.py`）**：
+- **R38-F59 / F66 / F67（`rig/rig_families.py`）**：
   - `F66` TWIST_FED 阈值代码写 `hlp > 0`、**口径文档写 `>5%`**；且 verdict 对**所有族**发 FAIL，
     而判词表明写该 FAIL 只属 CORE 铰链（upperarm/forearm/thigh/calf）—— 实测 head 族也被发 FAIL。
   - `F67` 头颈回退规则被「名为 head/neck 的**辅助骨**」（`head_ik` 之类）误触发失效

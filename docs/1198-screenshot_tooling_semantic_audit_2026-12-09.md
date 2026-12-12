@@ -264,7 +264,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 肩部「恐怖」不是权重问题，先量骨几何。
 
-新增 `bone_geom_audit.py`（左右同名骨长度比 + 子骨 head 到父骨 tail 的断开距离）。实测：
+新增 `bone/bone_geom_audit.py`（左右同名骨长度比 + 子骨 head 到父骨 tail 的断开距离）。实测：
 
 | 骨对 | 茉子 L / R | 芳乃 L / R |
 |---|---|---|
@@ -284,13 +284,13 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 另外记一笔度量教训：同一次修骨后，膝部 p99 从 1.491 变 3.537，但**渲染像素几乎完全一致**——p99/gt10 对少量顶点极敏感，不能单凭读数判断「有没有变坏」，必须配图像。
 
-产物：`bone_geom_audit.py`、`arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
+产物：`bone/bone_geom_audit.py`、`arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
 
 ## 本轮改动十三：对齐度指标与袖口隔离试验（两条都出结论）
 
 ### 骨-网格对齐：没有可靠的量化口径
 
-新增 `bone_align_audit.py`：沿骨取 7 个采样点，找最近顶点算距离与法线朝向。实测：
+新增 `bone/bone_align_audit.py`：沿骨取 7 个采样点，找最近顶点算距离与法线朝向。实测：
 
 | 骨 | 茉子原始 | 茉子镜像修复后 | 芳乃（能正常动） |
 |---|---|---|---|

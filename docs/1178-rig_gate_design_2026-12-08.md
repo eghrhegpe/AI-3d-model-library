@@ -27,7 +27,7 @@
     L0 riglib（已有，仅补 3 个：pose_delta / deform_bones / nearest_bone）
     L1 stage(ctx) -> Report
          Report = {layer, verdict, findings[{code, subject, metrics}], metrics}
-    L2 rig_gate.py --stages provenance,coverage,bind,contract,semantic,behavior \
+    L2 rig/rig_gate.py --stages provenance,coverage,bind,contract,semantic,behavior \
                    --rules rules/<asset>.json --out report.json
 
 判词改成 `层:原因`：`provenance:dead_group`、`bind:no_bind`、`contract:drift`、`semantic:foreign_weight`、`coverage:orphan`。机器可枚举，人读时再渲染成中文。

@@ -123,7 +123,7 @@ UV 入口不可用/易灰（用户实测）；拆分补全后直接进贴图，�
 |---|---|
 | 骨数 ≥60 当分档门槛 | **60 已不作分档判据**。分档门槛 = PC 150 / 移动 90 / VRChat-PC·Quest 75（`BUDGET_TIERS`，未达只报 `BONES_LOW`，**不等于不合格**）；60 仍留作**合规下限** `BONES_MIN`——低于 60 才硬不合格，73 骨 Rigify 件照样可 PASS_WITH_LIMITS（`002` §五） |
 | 用矢状面镜像 IoU 判朝向（手工思路） | 已落地为工具 `run.py objface x.obj`（轴 6/6、符号 5/6；轴向成族：Tripo ±X、混元 ±Z）；低置信件必须 `--render` 看双候选（`184`） |
-| 用 three.js 自建五层渲染对比 | 现成入口：`mesh_render.py x.obj --weld/--box/--outdir`；控制台变体页按需渲某版（`151`）；进门八项判定一条命令 `run.py rigfit x.obj|x.glb`（`111`） |
+| 用 three.js 自建五层渲染对比 | 现成入口：`mesh/mesh_render.py x.obj --weld/--box/--outdir`；控制台变体页按需渲某版（`151`）；进门八项判定一条命令 `run.py rigfit x.obj|x.glb`（`111`） |
 | 四边面是 AI 流水线默认目标 | **作废**。四边面只在手工编辑域有价值；交换腿默认 OBJ、交付腿 GLB，四边面不再是本地加工目标（`119` §二） |
 | 白模可以补 UV/贴图 | **UV 走 S4a 网页 Smart UV**：单网格展 UV 后 Save 并导出 UV-only GLB/OBJ，导出件带当前布局（skill `s4a-smart-uv`）；贴图走 S5a/生成端；拆分件直接贴图（`docs/730`）。`602` 四路线全灭的适用范围是洗白丢 UV 后的采样取色 |
 
@@ -307,7 +307,7 @@ max 16.3 / 19.2 / 16.2 mm（修前 1.6 / 11.3 / 1.1 mm——修前小是因为�
 1,283 主 `DEF-spine.005`、169/11 被 `DEF-shoulder.L/R` 拉走，弯颈时壳体自己既有转又有拖。
 **要彻底贴合只能让发根抄最近头壳顶点的权重**，加骨无用。
 
-工具：`_rigcheck/head_follow.py`（`--set 1.0` 改属性、`--out` 存 blend、`--json`、`--strict` 非 OK 即 rc≠0），
+工具：`_rigcheck/head/head_follow.py`（`--set 1.0` 改属性、`--out` 存 blend、`--json`、`--strict` 非 OK 即 rc≠0），
 判词 `OK` / `NECK_EATEN` / `TORSO_BROKEN` / `HEAD_BROKEN` / `NO_HEAD_FOLLOW_PROP`（老资产没这个属性）。
 
 ## 十一、权重这一层才是真窟窿：脚手焊在腿上、头壳焊在胸上（2026-12-06 续三）
@@ -406,7 +406,7 @@ blender -b x.blend -P _rigcheck/weight/weight_rebind.py -- --fix --out x.fixed.b
 
 ```powershell
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
-blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
 
@@ -512,7 +512,7 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 `pose/pose_shot.py` 新增（默认不开，`--heat` 开启）：
 
 ```powershell
-blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag arm \
     --poses "upper_arm_fk.R:x:40" --views front,side --heat --heat-thresh 5 \
     [--isolate leg_L_01,cloth_top_04] [--heat-max 120]
@@ -605,8 +605,8 @@ part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑
 
 同一根线曾在三处各写一遍：长壳 `45%/35%/85%/3%` 写死在 `part_split.zone_of`、又被
 `bind_audit.audit_classify` 手抄去算 margin；边长 `1.5×` 既是计数线又是验收线；出图分辨率
-默认 `560×820`、`--shots` 内部又写 `520×760`。现在全部收到 `_rigcheck/rig_profile.py`，
-`python _rigcheck/rig_profile.py` 一张表看完：
+默认 `560×820`、`--shots` 内部又写 `520×760`。现在全部收到 `_rigcheck/rig/rig_profile.py`，
+`python _rigcheck/rig/rig_profile.py` 一张表看完：
 
 | 层 | 参数 | 默认 | 谁在用 | 改它要付什么 |
 |---|---|---|---|---|
@@ -755,10 +755,10 @@ blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> -
 - 于是权重层的一切读数（breast 51 / upper_arm 0、袖子 96–103 mm、壳轴与臂骨轴夹角 108°）都是这个错位的**后果**：heat 只能把袖子分给离它最近的“该动的东西”，而那东西正好不是手臂骨。
 - 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）——**已清理**（.work 临时区，2026-12-08 核查）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
 
-**工具**：不新增脚本。`bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
+**工具**：不新增脚本。`bone/bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
 
 ```bash
-blender -b x.blend -P _rigcheck/bone_inside.py -- \
+blender -b x.blend -P _rigcheck/bone/bone_inside.py -- \
   --bones DEF-shoulder.R,DEF-upper_arm.R,DEF-forearm.R,DEF-hand.R \
   --shot <dir>/armfit.png --views front,side     # rc=3 当 OUTSIDE
 ```
@@ -1669,9 +1669,9 @@ python _rigcheck\run.py rigfit x.obj                      # 进门八项预检�
 python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定件看双候选
 blender -b --factory-startup -P _rigcheck\part/part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
-blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
+blender -b x.blend -P _rigcheck\head/head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
-blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
 

@@ -25,7 +25,7 @@
 | 124 | [`124-generation_source_naming_2026-11-29.md`](124-generation_source_naming_2026-11-29.md) | 生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `gen3d_drive.py` |
 | 126 | [`126-sym_expr_anim_void_2026-11-29.md`](126-sym_expr_anim_void_2026-11-29.md) | sym 交付件表情动画真空（诊断存档，问题已修复，见 `133`/`134`/`135`） |
 | 128 | [`128-hunyuan_single_view_four_2026-11-29.md`](128-hunyuan_single_view_four_2026-11-29.md) | 混元单图版四资产首版对照 + 输入图三条实操 |
-| 130 | [`130-tripo_rig_verdict_2026-11-29.md`](130-tripo_rig_verdict_2026-11-29.md) | Tripo 自带绑定判词：「不用它的骨，只用它的动」+ `rig_anatomy.py` |
+| 130 | [`130-tripo_rig_verdict_2026-11-29.md`](130-tripo_rig_verdict_2026-11-29.md) | Tripo 自带绑定判词：「不用它的骨，只用它的动」+ `rig/rig_anatomy.py` |
 | 131 | [`131-animlib_tripo_stock_2026-11-29.md`](131-animlib_tripo_stock_2026-11-29.md) | Tripo 库存动画抽成资产无关库（3 条）+ 自动映射；每条 clip 单一来源铁律 |
 | 134 | [`134-dead_anim_fix_2026-11-29.md`](134-dead_anim_fix_2026-11-29.md) | 修掉三件死动画 + 补齐 `131` 库动作 + 真因果（一根不匹配整段降级） |
 | 135 | [`135-animfill_two_more_2026-11-29.md`](135-animfill_two_more_2026-11-29.md) | 八件动作面收口（全齐 5 段）+ 两条旧账（rig.animations 漏更 / 有材质零贴图） |

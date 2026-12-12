@@ -18,7 +18,7 @@
    但同一份 GLB 过 `glb_gate` 是 PASS（unweighted_vertices=0），两份文件互相矛盾。
 2. **GLB 复核**（`glb/glb_probe.py --poses`）：966 姿态全跑动、blocked=0（`.blend` 里 694 个被
    `COPY_TRANSFORMS` 挡住的姿态在 GLB 上不存在）→ 权重真实存在，走「三分支」的分支 1。
-3. **`seam_slip.py` 出现陌生榜首 `neutral_bone` 同壳错位 694 mm**：`neutral_bone` 是骨架里
+3. **`seam/seam_slip.py` 出现陌生榜首 `neutral_bone` 同壳错位 694 mm**：`neutral_bone` 是骨架里
    真实存在的一根骨（Rigify 自带，GLB 161 joints 之一）——说明 GLB 里有一批顶点主导骨是它。
 4. **定位**（`blender -b` + python-expr）：692 个无权重顶点全部是头部 13 个孤立小块
    （睫毛/眉毛薄片条，z 0.71–0.90），630 个多边形全部顶点无权重、零混合面。

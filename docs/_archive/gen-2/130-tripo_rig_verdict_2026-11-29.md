@@ -1,6 +1,6 @@
 # 130 · Tripo 自带绑定能不能用：41 骨 FBX 的权重解剖与判词（2026-11-29）
 
-> 一句话：Tripo 自带绑定判词：「不用它的骨，只用它的动」+ `rig_anatomy.py`
+> 一句话：Tripo 自带绑定判词：「不用它的骨，只用它的动」+ `rig/rig_anatomy.py`
 > 服役：证据
 > 来源：本机实跑（无头）
 > 状态：11-29
@@ -31,7 +31,7 @@
 
 ## 二、状态层：权重全压在 twist 上，主骨是空的
 
-按解剖族统计权重质量（`_rigcheck/rig_anatomy.py`，本次新增）：
+按解剖族统计权重质量（`_rigcheck/rig/rig_anatomy.py`，本次新增）：
 
 | 族 | 主骨自身 | twist 子骨 | 判读 |
 |---|---|---|---|
@@ -116,14 +116,14 @@
 - 内置 3D 接口 `3d` 子命令只有网格生成，**没有任何绑定选项**（`--generate-type` 只影响拓扑）；
 - 即：混元路线**永远出不了骨架**，Tripo 绑定不可能成为全树标准。
 
-## 七、新增工具：`_rigcheck/rig_anatomy.py`
+## 七、新增工具：`_rigcheck/rig/rig_anatomy.py`
 
 这类病灶以前**没有任何闸门能挡**：结构闸门看骨数蒙皮，探针看拉伸，两边都放行。
 
 ```powershell
 # 任意 .blend / .glb / .fbx
 & 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup `
-    --python _rigcheck\rig_anatomy.py -- "千恋万花-朝武芳乃/fbx动作源模型（tripo3d-p2）/朝武芳乃.fbx" `
+    --python _rigcheck\rig/rig_anatomy.py -- "千恋万花-朝武芳乃/fbx动作源模型（tripo3d-p2）/朝武芳乃.fbx" `
     --json reports/gen/fangnai_fbx_anatomy.json
 ```
 
@@ -152,7 +152,7 @@
 & $BLENDER -b --factory-startup --python _rigcheck\fbx_rig_dump.py -- `
     "千恋万花-朝武芳乃/fbx动作源模型（tripo3d-p2）/朝武芳乃.fbx" --json reports/gen/fangnai_fbx.json
 # 权重解剖
-& $BLENDER -b --factory-startup --python _rigcheck\rig_anatomy.py -- `
+& $BLENDER -b --factory-startup --python _rigcheck\rig/rig_anatomy.py -- `
     "千恋万花-朝武芳乃/fbx动作源模型（tripo3d-p2）/朝武芳乃.fbx"
 # 形变（需先转 GLB，探针只读 GLB）
 & $BLENDER -b --factory-startup --python _rigcheck\glb/glb_probe.py -- `

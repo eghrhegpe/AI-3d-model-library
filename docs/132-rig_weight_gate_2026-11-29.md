@@ -6,7 +6,7 @@
 > 状态：11-29
 
 **触发**：`130` §八的第二条待办——「`render`/`anim_probe` 之外补一条『主骨权重』进 `flowcheck`」。
-`130` 当时是**手工跑** `rig_anatomy.py` 判的 Tripo，闸门并不知道这层证据存在：
+`130` 当时是**手工跑** `rig/rig_anatomy.py` 判的 Tripo，闸门并不知道这层证据存在：
 同一类坏绑定今天能进门，明天还能进门。
 
 本文记录的不是「加了一个检查」，而是**这个检查在自家 8 件交付件上连崩四次**的过程——
@@ -18,7 +18,7 @@
 最大影响数），**按骨累加质量是顺手的事**，不额外遍历、不启 Blender、纯 Python 秒级。
 `flowcheck` 再把它的 JSON 转成一行 S2 结论。
 
-口径抽到新文件 `_rigcheck/rig_families.py`，`rig_anatomy`（Blender 侧，能读 .blend/.fbx）
+口径抽到新文件 `_rigcheck/rig/rig_families.py`，`rig_anatomy`（Blender 侧，能读 .blend/.fbx）
 与 `glb_gate`（纯 Python 侧，只能读 GLB）**共用同一份族表与判词**。此前两边各抄一份，
 已经漂过两次：`NeckTwist` 被 twist 规则误杀、`DEF-pelvis.L/R` 混进脊柱链。
 
@@ -174,7 +174,7 @@ python _rigcheck\glb/glb_gate.py . --out reports\gen\glb_gate_anatomy.json
 # 流程体检里的那一行（已自动认 asset.json 指针件）
 python _rigcheck\flowcheck.py 千恋万花-鞍马小春
 # Blender 侧（能读 .blend/.fbx，可看每骨顶点数）
-& $BLENDER -b --factory-startup --python _rigcheck\rig_anatomy.py -- `
+& $BLENDER -b --factory-startup --python _rigcheck\rig/rig_anatomy.py -- `
     "千恋万花-朝武芳乃\fbx动作源模型（tripo3d-p2）\朝武芳乃.fbx"
 ```
 

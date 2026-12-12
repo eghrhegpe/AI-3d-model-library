@@ -157,7 +157,7 @@ un.py budget . --tier pc`。
   四档 `--tier quest|vrchat-pc|mobile|pc`，面/骨比直接印分带。退出码 1 = 有资产超标，含义是"别直接进绑定"，不是"资产坏"。
 - **刻意不做成第五道闸门**：`deliver` 的四条判据回答"出去的东西坏没坏"，预算回答"进来的东西该不该绑"，两件事。
   混在一起会让一个正确绑好的高模展示件被误判 BLOCKED。
-- **原料已有、只差阈值**：每骨支配顶点的空间跨度 → `bone_extent.py` + `misbind_audit.py`；部件壳数 → `component_audit.py`。这两项要进 `budget` 得再定阈值，样本不够，先不写。
+- **原料已有、只差阈值**：每骨支配顶点的空间跨度 → `bone/bone_extent.py` + `misbind_audit.py`；部件壳数 → `component_audit.py`。这两项要进 `budget` 得再定阈值，样本不够，先不写。
 
 ## 八、按成本排的行动顺序
 
@@ -380,7 +380,7 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 附加链（发/壳/裙）不进任何档，只登记。**写法已定（2026-12-09，ADR-009 §二十.59）**：`语义_链号.段号.侧`，侧在末尾，与 Rigify 原生 `DEF-f_index.01.L` 同序——
 `DEF-hair_long_01.01.L`（发链 #1 第 1 段左）、`DEF-shell_01.01`（壳 #1 第 1 段）、`DEF-skirt`（单根）。
 旧写法 `DEF-hair_long_L_01_01` / `DEF-shell01_01` 由 `bone_census.parse_attached` 标 `legacy`，只统计不判红；存量 8 根，改真件需单独过一遍（副本实测：改骨名会自动同步顶点组，同姿势形变 sha1 逐位相同）。
-工具：`_rigcheck/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
+工具：`_rigcheck/bone/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
 
 ## 12. 骨架来源纪律（2026-12-08，独角兽事故后定；同日修正一次）
 
@@ -388,7 +388,7 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 
 - **禁止不可复现的骨进入 rig。** 导入网格只取 MESH；随网格带进来、且 metarig 生成不出的 ARMATURE 一律删除并记 `foreign_bone_dropped`。外部关节坐标只走 `joints.json` 数值，不走骨对象。
 - **权重只允许写在 `use_deform=True` 的骨上。** 这是红线：`head`/`neck` 是 Rigify 控骨（parent `MCH-ROT-head/neck`），合法存在，但**不能在它们身上写权重**——写在上面就是死组，顶点不会跟任何骨。
-- **绑定期强制过闸**：`_rigcheck/rig_audit.py`。`FAIL_DEAD_GROUP`（权重落在非形变骨）是必拦项。
+- **绑定期强制过闸**：`_rigcheck/rig/rig_audit.py`。`FAIL_DEAD_GROUP`（权重落在非形变骨）是必拦项。
 - 事故证据（`stageB_a2.blend`，2026-12-08）：`head` 组出现在 `Body` / `Body_hair` / `HeadShell` 三件网格上；`Body_hair` 有 1,551 个顶点挂在该组。后果：头转只带三分之一，其余挂在手臂/胸骨上。审计判词 `FAIL_DEAD_GROUP`。
 - 同日修正：首版把 `head`/`neck` 误判为「Tripo/ARP 外来骨」——从 stageA 重新 generate 后两者同样出现（parent `MCH-ROT-head/neck`），证明是 Rigify 原生产物。判据因此从「骨名回溯 metarig」改为「能否重新生成复现」。
 

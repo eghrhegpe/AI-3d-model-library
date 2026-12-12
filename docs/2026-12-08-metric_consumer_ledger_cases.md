@@ -156,7 +156,7 @@ FPR=1.000；用「更花的资产」标定，σ0 被放大到 4 倍，δ=0.12 �
 
 ## 九、真资产第一轮标定（2026-12-08 21:55，trimesh，不开 Blender）
 
-`seam_real_probe.py`：读 GLB 的 UV + `baseColorTexture`；同一 3D 边两侧 UV 不同才算缝；按 CGF 口径
+`seam/seam_real_probe.py`：读 GLB 的 UV + `baseColorTexture`；同一 3D 边两侧 UV 不同才算缝；按 CGF 口径
 取边中点、双线性采样、算 RGB 距离；零分布用全资产 median / 1.4826·MAD；对 4 种 UV↔贴图约定各算一遍，
 取 median 最小者并记录一致率（分数 <0.02 的占比）。14 个 GLB 全跑，单件 2–6s。
 

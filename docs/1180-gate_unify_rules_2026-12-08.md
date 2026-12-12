@@ -43,7 +43,7 @@
 | **a2 + 修后规则** | `FAIL_BAD_RULES`（semantic 里 `hair_01/02` 在 a2 不存在）——规则与资产不匹配被拦住 |
 | 坏规则（chains 写 `nonexist_bone`） | `FAIL_BAD_RULES` |
 
-## 4. 聚合器 `rig_gate.py`
+## 4. 聚合器 `rig/rig_gate.py`
 
 纯 json、无 bpy：读各层 `--out` → 按 payload 特征识别层 → 输出
 

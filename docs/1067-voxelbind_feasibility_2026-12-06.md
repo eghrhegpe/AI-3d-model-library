@@ -1266,7 +1266,7 @@ done
 
 ### 20.4 工具现状（先落地、默认不伤资产）
 
-- `seam_core.py`：三条口径 + 缝长统计的**纯 numpy 唯一实现**（probe 与 cut 共用）；
+- `seam/seam_core.py`：三条口径 + 缝长统计的**纯 numpy 唯一实现**（probe 与 cut 共用）；
 - `papers/sleeve_seam_probe.py`：只读测量，`--all 1` 可扫全件并出候选表；
 - `papers/sleeve_seam_cut.py`：**默认 dry-run**，真切要 `--dry-run 0`；
   切完落 `<part>` + `<part>_sleeve_01` 两件，边界面归身形（避免重叠壳触发 G7 误报）。

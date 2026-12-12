@@ -124,9 +124,9 @@ gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在
 
 ```powershell
 # 交付物口径（先导出 GLB 再量）
-& $bl -b --factory-startup -P _rigcheck\seam_slip.py -- --glb x.glb --out _rigcheck\reports\x_seam.json
+& $bl -b --factory-startup -P _rigcheck\seam/seam_slip.py -- --glb x.glb --out _rigcheck\reports\x_seam.json
 # 工程文件口径
-& $bl -b x.blend -P _rigcheck\seam_slip.py -- --out _rigcheck\reports\x_seam.json
+& $bl -b x.blend -P _rigcheck\seam/seam_slip.py -- --out _rigcheck\reports\x_seam.json
 ```
 
 做法：静息姿态下把全部网格拼成一棵 KD 树，取「欧氏距离 ≤ `--tol`（默认 6 mm）且**主导骨不同**
@@ -317,7 +317,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
 4. **探针只量边长，不量自穿插。** 糖纸效应和穿模是两回事，后者靠渲染或 BVH 撞测试。
 5. **`misbind_audit` 的百分比不能直接当结论。** 长发离头骨 200 mm 是正常的；
    只有「本该属于 A 区的顶点被判给远处的 B 骨」才算错绑，要结合骨长和区域看。
-6. **改判权重前先看 `bone_extent.py` 的表。** 它告诉你每根骨实际占了哪块空间。
+6. **改判权重前先看 `bone/bone_extent.py` 的表。** 它告诉你每根骨实际占了哪块空间。
    如果某根骨的包围盒横跨半个身体，问题就不在「几个点」上。
 7. **指标的两种作弊。** ①把所有东西绑到几乎不动的骨（spine）上，超线数会掉，
    代价是四肢不再跟骨走；②只看峰值不看超线边数。改完必须同时核对「每骨顶点数没归零」
@@ -371,7 +371,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `action_probe.py` | Blender | 每个动作的 slot 名、曲线数、改了哪些骨 | 3 s |
 | `glb/glb_anim_peek.py` | 裸 Python | 不开 Blender 直接读 GLB 动画通道（确认导出没丢动作） | <1 s |
 | `bl_bridge.py` | 裸 Python | 直连 GUI 里插件的 9876：`ping/info/exec/shot`，不依赖 MCP | <1 s |
-| `bone_extent.py` | Blender | 每根骨实际占了哪块空间（顶点数 / 离骨轴距离 / 包围盒） | 8 s |
+| `bone/bone_extent.py` | Blender | 每根骨实际占了哪块空间（顶点数 / 离骨轴距离 / 包围盒） | 8 s |
 | `binding_sanity.py` | Blender | 现有权重是不是「就近分骨」：主导骨 vs 空间最近骨 | 9 s |
 | `component_audit.py` | Blender | 连通块拆分：错绑的点是成片的还是散点 | 12 s |
 | `paint_by_bone.py` | Blender | 按主导骨上色，正交渲染四视图（看领地要看图） | 6 s |
@@ -382,12 +382,12 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `arp_graft.py` | Blender + Auto-Rig Pro | 把 ARP 算好的权重**接回自建 24 骨**（骨段采样投票映射，不换骨架），导出 24 joint 的 GLB | 75k 顶点 5 s |
 | `graft_summary.py` | 裸 Python | 把自建 / Rigify / ARP / graft 四个版本按同一口径并成一张表 | <1 s |
 | `arp_headless_patch.py` | 裸 Python | 给 ARP 打两处只影响 `-b` 的补丁（import 期 RestrictedContext、append 期没有 space_data） | <1 s |
-| `seam_slip.py` | Blender | **第五条**：摆骨后接缝两侧的位移差（边长增量测不到的硬分段滑移） | 100k 顶点 12 姿态 40 s |
+| `seam/seam_slip.py` | Blender | **第五条**：摆骨后接缝两侧的位移差（边长增量测不到的硬分段滑移） | 100k 顶点 12 姿态 40 s |
 | `pose/pose_edge_by_obj.py` | Blender | 摆一根骨，按物体拆最坏边长增量 + 接缝错位，定位到具体网格 | 40 网格 15 s |
 | `pose/pose_render.py` | Blender | 按动作帧正交渲前/后/右三视图（形变前后对比用） | 2 s/张 |
 | `legacy/expr_render.py` | Blender | 拨资产自带的控制器属性渲图，`--face` 出头部特写 | 5 s/张 |
 | `obj_peek.py` | 裸 Python | 不开 Blender 读 OBJ：四边面占比/连通块/边界边/非流形/UV/重合顶点，并模拟焊 0.1 mm 后的结果 | 35k 顶点 3 s |
-| `mesh_render.py` | Blender | 导入 OBJ/GLB 正交渲多视角（workbench + cavity），`--weld` 焊前焊后对比、`--box` 局部取景 | 4 views 8 s |
+| `mesh/mesh_render.py` | Blender | 导入 OBJ/GLB 正交渲多视角（workbench + cavity），`--weld` 焊前焊后对比、`--box` 局部取景 | 4 views 8 s |
 
 ## 智能网格 OBJ 体检（2026-11-28）
 
@@ -395,7 +395,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 
 ```powershell
 python _rigcheck\obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v1.obj --json _rigcheck\reports\ch_honami_obj_peek.json
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\honami --tag v1 --views front,q34
 ```
 

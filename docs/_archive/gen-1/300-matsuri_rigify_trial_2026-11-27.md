@@ -48,7 +48,7 @@ gate = 身高 1.190m × 0.9% = **10.71mm**。三版都挂在 gate 上，但趋�
 
 ## 根因：不是工具，是模型
 
-`bone_extent.py` 在 v3 上的实测：
+`bone/bone_extent.py` 在 v3 上的实测：
 
 - `DEF-spine` 领地 x[-40,41] z[599,699] —— 落在大腿根/骨盆位置，而不是脊柱该在的胸腔；
 - `DEF-shoulder.L` 1,902 顶点、`DEF-thigh.R` 2,061 顶点，彼此领地重叠；
