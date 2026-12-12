@@ -19,7 +19,7 @@
 
 | 项 | 数 |
 |---|---|
-| `_rigcheck/test_*.py` 文件 | 83（含 `test_regression.py`） |
+| `_rigcheck/tests/test_*.py` 文件 | 83（含 `test_regression.py`） |
 | CI 实际执行 | 1 文件 / 290 条 |
 | 未被执行 | 82 文件 / 383 条 |
 | 本机 discover 全量 | 673 条，OK，60.4s |
