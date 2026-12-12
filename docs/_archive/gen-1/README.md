@@ -23,7 +23,7 @@
 | 208 | [`208-refresh_uniformity_state_guard_2026-12-01.md`](208-refresh_uniformity_state_guard_2026-12-01.md) | **刷新不统一审计**：`_uvManual` 被自动退档覆盖不是孤例——两族共 8 处。位置语义状态跨上下文续命（`_vPicked`/`_uvHotSrc` 换资产靠索引不越界静默套新件）；状态变更出口多而漏（切页/ |
 | 209 | [`209-front_back_source_of_truth_chain_2026-12-01.md`](209-front_back_source_of_truth_chain_2026-12-01.md) | **前后端事实源传递链审计**：主服装被推导三次，`_refimgs` 不看 `files.primary_outfit` + 前端二次退档 → 实测 5 个资产顶栏「校服/和服/常服」而参考图页显示「默认」。接回声明名 |
 | 211 | [`211-duty_boundary_judgment_tables_2026-12-01.md`](211-duty_boundary_judgment_tables_2026-12-01.md) | **职责边界续审**：处置权重手抄表与 FLAG_SPEC.rank 语义反转、身高带阈值三处各写一份且热区标签按等分错位；前者改从 rank 派生、后者收进 rigcheck_util 单源，toollint 镜像闸扩 |
-| 212 | [`212-texture_review_gui_pane_2026-12-01.md`](212-texture_review_gui_pane_2026-12-01.md) | **贴图审核 GUI 面板落地**：`glb_texture_peek.py`+`run.py texture`（第一刀）+ 照UV页抄的贴图页（第二刀，两问：槽位/成本）。7文件落点表 + 三条踩坑（生成式静态test |
+| 212 | [`212-texture_review_gui_pane_2026-12-01.md`](212-texture_review_gui_pane_2026-12-01.md) | **贴图审核 GUI 面板落地**：`glb/glb_texture_peek.py`+`run.py texture`（第一刀）+ 照UV页抄的贴图页（第二刀，两问：槽位/成本）。7文件落点表 + 三条踩坑（生成式静态test |
 | 213 | [`213-contract_export_blindspot_2026-12-01.md`](213-contract_export_blindspot_2026-12-01.md) | **镜像闸为什么抓不到手抄**：`app.js` 的 `UV_GATE_ISLAND=200` / 裸 `80000` / `60` 一路绿，根因是生成件**没导出**这三个值（前端无从 import）+ 守卫按固定名字 |
 | 214 | [`214-reports_disk_cleanup_2026-12-02.md`](214-reports_disk_cleanup_2026-12-02.md) | **reports/ 盘上清理账（1.44GB→604MB）**：删零引用 `.blend1` 162MB、删**已合成**的 5 组帧序列 200.8MB、ARP/graft 四个大件 417MB 迁 `legacy/ |
 | 216 | [`216-reports_residual_png_cleanup_2026-12-02.md`](216-reports_residual_png_cleanup_2026-12-02.md) | **214 的续片：残余散图清理（604→599 MB）**。删根级 11-29 试验日调试 PNG ×24（15.2 MB，逐张查未跟踪+manifest 零命中+全仓零引用）；**「零引用≠可删」两条实证**——`s |

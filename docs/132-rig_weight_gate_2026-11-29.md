@@ -168,9 +168,9 @@ upperarm 1.41% / forearm 0.00% / hand 0.00%      clavicle 1.28%
 
 ```powershell
 # 单件：整条判词 + anatomy.families 明细
-python _rigcheck\glb_gate.py "千恋万花-鞍马小春\绑定成品\koharu_sym_animated.glb" --out reports\gen\k.json
+python _rigcheck\glb/glb_gate.py "千恋万花-鞍马小春\绑定成品\koharu_sym_animated.glb" --out reports\gen\k.json
 # 全树（会连带报历史件与 Tripo 原生件，是设计如此）
-python _rigcheck\glb_gate.py . --out reports\gen\glb_gate_anatomy.json
+python _rigcheck\glb/glb_gate.py . --out reports\gen\glb_gate_anatomy.json
 # 流程体检里的那一行（已自动认 asset.json 指针件）
 python _rigcheck\flowcheck.py 千恋万花-鞍马小春
 # Blender 侧（能读 .blend/.fbx，可看每骨顶点数）

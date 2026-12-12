@@ -60,7 +60,7 @@ autorig 解决"没有骨架"，不解决"骨架里没有二级骨链"。
 
 ## ✅ deliver 口径 bug（已修，2026-11-27）
 
-最初 `run.py deliver --poses` 对本次 Rigify 骨架判了 `PASS_WITH_LIMITS`，但同一份 GLB 用 `glb_probe.py --poses` 单独量是 114/960 超线。
+最初 `run.py deliver --poses` 对本次 Rigify 骨架判了 `PASS_WITH_LIMITS`，但同一份 GLB 用 `glb/glb_probe.py --poses` 单独量是 114/960 超线。
 原因不是关键词表——`NAMED_POSES` 做子串匹配，`DEF-upper_arm` 里的 `upper_arm` 能命中。
 真正原因：`deliver` 第 3 步走 `in_blender(blend, "probe_deform.py")`，
 Rigify 的 `DEF-*` 在 `.blend` 里带 `COPY_TRANSFORMS`，旋转被约束当场覆盖 →
@@ -68,7 +68,7 @@ Rigify 的 `DEF-*` 在 `.blend` 里带 `COPY_TRANSFORMS`，旋转被约束当场
 （这与 `docs/001-RIGCHECK.md:208` 记的 MMD 骨名空跑是同一类"摆不动 = 摆了没超线"假通过。）
 
 修法（`_rigcheck/run.py` `cmd_deliver`）：形变步跑完后读报告，若 `named_poses.skipped > 0` 或 `poses_blocked > 0`，
-用 `find_blender() -b --python glb_probe.py -- --glb <glb> --out <report> --deg <deg> --poses` 补跑并覆盖报告。
+用 `find_blender() -b --python glb/glb_probe.py -- --glb <glb> --out <report> --deg <deg> --poses` 补跑并覆盖报告。
 `glb_probe` 与 `probe_deform` 报告格式一致，`manifest.py` 无需改动；无约束资产不受影响（不会触发补跑）。
 
 验证：`matsuri_rigged_v3` 重跑 `deliver` 后，形变报告从 `29/266 blocked=694` 变成

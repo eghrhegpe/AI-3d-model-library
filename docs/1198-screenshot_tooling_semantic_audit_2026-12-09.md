@@ -98,7 +98,7 @@
 
 ## 本轮改动五：第三件 spec + 绑定核验
 
-上 spec 之前先查「绑定到底成不成立」，用 `glb_gate.py ../rigcheck-dist` 扫 15 件（含非交付）：
+上 spec 之前先查「绑定到底成不成立」，用 `glb/glb_gate.py ../rigcheck-dist` 扫 15 件（含非交付）：
 
 - **结构**：全部 `weight_sum_range = 1.000~1.000`、`unweighted_vertices = 0`、`max_influences ≤ 4`、`anatomy verdict = OK`；`PASS 13 / WARN 2 / FAIL 0`。
 - **两个真问题**（WARN 只报其一）：

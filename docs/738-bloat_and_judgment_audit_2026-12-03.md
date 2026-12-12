@@ -64,8 +64,8 @@
 
 **先说已经守住的**（别只报坏消息）：容器解析与 accessor 读法**确实单源**——
 `glbchunk.load` / `parse_strict` / `read_accessor` / `node_world_matrices` / `mesh_primitives_world`
-是唯一实现；`glb_gate.parse_glb`（`glb_gate.py:75`）、`glb_uv_peek.load_glb`（`glb_uv_peek.py:37`）、
-`glb_texture_peek.load_glb`（`glb_texture_peek.py:45`）都是**委托 shim**，
+是唯一实现；`glb_gate.parse_glb`（`glb/glb_gate.py:75`）、`glb_uv_peek.load_glb`（`glb/glb_uv_peek.py:37`）、
+`glb_texture_peek.load_glb`（`glb/glb_texture_peek.py:45`）都是**委托 shim**，
 `obj_three` 明确复用 `part_peek.load_glb_mesh`（`obj_three.py:37`，注释写「别在这儿重写一套」）。
 
 **但上层没收**：「取 POSITION → 拼世界矩阵 → 对齐多 mesh/多 primitive → 处理 sparse → 出 (nv, coords, faces)」
@@ -213,7 +213,7 @@ AGENTS 现在把它写成**硬闸门**（「超线姿态数 >0 必须写进 know
 **sha 一致 ⇒ 不是文件变了，是规则变了。** 追因：
 `rig_families.py` 的 `CORE` 集合（`{"upperarm","forearm","thigh","calf"}`，
 空族在 CORE 内判 FAIL）自 11-27 起就是这个集合；
-但 `glb_gate.py` 在 11-29 → 12-03 期间改过 5 次（`160f1a9` / `70e69b8` / `9920d4a` / `2546dee` 等），
+但 `glb/glb_gate.py` 在 11-29 → 12-03 期间改过 5 次（`160f1a9` / `70e69b8` / `9920d4a` / `2546dee` 等），
 其中 `2546dee`（12-02）才引入 `GLB_GATE_REV = 1`。
 **旧读数是旧规则产出的，但 asset.json 里没有任何字段记「这条结论是哪版规则判的」**
 （`checks.glb_gate` 只有 `verdict` + `findings` 两个键）。
@@ -282,7 +282,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 **复核后发现的缺口比初稿说的小得多，且不需新概念**（全部实测）：
 
-- `glb_gate.py:432-435` **已经产出** `tool_rev` 与 `src_sha256`；
+- `glb/glb_gate.py:432-435` **已经产出** `tool_rev` 与 `src_sha256`；
 - `manifest.py:715-718` 固化时**只抄了** `verdict` + `findings`，**把版本信息丢了**；
 - `toollint` 规则 16 的双键契约（`src_sha*` + `*rev*`）**已经覆盖** `part_peek`/`uv_peek`/`obj_diff`/
   `defect`/`anim_defect`/`glb_uv_peek`/`s3gate`/`ref_overlay`——**只是没要求冻结副本也带**；
@@ -598,7 +598,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 建议 id | 缺陷 | 证据 | 归属 | 与既有发现的关系 |
 |---|---|---|---|---|
-| R39-F1 | **冻结读数不记规则版本**，判据一改全部旧读数静默作废，`status` 查不出 | 小春同一 sha：asset.json PASS vs 今日 gate FAIL（`rig_families.py:130-134`）；`glb_gate.py:432-435` **已产出** `tool_rev`+`src_sha256`，但 `manifest.py:715-718` 固化时**只抄** `verdict`+`findings`；8 份 asset.json 的 `checks` 无一 rev | `manifest.py` / `status_scan.py` / `rig_families.py` | **新增**，无重叠 |
+| R39-F1 | **冻结读数不记规则版本**，判据一改全部旧读数静默作废，`status` 查不出 | 小春同一 sha：asset.json PASS vs 今日 gate FAIL（`rig_families.py:130-134`）；`glb/glb_gate.py:432-435` **已产出** `tool_rev`+`src_sha256`，但 `manifest.py:715-718` 固化时**只抄** `verdict`+`findings`；8 份 asset.json 的 `checks` 无一 rev | `manifest.py` / `status_scan.py` / `rig_families.py` | **新增**，无重叠 |
 | R39-F2 | **形变闸门零判别力**（8/8 全红，超线率 32%–76%），且与「失败率不是质量分」自相矛盾 | 8 份 asset.json 的 `deform_probe` 读数；`manifest.py:798` | `manifest.py` | 与 `R33-F3` 同族，判据/修法不同 |
 | R39-F3 | **`budget` 重复计数**（rglob 未排除 `_rigcheck/.work/`），且 `BONES_LOW` 使退出码恒 1，与文案「不是出库闸门」矛盾 | `run.py:62`；`budget .` 输出 16 行 / 8 资产 | `run.py` | **新增**，与 `R38-F3` 同根因不同表现 |
 | R39-F4 | **E 层存档层 35 件永不退役**（无退役判据），且 `016` 用脚本名列存档件，读者以为还能跑 | `docs/016` E 层 46 个点名 / 35 个在盘 / 11 个已死（10 个是文档号假条目）；**E 层里 10 件（smart 链 4 + redo/tripo 链 5 + `bl_bridge`）是现行活步骤**（`AGENTS:129/353`、`docs/120` 现役 SOP） | `docs/016` / `toollint` | 与 `R31-F6`（台账未收编 88）**同族**：本条补上「E 层永不退役」这半边 |
@@ -631,9 +631,9 @@ python -c "import json;d=json.load(open('千恋万花-鞍马小春/asset.json',e
 python _rigcheck\run.py status                # 8 件全 PASS_WITH_LIMITS，形变超线率 32%–76%
 
 # 病灶定位
-git -C _rigcheck log --format="%h %ad" --date=short -- glb_gate.py   # 判据 5 次改动
-git -C _rigcheck show 9f17c75:glb_gate.py | grep -n anatomy          # 11-29 的判据
-grep -n "GLB_GATE_REV" _rigcheck/glb_gate.py                        # 12-02 才引入
+git -C _rigcheck log --format="%h %ad" --date=short -- glb/glb_gate.py   # 判据 5 次改动
+git -C _rigcheck show 9f17c75:glb/glb_gate.py | grep -n anatomy          # 11-29 的判据
+grep -n "GLB_GATE_REV" _rigcheck/glb/glb_gate.py                        # 12-02 才引入
 
 # 「未收编 105」的口径拆解（复算病灶 1 的表）
 python _rigcheck\run.py toollint .                                # 报「未收编 105」

@@ -83,7 +83,7 @@
 | `bl_bonecheck.py:14-24` | `anim/anim_probe.py` |
 | `bl_domcheck.py:14-30` | `weight/weight_audit.py` / `bone_extent.py` |
 | `bl_needle2.py:34-41` | `probe_deform.py` / `frame_worst.py` |
-| `bl_dbgskin.py:8-29` | `glb_gate.py` / `glb_probe.py` |
+| `bl_dbgskin.py:8-29` | `glb/glb_gate.py` / `glb/glb_probe.py` |
 | 各自挑骨架 | 统一走 `riglib.py`（`AGENTS.md:58-59`） |
 
 **必须改**：`bl_wave.py:52` 的 2.45 rad 抬臂 —— 降到 gate 9 mm 内，或维持 `asset.json:177` 的 `known_limits`。

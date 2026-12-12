@@ -31,7 +31,7 @@
 | 135 | [`135-animfill_two_more_2026-11-29.md`](135-animfill_two_more_2026-11-29.md) | 八件动作面收口（全齐 5 段）+ 两条旧账（rig.animations 漏更 / 有材质零贴图） |
 | 136 | [`136-tripo_anim_public_scripts_2026-11-29.md`](136-tripo_anim_public_scripts_2026-11-29.md) | Tripo 线动画公共脚本：9 份手抄收敛成 2 份（sha256 逐字节验等价） |
 | 137 | [`137-dual_vendor_ab_2026-11-29.md`](137-dual_vendor_ab_2026-11-29.md) | 双供应商同角色 A/B（混元 vs Tripo 同口径出表） |
-| 139 | [`139-route_uv_compare_glb_uv_peek_2026-11-29.md`](139-route_uv_compare_glb_uv_peek_2026-11-29.md) | 两条生成路线的 GLB 侧 UV 对照（新工具 `glb_uv_peek.py`） |
+| 139 | [`139-route_uv_compare_glb_uv_peek_2026-11-29.md`](139-route_uv_compare_glb_uv_peek_2026-11-29.md) | 两条生成路线的 GLB 侧 UV 对照（新工具 `glb/glb_uv_peek.py`） |
 | 140 | [`140-defect_viewer_audit_2026-11-29.md`](140-defect_viewer_audit_2026-11-29.md) | 控制台三教程对照质疑 + 预览器定位与局限性分析 + 两洞修复 |
 | 141 | [`141-viewer2_stage_console_2026-11-29.md`](141-viewer2_stage_console_2026-11-29.md) | **控制台 2.0 功能清单与 E5 走查**：单角色阶段控制台 F1–F9；历史匹配热修已由 R13 替代 |
 | 142 | [`142-viewer2_impl_plan_2026-11-29.md`](142-viewer2_impl_plan_2026-11-29.md) | **控制台 2.0 施工计划与记录**：E1–E6 环节 + D1–D5 决策点；R13 修复补记 |

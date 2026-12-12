@@ -17,11 +17,11 @@
 | Seed-san | `vrm-c/vrm-specification` 官方样本（`samples/Seed-san/vrm/Seed-san.vrm`） | **CC0** | 主皮肤 80 骨：全手指链 ×2、头发/裙摆/绳索弹簧链、Rigify 风格命名（thigh.L/shin.L/chest） |
 | 莲带动作 | WorkBuddy/Tripo 直出 | — | 42 骨：UE 风格 twist 命名，无手指无表情骨 |
 
-落盘：`_rigcheck/reference/Seed-san.vrm`。结构闸门 `glb_gate.py` → **PASS**。
+落盘：`_rigcheck/reference/Seed-san.vrm`。结构闸门 `glb/glb_gate.py` → **PASS**。
 
-## 探针对比（`glb_probe.py --poses`，同一探针同一口径）
+## 探针对比（`glb/glb_probe.py --poses`，同一探针同一口径）
 
-读数：`_rigcheck/reports/seedsan_baseline_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --factory-startup --python _rigcheck\glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out <out.json> --poses`）、`lian_tri_anim_probe_v2.json`。
+读数：`_rigcheck/reports/seedsan_baseline_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --factory-startup --python _rigcheck\glb/glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out <out.json> --poses`）、`lian_tri_anim_probe_v2.json`。
 
 | 指标 | Seed-san（1.58 m，gate 14.2 mm） | 莲 Tripo（1.0 m，gate 9.0 mm） |
 |---|---|---|
@@ -63,7 +63,7 @@ Tripo 绑定最坏 mm 差 8×、超线边差 3–15× → **真的坏，不是�
 
 ```powershell
 curl.exe -sSL --ssl-no-revoke -o _rigcheck\reference\Seed-san.vrm https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/Seed-san/vrm/Seed-san.vrm
-python _rigcheck\glb_gate.py _rigcheck\reference\Seed-san.vrm
-& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python _rigcheck\glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out _rigcheck\reports\seedsan_baseline_probe.json --poses
-& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python _rigcheck\glb_probe.py -- --glb 三角面原始模型\莲-水手服三角面_带动作.glb --out _rigcheck\reports\lian_tri_anim_probe_v2.json --poses
+python _rigcheck\glb/glb_gate.py _rigcheck\reference\Seed-san.vrm
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python _rigcheck\glb/glb_probe.py -- --glb _rigcheck\reference\Seed-san.vrm --out _rigcheck\reports\seedsan_baseline_probe.json --poses
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python _rigcheck\glb/glb_probe.py -- --glb 三角面原始模型\莲-水手服三角面_带动作.glb --out _rigcheck\reports\lian_tri_anim_probe_v2.json --poses
 ```

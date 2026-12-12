@@ -76,8 +76,8 @@
 复现：
 
 ```powershell
-blender -b --python _rigcheck\glb_probe.py -- --glb 莲-50k-最终绑定.glb --out r_final.json --poses
-blender -b --python _rigcheck\glb_probe.py -- --glb 莲-50k-Rigify.glb   --out r_rigify.json --poses
+blender -b --python _rigcheck\glb/glb_probe.py -- --glb 莲-50k-最终绑定.glb --out r_final.json --poses
+blender -b --python _rigcheck\glb/glb_probe.py -- --glb 莲-50k-Rigify.glb   --out r_rigify.json --poses
 ```
 
 ## 四、顺带查出来的第二件事：`.blend` 与 GLB 会朝两个方向错
@@ -94,7 +94,7 @@ blender -b --python _rigcheck\glb_probe.py -- --glb 莲-50k-Rigify.glb   --out r
 
 **结论：形变数字必须量交付文件。** `.blend` 会朝任一方向错，不能拿它换算，也不能假设它偏乐观。
 已固化：`probe_deform` 进门自动中和双重形变（`DOUBLE_DEFORM`）、遇到非骨架修改器打印
-`NON_EXPORTED_MODIFIERS`；新增 `_rigcheck/glb_probe.py` 量 GLB（150k 顶点 8 s）。
+`NON_EXPORTED_MODIFIERS`；新增 `_rigcheck/glb/glb_probe.py` 量 GLB（150k 顶点 8 s）。
 `deliver` 的形变步仍量 `.blend`，四份 `asset.json` 的形变数字待重算（待办 1）。
 
 ## 五、为什么 autorig 救不了这几个老资产
@@ -127,7 +127,7 @@ blender -b --python _rigcheck\glb_probe.py -- --glb 莲-50k-Rigify.glb   --out r
 删掉 38 根手指参考骨后，权重直方图**逐桶相同**、探针结果**完全相同**（34/96、40/48）——手指既没拿到权重，
 也没污染结论。（ARP 的 match_to_rig 会按 hand 参考骨重新长出手指，删不干净，但权重确实落在手上。）
 
-**口径**：`glb_probe.py` 把 GLB 导回来，只转 16 根**语义对应**的关节（shoulder / upper_arm / forearm / hand /
+**口径**：`glb/glb_probe.py` 把 GLB 导回来，只转 16 根**语义对应**的关节（shoulder / upper_arm / forearm / hand /
 thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（身高 1.431 m，三份网格完全相同）。
 
 必须锁语义关节（新增 `--bones`）的原因：ARP 真正的形变骨是 `arm_stretch` / `forearm_twist` / `thigh_twist` 这类
@@ -187,7 +187,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
 ```
 python _rigcheck/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
 blender -b --python _rigcheck/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend legacy/lian_graft/_arp_lian.blend --out-glb legacy/lian_graft/_arp_lian.glb
-blender -b --python _rigcheck/glb_probe.py -- --glb legacy/lian_graft/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
+blender -b --python _rigcheck/glb/glb_probe.py -- --glb legacy/lian_graft/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
 ```
 
 ## 七、工具边界（外部口径，2026-11 核对，未在本机逐个实测）
@@ -217,7 +217,7 @@ autorig 解决的是"没有骨架"，不是"骨架里没有发丝骨"。
 
 ## 九、待办
 
-1. `deliver` 的形变步改成量 GLB（`glb_probe.py` 已通，150k 顶点 8 s），并把四份 `asset.json` 的形变数字重算一遍。
+1. `deliver` 的形变步改成量 GLB（`glb/glb_probe.py` 已通，150k 顶点 8 s），并把四份 `asset.json` 的形变数字重算一遍。
    重算前先知道：丛雨的 `.blend` 数字里含 1.85× 双重形变、莲的含 corrective 平滑（探针已分别报警，不会再静默）。
 2. Rigify 带手指 metarig 试一次：DEF 能否 ≥60、探针不炸——这是"新资产该用哪套 autorig"的最后一块拼图。
 3. ~~20 个 PMX 随机样本跑成"商用基线带"（现在只有 4 个）~~ → **已完成，见 `docs/1085`**：20 件 PMX 同口径（mmd_tools→GLB→glb_probe rev3）分位带；结论是商用件裸蒙皮 p99 超线率中位 0%、但 20/20 仍判 FAIL（spike 线），判断绑好绑坏要看 p99/Σ超线边分位，不看单体 verdict。
@@ -320,7 +320,7 @@ Unity 单个 skinned mesh 的调色板上限是 256，超出会拆分或报错�
 blender -b --python _rigcheck/arp_graft.py -- --arp _rigcheck/legacy/lian_graft/_arp_lian.blend \
   --base "永不枯萎的世界与终焉之花-莲/生成基础建模/莲-50k-最终绑定.blend" \
   --out-blend _rigcheck/legacy/lian_graft/_graft_lian.blend --out-glb _rigcheck/legacy/lian_graft/_graft_lian.glb
-blender -b --python _rigcheck/glb_probe.py -- --glb _rigcheck/legacy/lian_graft/_graft_lian.glb \
+blender -b --python _rigcheck/glb/glb_probe.py -- --glb _rigcheck/legacy/lian_graft/_graft_lian.glb \
   --out _rigcheck/reports/autorig_lian_graft_glb.json \
   --bones "Shoulder.L,UpperArm.L,ForeArm.L,Hand.L,Shoulder.R,UpperArm.R,ForeArm.R,Hand.R,Thigh.L,Shin.L,Foot.L,Toe.L,Thigh.R,Shin.R,Foot.R,Toe.R"
 python _rigcheck/graft_summary.py        # 四版本一张表 → reports/autorig_graft_summary.json

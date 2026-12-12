@@ -25,7 +25,7 @@
 
 ```
 run.py glb_export "…/congyu_sym_animated.blend" --out /tmp/congyu_rebuilt.glb
-  [glb_export.py]  17.3s  exit=0
+  [glb/glb_export.py]  17.3s  exit=0
   [glb-export] 完成：/tmp/congyu_rebuilt.glb（台账未动）
 
 run.py gate /tmp/congyu_rebuilt.glb

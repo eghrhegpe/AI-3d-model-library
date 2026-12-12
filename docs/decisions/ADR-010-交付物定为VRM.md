@@ -40,7 +40,7 @@ VRM **不省这一步**，省的是「配 Humanoid 时逐骨对名」——human
 ## 三、验收口径（拍板后跑这些，看这些数）
 
 1. `python _rigcheck/run.py vrm <in.glb> --out <件>.vrm --name <名>` 退出码 **0**（15 必需骨全覆盖；缺骨退 1 且不写文件）。
-2. `python _rigcheck/glb_probe.py --glb <件>.vrm --poses` 读数与注入前逐毫一致（`002` §十 第 1 条：改名不改权重）。
+2. `python _rigcheck/glb/glb_probe.py --glb <件>.vrm --poses` 读数与注入前逐毫一致（`002` §十 第 1 条：改名不改权重）。
 3. `python _rigcheck/run.py status` / 指针统计里，交付腿计数落在 `.vrm`，`.glb` 落中间件。
 4. 骨名覆盖率读数：拿一份标准 VRM 0.x 骨架与 Tripo 41 骨件各跑 `rig_names.resolver`，看 15 必需骨命中 n/15——这条决定教程第 2 步会不会卡。
 

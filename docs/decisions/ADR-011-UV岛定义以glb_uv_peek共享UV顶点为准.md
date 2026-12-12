@@ -4,9 +4,9 @@
 |---|---|
 | 状态 | **已定（2026-12-11，用户定调：把 R53-F2 定死）**：viewer 的 200 岛闸门与 UV 检查页只认 `glb_uv_peek.uv_islands`；2D 图必须按同一连通规则着色，截断时只报「可见子集」 |
 | 一句话 | UV 岛 = 三角形经**共享 UV 顶点**（世界位置与 UV 都量化到 1e-5 后相同）连通的并查集；整件数只认 `glb_uv_peek.uv_islands`，2D 图不再另立一套岛定义 |
-| 影响 | `_rigcheck/glb_uv_peek.py`（口径真源）、`_rigcheck/defect_viewer/js/uv_islands.js`（前端并查集改为顶点连通）、UV 检查页 2D 注记/截断提示、R53-F2、`docs/1197` 等引用 `uv_islands` 的读数；`uv_peek.uv_islands_welded` 仍只服务 S3/S4a 跨版选版，不进入 viewer 闸门 |
+| 影响 | `_rigcheck/glb/glb_uv_peek.py`（口径真源）、`_rigcheck/defect_viewer/js/uv_islands.js`（前端并查集改为顶点连通）、UV 检查页 2D 注记/截断提示、R53-F2、`docs/1197` 等引用 `uv_islands` 的读数；`uv_peek.uv_islands_welded` 仍只服务 S3/S4a 跨版选版，不进入 viewer 闸门 |
 | 类别 | 读数口径决策（什么算「一个 UV 岛」），不是生成质量 |
-| 出处 | R53-F2 实测：丛雨 `glb_uv_peek` 517 vs 前端边并查集 549，小春截断件 1,322 vs 10,246；`_rigcheck/glb_uv_peek.py:269-394`；`_rigcheck/defect_viewer/js/uv_islands.js`；`docs/192`（焊后口径）、`docs/1197`（517 引用） |
+| 出处 | R53-F2 实测：丛雨 `glb_uv_peek` 517 vs 前端边并查集 549，小春截断件 1,322 vs 10,246；`_rigcheck/glb/glb_uv_peek.py:269-394`；`_rigcheck/defect_viewer/js/uv_islands.js`；`docs/192`（焊后口径）、`docs/1197`（517 引用） |
 
 ## 一、背景：同一个「UV 岛」在页面上有三个数
 
@@ -40,7 +40,7 @@
 
 ```bash
 # 1) 后端真源：丛雨应为 uv_islands=517
-python _rigcheck/glb_uv_peek.py "rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb" --json _rigcheck/reports/uv/千恋万花-丛雨/congyu_sym_animated_uv.json
+python _rigcheck/glb/glb_uv_peek.py "rigcheck-dist/千恋万花-丛雨/和服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb" --json _rigcheck/reports/uv/千恋万花-丛雨/congyu_sym_animated_uv.json
 
 # 2) 前端并查集单测：5/5 通过（含「只共享一个顶点也并岛」负例）
 node _rigcheck/defect_viewer/js/uv_islands.test.mjs

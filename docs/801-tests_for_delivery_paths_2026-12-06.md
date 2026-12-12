@@ -13,7 +13,7 @@ docs/799 的优先级表里，`long_shell_chain`（P0）、`glb_export`（P2）�
 | 件 | 为什么危险 | 补的测法 | 项数 |
 |---|---|---|---|
 | `long_shell_chain.py` | 改的是 **`DEF-` 链骨**，错一次长裙/大袖/长发全绑废；技能包 `u2-bind-core` 在教 | 桩 `bpy` + `runpy.run_path` 真跑算法 | 6 |
-| `glb_export.py` | `.glb` 从零到一唯一入口，拒导退码错了会被当软警告 | 桩 `bpy` + 桩 `riglib`，真 `import` 打 `main()` | 7 |
+| `glb/glb_export.py` | `.glb` 从零到一唯一入口，拒导退码错了会被当软警告 | 桩 `bpy` + 桩 `riglib`，真 `import` 打 `main()` | 7 |
 | `s6-delivery` / `s6-verify` | 重导与 VRM 只在命令表里有，技能包不教 | 文档补两条入口 | — |
 | `troubleshoot.md` | 排障三件（`audit`/`where`/`forensics`）没人说什么时候用 | 新建选择树 | — |
 

@@ -1,17 +1,17 @@
 # 212 · 贴图审核 GUI 面板落地（2026-12-01）
 
-> 一句话：**贴图审核 GUI 面板落地**：`glb_texture_peek.py`+`run.py texture`（第一刀）+ 照UV页抄的贴图页（第二刀，两问：槽位/成本）。7文件落点表 + 三条踩坑（生成式静态testid登记错段/deferred漏加/8123旧后端404）全命中210预警清单。真浏览器实测 contract 17项/a11y 全绿，小春页227 testid、点行切换 data-i=1。纯目检项（利用率/接缝/去光照/四视图）仍走 S3.5人工，不自动化
+> 一句话：**贴图审核 GUI 面板落地**：`glb/glb_texture_peek.py`+`run.py texture`（第一刀）+ 照UV页抄的贴图页（第二刀，两问：槽位/成本）。7文件落点表 + 三条踩坑（生成式静态testid登记错段/deferred漏加/8123旧后端404）全命中210预警清单。真浏览器实测 contract 17项/a11y 全绿，小春页227 testid、点行切换 data-i=1。纯目检项（利用率/接缝/去光照/四视图）仍走 S3.5人工，不自动化
 > 服役：证据
 > 来源：本机实跑（doctor全绿 + 8125真浏览器）
 > 状态：12-01 建
 
-> 缘起：`docs/210` 盘点了贴图审核的判据×脚本缺口，定「先做 `glb_texture_peek.py` + `run.py texture`」为第一刀。
+> 缘起：`docs/210` 盘点了贴图审核的判据×脚本缺口，定「先做 `glb/glb_texture_peek.py` + `run.py texture`」为第一刀。
 > 本篇记第一刀之后的第二刀——**把贴图审核接进控制台 GUI**，让 PBR 槽位/外链闭合/尺寸这些此前
 > 「纯手填」的项变成页面上可点选、可寻址的读数。判据与落点清单见 `210`，本文只记落地与踩坑。
 
 ## 一、第一刀（命令行读数，已落地）
 
-`glb_texture_peek.py` + `run.py texture`（工具仓 `bdebd8a`），三件实测印证 `docs/192`§一：
+`glb/glb_texture_peek.py` + `run.py texture`（工具仓 `bdebd8a`），三件实测印证 `docs/192`§一：
 芳乃智能UV = `NO_IMAGE`、小春/芳乃 2Kpbr = baseColor+metalRough 齐但 normal/emissive/occlusion 全缺 → `OK`。
 「进 GLB 只剩 3 张」从此是页面上的一行读数，不再靠人眼记。
 

@@ -60,7 +60,7 @@ Tripo 原始件按**索引**数是 929–1,073 个连通块，0.1 mm 合并后 4
 
 **定稿口径（`119` §三）**：三角面照收（GLB 交付必三角化，`114`）；拆件只在需要材质分区/遮盖时做；
 若拆，**贴图统一烘在一张大图集上**——拆件只影响材质槽与 draw call，不产生碎片贴图。
-进门数材质：`glb_uv_peek.py x.glb`，**>50 材质 = 严重碎片化 / >20 = 偏高 / 单材质 ✓**。
+进门数材质：`glb/glb_uv_peek.py x.glb`，**>50 材质 = 严重碎片化 / >20 = 偏高 / 单材质 ✓**。
 
 **拆分件默认不展 UV，直接贴图**（2026-12-02 加）：网页版 Smart UV 面向单网格，模型拆成多部件后
 UV 入口不可用/易灰（用户实测）；拆分补全后直接进贴图，不要合并回整模硬走 UV。例外、官方口径冲突
@@ -226,11 +226,11 @@ UV 逐 loop 照搬、材质槽与 `material_index` 照搬、顶点组权重按�
 ### 十·补：数字之外的看法（`pose_shot`）与「到底还耦不耦合」
 
 `pose_render` 只会切 action 帧，而链骨自摆这类姿态**没有 action**。补了
-`_rigcheck/pose_shot.py`（Workbench + OBJECT 配色：头发橙、头壳蓝、其余灰——
+`_rigcheck/pose/pose_shot.py`（Workbench + OBJECT 配色：头发橙、头壳蓝、其余灰——
 单图集只有 1 个材质，靠材质根本分不出哪块是头发）：
 
 ```
-blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
+blender -b x.blend -P _rigcheck/pose/pose_shot.py -- --outdir <dir> --tag hair \
     --poses "head:y:30;DEF-hair_long_L_01_02:x:25+DEF-hair_long_R_01_02:x:25" \
     --views side,front [--close hair_long,head]
 ```
@@ -407,7 +407,7 @@ blender -b x.blend -P _rigcheck/weight/weight_rebind.py -- --fix --out x.fixed.b
 ```powershell
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
+blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
 
 云主机无 blender 可执行文件，实跑走 `bpy` 模块直驱（`open_mainfile` → `main()`），与其它工具一致。
@@ -509,11 +509,11 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 
 ### 对策：位移热力 + 阈值 + 隔离 + 图内标注
 
-`pose_shot.py` 新增（默认不开，`--heat` 开启）：
+`pose/pose_shot.py` 新增（默认不开，`--heat` 开启）：
 
 ```powershell
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag arm \
+blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag arm \
     --poses "upper_arm_fk.R:x:40" --views front,side --heat --heat-thresh 5 \
     [--isolate leg_L_01,cloth_top_04] [--heat-max 120]
 ```
@@ -589,7 +589,7 @@ blender -b x.blend -P _rigcheck\bind_audit.py -- --out audit.json [--shots <dir>
 
 ```
 part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind_audit.py（判词）
-                                        ↘ 判词 FAIL 且带 --shots → pose_shot.py --heat（只出越线的图）
+                                        ↘ 判词 FAIL 且带 --shots → pose/pose_shot.py --heat（只出越线的图）
 ```
 
 出图永远在判词之后：先数字，后看图，图只给越线的那几个姿态。这一条是效率上最值钱的约定——
@@ -884,7 +884,7 @@ L 11.9 / R 15.5 mm —— 但 `DEF-shoulder.*` 整体下移 20 cm，布料拉伸
 `bind_audit` 的姿态表是**六条定值**（`upper_arm_fk.R` 40°、`neck` 30° 一类），每格只动一根骨、
 只动一个轴。袖筒/振袖坏在**扫过去的某一段**，不在某个定值上。
 
-新增 `pose_sweep.py`：对 `DEF-upper_arm.L/R` 的局部 X（上下）× Z（前后）取网格，一格一格摆，
+新增 `pose/pose_sweep.py`：对 `DEF-upper_arm.L/R` 的局部 X（上下）× Z（前后）取网格，一格一格摆，
 每格量**所有边**的摆后/摆前长度比，按件分 skin / hair / cloth 三档取最大。同一份
 `flow_rev3/02_reheat.blend` 上，两套口径给出完全不同的结论：
 
@@ -1626,27 +1626,27 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 因此现在的口径是：**拆件是交付的前置工序，不是交付时可以商量的项**。存量件（和服3、校服 v4、
 莲）重跑 deliver 都会被 1/5 拒，这是**正确行为**——它们确实没拆。
 
-**顺带发现的坑**：`glb_export.py` 是「轻导出」——只导**顶点最多的那一个网格** + 骨架
+**顺带发现的坑**：`glb/glb_export.py` 是「轻导出」——只导**顶点最多的那一个网格** + 骨架
 （本次 `meshes=['head_01']`，`height=0.238m`）。所以 5/5 的 GLB 侧动作读数只代表那个网格，
 **不能当整件动作读数**；要全件就得在 Blender 里全选导出。
 
 #### 十六之十七之九 有 .blend 与只有 glb：同一件资产，判词能差多少（2026-12-06）
 
-glb 已从仓里清掉（派生产物），云端/新机只能靠 `glb_export.py` 重建。那就得知道
+glb 已从仓里清掉（派生产物），云端/新机只能靠 `glb/glb_export.py` 重建。那就得知道
 **重建出来的 glb 缺了什么**。同一件（和服3 交付 blend），三种输入各跑一遍：
 
 | 输入 | 拆件闸读到的 | 结构/动作能测到 | 结论 |
 | --- | --- | --- | --- |
 | `.blend`（46 件） | 件数 46 / 材质 1 / 最大件 21% / **无绑定 0** | 474 个合成姿势、逐件 weighted 明细 | 最全，能定位到骨与件 |
 | **全量 glb**（自己全选导出，47 对象 / 1.5 MB） | 件数 46 / 材质 1 / **无绑定 3**（`other_01..03`） | 43 个网格、`gate=9.0mm`、逐骨 outside | 与 blend 基本同档，**但多报 3 件无绑定** |
-| `glb_export.py` 轻导出（1 网格 / 0.34 MB） | **件数 1** → G1 不成立，G2/G3/G4/G6 全降 INFO | 只有 `head_01`、`height=0.238m`、`actions=[]` | 信息坍缩：46 件退成 1 件 |
+| `glb/glb_export.py` 轻导出（1 网格 / 0.34 MB） | **件数 1** → G1 不成立，G2/G3/G4/G6 全降 INFO | 只有 `head_01`、`height=0.238m`、`actions=[]` | 信息坍缩：46 件退成 1 件 |
 
 三条读数各说了一件真事：
 
-1. **轻导出会静默坍缩判词**。`glb_export.py` 的设计是「只导顶点最多的那个网格 + 骨架」，
+1. **轻导出会静默坍缩判词**。`glb/glb_export.py` 的设计是「只导顶点最多的那个网格 + 骨架」，
    于是拆件闸在它上面只会给出「单件、G1 不成立、其余全是 G1 的连带」——看着是一堆 INFO，
    实际是「这份 glb 根本没资格进这道闸」。用它跑出来的拆件/动作判词**不能当资产判词用**。
-   要全件就得像这次一样在 Blender 里全选导出（47 对象），或者 `glb_export.py --mesh` 只能指一个，
+   要全件就得像这次一样在 Blender 里全选导出（47 对象），或者 `glb/glb_export.py --mesh` 只能指一个，
    索性加一个 `--all` 更合适（待办，不在本轮）。
 2. **同一道闸，blend 与 glb 口径不一致**：blend 侧 `无绑定=0`，glb 侧 `无绑定=3`。
    差的这 3 件（`other_01/02/03`）有骨架修改器但**没有任何权重**——blend 侧把
@@ -1672,7 +1672,7 @@ python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ
 blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
+blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
 
 #### 十六之十七之八 拆件判词分流：重拆 / 重出（2026-12-07，1108 T2）

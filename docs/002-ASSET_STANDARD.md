@@ -175,7 +175,7 @@ un.py budget . --tier pc`。
 |---|---|---|
 | **查破面 / 数四边面** | **OBJ** | GLB 的 glTF 容器只存三角形，四边面在 GLB 里永远是被三角化后的结果；OBJ 保留原面数（实测四边面版 OBJ：9,236 四边 / 3,625 三角 / 5 五边，GLB 同模型只剩 22,091 三角）。Blender 原生导入，`blender -b` 拓扑体检（连通分量、非流形边、x 直方图）一律以 OBJ 或 `.blend` 为准。 |
 | **素模/贴图交换**（喂 Tripo/生图管线/重拓扑/拆件） | **OBJ** | 默认格式（2026-11-28 扩）。贴图外挂 MTL+PNG，旧颜色不藏进二进制，剥/换贴图干净；带骨架 GLB 喂贴图工具有「产出丢蒙皮」风险（`404-fangnai_texture_trials_2026-11-28.md` §3 风险项），OBJ 无蒙皮可丢、贴图产出与骨架天然解耦；四边面保留，过重拓扑/拆件工具不丢信息。贴完把贴图贴回主 `.blend` 重导 GLB 进验收。代价见下方「边界」。 |
-| **量形变 / 交付验收** | **GLB** | 唯一口径。`.blend` 视口 ≠ 引擎结果（修改器栈、`parent_type` 双重形变都只在 GLB 里暴露），`glb_probe.py` 只认 GLB；交付数字必须出 `blender -b --python _rigcheck\glb_probe.py -- --glb x.glb --poses`。 |
+| **量形变 / 交付验收** | **GLB** | 唯一口径。`.blend` 视口 ≠ 引擎结果（修改器栈、`parent_type` 双重形变都只在 GLB 里暴露），`glb/glb_probe.py` 只认 GLB；交付数字必须出 `blender -b --python _rigcheck\glb/glb_probe.py -- --glb x.glb --poses`。 |
 | **进 Unity / Unreal** | FBX | 仅当目标引擎要求 FBX 时才转；Blender→FBX 有轴向与单位坑，转完必须重跑一次 GLB 口径探针复核。 |
 | **AR / 打印 / 其他** | USDZ / STL / 3MF | 与本项目验收无关，不作为任何检查的输入。 |
 
@@ -188,7 +188,7 @@ un.py budget . --tier pc`。
   「产出丢蒙皮」风险，OBJ 无蒙皮可丢，贴图产出与骨架天然解耦；四边面保留过重拓扑/拆件不丢信息。
   流程固定为：导 OBJ → 外部工具产贴图 → 贴图贴回主 `.blend` → 重导 GLB 走 `deliver` 验收。
 - **`.work/` 试验中间件尽量 OBJ**（拓扑/贴图/拆件类交换）：中间产物默认导 OBJ 而不是 GLB。
-  **形变/动作验收探针例外**——`glb_probe.py`/`glb_gate.py`/`deliver` 只认 GLB
+  **形变/动作验收探针例外**——`glb/glb_probe.py`/`glb/glb_gate.py`/`deliver` 只认 GLB
   （OBJ 装不下骨架/权重/形态键/动画），别拿 OBJ 喂形变探针。
 - **OBJ 的四个代价，选型时心里有数**：
   单 UV 层（Blender 只导 active UV layer，多 UV 集玩法会丢）；
@@ -212,7 +212,7 @@ un.py budget . --tier pc`。
      `run.py` 外的 `vrm_inject.py` 注入器 + 莲样板实测（`docs/728`）；
    - Unity Humanoid / UE IK Retargeter：引擎侧配 Avatar/Profile，骨名可不动但要有连续链；
    - MMD：センター/上半身2/腕捩… 命名表重写（**注意 §一 的 MMD 坑：上半身≠chest**）。
-   验收口径现成：映射完重导 GLB 重跑 `glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
+   验收口径现成：映射完重导 GLB 重跑 `glb/glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
 2. **表情形态键（morph targets）**：全树 `morph_targets=0`。VRM 基础集 7 个（happy/angry/sad/relaxed/surprised/aa/ih…）
    + blink 系。卡通头走**贴图表情**也行（VRM 支持 texture 型表情），但要显式做，不是默认存在。
    与 face 骨链无关——`500-koharu_rigify_delivery_2026-11-28.md` §四已证 face 骨链在无五官几何的头上是纯噪声。

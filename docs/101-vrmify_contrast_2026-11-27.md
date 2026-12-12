@@ -37,7 +37,7 @@
 
 ## 结果
 
-### 结构闸门（`glb_gate.py`）：VRMify **PASS**
+### 结构闸门（`glb/glb_gate.py`）：VRMify **PASS**
 
 | 项 | VRMify 输出 |
 |---|---|
@@ -49,7 +49,7 @@
 | 扩展 | `VRMC_vrm` / `VRMC_materials_mtoon` / `VRMC_springBone`（11 链 / 40 碰撞体） |
 | VRMify 自带 QA | 0 错误（含官方 JSON Schema 校验，补装 jsonschema 后通过） |
 
-### 形变闸门（`glb_probe.py --poses`）：两边**都挂**
+### 形变闸门（`glb/glb_probe.py --poses`）：两边**都挂**
 
 | 指标 | A · VRMify | B · PMX 往返基线 |
 |---|---|---|

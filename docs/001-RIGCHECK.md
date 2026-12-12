@@ -249,7 +249,7 @@ gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在
    186 次旋转里 174 次是空转，被算成"通过"，于是 Rigify 版一度看起来（12/186、复合 0/42）比交付版好。
    现在施加旋转后比对 `pose_bone.matrix` 与 rest，没变就记 `blocked_by_constraints`，
    报告新增 `poses_blocked` / `blocked_bones` / `named_pose_blocked` 并打印 `BLOCKED_POSES`。
-   **这类骨架只能量导出后的 GLB**（约束在导出时已烘焙成 FK），走 `glb_probe.py`。
+   **这类骨架只能量导出后的 GLB**（约束在导出时已烘焙成 FK），走 `glb/glb_probe.py`。
    修完实测：能摆的 12 次 **12/12 全部超线**，autorig 那版并不更好。评测细节见 `../100-AUTORIG_TRIALS.md`。
 8. **NLA track 用 `is` 比较，会把所有动作静音成「假干净」。** `anim/anim_probe.py` 想「只留当前动作那条 track、其余静音」，
    写成 `t is nla_map[act.name]`。但 bpy 集合每次遍历都新建 Python wrapper，同一个底层 track 两次取出的对象 `is` 不相等 →
@@ -290,7 +290,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
 顺带修掉探针自己的两个 bug（都会让数字错，而且都不报错）：
 
 - `probe_deform.py` 顶部 `sys.path.insert` 多剥了一层目录，插进去的是**仓库根**而不是 `_rigcheck`。
-  cwd 恰好是 `_rigcheck` 时能跑，`glb_probe.py` 从别处调用就直接 `ModuleNotFoundError: riglib`。
+  cwd 恰好是 `_rigcheck` 时能跑，`glb/glb_probe.py` 从别处调用就直接 `ModuleNotFoundError: riglib`。
   改成 `os.path.dirname(os.path.abspath(__file__))`。
 - 解除网格父子关系时把 `matrix_world` 清成单位矩阵：莲的 `Lotus_Head` 是 0.46×、`Lotus_Top` 是 0.8×，
   清掉后头被放大 2.17 倍，height 从 1.431 m 变 1.238 m、gate 从 12.9 变 11.1 mm——**闸门线跟着网格漂**。
@@ -301,7 +301,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
    与 GLB 一致。**这不是资产坏，是量法错**：引擎只有一份形变。现在 `probe_deform` 进门就中和
    （`riglib.neutralize_double_deform`）并打印 `DOUBLE_DEFORM`。
    同一类还有非骨架修改器（`CORRECTIVE_SMOOTH` 等）：glTF 不导出，`.blend` 读数偏乐观，
-   进门打印 `NON_EXPORTED_MODIFIERS`。两者都写进报告，交付仍以 `glb_probe.py` 为准。
+   进门打印 `NON_EXPORTED_MODIFIERS`。两者都写进报告，交付仍以 `glb/glb_probe.py` 为准。
 
 顺带加的 `action_probe.py`：把每个动作的 slot 名、曲线数、改哪些骨打出来，
 用于区分「以为换了动作其实没换」和「动作本身是空的」。
@@ -357,19 +357,19 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 |---|---|---|---|
 | `run.py` | 裸 Python | 编排上面这些，一条命令出 `asset.json` | 715k 顶点全链路 80 s |
 | `riglib.py` | Blender 内被 import | 共用件：绑到骨架的网格、联合包围盒、清姿态、绑 action slot | — |
-| `glb_gate.py` | 裸 Python | GLB 结构成不成立（skin/权重/索引/面数） | 55 个文件 8 s |
+| `glb/glb_gate.py` | 裸 Python | GLB 结构成不成立（skin/权重/索引/面数） | 55 个文件 8 s |
 | `check_bind.py` | Blender | 网格到底绑上没有（修改器/顶点组/真实权重/非骨架修改器） | 4 s |
 | `probe_deform.py` | Blender | 每根骨单轴转动时，哪些边被拉爆、多少毫米（`--bones` 可锁语义关节） | 715k 顶点 37 s |
-| `glb_probe.py` | Blender（先导入 GLB） | 量**交付物**：GLB 导回来用纯 FK 重跑 `probe_deform` | 150k 顶点 8 s |
+| `glb/glb_probe.py` | Blender（先导入 GLB） | 量**交付物**：GLB 导回来用纯 FK 重跑 `probe_deform` | 150k 顶点 8 s |
 | `anim/anim_probe.py` | Blender | 文件自带动作逐帧，边被拉爆多少毫米 | 715k 顶点 44 帧 35 s |
 | `manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导；`--check` 只读审计字段契约（12-05） | <1 s |
 | `weight/weight_audit.py` | Blender | 硬分段还是平滑：影响骨数直方图、单骨 100% 占比、包围盒/单位 | 5 s |
 | `misbind_audit.py` | Blender | 顶点离其主导骨线段多远（>tol 记为可疑） | 5 s |
 | `worst_edges.py` | Blender | 指定骨/轴/角度下最坏的 N 条边、两端各绑什么骨 | 40 s |
 | `frame_worst.py` | Blender | 指定动作帧最坏的边 + 该帧哪些骨有非单位变换 | 10 s |
-| `pose_check.py` | Blender | 指定帧各骨的世界位置（判断姿态是否离谱） | 8 s |
+| `pose/pose_check.py` | Blender | 指定帧各骨的世界位置（判断姿态是否离谱） | 8 s |
 | `action_probe.py` | Blender | 每个动作的 slot 名、曲线数、改了哪些骨 | 3 s |
-| `glb_anim_peek.py` | 裸 Python | 不开 Blender 直接读 GLB 动画通道（确认导出没丢动作） | <1 s |
+| `glb/glb_anim_peek.py` | 裸 Python | 不开 Blender 直接读 GLB 动画通道（确认导出没丢动作） | <1 s |
 | `bl_bridge.py` | 裸 Python | 直连 GUI 里插件的 9876：`ping/info/exec/shot`，不依赖 MCP | <1 s |
 | `bone_extent.py` | Blender | 每根骨实际占了哪块空间（顶点数 / 离骨轴距离 / 包围盒） | 8 s |
 | `binding_sanity.py` | Blender | 现有权重是不是「就近分骨」：主导骨 vs 空间最近骨 | 9 s |
@@ -383,8 +383,8 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `graft_summary.py` | 裸 Python | 把自建 / Rigify / ARP / graft 四个版本按同一口径并成一张表 | <1 s |
 | `arp_headless_patch.py` | 裸 Python | 给 ARP 打两处只影响 `-b` 的补丁（import 期 RestrictedContext、append 期没有 space_data） | <1 s |
 | `seam_slip.py` | Blender | **第五条**：摆骨后接缝两侧的位移差（边长增量测不到的硬分段滑移） | 100k 顶点 12 姿态 40 s |
-| `pose_edge_by_obj.py` | Blender | 摆一根骨，按物体拆最坏边长增量 + 接缝错位，定位到具体网格 | 40 网格 15 s |
-| `pose_render.py` | Blender | 按动作帧正交渲前/后/右三视图（形变前后对比用） | 2 s/张 |
+| `pose/pose_edge_by_obj.py` | Blender | 摆一根骨，按物体拆最坏边长增量 + 接缝错位，定位到具体网格 | 40 网格 15 s |
+| `pose/pose_render.py` | Blender | 按动作帧正交渲前/后/右三视图（形变前后对比用） | 2 s/张 |
 | `legacy/expr_render.py` | Blender | 拨资产自带的控制器属性渲图，`--face` 出头部特写 | 5 s/张 |
 | `obj_peek.py` | 裸 Python | 不开 Blender 读 OBJ：四边面占比/连通块/边界边/非流形/UV/重合顶点，并模拟焊 0.1 mm 后的结果 | 35k 顶点 3 s |
 | `mesh_render.py` | Blender | 导入 OBJ/GLB 正交渲多视角（workbench + cavity），`--weld` 焊前焊后对比、`--box` 局部取景 | 4 views 8 s |
@@ -510,7 +510,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 
 ### 对照：商用良好模型在本探针下的样子
 
-数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb_probe.py --poses` 出同口径读数）：
+数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb/glb_probe.py --poses` 出同口径读数）：
 
 | 样本 | 面/骨 | 单骨失败 | 单骨最坏 | 复合失败/48 | 复合最坏 | 超线边 |
 |---|---|---|---|---|---|---|
@@ -537,7 +537,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
   Idle 46→35.6→21→**14.2 mm**、Wave 941→784→386→**354 mm**（−62%），Idle 超线边 3623→**322**。
   但撕裂四次挪位（hand.R↔thigh.R→spine↔forearm.R→neck↔upper_arm.R），**证明是骨数/面数问题，不是补哪一对的问题**。
   峰值已进商用区间，超线边数仍差一个数量级。**这条路不再往下试**，读数与复现见 `docs/200-ch_congyu_refit_trials.md` 末两节。
-- P0（新）：`deliver` 的形变步改量 GLB（`glb_probe.py` 已通，150k 顶点 8 s），四份 `asset.json` 的形变数字重算
+- P0（新）：`deliver` 的形变步改量 GLB（`glb/glb_probe.py` 已通，150k 顶点 8 s），四份 `asset.json` 的形变数字重算
 - P2：✅ 已完成（2026-11-27）。`probe_deform.py --poses` 跑命名复合姿态（抬臂/屈肘/握拳/抬腿/屈膝/
   扭腰/转头/步行），多骨同时摆，单独计数（`named_pose_runs`/`named_pose_failed`），不混进 `failed_poses`。
   丛雨实测：步行 253–271 mm/4 骨、扭腰 461 mm/2 骨，均比单骨扫描更爆，印证解读注意 #3。

@@ -39,7 +39,7 @@
 
 **分组/并排/拼图（单帧不是最终构图）**
 `group_color.py`、`part/part_color.py`、`papers/part_sweep.py`、`papers/pose_proof.py`、
-`pose_shot.py`、`pose_sweep.py`、`preview_parts.py`、`view_compare.py`
+`pose/pose_shot.py`、`pose/pose_sweep.py`、`preview_parts.py`、`view_compare.py`
 
 **透明（自动跳过，无需改）**
 `apply_align_card.py`、`bone_inside.py`、`smart_fingers.py`、`smart_render.py`（ARP 三视图，透明是给 Tripo 的刚需）

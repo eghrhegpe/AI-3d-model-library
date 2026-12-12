@@ -23,7 +23,7 @@
 |---|---|---|
 | 逐件体检 | `part/part_peek.py`（有 `--json` 旗） | **0 份 JSON**，从未跑过落盘 |
 | 两版 Δ | `obj_diff.py`（run.py `objdiff`，纯文本无 JSON） | **0 份** |
-| UV 读数 | `glb_uv_peek.py`/`uv/uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
+| UV 读数 | `glb/glb_uv_peek.py`/`uv/uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
 | 逐件渲染 | `part/part_color.py`（PNG×13 原在 `reports/honami_parts/`、`koharu_tripo_parts/`，均已出库，按 docs/219） | 有图**无 meta JSON** |
 | 阶段链 | `status.json`（12 资产，含 pointer/files/versions） | **`refs` 恒 null**（`status_scan.py` 全文不读 refs——一行缺口）；白模目录只有计数 `obj_count` 无路径 |
 | 变体登记 | `119` §五规范 | **零资产执行**；芳乃 4 版平铺 `obj智能拓扑模型（tripo3d-p2）/`，非规范目录 |
@@ -59,7 +59,7 @@
 |---|---|---|---|
 | E1a | `rec["refs"] = (data or {}).get("refs")` 一行，status.json 带出 refs | `status_scan.py`（scan_asset 读 asset.json 后） | 1 行 |
 | E1b | 白模目录路径登记：`_has_mesh_dirs` 结果记 `rec["model_dirs"]=[{dir,objs[]}]` | `status_scan.py` ~L272-278 | ~5 行 |
-| E1c | `glb_uv_peek.py`/`uv/uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
+| E1c | `glb/glb_uv_peek.py`/`uv/uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
 | E1d | `obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `obj_diff.py`+`run.py` | ~15 行 |
 | E1e | `part/part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
 | E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S4a 网页 Smart UV（Save 后导出，skill `s4a-smart-uv`） | ~L55-67 | ~8 行 |

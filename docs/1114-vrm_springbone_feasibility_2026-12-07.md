@@ -129,9 +129,9 @@ $BL -b --python $WD/scripts/roundtrip_minimal.py > $WD/logs/roundtrip.log 2>&1
 
 ## 六、rigcheck 验收
 
-- `glb_probe.spring_joint_names` 对本次全部件返回非空：手写三件 → `hair_0..hair_3`；Blender 两件 → `spring_01..spring_04`（证据：`.work/t5_springbone_node_2026-12-07/rigcheck_spring_skip.json`）。这些骨名经 `--skip-bones` 排除出 LBS 形变池（接线 `_rigcheck/glb_probe.py:93-96`）。
+- `glb_probe.spring_joint_names` 对本次全部件返回非空：手写三件 → `hair_0..hair_3`；Blender 两件 → `spring_01..spring_04`（证据：`.work/t5_springbone_node_2026-12-07/rigcheck_spring_skip.json`）。这些骨名经 `--skip-bones` 排除出 LBS 形变池（接线 `_rigcheck/glb/glb_probe.py:93-96`）。
 - `test_spring_skip` **4/4 OK**（cwd=`_rigcheck`）：`test_reads_joint_names` / `test_no_extension_returns_empty` / `test_bad_index_is_skipped` / `test_missing_file_is_empty`。
-- Blender 件带网格直跑 `glb_probe.py`，打印 `SPRING_BONES 4 根不参与形变闸门（spring_01 …）`；手写件无 mesh，glTF 导入不生成 armature 对象，内层 deform 探针无骨架可摆（`NO_ARMATURE_IN_GLB`），spring 跳过判据本身由纯函数 + 单测覆盖。
+- Blender 件带网格直跑 `glb/glb_probe.py`，打印 `SPRING_BONES 4 根不参与形变闸门（spring_01 …）`；手写件无 mesh，glTF 导入不生成 armature 对象，内层 deform 探针无骨架可摆（`NO_ARMATURE_IN_GLB`），spring 跳过判据本身由纯函数 + 单测覆盖。
 - 对应 docs/1108 T5 验收线：**一条最小链在 GLB 里可播 + `glb_probe` 跳过物理骨**。
 - 口径差异（诚实记）：本次最小链挂在 `head`（发链位）、4 节，**不是裙摆位**；1108 原文写「裙摆链」，裙摆位（根挂 hips/spine、朝下建链）需另测，不能拿本文读数直接外推。
 

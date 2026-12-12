@@ -57,10 +57,10 @@
 ### T4 · 表情网络审计（P0，1 天，纯离线）
 - **改哪**：扩 `glb_morph_peek` 的「预期清单」为三档（眼/口/眉），新增「口腔结构存在性」判据（`OD_*` 族键名 + 口腔网格件）；对自家件跑出覆盖率。
 - **验收**：自家件产出 `0/3 档` 报告（现状即证据）；DeepSeek 件产出 `3/3`（当前 60+ 键实测）；`test_glb_morph` 增 4 条。
-- **已完成（2026-12-07）**：`glb_morph_peek.py --coverage`（`expression_coverage` 纯函数 + 终端 `EXPR` 行），
+- **已完成（2026-12-07）**：`glb/glb_morph_peek.py --coverage`（`expression_coverage` 纯函数 + 终端 `EXPR` 行），
   `test_glb_morph` 10/10。实测：DeepSeek `眼 17 / 眉 7 / 口 23，口腔有 → 齐`；
   芳乃·私服 `0 / 0 / 0，口腔无 → 缺 3 档 且无口腔`，而它的结构判读仍是 **PASS**——又一个「结构绿 ≠ 内容齐」。
-  未接 `run.py morph`（`run.py` 正被并行改写），走 `python3 _rigcheck/glb_morph_peek.py <glb> --coverage`。
+  未接 `run.py morph`（`run.py` 正被并行改写），走 `python3 _rigcheck/glb/glb_morph_peek.py <glb> --coverage`。
 - **风险**：低。唯一要求是别把「有形态键」误读成「表情对」——探针只判结构，不判表演。
 
 ### T5 · 物理层可行性（P2，3–5 天，需外部依赖）

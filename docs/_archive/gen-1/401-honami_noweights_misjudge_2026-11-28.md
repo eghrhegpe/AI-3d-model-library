@@ -16,7 +16,7 @@
 
 1. **旧 asset.json（01:16）判 BLOCKED**，理由「网格顶点组存在但没有任何顶点带权重（探针 102 个姿态位移全为 0）」。
    但同一份 GLB 过 `glb_gate` 是 PASS（unweighted_vertices=0），两份文件互相矛盾。
-2. **GLB 复核**（`glb_probe.py --poses`）：966 姿态全跑动、blocked=0（`.blend` 里 694 个被
+2. **GLB 复核**（`glb/glb_probe.py --poses`）：966 姿态全跑动、blocked=0（`.blend` 里 694 个被
    `COPY_TRANSFORMS` 挡住的姿态在 GLB 上不存在）→ 权重真实存在，走「三分支」的分支 1。
 3. **`seam_slip.py` 出现陌生榜首 `neutral_bone` 同壳错位 694 mm**：`neutral_bone` 是骨架里
    真实存在的一根骨（Rigify 自带，GLB 161 joints 之一）——说明 GLB 里有一批顶点主导骨是它。

@@ -45,14 +45,14 @@
 | P1 | `anim/anim_rot_probe.py` 裸挂 `animation_data.action = act` 不绑 slot（Blender 4.4+ 分 slot，`riglib.bind_action` 注释明言裸挂 = 「换了动作、画面没换」）+ 自挑骨架（Metarig 过滤）+ 模块级执行无 `main()`；它是 `attribute_deform` 的数据源，错会传导 | `anim/anim_rot_probe.py:16-17,36-39`、`riglib.py:123-130`、`attribute_deform.py:10` |
 | P2 | `edge_lengths`/`clear_pose` 在 riglib 与 probe_deform 各一份（riglib docstring 自述「5 处已收敛」但 probe_deform 留逐字副本），`defect_export` 系从 probe_deform import——单一样板二次分流。**已收口（2026-12-01 B9+B10）**：顶点采样/`edge_lengths`/`clear_pose` 三者唯一实现落 riglib，两份 exporter 不再经 probe_deform 转用；`clear_pose` 的**默认值保留**（合成姿态探针要靠它），改的是存盘方一律显式 `keep_mode=True`，并由 toollint 规则 8 硬检 | `riglib.py:91-99,54`；`probe_deform.py:170-172,94-97`；`defect_export.py:38`、`anim/anim_defect_export.py:37` |
 | P2 | 「NLA 按 track 名静音 + 挂动作」~20 行在 anim_probe/bone_dump/anim_rot_probe 三处逐字复写（track 名不存对象的教训曾致全静音假 0.00mm，任何口径改动要三处同步） | `anim/anim_probe.py:64-86`；`legacy/bone_dump.py:84-101`；`anim/anim_rot_probe.py:28-40` |
-| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb_gate.py:50`；`probe_deform.py:187`、`anim/anim_probe.py:108`、`worst_edges.py:65`、`defect_export.py:219`、`anim/anim_defect_export.py:169`、`frame_worst.py:50` |
+| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb/glb_gate.py:50`；`probe_deform.py:187`、`anim/anim_probe.py:108`、`worst_edges.py:65`、`defect_export.py:219`、`anim/anim_defect_export.py:169`、`frame_worst.py:50` |
 
 ### 片④ 台账文档链
 
 | 级 | 发现 | 证据 |
 |---|---|---|
 | P1 | `manifest.py` 重跑**只保全 refs/known_limits，不保全 checks**：`doc` 每次全新重建，checks 仅从本次传入的 flag 组装——AGENTS 推荐的事后「`--gate` 单独固化」若只传一个 flag，其余探测段**静默消失**且无必需字段护栏、`status_scan` 不红。known_limits 坑已由 `merge_limits` 修好，checks 没有同等级守卫 | `manifest.py:210-216,237,275,282,326` |
-| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv/uv_peek.py:24,116`；`flowcheck.py:48,57`；`glb_uv_peek.py:36` |
+| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv/uv_peek.py:24,116`；`flowcheck.py:48,57`；`glb/glb_uv_peek.py:36` |
 | P2 | 锐评台账写入非原子 + 读-改-写竞态：`save()` 整体覆写无 tmp+rename 无锁，`add_round/add_finding` 全走 load→改→save；doctor 校验与并发 `--add-finding` 交叉可写坏 JSON（唯一存放处 + 机器强制的定位撑不住） | `critique_log.py:138-141,356,408` |
 | P3 | 台账写路径弱于查路径：`add_finding` 不验证据存在性（只对「已复核」强制非空），非法条目可入库、只等下次 `check` 才红——违背 R8-F4「枚举校验在写之前」 | `critique_log.py:237-240,381-382` |
 | P3 | 工具计数「`_` 开头=临时」切分在 docgen 与 toollint 各写一遍、016 计数块与 toollint 清单无交叉校验；docs↔脚本引用由 docs_lint 与 toollint 双向扫——同一契约三个扫描器，改口径要同步三处 | `docgen.py:166-167`；`toollint.py:56,118`；`docs_lint.py:22,97` |
@@ -193,7 +193,7 @@
   它漏掉入口的其余环节、又偷偷换了别的环节顺序，给出的结论可以是**反号**的
   （重叠哈希池与正则「省 135ms」，真实 `scan_tree` 实测「慢 110–150ms」）。
   性能类对照的最低标准定为：**整入口 + 每次新进程 + 双向排程交替 + HEAD 源码 exec 当基线**（全程不动工作区）。
-- **不修清单（2026-12-01 复核补，归 §三）**：`anim_probe_glb` 只剩 `glb_probe.py:8-11` 与 `toollint.py` 的
+- **不修清单（2026-12-01 复核补，归 §三）**：`anim_probe_glb` 只剩 `glb/glb_probe.py:8-11` 与 `toollint.py` 的
   溯源注释（能力已并入 `glb_probe --probe anim`），不是悬挂引用；`status_consistency.py` 在
   `critique_log.py:267` 是**防伪守卫**（专门拦「把计划当完成」），删了等于拆自己的防线；
   `clear_pose` 的**默认值不改**（合成姿态探针靠它，改默认 = 全表读数归 0），

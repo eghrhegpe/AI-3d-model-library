@@ -155,6 +155,6 @@
 & $BLENDER -b --factory-startup --python _rigcheck\rig_anatomy.py -- `
     "千恋万花-朝武芳乃/fbx动作源模型（tripo3d-p2）/朝武芳乃.fbx"
 # 形变（需先转 GLB，探针只读 GLB）
-& $BLENDER -b --factory-startup --python _rigcheck\glb_probe.py -- `
+& $BLENDER -b --factory-startup --python _rigcheck\glb/glb_probe.py -- `
     --glb reports/gen/fangnai_fbx44.glb --out reports/gen/fangnai_fbx_probe.json --poses
 ```

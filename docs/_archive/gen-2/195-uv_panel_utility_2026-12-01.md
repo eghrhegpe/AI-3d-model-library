@@ -17,7 +17,7 @@
 
 ## 一、判别力普查（16 份读数，rev 全为 `2026-12-01b`，无陈旧）
 
-复现：`python _rigcheck\glb_uv_peek.py <glb> --json _rigcheck\reports\uv\<资产>\<件>_uv.json`，
+复现：`python _rigcheck\glb/glb_uv_peek.py <glb> --json _rigcheck\reports\uv\<资产>\<件>_uv.json`，
 或读 `_rigcheck/reports/uv/*/*.json` 统计 `check_*.code`（本轮统计脚本是一次性的，未收编）。
 
 | 轨 | 实测分布 | 判别力 |

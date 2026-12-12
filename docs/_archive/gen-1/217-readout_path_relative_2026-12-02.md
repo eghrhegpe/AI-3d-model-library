@@ -26,7 +26,7 @@
 
 | 文件 | 字段 | 改前 |
 |---|---|---|
-| `glb_gate.py:87/425` | `records[].file`、`root` | `os.path.abspath(path)` |
+| `glb/glb_gate.py:87/425` | `records[].file`、`root` | `os.path.abspath(path)` |
 | `obj_peek.py:130`、`part/part_peek.py:182/415`、`obj_three.py:146` | `file` | `os.path.abspath(path)` |
 | `defect_export.py:311/312`、`anim/anim_defect_export.py:248` | `glb`、`probe_ref` | `os.path.abspath(...)`（`source` 在 `215` 已切） |
 | `probe_deform.py:361`、`nla_diag.py:23` | `blend` | `bpy.data.filepath`（Blender 侧给的就是绝对） |
@@ -101,8 +101,8 @@
 
 | 检查 | 结果 |
 |---|---|
-| `python _rigcheck\glb_gate.py <指针 glb> --out …`（单件模式） | `file`/`root` 相对；`resolve()` 在 CWD=`_rigcheck/` 下解析成功 |
-| `glb_gate.py <资产目录>`（目录模式，走 zone 分区） | `zone=source 1 / delivery 6`，与改前同口径 |
+| `python _rigcheck\glb/glb_gate.py <指针 glb> --out …`（单件模式） | `file`/`root` 相对；`resolve()` 在 CWD=`_rigcheck/` 下解析成功 |
+| `glb/glb_gate.py <资产目录>`（目录模式，走 zone 分区） | `zone=source 1 / delivery 6`，与改前同口径 |
 | `run.py status .` | `red 0`、`yellow 16`、`md_dangling 0`；接缝归属 **7 条 = 迁移前 7 条**（逐资产映射不变，只有串形变了） |
 | 迁移前后 `assets[].status` | 完全一致（`{}` 差异） |
 | `relocate_paths.py` 复扫 | 0 处（幂等） |

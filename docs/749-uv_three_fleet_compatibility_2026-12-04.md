@@ -55,7 +55,7 @@
 # 芳乃四档 uvmap 补齐
 
 `朝武芳乃-私服-v4-2k/4k/2K` 与 `朝武芳乃-居家服-v4_4K` 四条三问读数当年只出 JSON，
-判读页 3D 呈纯白剪影。用 `glb_uv_peek.py --uvmap` 补出 1024 岛分色图落 `_rigcheck/reports/uv/`，
+判读页 3D 呈纯白剪影。用 `glb/glb_uv_peek.py --uvmap` 补出 1024 岛分色图落 `_rigcheck/reports/uv/`，
 后端 `_uv_map_fallback` 按同 stem 自动登记（不覆盖读数 JSON），重跑后 2K 档按密度着色正常。
 
 # 实机验证（CDP 1024×768）
@@ -72,7 +72,7 @@
 
 # 已知边界与后续
 
-- 带图率 8/17 是数据缺口：要提升覆盖率，按 `glb_uv_peek.py 件.glb --uvmap 图.png` 对已有三问 GLB 补图即可，后端兜底自动认，无需改代码。
+- 带图率 8/17 是数据缺口：要提升覆盖率，按 `glb/glb_uv_peek.py 件.glb --uvmap 图.png` 对已有三问 GLB 补图即可，后端兜底自动认，无需改代码。
 - 无 `TEXCOORD_0` 的白模（莲-水手服三角面、百可花 v1/v3/v4）明确报错跳过，不给空热力图——闸门语义保留。
 - 顶点上限 120,000：小春件已触顶，note 不提示截断；后续若需要可在 note 显示 `truncated` 标志。
 - 3D 几何不读 node 变换（与 `_glb_bbox` / `_uv_hot_view` 同口径），只用于归一化取景与热区定位，不用于量测。

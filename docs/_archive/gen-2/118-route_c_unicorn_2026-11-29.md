@@ -44,7 +44,7 @@ FBX 52k 底模(rest_pose.py 清姿态出 uni_rest.obj 52,052 tri, rigfit WARN �
    看着吓人，逐姿态拆开全是 ≤11mm——wasu 羽翼壳体离骨远属正常。**指标成对读之外还要拆段读**。
 5. **GLB 换文件后所有下游读数都要重跑**（AGENTS 已有此条，本轮原样踩）：
    清源 action 重导出后 glb_gate 静默指向旧读数，manifest 段落整段消失 → BLOCKED。
-   修法：`glb_gate.py 新GLB --out 新json` + manifest 逐段指向新文件。
+   修法：`glb/glb_gate.py 新GLB --out 新json` + manifest 逐段指向新文件。
 6. **`blender -b x.glb` 开不了 GLB**（"File format is not supported"）：anim_probe 吃的是**当前场景**，
    run.py 的 `in_blender(blend, ...)` 开的是 `.blend`——动作在 blend 里，GLB 是导出物。手工复核走 blend。
 

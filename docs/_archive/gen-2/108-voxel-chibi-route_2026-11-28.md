@@ -17,7 +17,7 @@
    输出 GLB 走**顶点色**，零 UV 零贴图。
 2. **我们的资产差在哪**：我们是 49,692 面 / 73 骨 / 1 张贴图 / 身高 0.9995 m 的平滑网面；它是 2,742 面 / 43 骨 / 0 贴图 / 身高 3.91（无量纲）的体素块。
    两条口径根本不是同一类资产——它**不能救存量资产**，只能作为「新角色、体素画风」的另一条产线。
-3. **验证口径**：不看「像不像」先看数字——`glb_gate.py`（结构/面/骨/贴图）+ `run.py budget`（入场预算）+ `glb_probe.py --poses`（±45° 边长方差）。
+3. **验证口径**：不看「像不像」先看数字——`glb/glb_gate.py`（结构/面/骨/贴图）+ `run.py budget`（入场预算）+ `glb/glb_probe.py --poses`（±45° 边长方差）。
    像不像用 `render_voxel.py` 四视图肉眼判（Workbench VERTEX 着色，直接读顶点色）。
 
 ## 一、这条路线到底是什么（读码结论，不是视频说法）
@@ -81,10 +81,10 @@ node skills/voxel-chibi-character/scripts/scaffold.mjs <新工程> <slug> <角�
 
 闸门读数（都是本机跑出来的，不是估的）：
 
-- `python _rigcheck/glb_gate.py .../cong-rigged.glb` → **PASS**（`_rigcheck/reports/voxel_congyu_rig_gate.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`python _rigcheck\glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb`）
+- `python _rigcheck/glb/glb_gate.py .../cong-rigged.glb` → **PASS**（`_rigcheck/reports/voxel_congyu_rig_gate.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`python _rigcheck\glb/glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb`）
 - `python _rigcheck/run.py budget .../budget-input.json` → **BONES_LOW**：2,742 面（≤8 万 ✅）、面骨比 64（顺 ✅）、**43 骨 < 90（mobile）/ 150（pc）** ❌
-- `blender -b --python _rigcheck/glb_probe.py -- --poses` → 48 个命名姿态 **19 个超线**；单骨最坏 `coat_L` X+45° **643.74 mm**（p99 578.68，超线边 89）；
-  `hair_L_1` 84.27 mm / 77 边；`hand.L` 150.6 mm（`_rigcheck/reports/voxel_congyu_probe.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck\glb_probe.py -- --glb 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb --out <out.json> --poses`）
+- `blender -b --python _rigcheck/glb/glb_probe.py -- --poses` → 48 个命名姿态 **19 个超线**；单骨最坏 `coat_L` X+45° **643.74 mm**（p99 578.68，超线边 89）；
+  `hair_L_1` 84.27 mm / 77 边；`hand.L` 150.6 mm（`_rigcheck/reports/voxel_congyu_probe.json`，按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck\glb/glb_probe.py -- --glb 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb --out <out.json> --poses`）
 
 ## 三、三个坑（都踩了，各花 5–15 分钟）
 
@@ -160,9 +160,9 @@ python 千恋万花-丛雨\.work\voxel\patch_congyu_v4.py
 cd 千恋万花-丛雨\.work\voxel\congyu-voxel; node character\export.mjs; node character\rig-export.mjs
 
 # 3 数字与图
-python _rigcheck\glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb
+python _rigcheck\glb/glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\cong-rigged.glb
 python _rigcheck\run.py budget 千恋万花-丛雨\.work\voxel\budget-input.json
-blender -b --factory-startup --python _rigcheck\glb_probe.py -- --glb ...\cong-rigged.glb --out _rigcheck\reports\voxel_congyu_probe.json --poses
+blender -b --factory-startup --python _rigcheck\glb/glb_probe.py -- --glb ...\cong-rigged.glb --out _rigcheck\reports\voxel_congyu_probe.json --poses
 blender -b --factory-startup -P 千恋万花-丛雨\.work\voxel\render_voxel.py -- --in ...\cong-rigged.glb --outdir <绝对路径> --tag cong
 ```
 

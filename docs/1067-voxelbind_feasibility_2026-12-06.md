@@ -885,7 +885,7 @@ OWNER_OFF=3  RIGID=7  CLASS_HINT=1  parts=72
 - 已接进 `run.py`（子命令 `response`，`TOOLS` 台账 `tool_rev=2`）：
   `python3 _rigcheck/run.py response --blend <f> [--out r.json] [--rmin 0.5] [--anchor-top 2]`；
   `--quiet`/`--out` 与 `audit` 同一套口径，`scripts_root_baseline` 已登记两个新件。
-- `bind_views.py` 的轴/静音问题在并行会话手里，没动；`pose_shot.py` 我试改过一版（世界轴 + 整链静音），
+- `bind_views.py` 的轴/静音问题在并行会话手里，没动；`pose/pose_shot.py` 我试改过一版（世界轴 + 整链静音），
   但在芦花上出了"转 upper_arm 整个上半身跟着转 90°"的怪图，**已 `git checkout` 回退**，不带着未验证的改动走。
   这条另开：`pose_shot` 与 `pose_proof` 同一份 blend 出图结果不一致，说明它内部还有一处口径没对齐（下次查）。
 
@@ -1066,10 +1066,10 @@ DEAD→回权重，SUSPECT 且骨零键→回动作（补脚踝键/重生成 wal
 blender -b 02_reheat.blend -P _rigcheck/papers/voxel_bind_lite.py -- \
     --voxel 0.01 --out /tmp/vb_uni.blend --json /tmp/vb_uni.json
 # 2) 两边同口径扫描
-blender -b 02_reheat.blend -P _rigcheck/pose_sweep.py -- \
+blender -b 02_reheat.blend -P _rigcheck/pose/pose_sweep.py -- \
     --bone DEF-upper_arm.L,DEF-upper_arm.R --x -90,90,30 --z -90,90,30 \
     --limit-cloth 2.75 --out /tmp/sw_base.json
-blender -b /tmp/vb_uni.blend -P _rigcheck/pose_sweep.py -- [同上] --out /tmp/sw_vox.json
+blender -b /tmp/vb_uni.blend -P _rigcheck/pose/pose_sweep.py -- [同上] --out /tmp/sw_vox.json
 # 3) 两边过闸
 python _rigcheck/run.py bindgate --blend 02_reheat.blend --json /tmp/gate_base.json
 python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.json
@@ -1346,7 +1346,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 
 ### 21.4 现状边界（不要当成"检查已经齐了"）
 
-- 覆盖 **4 个出图入口**；`run.py shots`（`shot/shot_turnaround.py`）、`ref_overlay.py`、`pose_shot.py` 仍是裸 PNG。
+- 覆盖 **4 个出图入口**；`run.py shots`（`shot/shot_turnaround.py`）、`ref_overlay.py`、`pose/pose_shot.py` 仍是裸 PNG。
 - `shot_audit` 只判"图有没有来历、和上轮差在哪"，**不判图好不好**；好坏仍走 gate / response / silhouette 的读数。
 - 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
   要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。

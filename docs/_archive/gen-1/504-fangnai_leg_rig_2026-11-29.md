@@ -105,7 +105,7 @@
    现改成**按名字映射**（顶点组 name ↔ 骨 name），与顺序无关。
    → **通用规则：凡读「某根骨的权重重心」，一律按名字映射**，不要用序号。
    已复查：共享工具都不受影响——`ref_overlay_render.py` 的手性读数用
-   `{g.index: g.name}` 反查名字；`glb_probe.py` / `glb_gate.py` 根本不读顶点组。
+   `{g.index: g.name}` 反查名字；`glb/glb_probe.py` / `glb/glb_gate.py` 根本不读顶点组。
    `docs/125` 的手性读数与 `docs/503` 的 347→112 mm 距离读数因此**不受影响**。
 2. **`.blend` 里有两个骨架**：`Metarig`（158 骨）+ `RIG-Fangnai_Sym_Rig`（501 骨，含 73 形变骨）。
    取骨架时用 `any(b.name.startswith("DEF-") for b in o.data.bones)` 挑，别拿 `[0]`。

@@ -58,7 +58,7 @@ python _rigcheck/rig_name_map.py --glb x.glb --json out.json
 
 ## 七、实战驱动验证（12-10 补）
 
-只对名字做映射不算数，必须转一根骨看皮动不动。新增 `_rigcheck/pose_probe.py`：按槽位解析骨 → 硬复位（`matrix_basis` 单位阵）→ 只转该槽 → 量骨尾位移、下游骨位移、评估后顶点的平均/最大位移。
+只对名字做映射不算数，必须转一根骨看皮动不动。新增 `_rigcheck/pose/pose_probe.py`：按槽位解析骨 → 硬复位（`matrix_basis` 单位阵）→ 只转该槽 → 量骨尾位移、下游骨位移、评估后顶点的平均/最大位移。
 
 同一件资产（茉子制服）在四种命名下各抬一次左腿（`leftUpperLeg` 绕 X 60°）：
 
@@ -91,7 +91,7 @@ python _rigcheck/rig_name_map.py --glb x.glb --json out.json
 ### 复现
 
 ```
-blender -b -P _rigcheck/pose_probe.py -- --glb <x.glb> --slots leftUpperLeg,hips --render out/
+blender -b -P _rigcheck/pose/pose_probe.py -- --glb <x.glb> --slots leftUpperLeg,hips --render out/
 blender -b -P _rigcheck/rename_apply.py -- --glb <x.glb> --family vrm1|mmd --out y.glb
 ```
 

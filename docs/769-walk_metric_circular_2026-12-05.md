@@ -62,5 +62,5 @@ ANIM walk_cycle_v2  t=0.000..2.000s  channels=219  frames=61
 export RIGCHECK_BLENDER=/home/user/opt/blender-5.2.5-linux-x64/blender
 python _rigcheck/run.py walkgen --blend <件>.ikfk1.blend --write <件>.walkik.blend --stride 300 --lift 60
 python _rigcheck/run.py glb_export <件>.walkik.blend --out <件>.glb
-python _rigcheck/glb_anim_peek.py <件>.glb --node DEF-thigh.L
+python _rigcheck/glb/glb_anim_peek.py <件>.glb --node DEF-thigh.L
 ```

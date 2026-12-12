@@ -64,7 +64,7 @@
 
 ### 2.3 读数口径的错
 
-- **R38-F14（最贵的一条）**：`pose_edge_by_obj.py` 全程把 Blender 的**米**当**毫米**读数与判超线
+- **R38-F14（最贵的一条）**：`pose/pose_edge_by_obj.py` 全程把 Blender 的**米**当**毫米**读数与判超线
   ⇒ 50mm 的真实拉伸被判 0 超线边。**这是量纲错，不是阈值错**——阈值再对也没用。
 - **R38-F5**：`e1_gate` 的闸门②「相对基线不恶化」用 `uv_islands`（**原始**索引口径）比，
   而铁律是排序只认**焊后**口径（`uv_islands_welded`）⇒ 基线与实测不同口径，比出来的「不恶化」无意义。
@@ -331,7 +331,7 @@
 |---|---|
 | `run.py` | 抽纯函数 `deform_needs_glb(pd)`：空跑 **或** 有非骨架修改器 → `(True, 原因)`；补跑块从 `if a.poses:` 里提出来（`--poses` 只决定透传参数，不决定要不要补跑）；日志把原因打全（`skipped=… blocked=…` 或 `N 个非骨架修改器不随 GLB 走（类型）`） |
 | `probe_deform.py` | 报告加 `measured_from: "blend"`；**不 bump `PROBE_DEFORM_REV`**——这只记出处、不改变任何数字，bump 会让 8 件读数集体标「判据漂移」 |
-| `glb_probe.py` | 包装器把 `measured_from` 改写为 `"glb"`（它就是「量交付件」那条路） |
+| `glb/glb_probe.py` | 包装器把 `measured_from` 改写为 `"glb"`（它就是「量交付件」那条路） |
 | `manifest.py` | `checks.deform_probe` 增加 `measured_from`、`non_exported_modifiers`（截 8 条）、`double_deform_fixed`、`readout_caveat: "blend_side_optimistic"`（仅当 .blend 侧 + 有非导出修改器）；存量报告没有 `measured_from` 时按 `blend` 路径判（`.glb` 结尾 = GLB 侧），判不出就留 `None` 不猜 |
 | `status_scan.py` | `deform_summary` 带出三项；新增 **红** `DEFORM_BLEND_SIDE_OPTIMISTIC`（偏乐观读数不能用）与 **黄** `DEFORM_SOURCE_UNRECORDED`（看不出出处，重跑 deliver 即补） |
 
@@ -347,7 +347,7 @@
 
 **回归**：`TestBatch16DeformProvenance` +5（触发两条腿 / 不再依赖 `--poses` / 探针自报出处 / 红黄两档与 `deform_summary`）；`test_deliver_rc` 新增 `deform_nonexport` 场景（旧逻辑固化 111 + 标偏乐观、现行逻辑改量 GLB 得 260 且无 caveat，SCENARIOS 7→8）；`test_gate_refreeze` +1（manifest 真跑：blend 报告落 `measured_from=blend` + caveat + 修改器清单，glb 报告落 `glb` 且无 caveat）。`test_regression` 95 → 100，selftest **40/40**，toollint 0 红，docslint 0 问题。
 
-**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `tests/test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
+**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb/glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `tests/test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
 
 ### 4.14 已落地：第十七批（三个测试的「假覆盖」出口，2026-12-04）
 
