@@ -14,6 +14,7 @@
 - [docs/002-ASSET_STANDARD.md](docs/002-ASSET_STANDARD.md): 绑定前口径（面数 / 骨数 / 面骨比预算 + 交换格式规则）
 - [docs/_archive/003-PIPELINE.md](docs/_archive/003-PIPELINE.md): **历史**（S 编号 11-28 旧版；现行编号见下方「两套编号」）
 - [docs/_archive/INDEX.md](docs/_archive/INDEX.md): 全部历史文档索引（5 列，新文档必须进）
+- [docs/1031-判据选择表_2026-12-06.md](docs/1031-判据选择表_2026-12-06.md): 判据选择表 + **§八 阈值总表**（0.9% / max(60mm,0.35×骨长) / 150mm / 1.16m / ≤200 岛 / ≥16px / 0.1mm 焊 / ±45° / 1e-3 裁 / 1e-4 探）——查阈值先看这张
 - [.agents/skills/](.agents/skills): 操作层（`3d-asset-pipeline` S0–S6 路由 / `rig-binding` B0–B9 阶梯）
 
 ### 工具仓 `_rigcheck/`
