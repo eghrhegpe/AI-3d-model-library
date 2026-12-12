@@ -103,5 +103,11 @@
 
 测试：`tests/test_glb_gate_split_gap.py` 7 项锁住（FAIL 拦 / PASS 不拦 / 无报告不拦 / 素材件可辨）。
 
+上线即测出的一个副作用（12-12）：莲的交付目录里 v22–v24 共 7 个历史 glb，
+逐件判 split 会把同一条 `SPLIT_FAIL_REGEN` 报 8 次，真信号被淹。已加规则：
+**split 是资产级结论，只在最高版本（无更高 -vN）的件上计 FAIL，历史版本记 `INFO SPLIT_HISTORICAL`**。
+版本号识别覆盖 `莲-v22.glb` 与 `绑定基线v22.glb`（中文直连）两种写法，`serv/rev` 不误抓。
+实测：19 个 GLB 从 19 FAIL 收敛到 3 FAIL（只剩 v24 的三个变体）。
+
 尚未做（留作后续）：把 `splitgate --json` 落盘到 `reports/split/` 让 12-05 那 4 份旧读数能刷新
 （818 §五 第 1 步，属写盘动作、需单独跑）。
