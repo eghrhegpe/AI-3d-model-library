@@ -2,7 +2,7 @@
 
 > 一句话：197 个 PMX 普查：中位 25 材质/7 贴图/146 壳/421 岛，54.6% 的壳只有 1 岛；对比 Tripo 生成源 7.67–10.69 岛/壳——AI 的「碎」是少壳多岛
 > 服役：证据
-> 来源：`_rigcheck/pmx_peek.py --tex` 扫 `D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件（184 通过）+ 茉子六件 Tripo OBJ 同口径复算；读数 `_rigcheck/reports/legacy/pmx_tex_scan_2026-12-02.json`
+> 来源：`_rigcheck/pmx/pmx_peek.py --tex` 扫 `D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件（184 通过）+ 茉子六件 Tripo OBJ 同口径复算；读数 `_rigcheck/reports/legacy/pmx_tex_scan_2026-12-02.json`
 > 状态：12-02 建
 
 ## 一句话结论
@@ -26,7 +26,7 @@ UV 不是贴图本身，而是**把 3D 表面顶点映射到 2D 贴图坐标**�
 ## 二、样本与口径
 
 - **PMX 样本**：`【模之屋】泳装-夏装pxm模型合集` 下 197 个 `.pmx`，184 个解析通过（13 个失败见 §六）。
-- **统计方式**：`_rigcheck/pmx_peek.py --tex`；不依赖 Blender。PMX 每个顶点只有一套主 UV（附加 UV 另计），
+- **统计方式**：`_rigcheck/pmx/pmx_peek.py --tex`；不依赖 Blender。PMX 每个顶点只有一套主 UV（附加 UV 另计），
   UV 岛按「3D 位置 4 位小数量化后的联通壳 + `round(uv,4)` 角键」数——位置量化用于合并硬边/法线导致的重复顶点，
   与 OBJ 侧 `uv_peek` 的 0.1mm 虚拟焊口径同义。
 - **同一模型内的层级**：贴图（texture）→ 材质（material）→ 焊后壳（shell）→ UV 岛（island）。
@@ -109,11 +109,11 @@ UV 不是贴图本身，而是**把 3D 表面顶点映射到 2D 贴图坐标**�
 ## 七、复现
 
 ```powershell
-python _rigcheck\pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm模型合集" --tex `
+python _rigcheck\pmx/pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm模型合集" --tex `
   --json _rigcheck\reports\legacy\pmx_tex_scan_2026-12-02.json
-python _rigcheck\tests\test_pmx_peek.py
+python _rigcheck\tests\tests/test_pmx_peek.py
 # 单个文件明细（材质/贴图/岛/壳）：
-python _rigcheck\pmx_peek.py "x.pmx" --tex
+python _rigcheck\pmx/pmx_peek.py "x.pmx" --tex
 ```
 
 Tripo 对照件：`千恋万花-常陆茉子/.work/uv_samecal/{v3,priv-v2,priv-v3,priv-v4,ninja}/*_welded.obj` +

@@ -230,7 +230,7 @@
 **三个版本号一次 bump**（同一批改动，不各 bump 一次）：`ANIM_PROBE_REV` 2026-12-03→**2026-12-04**、`anim_defect_export.DEFECT_TOOL_REV` 1→**2**、`GLB_PROBE_REV` 1→**2**。
 影响面实测：冻结台账里 `checks.anim_probe.tool_rev` 全为 `None`（存量普遍缺），所以这次 bump **不新增红**、也不新增 `RULE_REV_OLD` 黄——旧读数的「数值」不变，「判词」在下次重跑时按新口径给。**要不要重跑动作读数由下一轮定**：口径改了，压缩侧读数会变差（只会更严），重跑是必要的，但要排 Blender 档期。
 
-本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `test_s3gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
+本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `tests/test_s3gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
 
 ### 4.9 已落地：第十二批（规则 16 的 `rev` 归属，2026-12-04）
 
@@ -347,7 +347,7 @@
 
 **回归**：`TestBatch16DeformProvenance` +5（触发两条腿 / 不再依赖 `--poses` / 探针自报出处 / 红黄两档与 `deform_summary`）；`test_deliver_rc` 新增 `deform_nonexport` 场景（旧逻辑固化 111 + 标偏乐观、现行逻辑改量 GLB 得 260 且无 caveat，SCENARIOS 7→8）；`test_gate_refreeze` +1（manifest 真跑：blend 报告落 `measured_from=blend` + caveat + 修改器清单，glb 报告落 `glb` 且无 caveat）。`test_regression` 95 → 100，selftest **40/40**，toollint 0 红，docslint 0 问题。
 
-**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
+**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `tests/test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
 
 ### 4.14 已落地：第十七批（三个测试的「假覆盖」出口，2026-12-04）
 
@@ -401,7 +401,7 @@
 
 **F44 在盘上无活体（如实记）**：8 件交付 GLB 全扫一遍（`triangulate → tri_aabb → sweep_pairs`，不动 GPU 也不跑严格穿透），候选对 43.7 万–88.4 万，**`truncated` 全 0**。`selfint_peek` 真跑一件（莲 48 273 三角、61.5 s）得 172 674 候选对 / 4 245 对严格穿透 / 最大穿出 38.9 mm，同样未撞上限。也就是说：**F44 是机制缺陷已修、但当前盘面没有现成触发的资产** —— 与 `R38-F6` 那次「31 份 deform 报告 0 份带非导出修改器」同性质。标记位就位后，撞限会显式喊，而不是继续静默。
 
-**回归**：新文件 `test_geo_readout.py` **14 项**（F44 六项 / F48 四项 / F49 四项），**手写 GLB** 不依赖真树、不开 Blender。`test_regression` 105 项不动，selftest **40 → 41/41**，toollint 0 红（工具索引 207 → 208，`test_geo_readout` 已挂 `016`），docslint 0 问题，`glb_uv_overlap_peek --selftest` 9 例仍全绿。
+**回归**：新文件 `tests/test_geo_readout.py` **14 项**（F44 六项 / F48 四项 / F49 四项），**手写 GLB** 不依赖真树、不开 Blender。`test_regression` 105 项不动，selftest **40 → 41/41**，toollint 0 红（工具索引 207 → 208，`test_geo_readout` 已挂 `016`），docslint 0 问题，`glb_uv_overlap_peek --selftest` 9 例仍全绿。
 
 ### 4.16 已落地：第十九批（退出码语义 + 进程内缓存泄漏，2026-12-04）
 
@@ -455,7 +455,7 @@
 
 **F62 非回归（旧 clip 逐值对比）**：用新版重抽三个真实源（丛雨 FBX / 芳乃 FBX / 莲 GLB），与库里的 `angry_01` / `afraid` / `agree` 逐值比：骨数 23/23 全同，**最大分量差 0.0**；新记 `slot` 出处 = `OBSlot`（FBX）/ `OBArmature`（GLB）。7 个动画源实测全是 1 slot（FBX 的 slot 名是 `OBSlot`、`target_id=None` —— 正是 `bind_action` 单 slot 兜底要保住的历史路径）。
 
-**回归**：新增 `test_anim_readout.py` **18 项**（F56 十 / F62 八，含结构钉「不许再出现 `o.get("axis","Y")` / `act.slots[0]`」）；selftest **41 → 42/42**；toollint 0 红（索引 208 → 209）；docslint 0 问题。`test_regression` 109 项不动。
+**回归**：新增 `tests/test_anim_readout.py` **18 项**（F56 十 / F62 八，含结构钉「不许再出现 `o.get("axis","Y")` / `act.slots[0]`」）；selftest **41 → 42/42**；toollint 0 红（索引 208 → 209）；docslint 0 问题。`test_regression` 109 项不动。
 
 ### 4.18 已落地：第二十一批（同一行两套阈值 + 对照缓存漏维度，2026-12-04）
 
@@ -489,7 +489,7 @@
 `defect_viewer/js/*.test.mjs`，本机无 node 时 SKIP），已有 2 个测试件 / **31 项断言**进闸。
 
 **回归**：新增 `js/sev.test.mjs` **21 项**（档位半开区间 / 非数值降级 / 换 gate 必换档 / 色值来自 `STOPS`）；
-`test_regression.py` 新增两个类 **13 项**（色阶调用点与缓存键的结构钉 6 + `_compare_views` 五条路径 + `defect_meta.gate_mm` 两条）；
+`tests/test_regression.py` 新增两个类 **13 项**（色阶调用点与缓存键的结构钉 6 + `_compare_views` 五条路径 + `defect_meta.gate_mm` 两条）；
 selftest **42/42**；`doctor` 新增 `viewer_js_tests` 项；toollint 0 红、docslint 0 问题、`table` 0 过期。
 负向验证：把 HEAD 版 `app.js` 拿来跑这 5 条结构钉，**5/5 全部为假**（说明测试不是空转）；往 `js/` 塞一个必失败的
 `.test.mjs`，`viewer_js_tests` 立刻 rc=1，删掉即 0。

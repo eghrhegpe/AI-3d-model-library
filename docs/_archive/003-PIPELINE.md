@@ -89,7 +89,7 @@
   FK 键全被吞，GLB 轨道恒定（span 1~2° 假动画）。
 - **验收成对读**：anim_probe mm + GLB 轨道 span（缺一不可）。
 - **读**：`102-matsuri_anim_ikfk_2026-11-28.md`。
-- **数值验收通道（`012` §2.2）**：`python _rigcheck\legacy\bone_dump.py` 出逐帧骨骼世界坐标+深度 JSON
+- **数值验收通道（`012` §2.2）**：`python _rigcheck\legacy\legacy/bone_dump.py` 出逐帧骨骼世界坐标+深度 JSON
   （与 anim_probe/glb_probe 同口径：NLA 静音 + 双重形变中和）；查穿模/落点时挂 `VIRT-*` 辅助骨
   标记脚尖/武器尖端，按名字读数。比逐帧截图省 token 且不受遮挡骗。
 - **现状（段数由 GLB 现算，别手抄）**：8 件指针 GLB 的动作段数/轨道见下表（`docs/135` 已收口）。

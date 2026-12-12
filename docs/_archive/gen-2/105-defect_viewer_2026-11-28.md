@@ -140,7 +140,7 @@ API（AI 友好调用，curl/fetch 直用）：
 
 `POST /api/defect` 的形变模式会先读 GLB 的 skin 名，再与探针 JSON 的 `armature` 精确/近似匹配；
 都不中且文件名前缀也无判别力时返回「无匹配探针」，不再把 `max()` 的全零分候选当成功。
-动作模式走 `anim_defect_export.py`，超时上限 1800s；形变模式超时上限 600s。
+动作模式走 `anim/anim_defect_export.py`，超时上限 1800s；形变模式超时上限 600s。
 
 坑：**JSON body/路径必须 UTF-8**（GBK 控制台直接 `-d` 中文路径会 bad json，用
 `--data-binary @file.json` 或 Python urllib）；blender 退出时 ARP 插件的 traceback 可能是良性噪音。

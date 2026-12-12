@@ -104,7 +104,7 @@
 ```powershell
 python _rigcheck\variant_scan.py --asset <资产> --force --no-diff   # 重跑逐件读数（带 src_sha/tool_rev）
 python _rigcheck\variant_select.py --asset <资产> --write           # 落 _selection.json（freshness/dup 簇）
-python _rigcheck\part_peek.py x.obj --json o.json                   # 看顶层 src_sha / tool_rev
+python _rigcheck\part/part_peek.py x.obj --json o.json                   # 看顶层 src_sha / tool_rev
 ```
 
 冠军分布与全零统计都是盘上 `_selection.json` / `*_parts.json` 直接聚合，脚本在会话临时目录（不留仓）。

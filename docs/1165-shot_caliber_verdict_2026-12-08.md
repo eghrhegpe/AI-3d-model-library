@@ -103,7 +103,7 @@ aspect  = scene.render.resolution_x / resolution_y（ortho_setup 自动传入）
    调用 `frame_span` 时显式传 `mult=margin`，两个默认值不得混用。
 
 ## 10 测试状态
-`test_shot_util.py` 11/11 通过（rc=0）：
+`tests/test_shot_util.py` 11/11 通过（rc=0）：
 旧缺陷测试已**翻转**为 `test_wide_body_no_crop`（横向可见必须 ≥ 1.4），
 新增横躺画幅断言。剩下未答的只有 `edge_touch`（1px 剪影）与 `framed`（2px RGB）的口径差，
 这个不影响取景，留到接 `shot_base.accept` 时一起定。
@@ -142,5 +142,5 @@ aspect  = scene.render.resolution_x / resolution_y（ortho_setup 自动传入）
 目录级 `--no-guard` 才是主手段，文件名白名单只算顺手便利。
 
 ### 11.4 测试
-- `test_shot_base_guard.py` 3/3：空图+裁边拒绝冻结、`guard=False` 才放行、特写白名单跳过；
-- `test_shot_util.py` 12/12：新增触边换算，旧取景测试仍绿。
+- `tests/test_shot_base_guard.py` 3/3：空图+裁边拒绝冻结、`guard=False` 才放行、特写白名单跳过；
+- `tests/test_shot_util.py` 12/12：新增触边换算，旧取景测试仍绿。

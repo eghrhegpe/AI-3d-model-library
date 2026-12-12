@@ -12,7 +12,7 @@
 
 ## 一、实测方法（本机，2026-12-01）
 
-1. **OBJ 体检**：`obj_peek.py` + `part_peek.py --json` 扫四版归档 OBJ（焊 0.1mm 逐件）。
+1. **OBJ 体检**：`obj_peek.py` + `part/part_peek.py --json` 扫四版归档 OBJ（焊 0.1mm 逐件）。
 2. **FBX 解析**：Blender 5.2.3 headless `bpy.ops.import_scene.fbx` → `bpy.ops.wm.obj_export`
    （`export_triangulated_mesh=False` 保四边面、**保留 UV**、关法线/材质；12-07 前误关 UV，已改为 `export_uv=True`），落 `fbx_to_obj.py` 到临时 `.work/toposcan/`。
 3. **等价对照**：把 FBX 转出的 OBJ 与原 OBJ 用**同一把** `obj_peek` 量，比顶点/面型/尺寸/焊后拓扑。
@@ -109,11 +109,11 @@ FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `tr
 - 实跑（临时目录，v4 FBX）：转换 OBJ 顶点 28,089 / 三角 54,465 / 焊后 65 件 / 边界 1,983 / 非流形 194，
   与归档原 OBJ 的**焊后拓扑逐项一致**；原 OBJ 多 6,821 个未焊重合点。二次跑同内容跳过。
 
-### 6.2 `part_peek` FBX 闸门（`_rigcheck/part_peek.py`）
+### 6.2 `part_peek` FBX 闸门（`_rigcheck/part/part_peek.py`）
 
 `load_mesh` 遇 `.fbx`（含大写）直接 `ValueError`，消息带 `blender -b --factory-startup -P
 _rigcheck\fbx_to_obj.py -- <in.fbx> <out.obj>` 与 docs/714 指引；`analyze` 与 CLI 同样拦住，
-CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `test_regression.py::TestFbxGate`；
+CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `tests/test_regression.py::TestFbxGate`；
 `genintake` 接线回归 3 条在 `TestGenintakeFbxWiring`（mock 转换，不依赖 Blender）。
 
 ### 6.3 `asset.json.files` 生成源指针
@@ -128,7 +128,7 @@ CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `test_re
 - 路径口径同 `files.blend/glb`：仓库根相对、正斜杠；`status_scan` 新增 `GEN_SRC_MISSING` 红旗验存在，
   只在登记了键的资产上生效（存量 7 件零行为差）。
 - `manifest` 整份重建时保留 `gen_*` 键（与 refs 同属手工元数据）——防 docs/181「重跑洗掉指针」重演。
-- 回归：`test_ledger_metrics.py::GenSourcePointer` 3 条（存在/缺失/重建保全）。
+- 回归：`tests/test_ledger_metrics.py::GenSourcePointer` 3 条（存在/缺失/重建保全）。
 - 当前 `gen_obj` 指向四版归档里 Tripo 原导出的 OBJ（与 FBX 焊后拓扑等价，docs/714 §三）；
   以后按新流程入库时会被 FBX 派生物替换，指针不需改。
 
@@ -136,11 +136,11 @@ CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `test_re
 
 | 测试 | 结果 |
 |---|---|
-| `test_regression.py` | 25 项：24 PASS，1 **既有失败**（与本次无关） |
-| `test_ledger_metrics.py` | 51 项全 PASS（原 47 + 新增 3 指针 + 1 既有 overlay） |
+| `tests/test_regression.py` | 25 项：24 PASS，1 **既有失败**（与本次无关） |
+| `tests/test_ledger_metrics.py` | 51 项全 PASS（原 47 + 新增 3 指针 + 1 既有 overlay） |
 | 真资产 `status_scan` | 4 个指针（blend/glb/gen_fbx/gen_obj）全部 `exists=True`，零 `GEN_SRC_MISSING` |
 
-**遗留（首轮汇报）**：`test_regression.py::test_ledger_evidence_is_shippable` 失败——
+**遗留（首轮汇报）**：`tests/test_regression.py::test_ledger_evidence_is_shippable` 失败——
 台账证据 `_rigcheck/reports/koharu_chirality_4view/front_posY.png` 被 `_rigcheck/.gitignore` 的 `*.png` 忽略，
 公开 clone 会缺图。基线（改动前）同样失败，与本次接线无关；修法二选一：给该证据目录加白名单并补提交 PNG，
 或把台账证据改指未被忽略的图。**本轮未动**，待拍板。
@@ -150,7 +150,7 @@ CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `test_re
 ```powershell
 # 体检
 python _rigcheck\obj_peek.py "<v4.obj>"
-python _rigcheck\part_peek.py "<v4.obj>" --json out.json
+python _rigcheck\part/part_peek.py "<v4.obj>" --json out.json
 # FBX→OBJ（工具已正式收编进 _rigcheck）
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup `
   -P "_rigcheck\fbx_to_obj.py" -- "<in.fbx>" "<out.obj>"

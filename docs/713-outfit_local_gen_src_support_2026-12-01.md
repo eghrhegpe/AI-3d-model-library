@@ -64,10 +64,10 @@
 
 | 闸门 | 结果 |
 |---|---|
-| `test_regression.py` 新增用例 `test_outfit_layer_gen_src_collected_and_dimensions` | PASS（obj 收 2 件、dir 同键、同名不撞、outfit 归属正确、分件不误收） |
-| `test_regression.py` 全量 | 17 PASS + 1 既有基线失败（见上） |
-| `test_layout_names.py` | 25/25 PASS |
-| `test_variant_scan.py` | S4 策略 6/6 PASS（口径未动） |
+| `tests/test_regression.py` 新增用例 `test_outfit_layer_gen_src_collected_and_dimensions` | PASS（obj 收 2 件、dir 同键、同名不撞、outfit 归属正确、分件不误收） |
+| `tests/test_regression.py` 全量 | 17 PASS + 1 既有基线失败（见上） |
+| `tests/test_layout_names.py` | 25/25 PASS |
+| `tests/test_variant_scan.py` | S4 策略 6/6 PASS（口径未动） |
 | `toollint.py` | 本次相关项全绿；2 项存量告警（docs-work-refs / stdio-guard）与本次无关 |
 | `dimension_check.py --serve-port 8241 --cdp-port 9241` | VERDICT PASS，9 项断言全 true |
 | `status.json` 回归 | 12 资产 obj_count/dir/name 一字未变，仅新增 `outfit: null` 字段 |

@@ -6,7 +6,7 @@
 
 > 一句话：这份资产**一个闭合壳都没有**（48 个壳全带边界边：领口/袖口/踝口/裙摆），所以在合并体上做射线奇偶会穿 6 层、在单壳上直接失效——拆件后反而**不能**用经典的「点在体内」测试。退到距离口径后四件实测 73 根 DEF 骨全部在内，最浅 49mm（芳乃 `DEF-shoulder.R`），所以穿模不是「骨跑出皮」造成的。
 > 服役：证据
-> 来源：本机实测（Blender 5.2.5 headless；`run.py inside` 四件读数落 `reports/weights/*_inside.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/bone_inside.py` + `test_bone_inside.py` 18 项）
+> 来源：本机实测（Blender 5.2.5 headless；`run.py inside` 四件读数落 `reports/weights/*_inside.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/bone_inside.py` + `tests/test_bone_inside.py` 18 项）
 > 状态：现役
 > 2026-12-05
 

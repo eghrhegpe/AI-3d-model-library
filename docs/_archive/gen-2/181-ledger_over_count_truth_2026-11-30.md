@@ -137,7 +137,7 @@ metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/�
 
 ## 五、顺手修的 P1：动作侧真值没固化 + 采样帧冒充全帧
 
-- `anim_probe.py:118-124` 早就算了**逐边跨帧最坏** `edges_over_gate`（docs/123 的动作侧主判据），
+- `anim/anim_probe.py:118-124` 早就算了**逐边跨帧最坏** `edges_over_gate`（docs/123 的动作侧主判据），
   `manifest.py` 的 `by_action` 只留 `max_mm/frames/worst_frame`，真值算完就丢。现已固化。
 - `by_action[k].frames` 是**采样到的帧数**（`deliver --step` 默认 4，即 25% 采样），原先界面直接标
   「N 帧」。新增同值键 `frames_sampled`，界面（spark title + 检查器动作段）改标「N 采样帧」。

@@ -8,7 +8,7 @@
 
 | 口径 | 定义 | 出处 | 实测 |
 |---|---|---|---|
-| 连通块 | 焊 0.1mm 后的拓扑连通壳 | `part_peek.py:1`（对应 Blender P 键 By Loose Parts） | 蕾娜 1 / 马庭芦花-v2 96 / 马庭芦花-v1 105 / 百可花-v1 134 |
+| 连通块 | 焊 0.1mm 后的拓扑连通壳 | `part/part_peek.py:1`（对应 Blender P 键 By Loose Parts） | 蕾娜 1 / 马庭芦花-v2 96 / 马庭芦花-v1 105 / 百可花-v1 134 |
 | 语义部件 | S4b 拆件的节点/对象序 | `multipart_audit` 的 `parts[]`（GLB node / OBJ `o`） | 与连通块不同源、不同序 |
 | 绑定级部件 | U1 `splitgate` 的 ≥8 件 / 材质分家 / 眼件独立 | `docs/1018`、兄弟会话第 3 条 | 与上两者都不同 |
 
@@ -39,7 +39,7 @@
   - 3D：摘要是「连通块 105 · 可疑 15 / 语义部件 —（未跑 multipart）· 顶点 35,556」，图例底部有三分口径条。
   - 分件预期：页头三分说明可见，左表表头为「连通块」，动态告警改成「N 个连通块跨 ≥3 身高带」。
   - 四版同框：四角标签为「连通块 N · 可疑 M · Vv」。
-- 既有红项（非本次引入）：`viewer_types` 在 `js/stats_rows.js` 报 10 条 TS2339；`toollint` 报并发会话新增的 `test_bind_na.py` 未挂索引/缺 stdio 兜底。
+- 既有红项（非本次引入）：`viewer_types` 在 `js/stats_rows.js` 报 10 条 TS2339；`toollint` 报并发会话新增的 `tests/test_bind_na.py` 未挂索引/缺 stdio 兜底。
 
 ## 四、边界与下一步
 

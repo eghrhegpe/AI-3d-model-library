@@ -40,7 +40,7 @@ cam.location = Vector(center) - forward * dist
 
 `forward` 是「正面方向」（茉子制服判据为 `+Y via DEF-toe.L`），相机却放在 `-forward`，等于从背后拍。于是标签写 `front` 的格子实际是背面——上一版拼图模型行第一格就是后脑勺。
 
-`shot_turnaround.py` 一直是 `+ direction * dist`，两边口径相反。改成 `+ forward * dist` 后，模型行 `front` 格出现正脸，与参考行 `front` 格同向。
+`shot/shot_turnaround.py` 一直是 `+ direction * dist`，两边口径相反。改成 `+ forward * dist` 后，模型行 `front` 格出现正脸，与参考行 `front` 格同向。
 
 ## 四、参考图归一：同一把尺子
 

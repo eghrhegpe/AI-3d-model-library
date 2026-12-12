@@ -2,7 +2,7 @@
 
 > 一句话：`obj_facing.analyze()` 读失败时返回 `ok=False`，`main()` 一律 `0 if ok else 1`——于是「OBJ 文件坏了 / blender 没产出」和「模型朝后」在退出码上完全同形，聚合层会把前者写成一条朝向违规。现在「没形成判据」的三种情形（读失败、解析出 0 点、blender 无产出）标 `refused` 并退 2；「点太少」仍是 `rc=1`，因为那是**判据结论**。
 > 服役：证据
-> 来源：本机实测（`test_obj_facing_rc.py` 4 条）
+> 来源：本机实测（`tests/test_obj_facing_rc.py` 4 条）
 > 状态：已落地
 
 ## 一、分诊：哪些是「没判」，哪些是「判不合格」
@@ -49,7 +49,7 @@ return 0 if r.get("ok") else 1
 
 ## 五、验收
 
-`test_obj_facing_rc.py` 4 条：
+`tests/test_obj_facing_rc.py` 4 条：
 
 1. 不存在的路径 → `rc=2`；
 2. 垃圾 `.obj` → `analyze().refused is True` 且子进程 `rc=2`；
@@ -60,4 +60,4 @@ return 0 if r.get("ok") else 1
 
 ## 六、下一步（P5）
 
-`docs/773` 的 P5 是「只补被 `run.py` 子命令暴露的对外入口」。`pmx_peek` 已有 `test_pmx_peek.py`；剩下 `docgen`（1006 行）与 `obj_facing`（本轮补了退出码，尚未补几何判据本身的数值回归）。下一批优先给 `docgen.check()` 补「生成块缺失/重复/缩水」的三态断言——它是所有 `auto:` 块的唯一出口，坏了全仓索引一起漂。
+`docs/773` 的 P5 是「只补被 `run.py` 子命令暴露的对外入口」。`pmx_peek` 已有 `tests/test_pmx_peek.py`；剩下 `docgen`（1006 行）与 `obj_facing`（本轮补了退出码，尚未补几何判据本身的数值回归）。下一批优先给 `docgen.check()` 补「生成块缺失/重复/缩水」的三态断言——它是所有 `auto:` 块的唯一出口，坏了全仓索引一起漂。

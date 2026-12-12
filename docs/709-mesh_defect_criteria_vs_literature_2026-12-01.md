@@ -92,7 +92,7 @@ Mirtich, *Fast and Accurate Computation of Polyhedral Mass Properties*, JGT 1996
 - `neg_vol=1` 的件：637；其中「开壳/薄壳」= `boundary_edges > 0` 或 `sheet == 1`
 - 「真闭合」= `boundary_edges == 0` 且 `sheet == 0`
 - 判据字段全部来自 `part_peek.analyze()` 已写出的 `parts[]`，不需要开 Blender；
-  重跑时用 `python _rigcheck\part_peek.py <源> --json <读数>`（CLI 只认 `--json`），口径不变读数即可复现。
+  重跑时用 `python _rigcheck\part/part_peek.py <源> --json <读数>`（CLI 只认 `--json`），口径不变读数即可复现。
 
 ## 对齐①落地（2026-12-01 执行，commit 见工具仓）
 
@@ -100,9 +100,9 @@ Mirtich, *Fast and Accurate Computation of Polyhedral Mass Properties*, JGT 1996
 
 | 位置 | 改法 |
 |---|---|
-| `part_peek.py` 写 `parts[]` | `neg_vol = 1 if (volume < 0 and boundary_edges == 0) else 0`；新增 `vol_na = 1 if (boundary_edges > 0 or \|volume\| < 1e-8) else 0` |
-| `part_peek.py` 拼 `suspect` | `负体积` 只在 `neg_vol` 时追加（已带闭合前提）；`vol_na` **不进 `suspect`**，只作独立字段，免得被 `flag_of` 当成新类别串 |
-| `part_peek.py` `print_report` | 件表「标记」列对 vol_na 件显示「体积不适用」，并单列一行「体积判据不适用 N 件」 |
+| `part/part_peek.py` 写 `parts[]` | `neg_vol = 1 if (volume < 0 and boundary_edges == 0) else 0`；新增 `vol_na = 1 if (boundary_edges > 0 or \|volume\| < 1e-8) else 0` |
+| `part/part_peek.py` 拼 `suspect` | `负体积` 只在 `neg_vol` 时追加（已带闭合前提）；`vol_na` **不进 `suspect`**，只作独立字段，免得被 `flag_of` 当成新类别串 |
+| `part/part_peek.py` `print_report` | 件表「标记」列对 vol_na 件显示「体积不适用」，并单列一行「体积判据不适用 N 件」 |
 | `configs.js` / `app.js` | 新增 `VOL_NA = {code: 7, name: '体积不适用', color: '#8b93a1'}`；3D 判据分色对「无其它判据且 `vol_na`」的件涂**中性灰**而非健康绿；图例 8 项；逐件表标记列、点选引导、两版件级 Δ 表同口径 |
 | 存量 41 份 `*_parts.json` | 12 份源在 → 直接重跑；29 份源已丢失 → 从 git HEAD 重建后按同一规则重算派生字段（`volume`/`boundary_edges` 是纯函数，等价重跑，不回源） |
 

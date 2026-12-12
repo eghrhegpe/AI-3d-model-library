@@ -71,7 +71,7 @@ FAIL ANIM_CONSTANT - Armature|angry_01.001（222 通道全 ≤2 帧）
 `redo_idlewalk --clean-fbx` 按 `a.name.startswith("Armature|")` 删动作。而 Tripo 线交付件的动作名
 恰好就是 `Armature|angry_01.001_retarget`——**按前缀删，把唯一要留的那条也删了**，
 `pre = [a for a in actions if "retarget" in a.name]` 再取就是空。所以不能用它，得精确删。
-已固化成 `anim_prep.py`（删未重定向的原始动作 + 动作名归一），两只实测复现、在莲上正确空操作。
+已固化成 `anim/anim_prep.py`（删未重定向的原始动作 + 动作名归一），两只实测复现、在莲上正确空操作。
 
 ### 3. 碧蓝 blend 5.5 → 48.2 MB：贴图被 pack 进来
 

@@ -20,7 +20,7 @@ body 10,968 / face 442 / hair 4,437 / acc 2,719 / belt 528 / hand 2,758 / legs 5
 
 ## 3 实测
 ```
-python _rigcheck/hair_cut.py --obj <合并体> \
+python _rigcheck/hair/hair_cut.py --obj <合并体> \
     --face-faceset _rigcheck/fixtures/fanai_face_442_faces.json \
     --expect-face 442 --outdir /tmp/fanacut --json m.json
 ```

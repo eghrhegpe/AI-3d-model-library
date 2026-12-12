@@ -86,4 +86,4 @@ python -I glb_uv_overlap_peek.py x.glb > reports/uv_overlap/<stem>_uv_overlap.js
 - 逐对世界坐标定位（哪块肉叠在哪块肉上）没做：需要把 pair 落回部件/骨域，等有「真要修芳乃」的任务再上。
 - 「重叠→贴图错误」的换算没做：生成端贴图与 UV 同源自洽，重叠区未必错色；只有**本地重画/重投**才会踩。
   这也正是「权威源原则」（`119`）的另一条论据：**本地 DCC/脚本**动 UV 会把这些叠放区变成真伤；补 UV 的正式入口是 S4a 网页 Smart UV（生成端服务）。
-- OBJ 侧没有对应物：`uv_peek.py` 管岛数，重叠读数只做了 GLB（交付件口径）。要 OBJ 版再立。
+- OBJ 侧没有对应物：`uv/uv_peek.py` 管岛数，重叠读数只做了 GLB（交付件口径）。要 OBJ 版再立。

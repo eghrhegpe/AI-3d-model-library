@@ -208,7 +208,7 @@ PBR 权威源 12-02 已入库、取舍挂在 ADR-002 待拍板。**错不是抄�
 
 | 病灶 | 实测 | 收敛做法 |
 |---|---|---|
-| `run.py` `STAGE_DOCS` 的 S3/S4/S6 值漏尾逗号 → 值是字符串 | `brief` 打出 `该读: 1 0 2 ( I K _ F K = 1 . 0 …` 逐字符碎片，影响 7/8 已出库资产的进门第一眼 | 补尾逗号 + 取数走 `_stage_reads()`（对退化值兜底成单元素列表）；形状由 `test_brief_reads.py` 钉死，不再靠眼睛 |
+| `run.py` `STAGE_DOCS` 的 S3/S4/S6 值漏尾逗号 → 值是字符串 | `brief` 打出 `该读: 1 0 2 ( I K _ F K = 1 . 0 …` 逐字符碎片，影响 7/8 已出库资产的进门第一眼 | 补尾逗号 + 取数走 `_stage_reads()`（对退化值兜底成单元素列表）；形状由 `tests/test_brief_reads.py` 钉死，不再靠眼睛 |
 | `brief` 的 `.work` 只扫顶层 | 莲 `.work` 顶层 0 / 递归 46（6 个私有子目录）→ 报「0 个可复用」，新人于是重写脚本（705 冷启动卡点①同族） | `_work_items()` 限深 2 层 + 另列「含脚本的私有子目录」，实测莲现在报 47 件 + 4 子目录 |
 | `_next_step_text` 命中正文任意一句「…下一步入口…」再取下一行 | 莲打印 `> （docs/116-tripo_mesh_redo_line…` 半截引用，被当成当前落点 | 改判据：**只认「下一步」在行首**（标题/粗体段首/列表项），取冒号后或紧随的首个正文行；抓不到返回空——宁缺不假 |
 | 锐评台账 25 条死证据（16 条发现） | 全部指向 `_rigcheck/reports/` 的探针 dump（`defect_*.json` 等），而 `docs/219` 账/料判据规定 dump 不进任何库 → **判据与台账写法互斥**，红灯长挂就把真漂移淹了（`reports/defect/` 实测只剩 4 个资产目录，R14-F18 拿目录当证据必然红） | `critique_log.py` 加 `--prune-evidence/--reason`：只准退役指向 `reports/` 的死路径（指代码/docs 的死链仍算真漂移），退役项进 `evidence_retired[]` 带 path/reason/date 留痕；退役后必须仍留 ≥1 条活证据，否则拒写并要求降档。16 条已处理，`run.py critique .` **25 → 0**；决策记进台账 R32-F1 |
@@ -231,7 +231,7 @@ PBR 权威源 12-02 已入库、取舍挂在 ADR-002 待拍板。**错不是抄�
   `stage`（按该块自己的 checks 推：有 `anim_probe` → S4）。黄项 31 → 20、红 0，`selftest` 11/11。
 - **半阶段不误红**（补的判据）：`_parse_pointer` 的模板 `当前 S<N> 完` 只吃整数，`说明.md` 写不出 S3.5 ——
   台账是半步而手写是整数时**只出行动提示**、不打 `STAGE_LEDGER_CONFLICT`，否则每次记半步都假红一片。
-  判据由 `test_stage_ledger.py`（10 项，含三条写入口护栏与 `_file_block` 保 stage）钉住，`selftest` 12/12。
+  判据由 `tests/test_stage_ledger.py`（10 项，含三条写入口护栏与 `_file_block` 保 stage）钉住，`selftest` 12/12。
 
 - `AGENTS.md` 目录约定补两行（机读真源在台账 / `说明.md` 那段降级为人读入口），`docs/1001` §一定案、
   §二 schema、§三新增「4. 固化阶段指针」、§四读入口同步改写——**同一事实只留 1001 一处正文**。

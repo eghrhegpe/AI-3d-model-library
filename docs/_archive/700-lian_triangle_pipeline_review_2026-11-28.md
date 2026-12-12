@@ -170,7 +170,7 @@ python _rigcheck\run.py status 永不枯萎的世界与终焉之花-莲
 **这件资产在 glTF 里脸朝 +X，不是 −Y。**
 
 - glTF 坐标：**X = 朝向（脸）、Y = 上、Z = 手臂轴**；身高沿 Y（0 → 0.9995 m）。
-- `_rigcheck/shot_turnaround.py` 假定 front = −Y ⇒ **用它渲染会拍到后脑勺**（本轮前两次特写就拍反了，
+- `_rigcheck/shot/shot_turnaround.py` 假定 front = −Y ⇒ **用它渲染会拍到后脑勺**（本轮前两次特写就拍反了，
   靠逐件包围盒 + 逐件平均色才定位到 +X）。
 - 修正：**整体绕 Z 转 −90°**（`ob.rotation_euler=(0,0,radians(-90))`），脸即朝 −Y，
   包围盒变为 X±0.1819 / Y±0.4026 / Z 0–0.9995。

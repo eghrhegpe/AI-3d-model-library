@@ -52,7 +52,7 @@
 | `rigcheck_util.py` | 新增共享函数 `duplicate_variant_stems(rec)` / `variant_readout_stem(md_dir, rel, duplicate)`，读写两侧共用一套命名规则 |
 | `variant_scan.py` | 逐件读数与 Δ 文件名按共享规则生成；只在跨源重名时加前缀，存量文件名不变 |
 
-### 回归测试（`python _rigcheck\tests\test_ledger_metrics.py -v`）
+### 回归测试（`python _rigcheck\tests\tests/test_ledger_metrics.py -v`）
 
 - `RefMetadataSurgical`：`--ref-view` 一次登记 `tpose` + `sheet`，且不动 `files/bind/geometry/rig/checks`。
 - `OverlayOutfitRef`：服装基准解析、顶层回退、未登记服装返回空、显式 `--ref` 永远优先。
@@ -88,7 +88,7 @@ python _rigcheck\manifest.py --asset 千恋万花-朝武芳乃 --out "千恋万�
 
 ## 五、证据与纠错
 
-- 本轮所有改动均在本机实跑：`test_ledger_metrics.py` 全套通过；`variant_scan` 合成夹具实跑（两源各两版）落盘 4 parts + 2 diffs。
+- 本轮所有改动均在本机实跑：`tests/test_ledger_metrics.py` 全套通过；`variant_scan` 合成夹具实跑（两源各两版）落盘 4 parts + 2 diffs。
 - **纠正**：早前分析认为「服装层内生成源 GLB 会被 `glb_gate` 当成交付件报红」——错。
   `glb_gate` 用 `status_scan.is_model_dir_name` 按路径段判定，`生成源（…）` 在任意深度都是 `zone=source`、`counted=False`。
   真正会变成 delivery 的只有直接放在服装层根、且不在 `生成源（…）` 子树里的 `.glb`。

@@ -1,6 +1,6 @@
 # 266 是文件数，不是工具数
 
-> 一句话：`toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `__init__.py` 和 `_`/`.` 前缀的临时件）；拆开是 **登记工具 50 / 独立未登记 95 / 库 56 / 测试 65**。每件资产真正调用的主链只有 10 条命令、约 12 个脚本。
+> 一句话：`toollint/index：266 个脚本` 的口径是 `_rigcheck/*.py` 的**文件数**（`_scripts()` 就是 `glob("*.py")`，只排掉 `anim/__init__.py` 和 `_`/`.` 前缀的临时件）；拆开是 **登记工具 50 / 独立未登记 95 / 库 56 / 测试 65**。每件资产真正调用的主链只有 10 条命令、约 12 个脚本。
 > 服役：现役
 > 来源：用户「生成加绑定应该用不上 260 个脚本，怎么统计的」；本机实测（`_scripts()` 读源码、按 `TOOLS`/`__main__`/import 分桶）
 > 状态：已落地
@@ -9,7 +9,7 @@
 
 ```python
 def _scripts(here):  # toollint.py:97
-    return sorted(p.stem for p in here.glob("*.py") if p.name != "__init__.py")
+    return sorted(p.stem for p in here.glob("*.py") if p.name != "anim/__init__.py")
 ```
 
 一句 `glob`。它数的是「`_rigcheck/` 下有多少个 Python 文件」，而不是「有多少个能用的工具」。测试、纯库、一次性补丁、每个实验夜留下的 probe，全算在里面。

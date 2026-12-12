@@ -1,6 +1,6 @@
 # 1125 · UV 研究下一步执行单：焊口径已收口，第二资产证伪「pack 普遍有益」
 
-> 一句话：上轮四条优先级里，1（统一焊口径）和 2（第二资产复验）已做完：`uv_weld_pack.py` 改为 `1069` 的 round4 焊，9 组输出与旧距离焊逐字节相同；独角兽 0.0% 重复顶点、749 真实 UV 岛，pack 后面积 0.7682→0.5671（×0.74），证伪「pack 普遍涨面积」。剩下 3（S00 2K vs 512 对照）和 4（五官 B1/B2）按下面的闸门跑。
+> 一句话：上轮四条优先级里，1（统一焊口径）和 2（第二资产复验）已做完：`uv/uv_weld_pack.py` 改为 `1069` 的 round4 焊，9 组输出与旧距离焊逐字节相同；独角兽 0.0% 重复顶点、749 真实 UV 岛，pack 后面积 0.7682→0.5671（×0.74），证伪「pack 普遍涨面积」。剩下 3（S00 2K vs 512 对照）和 4（五官 B1/B2）按下面的闸门跑。
 > 服役：现役
 > 来源：用户认可 `1123` 的四条优先级，要求完善为执行单
 > 状态：2026-12-07 建；W1 已到 1024 验收，W0 降为条件跑，W2 xatlas+brute 已过 cover gate
@@ -9,7 +9,7 @@
 
 ### 1. 焊口径统一到 round4
 
-`_rigcheck/uv_weld_pack.py` 从 `bmesh.remove_doubles(dist=0.0001)` 改为：
+`_rigcheck/uv/uv_weld_pack.py` 从 `bmesh.remove_doubles(dist=0.0001)` 改为：
 
 1. 按 `rigcheck_util.weld_key` 对 OBJ 顶点做 `round(coord, 4)` 量化；
 2. 按原顶点序号建 `targetmap`，用 `bmesh.ops.weld_verts` 焊；
@@ -75,7 +75,7 @@
 
 **face_close 输入写死**：`_rigcheck/.work/trials/t3_features/b1_v2_features.obj`，**459 面 / 12 语义件 / 751 tri / 12 连通壳 / 不含脸皮**，2K 贴图；v1 `b1_features.obj` 仅作旧读数对照。产物是分件贴图，只回答“Tripo 在 12 个小壳上的先验 vs B1 分件仿射”，不回答“能否直接回贴全身”。**无脸皮上下文是已知条件**：Tripo 看到的是孤立眼/眉/嘴/睑小壳，若输出出现“眼壳方向错乱”或“嘴壳颜色与参考无关”，按**预期失败模式**记，不构成“B1 胜过 Tripo”的先验证据。要公平比较 Tripo 的五官能力，需另跑 head_crop（含脸皮的最小头部网格，路径/UV 兼容待确认），产物不能直接回贴全身，不与这张表混算。
 
-**贴错壳检查**：Tripo 输出先跑 `_rigcheck/shell_bbox_match.py`，按 round4 焊后的 bbox/质心匹配“输入壳 ↔ 输出壳”；若匹配不上（嘴+下巴合并、左眼贴到右眼），直接记“贴错壳/无上下文失败”，不必等 ΔE 或人眼。该脚本在 `b1_features.obj` 自匹配 13/13、源件 65/65；测试 `test_shell_bbox_match.py` 1/1。
+**贴错壳检查**：Tripo 输出先跑 `_rigcheck/shell_bbox_match.py`，按 round4 焊后的 bbox/质心匹配“输入壳 ↔ 输出壳”；若匹配不上（嘴+下巴合并、左眼贴到右眼），直接记“贴错壳/无上下文失败”，不必等 ΔE 或人眼。该脚本在 `b1_features.obj` 自匹配 13/13、源件 65/65；测试 `tests/test_shell_bbox_match.py` 1/1。
 
 **双糊前置（已跑）**：512 版同机位 512² 渲染，iris 宽 **16 / 19 px**、梯度均值 **7.17 / 8.30**；B1 1024² 是纯 iris **32 / 39 px**（v2 同尺重测）、梯度 **8.65 / 7.37**（仅 v1 参考，v2 未重测；66 含蓝发，已作废）。512 不是“已糊到不可辨”，但眼宽明显低于 30 px 线；所以 W0 全身 2K 降为可选项，不提前判双糊；若跑只跑 face_close texture-only。B1 把 iris 宽翻了一倍。
 
@@ -126,7 +126,7 @@
 
 ### B1 底料进展（2026-12-07 22:00 兄弟会话 + 本轮复核）
 
-并行会话已把五官从「双眼」扩到 14 个小壳（眼、眉、嘴、鼻，518 面），但 `feat_packed_g366.obj` 是**未焊直接 pack**：`uv_islands=518`、`dup_vert=66.3%`。本轮用 `uv_weld_pack.py`（round4 焊）以 `features_only.obj` 为源重跑：
+并行会话已把五官从「双眼」扩到 14 个小壳（眼、眉、嘴、鼻，518 面），但 `feat_packed_g366.obj` 是**未焊直接 pack**：`uv_islands=518`、`dup_vert=66.3%`。本轮用 `uv/uv_weld_pack.py`（round4 焊）以 `features_only.obj` 为源重跑：
 
 | 项 | 原 UV | 0.1mm 焊后 pack |
 |---|---:|---:|
@@ -170,10 +170,10 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - 证据：`b1_v3_tex155_1024.png`、`b1_v3_tex165_1024.png`、`b1_v3_tex155_side45_1024.png`、`b1_texture_vs_geometry_1024.png`、`b1_texture_vs_geometry_eye.png`、`b1_texture_only_probe.json`。
 
 **B1 探针共享抽离（2026-12-08）**：此前 `render_head*.py`、`measure_eye_width.py`、atlas 放大都散在 `/tmp` 与 `.work`，同一“眼宽”出现 37/31 与 18/19 两个口径。已收成 `_rigcheck/b1probe/` 包：
-- `metrics.py`：动态找两个蓝紫虹膜连通块，不再写死眼框；真图 `b1_v3_on_head_scale295_1024.png` 回归为 **37/31 @295**，`tex155` 为 **59.3/48.2 @295**，`v4a` 为 **60.3/50.4 @295**。
-- `atlas.py`：1.0× 逐字节复制、>1× 同中心放大虹膜并填旧虹膜；输出 JSON 标 `edge_touch`，把“cell 边界切边”显式化。
-- `render.py`：统一 face/hair/feat 加载、ortho 0.1827、front/side45 矩阵与 emission 贴图；复用 `render_common.create_ortho_cam`。
-- 测试：`test_b1probe_metrics.py` 4/4、`test_b1probe_atlas.py` 3/3；共享 render 正前方与旧图逐像素一致（37/31、bbox 逐值相同）。`measure_eye_width.py` 的固定框 `y 520–690` 套不到 `y 466–511` 的虹膜，量到下方 18/19 小连通块；该旧脚本不再作为眼宽口径。
+- `b1probe/metrics.py`：动态找两个蓝紫虹膜连通块，不再写死眼框；真图 `b1_v3_on_head_scale295_1024.png` 回归为 **37/31 @295**，`tex155` 为 **59.3/48.2 @295**，`v4a` 为 **60.3/50.4 @295**。
+- `b1probe/atlas.py`：1.0× 逐字节复制、>1× 同中心放大虹膜并填旧虹膜；输出 JSON 标 `edge_touch`，把“cell 边界切边”显式化。
+- `b1probe/render.py`：统一 face/hair/feat 加载、ortho 0.1827、front/side45 矩阵与 emission 贴图；复用 `render_common.create_ortho_cam`。
+- 测试：`tests/test_b1probe_metrics.py` 4/4、`tests/test_b1probe_atlas.py` 3/3；共享 render 正前方与旧图逐像素一致（37/31、bbox 逐值相同）。`measure_eye_width.py` 的固定框 `y 520–690` 套不到 `y 466–511` 的虹膜，量到下方 18/19 小连通块；该旧脚本不再作为眼宽口径。
 
 **B2 front-only 裁片探针（2026-12-08）**：把立绘 eyeL/eyeR、brow、mouth 直接裁片，按 B1 v3 眼距 295 px 对参考眼距 53.1 px 的 5.56× 贴到 B1 v3 正面 1024，得到 `b2_front2d_v2_1024.png`。这是 **2D 正面探针，不是 3D 平面，也不代表侧视可用**。
 - 眼 iris：B2 **93 / 79 px @281 px**（归一到 295 为 97.6/82.9），B1 v3 **37/31 @295**，Tripo 正头 **56/44 @292.7**，参考 **18/15 @53.1**。换算成眼距占比：B2 **33/28%**、参考 **34/28%**、Tripo **19/15%**、B1 v3 **12/10%**。
@@ -223,7 +223,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 **107 的分母与落点**：107 个 zero_uv 三角对应 **102 个源面**（5 个同面扇三角）。按三角算 **0.196%**（107/54,465），按源面算 **0.342%**（102/29,807），两者都远低于 5%；以后引用必须写清是三角还是源面。按 3D 连通壳分组，107 落在 62 个壳：最大单壳 12（头/发壳 1,292 面）、五官小壳 **12**（右上睑 2、嘴角/小件 8、feature 8 小件 2）、其余 83 在躯干/腿/脚/鞋。**不能假设全在隐藏身体**；但 zero 是 xatlas 参数化前的 ignore 属性，局部关 axis 不会把这 12 个从 zero 变成非 zero，只会改可见 chart 的方向。局部关 axis 的理由是方向语义，不是救 zero。
 
-**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`test_xatlas_pack.py` 5/5。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
+**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`tests/test_xatlas_pack.py` 5/5。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
 
 **5 个 overlap 的壳归属**：default 4 个 = 3 个在 body/merged 壳（19,705 面）+ 1 个在嘴壳（272 面，bbox 与 feature 0 嘴一致）；brute 5 个 = 同样 3 body + 1 嘴 + **新增 1 个在 skirt 壳（1,856 面，bbox 与 skirt 组一致）**。新增的第 5 个不在眼/嘴，brute 的 cover 收益不是用新五官接缝换的。
 
@@ -289,17 +289,17 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 ## 七、工程债与收编期限
 
-- `part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
+- `part/part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
 - `piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
-- 但 22:25 并行会话又新增 `_rigcheck/hair_attr.py`（根级未收编）与 `bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
-- `hair_attr.py`：22:25 并行会话新增的根级脚本；owner 需在 **2026-12-08 18:00** 前给出书面结论——要么登记 `docs/016`，要么标“临时文件/不入增量基线”，不能留“下次再看”。
+- 但 22:25 并行会话又新增 `_rigcheck/hair/hair_attr.py`（根级未收编）与 `bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
+- `hair/hair_attr.py`：22:25 并行会话新增的根级脚本；owner 需在 **2026-12-08 18:00** 前给出书面结论——要么登记 `docs/016`，要么标“临时文件/不入增量基线”，不能留“下次再看”。
 - `bind_flow.py:61/71`：两处 `except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
 - **签字边界**：toollint FAIL 不拦 W0 跑图/评分采集，只拦最终交付签字。若三路结果是“Tripo 微弱领先”而 12-08 18:00 前工程债未清，按 tie 处理、不追加积分——微弱信号不足以在管道可靠性存疑时做不可逆决策。
 - SLO 单独盯，不放进加权完成度；逾期按“新件未收编/新增静默异常”补基线，不让红点常态化。
 
 ## 八、产物
 
-- 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
+- 工具：`_rigcheck/uv/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 第二资产读数：本文 §一；源件 `.work/unicorn_bind_4k_2026-12-07/uni_body_m.obj` 未改
 - B1 底料：`_rigcheck/.work/trials/t3_features/features_weld_packed.obj`（30 岛 / 48.6%）；来源 `T3_face_atlas/features_only.obj`
 - B1 壳表：`_rigcheck/.work/trials/t3_features/features_shells.json`（14 壳面数 / bbox / 质心；眼 56+56 面已对上 `eyes_parts.json`）（读数已转述；`.work` 是临时区，按 docs/219 料不进库）

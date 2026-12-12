@@ -42,7 +42,7 @@
 | `shot_audit --root` | errors=0，warnings=2 |
 | `layout.status` / `evidence_status` / `qa` | `{verified:12}` / `{verified:12}` / `{pass:12}`，drift=[] |
 | `dual_evidence_audit`（12 件） | 12/12 PASS |
-| `test_regression.py` | 353 OK（expected failures=6） |
+| `tests/test_regression.py` | 353 OK（expected failures=6） |
 | `shot.py hits` | BLOCKED，`ev=e3:0/0(0%)`、`covered 2/20` |
 | koharu 朝向 | `front_dir=[0,-1,0]`、`front_source=manual_override` |
 
@@ -64,7 +64,7 @@
 - `contact_index.json`：`schema=contact_index/v2`，`info` 里**无 `views`**、有 `selfcheck` 引用 → 写入端没有触发硬拒。
 - `contact_sheet.png` 正常出图（1518×1178），说明 `sheet.py` 在「只有 selfcheck 引用」时仍能取到几何。
 - `shot_manifest.json`：`status=verified`、`status_scope=evidence`、`evidence_status=verified`、`qa_verdict=pass`。
-- `shot_audit.py /tmp/v2verify`：条目 5 / 硬错 0 / 告警 0。
+- `shot/shot_audit.py /tmp/v2verify`：条目 5 / 硬错 0 / 告警 0。
 - 生产目录 `reports/shots/congyu_jindoufu_v4/` 的 `contact_sheet.png` mtime 未变（20:39），确认未覆盖。
 
 ## 本轮改动三：入口税再降两个 verb
@@ -73,7 +73,7 @@
 
 | 之前 | 现在 |
 |---|---|
-| `shot.py audit` → `invalid choice`，审计得记另一条命令 `shot_audit.py` | `shot.py audit [目录\|--root reports/shots] [--json]`，转发同一实现 |
+| `shot.py audit` → `invalid choice`，审计得记另一条命令 `shot/shot_audit.py` | `shot.py audit [目录\|--root reports/shots] [--json]`，转发同一实现 |
 | `shot.py list` 只列 spec（还没渲的图），看不到已落盘资产的状态 | `shot.py assets [--root] [--json]`：一件一行，视图数/信封/QA/sidecar/卡版本/生成时间 |
 
 `assets` 只读 manifest 与 contact 摘要，不重算几何（重算是另一条账）。实测 12 件：`4/4 verified pass 有 contact_index/v2`，sidecar 缺 0；带 `--json` 可机读。中文资产名的列宽按全角 2 列算，不再错位。加 `--strict` 后只闸结构完整度（视图 4/4 + sidecar + 卡 v2），任一不合格退出 1；QA 过不过仍归 `qa_verdict`，不在这道闸里判。生产 12 件实测 `STRICT 通过`。
@@ -84,7 +84,7 @@
 
 `shot.py render` 不传 `--outdir` 时，引擎按 `spec["output"] or reports/shots_spec` 落图，但记账只用 `--outdir` 数视图 → `outdir=""` → `views_emitted=0` → **`covered` 恒 False**。图渲了却不进台账，这是 e3 段长期 0/0 的直接原因之一。
 
-修法：新增 `_spec_outdir(s, outdir)`，显式 `--outdir` 优先，否则用 spec 的 `output`（相对路径按仓库根），与 `shot_engine.py` 同一口径；记账、sidecar 检查、视图计数都从这一处取目录。
+修法：新增 `_spec_outdir(s, outdir)`，显式 `--outdir` 优先，否则用 spec 的 `output`（相对路径按仓库根），与 `shot/shot_engine.py` 同一口径；记账、sidecar 检查、视图计数都从这一处取目录。
 
 实测（临时账本 `RIGCHECK_SPEC_HITS=/tmp/hits_check.jsonl`，不污染生产）：
 
@@ -167,7 +167,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 本轮改动八：`weight_rebind --rebuild` 试跑（单件全身网格不适用）
 
-`weight_rebind.py` 此时已提交、工作树干净，可直接用。在副本上跑两条：
+`weight/weight_rebind.py` 此时已提交、工作树干净，可直接用。在副本上跑两条：
 
 | 跑法 | 结果 |
 |---|---|
@@ -190,7 +190,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ### 根因复盘
 
-`weight_rebind.py` 里有 `arm_reach`：件横向跨度 < 0.40 × 身高即判「无手臂」，再由 `strip_arm_bones` 剪掉臂骨。茉子整模 xspan ≈ 0.30 × 身高，正好落在阈值下——臂骨不是没算出来，是被规则主动剪掉。
+`weight/weight_rebind.py` 里有 `arm_reach`：件横向跨度 < 0.40 × 身高即判「无手臂」，再由 `strip_arm_bones` 剪掉臂骨。茉子整模 xspan ≈ 0.30 × 身高，正好落在阈值下——臂骨不是没算出来，是被规则主动剪掉。
 
 ### 路线 A：先拆件再重建（`part_split` → `weight_rebind --rebuild`）
 
@@ -248,7 +248,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 **决定（2026-12-09）**：肩部不再加档平滑。理由：膝已进芳乃档（p99 1.491 vs 1.278），肩部残差（4.76）性质是跨部件权重归属冲突，继续平滑只会稀释体积并把 `lt03` 推高；视觉复核显示原版与重绑在 60° 摆位下差异极小，读数严重度被退化边历史性放大。稳定态固化为 `rings5 / iters30`。
 
-**新增 `shot_compare.py`**：写死三组相机预设（全身正面 / 左肩前 30° scale 0.55m / 左膝正侧 scale 0.34m）+ 姿态（none / arm45 / shin60），对两个 glb 各渲一组，算逐像素差异并输出静态 HTML 报告 + `compare_metrics.json`。纯 Blender + numpy，不依赖浏览器自动化。
+**新增 `shot/shot_compare.py`**：写死三组相机预设（全身正面 / 左肩前 30° scale 0.55m / 左膝正侧 scale 0.34m）+ 姿态（none / arm45 / shin60），对两个 glb 各渲一组，算逐像素差异并输出静态 HTML 报告 + `compare_metrics.json`。纯 Blender + numpy，不依赖浏览器自动化。
 
 首份报告（原版 vs region_rebind rings5）：
 
@@ -410,4 +410,4 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 工作树提醒
 
-`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part_split.py`、`postbind_suite.py`、`split_contract.py`、`split_head_body.py`、`test_part_split_unrig.py`、`test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。
+`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split_contract.py`、`split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。

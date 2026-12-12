@@ -91,7 +91,7 @@ eyelid_R 52v/67f 深度(可靠子集) min -0.59 max 0.41 均 -0.23mm | reliable 
 - 渲染用自带两盏面光，只保证"看得见"，不替代 `run.py shots` 的标准验收光。
 - 不判"好不好看"：`EYEDIAG_OK` 只表示三个量都算出来且没撞 FAIL 判据；观感仍要人工三态。
 
-## 测试方式（`test_eyediag_core.py` / `test_eyediag_snapshot.py`）
+## 测试方式（`tests/test_eyediag_core.py` / `tests/test_eyediag_snapshot.py`）
 
 判据不靠"跑一遍看看"，分两层钉：
 
@@ -122,7 +122,7 @@ EYEDIAG_BLEND=<blend> EYEDIAG_GOLDEN=<golden.json> python _rigcheck/tests/test_e
 容差写死：深度 ±0.5mm、旋转 ±2px（≈0.6mm）、平移 ±0.1mm、可见变化 ±0.02；**件集合 / 骨架名 / 判词必须逐字相同**，变了就是结构变了。
 实测：正常跑 rc=0；把 golden 的 `gap_max` 改 1.78mm、判词改 FAIL → rc=1 并逐条报 Δ。
 
-## 渲染复现性（`test_eyediag_render.py`）
+## 渲染复现性（`tests/test_eyediag_render.py`）
 
 所有 diff 数字都建立在"同一输入两次渲染像素相同"上，所以这条先测：
 

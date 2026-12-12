@@ -46,8 +46,8 @@
   - `cacheDel` 后下一次请求发起**新** fetch（`releases.length=2`），不是 join 旧 pending。
 - `python3 -m unittest test_regression.TestViewerPayloadPerf test_regression.TestStatusRefreshSWR test_regression.TestViewerSwitchRaceGuard`：**17/17**。
 - `viewer_contract_check.py --fixture`：**28/28**。
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
-- `test_comment_budget.py`：PASS 11 项。
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
+- `tests/test_comment_budget.py`：PASS 11 项。
 
 ## 边界
 

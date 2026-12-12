@@ -56,5 +56,5 @@
 - 远挂统计（>200mm 且 dominant≥0.5）：Hair 821 顶点、Skirt 2,709、SkirtBow 4 件全中。
   长发/长裙离骨远是合法的，这里只作分布参考，不判 FAIL。
 - 主导骨按「单顶点最大权重」取，混合权重下的次要骨不进表；要看完整骨占比用
-  `weight_inventory.py --json` 的 `bones` 字段。
+  `weight/weight_inventory.py --json` 的 `bones` 字段。
 - 未做形变验证：哪个分布「对不对」仍要靠摆姿势看图，工具只回答「分给谁」。

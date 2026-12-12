@@ -100,7 +100,7 @@ GLB 版能把材料/贴图内嵌闭合，OBJ 版反而暴露了 2 条悬空贴�
 逐件岛数、`MISSING_TEX_FILE` 与 32² 小图；两路 summary 均带 `rev`/`file` 溯源（2026-12-04 第二批，
 顺带钉住一个真 bug：PBR 槽循环 `for slot, path, _desc in PBR_SLOTS` 曾把函数参数 `path`（输入
 文件路径）遮蔽成槽路径，summary.file 被写成 `['occlusionTexture']`——循环变量已改 `slot_path`）。
-挂接侧：`test_regression.py` 钉 `_multipart_for` 的 stem/扩展名候选序/独立键（OBJ 变体不得挂上
+挂接侧：`tests/test_regression.py` 钉 `_multipart_for` 的 stem/扩展名候选序/独立键（OBJ 变体不得挂上
 同名 GLB 读数）、`_partmap` 必须写 `e["multipart"]`；`defect_viewer/js/multipart_join.test.mjs`
 钉件号 join 三口径（对齐/顶点数不等/单侧缺件）、chip 渲染与汇总头，进 selftest 的 viewer JS 闸。
 全量 selftest 48/48 通过（2026-12-04 第二批后）。

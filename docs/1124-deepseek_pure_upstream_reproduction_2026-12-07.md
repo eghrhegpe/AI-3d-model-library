@@ -16,7 +16,7 @@
 CC BY-NC-SA 4.0：署名、非商业、相同方式共享。**任何基于这份 `.blend` 的改编产物都必须同许可**；
 本页只记录方法观察（发/裙怎么给权重），不复制网格与贴图，因此不受传染条款约束。
 
-## 三、复现 1：配骨盘点（`weight_inventory.py` 直接跑通）
+## 三、复现 1：配骨盘点（`weight/weight_inventory.py` 直接跑通）
 
 | 件 | 顶点 | 有权率 | 权重和 mean | 影响骨均 | >4 骨顶点 |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ CC BY-NC-SA 4.0：署名、非商业、相同方式共享。**任何基于这份
 
 ## 八、零权重骨真的无用吗：两件资产给出相反答案
 
-`weight_inventory.py` REV2 增加了零权重骨三分类（`ZERO_AUDIT`：LEAF / CONTROL / MECHANISM / MECHANISM_PREFIX），两件资产对照：
+`weight/weight_inventory.py` REV2 增加了零权重骨三分类（`ZERO_AUDIT`：LEAF / CONTROL / MECHANISM / MECHANISM_PREFIX），两件资产对照：
 
 | 资产 | 总骨 | 有皮肤权重 | 零权重 | 其中叶骨 | 机构骨（约束目标） | 前缀机构（ORG/MCH） | 控制骨 |
 |---|---|---|---|---|---|---|---|

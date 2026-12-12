@@ -57,7 +57,7 @@ v4 仍留，是因为 overlap 0.994 最低、degenerate 0、几何选版已定�
 | 私服 v3 | 2,207 | 630 | 73 | 34.3% |
 | 私服 v4 | 2,039 | 629 | 82 | 34.3% |
 
-六件虚拟焊后与 Blender `remove_doubles(0.0001)` 逐件相等；`test_uv_peek.py` 三组回归锁住
+六件虚拟焊后与 Blender `remove_doubles(0.0001)` 逐件相等；`tests/test_uv_peek.py` 三组回归锁住
 「已焊单壳 300 岛不得误报」「真重复顶点判未焊」「`map_Ns`/`map_refl` 计入贴图」。
 逐件症状与根因取证见 `docs/723`（已归档，仅作过程记录）。
 
@@ -68,7 +68,7 @@ v4 仍留，是因为 overlap 0.994 最低、degenerate 0、几何选版已定�
    不进主判词。
 2. **「会糊」必须带面积**。改成面积口径后，16 份读数的低密度岛合计占表面**最多 0.081%**（莲 113 岛 /
    芦花 51 岛 / 芳乃 10 岛）——过去文档里那些「N 个会糊岛」从未对应可见裂口。`BLUR_MAJOR` 在真树上零命中，
-   只由合成用例锁分支（`test_uv_verdict.py`）。
+   只由合成用例锁分支（`tests/test_uv_verdict.py`）。
 3. **极差不进红线**。16 份极差全在 6.9~11.7×，一旦当红线就是常量病复发；只在②轨留一句「反投不可」。
 
 主判词只由观感+成本两轨取最严重（`NO_UV` 作为结构阻断例外）：
@@ -86,7 +86,7 @@ v4 仍留，是因为 overlap 0.994 最低、degenerate 0、几何选版已定�
 - `rigcheck_util.py`：`UV_BLUR_PX_PER_M` / `UV_AMPLE_PX_PER_M` / `UV_MAJOR_ISLAND_AREA_PCT` /
   `UV_SPREAD_X_WARN` / `UV_DRAWCALL_WARN|BAD` 单源，锚点推导写在注释里（屏幕像素需求，不是贴图分辨率）。
 - `docgen.py`：新增 `uv-census` 生成块 → 139 的普查表不再手抄，`rev` 不符自动标 ⚠。
-- 回归：`test_image_size.py`（11 合成 + 小春真件）、`test_uv_verdict.py`（8 用例含合成 BLUR_MAJOR）。
+- 回归：`tests/test_image_size.py`（11 合成 + 小春真件）、`tests/test_uv_verdict.py`（8 用例含合成 BLUR_MAJOR）。
 
 ## 四、页面侧落点
 
@@ -106,7 +106,7 @@ UV 页从「9 列一行表 + 一句固定判词」改成：**顶部主判词条�
 - 运行时：`viewer_contract_check.py` 新增第 6 条——导航到 `?tab=uv` 查三块在 DOM、岛图 `naturalWidth>0`
   （图真取得到）、点行真换读数。三块是进页才渲染的生成式 DOM，所以从 defect 页的静态并集里摘出单独查，
   不算缺失也不放过。
-- `uv_hot_check.py` 的 C 项关键词跟着处置文案改（判据不变：必须同时给部位与处置）。
+- `uv/uv_hot_check.py` 的 C 项关键词跟着处置文案改（判据不变：必须同时给部位与处置）。
   另记一条既有缺口：**该脚本自己不起 serve**，`--serve-port` 默认 9000 上没有服务时会以「pts=0」假失败，
   跑它要么先起 `run.py serve`，要么指 `--serve-port 8123`。
 - **读数与渲染必须同源（2026-12-06 收编 `748`）**：判读页此前是三问文字 + 7 行读数 + 2D 岛图，
@@ -119,7 +119,7 @@ UV 页从「9 列一行表 + 一句固定判词」改成：**顶部主判词条�
 `test_image_size` 12/12、`test_uv_verdict` 13/13、`run.py doctor` 的 table/docslint/viewer_js_syntax/
 viewer_ai_contract/viewer_a11y_contract 全绿（唯二红项 `hy31_bind_lab` 未挂索引 + Blender 路径旁路，
 属并行会话的未登记脚本，非本轮改动）；`uv_hot_check` 6/6、`viewer_contract_check` 16/16、
-`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页，该机读截图已随 `docs/219` 出库、不再在库——可重跑 `python _rigcheck/uv_hot_check.py --asset 千恋万花-丛雨` 复核）目检三块与岛图渲染正常。
+`viewer_a11y_check` 13/13。截图 `_rigcheck/reports/uv_hot.png`（丛雨 UV 页，该机读截图已随 `docs/219` 出库、不再在库——可重跑 `python _rigcheck/uv/uv_hot_check.py --asset 千恋万花-丛雨` 复核）目检三块与岛图渲染正常。
 
 ## 六、边界与余项
 

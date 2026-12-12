@@ -18,7 +18,7 @@
 | ③ | 卡里出现 `checks.<名>`，`manifest.py` 有没有 `--<名>` 生产者 | `manifest` 的 add_argument |
 | ④ | `deliver` 链（`DELIVER_CHAIN`）含不含拆件闸 | `rigcheck_tools.DELIVER_CHAIN` |
 
-配套 `test_skillxref.py` 5 项，把**当前缺口**写成快照：缺口少一条就红，逼着回来改文档。
+配套 `tests/test_skillxref.py` 5 项，把**当前缺口**写成快照：缺口少一条就红，逼着回来改文档。
 
 ## 二、实测结果（跑完的原始输出）
 

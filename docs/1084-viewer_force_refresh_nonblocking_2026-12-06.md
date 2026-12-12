@@ -56,8 +56,8 @@ with _STATUS_LOCK:
 - `TestStatusRefreshSWR` **7/7**（新增 `test_force_refresh_does_not_wait_for_background_lock`、`test_force_refresh_runs_when_lock_free`、真实 HTTP `test_force_http_returns_stale_while_lock_busy`）
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard`：**21/21**
 - `viewer_contract_check.py --fixture`：**28/28**
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**
-- `test_comment_budget.py`：PASS 11 项
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
+- `tests/test_comment_budget.py`：PASS 11 项
 
 ## 边界
 

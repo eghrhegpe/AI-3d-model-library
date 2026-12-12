@@ -27,7 +27,7 @@
 
 ## 2. 单测与静态接线
 
-- `test_bind_contract.py`：4/4 OK（`FAIL_NO_BIND` 优先 / 无样本 OK / 0 误差 OK / 5% 边界两侧）。
+- `tests/test_bind_contract.py`：4/4 OK（`FAIL_NO_BIND` 优先 / 无样本 OK / 0 误差 OK / 5% 边界两侧）。
 - `tripo_stageb.py`：`import rig_audit`（142）、`import bind_contract`（152）、3 处 `raise RuntimeError`。
 - `bind_flow.py`：347 `import bind_contract`、355 写 `03_contract.json`。
 
@@ -42,4 +42,4 @@
 
 - 换资产（不同骨架/不同件名）后判据仍适用；
 - 判据阈值对不同体型是否合适（2 mm / 5% 只在本资产的 a2-a3 差距上校准过）；
-- `apply_align_card.py`、`weight_rebind.py` 独立入口仍无审计。
+- `apply_align_card.py`、`weight/weight_rebind.py` 独立入口仍无审计。

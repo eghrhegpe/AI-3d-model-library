@@ -9,7 +9,7 @@
 
 | 场景 | 拆前行为 | 为什么危险 |
 |---|---|---|
-| `AUTHORITY` 指向的脚本被删/改名（今天真实发生过：`bone_dump.py`、`arp_headless_patch.py`、`crop_turnaround.py` 被挪进 `legacy/`） | `collect()` 记 `exists=False`，`--check` 分支完全不看这个字段，rc 仍 0 | 「阈值口径没被复述」这个结论建立在**读不到任何阈值**之上——等于公证人没到场就盖章 |
+| `AUTHORITY` 指向的脚本被删/改名（今天真实发生过：`legacy/bone_dump.py`、`arp_headless_patch.py`、`crop_turnaround.py` 被挪进 `legacy/`） | `collect()` 记 `exists=False`，`--check` 分支完全不看这个字段，rc 仍 0 | 「阈值口径没被复述」这个结论建立在**读不到任何阈值**之上——等于公证人没到场就盖章 |
 | 判据脚本语法坏 | `_consts()` 里 `except SyntaxError: return {}` → 该工具一张常数都读不出 → 循环 `if not vals: continue` 跳过 | 脚本坏得越彻底，检查越「干净」：这是最坏的一种假绿 |
 
 这是 P4 的典型形态：不是异常被抛出，而是异常被吞掉之后**语义反转**。

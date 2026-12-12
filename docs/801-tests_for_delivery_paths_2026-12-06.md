@@ -19,7 +19,7 @@ docs/799 的优先级表里，`long_shell_chain`（P0）、`glb_export`（P2）�
 
 ## 二、两种「Blender 直跑件」测法的分界
 
-仓库原来的桩测法（`test_regression.py` 3836 附近）用 `runpy` + 临时目录 `bpy.py` 桩，
+仓库原来的桩测法（`tests/test_regression.py` 3836 附近）用 `runpy` + 临时目录 `bpy.py` 桩，
 因为那两份脚本**模块级直接执行**。这次发现分界很干脆：
 
 - **有 `if __name__ == "__main__"` + `main()`** → 直接 `importlib.import_module`，再打 `main()`，
@@ -34,7 +34,7 @@ docs/799 的优先级表里，`long_shell_chain`（P0）、`glb_export`（P2）�
 
 **① `archive` 的判定少了第 ⑤ 条：被 `test_*.py` 提及的件不能移。**
 
-上一轮归档 5 件时，`arp_headless_patch` 与 `crop_turnaround` 都被 `test_regression.py` 钉着
+上一轮归档 5 件时，`arp_headless_patch` 与 `crop_turnaround` 都被 `tests/test_regression.py` 钉着
 （`--json` 幂等、裁图保上行）。移进 `legacy/` 之后：
 
 - `test_regression` 直接 2 处红（`_src("crop_turnaround.py")` 读不到、`subprocess` 跑 `arp_headless_patch.py` 报 `ModuleNotFoundError: rigcheck_util`——因为 `sys.path[0]` 变成 `legacy/`，父目录模块断了）；

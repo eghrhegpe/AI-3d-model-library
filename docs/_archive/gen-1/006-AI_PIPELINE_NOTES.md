@@ -76,8 +76,8 @@ UP 主 _吃花椒的喵酱_，用 6.2 Astra 建 Claude 娘，30 轮迭代。方�
 
 | 视频里的痛点 | rigcheck 对应能力 |
 |---|---|
-| "静态通过 ≠ 动态不穿模"（UP 主文档里写了 164 次） | `probe_deform.py` 超线检测 + `anim_probe.py` 动作逐帧检测 |
-| 绑定/权重靠手感，反复失败 | `weight_audit.py`（硬分段/平滑）、`misbind_audit.py`（顶点离主导骨多远） |
+| "静态通过 ≠ 动态不穿模"（UP 主文档里写了 164 次） | `probe_deform.py` 超线检测 + `anim/anim_probe.py` 动作逐帧检测 |
+| 绑定/权重靠手感，反复失败 | `weight/weight_audit.py`（硬分段/平滑）、`misbind_audit.py`（顶点离主导骨多远） |
 | 不知道哪条边穿模、两端绑的什么骨 | `worst_edges.py` / `frame_worst.py` |
 | 不敢让人贴脸查穿模 | 敢挂在线预览 + 出 `asset.json` 可复现数字 |
 
@@ -108,8 +108,8 @@ skill 里每一步都写了**验收标准 + 踩坑记录**，不是一键生成�
 
 | forge 的薄弱处 | rigcheck 的强项 |
 |---|---|
-| 穿模靠**渲染灰模 + 人眼逐帧看**，无量化阈值 | `probe_deform.py` / `anim_probe.py` 出**毫米数**、超线姿态计数 |
-| 权重诊断靠经验描述（"动手臂把裙子扯走"） | `weight_audit.py` 硬分段/平滑、`misbind_audit.py` 顶点离主导骨距离 |
+| 穿模靠**渲染灰模 + 人眼逐帧看**，无量化阈值 | `probe_deform.py` / `anim/anim_probe.py` 出**毫米数**、超线姿态计数 |
+| 权重诊断靠经验描述（"动手臂把裙子扯走"） | `weight/weight_audit.py` 硬分段/平滑、`misbind_audit.py` 顶点离主导骨距离 |
 | 不知道具体哪条边、两端绑什么骨 | `worst_edges.py` / `frame_worst.py` 定位到边和骨 |
 | 靠 agent 读文档自我约束验收 | `deliver` 退出码 1 = BLOCKED，可当提交前钩子 |
 

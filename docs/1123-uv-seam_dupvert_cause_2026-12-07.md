@@ -54,7 +54,7 @@ body 原始 14,888 顶点，0.1mm 量化焊后 10,080，重复 4,808 个（32.3%
 
 ## 四、修法实测：先焊 0.1mm，再 pack
 
-新增 `_rigcheck/uv_weld_pack.py`（TOOL_REV=2）：按 `rigcheck_util.weld_key` 的 **round4 量化**建顶点 remap → `bmesh.ops.weld_verts(targetmap=...)` → `uv.pack_islands` → 导出。这修掉了本节首版用 `bmesh.remove_doubles(dist=0.0001)` 与 `1069` 焊口径不一致的问题：改口径后重跑 9 组，输出 OBJ 与旧距离焊**逐字节相同**，表中读数全部不变。9 组面数也全部不变（没有面被焊塌）。
+新增 `_rigcheck/uv/uv_weld_pack.py`（TOOL_REV=2）：按 `rigcheck_util.weld_key` 的 **round4 量化**建顶点 remap → `bmesh.ops.weld_verts(targetmap=...)` → `uv.pack_islands` → 导出。这修掉了本节首版用 `bmesh.remove_doubles(dist=0.0001)` 与 `1069` 焊口径不一致的问题：改口径后重跑 9 组，输出 OBJ 与旧距离焊**逐字节相同**，表中读数全部不变。9 组面数也全部不变（没有面被焊塌）。
 
 | 组 | 重复顶点% | pack 图块（未焊） | 焊后 pack 岛数 | 面积（未焊 pack → 焊后 pack） |
 |---|---:|---:|---:|---:|
@@ -103,7 +103,7 @@ body 原始 14,888 顶点，0.1mm 量化焊后 10,080，重复 4,808 个（32.3%
 
 ## 七、产物
 
-- 工具：`_rigcheck/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
+- 工具：`_rigcheck/uv/uv_weld_pack.py`（TOOL_REV=2，round4 焊）
 - 输出：`_rigcheck/.work/trials/t3_shells/fanai_私服_weld_packed/`（9 OBJ + `weld_pack_manifest.json`）
 - 图：`_rigcheck/reports/visual_proof/group_color_私服/uv_seam_body_3panel.png`
 - 对照：`_rigcheck/.work/trials/t3_shells/fanai_私服_packed/`（未焊版，902 岛）

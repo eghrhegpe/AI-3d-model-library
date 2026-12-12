@@ -1,6 +1,6 @@
 # 1104 · 截图基线落地：accept 冻结 / check 进闸（2026-12-07）
 
-> 一句话：截图链从「日记」变「回归」——`shot_base.py accept` 把一轮截图冻结成带 sha256 指纹的基线，`check` 先验基线没被手改、再走 `shot_track` 同一套判据，**疑漂 / 细缝 / 换帧 / 无主体 / 输入血缘变 / 新帧未入册 一律 rc=1**；同机两轮 0 差 PASS，注入 1px×59 竖缝 rc=1，1px 机位漂移 rc=1。
+> 一句话：截图链从「日记」变「回归」——`shot/shot_base.py accept` 把一轮截图冻结成带 sha256 指纹的基线，`check` 先验基线没被手改、再走 `shot_track` 同一套判据，**疑漂 / 细缝 / 换帧 / 无主体 / 输入血缘变 / 新帧未入册 一律 rc=1**；同机两轮 0 差 PASS，注入 1px×59 竖缝 rc=1，1px 机位漂移 rc=1。
 > 服役：现役
 > 来源：2026-12-07 用户「试试看」（1103 结论里的「基线治理才是社区强项」）
 > 状态：2026-12-07 落地；`test_shot_base` 19/19、`test_shot_diff` 43/43；两件资产 × 两引擎（Workbench/EEVEE）实跑 0 差
@@ -13,8 +13,8 @@
 ## 二、形态
 
 ```
-python3 _rigcheck/shot_base.py accept --shots <本次目录> --name <资产> [--force]
-python3 _rigcheck/shot_base.py check  --shots <本次目录> --name <资产> [--json]
+python3 _rigcheck/shot/shot_base.py accept --shots <本次目录> --name <资产> [--force]
+python3 _rigcheck/shot/shot_base.py check  --shots <本次目录> --name <资产> [--json]
 ```
 
 - 基线 = 冻结副本（PNG + `manifest.json`）+ `baseline.json`（逐帧 sha256、blend sha、冻结时间）→ 落工具仓 reports 下 shots_baseline 目录、按资产名分开；
@@ -70,8 +70,8 @@ python3 _rigcheck/shot_base.py check  --shots <本次目录> --name <资产> [--
 
 ```
 python3 _rigcheck/tests/test_shot_base.py
-python3 _rigcheck/shot_base.py accept --shots /tmp/e2e/a --name e2e_a --store /tmp/e2e/base
-python3 _rigcheck/shot_base.py check  --shots /tmp/e2e/b --name e2e_a --store /tmp/e2e/base   # rc=0
-python3 _rigcheck/shot_base.py check  --shots /tmp/e2e/c --name e2e_a --store /tmp/e2e/base   # rc=1 细缝
-python3 _rigcheck/shot_base.py check  --shots /tmp/e2e/d --name e2e_a --store /tmp/e2e/base   # rc=1 疑漂
+python3 _rigcheck/shot/shot_base.py accept --shots /tmp/e2e/a --name e2e_a --store /tmp/e2e/base
+python3 _rigcheck/shot/shot_base.py check  --shots /tmp/e2e/b --name e2e_a --store /tmp/e2e/base   # rc=0
+python3 _rigcheck/shot/shot_base.py check  --shots /tmp/e2e/c --name e2e_a --store /tmp/e2e/base   # rc=1 细缝
+python3 _rigcheck/shot/shot_base.py check  --shots /tmp/e2e/d --name e2e_a --store /tmp/e2e/base   # rc=1 疑漂
 ```

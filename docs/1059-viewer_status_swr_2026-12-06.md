@@ -39,7 +39,7 @@
   - 7s 后同页“后台刷新中”消失，资产表已更新。
 - 回归：`TestStatusRefreshSWR` **4/4**（过期判定、8 并发只刷一次、失败冷却、前端轮询源码守卫）。
 - `viewer_contract_check.py --fixture`：**28/28**。
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
 
 ## 边界
 

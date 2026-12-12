@@ -7,7 +7,7 @@
 
 ## 一、怎么发现的
 
-丛雨私服（`congyu_sym_animated.glb`，1 件 / 1 材质）的拆分门禁是 5 条红（G1/G2/G3/G6/G4 全挂，其中 G2/G4/G6 是 G1 的连带）。用 `part_split.py` 拆成 48 件后，G1/G2/G3/G6 **全过**，只剩 G4：
+丛雨私服（`congyu_sym_animated.glb`，1 件 / 1 材质）的拆分门禁是 5 条红（G1/G2/G3/G6/G4 全挂，其中 G2/G4/G6 是 G1 的连带）。用 `part/part_split.py` 拆成 48 件后，G1/G2/G3/G6 **全过**，只剩 G4：
 
 ```
 件数=48  UV重叠=0  最大件顶点=21%  最大件面数=22%
@@ -53,7 +53,7 @@
 | 丛雨拆 48 件（画眼） | `SPLIT_PASS` + G4 WARN（exit 0） |
 | 同件 + 两张空卡片 | `SPLIT_FAIL` + G4 ERROR「眼部件是空壳」（exit 1） |
 | 丛雨整模 GLB（1 件） | `SPLIT_FAIL`，G1 唯一独立失因，G4 INFO(cause G1) |
-| `test_split_gate.py` | 16/16（新增画眼 WARN、空壳拦截、单侧三例） |
+| `tests/test_split_gate.py` | 16/16（新增画眼 WARN、空壳拦截、单侧三例） |
 
 ## 五、边界与下一步
 

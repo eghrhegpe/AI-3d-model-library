@@ -78,12 +78,12 @@ heat 的价值在于件边界不规整时自动找到合理归属。选型看拆
 ### 三条登记动作
 
 1. **多变体全部保留 + 全部出数**：4 个变体进 `obj原始模型/v1..v4`，逐版跑
-   `python _rigcheck\part_peek.py x.obj`，两两 `--compare a.obj b.obj` 出 Δ 表，落该资产 `.work/variants/`。
+   `python _rigcheck\part/part_peek.py x.obj`，两两 `--compare a.obj b.obj` 出 Δ 表，落该资产 `.work/variants/`。
    目的：把「组间差异」固化成机读数据，不是赌单版。
    **缺件检测唯一出路也在这**（2026-11-29 合成案例轰炸实证，`603` 战报节）：part_peek 单模型
    结构性测不出「缺件」（该存在的顶点不存在 = 没东西可检），但**变体间件清单 diff 能**——
    缺脚版件数 18 vs 健康版 20、脚区（y_band<0.1）件数 2→0，一比就现形。
-   **配套可视化**：`blender -b --factory-startup -P _rigcheck\part_color.py -- --in x.obj --outdir <绝对路径> --tag vN`
+   **配套可视化**：`blender -b --factory-startup -P _rigcheck\part/part_color.py -- --in x.obj --outdir <绝对路径> --tag vN`
    ——焊后按连通块逐件纯色渲染，件切分/件形态/可疑件一眼可读（seam_slip 的 mm 数字变图：
    摆姿时某件颜色缝张开 = 跨件错位现形，且知道是哪件）。
 2. **登记区分两种变体**（判据不同，别混）：
@@ -94,7 +94,7 @@ heat 的价值在于件边界不规整时自动找到合理归属。选型看拆
 3. **局部重绘件单独登记**：任何送回生成端重建的单件，记「从哪版哪件来的 / 重建后件清单与拓扑变化」，
    与原 4 版对得上账——否则重绘件脱节，又浪费重绘预算。
 
-### part_peek.py（逐件体检工具，本节配套）
+### part/part_peek.py（逐件体检工具，本节配套）
 
 焊 0.1mm 后按连通块逐件体检（= Blender「先焊 → `L` 选连块 → `P`→By Loose Parts」的纯 Python 版，
 与 obj_peek 同口径，不开 Blender）。逐件读：顶点/面/边界边/非流形/绕向 + **高度带定位**（Y-up 归一化认头/胸/腿）
@@ -122,7 +122,7 @@ N 材质 ≈ N draw call。>50 材质 ⚠️ 严重碎片化（tripo p2 小春 1
 - 白模管线判断：`603`（缺件/缺顶点回生成端）、`405`（本地洗白 = 丢 UV，洗白件只做质检）、`116`（权威源全链）；**UV 补法认 skill 的 `s4a-smart-uv`**（网页 Smart UV → Save → 导出 → 读数）
 - 四边面/三角面对照：`139-route_uv_compare_glb_uv_peek`、`700`（拆分无损比对）
 - 绑定分路依据：`117`（103 件 heat 全链 + 跨件错位 0.0）、`200`（DeepSeek 娘反例）、`601`（heat 处方）
-- 变体登记工具：`_rigcheck/part_peek.py`（逐件体检数字）、`_rigcheck/obj_diff.py`（拓扑级 Δ 表）、`_rigcheck/part_color.py`（逐件纯色可视化，件切分/跨件错位一眼看）
+- 变体登记工具：`_rigcheck/part/part_peek.py`（逐件体检数字）、`_rigcheck/obj_diff.py`（拓扑级 Δ 表）、`_rigcheck/part/part_color.py`（逐件纯色可视化，件切分/跨件错位一眼看）
 - 多变体浪费案：芳乃/芦花 v1–v4 各只挑 v2 走人（`400`/`600`），组间比较当时只做了焊接健康一维。
   **2026-11-29 补做件切分可视化**：芳乃 v1–v4 part_color 渲染（41/46/56/52 件）——v1 腿最整（一片）、
   v3 腿最碎（脚踝分块）、v2/v4 居中；袖子与眼件在四版都是独立件（跨版本一致的结构特征）。

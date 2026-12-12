@@ -42,17 +42,17 @@
 | 级 | 发现 | 证据 |
 |---|---|---|
 | P1 | `worst_edges.py` **绕开 riglib**：`next()` 自挑骨架/网格、不中和双重形变、阈值硬编码 9mm（真 gate = 身高×0.9%，1.6m 角色 ≈14.4mm，旧 9mm 连量级都不对）、只量单个 >1000 顶点网格。仍被 `run.py audit` 调用 = 活跃工具，口径偏差污染审计数字 | `worst_edges.py:25-26,68,76` vs `probe_deform.py:271-294`、`riglib.py:13-36` |
-| P1 | `anim_rot_probe.py` 裸挂 `animation_data.action = act` 不绑 slot（Blender 4.4+ 分 slot，`riglib.bind_action` 注释明言裸挂 = 「换了动作、画面没换」）+ 自挑骨架（Metarig 过滤）+ 模块级执行无 `main()`；它是 `attribute_deform` 的数据源，错会传导 | `anim_rot_probe.py:16-17,36-39`、`riglib.py:123-130`、`attribute_deform.py:10` |
-| P2 | `edge_lengths`/`clear_pose` 在 riglib 与 probe_deform 各一份（riglib docstring 自述「5 处已收敛」但 probe_deform 留逐字副本），`defect_export` 系从 probe_deform import——单一样板二次分流。**已收口（2026-12-01 B9+B10）**：顶点采样/`edge_lengths`/`clear_pose` 三者唯一实现落 riglib，两份 exporter 不再经 probe_deform 转用；`clear_pose` 的**默认值保留**（合成姿态探针要靠它），改的是存盘方一律显式 `keep_mode=True`，并由 toollint 规则 8 硬检 | `riglib.py:91-99,54`；`probe_deform.py:170-172,94-97`；`defect_export.py:38`、`anim_defect_export.py:37` |
-| P2 | 「NLA 按 track 名静音 + 挂动作」~20 行在 anim_probe/bone_dump/anim_rot_probe 三处逐字复写（track 名不存对象的教训曾致全静音假 0.00mm，任何口径改动要三处同步） | `anim_probe.py:64-86`；`bone_dump.py:84-101`；`anim_rot_probe.py:28-40` |
-| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb_gate.py:50`；`probe_deform.py:187`、`anim_probe.py:108`、`worst_edges.py:65`、`defect_export.py:219`、`anim_defect_export.py:169`、`frame_worst.py:50` |
+| P1 | `anim/anim_rot_probe.py` 裸挂 `animation_data.action = act` 不绑 slot（Blender 4.4+ 分 slot，`riglib.bind_action` 注释明言裸挂 = 「换了动作、画面没换」）+ 自挑骨架（Metarig 过滤）+ 模块级执行无 `main()`；它是 `attribute_deform` 的数据源，错会传导 | `anim/anim_rot_probe.py:16-17,36-39`、`riglib.py:123-130`、`attribute_deform.py:10` |
+| P2 | `edge_lengths`/`clear_pose` 在 riglib 与 probe_deform 各一份（riglib docstring 自述「5 处已收敛」但 probe_deform 留逐字副本），`defect_export` 系从 probe_deform import——单一样板二次分流。**已收口（2026-12-01 B9+B10）**：顶点采样/`edge_lengths`/`clear_pose` 三者唯一实现落 riglib，两份 exporter 不再经 probe_deform 转用；`clear_pose` 的**默认值保留**（合成姿态探针要靠它），改的是存盘方一律显式 `keep_mode=True`，并由 toollint 规则 8 硬检 | `riglib.py:91-99,54`；`probe_deform.py:170-172,94-97`；`defect_export.py:38`、`anim/anim_defect_export.py:37` |
+| P2 | 「NLA 按 track 名静音 + 挂动作」~20 行在 anim_probe/bone_dump/anim_rot_probe 三处逐字复写（track 名不存对象的教训曾致全静音假 0.00mm，任何口径改动要三处同步） | `anim/anim_probe.py:64-86`；`legacy/bone_dump.py:84-101`；`anim/anim_rot_probe.py:28-40` |
+| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb_gate.py:50`；`probe_deform.py:187`、`anim/anim_probe.py:108`、`worst_edges.py:65`、`defect_export.py:219`、`anim/anim_defect_export.py:169`、`frame_worst.py:50` |
 
 ### 片④ 台账文档链
 
 | 级 | 发现 | 证据 |
 |---|---|---|
 | P1 | `manifest.py` 重跑**只保全 refs/known_limits，不保全 checks**：`doc` 每次全新重建，checks 仅从本次传入的 flag 组装——AGENTS 推荐的事后「`--gate` 单独固化」若只传一个 flag，其余探测段**静默消失**且无必需字段护栏、`status_scan` 不红。known_limits 坑已由 `merge_limits` 修好，checks 没有同等级守卫 | `manifest.py:210-216,237,275,282,326` |
-| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv_peek.py:24,116`；`flowcheck.py:48,57`；`glb_uv_peek.py:36` |
+| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv/uv_peek.py:24,116`；`flowcheck.py:48,57`；`glb_uv_peek.py:36` |
 | P2 | 锐评台账写入非原子 + 读-改-写竞态：`save()` 整体覆写无 tmp+rename 无锁，`add_round/add_finding` 全走 load→改→save；doctor 校验与并发 `--add-finding` 交叉可写坏 JSON（唯一存放处 + 机器强制的定位撑不住） | `critique_log.py:138-141,356,408` |
 | P3 | 台账写路径弱于查路径：`add_finding` 不验证据存在性（只对「已复核」强制非空），非法条目可入库、只等下次 `check` 才红——违背 R8-F4「枚举校验在写之前」 | `critique_log.py:237-240,381-382` |
 | P3 | 工具计数「`_` 开头=临时」切分在 docgen 与 toollint 各写一遍、016 计数块与 toollint 清单无交叉校验；docs↔脚本引用由 docs_lint 与 toollint 双向扫——同一契约三个扫描器，改口径要同步三处 | `docgen.py:166-167`；`toollint.py:56,118`；`docs_lint.py:22,97` |

@@ -100,6 +100,6 @@ rev3 判法：
 
 读数：`status` 11.1s → 8.3s（上一轮子树缓存）→ **5.4s**；`brief --asset` 2.4s → 0.95s；`brief` 无参 0.41s → 0.38s。输出逐字未变（真树 12 件 × `.obj/.blend/.glb` 发现结果逐文件对比 0 差异；`status`/`brief` 三条路径输出 diff 为空；`test_variant_scan` 8/8 守脏结构口径）。
 
-守护改成两条红例：`scan_tree` 不清 `_WALK` → FAIL；三次发现调用走盘次数 ≠ 1 → FAIL。顺带修掉 `test_status_split.py` 结尾 `PASS 12 项` 是手写的死数字（实算后为 19 项）。
+守护改成两条红例：`scan_tree` 不清 `_WALK` → FAIL；三次发现调用走盘次数 ≠ 1 → FAIL。顺带修掉 `tests/test_status_split.py` 结尾 `PASS 12 项` 是手写的死数字（实算后为 19 项）。
 
 **修订（同日）**：首版把「走完再按路径分类」写成了两份规则——剪枝一处、归属一处，且服装层身份靠「同后缀文件出现在哪些子目录」反推。服装层里只有 `参考图`、`生成源` 为空时反推落空，层根散件被当普通目录收进来（旧实现 `[]` / 首版 `['服装甲/散件.obj']`）。改成**边走边定组**：进入视野即归属，`_WALK` 存 `{后缀: [(组, 路径)]}`，`_mesh_files` / `_mesh_files_by_outfit` 退化为同一趟结果的两个视角；判据抽成 `_is_outfit_names`，`_is_outfit_dir` 共用。`test_variant_scan` 加 case I（空生成源服装层，期望 0），判据失效时实测 0→1 变红。

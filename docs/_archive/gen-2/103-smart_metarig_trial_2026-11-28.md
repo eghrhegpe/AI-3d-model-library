@@ -143,7 +143,7 @@ python -I _rigcheck\fix_joints_sym.py <asset>\joints.json --obj <mesh.obj> --fix
 **腿 x 偏**：芦花 knee/ankle x镜像和 7~9cm 是 mesh 腿轻微不居中（腿 z 已对称、非崩），不属臂修范围，
 工具不碰——真要治走分件或改权重（丛雨死路表：改权重无效）。
 
-**踩坑**：小春脸朝 ±X（芳乃 ±Y），渲染用 `anim_render.py --axis X`；`--face` 的正/背要配合轴选。
+**踩坑**：小春脸朝 ±X（芳乃 ±Y），渲染用 `anim/anim_render.py --axis X`；`--face` 的正/背要配合轴选。
 tripo_stageb.py 原硬编码找 `Metarig`，已改为自动识别 ARMATURE 对象。
 
 ### 四件 OBJ 帧朝向实测（2026-11-29，证明"不能硬编码左右轴"）
@@ -168,12 +168,12 @@ tripo_stageb.py 原硬编码找 `Metarig`，已改为自动识别 ARMATURE 对�
 
 **解法**：三探针 + 幅度折算（已工具化 `_rigcheck/`）：
 1. `glb_probe.py --poses`：rest ±45° 单骨形变 → 绑定固有容忍度
-2. `anim_rot_probe.py`：动作里每骨实际峰值旋转角 → 动作幅度
+2. `anim/anim_rot_probe.py`：动作里每骨实际峰值旋转角 → 动作幅度
 3. `attribute_deform.py`：折算 rest 崩 × 动作摆幅/45 → 折算估计，超 gate 才是真问题
 
 ```powershell
 # 量动作旋转幅度（输出 {bone:{action:deg}}）
-blender -b <blend> -P _rigcheck\anim_rot_probe.py -- <out_rot.json>
+blender -b <blend> -P _rigcheck\anim/anim_rot_probe.py -- <out_rot.json>
 # 归因分析（带折算）
 python -I _rigcheck\attribute_deform.py <glb_probe.json> --rot <out_rot.json> --top 8
 ```

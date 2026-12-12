@@ -66,7 +66,7 @@ python _rigcheck/run.py skillnum --strict # 有残留 rc=1（1=有违规 / 2=没
 
 当前：**0 处残留**。
 
-测试 `test_skillnum.py` 3 项，其中一项专门验「写一句 `S3 绑骨` 必须被检出」——不做这个，检查器可能只是个恒空壳。
+测试 `tests/test_skillnum.py` 3 项，其中一项专门验「写一句 `S3 绑骨` 必须被检出」——不做这个，检查器可能只是个恒空壳。
 
 ## 四、没改的：账里的 `stage` 字段
 

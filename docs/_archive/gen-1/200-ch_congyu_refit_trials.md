@@ -6,7 +6,7 @@
 > 状态：11-27
 
 基线：`congyu_animated.blend`，h=1.000m，gate=9.0mm。
-度量：`anim_probe.py`，Idle 1–100 / Wave 1–75，step 4。
+度量：`anim/anim_probe.py`，Idle 1–100 / Wave 1–75，step 4。
 
 | 方案 | Idle 峰值 | Wave 峰值 | over_gate(Idle/Wave) | 结论 |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@
 - `congyu_animated-v4.blend`：v3 + 5,502 个交界顶点的 α=0.4 过渡带，文件未保留
 - 探针：`_rigcheck/reports/ch_congyu_v3_anim.json`（已出库）、`_rigcheck/reports/ch_congyu_v4_anim.json`（机读读数已按 docs/219 出库，文件已删；下表数字即已转述快照，复现需重跑）
 - 明细：`_rigcheck/reports/ch_congyu_islands_bones.json`（已出库；骨链与根骨）、`_rigcheck/reports/ch_congyu_v4_fixw.json`（已出库；改了哪些骨各多少点）（机读读数已按 docs/219 出库，文件已删；结论按已转述读）
-- 复现命令：`blender -b x.blend --python add_island_bones.py -- --out y.blend --segments 4`；再 `--python fix_weights.py -- --out z.blend --alpha 0.4`；然后 `--python anim_probe.py -- --out r.json --step 4`
+- 复现命令：`blender -b x.blend --python add_island_bones.py -- --out y.blend --segments 4`；再 `--python fix_weights.py -- --out z.blend --alpha 0.4`；然后 `--python anim/anim_probe.py -- --out r.json --step 4`
 
 ## 已试：放开 TORSO↔ARM 过渡带（v5，2026-11-27）
 

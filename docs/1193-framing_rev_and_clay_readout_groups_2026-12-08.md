@@ -28,7 +28,7 @@ ORTHO_MARGIN = 1.15        # 正交框 = 最大跨度 × 该系数 → 画高 �
 - 旧图一律算 `v1-ortho-1.15`（未重渲，legacy）；
 - 换 margin、改正交/透视、改画布比例 = 新 rev。改参数必须同时改这个文件，否则读数会静默混口径。
 
-顺带：`toollint` 在本轮抓到 `shot_turnaround.py:334 读到从未绑定的名字 framing_rev`——import 漏了。这是语法检查看不见、跑到才炸的那类，已补 `import framing_rev`。
+顺带：`toollint` 在本轮抓到 `shot/shot_turnaround.py:334 读到从未绑定的名字 framing_rev`——import 漏了。这是语法检查看不见、跑到才炸的那类，已补 `import framing_rev`。
 
 ## 三、读数分组 + 列注释
 
@@ -72,6 +72,6 @@ silhouette.components: 测「剪影像图有几个分离块」，
 | `framing_rev` 单源 + stamp/sidecar 写入 | 已完成（~~渲染端未实跑，无 Blender~~ 12-09 已本地实跑：shots 13.1s、4 视图、selfcheck PASS） |
 | `clayqa` 分组 + `columns` 注释 + `fill_height_pct` | 已完成 |
 | 剪影图导出 `--write-silhouette` | 已完成（灰模派生） |
-| `test_clayqa.py` 3 项（画高 86.9%、对称 IoU=1.0、列注释齐） | 通过 |
+| `tests/test_clayqa.py` 3 项（画高 86.9%、对称 IoU=1.0、列注释齐） | 通过 |
 | docs/016 收编 clayqa（589 覆盖 589） | 已完成 |
 | 校准基准件筛选 | 未做（先找到对称件再谈阈值） |

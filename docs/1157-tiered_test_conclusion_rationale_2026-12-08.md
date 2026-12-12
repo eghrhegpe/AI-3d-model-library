@@ -177,13 +177,13 @@ W2 的价值在于把“可测”和“不可测”分开：能测的 13 条全�
 
 | 落点 | 改动 | 验证 |
 |---|---|---|
-| `_rigcheck/verdict_map.py` | 六档归一：contract / view / gate / suite / W0 五类来源；`validate_scope()` 缺字段直接 ValueError；`make_conclusion()` 输出 `qa_verdict + scope + positive` | `test_verdict_map.py` 47 项通过 |
+| `_rigcheck/verdict_map.py` | 六档归一：contract / view / gate / suite / W0 五类来源；`validate_scope()` 缺字段直接 ValueError；`make_conclusion()` 输出 `qa_verdict + scope + positive` | `tests/test_verdict_map.py` 47 项通过 |
 | `_rigcheck/postbind_suite.py` | `suite.json` 增顶层 `qa_verdict`、`scope`、`scope_issues`；`suite.md` 增“QA 结论”和 Scope 行；`--scope-strict` 只拦 `ERROR_INVALID_SCOPE` | `--quick` 实跑 `ver3h`：scope sha 写入、issues 为空；contract CRASH 映射为 `input_error` |
-| `_rigcheck/view_selfcheck.py` | 报告 JSON 增 `qa_verdict`（含空前景 `input_error` 路径） | `test_view_selfcheck.py` 73/73 通过 |
+| `_rigcheck/view_selfcheck.py` | 报告 JSON 增 `qa_verdict`（含空前景 `input_error` 路径） | `tests/test_view_selfcheck.py` 73/73 通过 |
 | `_rigcheck/asset_contract.py` | 契约 JSON 增 `qa_verdict`（`blocking/warning/report_only` 映射） | Blender 实跑 `healthy_mat_rough.blend` → `pass` |
 | `_rigcheck/split_contract.py` | 拆件出口 JSON 增 `qa_verdict`（`critical/warn/report_only` 映射） | `py_compile` + 映射函数 tests 覆盖 |
 | `_rigcheck/bind_flow.py` | 增 `_shadow_qa()` + `[影子拦截] old_rc=… qa=… → 新策略 rc=…`；增 `_flow_rc()` 环境开关（默认关=原 rc，`RIGCHECK_STRICT_VERDICT=1` 才走 projected）；所有 `main()` 出口统一走 `_flow_exit()`；`manifest.json` 增 `scope` / `scope_issues` | Blender 实跑：off=`4` / on=`1`；缺失/空 blend → `2`；静态检查 `main()` 无裸 `return 0/1/2/rc` |
-| `verdict_map.py` 的影子/过渡 API | `projected_rc()`、`shadow_line()`、`strict_verdict_enabled()`；`scope_issues()` 返回 `WARN_MISSING_SCOPE` / `ERROR_INVALID_SCOPE`，不阻断 | `test_verdict_map.py` 47/47 通过 |
+| `verdict_map.py` 的影子/过渡 API | `projected_rc()`、`shadow_line()`、`strict_verdict_enabled()`；`scope_issues()` 返回 `WARN_MISSING_SCOPE` / `ERROR_INVALID_SCOPE`，不阻断 | `tests/test_verdict_map.py` 47/47 通过 |
 
 **尚未做，留给下一批**：
 
@@ -206,7 +206,7 @@ W2 的价值在于把“可测”和“不可测”分开：能测的 13 条全�
 
 `ver3h/02_reheat.blend` 补出了真实 `pass` 与 `untested`：带 `--rigid 'arm_L_02=DEF-upper_arm.L,arm_R_02=DEF-upper_arm.R,head_01=DEF-spine.006' --clav 1` 且出图时 `qa=pass → rc=0`；同一命令加 `--no-views` 时 `qa=untested → rc=0`。两组都在 `RIGCHECK_STRICT_VERDICT=1` 下实跑。
 
-**变更边界**：本轮新增的 `verdict_map.py` / `test_verdict_map.py` 没有进入 `toollint` 的新增红点；全仓仍 FAIL 的项（`test_*.py` 的 `__main__` 失败码、未收编根级脚本、reports 根级散件等）归并行会话 owner，不在本文件与本次 PR 的处理范围。SLO 时间线按原表维持，不因本轮文档/字段改动顺延。
+**变更边界**：本轮新增的 `verdict_map.py` / `tests/test_verdict_map.py` 没有进入 `toollint` 的新增红点；全仓仍 FAIL 的项（`test_*.py` 的 `__main__` 失败码、未收编根级脚本、reports 根级散件等）归并行会话 owner，不在本文件与本次 PR 的处理范围。SLO 时间线按原表维持，不因本轮文档/字段改动顺延。
 
 
 ## 十一、CI 接入：缓存与默认工具

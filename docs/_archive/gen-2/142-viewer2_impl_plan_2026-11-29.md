@@ -15,16 +15,16 @@
 
 **① 布局**：Tripo/Meshy/混元三家参考工作台全部是「打开即单资产」——窄左 rail（阶段轴）+ 中央画布恒在 + 右栏缩略网格（全库唯一合法残留位）+ 底栏命令条。`variants/` 下 A/B/C 三份草稿均为「全库台账优先」时代产物，不作主方案，C 的画布恒在/Ctrl+K 留作日后沉浸模式基底。变体切换交互照抄 Meshy「我的生成」缩略点选 + Tripo「生成数量 1/2/4」徽章。「无 UV」正确呈现参考 = Tripo UV 页的**黄条引导**（说明+下一步链接），非红灯。
 
-**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
+**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `tests/test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
 
 **③ 供给（最扎手）**：
 
 | 读数 | 工具 | 盘上现状 |
 |---|---|---|
-| 逐件体检 | `part_peek.py`（有 `--json` 旗） | **0 份 JSON**，从未跑过落盘 |
+| 逐件体检 | `part/part_peek.py`（有 `--json` 旗） | **0 份 JSON**，从未跑过落盘 |
 | 两版 Δ | `obj_diff.py`（run.py `objdiff`，纯文本无 JSON） | **0 份** |
-| UV 读数 | `glb_uv_peek.py`/`uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
-| 逐件渲染 | `part_color.py`（PNG×13 原在 `reports/honami_parts/`、`koharu_tripo_parts/`，均已出库，按 docs/219） | 有图**无 meta JSON** |
+| UV 读数 | `glb_uv_peek.py`/`uv/uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
+| 逐件渲染 | `part/part_color.py`（PNG×13 原在 `reports/honami_parts/`、`koharu_tripo_parts/`，均已出库，按 docs/219） | 有图**无 meta JSON** |
 | 阶段链 | `status.json`（12 资产，含 pointer/files/versions） | **`refs` 恒 null**（`status_scan.py` 全文不读 refs——一行缺口）；白模目录只有计数 `obj_count` 无路径 |
 | 变体登记 | `119` §五规范 | **零资产执行**；芳乃 4 版平铺 `obj智能拓扑模型（tripo3d-p2）/`，非规范目录 |
 
@@ -59,9 +59,9 @@
 |---|---|---|---|
 | E1a | `rec["refs"] = (data or {}).get("refs")` 一行，status.json 带出 refs | `status_scan.py`（scan_asset 读 asset.json 后） | 1 行 |
 | E1b | 白模目录路径登记：`_has_mesh_dirs` 结果记 `rec["model_dirs"]=[{dir,objs[]}]` | `status_scan.py` ~L272-278 | ~5 行 |
-| E1c | `glb_uv_peek.py`/`uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
+| E1c | `glb_uv_peek.py`/`uv/uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
 | E1d | `obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `obj_diff.py`+`run.py` | ~15 行 |
-| E1e | `part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
+| E1e | `part/part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
 | E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S4a 网页 Smart UV（Save 后导出，skill `s4a-smart-uv`） | ~L55-67 | ~8 行 |
 
 **验收**：`python _rigcheck/tests/test_regression.py -v`（13/13）+ 单文件冒烟（各脚本 `--json` 出一条可读 JSON）+ `run.py status` 重跑后 status.json 出现 refs/model_dirs。
@@ -138,7 +138,7 @@
 - [x] **E1 供给补丁**（2026-11-30，工具仓 `51d0ca7`）：六处全落。实测——py_compile ×7、test_regression 13/13、芳乃 v1 零UV OBJ `uv_peek --json` 出中性判词 JSON、v1↔v2 `objdiff --json` 12 指标、`fangnai_sym_animated.glb` 岛级密度 JSON（4295 岛+worst5 世界坐标）、intake 零UV 件报「0 风险 + · 白模形态正常」；`run.py status` 重跑后 **refs 非 null 8/12 资产、model_dirs 非空 11/12**。
   - 插曲①：docslint 拦住 142 里对未建脚本 `new_asset.py` 的路径式引用（lint 按设计工作，措辞改裸名，E6 建文件后自然解禁）。
   - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照（该快照按 `docs/219` 已清理，料不进库）+ `reports/_verify.py`，非本线产物，特此留痕）。
-  - 遗留小项：`part_color.py:3` docstring 反斜杠转义 SyntaxWarning（旧病，与本次无关，E6 时顺手修）。
+  - 遗留小项：`part/part_color.py:3` docstring 反斜杠转义 SyntaxWarning（旧病，与本次无关，E6 时顺手修）。
 - [x] **E2 批量登记**（2026-11-30，工具仓 `9179474`）：`variant_scan.py` 全树首跑 parts=26/diffs=31/uv=7，12 资产无 error；幂等验证（芳乃二次跑 skip=12）。落盘契约 `reports/part|uv/<资产>/` 已生效。
 - [x] **E3 后端接线**（2026-11-30，工具仓 `5faf82e`）：`/api/partmap`（芳乃 5 变体全 registered、6 diffs、旧图无 meta 不关联）、`/api/uv`（4295 岛+worst5）、`/api/intake` 结构化（读时现算 risk_lines——历史 ⚠无UV 报告归 0、岛数超标真风险保留、asset 归属 3/13）。非法 dir 回 error 不 500；status/refimgs 回归无恙。踩坑记录：Windows 同端口多实例并存截胡请求（须 netstat 找全 PID 杀干净再测）；curl --data-urlencode 在 Git Bash 按 GBK 编码中文（改 urllib 直测）。
 - [x] **E6 出生权**（2026-11-30，工具仓 `f7f058b`）：`new_asset.py` 脚手架（138 槽位+服装层+124 占位名+说明.md S0 模板，不建 asset.json）+ `POST /api/new-asset`。实测：新建→status force 立见 pointer=S0→layout 0 硬违规→docslint 绿→删除还原；非法名/重复名回 400 透传拒因。

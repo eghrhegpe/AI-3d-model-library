@@ -2,7 +2,7 @@
 
 > 一句话：misbind_audit 的欧氏距离判据在 T-pose 结构性放行；换「转骨 20° 看谁真的动」后，丛雨 hand.L purity 仅 40.8%（1039 点主导骨是 thigh.L）、莲 100%
 > 服役：证据
-> 来源：本机实测（Blender 5.2.5 headless；`run.py weights` 四件读数落 `reports/weights/*.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/weight_probe.py` + `test_weight_probe.py` 32 项）
+> 来源：本机实测（Blender 5.2.5 headless；`run.py weights` 四件读数落 `reports/weights/*.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/weight/weight_probe.py` + `tests/test_weight_probe.py` 32 项）
 > 状态：现役
 > 2026-12-05
 
@@ -43,7 +43,7 @@
 
 **驱动骨必须按候选表试**：`{chain}_fk.{side}` → `{chain}_{side}` → `DEF-{chain}.{side}`。
 `DEF-*` 被 Copy Transforms 覆盖，直接转它得到 **0 位移**——第一版就踩了这个坑，把
-「没驱动」误判成「没权重」。这条已写进 `test_weight_probe.py` 的源码守卫。
+「没驱动」误判成「没权重」。这条已写进 `tests/test_weight_probe.py` 的源码守卫。
 
 ## 三、四件实测（`walk_cycle_v2` 所在 blend，`--chain hand,leg`）
 

@@ -53,7 +53,7 @@ arXiv 2608.11272（*A Geodesic Cut-Cell Prior for Neural Skinning*）：
 多轮检索（skinning quality / amplitude-weighted / motion-weighted / pose-space coverage / per-joint rotation 各类组合）**未见「rest 形变按动作幅度折算」的同类工作**。
 
 但注意这不等于我们领先。更可能是：**这一步没必要**。理由是我们自己就有真值通道——
-`anim_probe.py` / `glb_probe.py --poses` 已经在动作上逐帧量形变。既然动作在手上，
+`anim/anim_probe.py` / `glb_probe.py --poses` 已经在动作上逐帧量形变。既然动作在手上，
 **逐帧取「每边跨帧最坏增量」就是真值**，折算只是它的廉价近似（小角度线性外推，>120° 误差显著）。
 
 → 折算的正确定位：**没有动作序列时的外推工具**（只有 rest、想知道某骨能撑多大角度），**不是判据**。

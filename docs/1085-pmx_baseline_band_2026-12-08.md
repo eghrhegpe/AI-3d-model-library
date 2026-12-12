@@ -2,7 +2,7 @@
 
 > 一句话：20 件 PMX 同口径复测：20/20 判 FAIL 但 p99 超线率中位 0%——商用成品的「好」不在裸蒙皮；自家 e/ktri 约为 PMX 的 10 倍，差距在软过渡权重分布
 > 服役：证据
-> 来源：本机实跑（Blender 5.2.3 + mmd_tools 4.5.13；样本种子 42；`_rigcheck/pmx_band_run.py` + `pmx_band_summary.py`；读数 `reports/pmx_baseline_band/`）（该件已清理，本结论已转述，料不进库）
+> 来源：本机实跑（Blender 5.2.3 + mmd_tools 4.5.13；样本种子 42；`_rigcheck/pmx/pmx_band_run.py` + `pmx/pmx_band_summary.py`；读数 `reports/pmx_baseline_band/`）（该件已清理，本结论已转述，料不进库）
 > 状态：12-08 建；单轮 20 样本，未做参数搜索；§八追加主导骨归属审计——**§七「权重摊错骨」被修正**：差距在语义关节形变质量（命名姿态 FAIL 率 72% vs 6.1%，公共阈值下 24–32% vs 1.2%），不在顶点误挂；§九追加关节交接带探针——**证伪「交接带宽度」判据**（骨密度打碎过渡，PMX 299 骨 vs 自家 73），主判据仍是 §8.2 FAIL 率
 
 ## 一、为什么跑
@@ -12,7 +12,7 @@
 ## 二、口径
 
 - **样本**：`D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件 PMX 中 184 件可读（`docs/001` 普查），剔除道具/控制器（bones<60 或 verts<3000），`random.Random(42)` 抽 20。中位 54,273 面 / 299 骨 / 39.5 表情 / BDEF1 37.7%（明细 `pmx_baseline_band/sample_20.json`）。
-- **链路**：`pmx_roundtrip.py`（mmd_tools 导入 `scale=0.08` → GLB 导出；`-b` 下需 `addon_utils.enable('bl_ext.user_default.mmd_tools')`，且不能加 `--factory-startup`——`docs/001` 实测坑）→ `glb_probe.py --poses --deg 45`（`GLB_PROBE_REV=3`，与 `docs/2026-12-07-deepseek_skin_baseline` 同协议：单骨 ±45°×6 全骨 + 48 个命名复合姿态）。
+- **链路**：`pmx/pmx_roundtrip.py`（mmd_tools 导入 `scale=0.08` → GLB 导出；`-b` 下需 `addon_utils.enable('bl_ext.user_default.mmd_tools')`，且不能加 `--factory-startup`——`docs/001` 实测坑）→ `glb_probe.py --poses --deg 45`（`GLB_PROBE_REV=3`，与 `docs/2026-12-07-deepseek_skin_baseline` 同协议：单骨 ±45°×6 全骨 + 48 个命名复合姿态）。
 - **判据**：`gate = max(绝对毫米, 身高×0.9%)`；verdict = `p99>gate 或 max>2×gate`（`probe_deform` 2026-12-06c 口径）。
 - **边界（必读）**：PMX 的 IK / 付与 / SDEF / 刚体在 glTF 里不存在（`docs/001`），这条带量的是**往返后的 LBS 裸蒙皮**——它只能和自家件「裸蒙皮」那一层比，不能当作成品整体质量。
 
@@ -84,14 +84,14 @@
 ## 六、复现
 
 ```powershell
-python _rigcheck\pmx_band_run.py            # 20 样本全跑（断点续跑）
-python _rigcheck\pmx_band_run.py --ours     # 自家交付 GLB 同口径复测
-python _rigcheck\pmx_band_summary.py --write --md
+python _rigcheck\pmx/pmx_band_run.py            # 20 样本全跑（断点续跑）
+python _rigcheck\pmx/pmx_band_run.py --ours     # 自家交付 GLB 同口径复测
+python _rigcheck\pmx/pmx_band_summary.py --write --md
 ```
 
 ## 七、附：权重分布对照（BDEF1 等价）
 
-`weight_hist_probe.py` 直读交付 GLB 的 `WEIGHTS_0`，数每顶点非零影响数；PMX 侧取 `sample_20.json` 的 BDEF1 占比（单骨权重类型）。读数 `pmx_baseline_band/ours_weight_hist.json`。
+`weight/weight_hist_probe.py` 直读交付 GLB 的 `WEIGHTS_0`，数每顶点非零影响数；PMX 侧取 `sample_20.json` 的 BDEF1 占比（单骨权重类型）。读数 `pmx_baseline_band/ours_weight_hist.json`。
 
 | 资产 | 单影响占比 % | top 权重 ≥0.95 占比 % | 第二权重中位 |
 |---|---:|---:|---:|
@@ -112,7 +112,7 @@ python _rigcheck\pmx_band_summary.py --write --md
 
 ## 八、主导骨归属审计 + 核心语义姿态通道（12-08 追加）
 
-§七把「权重摊到错的骨上」指成 10× 差的主因。按 `docs/1067` 的 `owner_dist_probe` 口径把它定位到逐件后，判断被修正。读数：`pmx_baseline_band/ours_attr/`（owner/side/response 日志 + response.json）+ `band_summary.json` 的 `ours_owner` / `core_channel` 块（`pmx_band_summary.py` 固化，可复现）。
+§七把「权重摊到错的骨上」指成 10× 差的主因。按 `docs/1067` 的 `owner_dist_probe` 口径把它定位到逐件后，判断被修正。读数：`pmx_baseline_band/ours_attr/`（owner/side/response 日志 + response.json）+ `band_summary.json` 的 `ours_owner` / `core_channel` 块（`pmx/pmx_band_summary.py` 固化，可复现）。
 
 ### 8.1 逐件远挂 / 跨区（owner + response）
 
@@ -148,7 +148,7 @@ python _rigcheck\pmx_band_summary.py --write --md
 
 ## 九、关节交接带探针：骨密度打碎过渡的口径差异（12-09 追加）
 
-§8.3 把下一判据指到「关节过渡带权重曲线」。`joint_band_probe.py`（纯 Python 直读 GLB 权重，`weight_hist_probe` 解析同源）量肘/膝/髋/踝近远骨段间的权重交接带；`pmx_joint_band_summary.py` 聚成带分位。读数 `pmx_baseline_band/ours_attr/joint_band/`。
+§8.3 把下一判据指到「关节过渡带权重曲线」。`joint_band_probe.py`（纯 Python 直读 GLB 权重，`weight_hist_probe` 解析同源）量肘/膝/髋/踝近远骨段间的权重交接带；`pmx/pmx_joint_band_summary.py` 聚成带分位。读数 `pmx_baseline_band/ours_attr/joint_band/`。
 
 **先交代一个踩过的坑（已修）**：初版 elbow 骨族只配了 `右腕/右ひじ`，读出 PMX 交接带≈0、自家 >0，差点误判成「PMX 硬挂、软度在 SDEF 层」。两道交叉验证证伪：① 七海原始 PMX `pmx_peek` 权重类型 BDEF1 47.4% / 多骨 52.6%，SDEF 仅 0.7%——软度不在 SDEF；② 同一 GLB 逐顶点权重统计多骨 52.6%，与原件一致——GLB 解析没丢权重。真因是 **MMD 肘部过渡顶点实际挂在 `右腕捩*`（上臂扭转骨）上而非 `右ひじ`**，骨族漏配。补 `腕捩/腕捩\d` 进近段后双挂 0→323。**骨名正则不能猜，必须逐件 dump 骨名再定**（20/20 实测 MMD 命名：上臂=腕 前臂=ひじ 大腿=足 胫=ひざ）。
 

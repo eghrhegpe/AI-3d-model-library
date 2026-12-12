@@ -80,8 +80,8 @@ CDP 真实 Chrome，打开：
 - `TestViewerSwitchRaceGuard` **4/4**（新增 `switchData` 返回 true/false 与四入口检查）
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard + TestViewerWebGLContextUi`：**27/27**
 - `viewer_contract_check.py --fixture`：**28/28**
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**
-- `test_comment_budget.py`：PASS 11 项（注释 309 行 / 9508 字 / 编号 0）
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
+- `tests/test_comment_budget.py`：PASS 11 项（注释 309 行 / 9508 字 / 编号 0）
 
 ## 边界
 

@@ -53,7 +53,7 @@
 
 ## 四、测试
 
-`test_guard_cache.py` 5 例：HEAD 未变印判词、HEAD 已变印过期且不含旧判词、缓存无 `head` 字段时保持旧行为、子集跑不写缓存、全量跑写缓存。0.005s（subprocess 用 mock）。
+`tests/test_guard_cache.py` 5 例：HEAD 未变印判词、HEAD 已变印过期且不含旧判词、缓存无 `head` 字段时保持旧行为、子集跑不写缓存、全量跑写缓存。0.005s（subprocess 用 mock）。
 
 `git -C _rigcheck` 提交 `9dd2a77`。
 

@@ -34,7 +34,7 @@
   `慢 A 晚到不覆盖快 B（switchData 代次）` 为
   `data=/fake/fast verts=222 snap=/fake/fast`。
 - `viewer_contract_check.py --boot-only`：4/4 通过。
-- `test_viewer_nogl.py`：静态 17 项、端到端 3 项通过。
+- `tests/test_viewer_nogl.py`：静态 17 项、端到端 3 项通过。
 - `test_regression` 定向：`TestViewerContractFixture`、`TestViewerSwitchRaceGuard`、`TestViewerPayloadPerf` 共 11 条通过。
 - 新增源码守卫 `TestViewerSwitchRaceGuard.test_switch_data_commits_only_after_current_load`，防止退回「先写 DATA 再 await」的旧写法。
 

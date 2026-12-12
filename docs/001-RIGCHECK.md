@@ -107,7 +107,7 @@ python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视�
 合成形变（单骨 ±45° 会不会拉爆）、自带动作（文件自带的动画帧会不会拉爆）。
 前两条是布尔，后两条出毫米数。
 
-**第四条（自带动作）读法**（2026-11-29 定）：量 `anim_probe.py` 出的**逐边跨帧最坏增量**
+**第四条（自带动作）读法**（2026-11-29 定）：量 `anim/anim_probe.py` 出的**逐边跨帧最坏增量**
 （`edge_summary.worst_edge_mm` + `edges_over_gate`），不是只看某一帧峰值。
 每条边取它在整段动作里经历过的最坏拉伸/压缩，抓得住单帧读不到的累积形变；
 gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在动作维度的更严版，
@@ -215,7 +215,7 @@ gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在
   （这两个数字是修掉双重形变之后的；修之前 Idle 93 mm / Wave 973 mm，Idle 正好 2×。）
 
 结论：不用重绑，要修的是手骨/腿骨上那批头发顶点（改判给头骨或胸骨），改完动作应同时回落。
-可测：同一套 `anim_probe.py` 出前后对比。
+可测：同一套 `anim/anim_probe.py` 出前后对比。
 
 原始读数在 `_rigcheck/reports/*.json`，每个资产的结论在同目录 `asset.json`。
 
@@ -251,7 +251,7 @@ gate 同一条线（身高×0.9%）。这是「边长绝对增量」主指标在
    报告新增 `poses_blocked` / `blocked_bones` / `named_pose_blocked` 并打印 `BLOCKED_POSES`。
    **这类骨架只能量导出后的 GLB**（约束在导出时已烘焙成 FK），走 `glb_probe.py`。
    修完实测：能摆的 12 次 **12/12 全部超线**，autorig 那版并不更好。评测细节见 `../100-AUTORIG_TRIALS.md`。
-8. **NLA track 用 `is` 比较，会把所有动作静音成「假干净」。** `anim_probe.py` 想「只留当前动作那条 track、其余静音」，
+8. **NLA track 用 `is` 比较，会把所有动作静音成「假干净」。** `anim/anim_probe.py` 想「只留当前动作那条 track、其余静音」，
    写成 `t is nla_map[act.name]`。但 bpy 集合每次遍历都新建 Python wrapper，同一个底层 track 两次取出的对象 `is` 不相等 →
    这个判断对**每条 track 都成立**，于是全部静音、动作根本不驱动，逐帧读回 rest，整表报 `0.00mm over_gate=0`——
    **「全线通过」的动画读数比失败更难发现**（同第 6/7 类）。修复：按 track **名字**比较（`t.name != nla_map[act.name]`），
@@ -361,9 +361,9 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `check_bind.py` | Blender | 网格到底绑上没有（修改器/顶点组/真实权重/非骨架修改器） | 4 s |
 | `probe_deform.py` | Blender | 每根骨单轴转动时，哪些边被拉爆、多少毫米（`--bones` 可锁语义关节） | 715k 顶点 37 s |
 | `glb_probe.py` | Blender（先导入 GLB） | 量**交付物**：GLB 导回来用纯 FK 重跑 `probe_deform` | 150k 顶点 8 s |
-| `anim_probe.py` | Blender | 文件自带动作逐帧，边被拉爆多少毫米 | 715k 顶点 44 帧 35 s |
+| `anim/anim_probe.py` | Blender | 文件自带动作逐帧，边被拉爆多少毫米 | 715k 顶点 44 帧 35 s |
 | `manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导；`--check` 只读审计字段契约（12-05） | <1 s |
-| `weight_audit.py` | Blender | 硬分段还是平滑：影响骨数直方图、单骨 100% 占比、包围盒/单位 | 5 s |
+| `weight/weight_audit.py` | Blender | 硬分段还是平滑：影响骨数直方图、单骨 100% 占比、包围盒/单位 | 5 s |
 | `misbind_audit.py` | Blender | 顶点离其主导骨线段多远（>tol 记为可疑） | 5 s |
 | `worst_edges.py` | Blender | 指定骨/轴/角度下最坏的 N 条边、两端各绑什么骨 | 40 s |
 | `frame_worst.py` | Blender | 指定动作帧最坏的边 + 该帧哪些骨有非单位变换 | 10 s |
@@ -376,8 +376,8 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `component_audit.py` | Blender | 连通块拆分：错绑的点是成片的还是散点 | 12 s |
 | `paint_by_bone.py` | Blender | 按主导骨上色，正交渲染四视图（看领地要看图） | 6 s |
 | `geodesic_bind.py` | Blender | 测地线分骨 + 孤岛归属 + 接缝平滑，改权重（试验中） | 全景 40 s |
-| `pmx_peek.py` | 裸 Python | 不开 Blender 读 PMX（MMD）：面/骨/表情/物理/权重类型分布 | 197 个 14 s，184 个读通 |
-| `pmx_roundtrip.py` | Blender + mmd_tools | PMX 导入 → GLB 导出，量往返丢了什么 | 26k 面 10 s，303k 面 2 min |
+| `pmx/pmx_peek.py` | 裸 Python | 不开 Blender 读 PMX（MMD）：面/骨/表情/物理/权重类型分布 | 197 个 14 s，184 个读通 |
+| `pmx/pmx_roundtrip.py` | Blender + mmd_tools | PMX 导入 → GLB 导出，量往返丢了什么 | 26k 面 10 s，303k 面 2 min |
 | `arp_trial.py` | Blender + Auto-Rig Pro | 把 ARP 整套人形骨架套到已交付网格上：摆参考骨 → `match_to_rig` → `bind_to_rig` → GLB | 75k 顶点 21 s |
 | `arp_graft.py` | Blender + Auto-Rig Pro | 把 ARP 算好的权重**接回自建 24 骨**（骨段采样投票映射，不换骨架），导出 24 joint 的 GLB | 75k 顶点 5 s |
 | `graft_summary.py` | 裸 Python | 把自建 / Rigify / ARP / graft 四个版本按同一口径并成一张表 | <1 s |
@@ -385,7 +385,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `seam_slip.py` | Blender | **第五条**：摆骨后接缝两侧的位移差（边长增量测不到的硬分段滑移） | 100k 顶点 12 姿态 40 s |
 | `pose_edge_by_obj.py` | Blender | 摆一根骨，按物体拆最坏边长增量 + 接缝错位，定位到具体网格 | 40 网格 15 s |
 | `pose_render.py` | Blender | 按动作帧正交渲前/后/右三视图（形变前后对比用） | 2 s/张 |
-| `expr_render.py` | Blender | 拨资产自带的控制器属性渲图，`--face` 出头部特写 | 5 s/张 |
+| `legacy/expr_render.py` | Blender | 拨资产自带的控制器属性渲图，`--face` 出头部特写 | 5 s/张 |
 | `obj_peek.py` | 裸 Python | 不开 Blender 读 OBJ：四边面占比/连通块/边界边/非流形/UV/重合顶点，并模拟焊 0.1 mm 后的结果 | 35k 顶点 3 s |
 | `mesh_render.py` | Blender | 导入 OBJ/GLB 正交渲多视角（workbench + cavity），`--weld` 焊前焊后对比、`--box` 局部取景 | 4 views 8 s |
 
@@ -461,7 +461,7 @@ sha256 一致 → 记 `files.<key>.stale = "copy_only"`，**不报警**；
 `D:\GameDev\【模之屋】泳装-夏装pxm模型合集`（197 个 `.pmx` / 3.8 GB，在资产树外，不进本仓库）。
 
 ```powershell
-python _rigcheck\pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm模型合集" --json _rigcheck\reports\pmx_survey.json
+python _rigcheck\pmx/pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm模型合集" --json _rigcheck\reports\pmx_survey.json
 ```
 
 裸 Python 读 PMX 二进制，不开 Blender，14 s 扫完；184/197 读通（13 个失败里含 3 顶点道具与控制器，
@@ -491,7 +491,7 @@ python _rigcheck\pmx_peek.py --scan "D:\GameDev\【模之屋】泳装-夏装pxm�
 把「已知良好的商用模型」按我们要交付的路径走一遍，看闸门会怎么说：
 
 ```powershell
-blender -b --python _rigcheck\pmx_roundtrip.py -- --pmx x.pmx --blend x.blend --out x.glb
+blender -b --python _rigcheck\pmx/pmx_roundtrip.py -- --pmx x.pmx --blend x.blend --out x.glb
 python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out rt_x.asset.json --poses
 ```
 
@@ -510,7 +510,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 
 ### 对照：商用良好模型在本探针下的样子
 
-数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb_probe.py --poses` 出同口径读数）：
+数字在 `reports/pmx_roundtrip_vs_ours.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/pmx/pmx_roundtrip.py -- --pmx <样本.pmx> --blend x.blend --out x.glb`，再 `glb_probe.py --poses` 出同口径读数）：
 
 | 样本 | 面/骨 | 单骨失败 | 单骨最坏 | 复合失败/48 | 复合最坏 | 超线边 |
 |---|---|---|---|---|---|---|

@@ -46,8 +46,8 @@ _invalidate_status_derived()   # _DIRS_CACHE[:] = []; _INTAKE_CACHE.clear()
 - `TestStatusRefreshSWR` **9/9**
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard`：**23/23**
 - `viewer_contract_check.py --fixture`：**28/28**
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**
-- `test_comment_budget.py`：PASS 11 项
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
+- `tests/test_comment_budget.py`：PASS 11 项
 
 ## 边界
 

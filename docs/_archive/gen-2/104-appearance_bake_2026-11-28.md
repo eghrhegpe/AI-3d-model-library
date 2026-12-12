@@ -50,5 +50,5 @@ Emit+AO 烘焙 → pack，蒙皮读数逐项不变（丛雨 438/136、DEF-spine 
 ## 读数
 
 - `_rigcheck/reports/ch_congyu_textured_probe.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/glb_probe.py -- --glb 千恋万花-丛雨\绑定成品\congyu_textured.glb --out <out.json> --poses`）（438 poses / 136 failed / blocked 0，与 v3 交付逐项一致）
-- `_rigcheck/reports/ch_congyu_textured_anim.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-丛雨\绑定成品\congyu_textured.glb --out <out.json> --step 2`）（idle 0.89 / walk 8.33mm）
+- `_rigcheck/reports/ch_congyu_textured_anim.json`（按 docs/219 料不进库已出库、不再在库；可重跑复核：`blender -b --python _rigcheck/anim/anim_probe.py -- --glb 千恋万花-丛雨\绑定成品\congyu_textured.glb --out <out.json> --step 2`）（idle 0.89 / walk 8.33mm）
 - 目检渲染 `_rigcheck/reports/congyu_tex/v5/`（已出库，按 docs/219 料不进库；原为 front/side/back 三视角）

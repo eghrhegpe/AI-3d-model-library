@@ -48,13 +48,13 @@ top3 待核（同线分位排序，附位置）：#36 面80 非流形7 分位92%
 
 | 测试 | 结果 |
 |---|---|
-| `test_s3gate.py` | 8 项 OK |
-| `test_s3gate_freeze.py` | 18 项 PASS（含 topk 冻结后的字段护栏） |
-| `test_s3gate_strata.py` | 6 项 OK（新增 3 项等级归一） |
-| `test_cli_json.py` | 28 项 PASS |
+| `tests/test_s3gate.py` | 8 项 OK |
+| `tests/test_s3gate_freeze.py` | 18 项 PASS（含 topk 冻结后的字段护栏） |
+| `tests/test_s3gate_strata.py` | 6 项 OK（新增 3 项等级归一） |
+| `tests/test_cli_json.py` | 28 项 PASS |
 | 实跑 OBJ / GLB | 丛雨 v4 1.2s / koharu v15 3.6s，均带 strata+topk |
 | `run.py toollint` | FAIL，但报错项全部来自并行会话未提交文件（`build_head_crop*`、`classify_shots`、`manifest.py:331`），本次改动零命中 |
-| `test_regression.py` | 353 项 6 失败，全部为既有件（`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例），与 s3gate 无关 |
+| `tests/test_regression.py` | 353 项 6 失败，全部为既有件（`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例），与 s3gate 无关 |
 
 ## 五、没做的事（明确边界）
 
@@ -71,13 +71,13 @@ top3 待核（同线分位排序，附位置）：#36 面80 非流形7 分位92%
 
 ## 七、同日补记（critique 五条）
 
-**① 真实 GLB 回归**：新增 `test_s3gate_glb.py`（6 项，6.5s）。合成件用 `icosphere(subdivisions=6)` = 81,920 三角，
+**① 真实 GLB 回归**：新增 `tests/test_s3gate_glb.py`（6 项，6.5s）。合成件用 `icosphere(subdivisions=6)` = 81,920 三角，
 正好落在 `BUDGET_TIERS["pc"].tri = 80,000` 之上、`BIND_BLOCK_TRI = 1,000,000` 之下，`face_pressure` 必返 `WARN`——
 rev=2 崩的就是这条；真实件 `.work/koharu_split_bind_v15.glb`（96,429 tri）存在时才跑（`skipUnless`），
 防「合成件分档边界与真件不同步」。**`FAIL` 在 GLB 路径上不可达**（`face_pressure` 只出 `OK/WARN/BLOCKED`，
 `FAIL` 是 s3gate 自己的判词等级）——所以 `_row()` 对未知等级抛错是防御性的，不是修了第二个崩溃。
 
-**② lineage 粒度与小样本**：已是文件级（`build_strata.py` 把一份 `parts.json` 折一条，合计读数再判），
+**② lineage 粒度与小样本**：已是文件级（`baselines/s3/build_strata.py` 把一份 `parts.json` 折一条，合计读数再判），
 不存在「件级误归把混元层挪走」。查的时候顺手撞出**规则本身的双向误分类**（v2）：
 ① `shells<=1 && faces>=45000 && bnd==0` 把 1 壳 **1.49M 面**的 `独角兽_幸福乐章` 当混元——
 混元层 n=8 里混进一头大象，该层 nm/千面 `max=0.71` 就是它撑起来的；

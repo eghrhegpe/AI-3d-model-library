@@ -3,7 +3,7 @@
 > 一句话：`_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；改成**拼对后按 200 字节预算截断（首尾保留 + sha1 短哈希）**，单件读数名一律不动。
 > 服役：现役
 > 来源：2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long`
-> 状态：12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`test_pair_readout_name.py` 4 组，存量 2 件改名迁移
+> 状态：12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`tests/test_pair_readout_name.py` 4 组，存量 2 件改名迁移
 
 ## 一、故障长什么样
 
@@ -45,7 +45,7 @@ _rigcheck/reports/part/千恋万花-鞍马小春/_diff_<…>__<…>.json
 | 下2_副本-v1 ↔ 头4_副本-v2（贴图生成） | 320 B | **188 B** |
 
 迁移后：账仓 `ls-files` 全树**超长路径 0 条**，`sparse-checkout` 关闭，`git checkout` 正常；
-`test_regression` 353 项全过（此前 2 个 ENAMETOOLONG 错误消失）。`test_pair_readout_name.py`
+`test_regression` 353 项全过（此前 2 个 ENAMETOOLONG 错误消失）。`tests/test_pair_readout_name.py`
 4 组断言（短名不变 / 压到 200 B 内 / 同前缀不撞名 / 幂等与方向）全过。
 
 ## 四、遗留

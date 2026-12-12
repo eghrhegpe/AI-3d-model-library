@@ -403,7 +403,7 @@ G1/G2/G5/G6 仍硬判。**这不是开豁免**，跟 G7 的 SKIP 是同一套逻
 
 代码：`uvsep.py`（栅格化 + 两两求交）、`split_gate.judge(..., uv=)`、blend 侧在 `probe_blend` 里
 逐件取 UV 三角形喂进去；材质数降为 `G3m` 只记账；`parts_with_uv < 2` 或无 UV → **SKIP**。
-`test_split_gate.py` 13→14 项（新增 UV 重叠拦、无 UV 不判、单件不判、单材质不再拦）。
+`tests/test_split_gate.py` 13→14 项（新增 UV 重叠拦、无 UV 不判、单件不判、单材质不再拦）。
 
 **前后对照（同一批文件，只换 G3 的尺子）**
 
@@ -470,7 +470,7 @@ G1/G2/G5/G6 仍硬判。**这不是开豁免**，跟 G7 的 SKIP 是同一套逻
 | 小春私服（4 张 PBR 全死） | `blend_images=4 glb_images=0` | **3** |
 | 丛雨 ver3h（本来 0 图） | `blend_images=0` | 0（没什么可丢） |
 
-`test_glb_export.py` 9→13 项（新增：丢图拦截 `SystemExit(3)`、`--allow-no-tex` 放行、
+`tests/test_glb_export.py` 9→13 项（新增：丢图拦截 `SystemExit(3)`、`--allow-no-tex` 放行、
 有图正常通过、读不出 glb 不误判）。
 
 ### （三）堵法二：`texprobe` 区分"纯色件"与"丢图"（判词 `TEX_ABSENT`）
@@ -482,7 +482,7 @@ G1/G2/G5/G6 仍硬判。**这不是开豁免**，跟 G7 的 SKIP 是同一套逻
 
 实跑 `ver3h`：`TEX_ABSENT|blend 里 0 张图，但资产侧有贴图源（贴图生成（2Kpbr））` → rc=2。
 这条直接点出**丛雨私服交付版是纯色的，而它的 2K PBR 包一直在仓里**。
-`test_texlink.py` 8→12 项。
+`tests/test_texlink.py` 8→12 项。
 
 ### （四）堵法三之前先修的一个洞：`texlink` 兜底根本不搜交付区
 
@@ -640,7 +640,7 @@ ver3h 的两件全是这种情况。判据必须**先看几何**（件是否跨�
 
 ### （五）交付卫生：芦花的交付 blend 里躺着 132 个杂物对象
 
-同一次扫描里，`part_name_truth.py` 顺手报出：芦花拆件版有 **132 个非蒙皮网格对象**
+同一次扫描里，`papers/part_name_truth.py` 顺手报出：芦花拆件版有 **132 个非蒙皮网格对象**
 （`WGT-RIG-Metarig_*`，6–32 顶点、无修改器、无顶点组，合计 4,280 顶点）——
 权重转移用的代理物体没清。ver3h 是 0。
 
@@ -667,7 +667,7 @@ ver3h 的两件全是这种情况。判据必须**先看几何**（件是否跨�
 ### （一）第 1 步：`weight_rebind --fix`（件级骨白名单收权）
 
 ```bash
-blender -b luhua_sym_parts.blend -P _rigcheck/weight_rebind.py -- --fix --out luhua_fix_wr.blend --smooth 6
+blender -b luhua_sym_parts.blend -P _rigcheck/weight/weight_rebind.py -- --fix --out luhua_fix_wr.blend --smooth 6
 ```
 输出：`白名单重绑 {'parts': 72, 'untouched': 0, 'verts': 27196, 'offzone_verts': 12565, 'refill': 6398}`。
 
@@ -731,8 +731,8 @@ z[0.427,0.562]` —— **手整个落在发兜的包围盒里**，rest 最近距
 **在芦花上报了 28 件**——`cloth_long_L_01`（分区 232mm/最近 42mm）、`cloth_top_07`（96/10）、
 `head_02`（87/10）全中，因为它们本来就长、或者本来就贴在别的骨旁边。
 改用逐顶点中位数也一样：小片（`head_05` 79 顶点、`leg_R_07` 10 顶点）全是 78–103mm vs 10–22mm。
-**判据分不出「挂错」与「就该挂这么远」**，已把改动回退（`weight_rebind.py` 与 HEAD 一致、
-`test_weight_rebind.py` 20 项全过）。所以第 2 步只能靠人看读数点件，不能自动化。
+**判据分不出「挂错」与「就该挂这么远」**，已把改动回退（`weight/weight_rebind.py` 与 HEAD 一致、
+`tests/test_weight_rebind.py` 20 项全过）。所以第 2 步只能靠人看读数点件，不能自动化。
 
 ### 结论
 
@@ -783,7 +783,7 @@ G6 的 hair 1.00× 不是"形变很小"，是"根本没有形变"。
 1. **G6 从来没进过判词**（`bind_gate.py`）。`pose_sweep.verdict` 对 G6 返回的是
    `"FAIL SKIN+CLOTH"`（带越线类别），而汇总处写的是 `v == "FAIL"`。芦花的 coat 版
    打印 `G6 FAIL SKIN+CLOTH`，最终判词却是 **`OK`**——G6 自加入起就是"只打印、不判死"。
-   修法：抽出 `fail_codes()` 按**前缀**匹配，`test_bind_gate.py` 加 2 条纯函数测试
+   修法：抽出 `fail_codes()` 按**前缀**匹配，`tests/test_bind_gate.py` 加 2 条纯函数测试
    （`FAIL SKIN+CLOTH` 必须进汇总，`SKIP`/`OK` 不进）。修后同一 blend 判词变 `FAIL G6`。
 2. **件分类错会让 G7 假红、G6 假绿**。把外套改名成 `cloth_top_20`（`cloth_top` 白名单允许
    shoulder/upper_arm/pelvis + spine）重跑 `weight_rebind --fix`：G2 仍 100%，但
@@ -944,7 +944,7 @@ blender -b x.blend -P _rigcheck/papers/part_sweep.py -- --out <目录>     --pos
 给它「自己那条链 + `DEF-spine.006`」，而这套骨架**根本没有 `DEF-hair_*` 骨**
 （501 根里 0 根），于是整件 4,625 顶点 100% 挂到头骨，抬臂 0 位移、G6 1.00× 假绿。
 
-三处改动（`weight_rebind.py`，`WEIGHT_REBIND_REV=2`）：
+三处改动（`weight/weight_rebind.py`，`WEIGHT_REBIND_REV=2`）：
 
 1. **"叫 hair 却没有发骨" → 按带袖长衣处理**。新 `coat` 区白名单 = 躯干 spine–spine.005 +
    两侧肩/上臂/前臂 + 胯/大腿；真发束要么并进 head 壳、要么自带链，不存在"没有骨的长发件"。
@@ -1119,7 +1119,7 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 
 回归：芦花 204 件逐个比对旧子串实现与新口径，**差异 0 件**（说明存量名字都规整）；
 `side_mix_probe` 29 件、`part_name_truth` 8 件对侧 ≥10% 的读数未变；
-`postbind_suite` 九阶段判词未变。`test_side.py` 25 项（含 `LeftArm`/`shoulderR` 陷阱、
+`postbind_suite` 九阶段判词未变。`tests/test_side.py` 25 项（含 `LeftArm`/`shoulderR` 陷阱、
 x 兜底优先级、复写守卫）。
 
 ### 附二：「件的主导骨」两种口径显式化（2026-12-07）
@@ -1157,7 +1157,7 @@ x 兜底优先级、复写守卫）。
 **验证**：同一 `luhua_coat3.fix.blend`、同参数（`--preset arms --views front,side`）
 抽前/抽后逐像素比对 **max=0.0000 / mean=0.000000**（PNG md5 不同只因元数据），
 读数 `max 99.3mm / 21726v` 一字未变；`tpose_front/side` 同样 max=0.0000。
-`test_shotlib.py` 22 项（别的线又加了 `frame_span`/`edge_touch`/`regress_fails` 判据），
+`tests/test_shotlib.py` 22 项（别的线又加了 `frame_span`/`edge_touch`/`regress_fails` 判据），
 复写守卫扩到 `bpy.data.cameras.new`。`run.py toollint` 400/400 覆盖、判词 OK。
 
 ## 六点十九 · 先验工具输出、再谈切袖缝（2026-12-07）
@@ -1302,14 +1302,14 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 ## 六点二十一 · 检查方式补齐：出图清单 + 两轮比对，以及和已有截图工具的分工（2026-12-07）
 
 > 一句话：之前的图是**裸 PNG**——没有 blend 指纹、没有机位参数、没有工具版本，出图目录彼此不可比。
-> 现在每个出图脚本写 `<出图目录>/manifest.json`，`shot_audit.py` 做覆盖/指纹/血缘/机位四条体检，
+> 现在每个出图脚本写 `<出图目录>/manifest.json`，`shot/shot_audit.py` 做覆盖/指纹/血缘/机位四条体检，
 > `--compare` 把两轮差异分成「几何/权重真变了 / 换了 blend / 机位变了」三类。判词: **工具侧 OK，但只覆盖 4 个出图入口**。
 
 ### 21.1 已有截图工具 vs 本轮工具：分工与共同缺口
 
 | 入口 | 输入 | 视角/状态 | 读数 | 判词 | 产物 |
 |---|---|---|---|---|---|
-| `run.py shots` → `shot_turnaround.py` | glb/obj/blend | 正交 front/side/back + 三联拼图 | **无** | **无** | `reports/shots_*` PNG |
+| `run.py shots` → `shot/shot_turnaround.py` | glb/obj/blend | 正交 front/side/back + 三联拼图 | **无** | **无** | `reports/shots_*` PNG |
 | `bind_views.py` | blend | preset arms/probe/parts × views | `max mm / verts` | **无** | PNG + `views_index.json` |
 | `papers/part_sweep.py` | blend | 逐件隔离 rest/pose | p95 / R / 主导骨 | **无** | 带标签 sheet + `index.json` |
 | `papers/tpose_shot.py`（本线） | blend | 真 T 姿 front/side | 无 | 无 | PNG |
@@ -1321,7 +1321,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 2. **不可比**：两轮出图没有逐像素回归，只能人眼"看着差不多"；
 3. **看不清"为什么变"**：图变了，是权重变了、机位变了，还是拿错 blend 渲的——三者混在一起。
 
-### 21.2 补法：清单（`shotlib.stamp`）+ 体检（`shot_audit.py`）
+### 21.2 补法：清单（`shotlib.stamp`）+ 体检（`shot/shot_audit.py`）
 
 `shotlib` 新增 `file_sha` / `pixel_sha` / `cam_state` / `stamp`；`stamp` 往 `<outdir>/manifest.json`
 **合并**写条目（不覆盖别的工具写的），字段：
@@ -1346,7 +1346,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 
 ### 21.4 现状边界（不要当成"检查已经齐了"）
 
-- 覆盖 **4 个出图入口**；`run.py shots`（`shot_turnaround.py`）、`ref_overlay.py`、`pose_shot.py` 仍是裸 PNG。
+- 覆盖 **4 个出图入口**；`run.py shots`（`shot/shot_turnaround.py`）、`ref_overlay.py`、`pose_shot.py` 仍是裸 PNG。
 - `shot_audit` 只判"图有没有来历、和上轮差在哪"，**不判图好不好**；好坏仍走 gate / response / silhouette 的读数。
 - 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
   要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。

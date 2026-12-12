@@ -2,7 +2,7 @@
 
 > 一句话：三件茉子 Tripo 源实测「原始索引连通块数 = 原始 UV 岛数」（2,039/2,039、1,408/1,408、1,568/1,568）：碎的第一层原因是白模同坐标重复顶点（28.0–34.3%）；0.1mm 焊后只剩 82/26/42 壳，原 UV 仍 629/278/432 岛；逐壳 unwrap 降至 428/180/135，仅 58% 壳单岛——**白模拓扑与自动选缝各占一半**
 > 服役：证据
-> 来源：本机实跑（茉子私服 v4、休闲 v1su、休闲 v3 4K 的原始/0.1mm 焊后 OBJ + Blender 5.2 `uv_conncomp_probe.py`）；读数 `_rigcheck/reports/uv/千恋万花-常陆茉子/uv_conncomp_2026-12-02.json`
+> 来源：本机实跑（茉子私服 v4、休闲 v1su、休闲 v3 4K 的原始/0.1mm 焊后 OBJ + Blender 5.2 `uv/uv_conncomp_probe.py`）；读数 `_rigcheck/reports/uv/千恋万花-常陆茉子/uv_conncomp_2026-12-02.json`
 > 状态：12-02 建
 
 ## 一句话结论
@@ -53,7 +53,7 @@
 
 ## 四、第三层：逐壳 unwrap 的实测上限
 
-用 `_rigcheck/uv_conncomp_probe.py` 对三件焊后 OBJ 逐壳 unwrap：
+用 `_rigcheck/uv/uv_conncomp_probe.py` 对三件焊后 OBJ 逐壳 unwrap：
 
 | 样本 | 壳数 | 逐壳后总岛 | 原 UV 岛（焊后口径） | 单岛壳 | 多岛壳 | 开壳（有边界边） | 非流形壳 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -76,7 +76,7 @@
 2. **焊后仍有 7.7–10.7 岛/壳**：自动选缝在连续面上继续切，这是 UV 算法的正常行为，不是白模单独能修的。
 3. **逐壳 unwrap 也只有 58% 壳能单岛**：开壳/非流形边让「一个连通壳一个岛」不成立；要单岛必须先补/修拓扑或手工布缝，不能只靠「按连通域选一遍」。
 
-因此，「按连通域生成一份」可以做——`uv_conncomp_probe.py` 就是这条路线的最小实现；
+因此，「按连通域生成一份」可以做——`uv/uv_conncomp_probe.py` 就是这条路线的最小实现；
 但它的产物是「每壳独立展开」，不是「每壳必然一个岛」。在茉子 v4 上该路线把 629 岛降到 428 岛，
 且导出 OBJ 仍有 395 个退化 UV 三角（试验件，不是交付件），说明**后处理（去零面积、修非流形、按材质/部件布缝）不可省**。
 
@@ -94,11 +94,11 @@
 
 ```powershell
 # 1) 原始/焊后基础读数（纯 Python）
-python _rigcheck\uv_peek.py x.obj --json x_uv.json
+python _rigcheck\uv/uv_peek.py x.obj --json x_uv.json
 python _rigcheck\obj_peek.py x.obj --json x_obj.json
 
 # 2) 逐壳 unwrap（Blender 5.2，输入建议是焊后 OBJ）
-blender -b --python _rigcheck\uv_conncomp_probe.py -- `
+blender -b --python _rigcheck\uv/uv_conncomp_probe.py -- `
   --src x_welded.obj --out-json r.json [--out-obj y.obj] --margin 0.002
 ```
 

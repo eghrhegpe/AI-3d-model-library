@@ -20,7 +20,7 @@
 | `.work/worst_edges.py` | 单帧最坏边清单（位置 / 两端优势骨 / **所属连通块**画像） |
 | `.work/edge_weights.py` | 最坏边两端的**权重构成**（判断是硬跳变还是梯度） |
 | `.work/isl_report.py` | 网格**连通块（岛）清单**：顶点数 / bbox / 优势骨分布 |
-| **`_rigcheck/glb_probe.py --probe anim`**（公共） | 在 **GLB** 上跑逐帧动作读数——`anim_probe.py` 只吃 .blend，而交付导出带 `export_influence_nb=4`（GLB 里权重被裁到 4 根骨）；原 `anim_probe_glb.py` 已并入此入口（R15-F4） |
+| **`_rigcheck/glb_probe.py --probe anim`**（公共） | 在 **GLB** 上跑逐帧动作读数——`anim/anim_probe.py` 只吃 .blend，而交付导出带 `export_influence_nb=4`（GLB 里权重被裁到 4 根骨）；原 `anim_probe_glb.py` 已并入此入口（R15-F4） |
 
 口径全部沿用 `anim_probe`（身高、gate 9.01 mm、NLA 处理），改用 GLB 后读数与 .blend 基本一致
 （19.35/19.79/20.74 vs 19.37/19.79/20.72），**说明本件的 .blend↔GLB 权重差异不影响结论**。
@@ -70,7 +70,7 @@
 ## 五、这轮的产出（留在仓库里的东西）
 
 1. **`_rigcheck/glb_probe.py --probe anim`**（公共工具；原 `anim_probe_glb.py` 已并入，R15-F4）：GLB 版的逐帧动作读数。
-   补上了「`anim_probe.py` 只吃 .blend、而交付导出带 `export_influence_nb=4`」这个口径缺口；
+   补上了「`anim/anim_probe.py` 只吃 .blend、而交付导出带 `export_influence_nb=4`」这个口径缺口；
    本件实测 .blend↔GLB 读数一致，但**别的件未必**（权重弥散度高的件会差）。
 2. **四组修法的负结果全部留证**（本文件 + `.work/` 里的脚本与读数）：
    - 「去掉躯干上的手臂权重」= 把袖子从身上撕下来（最坏 +77%）；

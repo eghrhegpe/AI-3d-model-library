@@ -19,7 +19,7 @@
 
 | 维度 | 数 | 读法 |
 |---|---|---|
-| Python 件 / 行 | 146 / ≈34,300 | 其中 **142 件平铺在仓根**，无包、无 `__init__.py` |
+| Python 件 / 行 | 146 / ≈34,300 | 其中 **142 件平铺在仓根**，无包、无 `anim/__init__.py` |
 | 自带 `sys.path.insert` | 118 件（≥8 种写法） | 无包结构的直接代价：每件自己 bootstrap |
 | 顶层 `import bpy` | 66 件 | 与 73 件纯 stdlib 脚本同命名空间；台账 15 件里 13 件声明宿主（`blender_*` 只有 8 件）→ **58 件的宿主靠读源码** |
 | `def main(` | 104 个 | 其中 13 件裸摸 `sys.argv`（toollint 规则 4 只告警） |
@@ -46,7 +46,7 @@
 **rc=2、不固化**（并把该步的 rc 护栏并进公共 `_crash`）。
 
 - 空 `records` 一起拦：零网格时「没有一条不合格」不等于「全部合格」。
-- 回归：`test_deliver_rc.py` 新增 `crash_bind_norec` 场景，**旧逻辑照样落一份
+- 回归：`tests/test_deliver_rc.py` 新增 `crash_bind_norec` 场景，**旧逻辑照样落一份
   `bind="-"` + `status=PASS_WITH_LIMITS` 的 asset.json**（实测复现），新逻辑 rc=2 不落件。
 - 收回上一轮的错判：**R8-F2 的 JSON 通道早就落地了**（`run.py:554` 主路径 + `check_bind.py:105` 落盘），
   残留只是那条回退；我原话「欠了 20 轮没落地」不成立。

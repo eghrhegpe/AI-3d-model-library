@@ -73,7 +73,7 @@
 
 | 实现 | 位置 | 走位 | 1-based 面索引 |
 |---|---|---|---|
-| `part_peek.load_glb_mesh` | `part_peek.py:58-105` | 自建 `mesh_node` 映射（`nd["mesh"]→ni`） | **是**（`+1`） |
+| `part_peek.load_glb_mesh` | `part/part_peek.py:58-105` | 自建 `mesh_node` 映射（`nd["mesh"]→ni`） | **是**（`+1`） |
 | `obj_facing.load_glb_cloud` | `obj_facing.py:94-130` | 走 `glbchunk.mesh_primitives_world` | **否**（0-based） |
 
 两者的 primitive 遍历路径**不同**（一个自建 node↔mesh 映射、一个走 glbchunk 的 `mesh_primitives_world`），
@@ -286,13 +286,13 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 - `manifest.py:715-718` 固化时**只抄了** `verdict` + `findings`，**把版本信息丢了**；
 - `toollint` 规则 16 的双键契约（`src_sha*` + `*rev*`）**已经覆盖** `part_peek`/`uv_peek`/`obj_diff`/
   `defect`/`anim_defect`/`glb_uv_peek`/`s3gate`/`ref_overlay`——**只是没要求冻结副本也带**；
-- `probe_deform.py` / `anim_probe.py` / `rig_families.py` **都没有 rev 键**（grep 0 命中）；
+- `probe_deform.py` / `anim/anim_probe.py` / `rig_families.py` **都没有 rev 键**（grep 0 命中）；
 - 8 份 `asset.json` 的 `checks` 里**一个 rev 都没有**（四键 `glb_gate`/`deform_probe`/`deform_pose`/`anim_probe`，无 rev）。
 
 **做法**（只补缺口，不造概念）：
 1. `manifest.py` 固化 `glb_gate` 时，把报告里**已有**的 `tool_rev` + `src_sha256` 一并抄进 `checks.glb_gate`；
    其它探针同理抄各自已有的键。
-2. `probe_deform.py` / `anim_probe.py` 各加一个**语义 rev 常量**（形如 `PROBE_REV = "2026-12-03"`），
+2. `probe_deform.py` / `anim/anim_probe.py` 各加一个**语义 rev 常量**（形如 `PROBE_REV = "2026-12-03"`），
    与 `glb_uv_peek.REV = "2026-12-01b"` 同形态——**字符串版本比整数更抗「忘记 +1」**。
 3. `rig_families.py` 加 `RIG_FAMILIES_REV`，并让 `glb_gate` 把它并进 `tool_rev`
    （如 `tool_rev = f"gate{GLB_GATE_REV}/fam{RIG_FAMILIES_REV}"`）——
@@ -428,7 +428,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
    **不能顺手统一基准**——`part_peek` 的 1-based 契约被 `obj_three.py:65` 依赖
    （`_nv, (xs,ys,zs), faces = load_glb_mesh(path)`，faces 直接当 1-based 用）。
    **收口后 `obj_three` 的读数必须逐位不变**——它才是 1-based 契约的真正消费方。
-2. **`mode` 过滤口径不同（初稿漏了这条）**：`part_peek.py:89` **显式**检查
+2. **`mode` 过滤口径不同（初稿漏了这条）**：`part/part_peek.py:89` **显式**检查
    `pr.get("mode",4) != 4` 并跳过；`obj_facing.py:108` **只查 `POSITION` 存在与否，不查 mode**。
    两份都默认 4，但**若用 `glbchunk.mesh_primitives_world`（不产 mode）作唯一路径，
    `part_peek` 侧会静默丢掉「显式非三角 mode」的检查**——这是一次**判据收窄**，
@@ -497,10 +497,10 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 方案 | 落地物 | 状态 |
 |---|---|---|
-| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `s3gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`test_rule_rev.py` 12 项全过 |
-| **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`test_magnitude.py` 10 项全过 |
+| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `s3gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`tests/test_rule_rev.py` 12 项全过 |
+| **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`tests/test_magnitude.py` 10 项全过 |
 | **C** 只拦增量 | `scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
-| **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`test_glb_cloud.py` 24 项全过 |
+| **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`tests/test_glb_cloud.py` 24 项全过 |
 | **F** 产物目录分层 | 规约 = `绑定成品/<服装>/<生成线>/`；`status` 出 `LAYOUT_FLAT` **黄旗**（指针仍平铺时）；`deliver_layout.py` 算落点（**只算不搬**）；`deliver` 在平铺时只提醒不拦 | ✅ 落地（立规约 + 新件走新路）；**老件指针逐位未动** |
 | **E** 治理层瘦身 | 不做 | 按 §四 E 的结论 |
 
@@ -519,7 +519,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 台账 | 断链 | 修法 | 回归 |
 |---|---|---|---|
-| **R38-F10** | `toollint` 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量** ⇒ 仓 clone 到别处后，仓内绝对路径**全体漏检** | 删常量，改 `_repo_prefixes(root)` **运行时算**（含 Windows 短名/长名两形态；`resolve()` 与原样各一份） | `test_path_portability.py` |
+| **R38-F10** | `toollint` 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量** ⇒ 仓 clone 到别处后，仓内绝对路径**全体漏检** | 删常量，改 `_repo_prefixes(root)` **运行时算**（含 Windows 短名/长名两形态；`resolve()` 与原样各一份） | `tests/test_path_portability.py` |
 | **R38-F25** | `relocate_paths.py --root` 只改**扫描目录**、不改**相对化基准** ⇒ 拿别的仓跑时干跑全 0、`--write` 静默不动 | `_in_repo`/`_rel`/`walk_transform`/`_has_in_repo` 全部带 root 基准；**字符串前缀判**（`Path.relative_to` 对短名/大小写敏感 ⇒ 同一处目录会判成「不在仓内」） | 同上（端到端：假仓 `--root` ⇒ 仓内绝对路径被改写） |
 
 **顺带挖出的第三处（同族，更硬）**：`bend_probe.py` 把工具仓目录写死成
@@ -527,7 +527,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 （这不是「闸门漏检」，是「脚本压根跑不起来」）。改成
 `os.path.dirname(os.path.abspath(__file__))`（与本仓其它 Blender 脚本同款）。
 
-**复发防线**：`test_path_portability.py` 用 AST 取**代码里的字符串字面量**
+**复发防线**：`tests/test_path_portability.py` 用 AST 取**代码里的字符串字面量**
 （注释与 docstring 里的路径示例不算），全量扫 `_rigcheck/*.py`，
 **指向本仓根的绝对路径字面量一律红**；仓外绝对路径（`C:/Windows/Fonts/…`）是系统事实，不算。
 
@@ -544,9 +544,9 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 补丁 | 落地物 | 验收 |
 |---|---|---|
-| **量级报告项没有入口** | `run.py magnitude` 子命令（`cmd_magnitude` 懒 import）；此前只有 `python _rigcheck\magnitude.py` 直跑，按「run.py 命令表是唯一入口清单」等于不存在 | `test_magnitude.py` +2 项（子命令存在 / `--help` 含 `--asset`），12 项全过 |
+| **量级报告项没有入口** | `run.py magnitude` 子命令（`cmd_magnitude` 懒 import）；此前只有 `python _rigcheck\magnitude.py` 直跑，按「run.py 命令表是唯一入口清单」等于不存在 | `tests/test_magnitude.py` +2 项（子命令存在 / `--help` 含 `--asset`），12 项全过 |
 | **未收编口径」被误读成「没入口」** | `toollint` 新增 `_entry_kind()` 五分：测试 34 / viewer CLI 2 / **Blender 直跑 49** / 独立 CLI 23 / **纯库 5** | 实测 `未收编 113` 的真无入口只有 **5 个**；§二病灶 1 的「纯库件 34」按 bpy 口径重算作废（49 个是 `blender -b --python`，不是无入口） |
-| **假干净守卫零测试** | `rigcheck_util.refused_empty_deform()` 收单源，`defect_export` 调用；新增 `test_defect_guard.py` 6 项（四态 + 调用点单源 + 旧内联式已删） | `test_defect_guard.py` 6/6；`test_deliver_rc.py` 补第 6 个崩溃场景 `crash_deform_glb`（原 `crash == "deform_glb"` 是死分支），7 场景全过 |
+| **假干净守卫零测试** | `rigcheck_util.refused_empty_deform()` 收单源，`defect_export` 调用；新增 `tests/test_defect_guard.py` 6 项（四态 + 调用点单源 + 旧内联式已删） | `tests/test_defect_guard.py` 6/6；`tests/test_deliver_rc.py` 补第 6 个崩溃场景 `crash_deform_glb`（原 `crash == "deform_glb"` 是死分支），7 场景全过 |
 
 > **口径自纠**：本文 §二病灶 1 原写「105 件里 34 件纯库（无入口）」——那是**按 Python `__main__` 判的**；
 > Blender 侧脚本没有 `__main__` 是常态。按「实际怎么跑」重算：纯库只有 5 个，
@@ -561,7 +561,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 |---|---|---|
 | 8 件指针 GLB 跑现行 `glb_gate` | 7 件 PASS / 1 件 **FAIL**（小春 `EMPTY_CHAIN:forearm`，CORE 族） | 全部重固化 `checks.glb_gate`（`tool_rev=1`、`rule_deps.rig_families=2026-12-03b`、`src_sha256`）；`sha_src` stamped→freeze |
 | 小春指针件真缺陷 | 73 joints 只有 **28 根**有权重；`DEF-forearm.*`/`DEF-hand.*`/手指骨全 0（逐骨复算 179,874 顶点）→ 肘腕在引擎里不会弯；同目录 `koharu_animated`/`koharu_textured_pbr` 均 PASS（但只有 idle/walk） | status **BLOCKED** + `known_limits` 第 4 条；处置（ADR-004 转正 PBR vs 重刷手臂权重）待拍板，未擅动指针 |
-| 单传 `--gate` 会洗状态 | manifest 的 status 只按本次传入的 `--gate/--probe/--anim` 重算：只刷新 gate 时 `PASS_WITH_LIMITS` 被降成 `PASS`、旧 reasons 丢失 | 无新 probe/anim 时从保留 checks 推导 probe/anim/bind 判词；旧 bind/`known_limits`/reasons 保全；`test_gate_refreeze.py` 8 项 |
+| 单传 `--gate` 会洗状态 | manifest 的 status 只按本次传入的 `--gate/--probe/--anim` 重算：只刷新 gate 时 `PASS_WITH_LIMITS` 被降成 `PASS`、旧 reasons 丢失 | 无新 probe/anim 时从保留 checks 推导 probe/anim/bind 判词；旧 bind/`known_limits`/reasons 保全；`tests/test_gate_refreeze.py` 8 项 |
 | `checks.glb_gate.tool_rev` 恒 null | manifest 读记录级 `rec.tool_rev`，而 glb_gate 把版本放在**报告顶层**——照原样固化永远清不掉 `RULE_REV_UNKNOWN` | 记录级优先、顶层兜底；同测试断言 `tool_rev=1` |
 | `--outfit` 子块 reasons 未同步（R41 审计） | 顶层的「剔失效 GLB 判词再拼旧 reasons」只做了一半：服装块仍用旧逻辑，gate 刷新成 PASS 后 `reasons` 里还留着「GLB 结构性错误」，自相矛盾 | 服装块套用同一合并（旧未重跑维度保留、已重跑 gate 的失效判词剔除），测试⑥ |
 | 形变超线只进 status 不进 reasons（R41 审计） | `PASS_WITH_LIMITS` 可能 `reasons` 为空或只剩动作判词，读者无法从台账看出是形变超线 | 重跑 probe 且 `failed_poses>0` 时写一条「形变超线：N 个单骨姿态超 gate」，测试⑧；沿用旧读数仍由保留逻辑负责 |

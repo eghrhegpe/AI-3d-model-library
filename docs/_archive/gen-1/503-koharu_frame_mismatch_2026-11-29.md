@@ -143,7 +143,7 @@ o.data.flip_normals()                        # 反射会翻法线，必须翻回
    - `glb_probe --poses` → `_rigcheck/reports/ch_koharu_deform.json`（已出库，按 docs/219 料不进库）
      （单骨最差 `DEF-spine` 118.9 mm；命名姿态 `torso_twist` 244 mm——**与修复前同量级**，
      躯干几何本身的问题，不是帧错位，见下「读法」）
-   - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）（dangling-ok：绑定成品已清理）
+   - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）（dangling-ok：绑定成品已清理）
      （idle 0.96 mm / walk 3.85 mm / afraid 0.0 mm，**全 0 超线**）
    - `check_bind` → `OK:73/73 groups→bones`
 4. `manifest.py` 重出 `asset.json`（**`--note` 把三条 known_limits 一起带上**，

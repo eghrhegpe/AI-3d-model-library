@@ -244,7 +244,7 @@ C6（含 chronic）天然进不了硬拦误报率的分子，跑表期间不会�
 
 **pre-commit 旁路提醒已落代码（路径级）**：`_rigcheck/precommit_paths.py` 读仓库根 `.session_paths`（一行一个路径，
 `*` 结尾按目录前缀），与 `git diff --cached --name-only` 比对；越界时打印每一条具体路径，`SKIP_PRECOMMIT=1` 放行并
-回显放过了哪几条；无清单文件时直接 rc=0（不启用，避免新克隆被拦）。7 项回归在 `test_precommit_paths.py`。
+回显放过了哪几条；无清单文件时直接 rc=0（不启用，避免新克隆被拦）。7 项回归在 `tests/test_precommit_paths.py`。
 登记粒度只到路径、不到 hunk：hunk 级需要会话侧先登记 staged blob sha，维护成本高，等并行冲突真的高频再上。
 
 ## 十二、reference_anchor 占位（本轮已落代码）
@@ -651,7 +651,7 @@ VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位�
 
 **四宫格 VRT。** 新增 `_rigcheck/vrt_report.py`：基线 / 当前 / 差异热力图 / 指标与判级；
 指标含 corr、max、p95、over-floor 占比、连续超差行数与 verdict，落 `reports/vrt/<run_id>/`（`*_panel.png` + `metrics.json`）。
-自检 `--selfcheck`（自比对必须 0/PASS），单测 `test_vrt_report.py` 4/4。
+自检 `--selfcheck`（自比对必须 0/PASS），单测 `tests/test_vrt_report.py` 4/4。
 
 演示：
 
@@ -763,7 +763,7 @@ python3 run.py viewselfcheck --shots DIR --baseline-store baseline_edges.json \
 
 ### 13.15 全自动 sidecar + env_hash；三视图聚合；3 资产闭环（2026-12-08）
 
-**渲染侧 sidecar。** `shot_turnaround.py` 渲完三视图后落 `<outdir>/pose_sidecar.json`：
+**渲染侧 sidecar。** `shot/shot_turnaround.py` 渲完三视图后落 `<outdir>/pose_sidecar.json`：
 
 - `pose_hash`（复用 `pose_hash.py`，全部 armature 的 `pose.bones.matrix` + `matrix_world`，round 4）；
 - `blender_version / engine / resolution / seed / frame / film_transparent`；
@@ -924,7 +924,7 @@ checks 里的完整 `edge_detail` 仍原样保留；下游不用翻 values 才�
 
 ### 13.19 left 视图激活 C3、VRT max-row 标注、全量批量回归（2026-12-08）
 
-**left 视图。** `shot_turnaround.py` 增加 `left = -side_dir`，四视图顺序 front / left / side / back；
+**left 视图。** `shot/shot_turnaround.py` 增加 `left = -side_dir`，四视图顺序 front / left / side / back；
 `pose_sidecar.cams` 同步多一个 `left`。三宫格仍只用 front/side/back（`grid_tags` 过滤），
 避免改航拍拼图与 run.py 三格标注；left 单独成 PNG 供 C3。
 
@@ -1136,7 +1136,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   `shot_manifest/v1`。有 selfcheck 且四视图→`verified`；缺视图→`partial`；
   无图→`empty` 跳过；不伪造 pass/fail，统一 `legacy=true`。实测写入 119、跳过已有 2、
   空目录 23。
-- 新增 `shot_manifest.py` 唯一构造器；`run.py shots` 与 backfill 共用同一 schema，
+- 新增 `shot/shot_manifest.py` 唯一构造器；`run.py shots` 与 backfill 共用同一 schema，
   避免再次出现“清单字段各写各的”。
 - 回归：`test_shot_manifest` 2/2、`test_backfill_shot_manifest` 2/2、
   `test_migrate_shots_layout` 3/3；其余 9 项与 preflight 全绿。
@@ -1167,7 +1167,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.30 测试路径收口与零兼容软链（2026-12-08）
 
-- `test_vrt_report.py`、`test_baseline_store.py` 的实际素材路径从
+- `tests/test_vrt_report.py`、`tests/test_baseline_store.py` 的实际素材路径从
   `reports/visual_proof/<asset>` 改为 `reports/shots/<asset>`；
   `pose_std_base` 标准目录重渲为 1024，避免 512 临时渲染污染 1024 基线口径。
 - 清理最后 2 个兼容软链：`pose_std_left1024`（测试已改规范路径后无引用）、
@@ -1472,7 +1472,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   有 3 张 `*_panel.png` 却只有 1 份 `metrics.json`，就是该链路的现场。
   修复为每视图 `metrics_<view>.json`，并生成 `vrt_index.json`（views / entries / evidence）；
   旧 `metrics.json` 只在不存在时写一次，保留兼容，不再承担“当前视图”语义。
-- `asset_facing_sheets.py` 过去只出 20 张裸 PNG（4 视角 × 4 资产 + 4 拼图），没有
+- `archive/dead_tools/2026-12-08/asset_facing_sheets.py` 过去只出 20 张裸 PNG（4 视角 × 4 资产 + 4 拼图），没有
   `manifest.json`；现给单图与拼图都补 `shotlib.stamp`，拼图带 `derived_from`，
   这样 `shot_audit` 不会再把这些图判成“来历不明”。未实跑 Blender，仅做语法检查。
 - `shot_turnaround` 的 `_grid.png` 原来没有 `derived_from`，`shot_audit` 会对拼图
@@ -1624,7 +1624,7 @@ VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
 
 **落点**：
 - `run.py shots --pose-mode {as-saved,rest}`，默认 `as-saved`，不改变现有 12 个基线。
-- `shot_turnaround.py` 在 `rest` 模式下只在本渲染进程内：
+- `shot/shot_turnaround.py` 在 `rest` 模式下只在本渲染进程内：
   清 armature 的 action，并设 `armature.data.pose_position="REST"`；
   不 `save_mainfile`，源件零改动。
 - `pose_sidecar.json` 新增 `pose_mode`；`shotlib.stamp` 的 `pose` 字段写

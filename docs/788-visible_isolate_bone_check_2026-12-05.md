@@ -53,7 +53,7 @@ NO_MESH
 - **手臂是真缺**：隔离后 `hand.L` 只有 6 个顶点、`forearm.L` 9 个，改骨救不回来。
 - **半径口径**：默认半径按骨长比例算（阈值见 `docs/782`），对细长肢体过大——骨长 355mm 时会顶到上限、把裙子圈进来；区间隔离时必须同时固定 `--radius 40`。
 
-## 五、守卫（test_bone_cover.py，30 项）
+## 五、守卫（tests/test_bone_cover.py，30 项）
 
 - 必须过 `is_hidden`；
 - 必须输出 `hidden_skipped`；

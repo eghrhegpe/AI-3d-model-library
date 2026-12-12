@@ -291,7 +291,7 @@ g=0 → 315 件；g=1 → 45 件；g=2–5 → **3 件**；g=6–20 → **0 件*
 
 ```powershell
 python _rigcheck\e1_synthetic_test.py            # 合成案例（含 two_loops / multi_open）
-python _rigcheck\part_peek.py x.obj --json out.json   # 单件读数（含 topo / boundary_loops / chi）
+python _rigcheck\part/part_peek.py x.obj --json out.json   # 单件读数（含 topo / boundary_loops / chi）
 ```
 
 落地三的 `nm_verts_raw` 是一次性对照，**未进版**（结论为负）。落地四的壳口径**已收编进 `part_peek`**

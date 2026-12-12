@@ -3,7 +3,7 @@
 > 一句话：不重构脚本，重构「截图」这件事的单位——把「脚本 = 一次出图」换成「spec = 一个镜头」，65 个入口塌成 1 个引擎 + 5 类能力，15,378 行砍到约 3,100 行（1/5），而闸数与判据一个不降。
 > 服役：现役
 > 来源：本机实测 2026-12-08（`loc_budget.py freeze` 冻结 72 文件 15,378 行、`refgraph.py` 反向引用图、33 处 `bpy.ops.render.render`、20 处自建相机、17 处 PIL 拼图、140 处 argv 解析、14 天 churn）+ `docs/1164` / `1165` / `1166` / `1126` §13.26
-> 状态：2026-12-08 建；T0 工具已落地（`loc_budget` / `refgraph` / `shot_ssim`），T6 已出 vertical slice（`shot.py` + `shot_engine.py` + 1 份 spec）；非方形 shadow 已跑 24 例并抓到 1 个真 bug，见 §10
+> 状态：2026-12-08 建；T0 工具已落地（`loc_budget` / `refgraph` / `shot_ssim`），T6 已出 vertical slice（`shot.py` + `shot/shot_engine.py` + 1 份 spec）；非方形 shadow 已跑 24 例并抓到 1 个真 bug，见 §10
 
 ## 1 口径：什么算「截图代码」，1/5 怎么算
 
@@ -117,7 +117,7 @@ gates: [blank, crop, selfcheck]
 
 **提交纪律（双仓）**：主仓 `AI-3d-model-library` 只动 `docs/`；代码落嵌套仓 `_rigcheck`（独立 git 仓，当前 ahead 149）。每个 T 批次产出**两个独立提交**（docs + 代码），body 互相引用对方 commit hash；**禁止**把两个仓的改动混进一个提交——这是「56 文件标题写 docs」那条教训的直接延续，不写死，T2 出口收口时一定重演。另一路会话的未提交改动**不 stash、不代提**，只 `git add` 指定路径。
 
-**引擎启动唯一路径**：引擎只从 `blender_path.find()` 起的**二进制**进程跑（`blender -b --factory-startup -P shot_engine.py`），禁止在系统 python / `bpy` venv 里 `import bpy` 渲染。`shot.py` 已按此实现；这条与「双仓纪律」同级，作为启动侧的机械断言（`test_shot_contract` 守着三元组与入口税）。
+**引擎启动唯一路径**：引擎只从 `blender_path.find()` 起的**二进制**进程跑（`blender -b --factory-startup -P shot/shot_engine.py`），禁止在系统 python / `bpy` venv 里 `import bpy` 渲染。`shot.py` 已按此实现；这条与「双仓纪律」同级，作为启动侧的机械断言（`test_shot_contract` 守着三元组与入口税）。
 
 ## 6 梯次（8 批，每批独立可回退；删减合计 = −12,278）
 
@@ -174,9 +174,9 @@ gates: [blank, crop, selfcheck]
 | `loc_budget.py` | 157 | 冻结清单 + 行数预算 + fixture 组数 |
 | `refgraph.py` | 117 | 反向引用图 / 删除池 |
 | `shot.py` | 122 | 唯一入口：spec 按资产自动发现，`--spec` 可选 |
-| `shot_engine.py` | 153 | Blender 侧：load → shade → frame → render → meta |
-| `shot_ssim.py` | 124 | 影子读数：尺寸 / 覆盖 / bbox / SSIM / MAE / IoU |
-| `shot_shadow.py` | 168 | 非方形影子：6 资产 × 3 画幅真渲 + legacy 公式预测 + 三档判词 |
+| `shot/shot_engine.py` | 153 | Blender 侧：load → shade → frame → render → meta |
+| `shot/shot_ssim.py` | 124 | 影子读数：尺寸 / 覆盖 / bbox / SSIM / MAE / IoU |
+| `shot/shot_shadow.py` | 168 | 非方形影子：6 资产 × 3 画幅真渲 + legacy 公式预测 + 三档判词 |
 | `shots/specs/验收/three_view_gray.yaml` | 12 | 丛雨-制服 glb，512，灰模，front/right/back |
 
 | 读数 | 结果 |
@@ -190,7 +190,7 @@ gates: [blank, crop, selfcheck]
 
 **一个阻断项（已实测）+ 一个新发现的引擎 bug + 两个必须登记的约定**：
 
-1. **【T2 前置阻断，实测数据已到手】** 用 `shot_shadow.py` 跑 **6 资产 × 3 画幅 = 18 例竖立 + 2 资产 × 3 画幅 = 6 例横躺**：
+1. **【T2 前置阻断，实测数据已到手】** 用 `shot/shot_shadow.py` 跑 **6 资产 × 3 画幅 = 18 例竖立 + 2 资产 × 3 画幅 = 6 例横躺**：
 
 | 画幅 / 姿态 | 引擎（真渲） | legacy（公式预测，不重渲） |
 |---|---|---|
@@ -234,7 +234,7 @@ gates: [blank, crop, selfcheck]
 | `contact_sheet.py` | 358 → **381**（当天仍在长） | ✓ | PIL：网格 + `draw_info` 信息面板(104) + 标题；并行会话今天又加了 2×2 右栏信息卡/等比线 | `bind_views` 子进程调用 | 需先换它到新 writer |
 | `preview_sheet.py` | 91 | ✓ | PIL：网格 + 数据卡（spec 驱动） | `preview_parts` 子进程调用 | 需先换 |
 | `legend_render.py` | 92 | ✓ | PIL：色块图例（不是网格） | **无调用方**（基线里写着「独立 CLI，暂无调用方」） | 可直接退役（改 docs 点名） |
-| `shot_turnaround.py` 内嵌 | ~20（在第 240–263 行） | ✓ | numpy `concatenate` 三联，不引 PIL | 自身输出 | 归 T6（四视图链整体退役） |
+| `shot/shot_turnaround.py` 内嵌 | ~20（在第 240–263 行） | ✓ | numpy `concatenate` 三联，不引 PIL | 自身输出 | 归 T6（四视图链整体退役） |
 | `vrt_report.py` | 288 | **✗（簇外）** | PIL：证据页 / 色板 / 放大图 / 对照面板 | `run.py` 视觉证据页 | 不在预算口径内，但同族，收口时必须一起动 |
 
 **簇内拼图行合计 541 行**（358+91+92+20 内嵌近似；`contact_sheet` 当天已长到 381，合并前必须重测），旧计划写 310。差 231 行的来源是：310 只算了「网格段」，把 `contact_sheet` 的信息面板（104 行，画标题/读数/刻度）和 `legend_render` 整个漏了。
@@ -282,7 +282,7 @@ gates: [blank, crop, selfcheck]
 - A `reports/analysis/views_arms_制服/views_index.json`：8 状态 × 2 视角，`--max-rows 2` → 4 页，覆盖分页 / MISSING 格 / 每格标题 / 表头判词
 - B `reports/analysis/viewcompare_auto_制服/contact_index.json`：1 行 3 列，`--info-w 430`，覆盖右栏信息卡（VIEW GEOMETRY / Y-PROFILE 曲线 + 4 条 legend / CHECK DIGEST / ANCHOR 六行）+ 四格 guide 线（顶/底 + 25/50/75% + 中轴）
 
-**消费者全部改指向**：`bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`test_bind_views.py`、`test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
+**消费者全部改指向**：`bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`tests/test_bind_views.py`、`tests/test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
 
 **T3 剩余的真实空间**：`sheet.py` 里的信息卡（`draw_info`，约 104 行）是给「人眼联审」的排版逻辑。若把它换成 panels 模式的数据卡（读数照样在、位置从右栏竖排变格内横排），可再拿约 −100，但这是**视觉变更**，必须单独出影子证（不是零像素差，是「读数集合不变」的文字级判据），不与本笔混提。
 
@@ -294,7 +294,7 @@ gates: [blank, crop, selfcheck]
 
 **「判据重复」这个假设先证伪了一半**：`deltae2000` / `rgb_to_lab` / `load_mask` / `view_stats` / `palette_*` 在簇内**只有一份**（无重复定义）。所以 T4 的差额不可能来自「合并重复函数」，只能来自**结构拆分**：把纯读数、判级、编排、CLI 四件事从 905 行的大文件里分开，每层各自有天花板。
 
-**第一刀（`048011b`，零行为变更）**：`metrics.py`(303) 拿走 19 个纯函数 + 5 组判级阈值常量，`view_selfcheck` 905 → 627（`check()` 316 行原样不动，它仍是唯一编排层）。
+**第一刀（`048011b`，零行为变更）**：`b1probe/metrics.py`(303) 拿走 19 个纯函数 + 5 组判级阈值常量，`view_selfcheck` 905 → 627（`check()` 316 行原样不动，它仍是唯一编排层）。
 
 **等价证明（真资产，不是单测自证）**：`reports/shots/congyu_school_v4`（四视图真实渲染），HEAD 版与新版各跑一次 `--json`：
 
@@ -346,9 +346,9 @@ gates: [blank, crop, selfcheck]
 
 | 文件 | 行数 | 角色 |
 |---|---|---|
-| `shot_base.py` | 296 | N 视图自洽/基线写入的唯一入口（调 `view_selfcheck`） |
-| `shot_track.py` | 241 | 目录间比对（`match` / `compare_dirs` / 文本报告） |
-| `shot_audit.py` | 195 | 基线目录审计 |
+| `shot/shot_base.py` | 296 | N 视图自洽/基线写入的唯一入口（调 `view_selfcheck`） |
+| `shot/shot_track.py` | 241 | 目录间比对（`match` / `compare_dirs` / 文本报告） |
+| `shot/shot_audit.py` | 195 | 基线目录审计 |
 | 合计 | **732** | 与计划表「1,282→550 = **−732**」**完全相等** |
 
 这说明 T5 的 −732 **不是「压一压」，而是「三件全退役」**：`shot_track` 的目录比对能力与 `shot_audit` 的审计能力都必须先被 spec 引擎/CAS 覆盖，否则删一个就少一条工具。所以 T5 的真实前置是 **T6**，不是独立可做的批次。这条与 T1 同型：目标数字恰好等于某几个文件的总和时，多半意味着「计划把删除量当成了压缩量」。
@@ -370,7 +370,7 @@ gates: [blank, crop, selfcheck]
 
 **计时（诚实标注，非同功能）**：legacy 四视图 + grid 拼图 **4.43 s**；引擎四视图 **2.62 s**（**不出 grid**）。四视图本身引擎快约 1.7×，但「拼图未计入引擎」，等 `sheet.py` 的 spec 模式接上后再做同功能计时。
 
-**新增契约测试（`test_shot_contract.py`，9/9 绿）**：
+**新增契约测试（`tests/test_shot_contract.py`，9/9 绿）**：
 1. `test_ortho_four_covered`：spec 集合必须覆盖 `front/left/right/back`——否则退役旧链时会静默少一个视角（这正是 T0 那次「三视图看着够用」的坑）；
 2. `test_spec_budget_and_size`：`shading` ∈ {gray, material}、`size ≤ 1024`（spec 不许悄悄变大图吃预算）。
 
@@ -452,7 +452,7 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 
 ### 14.4 死锁澄清（选 A）+ 平移专用尺 + 跨度 N/A
 
-**死锁是真的，不是假想。** `shot.py` / `shot_engine.py` 全文件没有任何 grid 产物，而 `run.py cmd_shots` 走的是 legacy `shot_turnaround`（grid 由它 `annotate_cells` 写出）。所以自检那一行 `valid=1` 的路径是 **legacy**，它的 grid 是 legacy 给的——按原定义，它恰恰**不能**当作「spec 已接管」的证据。原判据下：spec 跑得再多也进不了 `valid`，只有 legacy 能产 `valid`，而 `valid≥20` 又是退役前提 → 循环成立。
+**死锁是真的，不是假想。** `shot.py` / `shot/shot_engine.py` 全文件没有任何 grid 产物，而 `run.py cmd_shots` 走的是 legacy `shot_turnaround`（grid 由它 `annotate_cells` 写出）。所以自检那一行 `valid=1` 的路径是 **legacy**，它的 grid 是 legacy 给的——按原定义，它恰恰**不能**当作「spec 已接管」的证据。原判据下：spec 跑得再多也进不了 `valid`，只有 legacy 能产 `valid`，而 `valid≥20` 又是退役前提 → 循环成立。
 
 **收口方式：A（covered 与 full 分列）**，已写进 `hits_summary` docstring：
 
@@ -532,11 +532,11 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 
 ### 14.7 三处口径定死（rendered_by 证据化 / 审计负样本 / 资产分两列）
 
-**① rendered_by 从「声明」变「证据」**：新增 `render_token(argv)`，按 argv 里挂的入口反推——`shot_engine.py` → `spec`，`shot_turnaround.py` → `legacy`，判不出给空。`cmd_render` 记账改为 `rendered_by=render_token(argv)`。
+**① rendered_by 从「声明」变「证据」**：新增 `render_token(argv)`，按 argv 里挂的入口反推——`shot/shot_engine.py` → `spec`，`shot/shot_turnaround.py` → `legacy`，判不出给空。`cmd_render` 记账改为 `rendered_by=render_token(argv)`。
 
 同时把 **fallback 这件事写死**：`cmd_render` 只走 spec 引擎，无 spec → 报错退出（rc=2），渲染失败 → **不写台账行**。所以这里自报 `spec` 安全；将来任何 fallback 分支都会先被审计抓到。
 
-`hits_audit` A2b（新增）：写 `rendered_by="spec"` 的调用点**所在函数体内**必须出现 spec 引擎符号（`ENGINE` / `shot_engine.py`），且**不得**出现 `shot_turnaround`；写 `legacy` 的必须有 legacy 入口符号。声明与分支不一致即 FAIL——这正是「字段记录意图」的静态克星。
+`hits_audit` A2b（新增）：写 `rendered_by="spec"` 的调用点**所在函数体内**必须出现 spec 引擎符号（`ENGINE` / `shot/shot_engine.py`），且**不得**出现 `shot_turnaround`；写 `legacy` 的必须有 legacy 入口符号。声明与分支不一致即 FAIL——这正是「字段记录意图」的静态克星。
 
 **② 审计自身的负向样本（E-04）**：`hits_audit.py --selftest` 造四条脏样本，必须各自被抓：
 
@@ -572,7 +572,7 @@ RIGCHECK_SPEC_HITS=/tmp/probe_hits_spec.jsonl python3 shot.py render \
 → 台账行：rendered_by=spec, covered=true, grid_emitted=false, spec_hit=true
 ```
 
-结论：`cmd_render` 的 argv 里确实带 `-P shot_engine.py`，token 反推成立；**不是**返回空进 unmarked。2.48s 四视图。
+结论：`cmd_render` 的 argv 里确实带 `-P shot/shot_engine.py`，token 反推成立；**不是**返回空进 unmarked。2.48s 四视图。
 
 **探针 B（legacy 路径 + 显示路径首次产出）**：
 
@@ -588,7 +588,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 
 **探针里抓到的第四个静默缺口（不在原计划里）**：同一资产 `--glb ../rigcheck-dist/x.glb`（相对）与 `shot.py render --asset`（内部 source 是 `rigcheck-dist/x.glb`）是**两个不同字符串**，`per_asset` 会把一件资产数成两件——「19A+1B」漏洞的路径版本。新增 `source_key()`：原样 → 仓库根（`HERE.parent`）→ `_rigcheck` 内依次找存在的，取 `realpath`；找不到退回原串（不猜）。台账落 `source_key`，`hits` 按它统计。实测 3 行 → 2 个 key（congyu 相对/绝对合并，莲独立）。
 
-**混合入口规则**：`render_token` 同时看到 `shot_engine.py` 与 `shot_turnaround.py` → 返回 `mixed`；`record_hit` 收到 `mixed` 直接 `raise ValueError`（调用点 try 里 → 打 `SPEC_HIT_SKIP`，不挡渲染）。**空值只表示「没有路径信息」，不再兼表示「路径有歧义」**——歧义必须报错，因为一次混合执行既不能算接管，也不该伪装成旧行。
+**混合入口规则**：`render_token` 同时看到 `shot/shot_engine.py` 与 `shot/shot_turnaround.py` → 返回 `mixed`；`record_hit` 收到 `mixed` 直接 `raise ValueError`（调用点 try 里 → 打 `SPEC_HIT_SKIP`，不挡渲染）。**空值只表示「没有路径信息」，不再兼表示「路径有歧义」**——歧义必须报错，因为一次混合执行既不能算接管，也不该伪装成旧行。
 
 **spec 命中判定单源**：`covering(source)` 是唯一「source → spec」判定，`record_hit` 的 `spec_hit` 与将来 cmd_shots 的路由决策必须调同一个函数（docstring 已写死）。否则会出现 `spec_hit=true` 但路由判不中、covered 不涨且无从排查的分裂态。
 
@@ -632,7 +632,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 | 位置 | 性质 | 处理 |
 |---|---|---|
 | `run.py:1534` `cmd_shots` → `run_blender(_script("shot_turnaround"))` | **生产入口** | 本次切换：有 spec → spec 引擎；`--cel` / 无 spec → 仍 legacy |
-| `batch_shots_backfill.py:79` 直接 `subprocess([blender, … shot_turnaround.py])` | **生产入口（第二处）** | 已接 `record_hit(rendered_by=legacy)` —— 不接的话「零调用」只覆盖 cmd_shots 那条路 |
+| `batch_shots_backfill.py:79` 直接 `subprocess([blender, … shot/shot_turnaround.py])` | **生产入口（第二处）** | 已接 `record_hit(rendered_by=legacy)` —— 不接的话「零调用」只覆盖 cmd_shots 那条路 |
 | `rigcheck_tools.py:390` registry（`entry: "shots"`） | 元数据 | 无需改，指向 run.py shots |
 | `scripts_root_baseline.py:155` / `toollint.py:1264` | 名单/口径 | 无需改 |
 | `test_cel_shader` / `test_regression` / `test_shot_contract` | 测试与源码断言 | 不产生调用 |
@@ -668,7 +668,7 @@ SPEC_HIT rendered_by=spec views=4/4 covered
 
 **能直接跑。** 切换后 `run.py shots` 对两件真实资产各跑一次（512，真实台账），第一轮就出了两条 `covered` 真行——但在修一件事之前，它们是 `views=0/4`。
 
-**第五个缺口：outdir 分裂（相对路径双解）**。`shot_engine.py` 把相对 outdir 按**仓库根**（`parent.parent`）解析，而 `run.py` 的 selfcheck / manifest 按 **cwd（`_rigcheck`）** 写 → 同一个逻辑路径裂成两个物理目录：图在 `reports/shots_spec/…`，`selfcheck.json` 在 `_rigcheck/reports/…`；`count_views` 数到空目录，`covered` 直接为 0。
+**第五个缺口：outdir 分裂（相对路径双解）**。`shot/shot_engine.py` 把相对 outdir 按**仓库根**（`parent.parent`）解析，而 `run.py` 的 selfcheck / manifest 按 **cwd（`_rigcheck`）** 写 → 同一个逻辑路径裂成两个物理目录：图在 `reports/shots_spec/…`，`selfcheck.json` 在 `_rigcheck/reports/…`；`count_views` 数到空目录，`covered` 直接为 0。
 
 这跟 `source_key` 是同一类（路径归一），但**探针没抓到**——因为探针全用 `/tmp/…` 绝对路径，绕过了相对路径解析。**这是 E-05 第一次以「实跑」而不是「探针」的形式兑现**：已知输入→期望输出的探针只覆盖了绝对路径这一支。
 

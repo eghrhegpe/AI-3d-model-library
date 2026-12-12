@@ -109,7 +109,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 ## 七、实测（2026-12-01）
 
 - `run.py critique .`：0 问题（迁移后全量复核）。
-- `test_ledger_metrics.py`：39/39 全绿。
+- `tests/test_ledger_metrics.py`：39/39 全绿。
 - `viewer_contract_check.py`：3 项新断言全过；唯一红项「UV 表行切换」为存量
   （commit `70e69b8`，`docs/192`），与本轮无关。
 - `viewer_a11y_check.py`：全绿（exit 0）。
@@ -145,6 +145,6 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 - `api_view` 轮次按 `(date, id)` 排序（裸 `R14` 11-30 与 `R14-2026-12-01-…` 不再按字符串错序），
   并暴露机读 `round_id_collisions[]`：按前缀取轮前先精确命中、再按 date 消歧。
 - `add_round` 拒绝复用既有 `R<n>` 前缀的新轮（新轮必须带日期后缀），从写侧止住冲突增长。
-- 回归：`test_ledger_metrics.py` 补 7 条（显式/推断、date 排序、冲突清单、check 告警、
+- 回归：`tests/test_ledger_metrics.py` 补 7 条（显式/推断、date 排序、冲突清单、check 告警、
   `add_finding` 写侧、`add_round` 护栏、`--note` 留痕）+ `viewer_contract_check.py` 补
   资产筛选与轮次点筛两条**活路径**断言。

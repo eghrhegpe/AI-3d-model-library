@@ -42,7 +42,7 @@ Clavicle→DEF-shoulder、Upperarm/Forearm/Hand、Thigh/Calf/Foot/ToeBase→对�
 2. **`anim_probe` 只对 NLA 内的动作静音其他 track，非 NLA 动作不静音**——试混合文件（交付 NLA + 试验 action）
    时 idle/walk 持续驱动污染读数，afraid_retarget 被 walk 顶成 337.70mm 假数。
    本轮副本补丁 `.work/retarget_tripo/anim_probe_nonla.py`：非 NLA 分支先全部静音 NLA（riglib 路径需硬编码插入）。
-   **正式修建议进 `_rigcheck/anim_probe.py`**（待办）。
+   **正式修建议进 `_rigcheck/anim/anim_probe.py`**（待办）。
 
 ## 结论与推广（2026-11-29 补：五资产批量实跑）
 

@@ -14,7 +14,7 @@
 
 | 数据 | 出处 | 本轮用途 |
 |---|---|---|
-| 逐件 `suspect`（碎/开壳/非流形/薄壳/负体积）+ `hole_ratio`/`nm_ratio` | `part_peek.py` `analyze()` | 建议面板逐件列出「件#N @部位：具体病」 |
+| 逐件 `suspect`（碎/开壳/非流形/薄壳/负体积）+ `hole_ratio`/`nm_ratio` | `part/part_peek.py` `analyze()` | 建议面板逐件列出「件#N @部位：具体病」 |
 | 逐件 `y_band`（0..1 高度带）+ `verts` + `bbox` | 同上 | 部位映射（≥.85 头/顶、≥.70 颈/肩、≥.45 胸/腰、≥.20 腿/臀、其余脚） |
 | `objdiff` 12 项全局指标 + `worse` 标记 | `obj_diff`（变体页 Δ 表现成） | 拓扑级判优（同拓扑比焊接健康，恶化项标橙） |
 | 件数/焊后块数 | 同上 | 版本间差异提示 |
@@ -31,7 +31,7 @@
 
 ## 二、实现（纯 Python + 前端，零 Blender）
 
-1. **`part_peek.py` 加 `vertex_maps=True` 非破坏开关**：`analyze()` 额外回吐
+1. **`part/part_peek.py` 加 `vertex_maps=True` 非破坏开关**：`analyze()` 额外回吐
    「原始顶点（0-based）→ 件下标」映射。映射必须走焊后代表点：`find(remap.get(v+1, v+1))`，
    否则焊接掉的重复点返回 -1（本轮实测 6,743 个漏覆盖，正是重合顶点数）。
    `parts[i].verts` 是**焊后代表数**，`components` 覆盖**原始顶点**（渲染需要），两者差值 = 重合顶点数。

@@ -67,7 +67,7 @@
 末尾给一条可复制命令，让用户自己重算（`003` S1 出口理念）：
 
 ```powershell
-python _rigcheck\part_peek.py "<基准版.obj>" --json out.json
+python _rigcheck\part/part_peek.py "<基准版.obj>" --json out.json
 ```
 
 ## 三、可直接复制的表述模板（填 `{...}` 即用）
@@ -84,7 +84,7 @@ python _rigcheck\part_peek.py "<基准版.obj>" --json out.json
 - 未选版本的可用局部：v{M} 的 {部位} 更完整 → 留作局部重绘候选，
   按 docs/119 §五.3 单独登记「从哪版哪件来 / 重建后件清单与拓扑变化」
 - 下一步：{绑骨 | 局部重绘 | 贴图}；基准版可替换，替换时同步改 asset.json.files.gen_* 指针
-- 可复核：python _rigcheck\part_peek.py "<v{N}.obj>" --json out.json
+- 可复核：python _rigcheck\part/part_peek.py "<v{N}.obj>" --json out.json
 ```
 
 ## 四、套用到私服 v4（首例·已填）
@@ -104,7 +104,7 @@ python _rigcheck\part_peek.py "<基准版.obj>" --json out.json
 - 未选版本的可用局部：v2 的领口盘扣花饰更完整 → 留作局部重绘候选，
   按 docs/119 §五.3 单独登记「从 v2 来 / 重建后件清单与拓扑变化」
 - 下一步：绑骨/局部重绘；基准版可替换，替换时同步改 asset.json.files.gen_version/gen_fbx/gen_obj
-- 可复核：python _rigcheck\part_peek.py "千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.obj" --json out.json
+- 可复核：python _rigcheck\part/part_peek.py "千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.obj" --json out.json
 ```
 
 ## 五、口径落地清单

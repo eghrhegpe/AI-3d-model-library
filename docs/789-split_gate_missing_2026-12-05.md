@@ -10,7 +10,7 @@
 
 
 日期：2026-12-05
-工具：`_rigcheck/split_audit.py`（新）、`run.py split`、`test_split_audit.py`（13 项）
+工具：`_rigcheck/split_audit.py`（新）、`run.py split`、`tests/test_split_audit.py`（13 项）
 
 ## 一、先回答：规范里有没有「必须拆件」
 

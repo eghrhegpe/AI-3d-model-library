@@ -66,7 +66,7 @@ def _die(msg: str):
     raise SystemExit(2)
 ```
 
-实测同一命令：改前 `rc=1`、改后 `rc=2`。`test_die.py` 三项钉住（`_die` 报 2、源码里不许再出现 `raise SystemExit("…")`、deliver 端到端）。
+实测同一命令：改前 `rc=1`、改后 `rc=2`。`tests/test_die.py` 三项钉住（`_die` 报 2、源码里不许再出现 `raise SystemExit("…")`、deliver 端到端）。
 
 **没动的**：其余脚本里的 `SystemExit(字符串)` 仍有 128 处（`anim_*` / `critique_*` 等），它们同样退 1。批量改会横跨另一会话正在编辑的文件，留作下一轮按「用法类 / 输入类」分桶处理。
 

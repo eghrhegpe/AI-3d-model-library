@@ -45,7 +45,7 @@
 | 0 | `run.py s3gate` + `head_split_scan.py` 过闸 | 基线读数 |
 | 1 | 分离头部：网页 Tripo Segment，失败则本地 bisect 脚本切（切完补切口） | `head_part.obj` + `body_part.obj` |
 | 2 | 头件**单独上传** Tripo → Smart UV → Save → 导出 UV-only 件（未 Save 会拿到旧 UV，docs/727 §陷阱） | 头件 UV-only 导出件 |
-| 3 | `uv_peek.py` + `uv_area_budget.py` 读数 | 头件岛数 / density / 碎壳数 / 渲染图 |
+| 3 | `uv/uv_peek.py` + `uv/uv_area_budget.py` 读数 | 头件岛数 / density / 碎壳数 / 渲染图 |
 | 4 | 判读 | 结论 |
 
 **判据**：
@@ -63,7 +63,7 @@
 ## 六、执行卡
 
 已写进 skill：`.agents/skills/3d-asset-pipeline/references/head-part-texture.md`（S4b-补）。
-工具：`_rigcheck/head_split_scan.py`（头身分离可行性扫描）、`_rigcheck/uv_area_budget.py`（面积预算表 + 连通件渲染图）。
+工具：`_rigcheck/head_split_scan.py`（头身分离可行性扫描）、`_rigcheck/uv/uv_area_budget.py`（面积预算表 + 连通件渲染图）。
 
 ## 七、修订（2026-12-02 晚，贴图版实测后）
 

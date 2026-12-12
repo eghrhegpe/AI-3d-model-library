@@ -77,7 +77,7 @@
 - **验收**：同件同尺寸、只测 1024、热跑三次取中位，`--cel` ≤2× `--fast` 中位；产物落 `reports/shots_cel_*`，manifest **生成时**写死 `acceptance=false`（不靠目录名区分，目录名会被复制粘贴带走、字段不会）；一张 fast/默认/cel 三联并排图。
 - **不含**：描边（Freestyle / 反向外壳）不做——改轮廓后 C2/C5 不可比，要做得单开目录另立口径。
 - **风险**：cel 的 rim/硬色阶会改变跨视图配色，所以 `--cel` 下**整体跳过** `view_selfcheck`（不做部分降级，避免 ΔE 逻辑混进迭代图），只保留产物存在性/尺寸检查；`--cel` 图不得进入任何验收报告引用。
-- **已落地（2026-12-08）**：`_rigcheck/cel_shader.py`（四阶 + rim，hair 默认关，纯内存覆盖）；`shot_turnaround.py --cel/--cel-hair`（逐机位侧向主光）；`shotlib.stamp(acceptance=)`；`run.py shots --cel`（默认落 `reports/shots_cel_*`、跳过自检、`CEL_BAD` 硬校验）。验收件茉子 1024 热跑三次中位：灰模 12.15s / cel 18.88s（1.55×）/ EEVEE 27.08s；三联图与 manifest 样例见 `reports/shots_cel_matsuri_tripo_animated/`，计时明细见 `_rigcheck/reports/cel_preview_timing_2026-12-08.md`。描边未做（按要求单开目录才算）。（该件已清理，本结论已转述，料不进库）
+- **已落地（2026-12-08）**：`_rigcheck/cel_shader.py`（四阶 + rim，hair 默认关，纯内存覆盖）；`shot/shot_turnaround.py --cel/--cel-hair`（逐机位侧向主光）；`shotlib.stamp(acceptance=)`；`run.py shots --cel`（默认落 `reports/shots_cel_*`、跳过自检、`CEL_BAD` 硬校验）。验收件茉子 1024 热跑三次中位：灰模 12.15s / cel 18.88s（1.55×）/ EEVEE 27.08s；三联图与 manifest 样例见 `reports/shots_cel_matsuri_tripo_animated/`，计时明细见 `_rigcheck/reports/cel_preview_timing_2026-12-08.md`。描边未做（按要求单开目录才算）。（该件已清理，本结论已转述，料不进库）
 
 ## 四、分派建议
 

@@ -11,7 +11,7 @@
 再规划界面。查证发现根子不在封面选型，而在**落点没有统一骨架**：
 
 - 产出散三处：资产目录 `refs/` + `基准立绘/`、`reports/shots_*`、`reports/<资产>_parts/`；
-  `obj_three.py`/`part_peek.py` 只出 JSON 不出图（`viewer_serve.py:550-561`、`run.py:642`）。
+  `obj_three.py`/`part/part_peek.py` 只出 JSON 不出图（`viewer_serve.py:550-561`、`run.py:642`）。
 - 消费分三套：封面取 `a.art` 回退三视图 grid（`app.js:198-204`）、分色取 `pngs[0]`、
   参考图取 `it.url`；无统一路径函数，全靠硬编码。
 - 文档只约定三处：封面显设计意图（`140:161-168`）、形变读数目录（`105:32-36`）、

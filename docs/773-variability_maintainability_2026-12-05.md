@@ -12,12 +12,12 @@
 | 工具仓脚本 | 240 个 `.py`，19059 行（8 个主件） | `wc -l` |
 | 主件规模 | `run.py` 2811 / `viewer_serve.py` 2373 / `status_scan.py` 2354 / `manifest.py` 1383 / `app.js` 4008 | 同上 |
 | 函数长度 | 2267 个函数，≥150 行 35 个，≥300 行 10 个；最长 `run.py:main` 416 行 | AST 扫描 |
-| 测试点名率 | 239 个脚本里被 `test_regression.py` 点名 74 个 = **30%** | 文本匹配 |
+| 测试点名率 | 239 个脚本里被 `tests/test_regression.py` 点名 74 个 = **30%** | 文本匹配 |
 | 硬编码资产名 | 非测试脚本 **498 处** / 测试件 164 处；涉及 126 个文件 | 名字命中统计 |
 | 数据契约 | `status.json` 单资产 **54 个键**，被 **68 个文件**消费，**没有任何 schema 声明** | 结构 dump + grep |
 | 异常吞掉 | `except Exception` **180 处**（bare except 2） | grep |
 | 提交频率 | 近 30 天 214 次提交（工具仓 218 次） | `git log` |
-| churn 集中度（60 天） | `app.js` 9404 行改动、`index.html` 6980、`run.py` 4267、`viewer_serve.py` 3983、`test_regression.py` 3593 | `git log --numstat` |
+| churn 集中度（60 天） | `app.js` 9404 行改动、`index.html` 6980、`run.py` 4267、`viewer_serve.py` 3983、`tests/test_regression.py` 3593 | `git log --numstat` |
 | 文档规模 | 243 篇；编号跳到 `1010`；14 条「无三位编号前缀」提醒 | `docs/*.md` + docs_lint |
 
 一句话读法：**改动最大的五个文件，正好是没有（或很少）单测的五个文件**。`app.js` 一个月改近万行，js 测试只有 6 个文件 31 条断言。

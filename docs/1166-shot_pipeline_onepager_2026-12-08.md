@@ -21,8 +21,8 @@ shot_util.py     资产整身出图薄封装：ortho_setup（委托上面两家�
 | 闸 | 位置 | 拦什么 | 怎么用 |
 |---|---|---|---|
 | ① 出图出口 | `render_common.render_to(scene, path)` | 空图、主体被裁边 | 默认开；特写/局部图显式 `guard=False`；全局关 `SKIP_SHOT_GUARD=1` |
-| ② 基线冻结 | `shot_base.py accept` | 空图/裁边图进基线（基线污染） | 默认开；诊断目录加 `--no-guard` |
-| ③ 基线指纹 | `shot_base.py check` | 基线副本被手改/丢帧 | 自动，rc=2 |
+| ② 基线冻结 | `shot/shot_base.py accept` | 空图/裁边图进基线（基线污染） | 默认开；诊断目录加 `--no-guard` |
+| ③ 基线指纹 | `shot/shot_base.py check` | 基线副本被手改/丢帧 | 自动，rc=2 |
 | ④ 同帧 + N 视图 | `check` + `view_selfcheck` | 漂移、换帧、跨视角不一致 | 默认开；`--no-selfcheck` 显式跳过 |
 
 顺序固定：`selfcheck → 帧体检 → 冻指纹`。**② 必须在 ①之后**——①漏掉的帧，②不该收。
@@ -46,7 +46,7 @@ shot_util.py     资产整身出图薄封装：ortho_setup（委托上面两家�
 # 正常出图 + 守门（应通过）
 blender -b --python _rigcheck/mesh_render.py -- --in X.obj --outdir /tmp/mr --views front,right
 # 冻结基线（含帧体检；空图/裁边会被拒）
-python3 _rigcheck/shot_base.py accept --shots reports/shots/<资产> --name <资产>
+python3 _rigcheck/shot/shot_base.py accept --shots reports/shots/<资产> --name <资产>
 ```
 
 ## 6 已知欠账（别以为是漏了）

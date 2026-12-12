@@ -2,7 +2,7 @@
 
 > 一句话：白模检测链三路证据盘点（工具/台账/实测）定六瓶颈落三条：P0 并内核（并查集/OBJ 解析/量化键收单源，两件真树位级回归）、P2 判据单源（`S3_*` 常量进 rigcheck_util，数值逐字不变）、P1 新增 `run.py s3gate` 一条链总判定（pass/fail 进退出码+JSON；未焊/碎件=提醒不上闸门，目视对照点名人工出口）。性能非瓶颈（全链 7.7s），真瓶颈在判读重复（rigfit 62%）与无总入口
 > 服役：证据
-> 来源：并行子代理三路（工具盘点/台账提取/真树实测）+ 位级 `cmp` 回归 ×2 件 + `test_s3gate.py` 8 例 + `selftest` 15/15；工具仓提交 `402068a`（被兄弟会话 add -A 卷入，跨会话混交记账 §五）+ `23c5544`
+> 来源：并行子代理三路（工具盘点/台账提取/真树实测）+ 位级 `cmp` 回归 ×2 件 + `tests/test_s3gate.py` 8 例 + `selftest` 15/15；工具仓提交 `402068a`（被兄弟会话 add -A 卷入，跨会话混交记账 §五）+ `23c5544`
 > 状态：12-02 建 · 12-02 二轮补 §四（余项按可行域三分：对照自动化地基已齐、机械收口随时、卡样本缓做）· 12-02 三轮：①已跑，预设证伪（判别器=躯干带误差非整体 back-IoU），见 `docs/223`
 
 > **哈希失效注（2026-12-03 实测）**：本文引用的工具仓提交 `23c5544` / `402068a` 经 `git -C _rigcheck cat-file -t` 全部不可解析（2026-12-03 那次工具仓历史重写所致，处置同 `docs/151` 对 `197ceac` 的说明）。改动**内容仍在 HEAD 可验**——按文件名/函数名 grep 现版源码即可；哈希只记当时顺序，别当可追的出处。
@@ -13,14 +13,14 @@
 
 | 侧 | 决定性读数 |
 |---|---|
-| 工具 | OBJ 解析 ×3、并查集 ×3、有向体积 ×2、GLB 世界矩阵绕过 `glbchunk` 再写一份（收敛前 obj_peek.py:20 / part_peek.py:226 / rigcheck_util.py:397） |
+| 工具 | OBJ 解析 ×3、并查集 ×3、有向体积 ×2、GLB 世界矩阵绕过 `glbchunk` 再写一份（收敛前 obj_peek.py:20 / part/part_peek.py:226 / rigcheck_util.py:397） |
 | 工具 | `FLAG_SPEC` 只管「suspect 文案→类别码」，真阈值散写：`hole_ratio>0.5`、`nm_ratio>0.02`、`verts>=30`、`1e-8`、碎块 `100`、焊接 `round(x,4)` 全在消费方文件里 |
 | 台账 | 误判史三笔账：bnd≥8 全误报 39/46（`119`）、hole_ratio 碎裂 74→2（`712`）、负体积 637→2（`709`）、非流形高估 3.2–3.3×（`704` §八）——全是「绝对阈值/比例代理」型判据没单源时的债 |
 | 实测 | **性能不是瓶颈**：盘上无 >50 万面件，单件全链 7.7s；真问题是 rigfit 8 项里 6 项与 peek 重复（重复占 62%），且三工具 rc 恒 0——判定只在人读文本 |
 
 ## 二、六条瓶颈 → 处置
 
-1. 几何内核三份分裂 → **P0 已收**：`uf_find/uf_union` 单源（obj_peek/part_peek 四份逐字同构实现全改调，随机 20 轮分组等价 `test_s3gate.py::TestUnionKernel`）；`weld_key` 单源（rigcheck_util 内部 weld_remap / load_obj_faces 不再各写 `round(.,4)`）；part_peek.load_obj 逐字转发 `load_obj_faces`。回归：两件真树 `--json` 位级一致。
+1. 几何内核三份分裂 → **P0 已收**：`uf_find/uf_union` 单源（obj_peek/part_peek 四份逐字同构实现全改调，随机 20 轮分组等价 `tests/test_s3gate.py::TestUnionKernel`）；`weld_key` 单源（rigcheck_util 内部 weld_remap / load_obj_faces 不再各写 `round(.,4)`）；part_peek.load_obj 逐字转发 `load_obj_faces`。回归：两件真树 `--json` 位级一致。
 2. 判据阈值散写 → **P2 已收**：`S3_COMPONENT_GATE=100 / S3_WELDED_OK_GATE=100 / S3_HOLE_RATIO=0.5 / S3_NM_RATIO=0.02 / S3_SPLIT_VERTS=30 / S3_ZERO_VOL_EPS=1e-8 / WELD_TOL_DIGITS=4` 进 rigcheck_util，part_peek 判据段只引用；数值逐字不变（收口不是改判据，`TOOL_REV` 不动）。
 3. 已定案判据没机器化（`721`：碎壳认焊后真实 3D 壳数）→ s3gate 把 `shells/shell_merges` 写进 `readouts` 透出（part_peek 早已在算，只欠接进判定面）。**判别器阈值仍未标定**，余项。
 4. 无 S3 总入口 → **P1 已收**：`run.py s3gate x.obj|x.glb [--json]`，焊接三数+逐件+UV 岛闸门+rigfit（去重后）合成 verdict，**BLOCKED→rc=1**，JSON 契约 `{file,src_sha,s3gate_rev,verdict,rc,checks,readouts}`。
@@ -56,6 +56,6 @@
 
 ## 五、证据与复现
 
-- `test_s3gate.py`（8 例：内核等价 ×2、判定语义 ×4、契约 ×1、FBX/blend 拒收 ×1）；`selftest` 15/15。
+- `tests/test_s3gate.py`（8 例：内核等价 ×2、判定语义 ×4、契约 ×1、FBX/blend 拒收 ×1）；`selftest` 15/15。
 - 位级回归：芳乃校服混元 v1、独角兽智能网格 3 两件，obj_peek/part_peek `--json` 改动前后 `cmp` 全同。
 - 工具仓提交：P0/P1/P2 主体被兄弟会话 13:39 的 `git add -A`（`402068a`）卷入提交（跨会话工作区混交，`git show 402068a --stat` 可查）；补丁件（stdio 兜底、material 子命令等）落 `23c5544`。

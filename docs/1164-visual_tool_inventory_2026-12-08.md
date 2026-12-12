@@ -7,7 +7,7 @@
 
 ## 1 盘面
 `_rigcheck` 里渲染/视图相关脚本 **65 个**，分四层：
-- 基础设施：`render_common.py`（渲染口径单源：Workbench/EEVEE、`create_ortho_cam`、像素读取）、`shot_base.py`（截图基线 accept/check）
+- 基础设施：`render_common.py`（渲染口径单源：Workbench/EEVEE、`create_ortho_cam`、像素读取）、`shot/shot_base.py`（截图基线 accept/check）
 - 出图：`mesh_render` / `pose_render` / `anim_render` / `bind_views` / `preview_*` / `ref_overlay_render`（`legend_render` 已于同日退役）
 - 对比与审计：`shot_diff` / `shot_audit` / `shot_track` / `render_registry_check`
 - 布局规范：`normalize_views` / `migrate_shots_layout` / `audit_shots_layout`
@@ -64,7 +64,7 @@
 ## 7 事故：测试文件从来没有被执行过（假绿）
 
 补测试时顺手核对 runner，发现 `run.py` 对 `test_*.py` 是**直接执行取 rc**，而
-`test_shot_util.py` / `test_hair_cut.py` 两个文件都**没有 `__main__` 收集器**——
+`tests/test_shot_util.py` / `tests/test_hair_cut.py` 两个文件都**没有 `__main__` 收集器**——
 `python3 test_xxx.py` 导入即退出，rc 恒 0，结果永远是「✓」。
 
 也就是说：1163 里「7 条测试全通过」这条记录，当时并没有真的跑过断言，只是空转 rc=0。
@@ -94,7 +94,7 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 | 文件 | 位置 | 说明 |
 |---|---|---|
 | mesh_render.py | 视图出图 | 三视图/灰模批量 |
-| shot_turnaround.py | 每向出图 | 与原 front 自检共存 |
+| shot/shot_turnaround.py | 每向出图 | 与原 front 自检共存 |
 | bind_views.py | 最终合成图 | 透明分通道两遍不动，只守合成后的成品 |
 
 真实回归：`mesh_render --in fanai_all.obj --views front,right` 两图正常写出、未被误拦。
@@ -107,7 +107,7 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 
 ## 9 第四步：接两张「成品图」脚本，一次抓到三个旧缺陷
 
-接 `asset_facing_sheets.py`（朝向四联，进归档）与 `ref_overlay_render.py`（轮廓蒙版，透明背景）到
+接 `archive/dead_tools/2026-12-08/asset_facing_sheets.py`（朝向四联，进归档）与 `ref_overlay_render.py`（轮廓蒙版，透明背景）到
 `render_to`。守门一开，`asset_facing_sheets` 连续三次抛错，每个都是真缺陷：
 
 | # | 报错 | 根因 | 修法 |

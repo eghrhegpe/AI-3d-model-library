@@ -21,7 +21,7 @@
 | S1 件 brief | `asset.json PASS` | `asset.json PASS（S3 白模闸，非交付判词）` |
 | 说明.md 新 fact | 无 | `verdict` / `deform` 两个占位符（丛雨试点） |
 
-判据（`status_scan._verdict`，六分支，`test_verdict.py` 12 项钉住）：
+判据（`status_scan._verdict`，六分支，`tests/test_verdict.py` 12 项钉住）：
 
 - 没台账 → `NOT_DELIVERED`（不再拿 S3 的 PASS 冒充）
 - `BLOCKED` → `BLOCKED`

@@ -64,7 +64,7 @@ DEF-breast.L X  -45  143.3mm  15.9×  rest 5.5mm  跨壳否  gap 1.00  DEF-breas
 
 首版为了省算力，只把「有该骨权重的顶点」换到摆姿后的位置，其余留 rest。**父骨一转，整条子链都在动**——于是「另一端本来也跟着动」的边被量成 202mm 假撕裂，top20 全是假阳性，还差点据此写出「跨壳」结论。改成整网格用摆姿位置后，同一条边真 Δ = 0.0mm。
 
-`test_deform_forensics.py` 里钉了这条回归：凡是 `weight_gap < 0.02` 的最坏边，`|posed - rest|` 必须 < 60mm，否则判红。
+`tests/test_deform_forensics.py` 里钉了这条回归：凡是 `weight_gap < 0.02` 的最坏边，`|posed - rest|` 必须 < 60mm，否则判红。
 
 ## 六、边界与未做
 

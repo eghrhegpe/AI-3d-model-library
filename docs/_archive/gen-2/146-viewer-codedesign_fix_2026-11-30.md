@@ -139,7 +139,7 @@
 
 ## 七、验收口径（本轮实测）
 
-- `run.py doctor` ✅ 全部通过（含新增 `doctor/viewer` 10/10 对齐）；`test_regression.py` 17 tests OK。
+- `run.py doctor` ✅ 全部通过（含新增 `doctor/viewer` 10/10 对齐）；`tests/test_regression.py` 17 tests OK。
 - 真机起服务复刻匹配链（八件指针件）：
   战舰少女不再命中碧蓝的 `defect_unicorn.json`（原卡 93.81 vs 3D 127.93）；
   丛雨命中自身旧线件并标「非指针件」+ 显式「口径差 9 ≠ 9.11mm」；

@@ -13,7 +13,7 @@
 |---|---|---|
 | 证据页已随 reports 清理移除 | 6 处（R28-F8/F11/F12、R35-F3/F6，及 R9-F2 的一个脚本） | `critique_log.py --prune-evidence`：移到 `evidence_retired[]` 留痕，写明「219 账/料分治，读数可重跑」 |
 | 证据指向改名前的技能卡 | R41-F1 | `--edit-finding`：`s3.5-texture.md → s4a-smart-uv.md`、`s5-texturing.md → s5a-texture-first.md` |
-| landed 点名的脚本不存在 | R41-F3 | 原记录写 `test_s35_verdict.py`，实际已并进 `test_verdict.py`；改落地文本（**注意：新文本里只要还出现旧文件名，校验器仍会拒**——第一次改就被这条挡住） |
+| landed 点名的脚本不存在 | R41-F3 | 原记录写 `test_s35_verdict.py`，实际已并进 `tests/test_verdict.py`；改落地文本（**注意：新文本里只要还出现旧文件名，校验器仍会拒**——第一次改就被这条挡住） |
 
 结果：`critique-check：0 个问题`。
 
@@ -25,7 +25,7 @@
 | R7-F21 `_animlib/catalog.md` 孤儿 | `docs/README` L435 已列入按用途索引，并标「clips/src 本机不可再生」 |
 | R7-F35 vrm-tutorial 无索引 | `docs/vrm-tutorial/README.md` + E17 守可达（`docs/833`） |
 | R35-F3 镜像取证指针已死 | `docs/125` L3b 写清「json 与 8 张图均已按 219 退役，结论按已转述读」 |
-| R41-F3 landed 脚本名 | 已并进 `test_verdict.py`，落地文本更正 |
+| R41-F3 landed 脚本名 | 已并进 `tests/test_verdict.py`，落地文本更正 |
 
 状态：`挂起 73 → 69`（采纳 314 → 318）。
 

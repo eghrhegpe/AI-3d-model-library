@@ -24,7 +24,7 @@
 ## 二、拆件操作：Blender 的 L+P 有纯 Python 等价物
 
 Blender 里是「Ctrl+A 焊 → L 选连通块 → P 按松散部件分离」。等价脚本口径（不开 Blender）：
-`obj_peek.py`（进门三数）+ `part_peek.py`（逐件读数）+ `part_color.py`（逐件纯色渲染）+
+`obj_peek.py`（进门三数）+ `part/part_peek.py`（逐件读数）+ `part/part_color.py`（逐件纯色渲染）+
 `objdiff.py`（变体间 Δ）。
 
 ### 进门先焊（注意读法）
@@ -44,9 +44,9 @@ Tripo 原始件按**索引**数是 929–1,073 个连通块，0.1 mm 合并后 4
 
 ### 拆完逐件出读数与缺件检测
 
-- `part_peek.py`：每件顶点数、高度带（脚/腿臀/胸腰/颈肩/头顶五档）、非流形/绕向/开壳标记、
+- `part/part_peek.py`：每件顶点数、高度带（脚/腿臀/胸腰/颈肩/头顶五档）、非流形/绕向/开壳标记、
   可疑件占比；`topo`（disc/annulus/tube/closed…）标拓扑形态，开放薄面**不是缺陷**（`712`）。
-- `part_color.py`：焊后按连通块逐件纯色渲染，件切分、件形态、可疑件一眼可读；
+- `part/part_color.py`：焊后按连通块逐件纯色渲染，件切分、件形态、可疑件一眼可读；
   摆姿时某件颜色缝张开 = 跨件错位现形且知道是哪件（`119` §五）。
 - **缺件检测唯一出路在变体 diff**（`603`/`119` §五）：单模型结构性测不出「该有的顶点不存在」，
   4 版两两 `objdiff` 比件清单与高度带件数才现形。**多变体到手全部保留、全部出数，不挑版**。
@@ -130,7 +130,7 @@ UV 入口不可用/易灰（用户实测）；拆分补全后直接进贴图，�
 ## 九、实拆落地：整模→48 件，长发从「跟腿走」收回（2026-12-06）
 
 前八节讲「拆不拆、怎么绑」；本节是**第一次把整模真拆成件并把长壳收回来**的读数。
-工具：`_rigcheck/part_split.py`（`run.py partsplit --blend x --out y [--hair-bone DEF-spine.006]`）。
+工具：`_rigcheck/part/part_split.py`（`run.py partsplit --blend x --out y [--hair-bone DEF-spine.006]`）。
 
 **为什么非拆**：丛雨私服 `congyu_sym_animated.blend` 是 `1 Body / 1 材质`，抬左腿 30° 时
 两块长发位移 **70.0 / 36.7 mm** —— heat 给它们的主导骨是 `DEF-thigh.L/R`（§五 说的
@@ -360,11 +360,11 @@ leg_L_01  v=4007  x∈[-0.136, +0.151]  z∈[0.383, 0.604]
 所以**白名单不能按件名定左右**：按件名切会把 1,147 个右腿顶点强行吸到左大腿骨上，
 右腿从此跟左腿走。左右必须**逐点按该顶点的主导骨**定。
 
-**修法：`weight_rebind.py`（件级骨白名单重绑）**
+**修法：`weight/weight_rebind.py`（件级骨白名单重绑）**
 
 ```
-blender -b x.blend -P _rigcheck/weight_rebind.py -- --report [--json r.json]
-blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [--smooth 6]
+blender -b x.blend -P _rigcheck/weight/weight_rebind.py -- --report [--json r.json]
+blender -b x.blend -P _rigcheck/weight/weight_rebind.py -- --fix --out x.fixed.blend [--smooth 6]
 ```
 
 1. `zone_bones(件名, 骨名, 主导骨)`（纯函数）：按部位给允许的骨，**左右取主导骨的侧**；
@@ -405,7 +405,7 @@ blender -b x.blend -P _rigcheck/weight_rebind.py -- --fix --out x.fixed.blend [-
 `ARMATURE_AUTO` 重跑，再把权重搬回原骨架、归一、重建 modifier。文字入口：
 
 ```powershell
-blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
@@ -469,10 +469,10 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 
 原 16 + 9 项只钉了「腿无手指」「左右不混」这类主干；这轮把**贴阈值**的样本补进来：
 
-- `test_part_split.py` 16 → **24 项**：45% 边界两侧（臂 0.449 vs 0.452）、85% 与 3% head_gap 两条任一、
+- `tests/test_part_split.py` 16 → **24 项**：45% 边界两侧（臂 0.449 vs 0.452）、85% 与 3% head_gap 两条任一、
   长裙到肩不许冒充头发、腿跨 35% 会翻 `cloth_long`（已知口径，不是事故）、头发垂到膝压过 thigh 主导骨、
   三种前缀同判词。
-- `test_weight_rebind.py` 9 → **18 项**：合壳叫 L 但主导骨 R → 走 R、腿件主导骨是手指仍只出腿骨、
+- `tests/test_weight_rebind.py` 9 → **18 项**：合壳叫 L 但主导骨 R → 走 R、腿件主导骨是手指仍只出腿骨、
   无链长发只留 `spine.006`、`_01`/`_02` 链不串、头件主导骨是 breast 仍只出头骨、裙摆在小腿不带手骨、
   手臂件名 L 主导骨 R、认不出的件名不靠主导骨猜。
 - **已知误判要锁住而不是修**：长袖顶到脑袋附近（芦花 `arm_L_01` gap 5.6 mm、跨度 0.47）会被判
@@ -541,7 +541,7 @@ blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag arm \
 
 结论：**瓶颈是起 Blender 的次数，不是分辨率**。一进程多状态已经是最优解（`--poses` 用 `;` 串），
 分辨率别为省 0.2 s/图降到看不清；真正该省的是「无人看的图」——先跑数字门禁（`measure.py` /
-`weight_rebind.py --report`），越线了再出图。
+`weight/weight_rebind.py --report`），越线了再出图。
 
 ### 还能再省的（没做）
 
@@ -588,7 +588,7 @@ blender -b x.blend -P _rigcheck\bind_audit.py -- --out audit.json [--shots <dir>
 ### 流程怎么接（流水线位置）
 
 ```
-part_split.py（拆件+链） → weight_rebind.py --reheat（重绑） → bind_audit.py（判词）
+part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind_audit.py（判词）
                                         ↘ 判词 FAIL 且带 --shots → pose_shot.py --heat（只出越线的图）
 ```
 
@@ -935,7 +935,7 @@ L 11.9 / R 15.5 mm —— 但 `DEF-shoulder.*` 整体下移 20 cm，布料拉伸
 3. **减权是「少跟一点」而不是「铺平」。** 衰减方向也定了：中心吃满系数、到半径回到 1.0，
    边界不施力。
 
-把分级减权落进 `weight_smooth.py`（`--damp 骨前缀=系数`、`--grade`、`--mirror`、多件），
+把分级减权落进 `weight/weight_smooth.py`（`--damp 骨前缀=系数`、`--grade`、`--mirror`、多件），
 CLI 复现手写脚本读数一致（3.72× / p99.9 2.96×，最坏边挪到 R 袖同位置 `(−0.107, 0.113, 0.701)`）。
 
 **视觉验收**（这是关键，读数好不代表能用）：
@@ -1428,7 +1428,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
 1. `--color auto`：按**顶点数降序**排件，色相用 **van der Corput 序列**（0, 1/2, 1/4, 3/4…）
    铺开，饱和/明度交替。为什么不是均分：均分时最大的两件（头发、躯干）色相只差 1/50，
    视觉上仍是同色系；VDC 前几项就把最大的几件撒到红/青/黄绿/蓝紫。
-   纯算术落在新件 `palette_util.py`（无 bpy），`test_palette_util.py` 12 项钉住：
+   纯算术落在新件 `palette_util.py`（无 bpy），`tests/test_palette_util.py` 12 项钉住：
    50 件 8bit 互异、色相无撞、最大两件色相差 >0.30、重算稳定、图例网格。
 2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。**（2026-12-08 已退役：零调用方，见收敛方案 §12）**
    bpy 文字版（`_render_legend`）受 Workbench 工作室光影响，白字打灰底几乎看不见，
@@ -1590,7 +1590,7 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 「deliver 链 4 环一致：split / gate / deform / anim」。
 
 **验证边界（别把静态当跑通）**：本机没有 blender 可执行文件，`deliver` 只能在
-「纯函数 + 源码静态断言」层面验证。`test_deliver_split_gate.py`（19 项）钉的是**结构**：
+「纯函数 + 源码静态断言」层面验证。`tests/test_deliver_split_gate.py`（19 项）钉的是**结构**：
 环在表里且排第一、`report`/`flag` 不撞、`split_block` 只留非 PASS、`run.py` 里
 `1/5` 在 `2/5` 之前、两条交付路径都透传读数、没有残留 4 步制旧步号。
 真跑一次 `run.py deliver` 仍待有 blender 的机器补。
@@ -1620,7 +1620,7 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 **取舍（用户定调：不设豁免）**：先按「点名 code + 写原因」做过一版 `--split-waiver`，
 端到端也跑通了（`checks.split.waiver` + `known_limits` 都落得上）。用户否了，理由更硬：
 **「拆件都没做的模型没啥必要豁免」**——豁免只是把那件没拆的件换个说法放过去，
-不如让它就停在这里。代码已整段撤除，`test_deliver_split_gate.py` 反向钉住
+不如让它就停在这里。代码已整段撤除，`tests/test_deliver_split_gate.py` 反向钉住
 「没有 `--split-waiver` 逃生口」「`waiver` 不进台账」，防止下一个人再默默加回来。
 
 因此现在的口径是：**拆件是交付的前置工序，不是交付时可以商量的项**。存量件（和服3、校服 v4、
@@ -1664,13 +1664,13 @@ glb 已从仓里清掉（派生产物），云端/新机只能靠 `glb_export.py
 ## 复现 / 引用
 
 ```powershell
-python _rigcheck\part_peek.py x.obj --json out.json        # 逐件读数（含 topo/shells）
+python _rigcheck\part/part_peek.py x.obj --json out.json        # 逐件读数（含 topo/shells）
 python _rigcheck\run.py rigfit x.obj                      # 进门八项预检（含朝向与关节带）
 python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定件看双候选
-blender -b --factory-startup -P _rigcheck\part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
+blender -b --factory-startup -P _rigcheck\part/part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
 blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
-blender -b x.blend -P _rigcheck\weight_rebind.py -- --reheat --out x.reheat.blend
+blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
 blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
 blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```

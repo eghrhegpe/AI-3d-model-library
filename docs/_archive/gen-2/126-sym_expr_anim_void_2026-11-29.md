@@ -120,6 +120,6 @@ gate=9mm（身高1.001m×0.9%）。**GLB 导出后形变保留（59.24mm）**—
 - glb_probe --probe anim：GLB 层面验证形变
 
 **下一步（固化）**：
-1. 把修法收敛到公共脚本（`_rigcheck/tripo_move_to_sym.py` 后置修复，或新建 `tripo_expr_fix.py`）。
+1. 把修法收敛到公共脚本（`_rigcheck/tripo_move_to_sym.py` 后置修复，或新建 `legacy/tripo_expr_fix.py`）。
 2. 对四件全部应用：丛雨（angry）、芳乃（afraid）、小春（afraid）、芦花（afraid）。
 3. 固化 GLB + 回填 asset.json known_limits + 补 docs/116。

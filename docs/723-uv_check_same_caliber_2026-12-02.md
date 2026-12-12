@@ -39,7 +39,7 @@ rev2 的 `island_inflated` 为抓「混元 v1 1,913 岛 vs 2 壳（956×）」�
 
 ## 三、修法（工具仓 rev3）
 
-`_rigcheck/uv_peek.py`：
+`_rigcheck/uv/uv_peek.py`：
 
 1. `uv_island_count(..., weld_remap=...)`：用 `rigcheck_util.load_obj_faces` 的 0.1mm 量化映射做
    **虚拟焊接**——只合并顶点键，不改文件、不要求用户先焊。角键 = `(焊后顶点, round(uv,4))`。
@@ -106,8 +106,8 @@ rev2 的 `island_inflated` 为抓「混元 v1 1,913 岛 vs 2 壳（956×）」�
 ## 七、复现
 
 ```powershell
-python _rigcheck\uv_peek.py 千恋万花-常陆茉子\.work\uv_retry\v4\常陆茉子-私服-v4.obj
-python _rigcheck\uv_peek.py 千恋万花-常陆茉子\.work\uv_samecal\priv-v4\私服-v4_welded.obj  # 焊后岛数应同为 629
-python _rigcheck\tests\test_uv_peek.py
+python _rigcheck\uv/uv_peek.py 千恋万花-常陆茉子\.work\uv_retry\v4\常陆茉子-私服-v4.obj
+python _rigcheck\uv/uv_peek.py 千恋万花-常陆茉子\.work\uv_samecal\priv-v4\私服-v4_welded.obj  # 焊后岛数应同为 629
+python _rigcheck\tests\tests/test_uv_peek.py
 python _rigcheck\run.py selftest --only uv
 ```

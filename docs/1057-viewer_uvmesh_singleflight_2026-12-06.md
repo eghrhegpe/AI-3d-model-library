@@ -36,7 +36,7 @@
   - 合并后：**1 次解析、0.470s**，body 2,156,861 bytes，8 个结果一致。
 - `TestViewerPayloadPerf`：**8/8**。
 - `viewer_contract_check.py --fixture`：**28/28**。
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
 
 ## 边界
 

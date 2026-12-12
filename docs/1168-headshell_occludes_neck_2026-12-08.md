@@ -20,7 +20,7 @@
 从「藏在头里」变成「扣在脖子上」，且它参与渲染。
 
 ## 3 修复
-1. `hair_cut.py`：创建 HeadShell 后 `hide_render = True`，`shell_stats` 增加 `render_hidden: true`；
+1. `hair/hair_cut.py`：创建 HeadShell 后 `hide_render = True`，`shell_stats` 增加 `render_hidden: true`；
    语义明确为「只服务导出防穿帮，不参与预览渲染」。
 2. `stageB_a2.blend`：已把 HeadShell 设为 `hide_render=True` 并保存。
 3. 验证：EEVEE 正面颈部特写——颈、白色蕾丝颈饰、锁骨全部回来。
@@ -49,10 +49,10 @@
 
 ## 6 验收规范落地：`--verify-isolated`（隔离渲染）
 
-面账能被「选错对象」骗（本节 §4 那次就是这么误判的），画面不会。`hair_cut.py` blend 模式新增：
+面账能被「选错对象」骗（本节 §4 那次就是这么误判的），画面不会。`hair/hair_cut.py` blend 模式新增：
 
 ```bash
-blender -b stageB.blend --python _rigcheck/hair_cut.py -- \
+blender -b stageB.blend --python _rigcheck/hair/hair_cut.py -- \
   --blend stageB.blend --faceset fixtures/hair958_faces.json --expect 9558 \
   --shell-inlay --verify-isolated --outdir out
 ```

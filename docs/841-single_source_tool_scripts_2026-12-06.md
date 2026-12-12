@@ -12,7 +12,7 @@ doctor 在本轮末尾连红 `table` + `toollint`，报的却是刚被别人写�
 ```
 × 未挂进 docs/016 的工具 1 个： test_bind_gate
 × 新增未收编的根级脚本 1 个： legend_render.py
-× docs/016 未覆盖的脚本 1 个： test_bind_gate.py
+× docs/016 未覆盖的脚本 1 个： tests/test_bind_gate.py
 ```
 
 而主仓文档按 HEAD 计数（`docgen._tool_counts`，注释里写得很清楚：**别人正在写的 WIP 不该让主仓文档当场变假**），永远追不上盘上 glob。

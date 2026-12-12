@@ -65,8 +65,8 @@ with _STATUS_LOCK:
 - `TestStatusRefreshSWR` **11/11**（新增无 status 立即回 boot、后台补文件后下一次可见）
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard`：**25/25**
 - `viewer_contract_check.py --fixture`：**28/28**
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**
-- `test_comment_budget.py`：PASS 11 项
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
+- `tests/test_comment_budget.py`：PASS 11 项
 
 ## 边界
 

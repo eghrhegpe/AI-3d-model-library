@@ -63,7 +63,7 @@ python _rigcheck/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapsho
 | 交付现状图（本卡） | `deliver --shots auto` → `run.py shots`（同上） | 同上 | 同上 + `checks.shots` 血缘 |
 | 绑骨对照表 | `bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
 | 版本对比表 | `shots_compare_sheet.py` | 三态 × 两版 + 判词 | `metrics.json` 同尺 |
-| 拆件图册 / spec 预览 | `part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
+| 拆件图册 / spec 预览 | `part/part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
 
 历史频率（按文件盘点，12-09 18:00）：`reports` 里 `contact_sheet*.png` 134 张（fixture 108 / 生产 shots 12 / legacy 7 / vrt 4），`*_sheet.png` 全仓 199 张（12-08 一天 149 张，12-09 后新增 20 张）。结论是**排障高频、交付低频**——图不缺工具，缺的是交付时的自动留痕（本卡就是在补这一环）。
 
@@ -93,7 +93,7 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist --json out.json
 | WARN | 渲染失败有账无图；老件未冻结 `checks.shots`（预期，不该判红） |
 | FAIL | 缺账/缺图/图被改/血缘不符 |
 
-实跑：`rigcheck-dist` 当前 0 处（12 件老件尚未重交付），判 OK。四档判词由 `test_deliver_shots_audit.py` 7 条用例钉住。
+实跑：`rigcheck-dist` 当前 0 处（12 件老件尚未重交付），判 OK。四档判词由 `tests/test_deliver_shots_audit.py` 7 条用例钉住。
 
 ## 九、端到端验证：新件 + 绑定路径（2026-12-09 追加）
 
@@ -152,11 +152,11 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 | 位置 | 改动 |
 |---|---|
-| `shot_turnaround.py` | 渲染循环加 `("q34", q34_dir(front, side))`（45° 平分向）；取景改走 `shot_framing.ortho_frame`；`tool_rev` 4 → 5 |
+| `shot/shot_turnaround.py` | 渲染循环加 `("q34", q34_dir(front, side))`（45° 平分向）；取景改走 `shot_framing.ortho_frame`；`tool_rev` 4 → 5 |
 | `vrt_report.py` | 5 视图排版 3 列 3+2 单页（2 列会切出 `contact_sheet_p2`，而交付只认首张）；末行空位按「版式空位」留白，不画 MISSING / 视图名 |
 | `shot.py` | `assets --strict` 的「视图必须 4」改 `views < 4` 才红（rev5 新件 5 张、老件 4 张都合格） |
 
-取景口径单独下沉成 `shot_framing.py`（纯计算不 import bpy）：正交框 = max(相机右轴投影宽, 上轴投影高) × 1.15。立姿角色 q34 与四视图同档，才谈得上「同尺度可比」；宽帽/深裙时自动放宽。
+取景口径单独下沉成 `shot/shot_framing.py`（纯计算不 import bpy）：正交框 = max(相机右轴投影宽, 上轴投影高) × 1.15。立姿角色 q34 与四视图同档，才谈得上「同尺度可比」；宽帽/深裙时自动放宽。
 
 实测（obj8k，512）：**5 帧 69.2s**（原四视图 53.5s），q34 与四正交同一档视野；C1 顶差/底差 0/0、C3 镜像 IoU 0.993 不变——`view_selfcheck._ORTHO` 本就只含四个正交视图，q34 不参与 C1/C3，判词不被污染；`shot_manifest.view_order = front/left/right/back/q34`，`qa_verdict=pass`。
 
@@ -178,7 +178,7 @@ python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
 
 ## 十四、抬头信息统一：图离开会话也要读得懂（2026-12-09 追加）
 
-判词、关键数、sha、工具版本、时间，以前散在图外的 stdout 与 JSON 里；把图发给别人或过两周再看，只剩「一张网格图」。这一轮给四个截图工具补同一行抬头，口径下沉成纯函数 `shot_meta.py`（不 import bpy / PIL）：
+判词、关键数、sha、工具版本、时间，以前散在图外的 stdout 与 JSON 里；把图发给别人或过两周再看，只剩「一张网格图」。这一轮给四个截图工具补同一行抬头，口径下沉成纯函数 `shot/shot_meta.py`（不 import bpy / PIL）：
 
 \`\`\`
 资产 · 判词 · 关键数 · sha <前8> · 工具 rev · 时间 [· extra]

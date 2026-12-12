@@ -197,7 +197,7 @@ blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zer
 
 ## 九、出图工具：从"截图"到"能看懂的报告"
 
-旧的出图只有一张 frame：人物占画面一角、没有门限/读数/档位、看不出在测什么。新增 `_rigcheck/shot_report.py` 把渲染帧变成报告图：
+旧的出图只有一张 frame：人物占画面一角、没有门限/读数/档位、看不出在测什么。新增 `_rigcheck/shot/shot_report.py` 把渲染帧变成报告图：
 
 - **自动裁主体**：`shots_compare --alpha 1` 出透明底（配合 `--floor 0` 去掉地面），按 alpha 裁框；没有 alpha 的旧帧用四角中位色估背景。
 - **角标自动读 metrics**：`--metrics` 传 `shots_compare` 的 `*_metrics.json`（与 `--frames` 等长，用 `-` 占位），每格自动排"红线 / 橙 / max / gate"。
@@ -222,7 +222,7 @@ blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zer
 ```
 blender -b -P _rigcheck/shots_compare.py -- --glb x.glb --alpha 1 --floor 0 --outdir /tmp/r \
   --view side --gate 8.92 --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
-python _rigcheck/shot_report.py --frames a.png b.png c.png \
+python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
   --labels "静息|15°|45°" --metrics "- a_metrics.json b_metrics.json" \
   --title "…" --foot "…" --cols 3 --out report.png
 ```
@@ -1265,7 +1265,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 - 手指仍是源网格尖锥、整掌 1 骨：`bind_gate G10 SKIP｜无手件`。要指骨必须先切指缝，属 L4。
 - 靴面边缘本身是撕裂壳（和裙壳同源问题），动作下会更明显，但不是绑定引入的。
 
-工具：`anim_min.py -- <rigged.glb> <out.glb> [--out DIR]`（建 action + 逐帧几何断言 + 导出 + 重载校验一体）、`anim_shots.py -- <glb> <dir>`（逐帧出图）。图：`交付现状样张/形变夹具/v8_动作层/v8_动作层_walk+idle_六帧.png`。
+工具：`anim/anim_min.py -- <rigged.glb> <out.glb> [--out DIR]`（建 action + 逐帧几何断言 + 导出 + 重载校验一体）、`anim/anim_shots.py -- <glb> <dir>`（逐帧出图）。图：`交付现状样张/形变夹具/v8_动作层/v8_动作层_walk+idle_六帧.png`。
 
 ## 11.40 更正 §11.39：FK 那一版不是「走」
 
@@ -1279,7 +1279,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 
 用户一句「太恐怖了」是准的。根因不是参数，是**这类资产的前后摆轴必须是世界 Y**，且 FK 正弦做不出「脚锁地 + 髋随可达性下降」。
 
-**重做：`anim_ik_walk.py`（CCD 两骨 IK + 实测脚掌 z 闭环）**
+**重做：`anim/anim_ik_walk.py`（CCD 两骨 IK + 实测脚掌 z 闭环）**
 
 1. 踝目标：支撑 60% 从 +105mm 匀速后滑到 −105mm（脚掌锁地），摆动 40% 前摆 + 50mm 抬脚弧。
 2. 髋高：先按可达性反解（`A.z + sqrt(reach²−dx²)`，两腿取更严的一侧），再用**实测脚掌最低点闭环**压髋——不靠公式保证踩地，靠量。
@@ -1303,7 +1303,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 - 正中视角会掩盖前后摆：stride 沿 X，正视相机沿 X 看，腿在画面上几乎不动。**走/跑的验收图必须侧视**。
 - 姿态矩阵层面的"看起来没问题"不等于动作成立：这次三次改读数（21–36mm 同相 → 10.2mm 双支撑 → 0.3mm 单支撑）全是靠量出来的。
 
-工具：`anim_ik_walk.py -- <rigged.glb> <out.glb> [--stride 0.21] [--out DIR]`，逐帧打 `SKIRT_WALK`/`WALK_READ`，落 `walk_ik.json`；出图 `anim_shots.py -- <glb> <dir> --view side`。
+工具：`anim/anim_ik_walk.py -- <rigged.glb> <out.glb> [--stride 0.21] [--out DIR]`，逐帧打 `SKIRT_WALK`/`WALK_READ`，落 `walk_ik.json`；出图 `anim/anim_shots.py -- <glb> <dir> --view side`。
 
 ## 11.41 idle 零抬腿负控：边界在「什么都没动」时守恒（判定=恒等）
 
@@ -1327,10 +1327,10 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 **量具收编（这次的两条）**
 
-- `anim_shots.py` 默认视图改为 **side**，且对 locomotion 动作**拒绝正视**（`SIDE_REQUIRED`，要出正视必须显式 `--allow-front`）。理由同 CROP 被 640×900 覆盖：量具的默认值必须是对的，不能靠人记得切。
-- `anim_idle_control.py` 把「恒等」写成可复算判据：基线取 idle 第 0 帧（含手臂下放），逐帧比裙×腿 / 裙×躯干 / 袖自交 / 裙骨相对骨盆 / 形变幅度。导出器会给每根骨建恒定通道，所以**判据看相对位移，不看曲线条数**。
+- `anim/anim_shots.py` 默认视图改为 **side**，且对 locomotion 动作**拒绝正视**（`SIDE_REQUIRED`，要出正视必须显式 `--allow-front`）。理由同 CROP 被 640×900 覆盖：量具的默认值必须是对的，不能靠人记得切。
+- `anim/anim_idle_control.py` 把「恒等」写成可复算判据：基线取 idle 第 0 帧（含手臂下放），逐帧比裙×腿 / 裙×躯干 / 袖自交 / 裙骨相对骨盆 / 形变幅度。导出器会给每根骨建恒定通道，所以**判据看相对位移，不看曲线条数**。
 
-工具：`anim_idle_control.py -- <glb> --action idle [--out DIR]`。图：`v8_idle_负控_侧视六帧.png`、`v8_idle_负控_差值证据.png`。
+工具：`anim/anim_idle_control.py -- <glb> --action idle [--out DIR]`。图：`v8_idle_负控_侧视六帧.png`、`v8_idle_负控_差值证据.png`。
 
 ## 11.42 双支撑残差：三个量具 bug 比动作更值钱（10.2 → 4.4mm）
 
@@ -1359,7 +1359,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 2. **4.4mm 是几何余量，不是 bug**：髋一个自由度对两个接触点，除非允许骨盆前后倾（会带旋转越过 k=0 边界，必须重跑全帧 69/0/0.000），否则这 4mm 就在。写在 L5，不再追。
 3. **不许用姿态换读数**：前脚压脚尖 40° 能把读数做到 2.7mm，但接触帧是踮脚，弃；上限 20° / 前脚 6° 是「动作可信度优先于读数好看」的明写。
 
-工具：`anim_ik_walk.py`（已修 SIDESIGN / 踝骨滑移口径 / 接触分配）。图：`v8_动作层_IK_双脚接触_侧视六帧.png`（f0/1/2/9/12/13 侧视，脚跟着地→放平→后脚抬跟）。
+工具：`anim/anim_ik_walk.py`（已修 SIDESIGN / 踝骨滑移口径 / 接触分配）。图：`v8_动作层_IK_双脚接触_侧视六帧.png`（f0/1/2/9/12/13 侧视，脚跟着地→放平→后脚抬跟）。
 
 ## 11.43 引擎门复跑（动作层 IK 版交付件）
 
@@ -1402,7 +1402,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 **量具事故（记一次）**：姿态渲染初版 20 档画面全一样——`render` 走 render depsgraph，armature/modifier 的 `show_render` 关着时画面退回静息姿，而 BVH 读数走 viewport depsgraph 是动的。**读数对、图骗人**这种组合最危险，已在 `shot()` 里强制 `show_render=True`。
 
-工具：`anim_diag_suite.py -- <glb> [--out DIR] [--render DIR]`。表：`v8_部位归因_20档判定表.png`；姿态：`v8_部位归因_六档姿态.png`、`pose_shots/`；JSON：`diag_suite.json`。
+工具：`anim/anim_diag_suite.py -- <glb> [--out DIR] [--render DIR]`。表：`v8_部位归因_20档判定表.png`；姿态：`v8_部位归因_六档姿态.png`、`pose_shots/`；JSON：`diag_suite.json`。
 
 ## 11.45 跑姿第一版（A 方案：躯干不扭转），以及三个通道 bug
 
@@ -1430,7 +1430,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 **跑姿暴露的新缺陷**：高抬腿（110mm → 膝屈 ~90°+）时**靴筒膝口张开成洞**（f4/f11 侧视可见）。这是靴筒上沿与膝下硬属腿区之间没有过渡环，属绑骨层，不是动作层。
 
-工具：`anim_ik_run.py -- <rigged.glb> <out.glb> [--frames 16]`（从 `anim_ik_walk.py` 派生，改姿态参数与解析 IK）。图：`v8_跑姿_侧视六帧_摆臂修正.png`、`run_shots2/`。
+工具：`anim/anim_ik_run.py -- <rigged.glb> <out.glb> [--frames 16]`（从 `anim/anim_ik_walk.py` 派生，改姿态参数与解析 IK）。图：`v8_跑姿_侧视六帧_摆臂修正.png`、`run_shots2/`。
 
 ## 11.46 股骨头低 33mm：用户看的那个"大腿顶没锚到臀部、膝盖下移"是真的
 
@@ -1576,7 +1576,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 ### 四、顺带修掉一个闸门缺陷：裙×躯干 69 是硬编码
 
-`anim_ik_walk.py` 的判决里写着 `max(裙×躯干) <= 69`。比例一改，静止位嵌合对数从 69 变 **81**，每条动作立刻假 FAIL——但 81..81 是**恒等**的，动作一帧都没动腰口。
+`anim/anim_ik_walk.py` 的判决里写着 `max(裙×躯干) <= 69`。比例一改，静止位嵌合对数从 69 变 **81**，每条动作立刻假 FAIL——但 81..81 是**恒等**的，动作一帧都没动腰口。
 
 改为先量静止位 `SKIRT_BASE`，再要求动作全程 `== 基线`（穿模那条仍是绝对 0，因为穿透与体型无关）。负控：同一改动在旧比例上量回 **69..69 / 0.2 / 4.4 / 1.8 → PASS**，新比例 **81..81 / 0.2 / 5.1 / 1.9 → PASS**。闸门从此与体型解耦，不再有人记得去改常数。
 
@@ -1587,7 +1587,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 - 跑姿与关节上限表（L6/L7）未在新比例上复跑；靴筒膝口洞（L7）仍在。
 - B 方案（腰口随胸椎部分跟随）仍未开。
 
-产物：`body_adjust.py`、`body_metrics.py`、`rig_parts2.py --hip-prior`、`anim_ik_walk.py` 基线闸门；
+产物：`body_adjust.py`、`body_metrics.py`、`rig_parts2.py --hip-prior`、`anim/anim_ik_walk.py` 基线闸门；
 交付 `v8_比例可调_腿50腰508臀560_绑定_T姿_待复核.glb`、`v8_比例可调_腿50腰508臀560_walk+idle_待复核.glb`；
 图 `v8_比例调整_改前后_侧视对照.png`。
 

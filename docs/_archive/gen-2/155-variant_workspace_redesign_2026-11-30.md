@@ -27,7 +27,7 @@
 | **A 四版同看** | 每版 obj-three JSON 建一个**独立 scene**（归一化到中心原点、单位半径），单 renderer + `setViewport`/`setScissor`/`setScissorTest` 四象限各渲一次，共用一个相机 + OrbitControls → 拖/缩天然同步。变体页顶部「⊞ 四版同看」按钮切换，四角标签显示件/可疑/顶点数；切页自动退出 | `app.js` `makeQuadScene`/`toggleQuad`/`exitQuad` + 渲染循环；`index.html` `#quadBtn/#quadLabels` |
 | **B 全版矩阵** | 去掉「选入 Δ 对比」勾选。所有已登记变体并排：行 = `y_band` 五档（脚/腿臀/胸腰/颈肩/头顶，同 `part_peek.band_label`），列 = 变体，格 = 该带可疑件占比：`0→绿 · <50%→橙 · ≥50%→红 · 无件/无读数→灰`。悬浮 title 给具体标记。现成 objdiff Δ 降级为折叠区（全部列出，不要求勾选）；`renderVariantAdvice` 改为对全部变体出建议 | `app.js` `MX_BANDS`/`renderVariantDiff`；`index.html` `table.mx/.mx-cell` |
 
-**数据边界**：格颜色只读 `parts.json` 的 `suspect`（`part_peek.py:155-176`）与 `y_band`（`:178-184`），
+**数据边界**：格颜色只读 `parts.json` 的 `suspect`（`part/part_peek.py:155-176`）与 `y_band`（`:178-184`），
 字段类型见 `153` §三；跨版按部位带对齐（不是逐顶点——Tripo 各版顶点序不齐，逐顶点差是噪声，
 `153` §三）。`nm_ratio` 仍未上矩阵（只在 advice 文本里出现），留下一轮。
 
@@ -83,6 +83,6 @@
 
 - **skip link 检查 flaky**（`vis: offscreen`）：曾两次失败、一轮全绿，追加布局改动后回归又复现（12/13）。
   与变体页 CSS/JS 改动无关（skip link 在 `index.html:28-30,391` 未碰），留单独一轮查。
-- 矩阵格的「打分」是绿/橙/红三档展示，不是质量分公式；若要公式化评分需先改 `part_peek.py` 落盘新读数。
+- 矩阵格的「打分」是绿/橙/红三档展示，不是质量分公式；若要公式化评分需先改 `part/part_peek.py` 落盘新读数。
 - 四版同看取前 4 个已登记变体（119 §五：多变体全保留，超过 4 个需翻页/分组，未做）。
 - 服务端口：本轮新服务在 9000（`8123` 有上一轮遗留进程未动）；验证脚本用临时端口 8205/9226。

@@ -46,7 +46,7 @@
 |---|---|---|
 | **碧蓝/战舰 独角兽**（当前指针） | 主指标最绿一档、同壳错位大 | defect 采样 seam 最坏 **448.3 / 536.7 mm**，该记录 `same=True`，采样内同壳/跨件记录 **2,600 / 0**（`seam_pairs_total` 30,195 / 22,818）；而这俩恰是 8 件里 `asset.json` 主指标最绿的一档。页面「接缝最坏」卡有这个数（`app.js:1919/1923`）但**不进 pass/fail**，主看 over/peak 的人读到绿 |
 | **莲**（`lian_tri_animated.glb` 当前指针） | 同壳裂口大 + 形变页无数据 | `lian_seam_slip.json`（source = 当前指针 `lian_tri_animated.glb`）：DEF-spine Z±45° 同壳 **272.08 mm / p95 266.17 / 28,383 对超线**；但 `reports/defect/` 下**没有莲目录** → 形变页对莲零读数。8 件里最危险 |
-| **朝武芳乃**（当前指针） | 动作通道接缝池恒空 | `ch_fangnai_seam.json`（当前指针 `fangnai_sym_animated.glb`）同壳 **178.31 mm**；但 `animdefect_fangnai.json` **85 帧 seam 非空 = 0**、`seam_pairs_total=0`（`anim_defect_export.py:225` 硬写 0，frame_rec 初始化就写空）→ 形变页看不到这个 178mm 裂口 |
+| **朝武芳乃**（当前指针） | 动作通道接缝池恒空 | `ch_fangnai_seam.json`（当前指针 `fangnai_sym_animated.glb`）同壳 **178.31 mm**；但 `animdefect_fangnai.json` **85 帧 seam 非空 = 0**、`seam_pairs_total=0`（`anim/anim_defect_export.py:225` 硬写 0，frame_rec 初始化就写空）→ 形变页看不到这个 178mm 裂口 |
 | 附·口径漂移 | 非指针件挂名 | 丛雨 `reports/defect/` 指 `congyu_textured.glb`，当前指针是 `congyu_sym_animated.glb`——形变页按资产目录加载，把**非指针件**读数挂在丛雨名下（`docs/193` 误读窗口同源） |
 
 ## 四、未采信项（锐评只读、数值类回源复核的纪律）
@@ -97,7 +97,7 @@ contract.json}`（报告卡 + snapshot + 契约登记）。`run.py doctor` viewe
 | 台账 | 修法 | `blender -b` 复算坐实（新读数） |
 |---|---|---|
 | R25-F1 seam 全量真值进 defect schema | `defect_export.py` 每姿态补 `seam_over`（全量超线接缝对数）+ `seam_p95_mm`，顶层 `seam_over_total`/`seam_worst_mm`；前端 `seamWorst` 改「全量真值优先、老读数仅样本降级」两态，姿态表加「接缝超线（真值）」列，`snapshot().seam_truth` + `poses[].seam_over` 机读，`contract.json` 登记 | 丛雨 `defect_congyu_sym_seamverify.json`（12 姿态）：顶层 `seam_over_total=46060`、`seam_worst_mm=245.5`；姿态 0 `seam_over=1956`/`seam_p95_mm=58.7`、`seam` 样本 200 条全落 JSON |
-| R25-F2 动作通道接缝池 | `anim_defect_export.py` 补 `seam_slip.build_pairs` 接缝池（tol 0.006 同 defect 口径）+ 每帧 `seam_over`/`seam_p95_mm`/`seam[]`；**保留条件 `over` → `over∪seam_over`**（「边干净、缝错开」帧不再静默丢）；顶层 `seam_over_total`/`seam_worst_mm` + `--top-seam` 参数 | 芳乃 `animdefect_fangnai_seamverify.json`（5 动作 step2，123 帧）：顶层 `seam_pairs_total=56880`（**旧版硬写 0**）、`seam_over_total=982704`、`seam_worst_mm=34.0`；`angry_01 f53` 帧 `seam` 非空（12,093 对超线，`seam[0]`=DEF-shoulder.R↔DEF-spine.001 34.0mm 同壳）——§三「85 帧 seam 非空=0」的恒空坐实消掉 |
+| R25-F2 动作通道接缝池 | `anim/anim_defect_export.py` 补 `seam_slip.build_pairs` 接缝池（tol 0.006 同 defect 口径）+ 每帧 `seam_over`/`seam_p95_mm`/`seam[]`；**保留条件 `over` → `over∪seam_over`**（「边干净、缝错开」帧不再静默丢）；顶层 `seam_over_total`/`seam_worst_mm` + `--top-seam` 参数 | 芳乃 `animdefect_fangnai_seamverify.json`（5 动作 step2，123 帧）：顶层 `seam_pairs_total=56880`（**旧版硬写 0**）、`seam_over_total=982704`、`seam_worst_mm=34.0`；`angry_01 f53` 帧 `seam` 非空（12,093 对超线，`seam[0]`=DEF-shoulder.R↔DEF-spine.001 34.0mm 同壳）——§三「85 帧 seam 非空=0」的恒空坐实消掉 |
 
 **口径分叉提醒**（写进读数 docstring + 前端标注）：新字段 `seam_worst_mm` 取的是「已导姿态/帧样本里的
 top-200 接缝最坏值」，与 `seam_slip` 报告的全姿态真值**不同源**——前者是导出器的截断口径

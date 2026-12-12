@@ -45,13 +45,13 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 反例（同一组真图，把 back 换成 front 的拷贝）：`C5 fail 轮廓 IoU 1.000、像素均差 0.0`，`rc=1`；
 `shot_base accept --selfcheck` 在这种输入上**拒绝冻结基线**。
 
-合成反例回归（`test_view_selfcheck.py`，13/13 通过）：复制背面 / 整图缩 0.9 / 加碎片 / 左右错位 12px / 只给 front / 纯背景 / 偏色，逐条命中对应判据。
+合成反例回归（`tests/test_view_selfcheck.py`，13/13 通过）：复制背面 / 整图缩 0.9 / 加碎片 / 左右错位 12px / 只给 front / 纯背景 / 偏色，逐条命中对应判据。
 
 ## 四、接入点
 
 - `python3 _rigcheck/run.py viewselfcheck --shots <dir> [--json out] [--strict]`：`--strict` 只升级**结构性** warn（C4 散件），C6 色域 warn 永不升级（docs/1126 §二）
-- `python3 _rigcheck/shot_base.py accept --shots <dir> --name <n> --selfcheck`：**自洽不过就不许冻结**（基线里不该存一份“四视图互相矛盾”的截图）
-- `python3 _rigcheck/shot_base.py accept|check --shots <dir> --name <n>`：**默认**先跑跨视角自洽（`fail` → rc=1、`untested`/歧义 → rc=2）；视图不齐或要单机位快判时显式 `--no-selfcheck` 跳过
+- `python3 _rigcheck/shot/shot_base.py accept --shots <dir> --name <n> --selfcheck`：**自洽不过就不许冻结**（基线里不该存一份“四视图互相矛盾”的截图）
+- `python3 _rigcheck/shot/shot_base.py accept|check --shots <dir> --name <n>`：**默认**先跑跨视角自洽（`fail` → rc=1、`untested`/歧义 → rc=2）；视图不齐或要单机位快判时显式 `--no-selfcheck` 跳过
 
 自动认视角：文件名 `*_front/_back/_left/_right/_side/_q34.png`；`side` 归 `right`。
 
@@ -63,7 +63,7 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 所以"四视图正交投影能检出悬浮"在纯剪影里不成立——行业里那类检出靠的是变换残余/枢轴/深度渲染，
 或者件间接触关系，而不是轮廓本身。
 
-补的第一块 3D 证据闸：`_rigcheck/part_gap.py`（不渲染，直接量每个件到其它件的最小距离）。
+补的第一块 3D 证据闸：`_rigcheck/part/part_gap.py`（不渲染，直接量每个件到其它件的最小距离）。
 
 - 合成反例（立方体 + 球，球离立方体 100mm）：`脱离=2`、`rc=1`，机制成立；
 - 真件（40 个件，tol=20mm）：静止 `脱离=0`，最远三件 `SkirtBow_BL 12.4mm / BR 12.2mm / FL 4.3mm`
@@ -187,7 +187,7 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 
 `01_parts` 由 `00_src_tex`（三角化版）而来，面数一致、零面积面 **1:1 继承** ⇒ **拆件新造 0 个**；那多出的 1 个是 **tex 阶段三角化**把一个退化四边形拆成三角形时产生的。前后面数都不是同一版，不能直接比 4 与 3。
 
-**① 入口清理（已上线 `_rigcheck/part_split.py`）**
+**① 入口清理（已上线 `_rigcheck/part/part_split.py`）**
 
 - 第一道 `dissolve_degenerate(dist=1e-6)`：`4 → 1`；
 - 第二道针对残留：那条是 **3 个共线顶点组成的薄片**（边长 0.49/0.98/1.46 mm），边长远大于 1e-6，dissolve 根本碰不到；改用 `bmesh.ops.collapse` 把它的边并成一个点 → `1 → 0`。
@@ -313,7 +313,7 @@ for pb in arm.pose.bones:
 
 97 由 `split_contract.py` 的 `__main__` 兜底产生：`except BaseException → traceback.print_exc() → flush → os._exit(97)`；`SystemExit` 原样透传，所以正常的 0/1 不受影响。
 
-**参数顺序实证（5/5 通过，`test_gate_regression.py`）**
+**参数顺序实证（5/5 通过，`tests/test_gate_regression.py`）**
 
 | 写法 | 未捕获异常退出码 |
 |---|---|
@@ -343,7 +343,7 @@ for pb in arm.pose.bones:
 
 **测试定位说明**：`t_flag_order` 断言的是当前 CLI 解析行为的快照；若 Blender 将来允许 flag 出现在 `-P` 之后，该断言会失败并提示复核，属预期。`t_mount_point`/`t_all_callers_flag` 防的是仓内回退，不是 Blender 行为变化。
 
-**清理样本 fixture**：`rigcheck-dist/…/.work/fixtures/01_parts_clean.blend`（46 件、入口清理 4→0）不落 git；缺失时 `ensure_clean()` 用 `make_clean_fixture.py` 从 `flow_t/01_parts.blend` 重建，保证回归可在任意机器自愈。
+**清理样本 fixture**：`rigcheck-dist/…/.work/fixtures/01_parts_clean.blend`（46 件、入口清理 4→0）不落 git；缺失时 `ensure_clean()` 用 `tests/make_clean_fixture.py` 从 `flow_t/01_parts.blend` 重建，保证回归可在任意机器自愈。
 
 ### rc=2 的语义收窄 + fixture 哈希 + canary（2026-12-07）
 
@@ -359,7 +359,7 @@ for pb in arm.pose.bones:
 
 `postbind_suite.verdict_of(rc, txt)` 已改为走这个分类器：rc=2 且有 Traceback 显示 `CRASH`，否则 `USAGE`，不再一律 `USAGE`。6 个分类断言在 `t_rc_classify` 里。
 
-**fixture 来源哈希**：`make_clean_fixture.py` 生成 `<fixture>.manifest.json`，记 `src_sha256` / `out_sha256` / 清理计数。测试对 `_rigcheck/tests/fixture_contract.json`（入库）做比对：`flow_t/01_parts.blend` 被改动则直接红，而不是等契约读数变了才发现源被动过。现登记源 sha `951a278797ed…`、46 件、4→0。
+**fixture 来源哈希**：`tests/make_clean_fixture.py` 生成 `<fixture>.manifest.json`，记 `src_sha256` / `out_sha256` / 清理计数。测试对 `_rigcheck/tests/fixture_contract.json`（入库）做比对：`flow_t/01_parts.blend` 被改动则直接红，而不是等契约读数变了才发现源被动过。现登记源 sha `951a278797ed…`、46 件、4→0。
 
 **canary**（`_rigcheck/tests/canary_raise.py`）：只 raise，不依赖业务代码；跑 `--python-exit-code 2` 断言 rc=2 且消息可见。与 `t_flag_order` 互补：后者防"位置写错"，前者防"Blender 版本升级后 flag 语义变了"。21 个调用点里新增的就是它。
 
@@ -388,7 +388,7 @@ for pb in arm.pose.bones:
 
 **fixture 派生摘要：字节不可比，几何可比**
 
-实测同一源连续两次构建：blend 字节 sha 不同（`ef45266e…` vs `d7526089…`，blend 内含会话 UUID/时间戳），但**几何摘要相同**（`3f2af472…`）。因此 `make_clean_fixture.py` 增算 `geom_sha256`（按件名排序的顶点坐标 + 面索引），登记进 `fixture_contract.json`：
+实测同一源连续两次构建：blend 字节 sha 不同（`ef45266e…` vs `d7526089…`，blend 内含会话 UUID/时间戳），但**几何摘要相同**（`3f2af472…`）。因此 `tests/make_clean_fixture.py` 增算 `geom_sha256`（按件名排序的顶点坐标 + 面索引），登记进 `fixture_contract.json`：
 
 - `src_sha256` 变 → 源被改（先红在 fixture 层）；
 - `src` 不变而 `geom_sha256` 变 → 派生过程非确定性（修派生，不要更新登记值）。

@@ -34,7 +34,7 @@
 
 ## 三、实现（工具仓 `rigcheck-tools`）
 
-- `part_peek.py` 新增 `load_glb_mesh()`：纯 stdlib，复用 `glbchunk.load/read_accessor/node_world_matrices`；只收 `mode=4` 三角面，多 mesh/primitive 按世界矩阵拼云；sparse POSITION 跳过（与 `glb_gate` 同口径）。`analyze()` 按扩展名分派 `load_mesh()`，OBJ/GLB 同焊接阈值与同指标。
+- `part/part_peek.py` 新增 `load_glb_mesh()`：纯 stdlib，复用 `glbchunk.load/read_accessor/node_world_matrices`；只收 `mode=4` 三角面，多 mesh/primitive 按世界矩阵拼云；sparse POSITION 跳过（与 `glb_gate` 同口径）。`analyze()` 按扩展名分派 `load_mesh()`，OBJ/GLB 同焊接阈值与同指标。
 - `obj_three.py` 新增 `load_raw_mesh()` 分派；GLB 输出标记 `space='gltf_yup_world'`。schema 与 OBJ 路径完全一致，前端渲染器不需分支。
 - `status_scan.py` 的 `model_dirs` 每项新增 `glbs`；同目录同 stem 的 `.obj` 存在时排除同名 `.glb`，避免一份变体重复登记。
 - `variant_scan.py` 遍历 `objs + glbs`，汇总新增 `glbs` 计数；GLB 进 `reports/part/<资产>/<件名>_parts.json`。

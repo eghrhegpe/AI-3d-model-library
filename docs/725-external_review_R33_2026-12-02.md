@@ -14,7 +14,7 @@
 
 | 断言 | 判 | 证据 |
 |---|---|---|
-| 工具仓存在未跟踪测试文件 | **假** | `git -C _rigcheck ls-files --others` 为空；实际是 `M pmx_peek.py`/`M variant_scan.py` 两处未提交**修改**（锐评者把 modified 读成 untracked） |
+| 工具仓存在未跟踪测试文件 | **假** | `git -C _rigcheck ls-files --others` 为空；实际是 `M pmx/pmx_peek.py`/`M variant_scan.py` 两处未提交**修改**（锐评者把 modified 读成 untracked） |
 | reports 仓领先远端且有修改 | 真 | `@{u}..` 有 ≥10 提交；`M status.json` |
 | status 用文件名猜阶段（「S5 成品命名可能不含 tex…改名后重跑」） | 真 | status 输出对茉子原样打出；`congyu_rigged_v2/v3` 这类名也被算进 ≥S5 证据链 |
 | 行动项重复（所长素材提示出现两次） | 真 | 修复前 status 输出实测两行相同；根因 `status_scan.py` 943 段与 1188 段条件重叠（后者未排除 `not bound.is_dir()` 场景） |
@@ -30,7 +30,7 @@
 1. **F1 行动项去重**：素材行动行此前在 943 段（无绑定成品场景）与行动清单段（原 1188）各
    append 一次，两处条件交叠 → 所长双行。修法：**943 段删掉素材行动行、只保留黄旗消音**，
    行动清单段作为素材行动行唯一出口。中途试过给 1188 段加 `bound.is_dir()` 守卫，
-   被 `test_regression.py` 两条用例（空模型目录→输入丢失、无模型目录→S0 待生成，
+   被 `tests/test_regression.py` 两条用例（空模型目录→输入丢失、无模型目录→S0 待生成，
    都走 `data is None` 且无绑定成品场景）拦下——守卫把该场景整段排掉，18/17 假绿变真红，
    遂改回唯一出口方案。重跑 status：所长行动行只剩一条，其余资产无变化；selftest 18/18。
 2. **F2 AGENTS 重复段**：删 412-413 的复制粘贴段（与 410-411 逐字相同），437→435 行。

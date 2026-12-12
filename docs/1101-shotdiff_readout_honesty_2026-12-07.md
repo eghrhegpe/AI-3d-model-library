@@ -22,22 +22,22 @@
    - `iou_fg`：前景可信度，任一为空 = **None**；
    - `bbox` / `bbox_delta` / `components`（px、bbox、w、h、fill、长宽比）/ `seam_candidates`；
    - 阈值：宽 ≤2px、长 ≥24px、长宽比 ≥6 才算裂缝候选（描边/睫毛这类短条不入选）。
-2. **`shot_diff.py`**：
+2. **`shot/shot_diff.py`**：
    - 两侧都检不出前景 → `verdict=NO_SUBJECT`、`same_frame=None`（不再判同帧）；
    - 退化帧（前景占比 >0.9）→ `silhouette_iou=None`（均值/p95/超线面积照报，它们是全幅像素差，仍有效）；
    - 新增 `hot_components_n` / `hot_components`（前 8 块）/ `seam_candidates`；`hot_bbox` 保留（兼容 `shot_diff_pk`）；
    - 超阈值像素 >20 000 时不做连通块，标 `component_note`；
    - 终端新增 `SEAM 细长条 n 处：v 62x1px @[...]`。
-3. **`shot_track.py`**：
+3. **`shot/shot_track.py`**：
    - 标签 `OK` → **`可比`**；`NO_SUBJECT` 单列计数并跳过热图（整幅空图没有可看的东西）；
    - 配对改为「文件名优先 + 清单 `(view, pose, 机位)` 兜底」，**键在两侧都唯一才配**——改导出名（`v3.glb`→`v3_fix.glb`）不再整批归零退 4。
 4. **`shotlib.py`**：`iou` / `_mask_bbox` / `_mask_components` 全部转调 `pixlib`，删掉第二份连通块实现。
-5. **测试**：`test_pixlib.py`（新，16 项）、`test_shot_diff.py`（+同图有主体 iou=1.0、退化 iou=None、近底色 `NO_SUBJECT`、裂缝候选只挑细长条）、`test_shot_track.py`（+改导出名按清单配对、键不唯一不猜）。
-6. **`shot_audit.py`**（试跑中发现）：`compare` 增加前置校验「盘上字节 vs 清单 sha」→ 不符归 `stale`、不进 `same`、计入退 1；补 `test_shot_audit.py`（8 项）。
+5. **测试**：`tests/test_pixlib.py`（新，16 项）、`tests/test_shot_diff.py`（+同图有主体 iou=1.0、退化 iou=None、近底色 `NO_SUBJECT`、裂缝候选只挑细长条）、`tests/test_shot_track.py`（+改导出名按清单配对、键不唯一不猜）。
+6. **`shot/shot_audit.py`**（试跑中发现）：`compare` 增加前置校验「盘上字节 vs 清单 sha」→ 不符归 `stale`、不进 `same`、计入退 1；补 `tests/test_shot_audit.py`（8 项）。
 
 ## 三、验证
 
-单测：`python3 _rigcheck/tests/test_shot_diff.py` → 37/37；`test_shot_track.py` → 22/22；`test_pixlib.py` → 16/16；`test_shotlib.py` → 25/25。`toollint`：OK（index-coverage 410/410，新增未收编 0）。
+单测：`python3 _rigcheck/tests/test_shot_diff.py` → 37/37；`tests/test_shot_track.py` → 22/22；`tests/test_pixlib.py` → 16/16；`tests/test_shotlib.py` → 25/25。`toollint`：OK（index-coverage 410/410，新增未收编 0）。
 
 真实图上一刀（1024×1024 实拍件，注入 1px×62 竖线）：
 
@@ -76,7 +76,7 @@ python3 _rigcheck/run.py shots --blend <blend> --outdir <新目录> --diff-prev 
 
 - **两轮同参**：3 对全部 `可比`，`mean=0.000 / max=0 / iou=1.0000`，无 SEAM、无 missing、无 `输入不可比`——同机复现 0 差，和 `842` 的结论一致（PNG 哈希不同但像素相同）。
 - **注入 1px×59 竖线**（front 左臂内侧 x=323, y=440..498）：`mean=0.005 / over32=0.01% / max=156 / iou=0.9999`——**四个数字全在「没变」的观感区间**，但 `SEAM 1 处：v 59x1 @[323, 440, 323, 498]` 坐标与注入点完全一致。这是本轮改动的目标：细裂缝从「要人看红图」变成「机器先给候选」。
-- **顺手抓到旧实现的一个真错**：把 front 图改完不重跑 `stamp`，`shot_audit --compare` 旧版报 `same 4`。原因是 `compare` 比的是**清单里存的 `pix`**，不是盘上重算的像素——两份清单同源于第一轮，所以「图改了」完全看不出来。已补前置校验：盘上字节与清单 `sha` 不符 → 归 `stale`（不进 `same`，退 1）；同时补 `test_shot_audit.py` 8/8（覆盖：漏条目、指纹不符、unchanged→same、未重跑 stamp→stale、清单同步更新→changed_geometry、机位变→changed_camera）。
+- **顺手抓到旧实现的一个真错**：把 front 图改完不重跑 `stamp`，`shot_audit --compare` 旧版报 `same 4`。原因是 `compare` 比的是**清单里存的 `pix`**，不是盘上重算的像素——两份清单同源于第一轮，所以「图改了」完全看不出来。已补前置校验：盘上字节与清单 `sha` 不符 → 归 `stale`（不进 `same`，退 1）；同时补 `tests/test_shot_audit.py` 8/8（覆盖：漏条目、指纹不符、unchanged→same、未重跑 stamp→stale、清单同步更新→changed_geometry、机位变→changed_camera）。
 
 边界不变：`stale` 只说明「清单过期」，它既不证明图变好也不证明变坏；要看变在哪仍需 `shotdiff` 或红图。
 

@@ -107,7 +107,7 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 | `_rigcheck/shell_slice.py` | 按壳清单稳定键切组 OBJ，保留原 UV/材质，写 P1 账 | 9 组、29,807 面、P1 OK |
 | `_rigcheck/shell_list_audit.py` | 清单 vs OBJ 逐行核账、并列组、镜像面距、组级 P1/P5 | 65/65、0 行不符 |
 | `_rigcheck/group_color.py` | 9 组各涂一色，渲 front/back/right/q34（P6 目检） | 1024²×4，见 §七 |
-| `_rigcheck/uv_pack_groups.py` | 组 OBJ 重打包到 0–1（pack / 整体缩放两模式，不重展） | 9 组，面积 0.11%→43.6% 级，见 §九 |
+| `_rigcheck/uv/uv_pack_groups.py` | 组 OBJ 重打包到 0–1（pack / 整体缩放两模式，不重展） | 9 组，面积 0.11%→43.6% 级，见 §九 |
 | `_rigcheck/tests/test_shell_slice.py` | 钉住“两壳分开 / 并列面数靠指纹 / 切片面守恒且 UV 不丢” | 2/2 |
 
 切片产物（过程态，非交付）：`_rigcheck/.work/trials/t3_shells/fanai_私服/{body,legs,hair,hand,acc,shoe,skirt,belt,face}.obj` + `manifest.json`。
@@ -128,7 +128,7 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 
 ## 九、组级 pack 试跑（2026-12-07 续）
 
-**做法**：`uv_pack_groups.py` 两组模式，都不 `unwrap`：
+**做法**：`uv/uv_pack_groups.py` 两组模式，都不 `unwrap`：
 
 - `--mode pack`：Blender `uv.pack_islands(rotate=True, margin=0.002)`；
 - `--mode scale`：整体等比缩放到 0–1，岛内布局不动（岛数/拓扑不变）。

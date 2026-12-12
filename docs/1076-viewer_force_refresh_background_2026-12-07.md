@@ -58,8 +58,8 @@ docs/1084 只解决了「后台刷新持 `_STATUS_LOCK` 时，`force=1` 不要�
   - 保留锁忙 force 真实 HTTP、并发只启动一次、失败冷却、失败不白清缓存等。
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard + TestViewerWebGLContextUi`：**28/28**
 - `viewer_contract_check.py --fixture`：**28/28**
-- `test_viewer_nogl.py`：静态 **17** + 端到端 **3**
-- `test_comment_budget.py`：PASS 11 项（注释 313 行 / 9686 字 / 编号 0）
+- `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
+- `tests/test_comment_budget.py`：PASS 11 项（注释 313 行 / 9686 字 / 编号 0）
 
 ## 边界
 

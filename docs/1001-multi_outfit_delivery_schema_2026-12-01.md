@@ -116,8 +116,8 @@ metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如
   `--primary-outfit` metadata-only；`--stamp-sha --outfit` 外科式；`scan_asset` 子块/版本链/`delivered`；
   `_overlay_ref` 主服装基准优先级。
 - `VariantReadoutNaming` 增 B4 两例：源内子目录重名 stem 判定 + `scan_asset` 真跑 v1/x、v2/x 两份读数不覆盖。
-- `test_deliver_rc.py` 通过：`--outfit` 报告命名不影响崩溃不固化的既有契约。
-- `test_stage_ledger.py` 10 项（12-02 加，阶段指针进台账那一批）：写入口三条护栏（归一化 `s3.5→S3.5`、
+- `tests/test_deliver_rc.py` 通过：`--outfit` 报告命名不影响崩溃不固化的既有契约。
+- `tests/test_stage_ledger.py` 10 项（12-02 加，阶段指针进台账那一批）：写入口三条护栏（归一化 `s3.5→S3.5`、
   带交付参数拒、块不存在拒）+ 旁套写不脏顶层 + `_file_block` 保住 `stage` + 读出口四态
   （缺键 / 一致不响 / 不一致 `STAGE_LEDGER_CONFLICT` / **半阶段不误红**：`说明.md` 的「当前 S 几」模板只吃整数，
   台账写 S3.5 属手写侧表达力缺口，只出行动提示）。

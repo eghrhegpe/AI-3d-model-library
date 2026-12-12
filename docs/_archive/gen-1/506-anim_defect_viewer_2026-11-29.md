@@ -1,6 +1,6 @@
 # 506 — 动作撕裂在查看器里看得见：anim_defect_export + 资产控制台接线
 
-> 一句话：动作撕裂在资产控制台里看得见（`anim_defect_export.py` + viewer 接线）
+> 一句话：动作撕裂在资产控制台里看得见（`anim/anim_defect_export.py` + viewer 接线）
 > 服役：证据
 > 来源：本机实跑（无头 + 浏览器）
 > 状态：11-29
@@ -27,13 +27,13 @@
 即：**数字一直能看到，「位置与归因」看不到**——而 docs/505 的结论恰恰是位置与归因
 （后颈发尾接缝、腋下袖根、两个大袖孤岛绑在腿上）。
 
-## 二、新工具 `_rigcheck/anim_defect_export.py`
+## 二、新工具 `_rigcheck/anim/anim_defect_export.py`
 
 把「动作逐帧超线边」导出成 `defect_export.py` **同 schema** 的 JSON，
 所以 defect_viewer 一行都不用改就能渲染（位置/线框/热力/拾取全部复用）。
 
 ```
-blender -b --python _rigcheck/anim_defect_export.py -- \
+blender -b --python _rigcheck/anim/anim_defect_export.py -- \
     --glb 千恋万花-朝武芳乃/制服/绑定工作区（tripo-p2.0）/fangnai_sym_animated.glb \
     --out _rigcheck/reports/defect/千恋万花-朝武芳乃/animdefect_fangnai.json --step 2 --top-frames 30 --top-edges 120
 ```
@@ -71,7 +71,7 @@ edges:[[顶点A,顶点B,mm,骨A,骨B]], bones:[{bone,acc_mm,edges,bbox}]}`；
 
 ## 三、查看器接线（`viewer_serve.py` + `defect_viewer/`）
 
-1. `POST /api/defect` 增加 `{"mode":"anim"}` → 跑 `anim_defect_export.py`，
+1. `POST /api/defect` 增加 `{"mode":"anim"}` → 跑 `anim/anim_defect_export.py`，
    出 `reports/defect/<资产目录名>/animdefect_<名>.json`（超时上限 1800 s，动作比形变慢；
    分目录自 2026-11-30 起生效，原先写平铺——见 `146` §六）；
 2. `/api/datasources` 的匹配式加上 `animdefect_*.json` → 数据源下拉里能直接选；

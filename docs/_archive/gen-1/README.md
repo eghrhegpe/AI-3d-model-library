@@ -43,4 +43,4 @@
 | 503 | [`503-koharu_frame_mismatch_2026-11-29.md`](503-koharu_frame_mismatch_2026-11-29.md) | 小春指针件网格相对骨架差一个反射（已修复并提升进交付件） |
 | 504 | [`504-fangnai_leg_rig_2026-11-29.md`](504-fangnai_leg_rig_2026-11-29.md) | 芳乃骨架左右标注不一致的根因（几何非命名）与腿骨重摆（已修并提升） |
 | 505 | [`505-fangnai_anim_tear_trials_2026-11-29.md`](505-fangnai_anim_tear_trials_2026-11-29.md) | 芳乃剩余动作超线边归因 + 四组修法全部否决（留证，不提升） |
-| 506 | [`506-anim_defect_viewer_2026-11-29.md`](506-anim_defect_viewer_2026-11-29.md) | 动作撕裂在资产控制台里看得见（`anim_defect_export.py` + viewer 接线） |
+| 506 | [`506-anim_defect_viewer_2026-11-29.md`](506-anim_defect_viewer_2026-11-29.md) | 动作撕裂在资产控制台里看得见（`anim/anim_defect_export.py` + viewer 接线） |

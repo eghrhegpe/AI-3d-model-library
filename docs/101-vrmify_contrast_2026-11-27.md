@@ -26,7 +26,7 @@
 | 组 | 路径 | 命令 |
 |---|---|---|
 | A 现成件 | PMX → VRMify CLI → `.vrm` | `python convert/pmx2vrm.py model.pmx -o model.vrm` |
-| B 基线 | 同一 PMX → Blender mmd_tools 导入 → glTF 导出 → `.glb` | `pmx_roundtrip.py` |
+| B 基线 | 同一 PMX → Blender mmd_tools 导入 → glTF 导出 → `.glb` | `pmx/pmx_roundtrip.py` |
 
 样本：**米雪儿-踏雪飞猫**（从 `pmx_survey.json` 184 个已读 PMX 里挑的规格适中件）
 = 28,885 顶点 / 38,738 三角面 / 195 骨 / 47 表情 / 91 刚体；面骨比约 199，属正常区间。

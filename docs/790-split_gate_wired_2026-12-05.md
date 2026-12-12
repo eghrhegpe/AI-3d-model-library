@@ -10,7 +10,7 @@
 
 
 日期：2026-12-05
-工具：`_rigcheck/status_scan.py`（`_split_summary` / `_verdict`）、`_rigcheck/reports/split/*.json`、`test_status_split.py`（9 项）
+工具：`_rigcheck/status_scan.py`（`_split_summary` / `_verdict`）、`_rigcheck/reports/split/*.json`、`tests/test_status_split.py`（9 项）
 
 ## 一、接入方式
 

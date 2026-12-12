@@ -14,7 +14,7 @@
 
 | 层 | 是否判服装 | 说明 |
 |---|---|---|
-| 渲染器 `mesh_render.py` / `part_color.py` / `obj_three.py` | **否** | 只接显式 obj/tag，无 outfit 字面量；`obj_three` 仅从路径取资产目录名，不判服装 |
+| 渲染器 `mesh_render.py` / `part/part_color.py` / `obj_three.py` | **否** | 只接显式 obj/tag，无 outfit 字面量；`obj_three` 仅从路径取资产目录名，不判服装 |
 | 后端 `viewer_serve.py` | 是 | 权威层读 `refs.outfits`；推测层用目录名 + 文件名关键词猜归属 |
 | `rigcheck_util.implicit_main_outfit` | 是 | **主服装靠 `refs.character_art` 路径首段猜** |
 | `status_scan._dimensions_for` | 是 | 从 refs 派生 outfits；单服装硬造「默认」；调用 implicit 猜主服装 |

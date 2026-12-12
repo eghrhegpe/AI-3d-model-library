@@ -2,7 +2,7 @@
 
 > 一句话：台账可靠性三轮：峰值 mm 低报（7/8 件，最高 2.15×）改 peak_*；新鲜度基准自证 → 改比 files.*_sha；flags 进 viewer；坏台账不再连坐整条 table
 > 服役：证据
-> 来源：工具仓 `517185d`+`673f690`+本轮；`test_ledger_metrics.py` 25/25、全套 42 项（1 红为存量 PNG 忽略）、viewer_js_syntax/ai_contract(146 静态)/a11y_contract 全绿 + 运行时 contract 19/19、a11y 13/13 + `home_shot --q` 实测截图
+> 来源：工具仓 `517185d`+`673f690`+本轮；`tests/test_ledger_metrics.py` 25/25、全套 42 项（1 红为存量 PNG 忽略）、viewer_js_syntax/ai_contract(146 静态)/a11y_contract 全绿 + 运行时 contract 19/19、a11y 13/13 + `home_shot --q` 实测截图
 > 状态：12-01
 
 **缘起**：`docs/193` 从「形变页」三维评估了 defect_viewer，本轮按同一条问法换靶子——
@@ -96,7 +96,7 @@ python _rigcheck\run.py status .   # 台账字段：deform_summary.peak_mm / ove
 
 ## 五、验证
 
-- `test_ledger_metrics.py` 25 用例全绿（峰值按 max_mm、`--stamp-sha`/`--backfill-over` 只动目标键且保 CRLF、
+- `tests/test_ledger_metrics.py` 25 用例全绿（峰值按 max_mm、`--stamp-sha`/`--backfill-over` 只动目标键且保 CRLF、
   **冻结指纹优先于已被 doctor 重算的清单**（旧判据在此给假清白）、无冻结指纹时降级报警、
   存量件缺 `peak_*`/`over_total` 各发一条点名补法的黄旗、`api_view` 坏 JSON 降级、
   `--set-status` 六种坏处置在落盘前拒写且不改台账 + 采纳清 plan / 挂起保留欠账）。
@@ -140,7 +140,7 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
 本轮不改这个分工（要不要在控制台开锐评页是产品决定），先在「口径速查」加一条
 「本页台账是哪一个」把两者分开，防止新手在资产台账里找锐评发现。
 
-回归：`test_ledger_metrics.py` 增 `LedgerRobustness` 4 用例（strict 仍终止 / lenient 带 `_error` /
+回归：`tests/test_ledger_metrics.py` 增 `LedgerRobustness` 4 用例（strict 仍终止 / lenient 带 `_error` /
 三渲染器降级不崩 / check 报病因不报连坐），共 18 用例全绿；viewer 四道静态闸 0 失败。
 
 ## 七、锐评台账进控制台（只读页 + `/api/critique`）
@@ -168,7 +168,7 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
 - **补一个合法写出口 `--set-status`**（同日，页面本身仍只读）：结清一条挂起项原先只能手编
   `ledger.json`——那正是 R8-F4 建写路径时要消灭的东西。护栏与 `--add-finding` 同严（枚举先判、
   采纳必带 `--landed`、`landed` 含「待落地/未落地」类词即拒、点名的脚本必须存在、线索档不许直接判采纳、
-  挂起只改 `--plan` 保留欠账），拒写发生在落盘之前；测试见 `test_ledger_metrics.py::CritiqueSetStatus`。
+  挂起只改 `--plan` 保留欠账），拒写发生在落盘之前；测试见 `tests/test_ledger_metrics.py::CritiqueSetStatus`。
   本轮用它结清 **R7-F17**（术语表 → `docs/017-GLOSSARY.md`），并把 **R21-F7** 的 plan 改成
   「术语部分已结，只欠 `docs/502` 那条漏网活指针」——该条仍算未结清，台账数没被假降。
 

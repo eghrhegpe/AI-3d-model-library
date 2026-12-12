@@ -42,13 +42,13 @@
 
 **2）`stdio-guard` 把注释里的 `→×✓` 当成打印**
 
-`test_clav_yoke.py` 被报"直跑件打印 GBK 外字符却没兜底"。实际该文件只 `unittest.main()`，符号出现在注释（`z=0.70 切一刀 → 24.98×`）和断言消息里。
+`tests/test_clav_yoke.py` 被报"直跑件打印 GBK 外字符却没兜底"。实际该文件只 `unittest.main()`，符号出现在注释（`z=0.70 切一刀 → 24.98×`）和断言消息里。
 
 修法：判据从「文件里出现该字符」收窄到「`print(...)` / `sys.stdout.write(...)` 的实参里出现该字符」。
 
 ## 四、验证（两边都钉住）
 
-新增 `test_unbound_scan.py` + `test_stdio_guard.py`，各 4 例：真 NameError 必抓、future 注解不误伤、注释符号不算、`ensure_utf8_stdio` 不误伤。8 例全绿。
+新增 `tests/test_unbound_scan.py` + `tests/test_stdio_guard.py`，各 4 例：真 NameError 必抓、future 注解不误伤、注释符号不算、`ensure_utf8_stdio` 不误伤。8 例全绿。
 
 **变异测试**：把豁免逻辑删掉再跑同一批用例——future 注解重新报 `Path`、注释符号重新报 `zz.py`。也就是说这两条测试不是恒绿，是真红。
 

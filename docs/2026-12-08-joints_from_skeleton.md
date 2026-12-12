@@ -100,7 +100,7 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
 
 ## 五、复现与已知前提
 
-- 纯逻辑单测：`python _rigcheck\tests\test_joints_from_skeleton.py`（46 项，系统 python，无 bpy；
+- 纯逻辑单测：`python _rigcheck\tests\tests/test_joints_from_skeleton.py`（46 项，系统 python，无 bpy；
   含 to_stageA 串联、check_complete、别名回退、yaw/趾向/换侧逃生舱，均做过变异测试验证有判别力）。
 - 三件对拍脚本与读数留在会话 scratch（`_tmp_jointslice/`，`gitignore` 忽略）；复现按上面跑法逐件跑，
   再 `smart_render + smart_joints` 出 ARP 基线（12-09 实测该基线过 symcheck 零改动，直接可用），

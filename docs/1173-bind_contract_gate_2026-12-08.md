@@ -55,4 +55,4 @@ pred ≠ act（> 2 mm）→ 异常，不管问题在哪一层
 
 ## 6. 单测
 
-`test_bind_contract.py` 4 条：OK 零误差 / a2 真实读数 FAIL / 无样本 FAIL / 5% 边界两侧。
+`tests/test_bind_contract.py` 4 条：OK 零误差 / a2 真实读数 FAIL / 无样本 FAIL / 5% 边界两侧。

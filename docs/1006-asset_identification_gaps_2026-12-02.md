@@ -194,7 +194,7 @@ python _rigcheck\run.py critique .                               # 台账校验�
    `renderCritQueue` 覆盖同级 `<details>` 致 `critRounds` 恒 null 的老 bug。
    F2 = `check()` 前缀冲突/裸发现 id 出 info 告警、`api_view` 按 `(date,id)` 排序并暴露
    `round_id_collisions`、`add_round` 拒绝复用 `R<n>` 前缀（新轮强制日期后缀；存量不改名）。
-   回归见 `test_ledger_metrics.py`（67 条）+ `viewer_contract_check.py` 两条活路径断言；
+   回归见 `tests/test_ledger_metrics.py`（67 条）+ `viewer_contract_check.py` 两条活路径断言；
    台账 R23-F7/R23-F8 已结清，落地叙事见 `196` §九。
 
 ## 关联文档

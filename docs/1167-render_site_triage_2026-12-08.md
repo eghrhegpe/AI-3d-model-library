@@ -17,9 +17,9 @@
 | 文件 | 为什么 |
 |---|---|
 | `mesh_render.py` | 灰模批量三视图，进归档 |
-| `shot_turnaround.py` | 转台单帧三视图，进归档 |
+| `shot/shot_turnaround.py` | 转台单帧三视图，进归档 |
 | `bind_views.py`（成品合成帧） | 绑定联审主图；透明两遍分通道不动 |
-| `asset_facing_sheets.py` | 朝向四联，进归档（本轮改完三处缺陷） |
+| `archive/dead_tools/2026-12-08/asset_facing_sheets.py` | 朝向四联，进归档（本轮改完三处缺陷） |
 | `ref_overlay_render.py` | 轮廓蒙版，透明 → 自动跳过，只统一出口 |
 
 ## 3 杠杆点（本轮新增）：`shotlib.render()` 空帧自检
@@ -35,17 +35,17 @@
 ## 4 不该接的（26 个文件，按理由分组）
 **诊断/特写（构图故意局部，接了必误拦）**
 `b1probe/render.py`、`eyediag.py`、`limb_probe.py`、`leak_preview.py`、`head_hair_fit.py`、
-`weight_probe.py`、`obj_facing.py`、`inspect_koharu.py`（写死资产的一次性体检）
+`weight/weight_probe.py`、`obj_facing.py`、`inspect_koharu.py`（写死资产的一次性体检）
 
 **分组/并排/拼图（单帧不是最终构图）**
-`group_color.py`、`part_color.py`、`papers/part_sweep.py`、`papers/pose_proof.py`、
+`group_color.py`、`part/part_color.py`、`papers/part_sweep.py`、`papers/pose_proof.py`、
 `pose_shot.py`、`pose_sweep.py`、`preview_parts.py`、`view_compare.py`
 
 **透明（自动跳过，无需改）**
 `apply_align_card.py`、`bone_inside.py`、`smart_fingers.py`、`smart_render.py`（ARP 三视图，透明是给 Tripo 的刚需）
 
 **序列（逐帧不可判，建议首/中/尾抽样，本轮不做）**
-`anim_render.py`、`turntable_render.py`、`legacy/expr_render.py`（古董，本资产不适用）
+`anim/anim_render.py`、`turntable_render.py`、`legacy/expr_render.py`（古董，本资产不适用）
 
 **公共件（无独立出图语义）**
 `render_common.py`、`shot_util.py`、`shotlib.py`（其内部出图已带自检）、`riglib.py`、`_bpy_piece.py`
@@ -71,13 +71,13 @@
 
 接入：
 - `turntable_render.py`：绕圈渲染后抽 `f0001 / f(n/2) / f(n)`；
-- `anim_render.py`：PNG 分支（指定帧集或 `animation=True`）渲染后抽首/中/尾。
+- `anim/anim_render.py`：PNG 分支（指定帧集或 `animation=True`）渲染后抽首/中/尾。
 
 实测（stageB_a2 转台 6 帧、770×770、EEVEE）：
 `f0001` 覆盖 7.3%、`f0003` 6.6%、`f0006` 13.8% → 全部通过。
 证据 `_rigcheck/.work/trials/fanai_face_fixture/unicorn_turntable_guarded.png`（同时是 A′ 最终形态的整身验收图）。
 
-测试：`test_shot_util.py` 14/14（新增「透明空帧必拦」「实底空帧也拦」两条）。
+测试：`tests/test_shot_util.py` 14/14（新增「透明空帧必拦」「实底空帧也拦」两条）。
 
 注意：单帧渲染 45s/帧，8 帧就会超 4 分钟——序列守门只看首/中/尾，**不要**改成逐帧，
 否则守门本身把渲染时间翻倍。
