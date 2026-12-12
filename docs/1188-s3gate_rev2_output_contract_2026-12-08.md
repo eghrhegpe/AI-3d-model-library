@@ -54,7 +54,7 @@ top3 待核（同线分位排序，附位置）：#36 面80 非流形7 分位92%
 | `tests/test_cli_json.py` | 28 项 PASS |
 | 实跑 OBJ / GLB | 丛雨 v4 1.2s / koharu v15 3.6s，均带 strata+topk |
 | `run.py toollint` | FAIL，但报错项全部来自并行会话未提交文件（`build_head_crop*`、`classify_shots`、`manifest.py:331`），本次改动零命中 |
-| `tests/test_regression.py` | 353 项 6 失败，全部为既有件（`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例），与 s3gate 无关 |
+| `tests/test_regression.py` | 353 项 6 失败，全部为既有件（`baseline_store.py` 内联落盘、`shell/shell_bbox_match.py` 重复并查集、`bind/bind_gate.py:503` 重复键、docs 三例），与 s3gate 无关 |
 
 ## 五、没做的事（明确边界）
 
@@ -97,7 +97,7 @@ GLB 路径、资产名写进 `reports/legacy/<asset>_<outfit>_s3gate_error.log`�
 且先处置那两个 6.8%（107 份记录的 `和服/` 目录已改名 `私服/`，直连只有 12.1%）。明细见 `baselines/s3/README.md`。
 
 **⑤ 回归噪音**：6 个既有失败改标 `@unittest.expectedFailure` 并逐条写明负责文件
-（`baseline_store.py` 内联落盘、`shell_bbox_match.py` 重复并查集、`bind_gate.py:503` 重复键、docs 三例）。
+（`baseline_store.py` 内联落盘、`shell/shell_bbox_match.py` 重复并查集、`bind/bind_gate.py:503` 重复键、docs 三例）。
 `unittest` 把 unexpected success 当失败，等价于 `xfail(strict=True)`：修好会变红提醒摘标。
 跑完 353 项 = 346 pass + 6 xfail + 1 红（`test_front_axis_manual_entrypoints_reject_z`，
 来自并行会话提交 `3834134` 重写 `shot_turnaround._AXIS_VEC` 后没同步 guardrail，非本改动，保持可见不 xfail）。

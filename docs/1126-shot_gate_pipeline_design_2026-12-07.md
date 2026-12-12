@@ -1206,7 +1206,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.33 reports/shots 拆分执行（2026-12-08）
 
-- `split_shots_tree.py`：按边界 dry-run → 硬链接复制 → `_count`/`samefile` 校验 → `--delete` 删旧；
+- `split/split_shots_tree.py`：按边界 dry-run → 硬链接复制 → `_count`/`samefile` 校验 → `--delete` 删旧；
   不移动、不复制 `asset_pending_left`。
 - 本次复制 **127 个**目录：`fixtures/shots 89`、`analysis 16`、`legacy 22`；
   `--verify` 文件数与硬链接校验 **0 mismatch**，再删旧 127。

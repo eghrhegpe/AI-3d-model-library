@@ -6,7 +6,7 @@
 # 793 · 判据收敛与绑定文档归位
 
 日期：2026-12-06
-涉及：`_rigcheck/split_audit.py`、`status_scan.py`、`.agents/skills/rig-binding/`、`.agents/skills/3d-asset-pipeline/`
+涉及：`_rigcheck/split/split_audit.py`、`status_scan.py`、`.agents/skills/rig-binding/`、`.agents/skills/3d-asset-pipeline/`
 
 ## 一、收敛前的双份标准
 
@@ -25,7 +25,7 @@
 ## 二、收敛后
 
 - 判据只有一处：`split_gate.judge()`；
-- `split_audit.py` 只做三件事：调 `probe_blend()`、补一个 `named_parts`（部位词计数）、落 JSON；
+- `split/split_audit.py` 只做三件事：调 `probe_blend()`、补一个 `named_parts`（部位词计数）、落 JSON；
 - `status_scan` 的拆件拦截改为 `SPLIT_FAIL → SPLIT_BLOCKED`，旧档 `MONOLITH` 仍兼容；
 - `test_split_audit` 改成**去重守卫**：源码里不许再出现 `MIN_PARTS` / `MAX_VERT_SHARE` / `MIN_MATERIALS` / `MAX_TRI_SHARE`，也不许把旧三档写进字符串字面量。
 - **归因（12-06 增补，`discrim_power`）**：只留一个判据还差一步——G1 成立时 G2/G3/G4/G6 是同一事实的四种说法。13/15 件盘上 GLB 的 ERROR 集合一字不差（G1,G2,G3,G6,G4），所以下游降 `INFO` + `cause: "G1"`，`stats.errors` 只数独立失因；判词与退出码不动（`SPLIT_FAIL` / rc=1）。见 `1018` 判定口径。

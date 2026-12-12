@@ -40,7 +40,7 @@
 - **2026-12-08 指纹闭环**：`motion_smoke_ok(checks, root)` 用账内 `blend`+`blend_sha` 复算当前件；不一致 / 缺指纹 / 件丢失三档一律不放行，`rig_task.card()` 传仓根。`--register` 在 rc∉{0,1}、缺 `--json`、读数没生成时改为明示 `REGISTER_REFUSE`。验收：`test_bind_gate` 41 项、新增 `test_rig_task` 10 项（含「重刷权重后旧 ran 不得放行」端到端）、芳乃现存证据复算一致；细节见 `docs/2026-12-08-motion_smoke_fingerprint.md`。**同日二次补缝**：上一版只在「无动作」分支核烟测，8 件已有动作的资产重刷后旧 `ran` 仍跳 S6；已把检查移到 U2 后公共位置（陈旧即降 U2 短路）、并加账主件 `files.blend` 的归一化比对（仓根 / `rigcheck-dist` / 绝对 / `./` 四种写法），`test_rig_task` 16 项，12 件判定与 HEAD 逐件 diff 无差异；见同文 §七。**第三次（同日）**：整闸 `verdict` 与 `GATE_REV` 没人读、读数缺被测件归属（split/deform），一并补上并把 U1 校正为「只卡绑定前」；`test_rig_task` 32 项，12 件快照改为 S6 5 / U2 绑权 1 / U2 绑骨 6，见同文 §八。
 
 ### T2 · splitgate 加「退回重生成」出口（P1，0.5 天）✅ 2026-12-07 已完成
-- **改哪**：`split_gate.py` 判词枚举加 `SPLIT_FAIL_REGEN`（拆不开/缺面/破洞 → 回生成端改设定图重出），并在终端给一句「别硬拆」。
+- **改哪**：`split/split_gate.py` 判词枚举加 `SPLIT_FAIL_REGEN`（拆不开/缺面/破洞 → 回生成端改设定图重出），并在终端给一句「别硬拆」。
 - **验收**：合成 3 例（粘连/缺面/破洞）各出该判词；`test_split_gate` 增 3 条；`docs/1003` 回退表同步一行。
 - **风险**：`docs/1099-split_gate_g4_eyes` 显示并行会话正在改 split_gate，**先对齐再动**。
 - **已落地**：`judge()` 增 `topo` 与 `SPLIT_FAIL_REGEN` 判词；`probe_blend` 用 bmesh 计非流形/零面积/边面总数，按占比判（5% / 2%，开放壳不判破洞）；终端打印「别硬拆 → 回生成端」；`rig_task`/`status_scan`/`readout_audit` 已接三档。验收：`test_split_gate` 16/16（新增破洞/粘连/缺面/正常四例），丛雨制服实跑 REGEN、莲常服仍 FAIL。
@@ -49,7 +49,7 @@
 - **改哪**：新 `docs/*` 一张「组件 × 方法（Tripo / 投影 / 几何生成 / 平涂）」判据表 + 一件真资产试跑记录；不落代码，先落判据。
   **已落表**：[`1112-component_texture_methods_2026-12-07`](1112-component_texture_methods_2026-12-07.md)（判据表 + 芳乃私服试跑单；试跑待积分）。
 - **已完成（2026-12-07，零积分部分）**：[`1120-shell_list_audit_and_slice_2026-12-07`](1120-shell_list_audit_and_slice_2026-12-07.md)
-  壳清单 65/65 对账、P1 29,807 面守恒；`shell_slice.py` 按稳定键切出 9 组（P1/P2 过）；
+  壳清单 65/65 对账、P1 29,807 面守恒；`shell/shell_slice.py` 按稳定键切出 9 组（P1/P2 过）；
   同时发现 Sxx 在 10 组面数并列上不唯一、P5 按原 1% 口径有三组不过——这两条在试跑前必须先定。
 - **验收**：至少 1 件资产按表走完（发/脸/身/配件四组），每组记录选法理由与失败模式；与 `texture_transfer` 的适用边界写清。
 - **风险**：消耗 Tripo 积分（外部成本）；CXP 仓库**无 LICENSE**，只能借方法、不能拷脚本。

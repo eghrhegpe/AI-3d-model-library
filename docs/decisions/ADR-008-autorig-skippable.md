@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | 状态 | **已定（2026-12-06）**：本仓「静态 OBJ → 拆件 → 绑定」这条线不再消费自动绑骨产物 |
-| 影响 | `bind_flow.py` 新增可选段 `--defrig "L=袖件,R=袖件"`；`_rigcheck/defrig_build.py` 进工具表；丛雨私服已按此重绑 |
+| 影响 | `bind/bind_flow.py` 新增可选段 `--defrig "L=袖件,R=袖件"`；`_rigcheck/defrig_build.py` 进工具表；丛雨私服已按此重绑 |
 | 类别 | 流水线决策（谁产出 DEF 骨架），不是生成侧质量问题 |
 | 出处 | `docs/1003` §十六（根因）、§十六之二（重建读数）、`docs/776`（骨在不在皮里） |
 
@@ -66,7 +66,7 @@
 
 ```bash
 # 一段进程：拆好的件 → 重建手臂骨 → 按件重跑 heat → 判词
-blender -b --factory-startup -P _rigcheck/bind_flow.py -- \
+blender -b --factory-startup -P _rigcheck/bind/bind_flow.py -- \
   --src 01_parts.blend --work <工作目录> --skip-split \
   --defrig "L=cloth_top_03,R=cloth_top_04"
 ```

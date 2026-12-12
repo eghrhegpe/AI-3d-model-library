@@ -95,7 +95,7 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 |---|---|---|
 | mesh/mesh_render.py | 视图出图 | 三视图/灰模批量 |
 | shot/shot_turnaround.py | 每向出图 | 与原 front 自检共存 |
-| bind_views.py | 最终合成图 | 透明分通道两遍不动，只守合成后的成品 |
+| bind/bind_views.py | 最终合成图 | 透明分通道两遍不动，只守合成后的成品 |
 
 真实回归：`mesh_render --in fanai_all.obj --views front,right` 两图正常写出、未被误拦。
 

@@ -75,7 +75,7 @@
 
 **face_close 输入写死**：`_rigcheck/.work/trials/t3_features/b1_v2_features.obj`，**459 面 / 12 语义件 / 751 tri / 12 连通壳 / 不含脸皮**，2K 贴图；v1 `b1_features.obj` 仅作旧读数对照。产物是分件贴图，只回答“Tripo 在 12 个小壳上的先验 vs B1 分件仿射”，不回答“能否直接回贴全身”。**无脸皮上下文是已知条件**：Tripo 看到的是孤立眼/眉/嘴/睑小壳，若输出出现“眼壳方向错乱”或“嘴壳颜色与参考无关”，按**预期失败模式**记，不构成“B1 胜过 Tripo”的先验证据。要公平比较 Tripo 的五官能力，需另跑 head_crop（含脸皮的最小头部网格，路径/UV 兼容待确认），产物不能直接回贴全身，不与这张表混算。
 
-**贴错壳检查**：Tripo 输出先跑 `_rigcheck/shell_bbox_match.py`，按 round4 焊后的 bbox/质心匹配“输入壳 ↔ 输出壳”；若匹配不上（嘴+下巴合并、左眼贴到右眼），直接记“贴错壳/无上下文失败”，不必等 ΔE 或人眼。该脚本在 `b1_features.obj` 自匹配 13/13、源件 65/65；测试 `tests/test_shell_bbox_match.py` 1/1。
+**贴错壳检查**：Tripo 输出先跑 `_rigcheck/shell/shell_bbox_match.py`，按 round4 焊后的 bbox/质心匹配“输入壳 ↔ 输出壳”；若匹配不上（嘴+下巴合并、左眼贴到右眼），直接记“贴错壳/无上下文失败”，不必等 ΔE 或人眼。该脚本在 `b1_features.obj` 自匹配 13/13、源件 65/65；测试 `tests/test_shell_bbox_match.py` 1/1。
 
 **双糊前置（已跑）**：512 版同机位 512² 渲染，iris 宽 **16 / 19 px**、梯度均值 **7.17 / 8.30**；B1 1024² 是纯 iris **32 / 39 px**（v2 同尺重测）、梯度 **8.65 / 7.37**（仅 v1 参考，v2 未重测；66 含蓝发，已作废）。512 不是“已糊到不可辨”，但眼宽明显低于 30 px 线；所以 W0 全身 2K 降为可选项，不提前判双糊；若跑只跑 face_close texture-only。B1 把 iris 宽翻了一倍。
 
@@ -92,10 +92,10 @@
 - 证据：`_rigcheck/.work/trials/t3_w0/w0_tripo_face_close_result.json`；对照图 `w0_b1_vs_tripo_1024.png`、`w0_eye_zoom_b1_vs_tripo.png`。（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 
 **W0b 前置（2026-12-08，0 积分 dry-run）**
-- `shell_key.py` 已落地：质心主键（全局 bbox 对角线 2%）、面数容错（±10% 或 ±5 面）、bbox 重叠兜底；输出 pairs/merged/split/unmatched。
+- `shell/shell_key.py` 已落地：质心主键（全局 bbox 对角线 2%）、面数容错（±10% 或 ±5 面）、bbox 重叠兜底；输出 pairs/merged/split/unmatched。
 - dry-run 5/5 PASS：自匹配 12/12；嘴壳减 5 面与减 27 面（约10%）均 12/12；两壳合并 12→10、`merged_count_estimate=2` 且 `ok=false`；单壳拆分 12→13、`split_count_estimate=1` 且 `ok=false`。真实 Tripo 回包 `tripo_face_close_aligned.obj` 仍 12/12，证明 W0 那次没有合壳。
 - 送件格式：`b1_v2_features.obj` 只有 1 个 `o baked`，**无 `usemtl`/`mtllib`、无 `vn`**；Tripo 单材质下材质槽本来不可用作稳定键。若 Tripo 把 12 壳连成一个 mesh，`shell_key` 只能报 merged/split，不能靠连通域拆回 12 壳——这是硬边界，不靠调参解决。
-- head_crop：用 `split_head_body.py --cut 0.78` 从完整 v4 UV 模切出 `head_part.obj`，再作为 `head_crop.obj`。读数：**9,876 源面 / 17,811 tri / 14,063 顶点 / 34 壳**，带 1 个材质槽；1024 预览见 `head_crop_preview_1024.png`。它是“完整头 + 发 + 上胸”的连贯件，不是漂浮五官拼板。首版 `holes_fill` 把眼窝/嘴一起封了，导致近景像面具；已改为只补切面开口，并清 split normals 后重切。
+- head_crop：用 `split/split_head_body.py --cut 0.78` 从完整 v4 UV 模切出 `head_part.obj`，再作为 `head_crop.obj`。读数：**9,876 源面 / 17,811 tri / 14,063 顶点 / 34 壳**，带 1 个材质槽；1024 预览见 `head_crop_preview_1024.png`。它是“完整头 + 发 + 上胸”的连贯件，不是漂浮五官拼板。首版 `holes_fill` 把眼窝/嘴一起封了，导致近景像面具；已改为只补切面开口，并清 split normals 后重切。
 - 但该切件是 **bisect 全模**：12 个 feature 壳被切/焊成 4/12 可匹配，`shell_key` 不能把它当生产 12 壳拆回目标。因此 `head_crop.obj` 只用于 **W0b 纹理测试**；若 W0b 出图可接受，生产拆壳要另做“不切 feature 的头部壳选择”或贴图投影，不沿用这条 bisect 件。
 - `scores_3way.csv` 已加 `口径` 列并锁死：B1 眼宽 **37/31 px** 源自 `b1_v3_eye_metrics.json`（正前方同尺度）；v1/v2 的 32/39 因 L/R 源框互换作废；Tripo W0 不适用、不进三路。`scores_3way_meta.json` 同内容。
 
@@ -289,11 +289,11 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 ## 七、工程债与收编期限
 
-- `part/part_gap.py`、`shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
+- `part/part_gap.py`、`shell/shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
 - `piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
-- 但 22:25 并行会话又新增 `_rigcheck/hair/hair_attr.py`（根级未收编）与 `bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
+- 但 22:25 并行会话又新增 `_rigcheck/hair/hair_attr.py`（根级未收编）与 `bind/bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
 - `hair/hair_attr.py`：22:25 并行会话新增的根级脚本；owner 需在 **2026-12-08 18:00** 前给出书面结论——要么登记 `docs/016`，要么标“临时文件/不入增量基线”，不能留“下次再看”。
-- `bind_flow.py:61/71`：两处 `except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
+- `bind/bind_flow.py:61/71`：两处 `except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
 - **签字边界**：toollint FAIL 不拦 W0 跑图/评分采集，只拦最终交付签字。若三路结果是“Tripo 微弱领先”而 12-08 18:00 前工程债未清，按 tie 处理、不追加积分——微弱信号不足以在管道可靠性存疑时做不可逆决策。
 - SLO 单独盯，不放进加权完成度；逾期按“新件未收编/新增静默异常”补基线，不让红点常态化。
 
@@ -319,7 +319,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 zero_uv 分组：`_rigcheck/.work/trials/t3_quad_hardweld/zero_uv_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
-- W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
+- W0 贴错壳检查：`_rigcheck/shell/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
 - 对照实验包：`<work>/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
 

@@ -811,7 +811,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 | 项 | 值 |
 |---|---|
 | `reports-root-frozen` | 新增 **0** / 名单缺项 **0**（96→0，8→0） |
-| `toollint` | **OK（rc=0）—— 全绿**。收口时还顺手清了另一会话提交留下的 2 条 in-flight 红：`hair/hair_seam.py` 的 import 排在 docstring 前；`skirt_verdict.py:165` 的 `VERDICT_NO_SPRING` 未进台账 digest（`run.py` 的 keep 摘要会整行吞掉） |
+| `toollint` | **OK（rc=0）—— 全绿**。收口时还顺手清了另一会话提交留下的 2 条 in-flight 红：`hair/hair_seam.py` 的 import 排在 docstring 前；`skirt/skirt_verdict.py:165` 的 `VERDICT_NO_SPRING` 未进台账 digest（`run.py` 的 keep 摘要会整行吞掉） |
 | 回归 | `test_reports_runtime_out` 4/4、`test_reports_root` 13/13（曾抓出我自己裸拼 `reports`）、`selftest --only toollint` 4/4 |
 | 提交 | 工具仓 `a46161c` + `4437666` + `fac8cc8`；账仓 `b89047f`（71 件归档）；主仓 `515ea4b`（本节） |
 
@@ -1149,14 +1149,14 @@ def verify(uv_layers=0, manifold=False):
 |---|---|---|
 | 跨文件同名函数组 | 43 | 355 |
 | 疑似同源分叉对数 | 12 | 22 |
-| 最像的一对 | `download` 4 份，0.78–0.90（都在 `pipeline/modeling_providers.py`） | `rot_w` 0.986、`eval_world` 0.975（`skirt_cascade_probe.py` ⟷ `skirt_stress_pose.py`） |
+| 最像的一对 | `download` 4 份，0.78–0.90（都在 `pipeline/modeling_providers.py`） | `rot_w` 0.986、`eval_world` 0.975（`skirt/skirt_cascade_probe.py` ⟷ `skirt/skirt_stress_pose.py`） |
 
 两边都有真问题，形状相同、位置不同：
 
 - **他们**：`modeling_providers.py` 里 4 个 `download()`（第 446/613/760/867 行）两两相似 0.78–0.90——
   四个下载后端各抄一份，改超时/重试规则时要改四处，漏一处就是"某个后端永远不重试"。
-- **我们**：`rot_w` / `eval_world` 这两个几何小工具在 `skirt_cascade_probe.py` 与
-  `skirt_stress_pose.py` 里各有一份，相似度 0.986 / 0.975；`wverts`（权重求和）在三处
+- **我们**：`rot_w` / `eval_world` 这两个几何小工具在 `skirt/skirt_cascade_probe.py` 与
+  `skirt/skirt_stress_pose.py` 里各有一份，相似度 0.986 / 0.975；`wverts`（权重求和）在三处
   （`skirt_ray_pen` / `skirt_clearance_probe` / `skirt_vol`）相似 0.879。
   **裙摆类检查共用同一套几何判据却各抄一份**——这比"代码丑"严重：两份一旦分叉，
   同一条裙在两个检查里会得出不同结论。
@@ -1236,7 +1236,7 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 
 ### §二十五.7 `_cliop` 全仓无定义：15 个脚本的 arg() 一调必炸
 
-**发现路径**：不是专门找的。规则 27 落地后想把 7 处 `open(p,"w")` 改原子写，`bind_flow.py` 改错了引用名（`ru` 未绑定）被 `unbound-name` 当场抓住——顺着看同一份报错列表，15 条长得一模一样的 `_cliop` 冒出来。
+**发现路径**：不是专门找的。规则 27 落地后想把 7 处 `open(p,"w")` 改原子写，`bind/bind_flow.py` 改错了引用名（`ru` 未绑定）被 `unbound-name` 当场抓住——顺着看同一份报错列表，15 条长得一模一样的 `_cliop` 冒出来。
 
 **病根**：15 个 skirt/cloth 脚本（`skirt_vol` / `skirt_vis` / `skirt_hit_audit` / `cloth_sim` …）都写着
 
@@ -1245,7 +1245,7 @@ def arg(name, default):
     return _cliop(argv, name, default, eq=True)
 ```
 
-而 `_cliop` **全仓无定义**：`grep -rn "def _cliop"` 命中 0 次。不是漏 import，是那个函数从来没被写出来过。后果：任何脚本只要调用 `arg()` 就 `NameError`——`skirt_vol.py:122` 第一行就调 `arg("angles", ...)`，也就是说这些脚本**一步都跑不动**。
+而 `_cliop` **全仓无定义**：`grep -rn "def _cliop"` 命中 0 次。不是漏 import，是那个函数从来没被写出来过。后果：任何脚本只要调用 `arg()` 就 `NameError`——`skirt/skirt_vol.py:122` 第一行就调 `arg("angles", ...)`，也就是说这些脚本**一步都跑不动**。
 
 为什么长期没被发现：全部是 `blender -P` 专跑路径，pytest 摸不到；语法检查看不见（未绑定名是运行时错误）；它们上次真跑大概是几个月前，之后参数被硬编码改了默认值，谁也没再走命令行分支。
 
@@ -2284,13 +2284,13 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 二、修法：拿扫描器的结论当替换源
 
-不手改。直接 `link_check --json` 取 `moved_to`，逐行把 `"<裸名>"` 换成 `"<族/裸名>"`，覆盖三种写法：双引号、单引号（`flowcheck.py` 那处）、条件表达式（`e1_gate.py` 的 `"glb/glb_uv_peek.py" if ext == ".glb" else "uv_peek.py"`，只改 else 支）。18 处一轮清完 → 0。
+不手改。直接 `link_check --json` 取 `moved_to`，逐行把 `"<裸名>"` 换成 `"<族/裸名>"`，覆盖三种写法：双引号、单引号（`flowcheck.py` 那处）、条件表达式（`e1_gate.py` 的 `"glb/glb_uv_peek.py" if ext == ".glb" else "uv/uv_peek.py"`，只改 else 支）。18 处一轮清完 → 0。
 
 #### 三、三个不是纯路径的缺陷
 
-- **路由表 11 条 tool 裸名**：`criteria/repair_routes.json` 里 `weight_smooth.py` / `weight_fix_apply.py` / `weight_slot_fix.py` 三个文件已进 `weight/`，路由表还指向根。`test_repair_router` 的"动作工具必须在盘上"判据直接抓住。
+- **路由表 11 条 tool 裸名**：`criteria/repair_routes.json` 里 `weight/weight_smooth.py` / `weight/weight_fix_apply.py` / `weight/weight_slot_fix.py` 三个文件已进 `weight/`，路由表还指向根。`test_repair_router` 的"动作工具必须在盘上"判据直接抓住。
 - **`test_deliver_rc` 的假执行器按 label 分发**：族目录化后 label 变成 `glb/glb_probe.py`，只认 `glb_probe.py` → 未预期 label。注意 `run_blender` 会把**整段脚本路径当 label 传回**（`run(cmd, label or script)`），所以归一必须在 stub 入口 `rsplit("/", 1)[-1]`，不能只改调用点。
-- **`test_raw` 断言整段路径**：`'bone/bone_extent.py' != 'bone_extent.py'`。改为比 `Path(...).name`，并补一条"这个相对路径在仓里确实存在"——否则名字对了、路径错了也过。
+- **`test_raw` 断言整段路径**：`'bone/bone_extent.py' != 'bone/bone_extent.py'`。改为比 `Path(...).name`，并补一条"这个相对路径在仓里确实存在"——否则名字对了、路径错了也过。
 
 #### 四、关键观察：断链是活水
 
@@ -2314,7 +2314,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 一、怎么发现的
 
-`test_chain.py` 报 `ImportError: cannot import name 'resolve' from 'chain' (_rigcheck/chain/__init__.py)`。根目录明明有 `chain.py`、`resolve` 就在第 15 行。原因是并发会话把 `chain_*.py` 搬进 `chain/` 并建了 `__init__.py`——**包优先于同名模块**，`import chain` 拿到的是只有一行注释的包。
+`tests/test_chain.py` 报 `ImportError: cannot import name 'resolve' from 'chain' (_rigcheck/chain/__init__.py)`。根目录明明有 `chain.py`、`resolve` 就在第 15 行。原因是并发会话把 `chain_*.py` 搬进 `chain/` 并建了 `__init__.py`——**包优先于同名模块**，`import chain` 拿到的是只有一行注释的包。
 
 顺手做了普查：根目录同时有 `X.py` 和 `X/` 的共 3 组。但只有 `__init__.py` 存在的才是真包，命名空间包（无 `__init__.py`）优先级低于模块：
 
@@ -2335,14 +2335,14 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 - `hits_audit.py:136`
 - `tests/test_shot_contract.py`（13/186/332）→ 37 errors
 
-还有一条独立的断链被这次翻出来：`shot_root.ENGINE = HERE / "shot_engine.py"` 而引擎早在 `shot/` 里——**render 路径本来就走不通**，只是没有测试跑到。
+还有一条独立的断链被这次翻出来：`shot_root.ENGINE = HERE / "shot/shot_engine.py"` 而引擎早在 `shot/` 里——**render 路径本来就走不通**，只是没有测试跑到。
 
 #### 三、修法
 
 - `chain.py` → `chain/chain_resolve.py`，`__init__.py` 显式再导出 7 个名字。`import chain as CH; CH.resolve` 语义不变。
 - `shot.py` → `shot_root.py`（不改 `HERE = _rigcheck` 的语义，20 处路径用法一行不动），`shot/__init__.py` 用 `__all__` 整套再导出；私有名与常量（`CURRENT_EPOCH`、`_spec_outdir`、`ROOT`、`HERE`）单独显式导出供契约测试用。
-- `ENGINE` 改 `HERE / "shot" / "shot_engine.py"`。
-- `test_shot_contract.py` 的 3 处 `import shot` 改 `import shot_root`：monkey-patch `S.CURRENT_EPOCH = "e2"` 必须打在**实现模块**上，打在包上不会传播（模块级 `__setattr__` 不存在，无法代理）。
+- `ENGINE` 改 `HERE / "shot" / "shot/shot_engine.py"`。
+- `tests/test_shot_contract.py` 的 3 处 `import shot` 改 `import shot_root`：monkey-patch `S.CURRENT_EPOCH = "e2"` 必须打在**实现模块**上，打在包上不会传播（模块级 `__setattr__` 不存在，无法代理）。
 - `hits_audit.py` 的 `shot_py` 与 `_ALLOW_HIT_FILE`、`except_pass_baseline.py` 的条目同步改名。
 
 #### 四、验证

@@ -1295,7 +1295,7 @@ packing 更有前景（它省的是显存与带宽，不需要重绘），但要
 
 ## 三十二、重打包进绑定链：权重搬过去了，两个真错也被抓出来了（2026-12-09 19:10）
 
-§29 的静态件只能看不能换。这节把 skin 接上：`bind_remap.py` 读原 GLB 的 JOINTS_0/WEIGHTS_0，
+§29 的静态件只能看不能换。这节把 skin 接上：`bind/bind_remap.py` 读原 GLB 的 JOINTS_0/WEIGHTS_0，
 按 xatlas 的 vmapping 取一遍，骨骼数、inverseBindMatrices、5 段动画原样保留。
 
 | 项 | 原件 | 新件 |

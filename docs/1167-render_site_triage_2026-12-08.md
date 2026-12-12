@@ -18,7 +18,7 @@
 |---|---|
 | `mesh/mesh_render.py` | 灰模批量三视图，进归档 |
 | `shot/shot_turnaround.py` | 转台单帧三视图，进归档 |
-| `bind_views.py`（成品合成帧） | 绑定联审主图；透明两遍分通道不动 |
+| `bind/bind_views.py`（成品合成帧） | 绑定联审主图；透明两遍分通道不动 |
 | `archive/dead_tools/2026-12-08/asset_facing_sheets.py` | 朝向四联，进归档（本轮改完三处缺陷） |
 | `ref_overlay_render.py` | 轮廓蒙版，透明 → 自动跳过，只统一出口 |
 

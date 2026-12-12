@@ -233,7 +233,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 ### 10.1 无头跑通路径
 
-插件是三步 Operator（`auto_skirt.workflow_next` ×2 → `auto_skirt.build`），`finish_control_edit` 在无头环境返回 CANCELLED 也不影响 build。脚本化为 `_rigcheck/skirt_autobone.py`：
+插件是三步 Operator（`auto_skirt.workflow_next` ×2 → `auto_skirt.build`），`finish_control_edit` 在无头环境返回 CANCELLED 也不影响 build。脚本化为 `_rigcheck/skirt/skirt_autobone.py`：
 
 - 载入交付 GLB → 按网格连通岛筛裙片 → 进编辑模式选点 → 建 8 链 × 4 节骨 → 导出。
 - 选点必须按岛，不能按 z 矩形框：矩形框会把大腿和上衣捞进来，链长从 0.322m 掉到 0.15m，8 条链覆盖高度参差。
@@ -275,11 +275,11 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 | 单链 `C03_R01` 30° | 红线 271 / max 105.4mm | 红线 53 / max 45.8mm |
 | 抬腿 60° 裙×腿穿模 | — | 537 对 |
 
-工具：`_rigcheck/skirt_weight_clip.py`（岛筛 + 清零 + 重归一化）。
+工具：`_rigcheck/skirt/skirt_weight_clip.py`（岛筛 + 清零 + 重归一化）。
 
 ### 10.6 碰撞检测该进验收
 
-红线量的是边长变化，穿模不一定报（裙整体平移时边长几乎不变）。补一个 BVH 探针 `_rigcheck/skirt_collide.py`：把"裙面"（裙骨权重 >0.15 的面）与"腿面"（thigh/shin 权重 >0.35 的面）各自建 BVHTree，`overlap` 的对数就是穿模面对数。
+红线量的是边长变化，穿模不一定报（裙整体平移时边长几乎不变）。补一个 BVH 探针 `_rigcheck/skirt/skirt_collide.py`：把"裙面"（裙骨权重 >0.15 的面）与"腿面"（thigh/shin 权重 >0.35 的面）各自建 BVHTree，`overlap` 的对数就是穿模面对数。
 
 - 抬腿 60°、裙骨静息：**537 对**（腿面 6990 中约 7.7% 与裙相交）。
 - 前侧三条链（C00/C01/C07）跟随 +30°：**276 对**（-49%）。
@@ -307,7 +307,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 1. **原件是硬绑单骨**：每个顶点只有 1 个组、权重 1.000（top2 = 0.000，sum = 1.000）。裙区有 43% 的顶点在 `DEF-forearm.R/.001` 名下 —— 裙子挂在前臂上，这是错绑不是混合。这也解释了抬腿时裙不动、转脊柱时裙也不跟：它跟的是前臂。
 2. **插件写的是"混合"而不是"接管"**：混完之后 top-1 均值 0.515、top-2 均值 0.306，裙骨只在约 10% 的顶点上拿到 top-1。所以"骨生成了但用不上"——顶点所有权还在旧硬绑骨手里，裙骨只是分摊了一部分。
 
-接管做法（`skirt_weight_clip.py --takeover`）：裙片内删掉非白名单组（只留 `AutoSkirt_*` / `spine` / `pelvis` / `thigh`），旧骨权重压到 ≤0.25，再归一化。结果：
+接管做法（`skirt/skirt_weight_clip.py --takeover`）：裙片内删掉非白名单组（只留 `AutoSkirt_*` / `spine` / `pelvis` / `thigh`），旧骨权重压到 ≤0.25，再归一化。结果：
 
 | 项 | 插件原样 | 裁剪 + 接管 |
 |---|---|---|
@@ -324,7 +324,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 ### 11.1 先修：茉子制服修得住
 
-`skirt_weight_clip.py --takeover`（裁回裙岛 + 清旧硬绑 + 旧骨压 ≤0.25）之后，同一口径：
+`skirt/skirt_weight_clip.py --takeover`（裁回裙岛 + 清旧硬绑 + 旧骨压 ≤0.25）之后，同一口径：
 
 | 指标 | 原件 | 插件原样 | 裁剪+接管 |
 |---|---|---|---|
@@ -382,7 +382,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 - **跟随这一步不通用**：茉子跟随后再降 27%，芦花几乎没动。原因是把「前侧跟随」写死成 `C00/C01/C07`，而芦花的链编号与朝向不同，这三条链根本不在穿口那一侧。
 - 因此跟随必须按"链头位置 ↔ 腿侧"自动映射，或者干脆不做运行时跟随、交给动画层（glTF 也不导约束）。
 
-工具改动：`skirt_autobone.py` / `skirt_weight_clip.py` / `skirt_collide.py` 都去掉了写死的 `Matsuri` 网格名（改为取顶点最多的网格），否则换件直接 `IndexError`；`skirt_collide.py` 加 `island` 口径，让"原件（无裙骨）"也能和"接管后"在同一面集合上比。
+工具改动：`skirt/skirt_autobone.py` / `skirt/skirt_weight_clip.py` / `skirt/skirt_collide.py` 都去掉了写死的 `Matsuri` 网格名（改为取顶点最多的网格），否则换件直接 `IndexError`；`skirt/skirt_collide.py` 加 `island` 口径，让"原件（无裙骨）"也能和"接管后"在同一面集合上比。
 
 ### 11.6 扇区自动映射（`automap`）
 
@@ -418,7 +418,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 - 失败两件的共同原因是**裙岛高度太小**（0.04–0.07m），我的岛筛默认高度阈值 0.10 把它们当噪声滤掉了；已把阈值改成环境变量 `SKIRT_HMIN`（默认 0.10），但这两件还没重跑到收敛。
 - 反向读数要留意：忍者服接管后 356→668 变差，是因为 clip 保留 0 岛、权重被清后旧骨又没接管，等于把裙骨残权清掉了一半。
 
-工具：`skirt_autobone.py` / `skirt_weight_clip.py` 的岛高阈值改为 `SKIRT_HMIN` 可调。
+工具：`skirt/skirt_autobone.py` / `skirt/skirt_weight_clip.py` 的岛高阈值改为 `SKIRT_HMIN` 可调。
 
 ### 11.8 两件失败件的复盘：口径先错、再谈修
 
@@ -433,8 +433,8 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 修法：
 
-1. `skirt_weight_clip.py` 的 `--takeover` 要把 `DEF-thigh` 一并保留原权重，不要压到 0.25（腿骨不该被压低，压了反而让腿部面片失去主导骨、被判定成别的部位）。
-2. `skirt_collide.py` 需要固定腿面集合：以原件（无裙骨）算出的腿面顶点索引为准，接管件复用同一索引集合，pairs 才可比。
+1. `skirt/skirt_weight_clip.py` 的 `--takeover` 要把 `DEF-thigh` 一并保留原权重，不要压到 0.25（腿骨不该被压低，压了反而让腿部面片失去主导骨、被判定成别的部位）。
+2. `skirt/skirt_collide.py` 需要固定腿面集合：以原件（无裙骨）算出的腿面顶点索引为准，接管件复用同一索引集合，pairs 才可比。
 
 这两件在这两条改完之前，一律按「未修复」记账，不能进任何汇总表。
 
@@ -446,7 +446,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 实测（忍者服，`ninja_skirt.glb` → `take3`）：`TAKEOVER edges 6832  thigh_sum 5073.8 -> 5073.8`，完全守恒。这一条成立。
 
-**修正 2：`skirt_collide.py` 腿面集合缓存 + rest/pose 双测。** 新增 `legs=<cache.json>`：原件首次跑时把腿面顶点索引连同坐标一起落盘（`{"n": 顶点数, "idx": [...], "co": [...]}`），接管件加载同一份；顶点数不同时按坐标哈希（1e-4 m）重映射并打印 `LEGSET remap n A->B mapped=.. miss=..`。测量改成同一套面索引只换顶点坐标，先测 rest（清空所有 pose），再写姿态测 pose，输出 `rest / pose / delta`。
+**修正 2：`skirt/skirt_collide.py` 腿面集合缓存 + rest/pose 双测。** 新增 `legs=<cache.json>`：原件首次跑时把腿面顶点索引连同坐标一起落盘（`{"n": 顶点数, "idx": [...], "co": [...]}`），接管件加载同一份；顶点数不同时按坐标哈希（1e-4 m）重映射并打印 `LEGSET remap n A->B mapped=.. miss=..`。测量改成同一套面索引只换顶点坐标，先测 rest（清空所有 pose），再写姿态测 pose，输出 `rest / pose / delta`。
 
 **三条最小检查的结果：**
 
@@ -490,7 +490,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 所以"芳乃私服接管无效"不是权重污染没清干净，而是**裙骨根本没盖到会穿的那块布**。
 
-**试修 1：把覆盖从「岛筛」改成「z 带」。** `skirt_weight_clip.py` 新增 `zone` 模式：`zfloor ≤ z ≤ zcap_hi` 且环半径 ≥ rmin 的全部顶点都算裙片，不再要求整岛高度 ≥ HMIN。芳乃私服 keep 从 2871 涨到 6916，接管后裙区 top1 变成 `AutoSkirt 98% / thigh 1%`。
+**试修 1：把覆盖从「岛筛」改成「z 带」。** `skirt/skirt_weight_clip.py` 新增 `zone` 模式：`zfloor ≤ z ≤ zcap_hi` 且环半径 ≥ rmin 的全部顶点都算裙片，不再要求整岛高度 ≥ HMIN。芳乃私服 keep 从 2871 涨到 6916，接管后裙区 top1 变成 `AutoSkirt 98% / thigh 1%`。
 
 **结果反而更差：delta 335 → 820。**
 
@@ -513,7 +513,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 ## 11.11 同进程锁拓扑：五档驱动全部比「不驱动」更穿
 
-`_rigcheck/skirt_topo_pipeline.py` 把整条链压进一个 Blender 进程：载入 → 岛选 → 解绑手骨 → 插件建骨 → 内存接管 → 权重新增 → 五档驱动复测，**全程不落中间 .glb**。
+`_rigcheck/skirt/skirt_topo_pipeline.py` 把整条链压进一个 Blender 进程：载入 → 岛选 → 解绑手骨 → 插件建骨 → 内存接管 → 权重新增 → 五档驱动复测，**全程不落中间 .glb**。
 
 **分母锁死验证。** 面索引在建骨前一次性定死（裙面 8020 / 腿面 9397，均来自原件），之后所有测量只换顶点坐标。`DELTA rest=1088` 与独立 collide 原件读数**逐对一致**——这是第一次拿到真正可比的分母。
 
@@ -665,8 +665,8 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 **已落地的两道新闸：**
 
-1. `_rigcheck/skirt_thighbind.py`（主导骨闸）：逐顶点 top1 必须 ∈ {pelvis, thigh, spine, breast}，命中 head/hair/neck/hand/palm/forearm/upper_arm/thumb/foot/toe/calf/shin 的直接踢出。丛雨私服 SEL 1215 顶点里 top1 = thigh 1027 / pelvis 133 / spine 55，踢掉 33 个。
-2. `_rigcheck/skirt_ring_bind.py`（环向覆盖闸）：裙是环状包裹件，用角度覆盖率判定——把顶点按 atan2 分 36 个 bin，**要求覆盖 ≥ 18 bins（180°）**，再加 z ≥ 0.25、高度 ≥ 0.15、rmax ≥ 0.115。头发是窄条（覆盖 <10 bins）、腿环高度 <0.15、鞋 z <0.25，全部被挡。
+1. `_rigcheck/skirt/skirt_thighbind.py`（主导骨闸）：逐顶点 top1 必须 ∈ {pelvis, thigh, spine, breast}，命中 head/hair/neck/hand/palm/forearm/upper_arm/thumb/foot/toe/calf/shin 的直接踢出。丛雨私服 SEL 1215 顶点里 top1 = thigh 1027 / pelvis 133 / spine 55，踢掉 33 个。
+2. `_rigcheck/skirt/skirt_ring_bind.py`（环向覆盖闸）：裙是环状包裹件，用角度覆盖率判定——把顶点按 atan2 分 36 个 bin，**要求覆盖 ≥ 18 bins（180°）**，再加 z ≥ 0.25、高度 ≥ 0.15、rmax ≥ 0.115。头发是窄条（覆盖 <10 bins）、腿环高度 <0.15、鞋 z <0.25，全部被挡。
 
 **丛雨私服两种选点对比：**
 
@@ -728,7 +728,7 @@ BLEND 在芳乃/芦花上把 60° 绝对穿模压到「静息本底 +2%~+4%」�
 - 丛雨私服、茉子制服：高腰长裙，裙区 top1 是 `DEF-spine`（436/259 顶点），跟腿会把腰撕开 → BLEND 反而更穿。这两件保留原件（茉子制服 18 已接近 0），`PELVIS` 只作为「不再恶化」的保守兜底。
 - 丛雨制服、芳乃居家、茉子忍者服：G2 环向闸选出 0 岛（裙非闭合环），必须先走 `IDX=<file>` 人工指认，本轮仍未产出索引表。
 
-**建模级修补的两次失败与一次部分成功（`_rigcheck/skirt_pushout.py`）：**
+**建模级修补的两次失败与一次部分成功（`_rigcheck/skirt/skirt_pushout.py`）：**
 
 1. 沿腿面法线外推：**不收敛**（541→461→376），因为腿网格不闭合，射线奇偶法判内外失效；改用最近面符号距离后只有 36 个顶点判为「在腿内」，其余 1000+ 对相交是**面级穿越**（腿从裙面里顶出来），不是顶点埋在体内。顶点级外推这条路走不通。
 2. 绕躯干竖轴径向膨胀：k=1.04 → rest 703 / pose 1110；**k=1.08 → rest 555 / pose 904**；k=1.12 → rest 681（褶皱内壁自交回升）。膨胀 + BLEND 叠加 = 905，与单独膨胀相同（两条路修的是同一片穿插，收益不叠加）。
@@ -738,7 +738,7 @@ BLEND 在芳乃/芦花上把 60° 绝对穿模压到「静息本底 +2%~+4%」�
 
 ## 11.17 交付件落地：芳乃私服 BLEND 版出件并独立复检（芦花降级为未完成）
 
-**出口固化：** `skirt_ring_bind.py` 新增 `MODE=<SPLIT|BLEND|PELVIS|GRAD>` 强制指定 + `EXPORT=<path>` 静息导出；新增 `_rigcheck/verify_delivery.py`，**另起进程重新载入导出的 GLB**，走一遍 glTF 往返再测——专门抓「导出丢权重 / 骨名被改 / 拓扑被改」。
+**出口固化：** `skirt/skirt_ring_bind.py` 新增 `MODE=<SPLIT|BLEND|PELVIS|GRAD>` 强制指定 + `EXPORT=<path>` 静息导出；新增 `_rigcheck/verify_delivery.py`，**另起进程重新载入导出的 GLB**，走一遍 glTF 往返再测——专门抓「导出丢权重 / 骨名被改 / 拓扑被改」。
 
 **交付件：** `交付件_裙摆混合修正/fangnai_casual_blend.glb`（6.7 MB）。
 
@@ -804,7 +804,7 @@ BLEND 在芳乃/芦花上把 60° 绝对穿模压到「静息本底 +2%~+4%」�
 
 丛雨制服一直报 `NO_SELECTION`，我此前判成「裙非闭合」。真实原因：**裙岛 I23 是 817 顶点、36/36 bins 的完美闭合环，但高度只有 13cm（z 0.44–0.57），被 G1 的「高度 ≥ 0.15m」挡掉了。**
 
-`skirt_ring_bind.py` 增加环境变量 `HM`（默认 0.15）与 `RMIN`（默认 0.115）后，`HM=0.10` 跑通：SEL 771（踢 46），A/B 四模式 orig 656 / SPLIT 57 / BLEND 254 / PELVIS −185。
+`skirt/skirt_ring_bind.py` 增加环境变量 `HM`（默认 0.15）与 `RMIN`（默认 0.115）后，`HM=0.10` 跑通：SEL 771（踢 46），A/B 四模式 orig 656 / SPLIT 57 / BLEND 254 / PELVIS −185。
 
 **「选不出来」有三种完全不同的原因**：真的没有裙（忍者服）、裙被切成碎片（芦花）、阈值把正确的岛挡掉了（丛雨制服）。只有第三种是 bug。
 
@@ -812,7 +812,7 @@ BLEND 在芳乃/芦花上把 60° 绝对穿模压到「静息本底 +2%~+4%」�
 
 旧口径定义腿 = 顶点 `thigh+shin` 权重 > 0.35 的面。但 AI 裙本身就绑在 thigh 上（芳乃私服 86% 顶点 top1 = `DEF-thigh`），于是**腿面集合里混进了裙面**，`裙 × 腿` 的 overlap 实际上大量是**裙 × 裙自交**（褶皱互穿）。
 
-新建 `_rigcheck/skirt_collide_isl.py`：腿 = 到 thigh/shin/foot 骨段距离 < 9cm 且**不属于裙岛**的面（纯几何，不看权重）。同一件芳乃私服重测：
+新建 `_rigcheck/skirt/skirt_collide_isl.py`：腿 = 到 thigh/shin/foot 骨段距离 < 9cm 且**不属于裙岛**的面（纯几何，不看权重）。同一件芳乃私服重测：
 
 | 口径 | rest | pose 60° | delta |
 |---|---|---|---|
@@ -839,7 +839,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.19 新口径全量重测：旧表大面积作废，BLEND 只在芦花上双指标都赢
 
-口径见 §11.18：裙 = 单个自然岛（bins ≥18、主导骨白名单、z 起 ≥0.25、z 止 ≤zcap）；腿 = 到 thigh/shin/foot 骨段 <9cm 且不属于裙岛的面；指标 = 三角对数 + 入腿顶点数 / 最大深度 / p95。脚本 `_rigcheck/skirt_batch_recheck.py`，同进程内 A（原件）/ B（BLEND）同岛同腿面。
+口径见 §11.18：裙 = 单个自然岛（bins ≥18、主导骨白名单、z 起 ≥0.25、z 止 ≤zcap）；腿 = 到 thigh/shin/foot 骨段 <9cm 且不属于裙岛的面；指标 = 三角对数 + 入腿顶点数 / 最大深度 / p95。脚本 `_rigcheck/skirt/skirt_batch_recheck.py`，同进程内 A（原件）/ B（BLEND）同岛同腿面。
 
 | 件 | 裙岛(顶点/bins) | 原件 delta ｜入腿 rest→pose ｜max | BLEND delta ｜入腿 rest→pose ｜max | 判定 |
 |---|---|---|---|---|
@@ -862,7 +862,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.20 丛雨制服五方案：PELVIS 只能「不额外恶化」，BLEND 会让碎片裙张开
 
-`skirt_batch_recheck.py` 扩到五种权重方案（orig / blend / pelvis / grad / lower），`skirt_mode_qa.py` 同姿态出图。裙岛 I23 = 817 顶点、36/36 bins、z 0.44–0.57。
+`skirt/skirt_batch_recheck.py` 扩到五种权重方案（orig / blend / pelvis / grad / lower），`skirt/skirt_mode_qa.py` 同姿态出图。裙岛 I23 = 817 顶点、36/36 bins、z 0.44–0.57。
 
 | 方案 | 对数 rest→pose | delta | 入腿 rest→pose | 最大深度 |
 |---|---|---|---|---|
@@ -887,7 +887,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.21 碰撞日志：把「穿模 198 对」翻译成「在撞哪个部位、多深、藏在哪里」
 
-数字对人不友好。「229 顶点在体内」没法判断严重性，但「**裙后片下摆坐进臀沟 65mm，藏在裙子里看不见**」可以。新增 `_rigcheck/skirt_hit_log.py`：
+数字对人不友好。「229 顶点在体内」没法判断严重性，但「**裙后片下摆坐进臀沟 65mm，藏在裙子里看不见**」可以。新增 `_rigcheck/skirt/skirt_hit_log.py`：
 
 - 逐顶点算到身体表面的符号距离（最近面法线判内外）；
 - 每个命中顶点归属到最近的骨段（thigh/shin/pelvis/spine/foot），再按骨段中点判「前/后 × 内/外」；
@@ -940,7 +940,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.24 物理探针：布料解算不会自愈，且外推裙后片是错假设
 
-`_rigcheck/skirt_phys_probe.py`：裙岛拆成独立对象、腰口一圈钉死（vertex_group_mass=PIN）、身体其余面挂 Collision（thickness 2mm）、重力开，跑 60 帧，逐帧用同一套 BVH 量穿透。
+`_rigcheck/skirt/skirt_phys_probe.py`：裙岛拆成独立对象、腰口一圈钉死（vertex_group_mass=PIN）、身体其余面挂 Collision（thickness 2mm）、重力开，跑 60 帧，逐帧用同一套 BVH 量穿透。
 
 | 帧 | 穿透顶点 | 最深 | 裙摆最大位移 |
 |---|---|---|---|
@@ -952,13 +952,13 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 穿透顶点在 108–215 之间反复、最深反而爬到 37mm、裙摆整体下滑 155mm：**没有稳定解**。身体在整个解算过程里一直往外顶布，布一直没找到一张合法的外表面。所以「引擎挂布料就能盖住」的判断不成立。
 
-配套的反向验证：把裙后片下摆沿径向外推 10mm / 16mm（`skirt_push_panel.py`，373 个顶点、下摆满、腰口 0），命中数 202 → 205 → 223、最深 22.6 → 24.4 → 24.4，**变差**。说明「裙后片比臀小」这个我上节给的假设是错的。
+配套的反向验证：把裙后片下摆沿径向外推 10mm / 16mm（`skirt/skirt_push_panel.py`，373 个顶点、下摆满、腰口 0），命中数 202 → 205 → 223、最深 22.6 → 24.4 → 24.4，**变差**。说明「裙后片比臀小」这个我上节给的假设是错的。
 
 **当前唯一成立的判断：** 茉子制服的穿模是 20–24mm 量级、集中在裙右前与髋后、物理解算不收敛；修复路径必须落在建模（重拓扑/补面）或引擎碰撞体上，且"往外套一圈"无效——需要先确定那 91 个 forearm 目标面到底是什么，这是语义问题不是几何问题。
 
 ## 11.25 目标审计：204 个命中打在 13 个岛上，91 个 "forearm" 面不在手上
 
-`_rigcheck/skirt_hit_audit.py`：把命中顶点按**目标面的连通岛**归类，逐岛打印规模 / z 范围 / 环半径 / 离皮肤与离裙的距离 / 权重骨，并用「排除本岛自身」的 6 向射线判它在皮肤与裙之间的哪一层。
+`_rigcheck/skirt/skirt_hit_audit.py`：把命中顶点按**目标面的连通岛**归类，逐岛打印规模 / z 范围 / 环半径 / 离皮肤与离裙的距离 / 权重骨，并用「排除本岛自身」的 6 向射线判它在皮肤与裙之间的哪一层。
 
 - 资产**未拆件**：`Matsuri_Tripo_Body` 30 889 顶点单对象 423 岛，外加 **42 顶点 `Icosphere` 垃圾件**。
 - 204 命中落在 13 个岛，其中 159 个打在 20–176 顶点的碎片上，45 个打在 ≥171 顶点的主面料上。
@@ -1012,11 +1012,11 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.28 左右轴：v8 是 T 姿，左右在 Y 不在 X（此前 v8 的绑定全部按前后分左右）
 
-`skirt_rig_min.py` 的角向混合 `wl=(x+BAND)/(2BAND)` 是按 **x** 分左右的。v8 是 T 姿，手臂沿 **Y** 展开 0.84m
+`skirt/skirt_rig_min.py` 的角向混合 `wl=(x+BAND)/(2BAND)` 是按 **x** 分左右的。v8 是 T 姿，手臂沿 **Y** 展开 0.84m
 （`CALIB LR=Y 肩高带 Xext 0.216 / Yext 0.840`），于是 6 片裙被按「前片=左、后片=右」绑到了两条腿上。
 这解释了 §11.27 之后第一轮 60° 侧视为什么像「裙被大腿整片拖走」。
 
-- 修法：`skirt_rig_min.py` 自己量肩高带水平包围盒（0.72H 以上），更长者为左右轴，`LRC()` 取该轴坐标再分左右；腿筒分左右同样改用该轴。
+- 修法：`skirt/skirt_rig_min.py` 自己量肩高带水平包围盒（0.72H 以上），更长者为左右轴，`LRC()` 取该轴坐标再分左右；腿筒分左右同样改用该轴。
 - 同一处 `vrt_calib.py` 的 front/side 相机分支也写反了（`d = (0,1,0) if LR=="X" else (1,0,0)` 应为反），导致两列拍成同一视角、PNG 字节数完全相同（597 741 = 597 741）。已修。
 - 修后同参数（WPZ 0.06）60°：**623 顶点 / 83.6mm → 925 顶点 / 41.6mm**（深度砍半、命中变多＝从「整片飞走」变成「贴身跟随」）。
 
@@ -1056,7 +1056,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 
 ## 11.31 隔离视图：把身体藏掉之后，裙层的三个硬事实
 
-`_rigcheck/skirt_iso.py` 只留裙层（6 片主裙 2 515 ＋ 12 片碎面 256 ＝ 2 771 顶点 / 18 岛），删掉身体与头发，画出裙骨（橙棒，head 在髋点 z 0.416），再逐角度转裙骨。
+`_rigcheck/skirt/skirt_iso.py` 只留裙层（6 片主裙 2 515 ＋ 12 片碎面 256 ＝ 2 771 顶点 / 18 岛），删掉身体与头发，画出裙骨（橙棒，head 在髋点 z 0.416），再逐角度转裙骨。
 
 1. **裙子上缘是裸露的开口环**：俯视/侧视都能看到顶部是个黑洞，没有腰带面、没有厚度。所谓「腰口钉死」在这件资产上不存在——没有可钉的带子，只有一圈开放边。
 2. **任何整体转动都会把裙壳甩进身体、并在 4cm 内剪切**：同一个壳、同一套角向权重，**只换旋转支点**——
@@ -1154,7 +1154,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 
 **并发事故**：`parts/arm.py` 曾被 `fbfa595`（parts 换参考系那次）整体重写，`prep()` 肘环与 `ELB/SPAN` 被覆盖，导致随后几轮读数跑在**无环网格**上（臂边 11 931 vs 有环 12 257，最坏边之差 0.95 vs 0.98）。已重建并在 `repair_armpit` 分支提交（`63e2060`），`PREP arm verts=26547` 恢复。
 
-**工具**：`body_proportion.py`（头宽双口径/肩宽/袖壳起点，`--render` 三视图，已登记 TOOLS）、`arm_sweep.py`（参数逐档跑 `rig/rig_parts2.py` + 自动拼图 + `summary.json`，支持 SH_T/SPAN/LOOPN/ARMPIT/SHW）。渲染侧修掉一个坑：`CROP` 分支设的 `resolution` 被后面的默认值覆盖，导致所谓"近景"其实一直是 640×900 全身——现在每档自己带分辨率。
+**工具**：`body/body_proportion.py`（头宽双口径/肩宽/袖壳起点，`--render` 三视图，已登记 TOOLS）、`arm_sweep.py`（参数逐档跑 `rig/rig_parts2.py` + 自动拼图 + `summary.json`，支持 SH_T/SPAN/LOOPN/ARMPIT/SHW）。渲染侧修掉一个坑：`CROP` 分支设的 `resolution` 被后面的默认值覆盖，导致所谓"近景"其实一直是 640×900 全身——现在每档自己带分辨率。
 
 ## 11.36 腋下支撑环：三项独立读数都判「无效」，撤回（ARMPITN 默认 0）
 
@@ -1226,7 +1226,7 @@ v9 真正赢的是拓扑：开口边少 4 倍，腰口一圈 102 边闭环；v8 
 - **动作层不得给 `DEF-skirt` 加摆动**。这是本节的硬边界：k=0 的裙必须作为刚体跟着骨盆走，一旦用裙骨做惯性摆动，30° 就有 177 对且推不回来。要裙摆动，走几何（分片/内衬/厚度），不走骨骼也不走约束。
 - L2 的措辞随之改：k=0 不只是「最优」，是**唯一没有动态穿模的配置**；旧读数（75/7.5mm）标注为异口径、仅存档。
 
-工具：`skirt_constraint_probe.py -- <rigged.glb> [--out DIR]`，六档姿态逐档打 `SKIRT_CONSTRAINT {json}`，落 `skirt_constraint.json`；判词由代码给（腿零接触 / 躯干恒定 / 推离清零 / 间隙 / 撕裂）。图：`交付现状样张/形变夹具/v8_裙摆约束_六档判定表.png`。
+工具：`skirt/skirt_constraint_probe.py -- <rigged.glb> [--out DIR]`，六档姿态逐档打 `SKIRT_CONSTRAINT {json}`，落 `skirt_constraint.json`；判词由代码给（腿零接触 / 躯干恒定 / 推离清零 / 间隙 / 撕裂）。图：`交付现状样张/形变夹具/v8_裙摆约束_六档判定表.png`。
 
 ## 11.39 动作层最小验证：walk_cycle + idle（0 action → 2 action）
 
@@ -1525,7 +1525,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 真实躯干不可能在 0.590 处突然比 0.570 宽 129mm —— 那是别的壳（裙檐残片、袖口）在同一个 z 上探出半径。§11.47 报的"腰 470 / 臀 811"就是这套口径的读数：**811 是单个离群点撑出来的**（同 z 的凸包周长只有 569）。
 
-新量具 `body_metrics.py`：本体掩码（剔 `DEF-skirt/hair/braid`）+ 该 z 切片投影到 XY 的**凸包周长** + 上下 ±30mm 五点**中位**。自检与负控：
+新量具 `body/body_metrics.py`：本体掩码（剔 `DEF-skirt/hair/braid`）+ 该 z 切片投影到 XY 的**凸包周长** + 上下 ±30mm 五点**中位**。自检与负控：
 
 | 项 | 结果 |
 |---|---|
@@ -1536,7 +1536,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 重测基线（本体口径，与旧值不同不是资产变了，是尺子换了）：**腰 532mm(z=0.580)、臀 477mm(z=0.520)**。臀比腰窄，因为它量在裆/骨盆底高度——旧口径的 811 把腿根离群点算进了"臀"。
 
-### 二、调整器 `body_adjust.py`：z-warp 改腿长，k(z) 曲线改腰臀
+### 二、调整器 `body/body_adjust.py`：z-warp 改腿长，k(z) 曲线改腰臀
 
 **腿长是比例不是坐标**：只把股骨头往上挪，肉不动，腿看着更短（§11.46 已踩过）。所以先做分段线性 z-warp，总身高恒 1.000：
 
@@ -1587,7 +1587,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 - 跑姿与关节上限表（L6/L7）未在新比例上复跑；靴筒膝口洞（L7）仍在。
 - B 方案（腰口随胸椎部分跟随）仍未开。
 
-产物：`body_adjust.py`、`body_metrics.py`、`rig/rig_parts2.py --hip-prior`、`anim/anim_ik_walk.py` 基线闸门；
+产物：`body/body_adjust.py`、`body/body_metrics.py`、`rig/rig_parts2.py --hip-prior`、`anim/anim_ik_walk.py` 基线闸门；
 交付 `v8_比例可调_腿50腰508臀560_绑定_T姿_待复核.glb`、`v8_比例可调_腿50腰508臀560_walk+idle_待复核.glb`；
 图 `v8_比例调整_改前后_侧视对照.png`。
 
@@ -1615,7 +1615,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 ### 二、出处图推翻了一个假设：腰根本量不到
 
-`body_sheet.py` 把它画成六格（穿衣/剥衣 × 正视/侧视/45°）：橙=参与计算的顶点、灰蓝=裙发（不算）、红环=腰切片、蓝环=臀切片，环就是周长多边形的本体。
+`body/body_sheet.py` 把它画成六格（穿衣/剥衣 × 正视/侧视/45°）：橙=参与计算的顶点、灰蓝=裙发（不算）、红环=腰切片、蓝环=臀切片，环就是周长多边形的本体。
 
 看出的事：**z=0.599 那一圈橙区内侧是衬衫下摆**。本件的下摆正好落在 0.570–0.625，与解剖腰完全重叠，而它在本体掩码里（不是 `DEF-skirt`）。所以"腰围"从一开始量的就是「下摆外皮 + 骨盆」，不是腰。这也解释了为什么 §11.48 的腰目标怎么调都收不动、以及为什么调完看裙腰有点鼓——缩的是下摆。
 
@@ -1629,7 +1629,7 @@ base7 验收：`LEAK_TOTAL 0`；walk **PASS**（单支撑 0.2、双支撑 5.1、
 
 **§11.48 的 532/477/508/560 全部作废**，以本节 592/570/568/598 为准。
 
-产物：`body_sheet.py`（六格出处图 + `gauge.json`）、`body_metrics.girth/girth_poly`、`body_adjust` 换尺；
+产物：`body/body_sheet.py`（六格出处图 + `gauge.json`）、`body_metrics.girth/girth_poly`、`body_adjust` 换尺；
 图 `v8_量具出处_六格_腰547臀603.png`；交付 `v8_比例可调_腿50_绑定_T姿_待复核.glb`、`v8_比例可调_腿50_walk+idle_待复核.glb`。
 
 ## §11.50 臀部"缩起来"：不是腰收多了，是这件没有臀体积（且补臀会顶穿裙）

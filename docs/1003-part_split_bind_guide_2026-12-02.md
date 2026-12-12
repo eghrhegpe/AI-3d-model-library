@@ -553,10 +553,10 @@ blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag arm \
 
 口径散在四个临时脚本里（`measure / legonly / haircheck / near_thresh`，都在 `/tmp` 或 scratch，
 不进仓、不进 selftest），每次换资产要人肉跑五遍再拿眼睛比——这就是「历史读数冒充现状」的温床。
-收成一道流程：`bind_audit.py`。
+收成一道流程：`bind/bind_audit.py`。
 
 ```powershell
-blender -b x.blend -P _rigcheck\bind_audit.py -- --out audit.json [--shots <dir>] [--strict]
+blender -b x.blend -P _rigcheck\bind/bind_audit.py -- --out audit.json [--shots <dir>] [--strict]
 # 默认线（可逐个覆盖）：--xtalk 5 --stretch-skin 2.0 --stretch-cloth 3.0 --sum 1.0 --slip 20
 ```
 
@@ -588,7 +588,7 @@ blender -b x.blend -P _rigcheck\bind_audit.py -- --out audit.json [--shots <dir>
 ### 流程怎么接（流水线位置）
 
 ```
-part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind_audit.py（判词）
+part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind/bind_audit.py（判词）
                                         ↘ 判词 FAIL 且带 --shots → pose/pose_shot.py --heat（只出越线的图）
 ```
 
@@ -649,10 +649,10 @@ part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑
 审计再去打开它。这中间出过两次事故：拿一个已不在盘上的 `.rebind.blend` 当基线、把
 `7.1×` 这种无人产出的读数写进文档。根因不是工具，是**产物没有身份**。
 
-`bind_flow.py` 把三段并进一个进程，并且给每一步产物算 sha256：
+`bind/bind_flow.py` 把三段并进一个进程，并且给每一步产物算 sha256：
 
 ```powershell
-blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> --work <目录> [--hair-chain DEF-spine.006] [--head-follow 1.0] [--shots]
+blender -b --factory-startup -P _rigcheck\bind/bind_flow.py -- --src <整模.blend> --work <目录> [--hair-chain DEF-spine.006] [--head-follow 1.0] [--shots]
 # 产物：01_parts.blend / 02_reheat.blend / 03_audit.json / manifest.json
 ```
 
@@ -1470,7 +1470,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
 `(0.042, 0.055, 0.726)` 在颈下）。这和「轻装更容易」的判断不冲突，但**轻装省掉的是布料，
 省不掉「壳没拆开」**。
 
-**新闸门 `bind_gate.py`（已接进 `bind_flow` 段 3.5，不过闸直接退出码 4）**
+**新闸门 `bind/bind_gate.py`（已接进 `bind_flow` 段 3.5，不过闸直接退出码 4）**
 
 | 闸 | 判什么 | 阈值 | 校服 v4 | 和服3 ver3h |
 | --- | --- | --- | --- | --- |
@@ -1493,7 +1493,7 @@ G3 的**顶点数**那一半是必须的：只报 max 会被几根散点骗过�
 数字只回答被问到的那一格；**没被问到的格全靠眼睛**。当天四次假绿里有三次是「读数安静、
 画面其实在崩」，所以把「一条命令 → 一批图 → 联合判决」做成工具：
 
-    blender -b x.blend -P _rigcheck/bind_views.py -- --outdir shots/ \
+    blender -b x.blend -P _rigcheck/bind/bind_views.py -- --outdir shots/ \
         --preset arms|probe|parts [--views front,side,q34] [--heat] [--heat-max 60]
 
 - `--preset arms`：rest + 7 个手臂格（左/右 × 上抬/下落/后摆/前摆 + 双臂同抬）

@@ -780,7 +780,7 @@ G6 的 hair 1.00× 不是"形变很小"，是"根本没有形变"。
 
 ### （三）由此连带两个缺陷（都已修）
 
-1. **G6 从来没进过判词**（`bind_gate.py`）。`pose_sweep.verdict` 对 G6 返回的是
+1. **G6 从来没进过判词**（`bind/bind_gate.py`）。`pose_sweep.verdict` 对 G6 返回的是
    `"FAIL SKIN+CLOTH"`（带越线类别），而汇总处写的是 `v == "FAIL"`。芦花的 coat 版
    打印 `G6 FAIL SKIN+CLOTH`，最终判词却是 **`OK`**——G6 自加入起就是"只打印、不判死"。
    修法：抽出 `fail_codes()` 按**前缀**匹配，`tests/test_bind_gate.py` 加 2 条纯函数测试
@@ -885,7 +885,7 @@ OWNER_OFF=3  RIGID=7  CLASS_HINT=1  parts=72
 - 已接进 `run.py`（子命令 `response`，`TOOLS` 台账 `tool_rev=2`）：
   `python3 _rigcheck/run.py response --blend <f> [--out r.json] [--rmin 0.5] [--anchor-top 2]`；
   `--quiet`/`--out` 与 `audit` 同一套口径，`scripts_root_baseline` 已登记两个新件。
-- `bind_views.py` 的轴/静音问题在并行会话手里，没动；`pose/pose_shot.py` 我试改过一版（世界轴 + 整链静音），
+- `bind/bind_views.py` 的轴/静音问题在并行会话手里，没动；`pose/pose_shot.py` 我试改过一版（世界轴 + 整链静音），
   但在芦花上出了"转 upper_arm 整个上半身跟着转 90°"的怪图，**已 `git checkout` 回退**，不带着未验证的改动走。
   这条另开：`pose_shot` 与 `pose_proof` 同一份 blend 出图结果不一致，说明它内部还有一处口径没对齐（下次查）。
 
@@ -1310,7 +1310,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 | 入口 | 输入 | 视角/状态 | 读数 | 判词 | 产物 |
 |---|---|---|---|---|---|
 | `run.py shots` → `shot/shot_turnaround.py` | glb/obj/blend | 正交 front/side/back + 三联拼图 | **无** | **无** | `reports/shots_*` PNG |
-| `bind_views.py` | blend | preset arms/probe/parts × views | `max mm / verts` | **无** | PNG + `views_index.json` |
+| `bind/bind_views.py` | blend | preset arms/probe/parts × views | `max mm / verts` | **无** | PNG + `views_index.json` |
 | `papers/part_sweep.py` | blend | 逐件隔离 rest/pose | p95 / R / 主导骨 | **无** | 带标签 sheet + `index.json` |
 | `papers/tpose_shot.py`（本线） | blend | 真 T 姿 front/side | 无 | 无 | PNG |
 | `papers/silhouette_regress.py`（本线） | blend + 源 OBJ | rest/T 剪影 vs 源 | IoU / 对称 / 身高比 | **有**（OK/FAIL，退 1） | PNG + `silhouette.json` |
@@ -1330,7 +1330,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 **像素指纹是必需的**：同一 blend 同一机位两次渲染，PNG 字节常常不同（元数据），
 但像素逐位相同。拿文件 sha 比对会把"没变"报成"变了"（实测 t1/t2 文件 sha 不同、`pix` 相同）。
 
-接入 4 处：`papers/tpose_shot.py`、`papers/silhouette_regress.py`、`papers/part_sweep.py`、`bind_views.py`。
+接入 4 处：`papers/tpose_shot.py`、`papers/silhouette_regress.py`、`papers/part_sweep.py`、`bind/bind_views.py`。
 `postbind_suite.py` 在 `tpose_shot` 之后新增 **`shot_audit` 阶段（advisory）**，对 `shots/` 与 `silhouette/` 各跑一次。
 
 ### 21.3 实跑读数（芦花 `luhua_coat3.fix.blend`）
@@ -1353,7 +1353,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 - `blend` 换了但机位也换了时，比对只能归"机位类"，**不能**说成"几何变了"——这是刻意保守。
 
 
-**12-07 晚合并注**：`papers/tpose_shot.py` 已并入 `bind_views.py --preset tpose`（同一段清 basis/全静音/臂链世界对齐 + Workbench 单色灰 + fit z），
+**12-07 晚合并注**：`papers/tpose_shot.py` 已并入 `bind/bind_views.py --preset tpose`（同一段清 basis/全静音/臂链世界对齐 + Workbench 单色灰 + fit z），
 并入前后芦花 front/side 逐像素 **mean=0、max=0**；上文对 `tpose_shot` 的引用作为 12-07 当日记录保留，现行命令以 `bind_views --preset tpose` 为准。
 
 ## 六点二十二 · 绑定对象优先级：先立层级，再谈袖子（2026-12-07）
@@ -1400,7 +1400,7 @@ R 0.47（臂抬 90° 它几乎不动 = 没跟），同时中线混装 30.7%（�
 ### 22.4 工具
 
 ```bash
-blender -b x.blend -P _rigcheck/bind_priority.py -- \
+blender -b x.blend -P _rigcheck/bind/bind_priority.py -- \
     [--response response.json] [--silhouette silhouette.json] [--out <dir>]
 # 产物：priority/priority.json（S0 结论 + 逐件 tier/bbox/中线混装/读数/违规）
 # 判词：PRIORITY_OK(0) / PRIORITY_NEEDS_SPLIT(1) / PRIORITY_BLOCKED(2)

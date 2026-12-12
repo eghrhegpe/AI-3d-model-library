@@ -22,7 +22,7 @@
 ## 二、顺带修掉：`views` 的自动拼表一直是坏的
 
 `run.py views` 跑完目录里只有 `tiles/` 和 `index.json`，没有 `_sheet.png`；但 stdout 也不报错。
-直跑 `bind_views.py` 才看到 `WARN contact_sheet 失败 rc=1`——拼表子进程落到 Blender 自带解释器，缺 PIL。
+直跑 `bind/bind_views.py` 才看到 `WARN contact_sheet 失败 rc=1`——拼表子进程落到 Blender 自带解释器，缺 PIL。
 runner 的 keep 过滤把这条 WARN 吞了，所以看起来「没做」。
 
 改法：

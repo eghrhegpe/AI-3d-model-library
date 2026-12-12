@@ -380,7 +380,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 - 外套壳 **3,966 点**，横向（角色侧向为 Y）跨 **-228 ~ +245 mm**，左右两袖都在同一个壳里
 - 在 z 550–800 mm 区间：该壳含手臂侧顶点 **1,602 个**、躯干侧 **1,078 个**
 - 次大跨臂壳 2,938 点，但臂侧仅 40 点（属裙撑/内衬连带）
-- 工具已入仓：`_rigcheck/shell_map.py`（`--axis` 相机轴、`--highlight` 单壳高亮、`--report` 输出 JSON，`FUSED` 判据见 JSON）
+- 工具已入仓：`_rigcheck/shell/shell_map.py`（`--axis` 相机轴、`--highlight` 单壳高亮、`--report` 输出 JSON，`FUSED` 判据见 JSON）
 
 结论：分件算法只按连通性拆，"白模分件图"打上去同样是**一件外套连两袖**，不存在"背心 + 左右袖"三件。这解释了 §十三 袖口隔离为什么必然失败——袖没有独立壳可隔离，切出来的子集仍与衣身共享三角形。
 
@@ -410,4 +410,4 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 工作树提醒
 
-`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split_contract.py`、`split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。
+`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。

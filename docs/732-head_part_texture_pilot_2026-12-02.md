@@ -152,4 +152,4 @@
 
 **切件产物（研究件，未进交付目录）**：
 `千恋万花-常陆茉子/.work/uv_conncomp_20261202/cut_v3_78/{head_part_yup.obj, body_part_yup.obj, cut_stats.json}`
-（脚本 `cut_head.py` / `fix_obj_yup.py` / `shell_render_blender.py` 同目录）。
+（脚本 `cut_head.py` / `fix_obj_yup.py` / `shell/shell_render_blender.py` 同目录）。

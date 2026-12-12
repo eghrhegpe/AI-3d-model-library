@@ -3,7 +3,7 @@
 > 服役：证据
 > 来源：2026-12-08 本机实测会话
 > 状态：2026-12-08 落档（头部 2026-12-08 补）
-> 一句话：不优雅的不是命名，是**第二个内核**。`riglib.py` 已经是 17 个脚本共用的事实内核，而 `bind_contract.py` 一处都没引用它，自己写了一套 pose 实现。
+> 一句话：不优雅的不是命名，是**第二个内核**。`riglib.py` 已经是 17 个脚本共用的事实内核，而 `bind/bind_contract.py` 一处都没引用它，自己写了一套 pose 实现。
 
 ## 1. 盘点（实测）
 
@@ -11,7 +11,7 @@
 |---|---|
 | 脚本 | 6 个 / 1,842 行（`rig_audit` 110、`bind_contract` 270、`bind_audit` 533、`smart_metarig` 320、`tripo_stageb` 166、`bind_flow` 433） |
 | 共享内核 | `riglib.py` 36 个函数，17 个脚本 `import riglib`（`pick_armature`/`clear_pose`/`fk_mode`/`rest_arrays`/`sample_world`/`edge_lengths`…） |
-| 例外 | `bind_contract.py` → `grep riglib` **0**，自建 `_mats/_reset/_mdiff/_eval_co/_rest_co` |
+| 例外 | `bind/bind_contract.py` → `grep riglib` **0**，自建 `_mats/_reset/_mdiff/_eval_co/_rest_co` |
 | 输出前缀 | 4 种：`RIG_AUDIT` / `BIND_CONTRACT` / `BIND_AUDIT` / 裸 `AUDIT` |
 | 判词 | 12 个 `FAIL_*`，无层次编码 |
 | 规则 | 骨链、白名单、袖口区、阈值全部硬编码在 py 里 |

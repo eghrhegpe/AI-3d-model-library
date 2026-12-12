@@ -151,7 +151,7 @@ DeepSeek_Reset 实跑（开全部开关）：
 （`mixamorig:LeftUpLeg` 抬 60°、切 `POSE`）轮廓 75,642 vs 75,642、差异 0 px。
 碎屑本就在拓扑夹缝里，删了没有画面变化。
 
-给 `bind_flow.py` 线的三条哨兵规则：异常一律显式 `sys.exit(code)`（`--python-exit-code` 要放在 `-P` 之前）；
+给 `bind/bind_flow.py` 线的三条哨兵规则：异常一律显式 `sys.exit(code)`（`--python-exit-code` 要放在 `-P` 之前）；
 每个阶段跑完打固定标记，调用方只认标记；`except` 只捕已知可恢复异常，宽泛 `except Exception: pass/continue` 就是静默绿。
 
 ## 七、全链路 A/B：只翻了 contract 一环
@@ -215,4 +215,4 @@ DeepSeek_Reset 实跑（开全部开关）：
 
 1. 静态件 / 贴片分支接完整五项（含 transforms），角色链只保留 partgap → contract → 出图。
 2. 零面积面的自动修复路径继续保持独立（未开 `--fix-tiny` 进链），等出现第二例再定。
-3. `bind_flow.py` 那边按三条哨兵规则修吞异常，修完把 `__BIND_STAGE__` 标记接进它的调用侧。
+3. `bind/bind_flow.py` 那边按三条哨兵规则修吞异常，修完把 `__BIND_STAGE__` 标记接进它的调用侧。
