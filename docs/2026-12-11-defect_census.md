@@ -1705,3 +1705,24 @@ python3 glb_ruler.py -- --out          # → IndexError（16 份全中）
 参考仓：0 / 34。
 
 这也是本轮第三次"尺子先自证"：宽口径 50.8% 会让人去改 121 个文件的 `sys.path.insert`，那是纯破坏。
+
+### 31.5 第二批：手写 `--` 扫描器 13 → 3
+
+上批收 `parse_argv` 一簇。剩下三簇（`parse_args` / `_args` / `parse`）里还手写的 8 份一起收：
+
+| 文件 | 原行数 | 现 | 口径 |
+|---|---|---|---|
+| `texture_transfer.py` | 29 | 4 | 严格 + 缺参 stderr + rc=2 |
+| `mesh_render.py` | 28 | 4 | 严格 + `need --in and --outdir` |
+| `part_color.py` | 28 | 4 | 同上 |
+| `group_color.py` | 26 | 4 | 严格但 `stderr + rc=2`（文案不同） |
+| `sleeve_isolate.py` | 13 | 4 | 宽松，返回元组 |
+| `arm_mirror_fix.py` | 11 | 4 | 宽松，`--dry-run` 开关 |
+| `bone_align_audit.py` | 9 | 4 | 宽松 |
+| `bone_geom_audit.py` | 9 | 4 | 宽松 |
+
+1295 → 1183 行（-112），70 条 golden 样本逐条等价。手写 `--` 扫描器从 13 个降到 **3 个**：`rig_stub`(136 行) / `zone_split`(122) / `tex_link`(102)——这三份的解析嵌在 `main()` 里、和业务交缠，另立项。
+
+`spec` 为此多了四个开关，每个都有旧调用点作依据（不是为了"通用"而通用）：
+`strict` / `unknown_stderr` / `unknown_code` / `require_code`。三种报错口径**逐字保留**：
+`SystemExit("文案")`、`stderr + SystemExit(2)`、`stderr 打一句 + SystemExit(2)`。
