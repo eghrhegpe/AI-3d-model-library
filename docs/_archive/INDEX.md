@@ -29,6 +29,7 @@
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`019-leg_proportions_mmd_2026-12-12.md`](../019-leg_proportions_mmd_2026-12-12.md) | 七款 MMD 成品同尺对照**，证明 koharu 的腿根错位是大腿段短 50mm，不是整条腿短 | 现役 | 本仓实测（`leg_ledger --ref` 跑 7 个 PMX） | 12-12 建 |
 | [`020-repo_survey_2026-12-12.md`](../020-repo_survey_2026-12-12.md) | 854 个顶层脚本 / 186108 行**，真死代码 1 个、完全重复函数 10 组——「该删的」和「重复的」两条都近乎为空，瓶颈是总量与可发现性 | 现役 | 本仓静态扫描（2026-12-12） | 12-12 建 |
+| [`021-repo_optimize_2026-12-12.md`](../021-repo_optimize_2026-12-12.md) | 从摸排到动手：**20 个旧批探针归位 probes/、test_tools_api 判据改正、删 _b4old 178 行、arg 副本 25→core.cli.opt**，顶层 854 → 839 | 现役 | 本仓实改（承接 020） | 12-12 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
 | [`101-vrmify_contrast_2026-11-27.md`](../101-vrmify_contrast_2026-11-27.md) | VRMify 转存量资产为什么不行 | 现役 | 本机实跑 + 读码 | 11-27 |
 | [`107-genref_prompts_2026-11-28.md`](../107-genref_prompts_2026-11-28.md) | 生成侧参考图提示词模板（两口径分治：手办图 vs clean lineart） | 现役 | 读码（未实跑生成） | 11-28 |
