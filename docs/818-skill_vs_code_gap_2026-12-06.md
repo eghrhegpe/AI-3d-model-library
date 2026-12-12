@@ -111,3 +111,19 @@
 
 尚未做（留作后续）：把 `splitgate --json` 落盘到 `reports/split/` 让 12-05 那 4 份旧读数能刷新
 （818 §五 第 1 步，属写盘动作、需单独跑）。
+
+## 七、性能与作用域实测（2026-12-12）
+
+**性能：不是瓶颈。** 19 个 glb 的 split 检查合计 0.024s（读 json + 版本判定），完整 gate 1.08s，
+大头是解析 glb 二进制。`rigcheck-dist` 目录扫描 2.55s（三次 2.54/2.56/2.62），全树 `--all` 43s
+来自非交付区的大文件，与 split 无关。
+
+**作用域：正确。** 三档实测：
+
+| 扫描 | 结果 |
+|---|---|
+| `rigcheck-dist`（目录模式） | 19 件全 delivery / counted；16 WARN + 3 FAIL，split 只在最高版 |
+| `rigcheck-assets`（素材区） | 30 件全 source / counted=False；**0 条 SPLIT_NOT_ACCEPTED**（路径不含 rigcheck-dist，split 自动跳过） |
+| `. --all`（全树） | 60 件 5 FAIL：3 条 split（交付件）+ 1 条 PARSE（测试桩）+ 1 条 TWIST_FED（素材区既有） |
+
+即：split 判定天然只作用于交付区，素材件不会被它误伤；`--all` 的真实全树判定也不受影响。
