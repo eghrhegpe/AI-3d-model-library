@@ -2390,3 +2390,59 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 四、提交
 
 `1ee5c7c` → `2ed34cc` → `8f0a330` → `6d11c00` → `cf8507a` → `a29f14a` → `3b2a794`（chain+shot）→ `d01e60c`（护栏）→ `880d212`（hair_attr shell 路径）→ `8f02bef`（skirt+gate_regression）→ `ab9cc0b`（glb_tex_dump）。
+
+---
+
+### §三十一.20 判据工程收口：先证尺子，再动代码
+
+#### 一、先核查方法论本身
+
+用户要求先确认"这套工程学方式是否可靠"。核查结果：
+
+| 我们的做法 | 业界依据 | 判定 |
+|---|---|---|
+| 包遮蔽同名模块 | PEP 420 查找顺序（`foo/__init__.py` 命中即返回，否则 `foo.py`，再否则命名空间候选）+ CPython issue 30503（Nick Coghlan：候选映射命中一个就忽略其余） | 与规范一致 |
+| 跨族 import 静态断言 | import-linter 的 forbidden / independence 契约 | 同类工具存在，方向正确 |
+| pre-commit 门禁 | pre-commit（Yelp，多语言、隔离环境、staged） | 标准形态 |
+| 手工正交合成数据 | hypothesis 的 property-based testing | 方向对，缺 shrinking |
+| 孤儿脚本判死 | vulture 官方："动态语言会漏、隐式调用会误报" | 不判死是对的 |
+| `sys.path.insert` 引导 | 业界推荐包化 + 相对导入（ruff TID252） | 断链总根源，但 Blender `-P` 单脚本执行逼出来的 |
+
+结论：判据方向站得住；短板在"我们绕过了 import 系统"这个前提，只能靠静态检查兜底。
+
+#### 二、`link_check` 第三条判据（`_rigcheck/<名>.py`）
+
+前两条只认 `HERE / "x.py"` 与裸字面量，`os.path.join(ROOT, "_rigcheck/<脚本>.py")` 看不见——`test_gate_regression` 的 4 处（bind_flow / split_contract×3 / split_risk）就是这么断了没被报。
+
+判据只靠存在性，不设豁免名单：`_rigcheck/<名>.py` 存在 → 正常；不存在但 `<名>` 在某族目录 → 真断链；哪里都不存在 → 夹具假名。
+
+上线过程本身就是自证：
+
+- 第一版报 **19 处**，15 处假阳（中文说明、HTML 产物、docs 指针夹具），同时暴露我自己的 bug——`root` 语义是 `_rigcheck` 自身，却算成了 `root/"_rigcheck"`，`exists()` 全部失效。
+- 修 bug + 边界约束（前界 `^ / 引号 空格`、后界 `空白 引号 括号`）+ 排除产物文本与 `test_docs_*` 后，剩 **4 处全真**：`foot_roll_probe.py` 硬编码本机绝对路径指向已搬走的 `anim/anim_clip_suite.py`；`toollint.py` 生成的 contract 头部、`tripo_stageb.py` 的报错提示、`test_anim_side.py` 的提示命令都指向旧路径。全修，断链 0。
+- 反证：`cf8507a^` 版 `test_gate_regression.py` 喂进去，精确命中 40/47/189/228——正是当年靠 `FileNotFoundError` 才暴露的四处。
+- 自指假阳：`test_link_check.py` 必须含示例断链，`scan()` 早有豁免，新函数漏了，补上。
+
+#### 三、`parser_snapshot`
+
+差异是 `+命令 topofl`。核实是 `run.py:149 _print_topofl_summary` 配套的真命令（2026-12-12 首版）。用 `RIGCHECK_UPDATE_PARSER_SNAPSHOT=1` 显式更新，**基线 diff 只有 +43 行**（685 条参数表里该命令那一段），无其他漂移。104 命令 / 685 参数，3 项全过。
+
+#### 四、`ledger_split`
+
+- `PUBLIC_LAYER`（规则 36 的 18 条登记）搬进 `ledger_appended.py`，主文件只留再导出（-30 行）。
+- `skirt_panel_split` / `skirt_texshot`（`7969d3c` 时塞进字面量区）送回 `apply()`（-12 行）。
+- 判据改量 **`TOOLS = {}` 这一段**，不量整文件：1350 是给字面量区定的，整文件现在含头部逻辑 + 再导出 97 行（每增一条台账再导出就占一行），量整文件会把再导出误算成追加。阈值仍是 1350。
+- 实测字面量区 1266（余 84）/ 整文件 1363。反证：塞 90 条假条目 → 1356 > 1350 红。
+- 下游 `TestPublicLayerGate` 3/3、toollint 规则 36 OK。
+
+#### 五、`salvage_triage`
+
+`shared_names` 原来只 `glob(台账目录/"*.py")`。族目录化后 250 个脚本搬进 `anim/ body/ …`，归档区里与族内工具同名的件被判 ONESHOT/CANDIDATE，而实际"已上图"。新增 `shared_stems(root)`：根级 + `registry.family_dirs` 各族，与 `find_script` 同一事实源；main 与测试都改用它（此前测试自己另算一遍，双重实现）。
+
+#### 六、`toollint_banner`
+
+`TOOLS['bind_gate'].file` 已是 `bind/bind_gate.py`，测试夹具却写扁平 `bind_gate.py` → `is_file()` 为假、整条静默跳过 → 两项假绿。补第 6 条判据：**台账 648 条 file 必须都在盘上**（实测 0 缺失）——规则 25 对不存在的 file 是静默 skip，漏改一条就整条不查。
+
+#### 七、提交
+
+工具仓：`3879aaa`（第三条判据）→ `03386d9`（自指豁免）→ `ffa33ea`（parser 基线）→ `505428f`（ledger）→ `23c8d57`（salvage）→ `9229199`（banner）。
