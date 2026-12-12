@@ -2058,7 +2058,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 | 版本 | 判据 | 假阳 |
 |---|---|---|
 | v1 | 字面量 `"x.py"` + 上下文有 `subprocess/os.system/sys.executable` | 把**已走 `find_script`** 的点报成没修（14 处里 6 处） |
-| v2 | 排除 `find_script/_find(/src_path(` | 测试夹具字符串（`test_toollint_dual_host` 里写的 `pose_canonical.py`）、同目录 `join(__file__, "x.py")` |
+| v2 | 排除 `find_script/_find(/src_path(` | 测试夹具字符串（`test_toollint_dual_host` 里写的 `pose/pose_canonical.py`）、同目录 `join(__file__, "x.py")` |
 | v3 | + 排除夹具/同目录/`__init__.py` | **只认"执行"**，漏了"读源码"——`test_anim_limits` 等 7 个测试 `read_text` 拼根路径，报 `FileNotFoundError: .../anim_limits.py` |
 | v4 | `_CALL` 加 `read_text/read_bytes/open(` | 只剩自指（工具自己的测试必须含示例断链） |
 
@@ -2066,7 +2066,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 
 #### 二、`cx` 的修复已验证到"可落盘"，但没落
 
-`head_cx_probe.py` 六例：
+`head/head_cx_probe.py` 六例：
 
 | case | body 偏差 | skin 偏差 |
 |---|---|---|
