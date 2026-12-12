@@ -1,12 +1,5 @@
 # AI 3D 角色资产档案馆
 
-> **开工第一读（按序）：**
-> ① `.agents/skills/3d-asset-pipeline/SKILL.md` —— 项目级 skill，判阶段、给命令、按一层 references 直达 `docs/`（隐藏目录，直接 Read；`3d-asset-pipeline` 管全流程、`rig-binding` 管绑骨与闸门）；
-> ② [REPO_MAP.md](REPO_MAP.md) —— 六仓落点表；
-> ③ [AGENTS.md](AGENTS.md) —— always-on 硬规矩与快速上手表。
->
-`REPO_MAP.md` 管六仓落点：工程源只认 `.blend`，glb 是派生产物不入库，提交前 `git check-ignore` 自检——模型字节提交到主仓必被忽略，先看那一页再动手。
-
 这里收录用 AI（Tripo / 混元 / WorkBuddy）生成、在本机 Blender 5.2 中完成重绑骨与动画重定向的二次元角色资产。
 每件资产以 **GLB + `.blend` 模型、`asset.json` 机读档案、`说明.md` 制作记录** 共同归档，
 并保留从原始立绘、生成网格到绑定成品的过程材料。
@@ -14,18 +7,36 @@
 **这里保存的不只是模型，还有可复用的制作经验**：成功路线、失败试验、判据与工具都沉淀在项目文档中。
 项目灵感来自AI对抗赛，各语言模型能否在视觉能力有限的情况下，纯靠算法，协作跑通3D绑定全流程呢,待本仓库慢慢开发。
 
+## 三分钟跑通
+
+不需要装 Blender，三条命令就能看到这个仓在管什么：
+
+```bash
+git clone https://github.com/eghrhegpe/rigcheck-assets
+cd rigcheck-assets && git clone https://github.com/eghrhegpe/rigcheck-tools _rigcheck
+python3 _rigcheck/run.py status
+```
+
+你看到的是一张实时状态表：每件资产走到哪一步（S2 生成 / S4 绑定 / S5 形变验收）、判定是什么、卡在哪条读数上。
+
+![run.py status 的实际输出](docs/assets/quickstart-status.png)
+
+判定栏里的红**不是「模型坏了」**，是「这一关没过的具体读数」——`SPLIT_BLOCKED` 是拆件没过、`DEFORM_FAIL_KNOWN` 是形变超线已知未修。每一条都能顺着 `run.py` 的下一步去查，口径见 [收录标准：四道闸门](#收录标准四道闸门)。
+
+装好 Blender 后想体检整仓：
+
+```bash
+python3 _rigcheck/run.py doctor      # 8 项串跑，约 15 秒
+```
+
+`doctor` 报红在公开 clone 上是**预期行为**——原因见 [公开 clone 的预期红项](#公开-clone-的预期红项不是仓库坏了)。
+
 ## 馆藏现状
 
 馆藏以千恋万花系列角色为主，同时收录其他动漫与游戏角色。资产覆盖生成网格、骨骼绑定、形变验收、贴图与动画交付等阶段。
 
 **资产档在独立仓 [`rigcheck-assets`](https://github.com/eghrhegpe/rigcheck-assets)**（本仓只留方法文档）；**权威台账与绑定成品在 [`rigcheck-dist`](https://github.com/eghrhegpe/rigcheck-dist)**
-（`docs/740`）。实时状态表由 `run.py status` 推导：
-
-```bash
-git clone https://github.com/eghrhegpe/rigcheck-assets
-cd rigcheck-assets && git clone https://github.com/eghrhegpe/rigcheck-tools _rigcheck
-python _rigcheck/run.py status
-```
+（`docs/740`）。实时状态表由 `run.py status` 推导（见上节）。
 
 ## 收录标准：四道闸门
 
@@ -197,6 +208,15 @@ python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out r
 重跑会洗掉 `known_limits`、`--gate` 必须指向当前 GLB 等坑，见 [AGENTS.md](AGENTS.md) 出库节。
 
 ## AI 协作入口
+
+**给 agent 看的（人请跳过）**：
+
+> **开工第一读（按序）：**
+> ① `.agents/skills/3d-asset-pipeline/SKILL.md` —— 项目级 skill，判阶段、给命令、按一层 references 直达 `docs/`（隐藏目录，直接 Read；`3d-asset-pipeline` 管全流程、`rig-binding` 管绑骨与闸门）；
+> ② [REPO_MAP.md](REPO_MAP.md) —— 六仓落点表；
+> ③ [AGENTS.md](AGENTS.md) —— always-on 硬规矩与快速上手表。
+>
+`REPO_MAP.md` 管六仓落点：工程源只认 `.blend`，glb 是派生产物不入库，提交前 `git check-ignore` 自检——模型字节提交到主仓必被忽略，先看那一页再动手。
 
 AI 执行交付任务前，先读 **[AGENTS.md](AGENTS.md)**，再按 **[docs/README.md](docs/README.md)** 的进门顺序定位证据。
 普通浏览与项目了解无需阅读上述工程规则。
