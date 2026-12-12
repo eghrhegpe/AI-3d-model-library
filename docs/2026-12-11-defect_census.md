@@ -1881,3 +1881,59 @@ NaN/Inf 按"不是身体"处理，不再刷 `invalid cast`。
 
 第一版把"NaN"和"只有头"放在同一个 case 里，红了分不清是 NaN 的锅还是特写的锅——
 拆成两条后才定位到"特写漏判"是个独立漏洞。**多变量攻击用例等于没有归因。**
+
+---
+
+### 三十一.9 PART 侧语义量对拍：我的"真值"错了一半（2026-12-12）
+
+`part/part_features.py` 85 行，输出两类量：A 类（bbox / zspan / xspan）从坐标直接算、
+算术自证；B 类**语义量**（`crosses_mid` / `side`）靠阈值和均值猜，而它们正是
+`part/part_roles.py` 做语义判定的输入——从没验过。
+
+本机无 Blender，用 `sys.modules['bpy']=ModuleType` + 替身对象（`_Mat.__matmul__`、
+`_Vert.co/.groups`、`_Mesh.data.vertices/matrix_world/vertex_groups`）让其可 import，
+再用合成件对拍。真值：`exp_cross = x.min()<0<x.max()`（纯几何，算术真值）。
+
+#### 首轮 10/11 红，其中 5 条是我错了
+
+我给 `side` 定的真值是"跨中线 → `M`（居中件不该有左右）"。红报 `torso/head/skirt`
+全都 `crosses_mid=True` 却给 `side=R`。
+
+查 `part_roles.py` 135–157 行才发现它**早就有补偿**：`crosses_mid` 且权重里无左右信号时
+强制 `side="L"`，注释写明「实测两侧全给更差：2.72× vs 1.72×」。也就是说 `side` 的契约
+不是"居中给 M"，`part_features` 给 L/R 是原始信号、`part_roles` 负责归一。
+
+**教训（已写进 AGENTS.md 第 11 条的补充）：给语义量定"真值"前，必须先查该字段在下游的
+契约。否则是在拿自己的语义直觉当尺子——比没有尺子更糟，因为它会伪造出 5 条假缺陷。**
+
+修正真值后剩 6/11 红，归为 2 条真缺陷 + 1 条加固：
+
+| 缺陷 | 表现 | 后果 |
+|---|---|---|
+| `crosses_mid` 绝对阈值 | 同一件躯干 0.001m 尺度判 `False`、100m 判 `True` | `part_roles` 误以为不跨中线 → 按质心把躯干分到单侧，进单侧骨族白名单 |
+| `H=0` 除零 | `zspan` 直接 `ZeroDivisionError` | 一条坏数据中断整批特征导出 |
+| `side` 用顶点均值（加固） | 单侧件 95% 顶点挤在中线内侧时反侧 | bbox 中心只反映外形，改之 |
+
+修法：
+- `eps = 0.02 × x_span`，跨中线判 `min < -eps and max > eps`——2% 跨度约等于"两侧各有一个可见成分"，且对缩放自洽。
+- `zspan/xspan/zhalf` 全部 `if H > 0 else 0.0`。
+- `side = "L" if (xmin+xmax)/2 > 0 else "R"`。
+
+#### 结果
+
+| 项 | 结果 |
+|---|---|
+| 攻击矩阵 | 10/11 → 6/11 → **0/11 红** |
+| 尺度不变性 | 0.001 / 1 / 100 三尺度 `crosses_mid` 一致为 True |
+| `H=0` | 不崩，`zspan=0.0` |
+| 退化输入（单点 / 全重合 / 零权重 / 负权重） | 不崩，语义可接受 |
+| 回归 | `tests/test_part_features_semantics.py` 5 例全绿 |
+
+提交：工具仓 `c288acc`。
+
+#### 另记：`run.py table --write` 会让 016 倒退
+
+跑 regen 想把新件登记进 016，结果 016 从 1296 行缩到 785 行，index-coverage 从
+`缺 1` 恶化到 `缺 78`——生成器只扫根级，`part/` 等子目录 14 件全丢。
+已 `git checkout` 回滚，改为在表格末尾插入两行（顺带去掉了 `part_features.py` 的重复行）。
+**生成块过期是既有状态，不是这次引入的；regen 前必须先确认它不会吃掉子目录件。**
