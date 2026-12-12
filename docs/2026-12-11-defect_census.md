@@ -2163,3 +2163,42 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 #### 提交
 
 工具仓 `16a6de1`；主仓 `70ca661`（016 表格一行）。
+
+### 三十一.15 `cx` 落盘：单侧发饰偏差 32px → 0（含一次被 golden 抓住的过度修改）
+
+并发会话把 head 族提交（`b7000af`）后，`head/head_anchor_core.py` 恢复干净，这条修复得以落盘。
+
+#### 一、改法只有一行，但第一版改多了
+
+`cx` 原实现：`cols = np.where(body[y_top:y_chin+1].any(0))` → 中点。
+body 含头发，单侧大发饰把范围撑宽，中点被拽走。
+
+**第一版**把 `cols` 整体换成 skin，结果 120 张 golden 里 **14 张的 `x0/x1` 从 24/94 变 25/93**——立刻红。
+原因：`x0/x1` 是头部外框（含头发），`cx` 是脸中线，两者本就该用不同来源。
+拆开后：`x0/x1` 回 body、`cx` 用 skin、skin 在头部行段为空时退回 body。
+
+#### 二、读数
+
+| case | 真值 | body 口径 | skin 口径 | face_max | tol |
+|---|---|---|---|---|---|
+| symmetric | 200 | +0.0 | +0.0 | 81 | 4.1 |
+| **hair_left_big** | 200 | **−32.5** | **0.0** | 33 | 1.7 |
+| **hair_right_big** | 200 | **+32.0** | **0.0** | 33 | 1.7 |
+| face_off20 | 210 | +0.0 | +0.0 | 81 | 4.1 |
+
+`face_max` 被压到 33（≈1 个脸宽）说明发饰那条长条被当成了"脸"——同一张图里 `face_max` 和 `cx` 一起被污染，这是原来那 2 例红的一体两面。
+
+#### 三、进门禁 + 反证
+
+`test_head_anchor_core.test_cx_uses_skin_not_body`：所有判得出的 case `|cx − truth| ≤ 5% face_max`。
+反证段断言 `hair_left_big` 的 body 口径必须偏 >20px——否则用例本身失效。
+实测退回 body：红两例（`−32.5` / `+32.0`，tol 1.7）。
+
+#### 四、复验
+
+`test_head_anchor_core` 6/6、`test_head_valley` OK、`head_anchor_hostile` 0/11、`head_cx_probe` 4/6
+（余 2 是 `twintail_sym` P1_SKIN / `bang_left` P1_CHIN，与肩线同源的"头部额外宽度"那条线，未修）。
+
+#### 提交
+
+`6820c0d`。
