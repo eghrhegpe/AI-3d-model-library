@@ -1726,3 +1726,31 @@ python3 glb_ruler.py -- --out          # → IndexError（16 份全中）
 `spec` 为此多了四个开关，每个都有旧调用点作依据（不是为了"通用"而通用）：
 `strict` / `unknown_stderr` / `unknown_code` / `require_code`。三种报错口径**逐字保留**：
 `SystemExit("文案")`、`stderr + SystemExit(2)`、`stderr 打一句 + SystemExit(2)`。
+
+### 31.6 同一件事的两份实现：不一致的不是算法，是"判不出时怎么办"
+
+`anchors()` 在 `head_align_apply.py` 与 `head_align_viz.py` 各一份（49 / 38 行，结构相似 0.87）。
+120 张确定性合成掩膜（种子 20261212）对拍，结论分两层：
+
+| 情形 | 数量 | 结果 |
+|---|---|---|
+| 两份都判得出 | 173 | **逐字段 100% 一致** —— 算法本身没漂 |
+| 一份判得出、一份判不出 | 27 | apply 有 `P3_EMPTY`/`P1_EDGE` 守卫与 0.62/0.72 退化梯子；viz 两样都没有，照样给数 |
+| 两份都判不出 | 0 | —— |
+
+也就是说：**两份的差异不在"算得准不准"，在"不知道该不该算"**。viz 拿着"头顶贴边、头可能被裁"的图，
+依然吐出一组 `y_chin / cx / h`，再照着画对齐框——错的东西被画得很像对的。
+
+改法：`head_anchor_core.py` 做唯一实现，阈值全部具名（`ROW_MIN_PX` / `FACE_MIN_PX` / `EDGE_ROWS` /
+`CHIN_RATIO` / `CHIN_RATIO_LADDER` / `SHOULDER_RATIO`），成功给读数、失败给码。两个脚本变薄壳，
+各自保留原来的报错口径（apply 的 `fail()` 记账、viz 的错误 dict）。
+
+`P1_EDGE` 这条有个坑：贴边时旧版**先记一条 fail、再继续给读数**（"能算但不可信"）。
+第一版 core 把这条丢了，`fail 码序列`断言当场报 `['P1_EDGE','P1_SKIN'] != ['P1_SKIN']`——
+于是把"贴边"从错误态改成独立事实（`edge_warn`），失败时也随结果带出。
+
+验收 4 条：apply 读数与 fail 码序列跟 120 条 golden 完全一致；viz 在 apply 拒判的图上必须拒判；
+viz 在两边都判得出的图上读数不变；两份脚本里不许再出现阈值字面量。
+
+行数：apply 291→254、viz 201→173；算法本体 87 行 → 120 行 core（多出来的是具名常量与文档）。
+**这轮赚的不是行数，是"一张判不出的图从此只有一种说法"。**
