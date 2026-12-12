@@ -28,6 +28,7 @@
 | [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右 canonical——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`019-leg_proportions_mmd_2026-12-12.md`](../019-leg_proportions_mmd_2026-12-12.md) | 七款 MMD 成品同尺对照**，证明 koharu 的腿根错位是大腿段短 50mm，不是整条腿短 | 现役 | 本仓实测（`leg_ledger --ref` 跑 7 个 PMX） | 12-12 建 |
+| [`020-repo_survey_2026-12-12.md`](../020-repo_survey_2026-12-12.md) | **全仓摸排**：854 脚本/186k 行，真死 1 个、重复 288 行——瓶颈是总量不是脏 | 现役 | 本仓静态扫描 | 12-12 建 |
 | [`100-AUTORIG_TRIALS.md`](../100-AUTORIG_TRIALS.md) | 自动绑定试验决策记录（Rigify/ARP 对照、「只搬权重回 24 骨」结论） | 现役 | 本机实跑（莲 4 个 Rigify 工程 + ARP 3.78.32） | 11-27 落档 |
 | [`101-vrmify_contrast_2026-11-27.md`](../101-vrmify_contrast_2026-11-27.md) | VRMify 转存量资产为什么不行 | 现役 | 本机实跑 + 读码 | 11-27 |
 | [`107-genref_prompts_2026-11-28.md`](../107-genref_prompts_2026-11-28.md) | 生成侧参考图提示词模板（两口径分治：手办图 vs clean lineart） | 现役 | 读码（未实跑生成） | 11-28 |

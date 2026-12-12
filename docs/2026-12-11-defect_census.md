@@ -1045,3 +1045,61 @@ polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / ban
    不钉「分支里用了从未存在的名字」。补一个 fixture，防止判据退化成只认赋值删除。
 3. **生成侧**：先抄 `lid_geometry` 五个系数不动，做贴图帧眨眼（1–2 天）验证管线，
    再谈重拓扑/烘焙的闭环（§七 的三条路线）。
+
+## 二十四、摸牌第一轮：六种通用气味，以及「断言当校验」的 47 条（2026-12-12 10:5x）
+
+上一节只用 9 条静态判据。这一轮换了六种与语言习惯有关的形状（`_rigcheck/probe_catalog.py`，
+自检 4 例：每种形状必中一次、测试件豁免 assert、干净文件 silent、语法错文件不崩）：
+
+| 气味 | hello-3dneko（168 件 / 52.7k 行） | 本仓 `_rigcheck`（1,348 件 / ~25 万行） |
+|---|---|---|
+| mutable-default `def f(x=[])` | 0 | 0 |
+| bare-except `except:` | 0 | 0 |
+| **assert 当运行时校验** | **48** | 60 |
+| shell=True | 0 | 0 |
+| eval / exec | 0 | 20（全在等价性探针，有意 exec 老实现） |
+| 字典字面量重复键 | 0 | 1（我自己的 `rulebench.py`，已删） |
+
+零的那几行不是"他们更干净"，是**这批形状在他们那套写法里不出现**（他们不用 shell=True、
+不手写 eval）。分布不同，尺子就得换。
+
+### 24.1 他们的校验层是 assert 搭的
+
+47 条 assert 落在 8 个 `verify*/check*` 函数内部，最大一处
+`tests/verify_gre_p5.py::verify()` 一个函数 23 条：
+
+```python
+def verify(uv_layers=0, manifold=False):
+    assert uv_layers >= 1, "no uv"
+    assert manifold, "non-manifold"
+    print("PASS")
+```
+
+实测：
+
+| 跑法 | 结果 |
+|---|---|
+| `python demo_assert.py` | `AssertionError: no uv`，rc=1 |
+| `python -O demo_assert.py` | **打印 PASS，rc=0** |
+
+也就是说：任何人用 `-O` 或 `PYTHONOPTIMIZE=1` 跑一次他们的验收，**6 柱 validator 全部空转，
+输出仍然是 PASS**。这不是风格问题，是"验收结论可被优化器删除"。
+
+同口径我们 **0 条**：闸一律走 `rc`（0 合格 / 1 违规 / 2 没判成）+ 打印判词，`-O` 不影响行为。
+
+### 24.2 摸牌摸到自己
+
+- 45 条静默吞异常 = **42 条活代码 + 3 个测试件**；最大单件 `viewer_serve.py` 11 条（HTTP 请求边界，
+  属"边界合法但应当留日志"那一档，不是 bug）。
+- `dup-dict-key` 唯一命中是 `rulebench.py` 自己：`hardcoded-asset-name` 写了两遍，后值静默覆盖前值。
+  已删。这条恰好证明该形状在本仓真实存在——不是教科书例子。
+- 20 条 `exec` 全在 `probe_*_equiv.py` 一类"拿老实现对新实现"的对拍夹具里（`exec(老源码, ns)`），
+  2 条已带 `noqa: S102`，属有意用法，不修。
+
+### 24.3 下一步
+
+1. **42 条静默吞异常分三档**：边界合法（加一行日志）／该收窄（列出具体异常）／该删（永远不该发生）。
+2. **assert 面进"外来树体检"清单**：我们不欠这条（0），但它是衡量别人验收强度的好指标——
+   47 条 vs 0 条，一比就知道谁的验收能被 `-O` 抹掉。
+3. **第二轮摸牌换运行时形状**：`open()` 不关、类属性可变、TOCTOU（先查后写）、
+   `except` 里 `return None` 掩盖失败——这批需要执行期证据，不能只靠 AST。
