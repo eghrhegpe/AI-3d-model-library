@@ -2307,3 +2307,52 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 `1ee5c7c`（路由表 11 条 + deliver_rc label）→ `2ed34cc`（test_raw 断言）→ `8f0a330`（stub 入口归一）→ `6d11c00`（run.py 三处子命令路径，含主入口 `unpack` 双处）→ `cf8507a`（12 文件）→ `a29f14a`（5 文件）。
 
 遗留待办：`link_check --strict` 接 pre-commit（等并发会话停手）。
+
+---
+
+### §三十一.18 包遮蔽同名模块：`chain.py` 与 `shot.py` 被空包吞掉
+
+#### 一、怎么发现的
+
+`test_chain.py` 报 `ImportError: cannot import name 'resolve' from 'chain' (_rigcheck/chain/__init__.py)`。根目录明明有 `chain.py`、`resolve` 就在第 15 行。原因是并发会话把 `chain_*.py` 搬进 `chain/` 并建了 `__init__.py`——**包优先于同名模块**，`import chain` 拿到的是只有一行注释的包。
+
+顺手做了普查：根目录同时有 `X.py` 和 `X/` 的共 3 组。但只有 `__init__.py` 存在的才是真包，命名空间包（无 `__init__.py`）优先级低于模块：
+
+| 名字 | 有 __init__.py | 实际 import 到 | 后果 |
+|---|---|---|---|
+| `archive` | 否 | `archive.py` | 无 |
+| `criteria` | 否 | `criteria.py` | 无 |
+| `chain` | 是 | `chain/__init__.py` | `CH.resolve` AttributeError |
+| `shot` | 是 | `shot/__init__.py` | `_S.record_hit` 等 26 个函数全丢 |
+
+#### 二、shot 的爆炸半径比 chain 大得多
+
+`shot.py` 745 行、26 个公开函数，是截图栈的 CLI 本体。**5 处 `import shot as _S`**：
+
+- `run.py:2185/2200` → `cmd_shots` 的 `resolve_outdir` / `primary_spec` / `record_hit`
+- `deliver_shots.py:43`
+- `batch_shots_backfill.py:103` → 被 `except Exception` 吞掉，只打 `SPEC_HIT_SKIP`，**记账静默失效**
+- `hits_audit.py:136`
+- `tests/test_shot_contract.py`（13/186/332）→ 37 errors
+
+还有一条独立的断链被这次翻出来：`shot_root.ENGINE = HERE / "shot_engine.py"` 而引擎早在 `shot/` 里——**render 路径本来就走不通**，只是没有测试跑到。
+
+#### 三、修法
+
+- `chain.py` → `chain/chain_resolve.py`，`__init__.py` 显式再导出 7 个名字。`import chain as CH; CH.resolve` 语义不变。
+- `shot.py` → `shot_root.py`（不改 `HERE = _rigcheck` 的语义，20 处路径用法一行不动），`shot/__init__.py` 用 `__all__` 整套再导出；私有名与常量（`CURRENT_EPOCH`、`_spec_outdir`、`ROOT`、`HERE`）单独显式导出供契约测试用。
+- `ENGINE` 改 `HERE / "shot" / "shot_engine.py"`。
+- `test_shot_contract.py` 的 3 处 `import shot` 改 `import shot_root`：monkey-patch `S.CURRENT_EPOCH = "e2"` 必须打在**实现模块**上，打在包上不会传播（模块级 `__setattr__` 不存在，无法代理）。
+- `hits_audit.py` 的 `shot_py` 与 `_ALLOW_HIT_FILE`、`except_pass_baseline.py` 的条目同步改名。
+
+#### 四、验证
+
+`test_chain` 6 PASS；`test_shot_contract` 39 tests OK（原 1 failure + 37 errors）；`import shot` 导出 26+ 名齐全；`shot_root.py --help` rc=0；`link_check` 0 处断链。
+
+#### 五、教训
+
+**"建族目录"这个动作自带一个隐性风险：新建 `X/` 且带 `__init__.py` 时，会静默遮蔽根目录的 `X.py`。** 这一类不该靠碰运气——应该在 `registry.family_dirs` 或 `tool_registry` 里加一条硬检查：族目录名若与根级 `<name>.py` 同名，直接报错，要求先改名。这条属于下一步。
+
+#### 六、提交
+
+工具仓 `3b2a794`（chain + shot + hits_audit + baseline + 测试）。
