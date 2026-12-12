@@ -38,7 +38,7 @@
 - **判据来源**：`CheckUnavailable` 的既有注释——「检查器自己没跑成必须 rc=2，不能是 0」。
 - **修法**：`check_blender_dep()` 内捕获 `ValueError` → 抛 `CheckUnavailable`（点名是哪条台账），`run()` 已有分支把它翻成 `rc=2 + 拒绝判合格`。
 - **验证**（注入式，不改文件）：临时往 `TOOLS` 塞一条 `runner="zzz"`，`check_blender_dep` 抛 `CheckUnavailable`，消息含台账名与合法词表。
-- **回归**：`test_tool_registry.py` / `test_tools_api.py` / `test_toollint_test_exit.py` 均 rc=0。
+- **回归**：`tests/test_tool_registry.py` / `tests/test_tools_api.py` / `tests/test_toollint_test_exit.py` 均 rc=0。
 
 ### D-03 docs_lint 16 条 → 0 条
 
@@ -66,11 +66,11 @@
 **修法（三层）**：
 1. 新 `subcommands.py`：读 `run.py` 的 **AST**（不是文本正则）建表——`x = *.add_parser("名")` 绑变量、`x.set_defaults(func=cmd_y)` 绑处理函数，逐函数按 `(lineno, col_offset)` 走（第一版用全局表，`g`/`s`/`b` 这些变量名复用把 98 个子命令撞成 86 个）。手写分派的 `raw` 显式补进 `SPAWN`。
 2. 两个消费方改同一实现：`toollint.check_tools_registry()` 与 `run.py` skillxref 都调 `subcommands.names()` / `check()`。`check()` 只认三种值：**专用子命令名 / `raw` / `None`**（`raw` = 无专用子命令但 `run.py raw <键>` 能直跑；`None` = run.py 不直接调）。
-3. **写入端**：`test_subcommands.py` 把「台账 400 条 entry 全部通过 `check()`」和「`raw` 只挂在 python/blender_* 的 runner 上」写成断言。手改 `rigcheck_tools.py` 写个 `"main"`，跑一次 `selftest --only subcommands` 就红，不用等 toollint 那 40 秒。
+3. **写入端**：`tests/test_subcommands.py` 把「台账 400 条 entry 全部通过 `check()`」和「`raw` 只挂在 python/blender_* 的 runner 上」写成断言。手改 `rigcheck_tools.py` 写个 `"main"`，跑一次 `selftest --only subcommands` 就红，不用等 toollint 那 40 秒。
 
 **数据校正（36 条）**：能唯一派生到专用子命令的写子命令名（`part_retarget → retarget`、`coverage_lian → coverage-lian`）；其余可直跑的 32 条写 `raw`；4 条 lib/none（`pose_golden` / `weight_ops` / `joint_prior` / `hair_arc`）写 `None`。
 
-**验证**：`toollint/tools-registry：坏entry 0`；`test_subcommands.py` 18/18；`test_tool_registry` / `test_tools_api` / `test_code_index` / `test_refgraph_liveness` 全 rc=0。
+**验证**：`toollint/tools-registry：坏entry 0`；`tests/test_subcommands.py` 18/18；`test_tool_registry` / `test_tools_api` / `test_code_index` / `test_refgraph_liveness` 全 rc=0。
 
 > 这条修的时候正在被验证：改到一半，另一个会话又新加了 `axis_guard` / `test_axis_guard` / `coverage_lian` 三条 `main`。**同一个错误在 20 分钟里复现了 3 次**——所以修的不是那 36 条数据，是那条允许写 `main` 的路。
 
@@ -81,7 +81,7 @@
 |---|---|---|---|
 | D-05 | 422 个脚本未收编，其中 33 个疑似重复 | `toollint/tools-registry` 行 | 1 |
 | D-06 | README 写 `120+ 脚本`，016 自动计数 1124，实测 1129 | `head -1 _rigcheck/README.md`；`grep auto:tool-count docs/016-*.md` | — |
-| D-07 | `_rigcheck/tests/` 8 个 `test_*.py` 无人执行（含 12 KB `test_gate_regression.py`）——**已修**：`selftest` 收进来，接进当天就红了一条真缺陷（D-15） | `grep -rn '"tests"' _rigcheck/run.py`（原无命中） | 0 |
+| D-07 | `_rigcheck/tests/` 8 个 `test_*.py` 无人执行（含 12 KB `tests/test_gate_regression.py`）——**已修**：`selftest` 收进来，接进当天就红了一条真缺陷（D-15） | `grep -rn '"tests"' _rigcheck/run.py`（原无命中） | 0 |
 | D-08 | `run.py` 97 子命令里 86 个不在 `docs/001`；`main()` 1,055 行 | 子命令名与 001 全文求差 | — |
 | D-09 | 1129 个文件平铺，唯一包 `core/` 占 1.2%；446 处手摸 `sys.argv` | 见上表取法 | — |
 | D-14 | ~~`coverage-lian` 宿主声明分叉~~ → **误判，已撤销**（详见 D-14′） | 见下 |
@@ -101,7 +101,7 @@
 
 修法（不是加白名单）：`toollint._self_spawns_blender()`，AST 找一处 func 链以 `subprocess.` 起头、
 实参里同时有 `-P` 常量与 `__file__` 引用的调用。三件齐才算双模，缺一件照样报分叉。
-`test_toollint_dual_host.py` 6 项：三件齐 / 无 spawn / 无 `-P` / `-P` 传别人文件 / 真件 / 整树名单，
+`tests/test_toollint_dual_host.py` 6 项：三件齐 / 无 spawn / 无 `-P` / `-P` 传别人文件 / 真件 / 整树名单，
 其中「无 spawn 仍判分叉」是防止这条例外退化成豁免名单的负向用例。
 
 | 闸门 | 结果 |
@@ -125,9 +125,9 @@
 
 | 文件 | 点数 | 文件 | 点数 |
 |---|---|---|---|
-| `test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
+| `tests/test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
 | `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
-| `pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam_relax.py` / `smoke_start.py` / `test_pose_canonical.py` / `uv_regen.py` / `uv_swap.py` | 各 1 |
+| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
 
 **为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
 它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
@@ -226,13 +226,13 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 
 修法：`clear_pose` 合成一份 `(arm, keep_mode=False, flush=None)`，参数取并集；
 `render_still` 保留 `test_regression` 认定的 3 参规范形，窄接口改名 `render_and_save` 并同步 2 处调用。
-新增 `test_riglib_single_def.py`（6 例）：签名取并集、keep_mode 不碰模式、默认仍设 XYZ、
+新增 `tests/test_riglib_single_def.py`（6 例）：签名取并集、keep_mode 不碰模式、默认仍设 XYZ、
 两个渲染接口分家、**全仓无「同名不同签名」的顶层 def**、以及负向用例
 「`hair_bind.find` 那种同签名顺序重定义不算」——判据必须能区分这两种。
 
 同期把 toollint 的双模判据升到第二版：`cmd = [..., "-P", os.path.abspath(__file__)]` 再
 `subprocess.run(cmd)` 是更常见的写法，第一版只认「字面量直接当实参」，于是把
-`hair_wind_test.py` 这种真双模又判成了分叉（7 例全过）。
+`hair/hair_wind_test.py` 这种真双模又判成了分叉（7 例全过）。
 
 ## 九、剩下 9 条红（19:0x 快照，工具仓 `dc99e89`）
 
@@ -410,7 +410,7 @@ error: Error building trees
 在里面 `git add/commit` 造样例（样例目录正是 `fx/`），于是那句 `git -C <临时仓> commit`
 **拿的是外层仓的索引建树** → 报一个只在临时仓里存在过的路径。
 
-- 已有 `test_precommit_paths.py` / `test_bypass_log.py` 做过同样的 `GIT_*` 剥离，`test_ledger_growth.py` 漏了；
+- 已有 `tests/test_precommit_paths.py` / `tests/test_bypass_log.py` 做过同样的 `GIT_*` 剥离，`tests/test_ledger_growth.py` 漏了；
 - 已补同样的剥离（六个变量），并在 `GIT_INDEX_FILE` 被污染的环境里复跑验证（8 例 OK）；
 - 这条的正确读法：**报错文案把「环境变量泄漏」说成「仓库损坏」**，人会去 `fsck`、去删 `.git/index`，
   越修越远。`--no-verify` 能绕过，但那是把门禁关掉换一次提交。
@@ -441,7 +441,7 @@ error: Error building trees
 
 ### 13.1 规则 27：同模块「同名不同签名」→ rc=1
 
-原来是测试（`test_riglib_single_def.py`），**只保 `riglib.py` 一个文件**——`riglib` 那次事故修完，
+原来是测试（`tests/test_riglib_single_def.py`），**只保 `riglib.py` 一个文件**——`riglib` 那次事故修完，
 同样的写法换到别的文件就没人管。现在升进 `toollint`：
 
 | 判据 | 射程 | 结果 |
@@ -568,8 +568,8 @@ print(f"selftest：{ran - len(bad)}/{ran} 通过")
 
 | 件 | 问题 | 怎么发现的 |
 |---|---|---|
-| `anim_freq`（新脚本） | 台账 `entry="main"`——非法值 | `test_subcommands.py`：D-04 那条「台账 entry 必须合法」的断言，**第一次真的派上用场** |
-| `anim_freq.py` | 自检输出裸 `SELFTEST`，缺 digest 前缀 | `test_toollint_banner.py` 的「冻结名单与盘上一致」 |
+| `anim_freq`（新脚本） | 台账 `entry="main"`——非法值 | `tests/test_subcommands.py`：D-04 那条「台账 entry 必须合法」的断言，**第一次真的派上用场** |
+| `anim/anim_freq.py` | 自检输出裸 `SELFTEST`，缺 digest 前缀 | `tests/test_toollint_banner.py` 的「冻结名单与盘上一致」 |
 
 两条都不是我改出来的，但**都是我这一轮建的判据报出来的**——判据的价值就在这儿：
 上午写它的时候它们还零命中，晚上有新人加脚本就立刻红。
@@ -677,7 +677,7 @@ check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
 | 仍红 | `reports/` 根级新增散件 96（另一会话在写，未动）；`rc-wording` 2（改要同步调用方，挂账） |
 
 > **并发事实**：另一会话在本轮期间提交了 `0039ea0`（把我 9 个死兜底文件 + `run.py` 原子写一并吞进他的 commit）、
-> `461f661`（`anim_cycle_test`），并在我提交前后新增 `pmx_skirt_probe.py` / `torso_densify.py`。
+> `461f661`（`anim_cycle_test`），并在我提交前后新增 `pmx/pmx_skirt_probe.py` / `torso_densify.py`。
 > 本轮所有结论都带 HEAD + 时刻；提交一律按显式路径。
 
 ## 十七、外部校准：这些做法站得住吗（2026-12-11 23:4x 联网核对）
@@ -779,7 +779,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 
 | 分类 | 件数 | 判据 | 处置 |
 |---|---|---|---|
-| 代码引用（路径即契约） | **19** | `.py` 原文出现该名或 stem（`anim_check.json` ← `anim_check.py`、`hand_snapshot_baseline_*` ← `tests/test_snapshot.py` …） | 写入 `FROZEN`，逐条注明消费者 |
+| 代码引用（路径即契约） | **19** | `.py` 原文出现该名或 stem（`anim_check.json` ← `anim/anim_check.py`、`hand_snapshot_baseline_*` ← `tests/test_snapshot.py` …） | 写入 `FROZEN`，逐条注明消费者 |
 | 文档引用（证据件） | **6** | `.md` 原文出现（`g6_arm_L_upper_arm.L_-60.png` ← ADR-009、`seam_band_k030.json` ← 脚本大统一方案 …） | 同上（改文档风险 > 留件） |
 | 无引用 | **71** | `.py` / `.md` 双扫零命中 | `git mv` 进 `reports/legacy/root_dump_2026-12-12/`（同目录 `INDEX.md` 列全清单） |
 
@@ -811,7 +811,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 | 项 | 值 |
 |---|---|
 | `reports-root-frozen` | 新增 **0** / 名单缺项 **0**（96→0，8→0） |
-| `toollint` | **OK（rc=0）—— 全绿**。收口时还顺手清了另一会话提交留下的 2 条 in-flight 红：`hair_seam.py` 的 import 排在 docstring 前；`skirt_verdict.py:165` 的 `VERDICT_NO_SPRING` 未进台账 digest（`run.py` 的 keep 摘要会整行吞掉） |
+| `toollint` | **OK（rc=0）—— 全绿**。收口时还顺手清了另一会话提交留下的 2 条 in-flight 红：`hair/hair_seam.py` 的 import 排在 docstring 前；`skirt_verdict.py:165` 的 `VERDICT_NO_SPRING` 未进台账 digest（`run.py` 的 keep 摘要会整行吞掉） |
 | 回归 | `test_reports_runtime_out` 4/4、`test_reports_root` 13/13（曾抓出我自己裸拼 `reports`）、`selftest --only toollint` 4/4 |
 | 提交 | 工具仓 `a46161c` + `4437666` + `fac8cc8`；账仓 `b89047f`（71 件归档）；主仓 `515ea4b`（本节） |
 
@@ -909,7 +909,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 
 ### 21.4 剩下 4 条怎么办（不做，先记账）
 
-要补指纹得重算：`island_stats` 需要 UV 岛统计（`uv_island_stats.py` 可离线跑），`parts` 只需
+要补指纹得重算：`island_stats` 需要 UV 岛统计（`uv/uv_island_stats.py` 可离线跑），`parts` 只需
 读 OBJ 数面数（`obj` 解析，**不需要 Blender**）。也就是说这 4 条里有 2 条其实当下就能补——
 只是优先级低于主线，登记在此，不假装解决。
 
@@ -1257,7 +1257,7 @@ def arg(name, default):
 
 ### §二十五.8 并发事故：另一会话正在做同一件事，而且做坏了一半
 
-改完复跑，`import-order` 从 0 跳到 **24**。看 `git status`：104 个文件被改，`anim_check.py` 的 diff 是
+改完复跑，`import-order` 从 0 跳到 **24**。看 `git status`：104 个文件被改，`anim/anim_check.py` 的 diff 是
 
 ```
 +from rigcheck_util import write_json  # noqa: E402  （读数落盘唯一写法：…）
@@ -1265,7 +1265,7 @@ def arg(name, default):
 +write_json(p, list(old.values()), indent=1)
 ```
 
-即另一会话正在做**和我同一天同一件事**（json → write_json 原子写），批量 104 个文件。方向对，细节错：24 个 Blender 脚本在文件头直接 `from rigcheck_util import write_json`，而这些脚本**没有 `sys.path` 自举**——`blender -b -P anim_check.py` 下 `rigcheck_util` 根本不在 `sys.path` 上，脚本立刻 `ModuleNotFoundError` 起不来。
+即另一会话正在做**和我同一天同一件事**（json → write_json 原子写），批量 104 个文件。方向对，细节错：24 个 Blender 脚本在文件头直接 `from rigcheck_util import write_json`，而这些脚本**没有 `sys.path` 自举**——`blender -b -P anim/anim_check.py` 下 `rigcheck_util` 根本不在 `sys.path` 上，脚本立刻 `ModuleNotFoundError` 起不来。
 
 正确写法只有两种：①`sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` 之后 import；②在用到的地方局部 import（`def _w(p,o): from rigcheck_util import write_json; ...`）。批量替换脚本不会自己想到这一层——**这正是"新规则上线即咬住并发新件"的第二次实证**：`import-order` 判据存在的意义就是替这种批量改造兜底。
 
@@ -1292,7 +1292,7 @@ def arg(name, default):
 
 §二十五.8 里说的 24 处，收尾时是 **25** 处。分两种：
 
-**A. 全文件没有自举（16 个）**：`anim_check` / `chain_gap` / `part_join` / `rig_structure` / `skirt_lod` … 文件头直接 `from rigcheck_util import write_json`。`blender -b -P anim_check.py` 下 `sys.path[0]` 是 Blender 二进制目录，脚本目录**不在**——`ModuleNotFoundError`，脚本起不来。
+**A. 全文件没有自举（16 个）**：`anim_check` / `chain_gap` / `part_join` / `rig_structure` / `skirt_lod` … 文件头直接 `from rigcheck_util import write_json`。`blender -b -P anim/anim_check.py` 下 `sys.path[0]` 是 Blender 二进制目录，脚本目录**不在**——`ModuleNotFoundError`，脚本起不来。
 
 **B. import 排在自举之前（9 个）**：`fit_probe` / `island_pick` / `shell_map` / `split_atlas` / `weight_influence_audit` … 文件里确实有 `sys.path.insert`，但在 import 之后。同一句话：`sys.path` 还没改就 import，等于没改。
 
@@ -1360,7 +1360,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 **① 做成规则（存量冻结，只拦增量）**
 - **规则 28 `except-pass`**：`except (AttributeError, TypeError): pass` 这类，把"崩掉的分支"变成"看起来跑完了"。与既有 `silent-broad-except` 的区别：那条抓「宽 except + 返回空」，这条抓「窄类型 + 完全不动」。基线 `except_pass_baseline.FROZEN` = **97 处 / 56 文件**，测试 4 例。
 - **规则 29 `dead-defs`**：重复 def + 不可达代码，基线 0（挖到的 4 处**当场修完**）：
-  - `hair_bind.py` 两份并查集都叫 `find`：第 35 行那份用 `parent`、第 229 行那份用 `par`，后者静默覆盖前者 → 第二份改名 `_find_par`，两套索引空间各归各；
+  - `hair/hair_bind.py` 两份并查集都叫 `find`：第 35 行那份用 `parent`、第 229 行那份用 `par`，后者静默覆盖前者 → 第二份改名 `_find_par`，两套索引空间各归各；
   - `tests/test_docs_lint_evidence.py` 两个同名测试（138 / 440 行）：**前一个从未被 pytest 收集**，且断言与后者逐字相同 → 删前一份；第三处同名（148 行）同理删前一份；
   - `tests/test_bind_na.py:86`：`raise SystemExit(...)` 之后的 `print("PASS")` 永远不执行 → 改成 `if rc == 0: print(...)` 再 `raise SystemExit(rc)`。**这条最讽刺：一个"PASS 提示"从来没打印过，谁也没发现，因为测试退出码是对的。**
 
@@ -1393,7 +1393,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 `import-order` 判据只认 `{"riglib","rigcheck_util","testkit","core","pose_sweep","pose_util"}` 六个名字。仓里**真有** `limits.py`，十几个 Blender 脚本 `import limits`——规则对它们完全失明。
 
-怎么发现的：pre-commit 冒烟跑 `mesh_health.py` / `part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
+怎么发现的：pre-commit 冒烟跑 `mesh_health.py` / `part/part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
 
 修法：`local_mods(here)` = 硬编码名单 ∪ 根目录实际 `*.py` 文件名。**名单必须从盘上取，不能靠人记**——规则写的时候漏一个名字，就等于给整类文件开了永久白名单。
 
@@ -1693,7 +1693,7 @@ python3 glb_ruler.py -- --out          # → IndexError（16 份全中）
 
 ### 31.4 修了：库里混着脚本体
 
-`part_features.py` 里 `features_for()` 是库函数，但模块级还挂着"读场景 → 算特征 → 写 json"。`breadth_ab` / `weight_rebind` 只要 `import part_features` 就当场跑一遍导出（写文件、吃宿主脚本的 argv）。
+`part/part_features.py` 里 `features_for()` 是库函数，但模块级还挂着"读场景 → 算特征 → 写 json"。`breadth_ab` / `weight_rebind` 只要 `import part_features` 就当场跑一遍导出（写文件、吃宿主脚本的 argv）。
 
 拆出 `main()` 后 import 无副作用。顺手把这条做成判据（`tests/test_no_import_side_effect.py`，带负控）：
 
@@ -1714,7 +1714,7 @@ python3 glb_ruler.py -- --out          # → IndexError（16 份全中）
 |---|---|---|---|
 | `texture_transfer.py` | 29 | 4 | 严格 + 缺参 stderr + rc=2 |
 | `mesh_render.py` | 28 | 4 | 严格 + `need --in and --outdir` |
-| `part_color.py` | 28 | 4 | 同上 |
+| `part/part_color.py` | 28 | 4 | 同上 |
 | `group_color.py` | 26 | 4 | 严格但 `stderr + rc=2`（文案不同） |
 | `sleeve_isolate.py` | 13 | 4 | 宽松，返回元组 |
 | `arm_mirror_fix.py` | 11 | 4 | 宽松，`--dry-run` 开关 |
@@ -1899,7 +1899,7 @@ NaN/Inf 按"不是身体"处理，不再刷 `invalid cast`。
 我给 `side` 定的真值是"跨中线 → `M`（居中件不该有左右）"。红报 `torso/head/skirt`
 全都 `crosses_mid=True` 却给 `side=R`。
 
-查 `part_roles.py` 135–157 行才发现它**早就有补偿**：`crosses_mid` 且权重里无左右信号时
+查 `part/part_roles.py` 135–157 行才发现它**早就有补偿**：`crosses_mid` 且权重里无左右信号时
 强制 `side="L"`，注释写明「实测两侧全给更差：2.72× vs 1.72×」。也就是说 `side` 的契约
 不是"居中给 M"，`part_features` 给 L/R 是原始信号、`part_roles` 负责归一。
 
@@ -1935,5 +1935,55 @@ NaN/Inf 按"不是身体"处理，不再刷 `invalid cast`。
 
 跑 regen 想把新件登记进 016，结果 016 从 1296 行缩到 785 行，index-coverage 从
 `缺 1` 恶化到 `缺 78`——生成器只扫根级，`part/` 等子目录 14 件全丢。
-已 `git checkout` 回滚，改为在表格末尾插入两行（顺带去掉了 `part_features.py` 的重复行）。
+已 `git checkout` 回滚，改为在表格末尾插入两行（顺带去掉了 `part/part_features.py` 的重复行）。
 **生成块过期是既有状态，不是这次引入的；regen 前必须先确认它不会吃掉子目录件。**
+
+---
+
+### 三十一.10 a63c3ec 埋下的肩线回归：修对判据反而毁了尖下巴（2026-12-12）
+
+跑 `test_head_valley` 时发现尖下巴族 **54/85 张 `P1_SKIN`**——上一节提交时没跑这组，
+以为是新问题，实际是 `a63c3ec` 那次"肩线基准改成稳健脸宽"带进来的。
+
+#### 故障链
+
+`shoulder` 用 `_face_peak(wb, y_top, y)[1]` 做基准，而这个函数返回的是**区间最大值**。
+尖下巴的头顶本身就陡：`wb` 从 3 到 34 只用了 11 行。短窗口里最大值只有 13，
+1.5×13=19.5，第 36 行 `wb=34` 就触发 → `shoulder=36`（真值 128）。
+
+于是 `face_max = _face_peak(ws, y_top, shoulder)` 只扫 10 行 → 24 < `FACE_MIN_PX=30`
+→ 直接 `P1_SKIN`，连下巴都没机会判。
+
+#### 修法：只加下限，不改结构
+
+```python
+ref = max(ref, float(np.median(ws[ws > 0])))
+```
+
+- 尖下巴：短窗口取到 13 → 兜底 40 → 阈值 60，34 不触发；253 触发，`shoulder≈127`。
+- 宽发饰：`_face_peak` 返回 280 > 兜底 50 → **行为逐字节不变**，hostile 仍 0/11。
+
+净改动 7 行。
+
+#### 三次试错都栽在"窗口尺度"
+
+| 试探 | 结果 | 原因 |
+|---|---|---|
+| `_face_peak` 中位→75 分位 | 否 | 发饰若是肤色，75 分位被抬高，肩线永不判 |
+| 肩线基准换成 `median(ws)` | 否 | 发饰行 `wb=280 > 1.5×80`，肩线判在发饰里 |
+| 肩线搜索起点挪到脸最宽行之后 | 否 | 脸最宽行的计算本身要 `_face_peak`，循环 |
+
+**同一个函数返回"区间最大值"，对平滑增长（尖下巴）和孤立尖峰（发饰）是两种完全相反的需求**；
+用中位、分位、挪起点去分别迎合，每次都在另一种形状上翻车。最后还是回到"最大值 + 一个
+与形状无关的下限"，代价最小。
+
+#### 复验
+
+| 项 | 结果 |
+|---|---|
+| `test_head_valley` | 54 红 → **0** |
+| `test_head_anchor_core` / `_hostile` / `test_part_features_semantics` | **OK** |
+| `head_anchor_hostile` | **0/11** |
+| `head_anchor_probe -n 480` | **327/327 判出**，中位 0~1px，max 4px |
+
+提交：工具仓 `a8fa9d4`。
