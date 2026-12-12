@@ -1306,3 +1306,34 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 已用 `tests/test_blender_bootstrap.py` 把这个条件**复现成测试**：`python -c "exec(compile(...), {'__file__': p})"` 从另一个 cwd 跑，此时 `sys.path[0]` 是 cwd 不是脚本目录——和 Blender 同构。不自举 → `ModuleNotFoundError`；自举 → `pong`。这条测试比"我记得 Blender 是这样"可靠，也是以后任何人改批量脚本时的护栏。
 
 **为什么这类错只有判据能兜**：批量替换脚本看的是"这行长得对不对"，看不见"这行在目标运行时能不能 import"。`import-order` 判据看的是**位置关系**（import 相对自举的先后），恰好是批量替换最容易破坏、单测最难覆盖的那一层（全部 bpy 依赖，pytest 起不来）。
+
+### §二十五.11 读回侧收口：`json.load(open(p))` → `read_json(p)`（132 处）
+
+写侧（规则 27）清零之后，读侧还剩同一类毛病：`json.load(open(p))`。
+
+**两个毛病**：①文件句柄靠引用计数回收，CPython 之外不保证；②`open()` 用 locale 默认编码，换台非 UTF-8 locale 的机器读中文读数就炸。仓里已有 `write_json` 唯一写入口，却没有对应读入口——于是 132 处各写一遍。
+
+**实现**：`rigcheck_util.read_json(path, default=_UNSET)`——显式 UTF-8 + `with`；文件不存在时**默认抛**，传了 `default` 才回退；坏 JSON 照旧抛 `JSONDecodeError`（半截读数该炸，不该静默当空）。
+
+**批改口径**（AST，不是正则）：
+- 只改 `json.load(open(X))` 与 `json.loads(open(X).read())`；
+- `open` 的模式只接受 `r`/`rt`（或省略），`encoding` 只接受 `utf-8`——其余一律跳过，不动二进制与 GBK 读；
+- 实测改 65 文件 / 78 处；剩余 54 处是带 `encoding='gbk'` 或写模式的，故意不动。
+
+**读数**：`open-ww 196 → 118`（79 文件）；`json-atomic 0`；`unbound-name 0`；`import-order 0`；豁免合计 739 → **378**。
+
+**批改过程中踩的坑（都已修，记录以备后来者）**：
+1. 三处把 import 插进了多行 `from rigcheck_util import (...)` 的括号中间 → `IndentationError` / 语法错；多行 import 只能追加在最后一个 name 后。
+2. 三处把 `read_json` 追加在行尾注释**之后**（`# noqa: E402, read_json`）→ 名字根本没导入，`unbound-name` 当场抓到 13 条。**判据替批改兜了底，这就是为什么批改必须跑闸门再说完成。**
+3. 两处 import 插在 `sys.path.insert` 之前。
+
+### §二十五.12 规则自身的一个误判：`import-order` 的基准错了
+
+批改后 `import-order` 报了 2 条，看着像我又改错了，查下来是**规则基准选错**：
+
+- `pose_canonical.py`：第 36 行 `sys.path.insert(0, HERE)`、第 38 行 `sys.path.insert(0, dirname(HERE))`、import 在第 37 行——**完全正确**（36 行已经自举了），但规则偏好"带 dirname 的那条"，基准落到 38 行 → 判 import 早于自举。
+- `rig_stub.py`：模块级第 31 行已自举，函数体内第 103 行又插一次——规则取了 103 行当基准 → 第 32 行的 import 被误判。
+
+**修法**：基准 = **第一处模块级 `sys.path.insert`**（顶格，或顶格 `if …:` 的下一层缩进），不再要求 dirname，不再把函数体内的插入当基准。
+
+这是"改规则"，但性质是**修尺子**不是**纵容违例**：旧基准与"模块级 import 能不能解析"没有因果关系；新基准与之一一对应。判断标准只有一条——改完之后，规则还能不能抓住真正起不来的文件？能：`tests/test_blender_bootstrap.py` 里"不自举必 ModuleNotFoundError"的例子仍然红。
