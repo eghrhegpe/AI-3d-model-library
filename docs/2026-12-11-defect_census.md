@@ -978,3 +978,70 @@ polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / ban
    `readout_fp_baseline` 按项目分文件，禁止跨项目共用一张 FROZEN。
 3. `tools-registry` / `entry-conv` 对"没有 run.py 的树"返回 **skipped**（并计入读数），
    不再 `FileNotFoundError` 冒充"拒判"。
+
+## 二十三、与 hello-3dneko 同尺对照：9 条通用判据递归扫过去（2026-12-12 10:0x）
+
+### 23.1 方法：给尺子加一个「量别人」的入口
+
+`python _rigcheck/toollint.py --tree <目录>`：只跑 9 条**与项目约定无关**的判据
+（未绑定名 / 退码 / test 退码 / 死兜底 / 多边形扇 / 原子写 / import 顺序 / 静默吞异常 / 重定义），
+强制递归，逐条打印命中数与前 5 条位置。对方仓只读，不改一个字节。
+
+### 23.2 同尺结果
+
+| 判据 | hello-3dneko | 本仓 `_rigcheck`（活代码） |
+|---|---|---|
+| 文件 / 行 | 168 / 52,735 | 1,310 / 241,077 |
+| unbound-name | **21** | 1 |
+| dead-fallback | **57** | 8 |
+| silent-broad-except | 13 | **45** |
+| import-order | 0 | 4 |
+| def-drift | 2 | 2 |
+| exit-code / test-exit / polygon-fan / atomic-tmp | 0 | 0 |
+| 合计 | **93** | 60 |
+| 密度（处 / kLOC） | **1.76** | **0.25** |
+
+**同尺下我们低 7 倍**，但这不是"我们代码更好"的单方面结论：我们的 45 条静默吞异常是
+**多年被这条闸压着**的存量（增量 0），他们的是新鲜分布。两边的 dead-fallback 都高
+（57 vs 8，折密度 1.08 vs 0.03）——说明这是行业级写法习惯，不是谁的个性缺陷。
+
+### 23.3 抓到他们一个真 bug（可执行级）
+
+`blender_scripts/uv_hd_retex_uv.py:314`：
+
+```python
+"region_method": "…semantic areas" if corset else "normal orientation",
+```
+
+全文件搜不到 `corset` 的定义，所在函数 `prepare_uv(obj, root, front, size, margin, profile)`
+的参数表里也没有 → **执行到这行必然 NameError**。他们 162 个 pytest 没覆盖（Blender 专用路径）。
+
+另外 20 条未绑定名的分档（人工看上下文）：
+
+| 名字 | 条数 | 性质 |
+|---|---|---|
+| `phase` / `log` / `args` / `agent` | 19 | 编排器 `exec` 注入的全局 → 脚本不能独立运行，属"可移植性"缺陷，不是崩溃 |
+| `WORKSPACES` | 1 | 被 `globals().get("WORKSPACES")` 守住，**误报** |
+| `corset` | 1 | **真 bug** |
+
+⇒ 规则 12 在外部代码上的精度：**21 条里 1 条真 bug、19 条可解释、1 条误报**（真阳性 5%，
+但每条约 0.4 秒的成本，比人读快三个数量级）。
+
+### 23.4 今天为了让这把尺子能横向量，改了什么
+
+| 改动 | 前 | 后 |
+|---|---|---|
+| 三态（pass / fail / **skip**） | 无 run.py → `FileNotFoundError` rc=2；其余空列表读成绿 | 5 条明确「不适用」，0 崩溃 |
+| 视野可数 | 每个判据只扫根级，492 个子目录文件隐形且不报 | 每次 lint 首行报「根级 850 / 全树 1,342 / 492 视野外」 |
+| `TOOLLINT_SCOPE=all` | 无递归开关 | 显式递归（`--tree` 自动打开） |
+| 命中归属 | 报 basename，递归下同名互相冒名 | 报相对路径 |
+| 规则 16 / `_entry_kind` 三处 | 被并发提交覆盖回旧版（幽灵豁免复活、缺件崩溃） | 已复活并加注释说明为何不能回退 |
+
+### 23.5 下一步（按顺序，一个个来）
+
+1. **45 条静默吞异常分档**：先分 tests / 活代码，活代码里的逐个加日志或收窄 `except`——
+   这是本仓当前最大的一笔可量化欠账（45 > 我们任何一条规则的命中数）。
+2. **把 `corset` 这类错误变成负控**：现有规则 12 的负控只钉「删了赋值还读」（`fr` 那个形状），
+   不钉「分支里用了从未存在的名字」。补一个 fixture，防止判据退化成只认赋值删除。
+3. **生成侧**：先抄 `lid_geometry` 五个系数不动，做贴图帧眨眼（1–2 天）验证管线，
+   再谈重拓扑/烘焙的闭环（§七 的三条路线）。
