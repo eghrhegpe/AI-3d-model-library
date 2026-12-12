@@ -1,6 +1,6 @@
 # 191 — 性能轮③：查看器前后端热路径 + 探针 Python 循环（2026-12-01）
 
-> 一句话：**性能轮③（查看器/探针 + CLI 链两轮）**：先毙两条——「10MB 首屏」实为零引用外部快照（真实入口 ≈1.5MB，gzip 回环无收益不做）、「reload 加 gate 短路」撞 gate 跟资产走的既定语义。落地的：后端 obj-three 字节缓存（122→15ms）、挑探针头部扫 `armature`（免 32 份全量 parse）、`_status_asset`/intake mtime 缓存；前端读数按 URL 缓存（obj-three 排除+fresh 清键）、edgeTable 预排序、`posedAttr` 专用缓冲（首版就地覆写会污染共享 rest 缓冲，浏览器复测拦下）、UV 重入短路、失败不落 partmap/uv 表。探针四件 numpy/foreach 化，全部 `git show HEAD:` 基线双跑 **JSON 深比全等**。CLI 链第二轮（`f010140`）：`backup_manifest` 并行哈希 15.6→5.2s 清单逐字节等、`obj_peek.tri_only`（tri 与 peek 全等）让 `table` 3.16→1.20s；又修正报告两大误判——「gate 17.4s 大头在垃圾件」实为冷读+旧基线（热后单件 0.30s）——范围修正照做（非资产区排除、`--all` 恢复），后拍板再把生成源件分区为「素材」（`counted=False` 不计判定、读数仍留 gate.json），交付判定只剩 1 个真 FAIL（鞍马小春指针件 EMPTY_CHAIN，修件或补登记待定）、「并行 peek」对 GIL-bound 无效；scan_tree memo/scandir 改造收益<1s 且撞「旧读数冒充」硬规矩，拒
+> 一句话：性能轮③：先毙两条伪需求（10MB 首屏、短路 gate），落地字节缓存、挑探针头部扫、CLI 并行哈希；两处误判已修正（gate 大头是冷读不是垃圾件）
 > 服役：证据
 > 来源：工具仓 `6c8e1c8`+`f010140`；contract 13 项 + a11y 14 项 + 真浏览器 A→B→A 零重拉 + Blender A/B 四连
 > 状态：12-01

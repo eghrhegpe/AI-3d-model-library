@@ -1,6 +1,6 @@
 # 权重怎么量：从「欧氏距离」换成「转一下，看谁跟着动」
 
-> 一句话：`misbind_audit` 的判据（顶点到**主导骨**的**欧氏**距离）在 T-pose 上**结构性放行**——手一伸出去，双马尾、袖口、裙片欧氏上就落在手 5–10cm 内。换成「转一根控制骨 20°，看谁真的动」后：丛雨 `hand.L` 带动 2404 个顶点，其中主导骨是 `thigh.L` 的有 1039 个，purity 只有 **40.8%**；莲 100%。同一张表把三件病因分开：丛雨是就近刷权重、芳乃 `DEF-hand` 只有 **22.3mm**、莲是 T-pose 几何。
+> 一句话：misbind_audit 的欧氏距离判据在 T-pose 结构性放行；换「转骨 20° 看谁真的动」后，丛雨 hand.L purity 仅 40.8%（1039 点主导骨是 thigh.L）、莲 100%
 > 服役：证据
 > 来源：本机实测（Blender 5.2.5 headless；`run.py weights` 四件读数落 `reports/weights/*.json`（`weights/` 料不进库，可重跑再生）；工具 `_rigcheck/weight_probe.py` + `test_weight_probe.py` 32 项）
 > 状态：现役

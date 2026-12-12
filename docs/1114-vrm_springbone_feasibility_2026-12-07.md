@@ -78,7 +78,7 @@
 
 ### 4.2 file:line 证据表
 
-add-on 源码根（只读，未修改）：`/home/user/.config/blender/5.2/extensions/user_default/vrm`。
+add-on 源码根（只读，未修改）：`<config>/...`。
 
 | 事项 | 位置 | 证据 |
 |---|---|---|

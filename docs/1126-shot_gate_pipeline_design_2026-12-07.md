@@ -1150,7 +1150,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - `prune_compat_links.py`：默认 dry-run。只有目标存在且在 `reports/shots` 内、且
   基线 JSON/测试源码无旧路径引用时才删；实测 115 个可清、7 个仍被引用跳过。
 - 这两步把“删软链”从手工操作变成可审计的前置闸：先体检，再 dry-run；有引用就不删。
-- 归档：`/home/user/Doubao/chats/38458855970923010/layout_audit_2026-12-08.json`。
+- 归档：`<work>/layout_audit_2026-12-08.json`。
 
 ### 13.29 基线路径改写 + 安全软链清理落地（2026-12-08）
 
@@ -1611,7 +1611,7 @@ VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
 **测试**：`test_view_selfcheck 77/77`、`test_manifest_selfcheck 37/37`、
 `test_vrt_report 10/10`、`test_baseline_store 5/5`、`test_shot_manifest 5/5`、
 `test_sheet OK`、`dual_evidence_audit 12/12 PASS`。审计表在
-`/home/user/Doubao/chats/38458855970923010/four_view_baseline_audit_2026-12.{csv,json,md}`。
+`<work>/four_view_baseline_audit_2026-12.{csv,json,md}`。
 
 
 ### 13.56 Pose mode: as-saved / rest（2026-12-08）

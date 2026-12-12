@@ -8,7 +8,7 @@
 > **状态**：已生效（外部产线教程，供 AI 直接照着复现；不是我们的规范）
 > **日期**：2026-11-28 落档｜视频 BV1S7sG61E5a 发布 2026-11-1x（pubdate 1794642769）
 > **来源**：B 站 UP「虚幻茅场」《(开源震惊)自研AI爬虫，建模和uv映射系统功能介绍与使用教程》，6:47，AI 字幕 139 段 / 1,845 字。
-> 原文存档：`C:\Users\zhujieling11\.dsh\bili-duty\out\huanmao-tutorial\_subtitles\BV1S7sG61E5a.md`
+> 原文存档：`C:\Users\<user>\.dsh\bili-duty\out\huanmao-tutorial\_subtitles\BV1S7sG61E5a.md`
 > **仓库**：<https://github.com/plusdd234/openagi>（UP 评论置顶自述；MIT / 原生 JS + Electron，见 `006-AI_PIPELINE_NOTES.md` §五）
 > **定位**：`006-AI_PIPELINE_NOTES.md` §五读的是仓库 `docs/` 里的**带数字实测记录**；本篇读的是**界面怎么点、功能怎么用**。
 > 两篇不重复：006 讲「它的对照实验结论能借什么」，本篇讲「打开它之后每个按钮是干嘛的、能省我们哪一步」。

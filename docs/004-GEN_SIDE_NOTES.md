@@ -6,7 +6,7 @@
 > 状态：11-28 迁入
 
 日期：2026-11-27　任务：鞍马小春 T 姿势资产生成
-工具：`C:\Users\zhujieling11\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\resources\plugins\workbuddy-builtin\skills\buddy-multimodal-generation\scripts\buddy-multimodal-generation.py`
+工具：`C:\Users\<user>\AppData\Local\Programs\WorkBuddy\resources\app.asar.unpacked\resources\plugins\workbuddy-builtin\skills\buddy-multimodal-generation\scripts\buddy-multimodal-generation.py`
 
 ## 定位
 

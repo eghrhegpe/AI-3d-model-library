@@ -1,6 +1,6 @@
 # 708 · T-pose 参考图炼图成功配方（朝武芳乃·居家服，2026-12-01）
 
-> 一句话：**T-pose 参考图炼图成功配方（芳乃私服）**：A-pose/flat colors 是打回配方（docs/502），改用 `precise T-pose` + 原画风 + 1024² 方版；侧视首版出正面偏 3/4（用户指出）→ 联网对照 Tripo 官方写法，`strict 90-degree` + `only one eye` + `feet aligned` + `input_fidelity=medium` 修好；宽袖需显式写 sleeve/torso 分离防粘连。含三条可抄提示词 + 四张验收读数
+> 一句话：T-pose 参考图炼图配方（芳乃私服）：A-pose/flat colors 是打回配方；侧视偏 3/4 用 strict 90-degree + one eye 修好，宽袖需显式写 sleeve/torso 分离
 > 服役：现役
 > 来源：本机实跑（ImageGen 4 张 + 像素水印核查 + 联网对照）
 > 状态：12-01 建

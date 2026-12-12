@@ -8,7 +8,7 @@
 > **状态**：已生效（外部产线教程）｜**日期**：2026-11-28 落档（视频 pubdate 1793232287，即 2026-10-2x）
 > **来源**：B 站 UP「虚幻茅场」《(git开源)民间最强！全Aⅰ，3D模型管线和提示词分享》，**29:03，AI 字幕 425 段 / 7,020 字**
 > （本文是全系列最长的一篇；字幕里夹了大量 BGM 歌词段，已在整理时剔除，只保留口播技术内容）
-> 原文存档：`C:\Users\zhujieling11\.dsh\bili-duty\out\huanmao-tutorial\_subtitles\BV1RJsX6iEpu.md`
+> 原文存档：`C:\Users\<user>\.dsh\bili-duty\out\huanmao-tutorial\_subtitles\BV1RJsX6iEpu.md`
 > **仓库**：<https://github.com/plusdd234/openagi>｜技术群 1108459704
 > **ASR 勘误**：欧拉满→**Ollama**；coffee ui→**ComfyUI**；triple / trip of / triple桥→**Tripo**；妈呀→**Maya**；
 > 三钗/三拆→**三拆**（头/身/…三分件）；"幻觉修复后的原话"→**原画**；"声模型网站"→**生模型网站**；"try it"→存疑（未听清，勿引用）

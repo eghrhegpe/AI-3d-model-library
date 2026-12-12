@@ -1,6 +1,6 @@
 # 178 · ARP 袖根 c 版推 deliver 闸门：卡在骨族口径，不在权重
 
-> 一句话：**c 版推四步闸门 = BLOCKED，三条结构 FAIL 与袖根无关**（原版 GLB 逐字相同）：`upperarm` / `calf` 整族 0 权重不是权重没分，是 ARP 把上臂 45.6% 主导点给了 `shoulder`（族表认作 clavicle）、32.3% 给了控制骨 `c_arm_twist_offset`，唯一名字像上臂的 `arm_stretch` 只驱动手臂 **35.9mm**（`shoulder` 是 177.9mm）；腿同病（`thigh_stretch` 67.2% / 小腿 `leg_stretch` 只剩 341 点）。族表补 `*_stretch` 只能消掉 upperarm/calf 两条，`forearm` 主骨 0.79% vs twist 0.71% 消不掉。形变 **518/2,106** 失败，最坏在 `c_root_master` 369.6mm / `head` 84.7mm，`gt_2x` 是**边长变化**不是位移倍数（整体刚性转动应为 0，实测 1,654 条 >18mm = 真撕裂）。`bind=no-weights` 只由 26/32,132 顶点触发，GLB 侧 `unweighted_vertices=0`。结论：c 版是「袖根可修」的技术验证件；要让 ARP 过闸门等于重做骨架分层，仍不如只搬权重
+> 一句话：ARP 73 交付闸门 c 版：三条结构 FAIL 与袖根无关——upperarm/calf 整族 0 权重，是 ARP 把主导点给了 shoulder 与控制骨；过闸门等于重做骨架分层，不如只搬权重
 > 服役：证据
 > 来源：`.work/arp73/bone_mass.py` / `arm_dom.py` / `who_drives.py`；`run.py deliver --asset ch_congyu_arp73`
 > 状态：11-30

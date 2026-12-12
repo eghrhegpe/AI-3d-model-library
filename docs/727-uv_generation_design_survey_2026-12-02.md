@@ -1,6 +1,6 @@
 # 727 · UV 生成论文扫描与设计取舍（2026-12-02）
 
-> 一句话：UV 生成的主线是「chart/seam → parameterization → packing」；AI 生成网格的专用路线正从纯几何启发式转向 **part-based（PartUV）** 与 **agent seam planning（MeshQuery）**，PartUV 在 Trellis 类 AI 网格上把平均 chart 数从 Blender 3,352.9 / xatlas 1,541.6 降到 568.7——这和本项目「先按连通域/部件再展 UV」的试验方向一致，但纯连通域只是 part-based 的简化版
+> 一句话：UV 生成主线 survey：chart/seam→参数化→打包；AI 网格专用路线正转向 part-based 与 agent seam planning，与本项目「先按连通域再展 UV」方向一致
 > 服役：现役
 > 来源：联网检索 arXiv / ACM / 项目页（2026-12-02）；具体链接见文末
 > 状态：12-02 建，待 A/B 实测回填

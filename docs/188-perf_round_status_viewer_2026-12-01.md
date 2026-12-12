@@ -1,6 +1,6 @@
 # 188 — 性能轮：status 哈希并行、/api/status 双扫、viewer 空转渲染（2026-12-01）
 
-> 一句话：**性能轮：大头换了地方**：上一轮子代理报告 15 条全真但逐条改下去只省几毫秒——先纠正量法（`curl` 墙钟含进程启动 ~60ms，`%{time_total}` 才是服务端；handler 合计 ~3ms，`_META_CACHE` 已在），真正能动的是 force 链与空转渲染。三件做完：① `status_scan` 成品 sha256 提到整树 4 线程超集预哈希（16 文件/174MB 串行 425→172ms，`scan_tree` 810→605ms，**落盘 status.json 深比 0 差异**；不选 post-pass 因为 flag 顺序一变就是读数一变）；② `/api/status` 基准立绘双扫合一（启发式分支不看 aj，多打一次递归 glob；新旧两服务同盘不同码并跑，响应逐字段一致）；③ **viewer 渲染环在 canvas 藏于 `display:none` 的 pane 里仍满帧**——台账页 5s 13,587 次 GL draw/303 帧，改 `offsetParent` 判据后 0 draw/724 帧、切回即恢复（计数补丁要打在 `WebGL2RenderingContext.prototype`，打在 `WebGLRenderer.prototype.render` 会得到假的 0，three 把 render 挂实例上）。两件**故意不做**并登记：`bone_dump` 的 `depth_span` 局部/世界口径（改它动验收读数，需拍板）、deliver 两次 `glb_probe` 合并（权威测量链，要配 deliver 全链复测）。`/api/defect` 每次重跑 Blender 是设计不是缺陷，「按资产并行 defect 锁」建议不采纳
+> 一句话：性能轮：先纠正量法（curl 墙钟含进程启动），真正能动的是 force 链与空转渲染；三件落地（超集预哈希/双扫合一/隐藏 pane 满帧），两件登记不做
 > 服役：证据
 > 来源：本机实跑（同进程 A/B 3 轮 + 双端口对照 + WebGL draw 计数器；契约 13/13、a11y 14/14、doctor/viewer_js_syntax 0 失败；test_regression 16/17，1 红是存量 gitignore PNG）
 > 状态：12-01

@@ -10,7 +10,7 @@
 
 ## 缘起
 
-用户看到参照项目 `C:\Users\zhujieling11\ysm-model-manager` 的做法（shadow 隔离 + 全局单例 CSS 穿透 + 顶部预设 tab），问变体页这五个 tab（概览 / 3D / 4模同框 / 数据表 / 分件预期）要不要塞进标题行。
+用户看到参照项目 `C:\Users\<user>\ysm-model-manager` 的做法（shadow 隔离 + 全局单例 CSS 穿透 + 顶部预设 tab），问变体页这五个 tab（概览 / 3D / 4模同框 / 数据表 / 分件预期）要不要塞进标题行。
 
 只读调研结论：
 

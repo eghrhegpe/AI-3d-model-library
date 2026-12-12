@@ -1,6 +1,6 @@
 # 762 · `where` 的假全绿：约束骨上 0.00% 与权重口径复现（2026-12-05）
 
-> 一句话：Blender **在盘但不在 PATH**（`/home/user/opt/blender-5.2.5-linux-x64/blender`，`RIGCHECK_BLENDER` 指过去即可）。用它一跑就照出 `run.py where` 的假全绿：Rigify 结构的 DEF 骨挂着 `Copy Transforms` + `Stretch To`，写 `rotation_euler` 被约束当场覆盖，网格一动不动，脚本却打印 `>gate=0 (0.00%)`。已加 `BONE_BLOCKED` 判死（退出码 3）+ `--pure-weights` 权重口径；后者把 8 件台账的峰值 **6/8 逐位复现**，剩 2 件在盘**只有 asset.json + 说明.md**，无几何可量。
+> 一句话：Blender 在盘不在 PATH 揭开 run.py where 的假全绿：Rigify 约束覆盖 rotation_euler，网格没动却打印 0；加 BONE_BLOCKED 判死 + --pure-weights
 > 服役：现役
 > 来源：本机实跑（Blender 5.2.5 LTS）+ 8 件 `asset.json` 的 `deform_probe.peak`
 > 状态：12-05 建

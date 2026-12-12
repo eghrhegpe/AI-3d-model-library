@@ -1,6 +1,6 @@
 # 193 · 形变界面可靠性 / 实用性 / 易上手三维评估与优化（2026-12-01）
 
-> 一句话：**形变界面（defect_viewer）可靠性/实用性/易上手三维评估 + 优化**：三子代理（静态审查/契约与上手门槛/浏览器实测）+ 主代理补测。结论：读数**可信**（历史 TDZ/ESM 重绑定两类静默坏法现状代码无、6 JS 全过 ESM check、display 走 `poses[].over` 全量真值，docs/181 低报口径已修），但坐实 1 个 P1 误读窗口 + 4 条 P2。修掉：①跨资产读数「旧数据表格 + 本资产无读数红条并存」（`dWarn` 原先只按本资产最好匹配判、不按已加载 DATA 归属判，跨资产且本资产有 exact 时警告静默隐藏）→ 改按 `dm.asset≠curAsset.dir` 常亮 + 一键切回本资产（`vw-defect-warn-own`）；②5 处读 `poses[0]` 当最坏依赖导出器降序的隐含契约 → `util.worstPose()` 按 `max_mm` reduce；③`normalizeD` 补 pose 级 `over/seam/bones` 缺省（旧/坏读数缺字段不再 `toLocaleString` 白屏）；④`fSeam/fCross` else-if 互斥改显式 AND；⑤两处整包 `console.log` 只打计数。「换资产不换读数」是 1692/1713 既成设计（跨资产对照），本轮不收回只压误读窗口。台账 R14-2026-12-01-viewer-deform-reliability（F7~F13）
+> 一句话：形变界面三维评估：读数可信，坐实 1 个 P1 误读窗口 + 4 条 P2；修掉跨资产读数并存、poses[0] 隐含契约、缺字段白屏等，跨资产对照保留
 > 服役：证据
 > 来源：`_rigcheck/defect_viewer/{app.js,js/util.js,contract.json,viewer.css}`；doctor viewer_js_syntax + contract 13 项 + a11y 14 项全绿、浏览器实测茉子/丛雨冲突态常亮与一键切回生效
 > 状态：12-01

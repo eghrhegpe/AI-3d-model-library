@@ -21,7 +21,7 @@
 | `readouts.strata` | 同上 | 同线 `shells/bnd/nm per-1k` 的 P50/P95/P99 + `nm_ratio`/`hole_ratio` 七结点 | 判词渲染、复核排序 |
 | `topk` | checks.s3gate 顶层 | 前 3 件：`part` / `faces` / `nm_ratio` / `hole_ratio` / `suspect` / `bbox`(6) / `y_band` / 同线分位 | deliver 台账、人工复核 |
 
-基线文件 `baselines/s3/strata.json`：132 份 `reports/part/*_parts.json`、8,328 件；`hunyuan_direct` 8 件、`tripo_split` 8,156 件、`unknown` 164 件。生成脚本 `/home/user/scratch/s3stats/build_s3_strata.py`，只聚合存量读数、不重算几何。
+基线文件 `baselines/s3/strata.json`：132 份 `reports/part/*_parts.json`、8,328 件；`hunyuan_direct` 8 件、`tripo_split` 8,156 件、`unknown` 164 件。生成脚本 `<scratch>/s3stats/build_s3_strata.py`，只聚合存量读数、不重算几何。
 
 ## 二、为什么 top-3 要带位置
 

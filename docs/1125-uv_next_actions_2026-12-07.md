@@ -41,7 +41,7 @@
 **目的**：不是比分辨率，是比「Tripo 的相机/内容先验」与「自建 512 分件图集」谁的五官更可读。
 
 **输入**
-- S00 送件包：`.work/t3_w0_inputs/s00/朝武芳乃-私服-S00-整身-v1.obj`（10,968 面 / 119 UV 岛；源 `/home/user/Doubao/chats/38458842878137346/T3_S00_送件包/`，已复制并记 sha）。
+- S00 送件包：`.work/t3_w0_inputs/s00/朝武芳乃-私服-S00-整身-v1.obj`（10,968 面 / 119 UV 岛；源 `<work>/T3_S00_送件包/`，已复制并记 sha）。
 - 参考图 4 槽：front / back / right / tpose；Tripo 只开 texture-only、2K、Remove Lighting、PBR 四件套。
 - 512 脸件图集：`.work/t3_w0_inputs/atlas512/` 的 64.4% / 55 岛版本（`1112` §16 已烘；`face_packed_v2.obj` + `face_atlas_v2.png`，已复制并记 sha）。
 
@@ -321,7 +321,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json`
 - W0 贴错壳检查：`_rigcheck/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
 - W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
-- 对照实验包：`/home/user/Doubao/chats/38458854165480450/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
+- 对照实验包：`<work>/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
 
 ## 九、v3-tex-1.6x：UV 重排与纹理闭环（2026-12-08）
 

@@ -1,6 +1,6 @@
 # 220 · 工具仓代码设计审计（2026-12-02）
 
-> 一句话：**工具仓代码设计审计**：146 件 / 34.3k 行、142 件平铺无包、118 件自带 `sys.path.insert`、1,043 处 `print` / **0 处 `logging`**、共享报告写入器 0 个——件与件之间靠 stdout 文案认识；自检层 7,776 行 = 22.7%（镜像闸真拦住了手抄，接口层却没人管）。落地四条：删 `parse_bind` 文本回退（绑定判据单通道，空 `records` 也拦；回归场景 `crash_bind_norec` 实测旧路照样落 `bind="-"` + `PASS_WITH_LIMITS`）、`run.py selftest` 给 9 件 / 2,749 行测试一条执行入口（cwd 固定主仓根，6/9→9/9，四条红项全是测试自身的病）、`toollint` 规则 15 `blender-dep` 锁 `TOOLS.runner` 与 `import bpy` 对拍、台账证据判据改按**仓库归属三分**（账 484 / 账仓 30 / 料 37，整条只剩料才红）；附带发现：`.gitignore:52` 整目录 `reports/` 把上面所有 `!reports/...` 例外覆盖失效（R5-F1 门面图当场变死条款）
+> 一句话：工具仓代码设计审计：146 件/34.3k 行、1,043 处 print 对 0 处 logging、件与件靠 stdout 文案认识；落地绑定单通道、selftest 入口、规则 15 对拍
 > 服役：现役
 > 来源：HEAD `a89564e` 静态测量 + `run.py selftest` 9/9 + `toollint/blender-dep：分叉 0 / 未声明 58 / 共 66`
 > 状态：12-02 建
