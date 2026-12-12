@@ -2093,3 +2093,42 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 
 余 8 处断链位于并发会话正在修改的文件里（`probe_b17_dead`、`test_anim_*`、`test_bone_*`、`test_hair_cut`），
 搬迁提交后 `python3 _rigcheck/link_check.py` 一键可见。
+
+---
+
+### 三十一.13 三个新方向的摸排：模块遮蔽 / 资源路径 / 台账（2026-12-12 深夜）
+
+问的是"其他脚本还需不需要处理"。把断链和跨族 import 之外的三个面各扫一遍，结论是**两个负结果 + 一个地雷 + 一份可执行清单**。
+
+#### 一、同名模块遮蔽：16 组，14 组是 glb 旧副本，2 组真问题
+
+| 名字 | 位置 | 行数 | 性质 |
+|---|---|---|---|
+| `metrics` | 根 / `core/` / `b1probe/` | 306 / 153 / 113 | **三份不同语义**：根=图像&调色板（`deltae2000`/`palette_profile`）、core=应变内核（`spike_rate`/`rank_score`）、b1probe=IRIS 掩膜 |
+| `skirt` | `core/` / `parts/` | 103 / 60 | `core.skirt` 有 18 处引用；**`parts/skirt.py` 0 引用（孤儿）** |
+
+`metrics` 当前**侥幸安全**：4 个裸 import（`baseline_store`/`edge_diff`/`view_selfcheck`/`test_metrics_pure`）都只插仓库根，拿到的确实是图像那份。
+但这是地雷：谁哪天插了 `core/` 再 `import metrics`，就会拿到应变内核，报 `AttributeError: module 'metrics' has no attribute 'deltae2000'`。
+同一进程里 `from core import metrics` 之后再 `import metrics` 更阴——`sys.modules` 已被占用，直接返回 core 那份。
+
+#### 二、资源路径：干净
+
+第一版判据"字面量 + 文件不存在"报 422 个，全是测试虚拟名（`a.glb`/`x.png`）和 CLI 占位（`asset.json`）——**尺子太宽**。
+收窄到"带目录 + 首段是仓库资源目录"后：15 处字面量，11 处不存在，逐条看**全是测试自建临时路径**（`reports/bindgate/a.json` 之类），真资源 4 处全部存在。
+**搬迁没有破坏任何资源引用**。
+
+#### 三、台账：`file` 字段 0 缺失，但 590 个脚本未登记
+
+`apply()` + `_normalize_files()` 之后 316 条台账的 `file` **全部在盘上**——这一轮分层的归一化是有效的。
+反向：磁盘 316+590 个脚本没进台账。这不算新缺陷（台账定位是 CLI 入口，不是全量库），但意味着**这 590 个脚本不在门禁视野内**，`toollint/tools-registry` 也管不到。
+
+#### 四、14 对遗留副本：纯引导重构，13 个可直接删
+
+逐对 diff 加 `-I` 实测后确认：**族份 = 根份 + 顶部三行引导，逻辑零改动**（`glb_gate` 看似多删两行，实际是旧的 `__main__` 里那条 `-I` 补丁被顶部引导取代，`python3 -I` 实测照样跑到 argparse）。
+裸 import 依赖扫描：**13 个根份无人 import，可直接删**；唯一例外 `glb_uv_peek` 被根份 `glb_texture_peek.py:33` 依赖——而它自己也是遗留副本，**删序**：先 `glb_texture_peek.py`，再 `glb_uv_peek.py`。
+
+`link_check` 的 `stale_copies()` 现在输出 `droppable` / `root_imported_by`，把这份清单变成每次报告自带的一行。
+
+#### 提交
+
+`78c60a6`（跨族 import 两处 + stale_copies + test_cross_family_import）、本次（stale 可删判定）。
