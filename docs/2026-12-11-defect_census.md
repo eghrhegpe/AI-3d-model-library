@@ -2446,3 +2446,27 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 七、提交
 
 工具仓：`3879aaa`（第三条判据）→ `03386d9`（自指豁免）→ `ffa33ea`（parser 基线）→ `505428f`（ledger）→ `23c8d57`（salvage）→ `9229199`（banner）。
+
+---
+
+### 三十一.21 口径对齐：staged 闸到底查不查死证据（2026-12-13）
+
+`test_docs_lint_staged::test_staged_bad_ref_blocks` 长期红：BAD 文档里的死指针未被报。追到底不是 bug，是**两条口径没对齐**：
+
+| 位置 | 说什么 | 谁对 |
+|---|---|---|
+| `lint_staged` docstring | "只跑文件局部判据（头部四行、引用存在性、裸编号歧义、**死证据**）" | 旧口径 |
+| `_DEAD_EVIDENCE` 注释 | "存量债（**体检，不判红**）" | 新口径 |
+| 提交 `430c577` | "死证据指针回体检口径（不判红）" | **裁决依据** |
+| `test_staged_bad_ref_blocks` | 断言 `nope.json` 必须被拦 | 过时 |
+
+结论：**刻意的降级**（存量太多，判红等于拦所有人），不是误删。处置两条：
+
+1. `lint_staged` docstring 注明"死证据归 `dead_evidence_report.py`，430c577 回收"；
+2. 测试改 `assertNotIn("nope.json")` 并写依据——把这个决定**锁住**，防止后人"顺手加回判红"。
+
+复验 `test_docs_lint_staged.py`：OK。
+
+**附带教训（并发仓）**：`git commit` 连续 `fatal: unable to read 9fa0d46…`，`git fsck` 却不报 missing——是并发会话 index 里存着一个已丢失 blob，`--amend` 要读完整 index 被它卡住。解法：备份 `cp .git/index /tmp/idx.bak` → `rm .git/index && git reset --mixed HEAD` 重建（工作区不动）→ add 目标文件 → amend。**先备份再动 index**，否则并发会话的 staged 一起没。
+
+提交：`56ee80d`（并覆盖了一次误提交的 `test`，未 push，历史干净）。
