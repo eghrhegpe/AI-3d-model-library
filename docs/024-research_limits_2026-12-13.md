@@ -1,74 +1,188 @@
-# 024 · 研究局限账：9 条，3 条已降级成闸
+# 024 · Quality Limitations Census（质量局限账，2026-12-13）
 
-> 一句话：判据的真实瓶颈不在数量，在可证伪性与可移植性——负控覆盖率 17/46=36.96%、干净检出与本机差 15 处；本日把这两处做成 Gate A/B/C 并冻结基线，余 6 条记成可测的账
+> 一句话：判据的真实瓶颈不在数量，而是「每条质量主张有没有可测指标、指标有没有证据、工具有没有接入执行链」——本账按固定字段登记 11 条主张，4 条已 ENFORCED，其余逐条标明缺什么；同日三闸（干净检出 / 负控覆盖 / 阈值单源）接进 CI，并补了证据摘要五态防止「绿」被误读
 > 服役：现役
-> 来源：本仓实测（2026-12-13，承接 022/023）
-> 状态：12-13 建
+> 来源：本仓实测（2026-12-13，承接 022/023）；CI run `49069801823`（三闸首绿）与 `0ca4efc`（五态 + 导入可达性）
+> 状态：12-13 建；字段制（每次复核只改 Evidence/Classification，不改结构）
 
-> 本账不问「判据够不够多」，只问「现有判据能不能被证伪、能不能在别人机器上复现」。
-> 每条局限 = 一个**可测指标** + 判定方式 + 当前读数 + 归属闸。写不出的就不是局限，是抱怨，不收。
+## 0. 三条长期原则
 
-## 0. 结论先行
+1. 一个质量属性，**没有可测指标**，就不能声称已经得到保证。
+2. 一个判据，**没有有效性证据**（负控能把它证伪），就不能把绿色当成质量证据。
+3. 一个工具，**没有接入执行链**，就等于没有部署。
 
-本项目测定的真实瓶颈有两处，都不在判据数量上：
+今天的 15 个干净检出问题，是第 3 条的反例样本；A2 判据被真实错误反证并修复，是第 2 条的样本；17/46 是当前第 2 条的基线读数。
 
-1. **可证伪性**：46 条 lint 规则里 17 条有负控（36.96%），其余 29 条即使判据写错、永远不再命中，读数照样是绿的。
-2. **可移植性**：同一份代码，作者本机全绿、干净检出 `FAIL=2 ERROR=5`（15 处差异），全部来自环境偶然而非代码 bug。
+## 1. 五层证据模型与现状
 
-本日已把这两处分别降级成可跑的闸：Gate A（cleanroom_audit）、Gate B（rulebench --check-coverage）、Gate C（check_thresholds --check），并冻结基线。下面 9 条里，L1–L3 已有闸，其余仍是账。
+| 层 | 问题 | 本仓现状 | 判定 |
+|---|---|---|---|
+| L1 存在性 | 工具/规则/测试是否存在 | 46 条规则全登记；1475 个 py 文件；24 个族包 | ✓ 已测（台账 911 条） |
+| L2 执行性 | 工具是否真的被调用 | 三闸 + import_smoke + skip_audit 已进 CI；action_gate **未接入** | 部分 |
+| L3 有效性 | 工具能否发现预期违规 | 负控 17/46 = 36.96%；29 条无尺 | 部分 |
+| L4 环境可重复性 | 干净检出/CI/bpy 是否一致 | CI 实跑 433 文件 FAIL=0 ERROR=0；本机 ENV=7 vs CI ENV=13 未归因 | 部分 |
+| L5 语义充分性 | 指标是否代表想保证的质量 | 阈值只覆盖 9 条登记口径；语义重复/视觉质量均未测 | 空白 |
 
-## 1. 局限清单
+L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所有的绿都只覆盖 L1–L3 的一部分**。
 
-| # | 局限 | 可测指标 | 判定方式 | 当前读数 | 归属 |
-|---|------|---------|---------|---------|------|
-| L1 | 判据无负控 = 绿得没有证据 | 负控覆盖率 = 有负控规则 / 规则总数 | 覆盖率不得低于基线；新增无尺规则即红 | **17/46 = 36.96%**；29 条无尺（其中 12 条理由写「待补」） | Gate B ✓ |
-| L2 | 阈值散落只在 9 个登记口径内可见 | 字面量散落处数（逐阈值 + 合计） | 判据失败即红；字面量总数只减不增 | 9 条阈值，字面量 **0** 处（4 CLEAN / 5 CONST_ONLY） | Gate C ✓ |
-| L3 | 绿依赖作者本机 | 三类静态差异：未声明第三方 / 测试裸名 import / 依赖未入库文件 | 任一非空即红；裸名与豁免条数棘轮 | 三项均为 **0**（12-13 收敛后） | Gate A ✓ |
-| L4 | 干净检出仍有 ENV 漂移 | testrun 的 ENV/SKIP 数，CI 与本机对比 | 两侧 ENV 集合差异逐件归因 | CI `ENV=13` vs 本机 `ENV=7`（差 6 件未归因） | 未建闸 |
-| L5 | 判据输入是夹具，不是真资产 | 覆盖真资产的判据条数 / 判据总数 | 逐条标注「夹具 / 真树 / 需要资产字节」 | viewer 契约 24 项全夹具；golden 120 张**无一张带发饰**（已由 test_head_hair_shape 补一维） | 部分 |
-| L6 | 柔性部件绑定仍靠人写 spring spec | 自动生成 spec 的部件类型数 / 需要手写的部件类型数 | 逐部件类型盘点 | 裙 / 发 / 挂件全部手写 JSON（hello-3dneko 同样边界） | 未测 |
-| L7 | 权重判据「搬了但没标定」 | 已外置条数 / 需按角色标定的条数 | criteria/*.json 每条是否有 why + 标定 profile | **已搬**：`criteria/skirt_gt.json` 4 条（吃腿率≤0.05 / 覆盖率≥0.9 / 腿吃裙≤0.2 / IoU≥0.75）；`claim_skirts.json` 2 套 profile（默认/标定）；只标定过 1 个角色 | 部分 |
-| L8 | 跨轮 delta 有字段但无验收线 | `dojo grade --baseline` 的 Δ 是否进判词 | scorecard 必须含 delta 且超阈值即红 | **已实现**：`dojo.py --baseline` 输出 Δ 读数（第 341 行）；但 Δ 只打印，不参与 pass/fail | 部分 |
-| L9 | SKIP 有理由但无棘轮 | 无理由 SKIP 件数 | 无理由 SKIP 只减不增 | 理由完整率 **100%**（testrun 每条 SKIP 都带 why：needs bpy / budget / 测试自 skip）；但无计数闸，新增裸 SKIP 不会被拦 | 未建 |
+## 2. 局限账（固定字段）
 
-## 2. 三条闸的口径（已落地）
+字段：ID / Claim（声称保证什么）/ Limitation（实际不能保证什么）/ Metric / Evidence（当前读数）/ Classification（MEASURED 有读数 / ENFORCED 已阻断）/ Gate / Owner / Review。
 
-### Gate A：干净检出三判据（`cleanroom_audit.py`）
+### L01 干净检出可重复性
 
-- A1 依赖声明：第三方 import 必须在 `requirements*.txt` 里，或有理由地进 `ALLOW_EXTERNAL`（6 条，棘轮只减不增）。
-- A2 测试自举：`tests/*.py` 用**裸顶层名** import 族件（`import baseline_store`）必须自己改 `sys.path`；包路径（`from core.eval import`）不算——testrun 的 `PYTHONPATH=ROOT:tests` 本就覆盖。
-- A3 入库完整性：被 import 的仓内模块必须在 `git ls-files` 名单里。
-- 读数：1475 个 py 文件，全树 **4.8s**（`git ls-files -co` 取清单 + 16 路并发读 + AST；rglob 单遍要 22s，沙盒盘每 stat 约 15ms）。
+- Claim：同一份代码在别人 clone 下来后能跑
+- Limitation：静态三判据通过 ≠ 运行时导入可达；动态加载路径看不见
+- Metric：cleanroom 三类差异条数（未声明第三方 / 测试裸名 import / 依赖未入库件）
+- Evidence：**0 / 0 / 0**（1475 py，全树 4.8s）；CI 实跑 433 文件 FAIL=0 ERROR=0（6m08s）
+- Classification：**ENFORCED**（Gate A + import_smoke）
+- Gate：`cleanroom_audit --check`、`import_smoke --check`
+- Owner：tools ｜ Review：2026-12-20
 
-### Gate B：负控覆盖率棘轮（`rulebench.py --check-coverage`）
+### L02 规则可证伪性
 
-- 冻结 `NO_CONTROL` 29 条（每条必须写理由，空理由即红）；新增无尺规则即红；`CONTROLS` 里登记了已不存在的规则按陈账报红（本次抓出 `cli-fuzz`：toollint 里查无此规则名）。
-- 覆盖率基线 36.96%，只许升；`--write` 才允许下调并记账。
+- Claim：每条 lint 规则都能被反证
+- Limitation：29 条无负控的规则，判据写错、永远不再命中，读数照样绿
+- Metric：negative-control coverage（有有效负控的规则 / 规则总数）
+- Evidence：**17/46 = 36.96%**；29 条冻结（12 条理由写「待补」）
+- Classification：**ENFORCED**（覆盖率只升不降、新增无尺即红）；规则本身 **UNPROVEN**
+- Gate：`rulebench --check-coverage`
+- Owner：tools ｜ Review：每周补 3 条负控
 
-### Gate C：阈值单源（`check_thresholds.py --check`）
+### L03 阈值语义单源
 
-- 7 种判读：CLEAN / LITERAL_SPREAD / DUP_DEF / MISSING_CONST / UNDEFINED_SPREAD / CONST_ONLY / SINGLE。
-- 字面量总数冻结（当前 0）。**注意 0 是这 9 条登记口径的下限，不是全仓的下限**——见 L2 残余。
+- Claim：同一语义阈值只有一个权威定义，消费者都能追溯
+- Limitation：字面量 0 只覆盖 9 条登记口径；`CONST_ONLY` 不代表语义单源；未登记的新数字永远看不见
+- Metric：literal scatter / 同名多值 / 同值多名 / **consumer coverage**（使用方引用集中程度）
+- Evidence：9 条阈值，字面量 **0**（4 CLEAN / 5 CONST_ONLY）；同值多名与消费者覆盖 **未测量**
+- Classification：**ENFORCED**（对 9 条口径）；语义层 **MEASURED 空白**
+- Gate：`check_thresholds --check`
+- Owner：tools ｜ Review：先只读，逐步扩登记表
 
-## 3. 残余风险（明确不假装解决）
+### L04 环境漂移
 
-- A2 只认「裸顶层名」。用 `importlib` 动态加载、或把族路径写进 `conftest`/sitecustomize 的写法，静态判据看不见。
-- Gate B 的 29 条无尺里，「待补」占 12 条——棘轮只能防它变多，不能催它变少；真正的收敛要靠逐条造负控。
-- Gate C 的 0 字面量说明的是「9 个已知口径已单源」，**未登记阈值的散落完全在视野外**（例如新写的 `0.42` 只要没进 THRESHOLDS 就永远不报）。
-- Gate A 不执行被测代码，所以「import 得到但运行时炸」（缺数据文件、缺 bpy）不在范围内。
+- Claim：CI 与本机结论一致
+- Limitation：ENV 差异未归因（CI 13 件 vs 本机 7 件），差 6 件
+- Metric：ENV/SKIP 集合差异件数
+- Evidence：本机 SKIP=9 / CI SKIP=8；ENV 差 6 件未逐件归因
+- Classification：**MEASURED**
+- Gate：无（testrun 报告里只有计数）
+- Owner：tools ｜ Review：下一轮 P1
 
-## 4. 采样纪律（沿用）
+### L05 判据输入是夹具
 
-- 判据先写会红的测试（TDD），再改实现；负控 = 造一个最小违规，判据必须报红。
-- 基线只减不增；放宽必须 `--write` 并在此账留一行理由。
-- 读数必须带单位与量级（s / 处 / 条 / %），不接受「基本干净」。
+- Claim：判据覆盖真资产
+- Limitation：viewer 契约 24 项全夹具；golden 120 张无一张带发饰（已由 head_hair 测试补一维）
+- Metric：覆盖真资产的判据条数 / 判据总数
+- Evidence：未统计（需逐条标注夹具/真树/需要资产字节）
+- Classification：MEASURED 空白
+- Gate：无 ｜ Owner：tools ｜ Review：随判据新增标注
 
-## 5. 下一步排序（按性价比）
+### L06 柔性部件绑定
 
-1. **L4 ENV 归因**：把 CI 与本机的 6 件 ENV 差异逐件写进 testrun 报告，判「环境缺件」还是「测试写死了本机路径」——这是当前最贵的一条：ENV 差异会让「干净检出绿」继续打折。
-2. **L9 SKIP 理由闸**：无理由 SKIP 计数冻结，新增即红（理由现在 100% 有，缺的是闸）。
-3. **L1 补负控**：29 条里挑「理由=待补」的 12 条，每周补 3 条。
-4. **L8 让 Δ 进判词**：`dojo --baseline` 的 Δ 目前只打印；加每指标 Δ 上限，超限即红。
-5. **L7 逐角色标定**：`claim_skirts.json` 只有 2 套 profile、只标定 1 个角色；按资产扩 profile 并用 `skirt_gt` 的 score 回归。
+- Claim：裙/发/挂件的 spring 骨链可自动生成
+- Limitation：spec 仍是人写 JSON（骨链节数/挂点/刚度/碰撞体）
+- Metric：自动生成 spec 的部件类型数 / 总类型数
+- Evidence：0 / 3（裙、发、挂件全手写）
+- Classification：MEASURED 空白
+- Gate：无 ｜ Owner：unassigned ｜ Review：等 Tripo/UniRig spring token 方案
 
-> 12-13 复核记录：L7「权重判据散在函数字面量」与 L8「dojo 无 --baseline」在写本账时已不成立（前者已外置到 `criteria/skirt_gt.json`，后者 `dojo.py:341` 已输出 Δ）。本账据此改为「搬了但没标定 / 有字段但没进判词」。
+### L07 权重判据逐角色标定
+
+- Claim：吃腿率/腿吃裙率/IoU 的门槛对每个角色都成立
+- Limitation：`criteria/skirt_gt.json` 已外置 4 条（0.05 / 0.9 / 0.2 / 0.75）+ `claim_skirts.json` 2 套 profile，但只标定过 1 个角色
+- Metric：已标定角色数 / 资产数
+- Evidence：**1 / N**
+- Classification：MEASURED
+- Gate：`criteria_audit`（单源）+ `test_skirt_gt`
+- Owner：tools ｜ Review：按资产扩 profile
+
+### L08 跨轮 delta
+
+- Claim：跨轮对比可复现
+- Limitation：`dojo --baseline` 已输出 Δ（`dojo.py:341`），但 Δ 只打印，不参与 pass/fail
+- Metric：Δ 进入判词的指标数 / 总指标数
+- Evidence：0
+- Classification：MEASURED
+- Gate：无 ｜ Owner：tools ｜ Review：P1
+
+### L09 skip 债
+
+- Claim：skip 不是通过
+- Limitation：工具已实现并接入 CI，但「资产恢复后旧 SKIP 自动失效」尚未实现
+- Metric：obsolete / unclassified / 无期限 temporary 件数
+- Evidence：51 处 skip（environmental 19 / temporary 30 / obsolete 2），新增 0 / 超期 0
+- Classification：**ENFORCED**（分类 + 期限 + 伪 skip）
+- Gate：`skip_audit`
+- Owner：tools ｜ Review：补「资产恢复 → SKIP 失效」检查
+
+### L10 Blender 侧
+
+- Claim：Blender 判据在 CI 上也验证过
+- Limitation：bpy 只在 `bpy-bind` job 的 7 件里跑；其余 bpy 测试是 SKIP
+- Metric：bpy 侧执行的测试件数 / 需要 bpy 的件数
+- Evidence：7 / 约 40
+- Classification：MEASURED（SKIPPED 如实标记）
+- Gate：`bpy-bind` ｜ Owner：tools ｜ Review：随 bpy 测试新增
+
+### L11 破坏性动作
+
+- Claim：删面/焊接这类动作必须过拓扑安全守卫
+- Limitation：守卫与 `action_gate.py` 已实现（102 件回放：整批 25/102 过、逐段二分 78%），但**未接入流水线**，也无「未登记动作」检测
+- Metric：未登记破坏性动作数；守卫调用覆盖率
+- Evidence：`NOT_INTEGRATED`
+- Classification：MEASURED（工具）/ **NOT_INTEGRATED**（执行链）
+- Gate：待接 ｜ Owner：sibling 会话 ｜ Review：P0
+
+### V01 视觉质量 / V02 语义重复
+
+- Claim：视觉质量达标；重复代码 = 职责重复
+- Limitation：没有 visual_quality_bench（VRT 只测像素差）；dup_gate 只认同名同构，语义重复只到候选
+- Metric：visual bench 维度数；semantic_duplicate_candidates 数
+- Evidence：0；未测量
+- Classification：**UNPROVEN**
+- Gate：无 ｜ Owner：unassigned ｜ Review：独立项目立项后再进账
+
+## 3. 三闸契约（已 ENFORCED）
+
+- **A 干净检出**：A1 第三方 import 须 `requirements*.txt` 声明（6 条有理由豁免，棘轮只减不增）；A2 tests 裸名 import 族件须**族目录真的在自举路径里**（只插根不算；`find_script(..., "x.py").parent` 同族放行）；A3 被 import 的件须在 HEAD tree ∪ index 里。另有 `import_smoke` 做真实导入（24 族包 OK / 1 SKIP / 0 FAIL）。
+- **B 负控覆盖**：`CONTROLS` 与 `NO_CONTROL` 分离；无尺条目必须有理由（空理由即红）；覆盖率 36.96% 只升不降；`CONTROLS` 指向已不存在的规则按陈账报红（本轮抓出 `cli-fuzz`）。
+- **C 阈值单源**：7 种判读（CLEAN / LITERAL_SPREAD / DUP_DEF / MISSING_CONST / UNDEFINED_SPREAD / CONST_ONLY / SINGLE）；字面量总数冻结为 0。
+
+## 4. 证据摘要五态（防「绿 = 质量已证明」）
+
+`evidence_summary.py` 每次 CI 末步输出，状态**由探测得出**：
+
+| 状态 | 含义 | 当前条目 |
+|---|---|---|
+| EXECUTED | 实际运行并通过 | L01 / L02 / L03 / L09 |
+| UNPROVEN | 判据在跑，但区分能力未知 | L02b（29 条无尺）/ V01 / V02 |
+| SKIPPED | 因环境/策略未执行 | L10（本机无 bpy） |
+| FAILED | 已证实违反约束 | 0 |
+| NOT_INTEGRATED | 工具存在，未接入流水线 | L11（action_gate） |
+
+读数：**EXECUTED 4 / UNPROVEN 3 / SKIPPED 1 / FAILED 0 / NOT_INTEGRATED 1**（棘轮冻结，新增未接入即红）。
+
+## 5. 本轮实测记录
+
+- 首个三闸 CI run（`49069801823`）：gate 6m08s / bpy-bind 43s / **0 error**，433 文件 FAIL=0 ERROR=0。
+- 在此之前同一份代码：干净检出 `FAIL=2 ERROR=5`（15 处差异）。差的 15 处全是环境偶然。
+- 中间一次 CI 红了 7 个 ModuleNotFound：族迁移修复被旧快照回退（4 件测试 + 8 件根脚本退回裸 import）、`hits_audit` 白名单丢 `shot_root.py`、`requirements-ci` 丢 `rtree`。逐条修完后转绿。
+- A2 判据升级被真实错误反证：旧版只看「有没有 `sys.path.insert`」，把「插根 + import 族件」判成已自举——正是 CI 假绿的形态。升级后对旧 HEAD 复跑出 5 个裸名，与 CI 红项一一对应。
+- 写账过程三处自查纠错：L07（权重判据已外置）、L08（`dojo --baseline` 已输出 Δ）、L09（`skip_audit` 已实现）都被我写成「未做」，复核源码后改判为「工具存在、调用点缺失」。这是 L02 原则在文档层的复现。
+
+## 6. 残余（不假装解决）
+
+- A2 只认静态路径写法；`importlib` 动态加载、sitecustomize 注入看不见。
+- 29 条无尺里 12 条理由写「待补」——棘轮只防变多，不催变少。
+- C 闸的 0 只覆盖 9 条登记口径；未登记阈值的散落完全在视野外。
+- `import_smoke` 只导包不导脚本（脚本顶层有副作用），脚本级由 testrun 覆盖。
+- `workspace_stability_check` 在共享工作树里两次 rc=2，用 `SKIP_PREPUSH=1` 留痕——**该留痕不因后续 CI 成功而销账**；「CI 通过」「本地 pre-push 曾失败」「push 时跳过检查」三个事实同时成立。
+
+## 7. 下一轮（按用户给的优先级）
+
+- **P0**：三闸长期运行与基线稳定（观察 3 个 run，确认没有新增假红）；`action_gate` 生命周期收编与 CI 接入（sibling 负责，接口契约：所有动作有登记 / 未登记拒绝 / 事件可审计 / 不允许静默绕过）。
+- **P1**：29 条无尺规则逐条补负控（每周 3 条）；阈值语义单源先只读（同值多名、消费者覆盖）；L04 ENV 归因。
+- **P2**：AST 语义重复**候选**分析（先叫 candidates，不叫重复率）；`visual_quality_bench` 独立立项（几何/图像/动作/表情/主观五维 + 生成器方差 σ_IoU、σ_ΔE、σ_bone，且先控制 prompt/模型/种子/采样/资产/指标六个版本变量）；生成器方差基线等评价协议冻结后再做。
+
+**不再新增大量静态规则**：已有 46 条规则、911 条台账脚本、1475 个 py 文件。现在的边际价值在证明测量边界，不在扩大检查数量。
