@@ -2580,3 +2580,17 @@ T._TREES.clear()                          ; T.except_pass(d)  # 2
 复验：4 个文件全绿（`test_except_pass` / `test_json_inline_dump` / `test_rules_hostile_input` 3/3 / `test_probe_catalog` 7/7）；`test_def_drift`、`test_tool_registry` 不受影响。
 
 提交：`2af97f6`。
+
+---
+
+### 三十一.26 `test_shot_contract` 从主仓根跑会静默空转（2026-12-13）
+
+selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/shot_cluster.json`（读的是相对 cwd 的路径）。
+
+**比崩更糟的是后半段**：紧接着 `p = Path(n); if not p.exists(): continue`——从主仓根跑时**全部为假**，循环整个跳过，测试变成"什么都没查"的假绿。崩至少看得见，空转看不见。
+
+修：`root = Path(__file__).resolve().parents[1]`，`configs/` 与冻结清单里的文件名都挂到 `root` 下。双 cwd 复验 39/39 OK（`_rigcheck` 内 / 主仓根）。
+
+**普遍性**：这套"测试文件里写相对路径"的写法只要有第二处，就同样会在 selftest 的 cwd 下静默空转。判据给的是"通过"，实际一个文件都没看——和 §31.24 的 `_TREES` 同属"尺子自己撒谎"。要不要全仓扫一遍 `Path("...")`/`open("...")` 的相对路径字面量，列入下一轮。
+
+提交：`e67549c`。最终 selftest：**415 ✓ / 1 ✗**（该条即是本项，修后双 cwd 全绿）。
