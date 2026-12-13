@@ -2594,3 +2594,33 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 **普遍性**：这套"测试文件里写相对路径"的写法只要有第二处，就同样会在 selftest 的 cwd 下静默空转。判据给的是"通过"，实际一个文件都没看——和 §31.24 的 `_TREES` 同属"尺子自己撒谎"。要不要全仓扫一遍 `Path("...")`/`open("...")` 的相对路径字面量，列入下一轮。
 
 提交：`e67549c`。最终 selftest：**415 ✓ / 1 ✗**（该条即是本项，修后双 cwd 全绿）。
+
+---
+
+### 三十一.27 "尺子撒谎"两类病，全仓清一遍（2026-12-13）
+
+§31.24 / §31.26 是同一类病：**判据看起来在查，实际没查**。本节把它当模式来扫，而不是当个案来修。
+
+**一、靠 cwd 找文件（测试侧）**
+
+静态扫 `tests/*.py` 里的 `Path("相对")` / `open("相对")`，排除绝对路径/盘符/URL/纯文件名，共 8 处命中：
+
+| 位置 | 判定 | 处置 |
+|---|---|---|
+| `test_shot_contract.py:316` | 故意做被测输入（验证 `resolve_outdir` 把相对写法统一） | 加 `# noqa: cwd-relative` 自证 |
+| `test_ik_dual_side.py:30` | `.work/...` 靠 cwd；且 `print+return` 在报告里算"通过" | `parents[1]` + 改 `skipTest` |
+| `test_vrm_humanoid.py:25` | `rigcheck-binding/...` 靠 cwd（该目录在主仓根） | `parents[2]` |
+| `test_regression.py:1397/1988` | 假路径（`C:/`、`X:/`） | 无害 |
+| `seam_relax.py` / `animlib_extract.py` / `entry_check.py` | CLI 默认输出目录，相对 cwd 合理 | 无害 |
+
+**关键区分**：`print + return` ≠ `skipTest`。前者在 unittest 报告里是"通过"——一个永远绿的装饰；后者显形为 skip。`test_ik_dual_side` 就是前者，资产清掉后一年没人发现它没跑。
+
+**二、路径做 key 的缓存（生产侧）**
+
+全仓清点 `_CACHE` 类，5 处纯路径 key：`anim_verdict` / `skirt_gt` / `skirt_eval` / `limits` / `repair_router`，全是"读判据 json 并缓存"。统一改成 `(路径, st_mtime_ns, st_size)`，文件不存在时不缓存（照常抛原错）。生产单次进程无影响，但尺子必须一致。
+
+**三、落成判据（不止这次修完）**
+
+新增 `tests/test_cwd_independent.py`：扫 `tests/*.py` 的相对字面量，带两条**自证用例**（造坏例必被抓 / noqa 必放行）——防止判据自己是空转。上线即抓到 1 处，说明它不是空跑。
+
+提交：`65368ab`（判据 + 死测试）、`fb1e7fc`（5 处缓存）。
