@@ -3520,7 +3520,7 @@ self.assertEqual([], SI.validate_finding(good))
 
 ### §31.42 第二处假绿灯：`skirt_zero_cross` 全 SKIP 仍报 PASSED（已修 rc=4）
 
-并发会话已把 #10 落到 `skirt/skirt_zero_cross.py`（三指标 + `--status shadow|gate` + `1b7a9e9` 的 UNDERDSAMPLED/rc=3）。核它时发现同一个病：
+并发会话已把 #10 落到 `_rigcheck/skirt/skirt_zero_cross.py`（三指标 + `--status shadow|gate` + `1b7a9e9` 的 UNDERDSAMPLED/rc=3）。核它时发现同一个病：
 
 ```python
 overall = "PASSED"
@@ -3537,6 +3537,6 @@ for name in [...]:
 
 `tests/test_skirt_zero_cross_nomeasure.py` 2 例（unittest，blender 缺失或 v20 不在时 skip），20s 通过；反证：撤 `if tested == 0` 分支 → `AssertionError: 0 != 4`。
 
-**并发提示**：本轮执行期间 HEAD 被另一会话从 `5e2cc42` 推到 `1b7a9e9`，我的两个夹具文件被其 commit 一并收走；`skirt_zero_cross.py` 的 diff 已确认只含本改动。
+**并发提示**：本轮执行期间 HEAD 被另一会话从 `5e2cc42` 推到 `1b7a9e9`，我的两个夹具文件被其 commit 一并收走；`_rigcheck/skirt/skirt_zero_cross.py` 的 diff 已确认只含本改动。
 
 提交：`5d00484`。
