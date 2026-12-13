@@ -98,7 +98,7 @@
 
 ## 本轮改动五：第三件 spec + 绑定核验
 
-上 spec 之前先查「绑定到底成不成立」，用 `glb_gate.py ../rigcheck-dist` 扫 15 件（含非交付）：
+上 spec 之前先查「绑定到底成不成立」，用 `glb/glb_gate.py ../rigcheck-dist` 扫 15 件（含非交付）：
 
 - **结构**：全部 `weight_sum_range = 1.000~1.000`、`unweighted_vertices = 0`、`max_influences ≤ 4`、`anatomy verdict = OK`；`PASS 13 / WARN 2 / FAIL 0`。
 - **两个真问题**（WARN 只报其一）：
@@ -264,7 +264,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 肩部「恐怖」不是权重问题，先量骨几何。
 
-新增 `bone_geom_audit.py`（左右同名骨长度比 + 子骨 head 到父骨 tail 的断开距离）。实测：
+新增 `bone/bone_geom_audit.py`（左右同名骨长度比 + 子骨 head 到父骨 tail 的断开距离）。实测：
 
 | 骨对 | 茉子 L / R | 芳乃 L / R |
 |---|---|---|
@@ -284,13 +284,13 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 另外记一笔度量教训：同一次修骨后，膝部 p99 从 1.491 变 3.537，但**渲染像素几乎完全一致**——p99/gt10 对少量顶点极敏感，不能单凭读数判断「有没有变坏」，必须配图像。
 
-产物：`bone_geom_audit.py`、`arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
+产物：`bone/bone_geom_audit.py`、`arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
 
 ## 本轮改动十三：对齐度指标与袖口隔离试验（两条都出结论）
 
 ### 骨-网格对齐：没有可靠的量化口径
 
-新增 `bone_align_audit.py`：沿骨取 7 个采样点，找最近顶点算距离与法线朝向。实测：
+新增 `bone/bone_align_audit.py`：沿骨取 7 个采样点，找最近顶点算距离与法线朝向。实测：
 
 | 骨 | 茉子原始 | 茉子镜像修复后 | 芳乃（能正常动） |
 |---|---|---|---|
@@ -380,7 +380,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 - 外套壳 **3,966 点**，横向（角色侧向为 Y）跨 **-228 ~ +245 mm**，左右两袖都在同一个壳里
 - 在 z 550–800 mm 区间：该壳含手臂侧顶点 **1,602 个**、躯干侧 **1,078 个**
 - 次大跨臂壳 2,938 点，但臂侧仅 40 点（属裙撑/内衬连带）
-- 工具已入仓：`_rigcheck/shell_map.py`（`--axis` 相机轴、`--highlight` 单壳高亮、`--report` 输出 JSON，`FUSED` 判据见 JSON）
+- 工具已入仓：`_rigcheck/shell/shell_map.py`（`--axis` 相机轴、`--highlight` 单壳高亮、`--report` 输出 JSON，`FUSED` 判据见 JSON）
 
 结论：分件算法只按连通性拆，"白模分件图"打上去同样是**一件外套连两袖**，不存在"背心 + 左右袖"三件。这解释了 §十三 袖口隔离为什么必然失败——袖没有独立壳可隔离，切出来的子集仍与衣身共享三角形。
 
@@ -410,4 +410,4 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 工作树提醒
 
-`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split_contract.py`、`split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。
+`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。

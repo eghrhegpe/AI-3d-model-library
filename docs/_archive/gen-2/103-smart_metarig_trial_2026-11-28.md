@@ -167,7 +167,7 @@ tripo_stageb.py 原硬编码找 `Metarig`，已改为自动识别 ARMATURE 对�
 **问题**：动作看着别扭时，肉眼分不清是绑定权重不行（骨没管住 mesh）还是动作本身不行（幅度/时序错）。两者叠加无法剥离。
 
 **解法**：三探针 + 幅度折算（已工具化 `_rigcheck/`）：
-1. `glb_probe.py --poses`：rest ±45° 单骨形变 → 绑定固有容忍度
+1. `glb/glb_probe.py --poses`：rest ±45° 单骨形变 → 绑定固有容忍度
 2. `anim/anim_rot_probe.py`：动作里每骨实际峰值旋转角 → 动作幅度
 3. `attribute_deform.py`：折算 rest 崩 × 动作摆幅/45 → 折算估计，超 gate 才是真问题
 

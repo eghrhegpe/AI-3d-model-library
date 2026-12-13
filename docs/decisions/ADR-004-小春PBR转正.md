@@ -32,8 +32,8 @@
 
 ## 验收口径（转正后必跑）
 
-1. `python _rigcheck\glb_gate.py 绑定成品/koharu_textured_pbr.glb --out ...`（纯 Python，别走 blender）
-2. `python _rigcheck\glb_probe.py --glb 绑定成品/koharu_textured_pbr.glb --out ... --poses`
+1. `python _rigcheck\glb/glb_gate.py 绑定成品/koharu_textured_pbr.glb --out ...`（纯 Python，别走 blender）
+2. `python _rigcheck\glb/glb_probe.py --glb 绑定成品/koharu_textured_pbr.glb --out ... --poses`
    —— 形变数字应与 `koharu_sym_animated` 一致（只换贴图，不动骨与权重）
 3. `python _rigcheck\run.py shots --glb 绑定成品/koharu_textured_pbr.glb` —— 目检贴图随蒙皮无撕裂
 4. `manifest.py --gate/--probe/--anim --note ...` 固化（`--gate` **必须指向新文件的读数**，

@@ -64,7 +64,7 @@
   - **手写摆位（回退）**：坐姿/多脚/非常规角色，走 stageA_place.py 手写字典
     （AGENTS §新资产绑骨入口 7 条，全部是实测踩坑：
   5.2 无 neck/head 骨、connect chain 链式走、删 face 子树、heat 全零查零面积面、
-  链骨 GLB 四连坑、祖先保护）。长裙长袖加二级骨链（`_rigcheck/rig_fixup.py` 四件套）。
+  链骨 GLB 四连坑、祖先保护）。长裙长袖加二级骨链（`_rigcheck/rig/rig_fixup.py` 四件套）。
 - **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses`
   （`--poses` 必带；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉）。
   产物 = DEF-* 命名的**通用中间件** rigged GLB（刻意不是任何引擎即用成品）。
@@ -117,7 +117,7 @@
 - **S5-T（贴图试验子阶段，2026-11-28 加）**：手办图 → 结构线稿 → 拼 2×2 → 反投，六步+验收在
   `405-fangnai_texture_figurine_pipeline.md`；反投/岛选拆件的前提见 `002` §3.1 岛数闸门。
 - **参考图工具：视图工坊（`106`）**：丛雨 945 岛实测（深度图/遮罩图/四视图/逐岛平涂 2048²），
-  与 `mesh_render.py` 分工：像素对齐多视图+深度+遮罩用它，进 deliver 自动链用 mesh_render；
+  与 `mesh/mesh_render.py` 分工：像素对齐多视图+深度+遮罩用它，进 deliver 自动链用 mesh_render；
   取色/回投不走它（945 岛覆盖率 52%，与 `404`/`602` 同墙）。
 - **道具短路（`013` §2.1）**：道具/静物不含形变 → S0 生成 → S1 体检 → `run.py budget . --tier prop`（≤1,500 三角面，不查骨）→ **跳过 S2 绑骨/S3 扫描/S4 动画** → S5/S6 出库。
 - **现状**：**S5 已由生成端贴图直用越过**——Tripo 重做线 8 件全部自带 UV+PBR 贴图（`docs/116`），

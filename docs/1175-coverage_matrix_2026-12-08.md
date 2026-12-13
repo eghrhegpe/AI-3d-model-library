@@ -45,4 +45,4 @@ a3 多出的 2 根是新增的 `hair_01/02`。
 
 ## 5. 用法
 
-    blender -b x.blend -P _rigcheck/bind_contract.py -- --coverage --out cov.json
+    blender -b x.blend -P _rigcheck/bind/bind_contract.py -- --coverage --out cov.json

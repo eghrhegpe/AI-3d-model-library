@@ -22,7 +22,7 @@ run.py deliver --asset ch_congyu \
 | 步 | 脚本 | 结果 |
 | --- | --- | --- |
 | 形变闸 | 内置 | 逐骨 over/2x 计数（`DEF-upper_arm.L X-45° max=95.35mm >gate=1073`） |
-| 自带动作 | `glb_probe.py` 4.1s | 6 个 action 逐帧，`afraid_retarget` worst 97.99mm / over_gate 700 |
+| 自带动作 | `glb/glb_probe.py` 4.1s | 6 个 action 逐帧，`afraid_retarget` worst 97.99mm / over_gate 700 |
 | 报告 | — | `reports/legacy/ch_congyu_anim.json` |
 | 固化 | `manifest` 0.2s | `PASS_WITH_LIMITS ch_congyu → /tmp/deliver_test/asset.json` |
 

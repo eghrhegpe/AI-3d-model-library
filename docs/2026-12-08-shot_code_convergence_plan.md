@@ -282,11 +282,11 @@ gates: [blank, crop, selfcheck]
 - A `reports/analysis/views_arms_制服/views_index.json`：8 状态 × 2 视角，`--max-rows 2` → 4 页，覆盖分页 / MISSING 格 / 每格标题 / 表头判词
 - B `reports/analysis/viewcompare_auto_制服/contact_index.json`：1 行 3 列，`--info-w 430`，覆盖右栏信息卡（VIEW GEOMETRY / Y-PROFILE 曲线 + 4 条 legend / CHECK DIGEST / ANCHOR 六行）+ 四格 guide 线（顶/底 + 25/50/75% + 中轴）
 
-**消费者全部改指向**：`bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`tests/test_bind_views.py`、`tests/test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
+**消费者全部改指向**：`bind/bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`tests/test_bind_views.py`、`tests/test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
 
 **T3 剩余的真实空间**：`sheet.py` 里的信息卡（`draw_info`，约 104 行）是给「人眼联审」的排版逻辑。若把它换成 panels 模式的数据卡（读数照样在、位置从右栏竖排变格内横排），可再拿约 −100，但这是**视觉变更**，必须单独出影子证（不是零像素差，是「读数集合不变」的文字级判据），不与本笔混提。
 
-**顺带的文档副作用（诚实记一笔）**：`docs/016` 的工具表是生成块，删 `contact_sheet`/`preview_sheet` 必然重写整块，于是并行会话那天新加的 `bind_contract.py` 行也被同一块带进来——生成块不能半写，这一行归属属于对方，不是我的改动。
+**顺带的文档副作用（诚实记一笔）**：`docs/016` 的工具表是生成块，删 `contact_sheet`/`preview_sheet` 必然重写整块，于是并行会话那天新加的 `bind/bind_contract.py` 行也被同一块带进来——生成块不能半写，这一行归属属于对方，不是我的改动。
 
 ## 13 T4 判据插件：先测后写（2026-12-08）
 

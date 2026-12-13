@@ -80,7 +80,7 @@ xfer/attach 的旧件选择升级为「**优先挂有效 armature 修改器**的
   但**别把它当模型缺陷去改骨集**（探针多跑 6 姿态就是这么来的）。
 
 复现：`blender -b --factory-startup --python _rigcheck/xfer_weights.py -- --blend <旧.blend> --obj <焊后.obj> --glb <出.glb> --save <出.blend>`
-→ `attach_mat.py`（--mtl 指包目录）→ `glb_probe.py --poses`。读数在 `reports/legacy/samecheck_20261202/`。
+→ `attach_mat.py`（--mtl 指包目录）→ `glb/glb_probe.py --poses`。读数在 `reports/legacy/samecheck_20261202/`。
 
 ## 下一步入口
 

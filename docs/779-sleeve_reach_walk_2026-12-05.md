@@ -6,7 +6,7 @@
 
 > 一句话：沿「肘 → 手尾」扫缠绕数，8 条手臂里只有**芦花左臂**把手包住（到 t=+1.35 仍有 w=0.84），其余 7 条在 t≈+0.3 之前就掉到 0——所以「手抽象」不是权重问题，是**袖子没盖过手**；丛雨两臂全程 w≈0，她的袖是开口薄片、根本没闭合。
 > 服役：证据
-> 来源：本机实测（Blender 5.2.5 headless；`run.py solid --walk arm`，四件八条手臂；工具 `_rigcheck/bone_solid.py`）
+> 来源：本机实测（Blender 5.2.5 headless；`run.py solid --walk arm`，四件八条手臂；工具 `_rigcheck/bone/bone_solid.py`）
 > 状态：现役
 > 2026-12-05
 

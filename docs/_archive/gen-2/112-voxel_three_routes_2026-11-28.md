@@ -148,7 +148,7 @@ $bl='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
 & $bl -b --factory-startup -P '千恋万花-丛雨\.work\voxel\voxelize_remesh.py' -- 0.03
 
 # 验 gate
-python _rigcheck\glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\congyu_v2.glb
+python _rigcheck\glb/glb_gate.py 千恋万花-丛雨\.work\voxel\congyu-voxel\character\congyu_v2.glb
 ```
 
 产物：

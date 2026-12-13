@@ -80,7 +80,7 @@ v4 仍留，是因为 overlap 0.994 最低、degenerate 0、几何选版已定�
 
 ## 三、工具侧落点（证据在 139）
 
-- `glb_uv_peek.py`：`image_size()` 修 JPEG SOF 偏移（旧读法把「分量数<<8|首分量id」当宽 = 769）；
+- `glb/glb_uv_peek.py`：`image_size()` 修 JPEG SOF 偏移（旧读法把「分量数<<8|首分量id」当宽 = 769）；
   `grade()` 纯函数出三轨码；`--uvmap 图.png` 逐岛按密度档平涂出**真岛分色图**（纯 stdlib zlib PNG，
   16 件合计 0.59 MB）；读数带 `rev` + `glb_sha256` 指纹。
 - `rigcheck_util.py`：`UV_BLUR_PX_PER_M` / `UV_AMPLE_PX_PER_M` / `UV_MAJOR_ISLAND_AREA_PCT` /

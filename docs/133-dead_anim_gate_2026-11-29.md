@@ -139,5 +139,5 @@ s0q.glb             3 段动作 + 死动画已修（未改指针）
     --clip _animlib\clips\angry_01.json --out step2.blend
 & $BLENDER -b --factory-startup --python _rigcheck\animlib_export.py -- step2.blend out.glb
 & $BLENDER -b step2.blend --python _rigcheck\anim/anim_probe.py -- --out anim.json --step 2
-python _rigcheck\glb_gate.py out.glb          # 看 anim_keys / ANIM_CONSTANT
+python _rigcheck\glb/glb_gate.py out.glb          # 看 anim_keys / ANIM_CONSTANT
 ```

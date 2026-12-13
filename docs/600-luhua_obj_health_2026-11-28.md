@@ -30,7 +30,7 @@
   分件更细（发束/裙层/发饰更多），不是更碎：焊后最大块占比 19–40% vs 芳乃 13–22%。
 - **脸部更好**（见下）。
 
-## 二、视觉（workbench 正交，`mesh_render.py`，渲染在 `reports\luhua\`）
+## 二、视觉（workbench 正交，`mesh/mesh_render.py`，渲染在 `reports\luhua\`）
 
 - 整体：T-pose（臂略下）成型。羽织式大袖、胸前蝴蝶结×2、层叠褶边裙、大腿中袜、系带靴、
   编发冠 + 双马尾 + 发饰，轮廓干净，没有 AI 糊块（`v1_front / v4_front / v1_q34 / v4_q34`）。
@@ -65,7 +65,7 @@ v3 焊得最拢（63 块、边界 2,640）但面最多、四边面最低（66.3%
 4. **展 UV + 材质**：零 UV、MTL 只是占位灰材质，不展就只能是纯色块。
 5. **减面到目标档**：移动/网页要 ≤3.5 万三角（当前 48.4–52.6k）。
 6. **绑**：走 `AGENTS.md` §新资产绑骨入口（Rigify 带手指 metarig 逐骨摆位 → 骨热 → GLB），
-   然后 `run.py deliver --poses`，再补跑 `seam_slip.py` 复核接缝。
+   然后 `run.py deliver --poses`，再补跑 `seam/seam_slip.py` 复核接缝。
 7. **脸部**：几何不用重做（好于芳乃），展 UV 贴图即可。
 
 ## 六、局限
@@ -80,11 +80,11 @@ v3 焊得最拢（63 块、边界 2,640）但面最多、四边面最低（66.3%
 ```powershell
 python _rigcheck\obj_peek.py 千恋万花-马庭芦花\obj原始模型\马庭芦花-v*.obj --json _rigcheck\reports\ch_luhua_obj_peek.json
 
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\luhua --tag v4 --views front,q34
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\luhua --tag v4head --views front --box "-0.13,0.13,-0.13,0.13,0.79,1.02"
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\luhua --tag v4w --views front --weld 0.0001
 ```
 

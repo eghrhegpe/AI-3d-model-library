@@ -2,7 +2,7 @@
 
 2026-12-06 · 关联 `docs/792`（SOP）、`docs/816`（编号迁移）
 
-> 一句话：阶段表原来在 `SKILL.md`、`docs/792`、`rig_task.py`、`status_scan.py` 各写一份，一共 11 个文件提到阶段名。每轮只改其中一两处，剩下的留在旧说法里——分工不是被谁刻意打散的，是被"多份副本 + 只改一份"磨薄的。这轮把定义收成单一来源 `rigcheck_util.BIND_STAGES`，`run.py stages --check` 校验其余各处与它一致。
+> 一句话：阶段表原来在 `SKILL.md`、`docs/792`、`rig/rig_task.py`、`status_scan.py` 各写一份，一共 11 个文件提到阶段名。每轮只改其中一两处，剩下的留在旧说法里——分工不是被谁刻意打散的，是被"多份副本 + 只改一份"磨薄的。这轮把定义收成单一来源 `rigcheck_util.BIND_STAGES`，`run.py stages --check` 校验其余各处与它一致。
 > 服役：现役
 > 来源：用户「各阶段不是有很明确的分工，我干了几轮以后，这个分工就被稀疏了，感觉很离谱」
 > 状态：已落地
@@ -15,7 +15,7 @@
 | --- | --- |
 | `.agents/skills/rig-binding/SKILL.md` | 11 |
 | `docs/792`（SOP） | 12 |
-| `_rigcheck/rig_task.py` | 6 |
+| `_rigcheck/rig/rig_task.py` | 6 |
 | `_rigcheck/status_scan.py` | 1 |
 
 再加 `u1-pre-bind-check`、`u3-u4-motion`、`3d-asset-pipeline` 的三份、`hard-rules`、`s3-inspection`、文档 204/816——**11 个文件各写一段**。
@@ -24,7 +24,7 @@
 
 具体这三天发生过的：
 
-1. 编号从 S 迁到 U，`SKILL.md` 改了，`rig_task.py` 没改 → 用户跑任务卡看到的是 `S2 拆件`，技能包说 `U1`。
+1. 编号从 S 迁到 U，`SKILL.md` 改了，`rig/rig_task.py` 没改 → 用户跑任务卡看到的是 `S2 拆件`，技能包说 `U1`。
 2. U1 从"拆件验收"扩成"绑定前检查"，`u1-*.md` 改了，`792` 的表格列还是"唯一命令 splitgate"。
 3. `s3gate` 是生成侧 S3 的门禁，被绑定入口引用；但没人写清这是"借证据"，于是它看起来像绑定侧的命令。
 
@@ -42,7 +42,7 @@
 
 **谁从这里取**：
 
-- `rig_task.py` 的 `STAGES` 直接 `list(BIND_STAGE_NAMES)`，不再自带一份
+- `rig/rig_task.py` 的 `STAGES` 直接 `list(BIND_STAGE_NAMES)`，不再自带一份
 - `run.py stages` 打印整张表（入口/命令/判词/回退）
 - `run.py stages --check` 校验 `SKILL.md` 与 `792` 是否每个阶段名都在，顺带跑一遍 `skillnum`（旧号残留）
 

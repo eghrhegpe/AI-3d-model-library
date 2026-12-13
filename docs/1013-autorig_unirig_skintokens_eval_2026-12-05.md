@@ -66,7 +66,7 @@ python demo.py --input  "<...>\rest.obj" ^
 
 ## 五、拿到 glb 之后判什么（顺序别乱）
 
-1. **骨数与层级**：`python _rigcheck\glb_probe.py <glb>`（参数见脚本头），确认是人形主干而不是一堆碎骨。
+1. **骨数与层级**：`python _rigcheck\glb/glb_probe.py <glb>`（参数见脚本头），确认是人形主干而不是一堆碎骨。
 2. **关节落点**：把 glb 导回 Blender 对 `views/{front,side,top}.jpg` 叠图，逐点看肩、肘、腕、髋、膝、踝。判据用我们已验证过的比例：身高归一 1.0 时约 肩 0.78 / 肘 0.67 / 腕 0.60 / 髋 0.58 / 膝 0.32 / 踝 0.05（Tripo 骨架实测值，见 §六）。
 3. **变形试验**：rest → 抬臂 45°、屈膝 30°，看腋下、肘内、膝后有没有塌陷和穿插。
 4. **对 `121` 判据**：只有走到交付那一步才需要，torso_twist / angry_01 的位移量级按 `121` 的 PASS_WITH_LIMITS 基线比。

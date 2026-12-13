@@ -39,9 +39,9 @@
 也就是说输出端只是**没做焊接**：每个补丁都把自己的边界顶点复制了一份（7.6k 个重合顶点正好对上 1.9 万边界边的量级）。
 这跟丛雨的病因不同也相关：丛雨是"一张连续面被拆给两根骨"，这里是"面根本没连起来"。
 两种都是硬分段，但顺序上必须先焊——焊完接缝才从"几何裂口"降级成"权重问题"，
-否则第五条检测（`seam_slip.py`）量到的就永远是几何本身的缝，而不是绑定的错。
+否则第五条检测（`seam/seam_slip.py`）量到的就永远是几何本身的缝，而不是绑定的错。
 
-## 三、视觉（workbench 正交，`mesh_render.py`）
+## 三、视觉（workbench 正交，`mesh/mesh_render.py`）
 
 渲染在 `reports\honami\`：`v1_front / v1_q34 / v4_front / v1head_front / v1hem_right / v1w_front`。
 
@@ -70,7 +70,7 @@
 4. **展 UV + 材质**：现在零 UV 零材质，不展就只能是纯色块。
 5. **减面到目标档**：移动/网页要 ≤3.5 万三角（当前 47.8–52.3k）。
 6. **绑**：走 `AGENTS.md` §新资产绑骨入口（Rigify 带手指 metarig 逐骨摆位 → 骨热 → GLB），
-   然后 `run.py deliver --poses`，再补跑 `seam_slip.py` 复核接缝。
+   然后 `run.py deliver --poses`，再补跑 `seam/seam_slip.py` 复核接缝。
 7. **脸部**：眼睛几何重做或 UV 贴图，否则头部特写交付不了。
 
 选哪版做底：**v2**（非流形最少 250，四边面 76.1%，三角等价 49,939）；
@@ -88,11 +88,11 @@
 ```powershell
 python _rigcheck\obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v*.obj --json _rigcheck\reports\ch_honami_obj_peek.json
 
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\honami --tag v1 --views front,q34
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir ...\honami --tag v1head --views front --box "-0.13,0.13,-0.13,0.13,0.79,1.02"
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir ...\honami --tag v1w --views front --weld 0.0001
 ```
 

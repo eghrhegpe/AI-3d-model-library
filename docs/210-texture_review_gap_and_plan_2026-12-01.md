@@ -1,6 +1,6 @@
 # 210 · 贴图审核：现状盘点与落地路线（2026-12-01）
 
-> 一句话：**贴图审核现状盘点与落地路线**：判据早写全（A组S3.5人工/B组S5自动），缺的是收编——PBR槽位齐不齐、外链贴图闭合、散图尺寸全无脚本（grep零命中），全压 `S3.5检查.json` 手填。判据×脚本矩阵 + 可复用能力清单（`glbchunk`/`image_size`/`grade`）+ GUI照UV页抄的11步落点 + 最易漏的自检同步点。决策：先做 `glb_texture_peek.py`+`run.py texture`
+> 一句话：**贴图审核现状盘点与落地路线**：判据早写全（A组S3.5人工/B组S5自动），缺的是收编——PBR槽位齐不齐、外链贴图闭合、散图尺寸全无脚本（grep零命中），全压 `S3.5检查.json` 手填。判据×脚本矩阵 + 可复用能力清单（`glbchunk`/`image_size`/`grade`）+ GUI照UV页抄的11步落点 + 最易漏的自检同步点。决策：先做 `glb/glb_texture_peek.py`+`run.py texture`
 > 服役：现役
 > 来源：三只读子代理并行盘点（脚本/判据/GUI架构）
 > 状态：12-01 建（12-06 立为 Q6 主文档，§零 收编 195/204/1007 的分工）
@@ -40,7 +40,7 @@ AI 的动作止于出图、逐项问、三态记录。
 
 贴图判据在本仓**早已写全**，分两层、互不覆盖：
 
-- **B 组 · S5 三问块**（`glb_uv_peek.py` 自动出码）：岛数 / texel 密度 / 材质数→draw call / 2的幂 / 显存。
+- **B 组 · S5 三问块**（`glb/glb_uv_peek.py` 自动出码）：岛数 / texel 密度 / 材质数→draw call / 2的幂 / 显存。
   这层**早就有脚本**，门槛值单源在 `rigcheck_util.py:25-46`。判据全文见 `docs/192`§二、`docs/139`§六。
 - **A 组 · S3.5 桥接**（人工核对，落 `S3.5检查.json`）：PBR 四件套 / UV 利用率 / 接缝可见性 /
   去光照开关 / 分辨率档位 / 四视图复核。判据全文见 `docs/204`§二、`web-uv-texture.md` 停止条件。
@@ -74,7 +74,7 @@ GLB 侧贴图读数已有成体系的纯 Python 工具，新脚本该调这些�
 - `glbchunk.node_world_matrices / mesh_primitives_world` — 逐 primitive 世界空间取点
 - `rigcheck_util` 全部阈值常量 — `UV_DRAWCALL_WARN/BAD`、`UV_ISLAND_GATE` 等单源 + `write_json()` 原子落盘
 
-**防坑**：`glb_probe.py` 名字像 peek 但是 **Blender 形变探针**，不是贴图工具，别误接。
+**防坑**：`glb/glb_probe.py` 名字像 peek 但是 **Blender 形变探针**，不是贴图工具，别误接。
 
 ## 四、真正缺的（按投入产出排序）
 
@@ -96,7 +96,7 @@ UV 页是唯一「纯读数表格 + 无 3D 依赖」的面板，整页照抄。�
 | 4 | `app.js` | `applyGating` 加 `texture_reports===0` 置灰分支 | `uv_reports` 那条 |
 | 5 | `viewer.css` | `.tex-*` 区块 | `.uv-q/.uv-verdict/.uv-tbl` |
 | 6 | `viewer_serve.py` | `_texreports(adir)` + `do_GET` 加 `if p == "/api/texture":` | `_uvreports` + `/api/uv` |
-| 7 | 取数脚本 | `glb_texture_peek.py`；阈值进 `rigcheck_util` 后 `toollint --write-viewer-contract` | `glb_uv_peek` 的 REV+三问 |
+| 7 | 取数脚本 | `glb/glb_texture_peek.py`；阈值进 `rigcheck_util` 后 `toollint --write-viewer-contract` | `glb_uv_peek` 的 REV+三问 |
 | 8 | `status_scan.py` | `rec["texture_reports"]` 计数 | `:734` uv_reports |
 | 9 | **`contract.json`**（最易漏） | static/dynamic testid、url_params（双向闸）、a11y.required_attrs | UV 的 12 条 + `vw-uvcv` |
 | 10 | `viewer_contract_check.py` | 生成式 DOM 加进 `deferred`，加 `?tab=texture` 导航校验 | UV 第 6 条 |
@@ -114,7 +114,7 @@ UV 页是唯一「纯读数表格 + 无 3D 依赖」的面板，整页照抄。�
 
 ## 六、决策：先动哪一刀
 
-**第一步只做 `glb_texture_peek.py` + `run.py texture`**——把 PBR 槽位/外链闭合/尺寸/2的幂/材质数
+**第一步只做 `glb/glb_texture_peek.py` + `run.py texture`**——把 PBR 槽位/外链闭合/尺寸/2的幂/材质数
 从「纯手填」变成「机器出读数」。理由：投入最小、收益最确定（这几项 GLB 里就有字节，纯 Python 能解），
 且不碰 GUI 契约那堆易漏的自检同步点。GUI 面板等读数稳定了再照第五节抄。
 

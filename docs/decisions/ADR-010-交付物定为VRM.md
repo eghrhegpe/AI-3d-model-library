@@ -15,7 +15,7 @@
 | 注入工具已落库并带退出码闸门 | `vrm_inject.py`：15 必需骨全覆盖才写文件，缺骨退 1、不写半成品 |
 | 但它输出的是 `--out x.glb`，交付件扩展名仍 `.glb` | 用法行；`docs/016` 索引里 `vrm_inject` 归在「GLB → VRM 注入」，不是交付腿 |
 | 规范细节已核对过 | VRM 1.0 扩展名是 `VRMC_vrm`（非 `VRMC_humanoid`）；必需 15 骨 = hips/spine/head + 每侧 upperArm/lowerArm/hand/upperLeg/lowerLeg/foot；chest/neck/手指/twist 在 1.0 可选、0.x 必需 |
-| 骨名侧只认两套族 | `rig_names.py`：9 个语义族 × {Rigify `DEF-*`, mixamo `mixamorig:*`}；VRM 的 `J_Bip_*` 族、手指、`spine/chest/neck/shoulder` 均未进 |
+| 骨名侧只认两套族 | `rig/rig_names.py`：9 个语义族 × {Rigify `DEF-*`, mixamo `mixamorig:*`}；VRM 的 `J_Bip_*` 族、手指、`spine/chest/neck/shoulder` 均未进 |
 | 朝向基准已经是 VRM 的 | `facing.py`：facing=+Y(Blender) = −Z(引擎，VRM 0.x)，2026-11-30 定 |
 | 但注入对交付件是 **0/15**：只试 `DEF-` 前缀，交付件实为 mixamorig 系 | 2026-12-10 实测「常陆茉子-制服-绑定-v2.glb」当场 15/15 全缺；同批修好后 **15/15、22 根 VRM 骨**、`.vrm` 2.92 MB |
 | 语义反推不能跨族 | Rigify 的 hips 落在 `DEF-spine`，mixamo 骨盆叫 `mixamorig:Hips`——按 def_suffix 反推会把 hips 错绑到 Spine，故 mixamo 表按 VRM 语义名单独列 |
@@ -40,7 +40,7 @@ VRM **不省这一步**，省的是「配 Humanoid 时逐骨对名」——human
 ## 三、验收口径（拍板后跑这些，看这些数）
 
 1. `python _rigcheck/run.py vrm <in.glb> --out <件>.vrm --name <名>` 退出码 **0**（15 必需骨全覆盖；缺骨退 1 且不写文件）。
-2. `python _rigcheck/glb_probe.py --glb <件>.vrm --poses` 读数与注入前逐毫一致（`002` §十 第 1 条：改名不改权重）。
+2. `python _rigcheck/glb/glb_probe.py --glb <件>.vrm --poses` 读数与注入前逐毫一致（`002` §十 第 1 条：改名不改权重）。
 3. `python _rigcheck/run.py status` / 指针统计里，交付腿计数落在 `.vrm`，`.glb` 落中间件。
 4. 骨名覆盖率读数：拿一份标准 VRM 0.x 骨架与 Tripo 41 骨件各跑 `rig_names.resolver`，看 15 必需骨命中 n/15——这条决定教程第 2 步会不会卡。
 

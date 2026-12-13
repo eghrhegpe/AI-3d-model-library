@@ -78,7 +78,7 @@ B 的优势是可批量调参、与后续步骤全自动衔接。**先试 A，�
 Tripo 产出（用户下载后放到 `.work/tripo_output/`）：
 - 贴图 PNG → 烘回 `fangnai_tex2_up.glb`（用 `model-tex-blend` 思路或 Blender 手动换图）
 - 验收：Godot 竖版渲正面/背面 → 覆盖率 100% 无死白 → 替换 `绑定成品/`
-- 重跑 `glb_gate.py` 固化 + `manifest.py --note` 保 known_limits
+- 重跑 `glb/glb_gate.py` 固化 + `manifest.py --note` 保 known_limits
 
 ## 执行顺序建议
 

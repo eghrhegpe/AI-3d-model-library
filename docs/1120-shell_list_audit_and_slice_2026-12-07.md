@@ -21,7 +21,7 @@
 | 清单 65 行合计 | 29,807 |
 | 9 组切片回读合计 | 29,807 |
 
-组级切片实测（`shell_slice.py` 输出，回读校验）：
+组级切片实测（`shell/shell_slice.py` 输出，回读校验）：
 
 | 组 | 壳 | 面数 | UV岛 |
 |---|---:|---:|---:|
@@ -104,8 +104,8 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 
 | 工具 | 用途 | 实测 |
 |---|---|---|
-| `_rigcheck/shell_slice.py` | 按壳清单稳定键切组 OBJ，保留原 UV/材质，写 P1 账 | 9 组、29,807 面、P1 OK |
-| `_rigcheck/shell_list_audit.py` | 清单 vs OBJ 逐行核账、并列组、镜像面距、组级 P1/P5 | 65/65、0 行不符 |
+| `_rigcheck/shell/shell_slice.py` | 按壳清单稳定键切组 OBJ，保留原 UV/材质，写 P1 账 | 9 组、29,807 面、P1 OK |
+| `_rigcheck/shell/shell_list_audit.py` | 清单 vs OBJ 逐行核账、并列组、镜像面距、组级 P1/P5 | 65/65、0 行不符 |
 | `_rigcheck/group_color.py` | 9 组各涂一色，渲 front/back/right/q34（P6 目检） | 1024²×4，见 §七 |
 | `_rigcheck/uv/uv_pack_groups.py` | 组 OBJ 重打包到 0–1（pack / 整体缩放两模式，不重展） | 9 组，面积 0.11%→43.6% 级，见 §九 |
 | `_rigcheck/tests/test_shell_slice.py` | 钉住“两壳分开 / 并列面数靠指纹 / 切片面守恒且 UV 不丢” | 2/2 |

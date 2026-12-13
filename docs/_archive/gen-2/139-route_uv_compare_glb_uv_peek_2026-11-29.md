@@ -1,6 +1,6 @@
 # 139 · 四边面智能UV路线 vs 三角面拆件路线：GLB 侧 UV 对照工具与首轮读数（2026-11-29）
 
-> 一句话：两条生成路线的 GLB 侧 UV 对照（新工具 `glb_uv_peek.py`）
+> 一句话：两条生成路线的 GLB 侧 UV 对照（新工具 `glb/glb_uv_peek.py`）
 > 服役：证据
 > 来源：本机实跑（纯 Python GLB 解析）
 > 状态：11-29
@@ -11,9 +11,9 @@
 
 1. **工具前提**：`uv_peek` 只吃 OBJ 文本；两条路线的最终交付件都是 GLB → GLB 侧 UV 检查是真空。
 2. **资产差**：两路线无同网格 A/B（莲 quad 版零 UV），只能比路线级指标，不能逐顶点对比。
-3. **预期产物**：`_rigcheck/glb_uv_peek.py`（uv_peek 的 GLB 分身 + 岛数 + texel 密度 + 贴图成本），首轮跑小春 vs 莲。
+3. **预期产物**：`_rigcheck/glb/glb_uv_peek.py`（uv_peek 的 GLB 分身 + 岛数 + texel 密度 + 贴图成本），首轮跑小春 vs 莲。
 
-## 工具：`glb_uv_peek.py`（纯 Python，不开 Blender）
+## 工具：`glb/glb_uv_peek.py`（纯 Python，不开 Blender）
 
 指标：uv 岛数 / texel 密度 px/m（median + p10/p90 离散度）/ 材质数与贴图张数×尺寸 / 总 texel / 退化 UV 三角。判读阈值沿用 uv_peek 与 AGENTS 岛数闸门（>200 禁采样型取色）。
 
@@ -56,7 +56,7 @@
 
 ## 结论
 
-- 对比工具值得做、且已经做小了：一个 GLB 分身脚本，不是一套新管线。以后任一贴图交付件进门先跑 `python _rigcheck\glb_uv_peek.py x.glb`。
+- 对比工具值得做、且已经做小了：一个 GLB 分身脚本，不是一套新管线。以后任一贴图交付件进门先跑 `python _rigcheck\glb/glb_uv_peek.py x.glb`。
 - 路线定调与 `701` 一致：**quad+智能UV+大图集 > tri+拆件+碎片贴图**，差异第一次有了同口径数字。
 - 三角面路线若要救贴图，救的不是算法是**拓扑**（焊接 + 降岛），回来仍是 AGENTS 那句「先焊再谈别的」。
 
@@ -68,8 +68,8 @@
 ## 复现
 
 ```powershell
-python _rigcheck\glb_uv_peek.py "千恋万花-鞍马小春\绑定成品\koharu_textured_pbr.glb"
-python _rigcheck\glb_uv_peek.py "永不枯萎的世界与终焉之花-莲\三角面原始模型\莲-水手服三角面_贴图.glb"
+python _rigcheck\glb/glb_uv_peek.py "千恋万花-鞍马小春\绑定成品\koharu_textured_pbr.glb"
+python _rigcheck\glb/glb_uv_peek.py "永不枯萎的世界与终焉之花-莲\三角面原始模型\莲-水手服三角面_贴图.glb"
 ```
 
 ## 三轮：全资产 texel 普查（2026-11-29 补，glb_uv_peek 舰队扫描）
@@ -96,7 +96,7 @@ python _rigcheck\glb_uv_peek.py "永不枯萎的世界与终焉之花-莲\三角
 于是第一个数拿到的是**宽**，第二个数落到「分量数<<8 | 首分量 id」= 三分量 RGB 的 **`0x0301` = 769**，
 真高整个丢掉。小春交付件的三张贴图实测头字节 `precision=8 height=4096 width=4096 ncomp=3`，
 旧读法输出 `769x4096`——与本文件首轮表里那个反复出现的「769 宽」是同一个魔数，不是 Tripo 真给了 769。
-PNG 件（`IHDR`@16）不受影响。**修复 + 单测**：`_rigcheck/glb_uv_peek.py`（`image_size()`）、
+PNG 件（`IHDR`@16）不受影响。**修复 + 单测**：`_rigcheck/glb/glb_uv_peek.py`（`image_size()`）、
 `_rigcheck/tests/test_image_size.py`（旧实现在 4 个 JPEG 用例上全错，PNG 用例两侧都对）。
 
 **被污染的三列**：`tex_desc`、岛级/三角级 `px_per_m`（密度式 `sqrt(uva*tw*th/p3a)` 直接吃尺寸）、`total_texels`。
@@ -232,7 +232,7 @@ PNG 件（`IHDR`@16）不受影响。**修复 + 单测**：`_rigcheck/glb_uv_pee
 <!-- /auto -->
 
 **口径提醒**：`rev ≠ 当前 glb_uv_peek.REV` 的行 = 旧解析/旧判据产物，横比前先重跑
-`python _rigcheck\glb_uv_peek.py <glb> --json _rigcheck\reports\uv\<资产目录>\<件>_uv.json`。
+`python _rigcheck\glb/glb_uv_peek.py <glb> --json _rigcheck\reports\uv\<资产目录>\<件>_uv.json`。
 
 ## 五轮：判词拆成三问，「会糊」改按面积判（2026-12-01，REV 2026-12-01b）
 

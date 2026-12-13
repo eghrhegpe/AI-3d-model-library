@@ -20,8 +20,8 @@ python _rigcheck/hy31_bind_lab.py unicorn
 
 每个变体自动跑：
 
-1. `glb_gate.py`；
-2. `glb_probe.py --poses`；
+1. `glb/glb_gate.py`；
+2. `glb/glb_probe.py --poses`；
 3. 拆分主体姿态与发链姿态；
 4. 汇总 `summary.json` / `summary.csv`。
 

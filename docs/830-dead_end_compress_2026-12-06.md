@@ -79,4 +79,4 @@ DEAD_END_MAX = 180
 
 - `s4a-smart-uv.md` 208 行仍是最长的一份，拆分要读取日志。
 - `run.py doctor` 4 项存量红（`status` / `table` / `critique` / `viewer_types`）未处理。
-- `pose_sweep.py`（`_rigcheck/` 下未跟踪文件，并发会话的）未动。
+- `pose/pose_sweep.py`（`_rigcheck/` 下未跟踪文件，并发会话的）未动。

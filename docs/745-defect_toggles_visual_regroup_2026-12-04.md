@@ -88,4 +88,4 @@
 
 提交 `a90d82b`（漏斗重排）、`bd666b2`（P1 三项）、`bfb3fee`（P2/P3），均在 `_rigcheck` 仓（本篇 745 在 `c4d3587`）。`node --check` 过；`run.py doctor .` 的 `viewer_js_syntax`/`viewer_ai_contract`/`viewer_a11y_contract` 三查全绿。残留红 `status`（跨机交付缺盘）与 `toollint`（并行会话 `glb_export` 台账 entry）均与本次无关。
 
-**并行纪律**：三次提交同期工作树有他人 `new_asset.py`/`run.py`/`rigcheck_tools.py`/`glb_export.py` 改动，均按白名单只 add 自己的文件，提交后核对剩余未暂存列表，确认没带走别人的东西。
+**并行纪律**：三次提交同期工作树有他人 `new_asset.py`/`run.py`/`rigcheck_tools.py`/`glb/glb_export.py` 改动，均按白名单只 add 自己的文件，提交后核对剩余未暂存列表，确认没带走别人的东西。

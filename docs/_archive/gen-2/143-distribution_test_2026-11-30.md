@@ -36,7 +36,7 @@
 | 3 | `blender_path` 只认 Windows 固定盘符 / 固定根 | 公开 clone 在 macOS/Linux 或非默认安装 | 加 `shutil.which("blender"/"blender.exe")` + `_OTHER`（mac/linux/snap 常见路径）+ `RIGCHECK_BLENDER`/`BLENDER_EXE` 环境变量 | `blender_path.py` `try_find()`；回归 `test_blender_path_env_override` |
 | 4 | 四个脚本硬编码 `D:/GameDev/...` 默认值 | 换机器即 `FileNotFound` | 改由 `__file__` 推仓库根，或读环境变量（`ARP_ADDON_DIR`/`KOHARU_DIR`），缺失时给用法而非崩 | `joints_symcheck.py`/`inspect_koharu.py`/`arp_trial.py`/`arp_headless_patch.py` |
 | 5 | 锐评台账证据指向 `.gitignore` 里的 `upstream/`、`.work/` 脚本 → 公开 clone 缺证据，`critique` 直接红 | `python run.py critique .` | 清洗台账证据到可发布的读数/文档路径；加回归 `test_ledger_evidence_is_shippable`（`git check-ignore` 命中即判红） | `reports/critique/ledger.json` + `tests/test_regression.py` |
-| 6 | **stdout 编码**：`glb_uv_peek/e1_gate/part_peek/e1_synthetic_test/run.py` print 的 `✓/✅/❌/→` 不在 GBK 字符集，GBK 控制台 + 管道重定向时抛 `UnicodeEncodeError: 'gbk' codec can't encode character '\u2713'` | `python -I glb_uv_peek.py x.glb \| tail`（原文写「本机被 `PYTHONUTF8=1` 掩盖，换机器才现形」——**实测本机根本没设**，管道重定向当场现形，见文末「更正」；`-I` 只是又叠了「摘掉 sys.path[0]」这一层） | 新增 `rigcheck_util.ensure_utf8_stdio()`（`stdout/stderr` 切 UTF-8、`errors="replace"`、幂等、对 StringIO/已分离流空操作）；`run.py` 在 `main()` 首行调用（进程内 `docgen`/`flowcheck` 一并覆盖），4 个独立 peek 脚本各调一次；**2026-11-30 晚推广到 26 个直跑件**（见下） | `rigcheck_util.py` + `run.py` + 4 脚本 → 26 脚本 |
+| 6 | **stdout 编码**：`glb_uv_peek/e1_gate/part_peek/e1_synthetic_test/run.py` print 的 `✓/✅/❌/→` 不在 GBK 字符集，GBK 控制台 + 管道重定向时抛 `UnicodeEncodeError: 'gbk' codec can't encode character '\u2713'` | `python -I glb/glb_uv_peek.py x.glb \| tail`（原文写「本机被 `PYTHONUTF8=1` 掩盖，换机器才现形」——**实测本机根本没设**，管道重定向当场现形，见文末「更正」；`-I` 只是又叠了「摘掉 sys.path[0]」这一层） | 新增 `rigcheck_util.ensure_utf8_stdio()`（`stdout/stderr` 切 UTF-8、`errors="replace"`、幂等、对 StringIO/已分离流空操作）；`run.py` 在 `main()` 首行调用（进程内 `docgen`/`flowcheck` 一并覆盖），4 个独立 peek 脚本各调一次；**2026-11-30 晚推广到 26 个直跑件**（见下） | `rigcheck_util.py` + `run.py` + 4 脚本 → 26 脚本 |
 
 ## 测试结果矩阵（空格+中文独立根，外来 CWD）
 
@@ -45,7 +45,7 @@
 | `run.py critique .` | ✅ 0 个问题 | 证据全可发布（修复 #5 生效） |
 | `run.py toollint .` | ✅ 104 脚本 / 未挂 0 / 旁路 0 | 索引覆盖 + Blender 路径旁路都干净 |
 | `tests/test_regression.py -q` | ✅ 17 tests OK | 含 4 条分发回归（#1/#3/#5 + 路径） |
-| `glb_uv_peek.py`（`-I`） | ✅ 判读 PASS | **修复 #6 前直接 crash**（GBK 编 `✓` 失败） |
+| `glb/glb_uv_peek.py`（`-I`） | ✅ 判读 PASS | **修复 #6 前直接 crash**（GBK 编 `✓` 失败） |
 | `part/part_peek.py`（`-I`） | ✅ RC0 | 修复前 `-I` 下 `ModuleNotFoundError: rigcheck_util`（`-I` 去掉了 sys.path[0]）→ 已显式 `sys.path.insert` 兜底 |
 | `obj_peek/uv_peek/glb_anim_peek/rigfit/glb_gate`（`-I`） | ✅ 均 RC0 | 文件路径含空格+中文、外来 CWD 全部正常读写 |
 | `run.py table --check .` | ⚠️ 7 stale | 全是**二进制派生事实**（见下），非路径错误 |
@@ -87,7 +87,7 @@ cmd.exe /c set | findstr /i python   # → 只有 PATH 里含 python，两个环
 4. **`import bpy` 的豁免判据**：不能用全文 `'import bpy'` 子串——`arp_headless_patch.py`（把 `import bpy as _bpy` 写进注入用的**字符串**）
    和 `intake_watch.py`（把 `--python-expr "import bpy;…"` 写进**命令模板串**）都不是 Blender 进程内脚本，却会被全文匹配误豁免；
    `toollint` 用行首正则 `^\s*(import .*\bbpy\b|from mathutils)`，这两件因此被规则 6 抓到并补了守卫。
-   真·Blender 侧（`glb_probe.py:24`、`defect_export.py:31` 的行首 `import bpy`）才走豁免。
+   真·Blender 侧（`glb/glb_probe.py:24`、`defect_export.py:31` 的行首 `import bpy`）才走豁免。
 
 ## 结论
 

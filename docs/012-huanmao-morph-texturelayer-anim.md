@@ -169,7 +169,7 @@
 - **背景透明 + 最小线宽 + 深度叠加** = 一张图同时携带「结构 / 遮罩 / 深度」三种条件。
 - **线框不穿透（有遮挡关系）** = 线框是"可见性正确的"，不会把背面线画到前面——这正好是"像素对齐"的前提。
 
-> 我们自己的等价能力：`_rigcheck/mesh_render.py`（多视角渲染）、`blender-modeling` 的 `img_*`/`qc_render_views`。
+> 我们自己的等价能力：`_rigcheck/mesh/mesh_render.py`（多视角渲染）、`blender-modeling` 的 `img_*`/`qc_render_views`。
 > **缺的是"线框带遮挡 + 深度通道合成一张图"**这一步。要复现，Blender 里就是：
 > 同一相机渲 ① 深度（Z pass）② 线框（Freestyle 或 `bpy` 烘焙线框 pass）③ 透明底，三者合成。
 

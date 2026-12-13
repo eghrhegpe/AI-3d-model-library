@@ -12,7 +12,7 @@
 ## 二、口径
 
 - **样本**：`D:\GameDev\【模之屋】泳装-夏装pxm模型合集` 197 件 PMX 中 184 件可读（`docs/001` 普查），剔除道具/控制器（bones<60 或 verts<3000），`random.Random(42)` 抽 20。中位 54,273 面 / 299 骨 / 39.5 表情 / BDEF1 37.7%（明细 `pmx_baseline_band/sample_20.json`）。
-- **链路**：`pmx/pmx_roundtrip.py`（mmd_tools 导入 `scale=0.08` → GLB 导出；`-b` 下需 `addon_utils.enable('bl_ext.user_default.mmd_tools')`，且不能加 `--factory-startup`——`docs/001` 实测坑）→ `glb_probe.py --poses --deg 45`（`GLB_PROBE_REV=3`，与 `docs/2026-12-07-deepseek_skin_baseline` 同协议：单骨 ±45°×6 全骨 + 48 个命名复合姿态）。
+- **链路**：`pmx/pmx_roundtrip.py`（mmd_tools 导入 `scale=0.08` → GLB 导出；`-b` 下需 `addon_utils.enable('bl_ext.user_default.mmd_tools')`，且不能加 `--factory-startup`——`docs/001` 实测坑）→ `glb/glb_probe.py --poses --deg 45`（`GLB_PROBE_REV=3`，与 `docs/2026-12-07-deepseek_skin_baseline` 同协议：单骨 ±45°×6 全骨 + 48 个命名复合姿态）。
 - **判据**：`gate = max(绝对毫米, 身高×0.9%)`；verdict = `p99>gate 或 max>2×gate`（`probe_deform` 2026-12-06c 口径）。
 - **边界（必读）**：PMX 的 IK / 付与 / SDEF / 刚体在 glTF 里不存在（`docs/001`），这条带量的是**往返后的 LBS 裸蒙皮**——它只能和自家件「裸蒙皮」那一层比，不能当作成品整体质量。
 

@@ -36,7 +36,7 @@
 
 **1）`unbound-name` 误报 future 注解**
 
-`mesh_topology.py:71` 报 `Path` 未绑定。该文件第 14 行有 `from __future__ import annotations`，注解不求值、永不抛 NameError——而 `unbound_scan` 把注解里的 `ast.Name` 当普通读取。
+`mesh/mesh_topology.py:71` 报 `Path` 未绑定。该文件第 14 行有 `from __future__ import annotations`，注解不求值、永不抛 NameError——而 `unbound_scan` 把注解里的 `ast.Name` 当普通读取。
 
 修法：识别 future 导入后，收集函数参数注解 / 返回值注解 / `AnnAssign` 注解子树里的 Name，从候选中剔掉。
 

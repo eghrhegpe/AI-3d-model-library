@@ -61,7 +61,7 @@ python _rigcheck/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapsho
 |---|---|---|---|
 | 交付验收 contact | `run.py shots` → `vrt_report.make_contact_sheet` → `sheet.py --mode index` | 2×2 + 信息卡 | view_selfcheck C0–C6 |
 | 交付现状图（本卡） | `deliver --shots auto` → `run.py shots`（同上） | 同上 | 同上 + `checks.shots` 血缘 |
-| 绑骨对照表 | `bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
+| 绑骨对照表 | `bind/bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
 | 版本对比表 | `shots_compare_sheet.py` | 三态 × 两版 + 判词 | `metrics.json` 同尺 |
 | 拆件图册 / spec 预览 | `part/part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
 

@@ -36,7 +36,7 @@ a2 是真错：头发大范围挂上臂、肩、胸，且 `head` 是死组。a3 
 
 ## 5. 用法
 
-    blender -b x.blend -P _rigcheck/bind_audit.py -- --semantic
+    blender -b x.blend -P _rigcheck/bind/bind_audit.py -- --semantic
 
 ## 6. 待办
 

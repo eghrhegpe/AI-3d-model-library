@@ -6,7 +6,7 @@
 > 状态：2026-12-04
 
 **触发**：用户追问「Tripo 原生拆件、每件有 UV 和贴图，CLI 怎么验证模型是否好用」，并提「Blender 转 OBJ 是不是又省一个转换」。
-先说结论：**对这个问题，转 OBJ 是丢证据而不是省步骤**——`glb_to_obj.py` 明确 `export_materials=False`（`docs/750` L45），
+先说结论：**对这个问题，转 OBJ 是丢证据而不是省步骤**——`glb/glb_to_obj.py` 明确 `export_materials=False`（`docs/750` L45），
 OBJ 只留静态几何 + UV，103 件各自的材料/贴图/PBR 槽恰好是要判的对象；且 FBX/OBJ 都没有 PBR 语义（`docs/114`）。
 GLB 侧已有纯 Python 容器/accessor 单源 `glbchunk`（R9-F5/R16-F7），直接读它就是零转换。
 

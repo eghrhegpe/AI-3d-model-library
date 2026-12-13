@@ -42,8 +42,8 @@ pred ≠ act（> 2 mm）→ 异常，不管问题在哪一层
 | 入口 | 位置 | 行为 |
 |---|---|---|
 | `tripo_stageb.py` | 生成+heat 后、导出前 | FAIL 即 `RuntimeError`，不导出 |
-| `bind_flow.py` | 段 2.9（判词前） | FAIL 即 `_flow_exit(1, …, "contract")`，写 `03_contract.json` |
-| 独立 | `blender -b x.blend -P bind_contract.py -- --mesh Body_hair` | 输出 JSON，rc=1 表示 FAIL |
+| `bind/bind_flow.py` | 段 2.9（判词前） | FAIL 即 `_flow_exit(1, …, "contract")`，写 `03_contract.json` |
+| 独立 | `blender -b x.blend -P bind/bind_contract.py -- --mesh Body_hair` | 输出 JSON，rc=1 表示 FAIL |
 
 参数：`--bone`（默认 `head`）、`--deg`（默认 10）、`--tol-mm`（2）、`--max-bad-ratio`（5%）。
 

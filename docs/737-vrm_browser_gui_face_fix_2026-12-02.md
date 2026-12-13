@@ -34,7 +34,7 @@ three-vrm 的 `rotateVRM0()` **只对 `metaVersion=="0"` 生效**，救不了 1.
 
 **修复**（`_rigcheck/vrm_inject.py`，`inject()` 新参数 `no_face_z`）：给场景根节点加
 `rotation=[0,1,0,0]`（绕 Y 180° 四元数）。这是**刚性旋转**——不改任何边长/权重/动画，
-所以 `glb_probe.py --poses` 的形变与动作读数必须与修复前逐毫一致（实测一致，见 §五）。
+所以 `glb/glb_probe.py --poses` 的形变与动作读数必须与修复前逐毫一致（实测一致，见 §五）。
 默认开启；`--no-face-z` 留给「交付件本身已朝 +Z」的场合（将来若有）。
 
 ## 四、R33-F3：status_class 五态派生（显示层，不写回 asset.json）

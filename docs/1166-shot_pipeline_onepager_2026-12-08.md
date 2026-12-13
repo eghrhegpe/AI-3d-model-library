@@ -44,7 +44,7 @@ shot_util.py     资产整身出图薄封装：ortho_setup（委托上面两家�
 ## 5 最小复现（两条命令）
 ```bash
 # 正常出图 + 守门（应通过）
-blender -b --python _rigcheck/mesh_render.py -- --in X.obj --outdir /tmp/mr --views front,right
+blender -b --python _rigcheck/mesh/mesh_render.py -- --in X.obj --outdir /tmp/mr --views front,right
 # 冻结基线（含帧体检；空图/裁边会被拒）
 python3 _rigcheck/shot/shot_base.py accept --shots reports/shots/<资产> --name <资产>
 ```

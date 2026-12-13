@@ -7,7 +7,7 @@
 
 ## 1. 删掉什么
 
-`bind_contract.py` 自建的五个几何函数，全部改调 `riglib`：
+`bind/bind_contract.py` 自建的五个几何函数，全部改调 `riglib`：
 
 | 旧（私有） | 新（内核） |
 |---|---|

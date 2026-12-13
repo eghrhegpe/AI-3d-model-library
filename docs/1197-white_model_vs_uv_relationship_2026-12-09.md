@@ -60,7 +60,7 @@ n=12，只有一对过 p<0.05，其余都只能当"没看到信号"，不能当"
 ## 六、方法与局限
 
 - 白模读数：`_rigcheck/reports/shots/<stem>/<stem>_clay.json`（`framing_rev=v1-ortho-1.15`）。
-- UV 读数：`python3 _rigcheck/glb_uv_peek.py <dist glb> --json out.json`，12 件 20.1s。
+- UV 读数：`python3 _rigcheck/glb/glb_uv_peek.py <dist glb> --json out.json`，12 件 20.1s。
 - 相关：`scipy.stats.spearmanr`，n=12；仅一对过 p<0.05，结论以方向为主。
 - `uv_area_sum` 含重叠、不扣层，解释为"覆盖次数"；具体层数需 UV 分色图人工判。
 - 只覆盖 12 件有白模帧的交付件；`bind_koharu_split`、`koharu_tripo_refit` 等无帧件不在表内。

@@ -14,7 +14,7 @@
 
 1. **工具前提**：射线奇偶法判内外，要求**水密网格**；我方丛雨网格 86,250 边里 **23,424 条是开放边界（1,237 个洞）**——和服开襟、裙摆开放、袖口开放，根本不是封闭壳。
 2. **我们的资产差在哪**：`fill_holes` 三角扇填法 30 轮一个洞都没填上（边界边 86,250 → 86,250）——它对付不了「整片开放边界」，只能补孤立小洞。
-3. **预期产物与验证口径**：产出纯体素 GLB，`glb_gate.py` PASS 即结构达标；面数/体积/贴图数是核心指标；三视图肉眼判「形还在不在」。
+3. **预期产物与验证口径**：产出纯体素 GLB，`glb/glb_gate.py` PASS 即结构达标；面数/体积/贴图数是核心指标；三视图肉眼判「形还在不在」。
 
 ## 两条封口路线
 
@@ -82,7 +82,7 @@ Voxel Remesh 是拓扑无关的——不管原网格多少开放边界，它直�
 $bl='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
 & $bl -b --factory-startup -P '千恋万花-丛雨\.work\voxel\voxelize_remesh.py' -- 0.03
 # 2 验 gate
-python _rigcheck\glb_gate.py 千恋万花-丛雨\.work\voxel\congyu_vxremesh_030.glb
+python _rigcheck\glb/glb_gate.py 千恋万花-丛雨\.work\voxel\congyu_vxremesh_030.glb
 # 3 渲三视图
 & $bl -b --factory-startup -P '千恋万花-丛雨\.work\voxel\render_voxel.py' -- --in <绝对路径>\congyu_vxremesh_030.glb --outdir <绝对路径>\render_vx --tag vx
 ```

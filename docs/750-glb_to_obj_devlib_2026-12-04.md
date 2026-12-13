@@ -15,13 +15,13 @@
 | 转换成本可忽略 | 单件 31,920 顶点，Blender 冷启动 + 导入 + 导出共 2 秒 |
 | 库会与权威源分叉 | `genintake.py:275` 早有「避免权威 FBX + 手改 OBJ 两套事实」；GLB 更新后库里的 OBJ 不会自动跟上 |
 
-`_rigcheck/glb_to_obj.py` 与 `fbx_to_obj.py` 同级，是**按需转档工具**，不是建库脚本。
+`_rigcheck/glb/glb_to_obj.py` 与 `fbx_to_obj.py` 同级，是**按需转档工具**，不是建库脚本。
 `genintake` 对 GLB 有意不转（GLB 属交付腿，`analyze_one` 走 gate / `glb_uv_peek`），本轮不改入库链。
 
 # 用法
 
 ```
-blender -b --factory-startup -P _rigcheck\glb_to_obj.py -- <in.glb> [out.obj]
+blender -b --factory-startup -P _rigcheck\glb/glb_to_obj.py -- <in.glb> [out.obj]
 ```
 
 - 不给 `out.obj` → 输出到 `<in.glb>` 同目录同 stem 的 `.obj`。

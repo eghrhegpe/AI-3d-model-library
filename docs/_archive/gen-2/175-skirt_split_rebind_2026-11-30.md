@@ -87,7 +87,7 @@ cp "千恋万花-丛雨/绑定成品/ARP绑骨成品.blend" .work/arp73/skirt_v1
 blender -b .work/arp73/skirt_v1_src.blend --python .work/arp73/skirt_rebind.py
 ```
 
-壳筛选与上色确认：`.work/arp73/skirt_scan.py`（扫腰部以下所有壳）/ `skirt_vis.py`（橙=外层、蓝=内衬）。
+壳筛选与上色确认：`.work/arp73/skirt_scan.py`（扫腰部以下所有壳）/ `skirt/skirt_vis.py`（橙=外层、蓝=内衬）。
 腿控制骨探针：`leg_probe.py`。对照图：`.work/arp73/skirt_v1/cmp_skirt2.png`、`zoom_leg.png`。
 
 ## 七、三件套进度

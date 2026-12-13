@@ -29,15 +29,15 @@ T1 把 `checks.bindgate.motion_smoke.ran` 当 U3 准入，但原文只存 `ran/g
 
 | 任务 | 解锁资产 | 估时 | 外部依赖 | 冲突面 |
 |---|---|---|---|---|
-| T2 拆件退回出口 | **4 件（33%）** | 0.5 天 | 无 | `split_gate.py` 仍被并行会话改（工作树 M） |
+| T2 拆件退回出口 | **4 件（33%）** | 0.5 天 | 无 | `split/split_gate.py` 仍被并行会话改（工作树 M） |
 | T6 快材质 `--cel` | 0 件（只加快迭代） | 1 天 | 无 | `run.py`（T1 刚稳定，可同窗口） |
 
 按「每 0.5 人天解锁的资产数」算，T2 是 4 件 / 0.5 天，T6 是 0 件 / 1 天，差一个数量级。原分派表把 T6 排在 T1 之前（第 2 位），是拿「快」当「值钱」，实际它只影响看图速度，不影响任何闸门判定。
 
 建议顺序：
 
-1. **T2 先做**，但必须先确认 `split_gate` 并行改动落地（当前 `_rigcheck` 内嵌仓 `split_gate.py` 仍是 M）；
-2. **T6 与 T2 并行**（两者文件不重叠：T2 动 `split_gate.py`，T6 动 `run.py` 的 `shots` 分支）；
+1. **T2 先做**，但必须先确认 `split_gate` 并行改动落地（当前 `_rigcheck` 内嵌仓 `split/split_gate.py` 仍是 M）；
+2. **T6 与 T2 并行**（两者文件不重叠：T2 动 `split/split_gate.py`，T6 动 `run.py` 的 `shots` 分支）；
 3. **T5 已由 1114 收口**（node/Blender 通、Houdini 未验），不必再排 3–5 天；原表可以把 T5 从「待做」划掉；
 4. **T3 已由 1112 落表**，但它依赖 Tripo 积分与真资产试跑，属于「有额度才推」，不占本仓关键路径。
 
@@ -49,6 +49,6 @@ T1 把 `checks.bindgate.motion_smoke.ran` 当 U3 准入，但原文只存 `ran/g
 
 ## 五、给下一轮的约束
 
-- 同一时间只允许一个会话写 `split_gate.py`；T2 开工前先 `git -C _rigcheck status --porcelain split_gate.py` 清零。
+- 同一时间只允许一个会话写 `split/split_gate.py`；T2 开工前先 `git -C _rigcheck status --porcelain split/split_gate.py` 清零。
 - T1 的证据只认「同一 blend 指纹」才算数（2026-12-08 已由 `motion_smoke_ok` 自动比对；手工重跑仍须带 `--register`，否则判词会报「旧登记」）。
 - `run.py task` 的阶段只用于分派，不是验收；最终仍以 `bindgate`/`stages --check`/`test_*` 为准。

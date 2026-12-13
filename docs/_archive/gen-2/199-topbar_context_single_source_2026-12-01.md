@@ -52,4 +52,4 @@
 - 别再把「状态是真判据」当成 UI 常驻的理由：判据不等于提示。全库清一色状态 + AI 侧零引用 = 对浏览者零信息量、且制造「白模不佳」错觉。
 - **R3 修复 HTML 注释泄漏**：R2 编辑时把 `<!-- 198：… -->` 提前闭合，原注释第二行「两套 testid 都保留… -->」裸露成顶栏可见文本。用户截图发现。**`run.py doctor` 的静态闸门（JS 语法 / testid 契约 / a11y）查不到这类未闭合注释泄漏**——必须靠真浏览器截图或 `topbar.innerText` 断言才能发现；改 `index.html` 注释块后务必人工核对闭合。
 - `docs/197` 的「顶栏服装徽标」设计意图（常驻、单套也可见）被 `198` 合并进 `#dimPick`，该文件是历史决策留档，不回改。
-- 并行任务的 `configs.js`/`.gitignore`/`run.py`/`glb_uv_overlap_peek.py`/`hy31_bind_lab.py`/`reports/status.json` 改动与本轮无关，未纳入本次提交。
+- 并行任务的 `configs.js`/`.gitignore`/`run.py`/`glb/glb_uv_overlap_peek.py`/`hy31_bind_lab.py`/`reports/status.json` 改动与本轮无关，未纳入本次提交。

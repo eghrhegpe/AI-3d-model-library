@@ -16,7 +16,7 @@
 2. **FBX 解析**：Blender 5.2.3 headless `bpy.ops.import_scene.fbx` → `bpy.ops.wm.obj_export`
    （`export_triangulated_mesh=False` 保四边面、**保留 UV**、关法线/材质；12-07 前误关 UV，已改为 `export_uv=True`），落 `fbx_to_obj.py` 到临时 `.work/toposcan/`。
 3. **等价对照**：把 FBX 转出的 OBJ 与原 OBJ 用**同一把** `obj_peek` 量，比顶点/面型/尺寸/焊后拓扑。
-4. **目视复核**：`mesh_render.py --flat` 渲 v2（读数最差）/ v4（读数最好）正侧背灰模。
+4. **目视复核**：`mesh/mesh_render.py --flat` 渲 v2（读数最差）/ v4（读数最好）正侧背灰模。
 
 ## 二、结论 ①：FBX 需要解析，但解析链现成
 
@@ -25,7 +25,7 @@
 | `status_scan._mesh_files` | ❌ | 只按 `ext` 收集 `.obj`；生成源 obj_count 不计 FBX |
 | `part_peek.load_mesh` | ❌ | 按扩展名分派，只 `.glb` 走专用 loader，其余一律当 OBJ 文本读 → FBX 会 `errors=ignore` 读出垃圾 |
 | `obj_peek` / `variant_scan` / 变体页 | ❌ | 全部建在 OBJ/GLB 契约上 |
-| Blender `bpy.ops.import_scene.fbx` | ✅ | 项目 `rtt_tripo.py`/`tripo_finale.py`/`mesh_render.py` 已在用（S4 绑定链） |
+| Blender `bpy.ops.import_scene.fbx` | ✅ | 项目 `rtt_tripo.py`/`tripo_finale.py`/`mesh/mesh_render.py` 已在用（S4 绑定链） |
 
 FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `trimesh`/`fbx`/`pyassimp`。
 **解析路径**：Blender 5.2 headless（机器上有，`blender_path.find()` 可定位）——本轮实测 4 版全部导入导出成功，
@@ -155,5 +155,5 @@ python _rigcheck\part/part_peek.py "<v4.obj>" --json out.json
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup `
   -P "_rigcheck\fbx_to_obj.py" -- "<in.fbx>" "<out.obj>"
 # 目视
-blender -b --factory-startup -P _rigcheck\mesh_render.py -- --in "<v4.obj>" --outdir <abs> --tag v4 --flat
+blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in "<v4.obj>" --outdir <abs> --tag v4 --flat
 ```

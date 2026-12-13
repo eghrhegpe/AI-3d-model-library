@@ -56,7 +56,7 @@
 
 1. **`016` 五列**（工具 / 形态 / 能力域 / 在用 / 用途）。重生成后 427 行、12 域 +「测试」：其他 115、形变 32、治理 24、渲染 19、贴图 19、绑权 16、绑骨 15、拆件 11、表情 9、素材 8、生成 7、绑前 5、测试 147。测试脚本**单独记「回归网」**，不参与能力域统计——否则 `tests/test_bind_gate.py` 会被算成绑权工具，域分布整个虚高。
 2. **零引用 ≠ 死件**（本条推翻了上一节的第 2 条）。首轮 20 个「待归档」逐个查 mtime：全是当天新落的文件（`align_workbench` / `head_align_*` / `part_join*` / `jobs`），文档还没来得及写。加 14 天「新件」宽限后待归档归零。`archive.py --list` 同时返回 0 候选：它的判据是「非工具 / 无入口 / 无人 import / 技能包不提」，与「docs 零引用」是两套口径——零引用但仍有入口的，本就不该退役。**结论：本仓当前没有该退的工具，缺的是"新件补文档"的时序，不是退役流程。**
-3. **第 3 条暂停**：`run.py` / `split_gate.py` / `rigcheck_util.py` / `rigcheck_tools.py` / `tests/test_split_gate.py` 均有并行会话未提交改动，动 `run.py` 会把别人的工作树搅在一起。等落地后再改「U2 前置烟测」与 `SPLIT_FAIL_REGEN`。
+3. **第 3 条暂停**：`run.py` / `split/split_gate.py` / `rigcheck_util.py` / `rigcheck_tools.py` / `tests/test_split_gate.py` 均有并行会话未提交改动，动 `run.py` 会把别人的工作树搅在一起。等落地后再改「U2 前置烟测」与 `SPLIT_FAIL_REGEN`。
 4. **`/api/tools` 已通**：`viewer_serve.tools_index_data()` 解析 016 生成块（只读、不落盘），`GET /api/tools` 返回 `{rows, caps, uses, total}`，实测 http 200 / 78KB / 427 行；块缺失或 016 不存在时返回 `error` 字段而不是 500。前端页签留到下一步（数据通道先稳，UI 才有东西可画）。
 
 验收：`test_tools_api 8/8`；`table-check --no-cache` 0；`docslint --no-cache` 0 问题；`toollint --no-cache` OK。

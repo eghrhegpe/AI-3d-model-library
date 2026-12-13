@@ -18,7 +18,7 @@
 python _rigcheck\run.py status                                  # 12 资产 / 8 出库 / 5 件指针落后 / 黄项族
 python _rigcheck\run.py brief . --asset <资产>                   # 单资产现状（含 §七 新增两个黄码）
 # 逐资产 peak/gate/over_total：读 */asset.json 的 checks.deform_probe（gate_mm = 身高 × 0.9%）
-# 交付 GLB 实际内容（材质数 / 贴图通道 / morph / 动画名）：`python _rigcheck\glb_gate.py <件.glb> --out <读数.json>`
+# 交付 GLB 实际内容（材质数 / 贴图通道 / morph / 动画名）：`python _rigcheck\glb/glb_gate.py <件.glb> --out <读数.json>`
 #   （glb_gate 本就输出 materials/images/morph_targets，§二 的数字与它同口径；贴图「通道」种类要另解 GLB 的 JSON chunk，
 #    现无闸门判据认它——data 有、判据没有，见 §六.3）
 

@@ -51,11 +51,11 @@
 # 0) 剪 73 骨纯 FK 骨架（交付件副本，不碰原件）
 blender -b 千恋万花-丛雨/绑定成品/congyu_sym_animated.blend --python .work/arp73/mk73.py -- --out .work/arp73/sym73_clean.blend  # dangling-ok：绑定成品已清理，读数留档
 # 1) 基线（交付 GLB）
-blender -b --python _rigcheck/glb_probe.py -- --glb 千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb --out .work/arp73/base_sym_glb.json --poses
+blender -b --python _rigcheck/glb/glb_probe.py -- --glb 千恋万花-丛雨/私服/绑定工作区（tripo-p2.0）/congyu_sym_animated.glb --out .work/arp73/base_sym_glb.json --poses
 # 2) A1：ARP 绑定 → 搬权重 → 量
 blender -b --python .work/arp73/arp73_bind.py -- --blend .work/arp73/sym73_clean.blend --out-blend .work/arp73/arp73_bound.blend
 blender -b --python _rigcheck/arp_graft.py -- --arp .work/arp73/arp73_bound.blend --base .work/arp73/sym73_clean.blend --out-blend .work/arp73/graft73.blend --out-glb .work/arp73/graft73.glb
-blender -b --python _rigcheck/glb_probe.py -- --glb .work/arp73/graft73.glb --out .work/arp73/graft73_deform.json --poses
+blender -b --python _rigcheck/glb/glb_probe.py -- --glb .work/arp73/graft73.glb --out .work/arp73/graft73_deform.json --poses
 # 3) A2：骨热
 blender -b .work/arp73/sym73_clean.blend --python .work/arp73/heat_bind.py -- --out-blend .work/arp73/heat73.blend --out-glb .work/arp73/heat73.glb
 # 4) 手指活性（三臂通用）

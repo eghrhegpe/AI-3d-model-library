@@ -79,6 +79,6 @@ UV 判读页同件 2K 私服：
 | `_compact_uv_mesh` 编码 | `json.dumps` 52ms | **4ms**（编码后还要 dumps，但总量更小） |
 | 顶点 / 三角读数 | 33,263 / 54,465 | **33,263 / 54,465** |
 
-验证：`TestViewerPayloadPerf` 新增 compact 体积/字段/读数 1 条、UV 静止停帧与前端 compact URL 静态契约 1 条；全量 `test_regression` 324 条中 323 过，唯一失败仍是既有的 `bind_views.py:'SHEET'` guardrail，与本次改动无关。
+验证：`TestViewerPayloadPerf` 新增 compact 体积/字段/读数 1 条、UV 静止停帧与前端 compact URL 静态契约 1 条；全量 `test_regression` 324 条中 323 过，唯一失败仍是既有的 `bind/bind_views.py:'SHEET'` guardrail，与本次改动无关。
 
 边界：compact 只服务判读页 three，脚本/旧页面仍走原数组；base64 有约 33% 文本膨胀，但比十进制 JSON 小；没有做二进制 `application/octet-stream` 端点，因为当前 1.76MB 已够用，再上二进制会把「旧客户端兼容」也一起换掉。

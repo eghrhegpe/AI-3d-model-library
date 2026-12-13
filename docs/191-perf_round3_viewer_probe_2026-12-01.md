@@ -62,7 +62,7 @@
 
 ## 第三轮：gate 扫描范围拍板落地（同日，用户「试试看能不能排除」）
 
-`glb_gate.py` 目录模式新增默认过滤：扫描根 == 仓库根时，只进 `status_scan._is_asset_dir` 认得的资产目录
+`glb/glb_gate.py` 目录模式新增默认过滤：扫描根 == 仓库根时，只进 `status_scan._is_asset_dir` 认得的资产目录
 （判据单源复用，未抄第二份）；`--all` 恢复真实全树；子目录/单文件调用行为不变。
 复测（同盘新旧双跑）：**移除 9 条非交付记录**（`_animlib`、`_rigcheck/legacy`、`_rigcheck/reports/_arp/_graft`、
 `reports/gen`、`upstream/`×4——比复核时多找出 `reports/gen/fangnai_fbx44.glb` 一条），

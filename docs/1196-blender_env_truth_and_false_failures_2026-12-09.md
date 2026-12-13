@@ -59,7 +59,7 @@ CLAY 四个数与 1195 的离线回填**一字不差**（87.0 / 14 / 0.64 / 19 /
 
 ### 4.2 `pose_hash` 用 SystemExit 表达「没有骨架」
 
-`pose_hash.py` 原来是 `raise SystemExit("没有 armature")`。`shot_turnaround` 用 `except Exception` 兜——SystemExit 属 BaseException，捕不到 → **整只 Blender 在四视图渲完后直接退出**：rc=1、无 `POSE_SIDECAR`、无 `SHOTS_DONE`，日志看起来像渲染失败，实际 PNG 全在。
+`pose/pose_hash.py` 原来是 `raise SystemExit("没有 armature")`。`shot_turnaround` 用 `except Exception` 兜——SystemExit 属 BaseException，捕不到 → **整只 Blender 在四视图渲完后直接退出**：rc=1、无 `POSE_SIDECAR`、无 `SHOTS_DONE`，日志看起来像渲染失败，实际 PNG 全在。
 修完第一层又撞第二层：`env_from_sidecar` 以"pose 空"再次拒绝（`raise SystemExit`）。
 
 修法（区分"事实性没有"与"信息缺失"）：

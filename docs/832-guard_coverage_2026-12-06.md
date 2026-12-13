@@ -89,4 +89,4 @@ uncovered = codes - covered        # 非空即 FAIL
 - `s4a-smart-uv.md` 208 行仍最长，拆分需读取日志。
 - `run.py doctor` 4 项存量红（`status` / `table` / `critique` / `viewer_types`）。
 - `REPO_MAP.md` 无守卫：路径存在性可机检，但资源区/成品区在别的仓，需先设计白名单。
-- `pose_sweep.py`（`_rigcheck/` 未跟踪，并发会话）未动。
+- `pose/pose_sweep.py`（`_rigcheck/` 未跟踪，并发会话）未动。

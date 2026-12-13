@@ -29,7 +29,7 @@
 
 - `tests/test_bind_contract.py`：4/4 OK（`FAIL_NO_BIND` 优先 / 无样本 OK / 0 误差 OK / 5% 边界两侧）。
 - `tripo_stageb.py`：`import rig_audit`（142）、`import bind_contract`（152）、3 处 `raise RuntimeError`。
-- `bind_flow.py`：347 `import bind_contract`、355 写 `03_contract.json`。
+- `bind/bind_flow.py`：347 `import bind_contract`、355 写 `03_contract.json`。
 
 ## 3. 未覆盖（明确标注）
 

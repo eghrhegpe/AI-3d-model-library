@@ -1,4 +1,4 @@
-# 1169 骨架来源审计（rig_audit.py）：head/neck 是 Rigify 控骨，真问题是死组
+# 1169 骨架来源审计（rig/rig_audit.py）：head/neck 是 Rigify 控骨，真问题是死组
 
 > 服役：证据
 > 来源：2026-12-08 本机实测会话
@@ -15,7 +15,7 @@
 
 Rigify 的头本来就是 `DEF-spine.006`，`head` 只是控制骨（驱动 `ORG-spine.006`）。控制骨合法，**但把权重写在它身上就错了**——那 1,551 个顶点因此不跟任何形变骨。
 
-## 2. 审计判据（`_rigcheck/rig_audit.py`）
+## 2. 审计判据（`_rigcheck/rig/rig_audit.py`）
 
 1. `FOREIGN_BONE`：骨名回溯不到 metarig（去前缀、去 `.\d+`、控骨族后缀后仍不命中）。
 2. `GRAFT`：任意骨的约束 `subtarget` 指向外来骨。
@@ -24,7 +24,7 @@ Rigify 的头本来就是 `DEF-spine.006`，`head` 只是控制骨（驱动 `ORG
 
 跑法：
 
-    blender -b x.blend -P _rigcheck/rig_audit.py -- --out audit_rig.json
+    blender -b x.blend -P _rigcheck/rig/rig_audit.py -- --out audit_rig.json
 
 ## 3. 实测（stageB_a2）
 

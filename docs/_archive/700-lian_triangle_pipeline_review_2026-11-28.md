@@ -153,7 +153,7 @@ OPEN COMPONENTS with 1-4 boundary edges: 3716 个（占 4731 面）
 ## 五、闸门与预算读数
 
 ```
-python _rigcheck\glb_gate.py 莲-水手服三角面_贴图.glb   → PASS (1 PASS / 0 WARN / 0 FAIL)
+python _rigcheck\glb/glb_gate.py 莲-水手服三角面_贴图.glb   → PASS (1 PASS / 0 WARN / 0 FAIL)
 python _rigcheck\run.py rigfit  莲-水手服三角面_贴图.glb  → 判定 OK（可以进绑定）
     预算 tier=pc 三角 48,273/80,000 过，骨 0/150 过
 python _rigcheck\run.py status 永不枯萎的世界与终焉之花-莲
@@ -201,7 +201,7 @@ python _rigcheck\run.py status 永不枯萎的世界与终焉之花-莲
 
 ```powershell
 # 结构 + 预算
-python _rigcheck\glb_gate.py  永不枯萎的世界与终焉之花-莲\三角面原始模型\莲-水手服三角面_贴图.glb --out gate.json
+python _rigcheck\glb/glb_gate.py  永不枯萎的世界与终焉之花-莲\三角面原始模型\莲-水手服三角面_贴图.glb --out gate.json
 python _rigcheck\run.py rigfit  永不枯萎的世界与终焉之花-莲\三角面原始模型\莲-水手服三角面_贴图.glb
 
 # 三视图（注意：拍前必须先绕 Z 转 -90°，否则拍到后脑勺）

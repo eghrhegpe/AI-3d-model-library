@@ -29,7 +29,7 @@
 **max 160.6 mm / 25,640 v**，几乎整件都在动。
 
 查 blend：Tripo 捆好的件保存着一整套对齐姿态（`DEF-spine` 等 25 根骨 quaternion 非单位，
-例如 spine 绕 Y 约 90°）。`bind_views.py` 摆骨前清 `matrix_basis`，等于把这套对齐姿态也清掉，
+例如 spine 绕 Y 约 90°）。`bind/bind_views.py` 摆骨前清 `matrix_basis`，等于把这套对齐姿态也清掉，
 网格按错误静息评估——图才会碎，热力才会把「清姿态」的 90° 位移算进每一格。
 
 改法（`VIEWS_REV = 2`）：

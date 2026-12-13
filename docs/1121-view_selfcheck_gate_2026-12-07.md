@@ -137,7 +137,7 @@ C3 na（只给 right）· C4 pass 四视图都 1 块 · C5 pass IoU 0.866 · C6 
 
 按"挂载优先、查证并行"执行：契约已挂到 `bind_flow` 的**拆件出口**（`01_parts.blend` 产出后、绑定前），以 `--report-only` 跑，不阻断。
 
-**挂载点**：`_rigcheck/bind_flow.py` 段 1.2 `_run_split_contract()` → 调 `_rigcheck/split_contract.py`（五项复用 `asset_contract.py`，多两条诊断），产物 `01_parts_contract.json`，manifest 记 `split_contract` 阶段。实测回传 `{'rc':0,'verdict':'FAIL zero_area（只报告）','critical':['zero_area']}`。
+**挂载点**：`_rigcheck/bind/bind_flow.py` 段 1.2 `_run_split_contract()` → 调 `_rigcheck/split/split_contract.py`（五项复用 `asset_contract.py`，多两条诊断），产物 `01_parts_contract.json`，manifest 记 `split_contract` 阶段。实测回传 `{'rc':0,'verdict':'FAIL zero_area（只报告）','critical':['zero_area']}`。
 
 **D1 零面积面来源（丛雨 · 拆件态 46 件，件名 other_04/05/10）**
 
@@ -301,7 +301,7 @@ for pb in arm.pose.bones:
 ```
 
 **④ 顺带发现的真实坑：脚本崩溃时 Blender 返回 0**
-给 `split_contract.py` 加 `raise RuntimeError` 验证，在 `--python-exit-code 1` 下 Blender **仍返回 0**（异常只打印不传播）——这就是"恒 0 假阴性"的又一条通道。已在 `__main__` 加 try/except BaseException → `os._exit(97)`（SystemExit 原样透传），实测崩溃 rc=97。今后任何 critical 脚本都应按此 fail-closed，别依赖 `--python-exit-code` 兜底异常。
+给 `split/split_contract.py` 加 `raise RuntimeError` 验证，在 `--python-exit-code 1` 下 Blender **仍返回 0**（异常只打印不传播）——这就是"恒 0 假阴性"的又一条通道。已在 `__main__` 加 try/except BaseException → `os._exit(97)`（SystemExit 原样透传），实测崩溃 rc=97。今后任何 critical 脚本都应按此 fail-closed，别依赖 `--python-exit-code` 兜底异常。
 
 ### 退出码三分表（不要混用）
 
@@ -311,7 +311,7 @@ for pb in arm.pose.bones:
 | 1 | critical 触发，**资产不达标** | 拒绝进绑定；`bind_flow` 直接 return 1 |
 | 97 | **脚本自身崩溃**（infrastructure failure） | 同样拒绝，但按"基础设施异常"告警，别计入资产不达标统计 |
 
-97 由 `split_contract.py` 的 `__main__` 兜底产生：`except BaseException → traceback.print_exc() → flush → os._exit(97)`；`SystemExit` 原样透传，所以正常的 0/1 不受影响。
+97 由 `split/split_contract.py` 的 `__main__` 兜底产生：`except BaseException → traceback.print_exc() → flush → os._exit(97)`；`SystemExit` 原样透传，所以正常的 0/1 不受影响。
 
 **参数顺序实证（5/5 通过，`tests/test_gate_regression.py`）**
 
