@@ -293,6 +293,14 @@ python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out r
 不合格但不知原因：`run.py audit` / `run.py where`；全树状态刷新：`run.py status`；提交前体检：`run.py doctor`。
 重跑会洗掉 `known_limits`、`--gate` 必须指向当前 GLB 等坑，见 [AGENTS.md](AGENTS.md) 出库节。
 
+## 许可与边界
+
+**代码**：工具链在 `_rigcheck`（独立仓），用 [MIT](https://github.com/eghrhegpe/rigcheck-tools/blob/master/LICENSE)——可商用、可修改、可再分发，保留版权声明即可。
+
+**文档与台账**：本仓是「方法与读数」的档案馆，引用其中的结论、表格与截图请注明出处；本仓本身未另外声明 CC 协议。
+
+**角色资产**：模型、贴图与绑定工程里的角色版权归原 IP 方，本仓**不授予**任何再分发或商用权利；它们是研究「AI 生成 → 重绑骨 → 可复核读数」这条管线的样本，不是可自由使用的素材。上游项目许可盘点见 [docs/735](docs/735-upstream_inventory_2026-12-02.md)。
+
 ## AI 协作入口
 
 **给 agent 看的（人请跳过）**：
