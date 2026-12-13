@@ -3484,7 +3484,7 @@ self.assertEqual([], SI.validate_finding(good))
 - 含 `SKIRT-` 字符串：107 个（莲 v19–v24 的 `DEF_Rig` 骨名、`barb_*` 系列）。
 - 分件对象 + 裙骨链 + 60 帧动作三者同时满足：**0 个**。
 
-**实测读数。** `lian_walkik.blend` 分件齐、动画在（`Lian_Rig` 上 `walk_cycle_v2`），跑 `skirt_depth_frames.py -- lian_probe1`：60 帧无报错，输出 60 行 `DEP f 0.000 0`，json 全 0。
+**实测读数。** `lian_walkik.blend` 分件齐、动画在（`Lian_Rig` 上 `walk_cycle_v2`），跑 `_rigcheck/skirt/skirt_depth_frames.py -- lian_probe1`：60 帧无报错，输出 60 行 `DEP f 0.000 0`，json 全 0。
 
 **全 0 不是「零穿深」，是「一个点都没量」。** 三层断点：
 
@@ -3496,7 +3496,7 @@ self.assertEqual([], SI.validate_finding(good))
 
 **结论**：`skirt/` 不是裙子通用尺，是「鞍马小春私服 + Tripo refit」这一件的一次性工具。它输出的 0 是「未判」，与 §31.39 的 `EDGE_PIERCE` 同源——**有值，但值的含义被掏空**。表里 `6.73mm / 19 点 / 91.5 / 3.40×` 只能来自资产机那件，本机不可能复现；任何「接进流水线」的动作（待办 #10 穿零门接线）都必须先把这种情形拦成未判，否则流水线会拿 60 行 `0.000` 当绿灯。
 
-**改动**：新增 `skirt/skirt_guard.py:measure_guard(chain_names, cand_counts)`（纯判定，返回 `(ok, reason)`）；`skirt_depth_frames.py` 跑帧前调用，失败打印 `NO_MEASURE reason=... arm=... n_bones=...` 并 `exit 2`、不写 json；`tests/test_skirt_guard.py` 4 例（无链 / 链有但候选 0 / 候选列表空 / 正常）。反证：撤掉 `if not chain_names` 分支后 `measure_guard([], [1])` 返回 `(True, '')`，测试变红。
+**改动**：新增 `skirt/skirt_guard.py:measure_guard(chain_names, cand_counts)`（纯判定，返回 `(ok, reason)`）；`_rigcheck/skirt/skirt_depth_frames.py` 跑帧前调用，失败打印 `NO_MEASURE reason=... arm=... n_bones=...` 并 `exit 2`、不写 json；`tests/test_skirt_guard.py` 4 例（无链 / 链有但候选 0 / 候选列表空 / 正常）。反证：撤掉 `if not chain_names` 分支后 `measure_guard([], [1])` 返回 `(True, '')`，测试变红。
 
 实测 `lian_walkik` 现在直接报 `NO_MEASURE reason=no_skirt_chain arm=Armature n_bones=42 n_skirts=2`，无 json。
 
