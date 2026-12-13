@@ -2707,7 +2707,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 - (b) **已空跑** —— `here.glob` 扫不到东西、路径搬走后 `return []` 静默 skip
 - (c) 判据写反 —— 条件反了、豁免正则吃掉了全部命中
 
-`test_toollint_banner` 那次就是 (b)：`bind_gate.py` 移到 `bind/bind_gate.py` 后整条判据静默跳过，靠人肉发现的。
+`test_toollint_banner` 那次就是 (b)：`bind/bind_gate.py` 移到 `bind/bind_gate.py` 后整条判据静默跳过，靠人肉发现的。
 
 > 通过率与有效率不是同一个指标。`gate_mutation_probe` 量的是后者。
 
@@ -2751,3 +2751,79 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 - 30 项判据里本轮只覆盖 12 项；其余需要账仓快照/bpy/git 的暂列 SKIP，原因已写在用例里。
 
 提交：`6f4fcbd`（性能三处 + wall/未归因打点）、`660e914`（探针 + 7 例自证）。
+
+### §三十一.30 两个口径修正：判据是 46 项，账单漏了 11 条规则
+
+上一节把 15.2s 未归因"降级为已知项"，理由是不阻塞探针。这一节把它查清了，结论比预期严重：**不是查不出，是账单本身是假的**。
+
+#### 根因：计时器只包了一个模块
+
+`_prof_wrap` 遍历 `toollint` 模块的 globals，给 `check_*` 包一层计时。但规则 18–30 的实现体在 `toollint_rules.py`，`run` 里通过 `_trules.check_xxx()` 调用——`Attribute` 形态，不在 `toollint` 的 globals 里。
+
+于是这 11 条规则**照跑、照打印结果，但从不进耗时账单**。
+
+| 口径 | 修前 | 修后 |
+|---|---|---|
+| 计入项数 | 31 | **47** |
+| 计到 | 45.1s | **50.9s** |
+| 未归因 | 15.2s | **6.8s** |
+
+剩下 6.8s 与实测 GC 6.3s / 2454 次吻合，账单闭合。
+
+`_prof_report` 同时从"只打前 15 项"改为全打——藏掉第 16 项以后，让"31 项"这个数字无法复核，正是同一类毛病。
+
+#### 连带修正：判据数是 46，不是 30
+
+`python3 toollint.py . | grep -c "^toollint/"` = **46**。之前的"30 项"完全来自漏计时的账单。
+
+这个数字还影响探针的注册真源：从 `toollint.run` 的 AST 提取判据集时，只认 `Call(func=Name)` 会漏掉 `_trules.check_*` 的 11 项，必须同时认 `Attribute`。**与未归因同一个根因，两处一起修。**
+
+> 一个数字被引用得越久，越要复核它是怎么算出来的。"30 项判据"被引用了十几轮，从没人问过它为什么是 30。
+
+#### polygon-fan：补漏，但按来源识别
+
+`has_cross` 原先只认 `xx.cross()`，`from numpy import cross` 后的裸调漏判。
+
+补法不是"所有叫 cross 的都算"——本仓 `eyediag_core.py:126` 就有 `cross(lo[-2], lo[-1], p)`，那是自定义 3 参叉积。放宽成宽口径会立刻变成误报机器。
+
+新增 `_numpy_cross_refs(tree)`，只认能证明来源的四种形态：
+
+| 输入 | 判定 |
+|---|---|
+| `import numpy as np` + `np.cross()` | 命中 |
+| `import numpy` + `numpy.cross()` | 命中 |
+| `from numpy import cross` + `cross()` | 命中 |
+| `from numpy import cross as c` + `c()` | 命中 |
+| `np.cross()` 但模块无 numpy 导入 | 不判（来源不可证明） |
+| 自定义 `def cross` | 不判 |
+| `obj.cross()` | 不判 |
+
+存量复核 `polygon-fan：新增 0 / 存量 0`——收紧没有丢掉任何真实命中，说明原来的宽口径在本仓一直是空转的。
+
+#### 46 项登记：从"检查器在跑"到"检查器有能力"
+
+`GATE_COVERAGE` 逐项登记 46 项：11 项 `active`（有可执行坏例）、35 项 `not_implemented`（逐项写原因）。
+
+`integrity()` 双向核对两类缺口：**run 里执行但没登记**（判据在裸奔）、**登记了但 run 不调**（陈旧登记）。
+
+`detect_environment()` 一次检测 `repository_tree / asset_snapshot / bpy / git`，全部探针共享。不让每条用例自己 `try import bpy`——同一轮报告里出现"这条认为 bpy 可用、那条认为不可用"，比缺能力本身更难排查。
+
+**SKIP 是运行时结论，不是判据的永久属性**：同一条用例缺能力时 SKIP、能力恢复后真跑并命中。有专门测试钉住这一条，防的是把"没能力"写成永久 skip 文案、报告上永远显示"已处理"。
+
+#### strict：阻断"46 项都登记、35 项永远不跑"
+
+`--strict` 下任一存在即 rc=1：失败 / 完整性缺口 / 盲区 / SKIP / **无责任人**。
+
+最后一条是用户提的"另一种假绿"。现在实测：`严格模式阻断：无责任人 35 → rc=1`。这条不是 bug，是发布前必须有指派动作的显式闸门。
+
+#### 接入 selftest，不进 pre-commit
+
+`run.py selftest --probe-strict`。`_run_probe()` 用子进程跑（探针会动模块级缓存，同进程会污染观测值），落 `baselines/probe_report.json` + `probe_history.jsonl`（同摘要 1 小时内不重复写）。
+
+两个入口职责不同：pre-commit 拦本次提交引入的已知问题；探针证明检查体系本身还有效。
+
+#### 边界
+
+探针只证明**代表性违规能被发现**，不证明判据覆盖所有可能违规。`hit` 只证明判据在叫，不证明它叫得对。46/46 不能读成"46 项判据绝对正确"。
+
+提交：`3468d9e`。
