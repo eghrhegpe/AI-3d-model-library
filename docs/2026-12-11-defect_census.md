@@ -2475,7 +2475,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 ### 三十一.22 性能债：`toollint.run` 90s → 50s，`test_regression` 撞 600s 上限（2026-12-13）
 
-**表象**：`run.py selftest` 里 `test_regression.py rc=124 超时 >600s`。单跑计时 >900s，不是并发假红。
+**表象**：`run.py selftest` 里 `tests/test_regression.py rc=124 超时 >600s`。单跑计时 >900s，不是并发假红。
 
 **追法（三步，每步都留读数）**：
 
@@ -2521,7 +2521,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 **结论与分界**：单项最高 5.25s，**没有单点是 50s 的元凶**——是 30 项 × 平均 1.4s 的加总。继续抠单项是线性收益（抠到 0 也只有 ~43s），且每项都绑着判据语义，风险不低。
 
-真正的杠杆在**结构**：`test_regression.py` 361 个 case 串行单跑，摊下来每 case 2.5s。要进 600s 只有两条路，都需要拍板：
+真正的杠杆在**结构**：`tests/test_regression.py` 361 个 case 串行单跑，摊下来每 case 2.5s。要进 600s 只有两条路，都需要拍板：
 
 1. **拆分**：按 `Test*` 类切成 3–4 个文件（如 `test_regression_cli.py` / `_docs.py` / `_ledger.py`），selftest 并行跑；改动大但一劳永逸。
 2. **拆出** selftest：把 `test_regression` 从 `run.py selftest` 移出，交 CI 定时跑（本地门禁只跑快集）。
@@ -2607,11 +2607,11 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 | 位置 | 判定 | 处置 |
 |---|---|---|
-| `test_shot_contract.py:316` | 故意做被测输入（验证 `resolve_outdir` 把相对写法统一） | 加 `# noqa: cwd-relative` 自证 |
-| `test_ik_dual_side.py:30` | `.work/...` 靠 cwd；且 `print+return` 在报告里算"通过" | `parents[1]` + 改 `skipTest` |
-| `test_vrm_humanoid.py:25` | `rigcheck-binding/...` 靠 cwd（该目录在主仓根） | `parents[2]` |
-| `test_regression.py:1397/1988` | 假路径（`C:/`、`X:/`） | 无害 |
-| `seam_relax.py` / `animlib_extract.py` / `entry_check.py` | CLI 默认输出目录，相对 cwd 合理 | 无害 |
+| `tests/test_shot_contract.py:316` | 故意做被测输入（验证 `resolve_outdir` 把相对写法统一） | 加 `# noqa: cwd-relative` 自证 |
+| `tests/test_ik_dual_side.py:30` | `.work/...` 靠 cwd；且 `print+return` 在报告里算"通过" | `parents[1]` + 改 `skipTest` |
+| `tests/test_vrm_humanoid.py:25` | `rigcheck-binding/...` 靠 cwd（该目录在主仓根） | `parents[2]` |
+| `tests/test_regression.py:1397/1988` | 假路径（`C:/`、`X:/`） | 无害 |
+| `seam/seam_relax.py` / `animlib_extract.py` / `entry_check.py` | CLI 默认输出目录，相对 cwd 合理 | 无害 |
 
 **关键区分**：`print + return` ≠ `skipTest`。前者在 unittest 报告里是"通过"——一个永远绿的装饰；后者显形为 skip。`test_ik_dual_side` 就是前者，资产清掉后一年没人发现它没跑。
 
