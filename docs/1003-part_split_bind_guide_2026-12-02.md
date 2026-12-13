@@ -60,7 +60,7 @@ Tripo 原始件按**索引**数是 929–1,073 个连通块，0.1 mm 合并后 4
 
 **定稿口径（`119` §三）**：三角面照收（GLB 交付必三角化，`114`）；拆件只在需要材质分区/遮盖时做；
 若拆，**贴图统一烘在一张大图集上**——拆件只影响材质槽与 draw call，不产生碎片贴图。
-进门数材质：`glb/glb_uv_peek.py x.glb`，**>50 材质 = 严重碎片化 / >20 = 偏高 / 单材质 ✓**。
+进门数材质：`glb_uv_peek.py x.glb`，**>50 材质 = 严重碎片化 / >20 = 偏高 / 单材质 ✓**。
 
 **拆分件默认不展 UV，直接贴图**（2026-12-02 加）：网页版 Smart UV 面向单网格，模型拆成多部件后
 UV 入口不可用/易灰（用户实测）；拆分补全后直接进贴图，不要合并回整模硬走 UV。例外、官方口径冲突
@@ -123,7 +123,7 @@ UV 入口不可用/易灰（用户实测）；拆分补全后直接进贴图，�
 |---|---|
 | 骨数 ≥60 当分档门槛 | **60 已不作分档判据**。分档门槛 = PC 150 / 移动 90 / VRChat-PC·Quest 75（`BUDGET_TIERS`，未达只报 `BONES_LOW`，**不等于不合格**）；60 仍留作**合规下限** `BONES_MIN`——低于 60 才硬不合格，73 骨 Rigify 件照样可 PASS_WITH_LIMITS（`002` §五） |
 | 用矢状面镜像 IoU 判朝向（手工思路） | 已落地为工具 `run.py objface x.obj`（轴 6/6、符号 5/6；轴向成族：Tripo ±X、混元 ±Z）；低置信件必须 `--render` 看双候选（`184`） |
-| 用 three.js 自建五层渲染对比 | 现成入口：`mesh/mesh_render.py x.obj --weld/--box/--outdir`；控制台变体页按需渲某版（`151`）；进门八项判定一条命令 `run.py rigfit x.obj|x.glb`（`111`） |
+| 用 three.js 自建五层渲染对比 | 现成入口：`mesh_render.py x.obj --weld/--box/--outdir`；控制台变体页按需渲某版（`151`）；进门八项判定一条命令 `run.py rigfit x.obj|x.glb`（`111`） |
 | 四边面是 AI 流水线默认目标 | **作废**。四边面只在手工编辑域有价值；交换腿默认 OBJ、交付腿 GLB，四边面不再是本地加工目标（`119` §二） |
 | 白模可以补 UV/贴图 | **UV 走 S4a 网页 Smart UV**：单网格展 UV 后 Save 并导出 UV-only GLB/OBJ，导出件带当前布局（skill `s4a-smart-uv`）；贴图走 S5a/生成端；拆分件直接贴图（`docs/730`）。`602` 四路线全灭的适用范围是洗白丢 UV 后的采样取色 |
 
@@ -226,11 +226,11 @@ UV 逐 loop 照搬、材质槽与 `material_index` 照搬、顶点组权重按�
 ### 十·补：数字之外的看法（`pose_shot`）与「到底还耦不耦合」
 
 `pose_render` 只会切 action 帧，而链骨自摆这类姿态**没有 action**。补了
-`_rigcheck/pose/pose_shot.py`（Workbench + OBJECT 配色：头发橙、头壳蓝、其余灰——
+`_rigcheck/pose_shot.py`（Workbench + OBJECT 配色：头发橙、头壳蓝、其余灰——
 单图集只有 1 个材质，靠材质根本分不出哪块是头发）：
 
 ```
-blender -b x.blend -P _rigcheck/pose/pose_shot.py -- --outdir <dir> --tag hair \
+blender -b x.blend -P _rigcheck/pose_shot.py -- --outdir <dir> --tag hair \
     --poses "head:y:30;DEF-hair_long_L_01_02:x:25+DEF-hair_long_R_01_02:x:25" \
     --views side,front [--close hair_long,head]
 ```
@@ -307,7 +307,7 @@ max 16.3 / 19.2 / 16.2 mm（修前 1.6 / 11.3 / 1.1 mm——修前小是因为�
 1,283 主 `DEF-spine.005`、169/11 被 `DEF-shoulder.L/R` 拉走，弯颈时壳体自己既有转又有拖。
 **要彻底贴合只能让发根抄最近头壳顶点的权重**，加骨无用。
 
-工具：`_rigcheck/head/head_follow.py`（`--set 1.0` 改属性、`--out` 存 blend、`--json`、`--strict` 非 OK 即 rc≠0），
+工具：`_rigcheck/head_follow.py`（`--set 1.0` 改属性、`--out` 存 blend、`--json`、`--strict` 非 OK 即 rc≠0），
 判词 `OK` / `NECK_EATEN` / `TORSO_BROKEN` / `HEAD_BROKEN` / `NO_HEAD_FOLLOW_PROP`（老资产没这个属性）。
 
 ## 十一、权重这一层才是真窟窿：脚手焊在腿上、头壳焊在胸上（2026-12-06 续三）
@@ -406,8 +406,8 @@ blender -b x.blend -P _rigcheck/weight/weight_rebind.py -- --fix --out x.fixed.b
 
 ```powershell
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
-blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图
 ```
 
 云主机无 blender 可执行文件，实跑走 `bpy` 模块直驱（`open_mainfile` → `main()`），与其它工具一致。
@@ -509,11 +509,11 @@ refill 补了一块，而裸剪什么也没补。**这 9,372 个顶点的残权�
 
 ### 对策：位移热力 + 阈值 + 隔离 + 图内标注
 
-`pose/pose_shot.py` 新增（默认不开，`--heat` 开启）：
+`pose_shot.py` 新增（默认不开，`--heat` 开启）：
 
 ```powershell
-blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag arm \
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag arm \
     --poses "upper_arm_fk.R:x:40" --views front,side --heat --heat-thresh 5 \
     [--isolate leg_L_01,cloth_top_04] [--heat-max 120]
 ```
@@ -553,10 +553,10 @@ blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag arm \
 
 口径散在四个临时脚本里（`measure / legonly / haircheck / near_thresh`，都在 `/tmp` 或 scratch，
 不进仓、不进 selftest），每次换资产要人肉跑五遍再拿眼睛比——这就是「历史读数冒充现状」的温床。
-收成一道流程：`bind/bind_audit.py`。
+收成一道流程：`bind_audit.py`。
 
 ```powershell
-blender -b x.blend -P _rigcheck\bind/bind_audit.py -- --out audit.json [--shots <dir>] [--strict]
+blender -b x.blend -P _rigcheck\bind_audit.py -- --out audit.json [--shots <dir>] [--strict]
 # 默认线（可逐个覆盖）：--xtalk 5 --stretch-skin 2.0 --stretch-cloth 3.0 --sum 1.0 --slip 20
 ```
 
@@ -588,8 +588,8 @@ blender -b x.blend -P _rigcheck\bind/bind_audit.py -- --out audit.json [--shots 
 ### 流程怎么接（流水线位置）
 
 ```
-part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind/bind_audit.py（判词）
-                                        ↘ 判词 FAIL 且带 --shots → pose/pose_shot.py --heat（只出越线的图）
+part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑） → bind_audit.py（判词）
+                                        ↘ 判词 FAIL 且带 --shots → pose_shot.py --heat（只出越线的图）
 ```
 
 出图永远在判词之后：先数字，后看图，图只给越线的那几个姿态。这一条是效率上最值钱的约定——
@@ -605,8 +605,8 @@ part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑
 
 同一根线曾在三处各写一遍：长壳 `45%/35%/85%/3%` 写死在 `part_split.zone_of`、又被
 `bind_audit.audit_classify` 手抄去算 margin；边长 `1.5×` 既是计数线又是验收线；出图分辨率
-默认 `560×820`、`--shots` 内部又写 `520×760`。现在全部收到 `_rigcheck/rig/rig_profile.py`，
-`python _rigcheck/rig/rig_profile.py` 一张表看完：
+默认 `560×820`、`--shots` 内部又写 `520×760`。现在全部收到 `_rigcheck/rig_profile.py`，
+`python _rigcheck/rig_profile.py` 一张表看完：
 
 | 层 | 参数 | 默认 | 谁在用 | 改它要付什么 |
 |---|---|---|---|---|
@@ -649,10 +649,10 @@ part/part_split.py（拆件+链） → weight/weight_rebind.py --reheat（重绑
 审计再去打开它。这中间出过两次事故：拿一个已不在盘上的 `.rebind.blend` 当基线、把
 `7.1×` 这种无人产出的读数写进文档。根因不是工具，是**产物没有身份**。
 
-`bind/bind_flow.py` 把三段并进一个进程，并且给每一步产物算 sha256：
+`bind_flow.py` 把三段并进一个进程，并且给每一步产物算 sha256：
 
 ```powershell
-blender -b --factory-startup -P _rigcheck\bind/bind_flow.py -- --src <整模.blend> --work <目录> [--hair-chain DEF-spine.006] [--head-follow 1.0] [--shots]
+blender -b --factory-startup -P _rigcheck\bind_flow.py -- --src <整模.blend> --work <目录> [--hair-chain DEF-spine.006] [--head-follow 1.0] [--shots]
 # 产物：01_parts.blend / 02_reheat.blend / 03_audit.json / manifest.json
 ```
 
@@ -755,10 +755,10 @@ blender -b --factory-startup -P _rigcheck\bind/bind_flow.py -- --src <整模.ble
 - 于是权重层的一切读数（breast 51 / upper_arm 0、袖子 96–103 mm、壳轴与臂骨轴夹角 108°）都是这个错位的**后果**：heat 只能把袖子分给离它最近的“该动的东西”，而那东西正好不是手臂骨。
 - 出图（`.work/shots/fit/*_armfit_front.png`、`_side.png`）——**已清理**（.work 临时区，2026-12-08 核查）：灰模 X-Ray + 红管骨，丛雨的红管直直垂在体侧、和举到头边的手臂完全分叉；芦花的红管贴着袖子走。
 
-**工具**：不新增脚本。`bone/bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
+**工具**：不新增脚本。`bone_inside.py`（`docs/776`，已有的「骨在不在皮里」）加 `--bones` 链模式：
 
 ```bash
-blender -b x.blend -P _rigcheck/bone/bone_inside.py -- \
+blender -b x.blend -P _rigcheck/bone_inside.py -- \
   --bones DEF-shoulder.R,DEF-upper_arm.R,DEF-forearm.R,DEF-hand.R \
   --shot <dir>/armfit.png --views front,side     # rc=3 当 OUTSIDE
 ```
@@ -884,7 +884,7 @@ L 11.9 / R 15.5 mm —— 但 `DEF-shoulder.*` 整体下移 20 cm，布料拉伸
 `bind_audit` 的姿态表是**六条定值**（`upper_arm_fk.R` 40°、`neck` 30° 一类），每格只动一根骨、
 只动一个轴。袖筒/振袖坏在**扫过去的某一段**，不在某个定值上。
 
-新增 `pose/pose_sweep.py`：对 `DEF-upper_arm.L/R` 的局部 X（上下）× Z（前后）取网格，一格一格摆，
+新增 `pose_sweep.py`：对 `DEF-upper_arm.L/R` 的局部 X（上下）× Z（前后）取网格，一格一格摆，
 每格量**所有边**的摆后/摆前长度比，按件分 skin / hair / cloth 三档取最大。同一份
 `flow_rev3/02_reheat.blend` 上，两套口径给出完全不同的结论：
 
@@ -1470,7 +1470,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
 `(0.042, 0.055, 0.726)` 在颈下）。这和「轻装更容易」的判断不冲突，但**轻装省掉的是布料，
 省不掉「壳没拆开」**。
 
-**新闸门 `bind/bind_gate.py`（已接进 `bind_flow` 段 3.5，不过闸直接退出码 4）**
+**新闸门 `bind_gate.py`（已接进 `bind_flow` 段 3.5，不过闸直接退出码 4）**
 
 | 闸 | 判什么 | 阈值 | 校服 v4 | 和服3 ver3h |
 | --- | --- | --- | --- | --- |
@@ -1493,7 +1493,7 @@ G3 的**顶点数**那一半是必须的：只报 max 会被几根散点骗过�
 数字只回答被问到的那一格；**没被问到的格全靠眼睛**。当天四次假绿里有三次是「读数安静、
 画面其实在崩」，所以把「一条命令 → 一批图 → 联合判决」做成工具：
 
-    blender -b x.blend -P _rigcheck/bind/bind_views.py -- --outdir shots/ \
+    blender -b x.blend -P _rigcheck/bind_views.py -- --outdir shots/ \
         --preset arms|probe|parts [--views front,side,q34] [--heat] [--heat-max 60]
 
 - `--preset arms`：rest + 7 个手臂格（左/右 × 上抬/下落/后摆/前摆 + 双臂同抬）
@@ -1626,27 +1626,27 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 因此现在的口径是：**拆件是交付的前置工序，不是交付时可以商量的项**。存量件（和服3、校服 v4、
 莲）重跑 deliver 都会被 1/5 拒，这是**正确行为**——它们确实没拆。
 
-**顺带发现的坑**：`glb/glb_export.py` 是「轻导出」——只导**顶点最多的那一个网格** + 骨架
+**顺带发现的坑**：`glb_export.py` 是「轻导出」——只导**顶点最多的那一个网格** + 骨架
 （本次 `meshes=['head_01']`，`height=0.238m`）。所以 5/5 的 GLB 侧动作读数只代表那个网格，
 **不能当整件动作读数**；要全件就得在 Blender 里全选导出。
 
 #### 十六之十七之九 有 .blend 与只有 glb：同一件资产，判词能差多少（2026-12-06）
 
-glb 已从仓里清掉（派生产物），云端/新机只能靠 `glb/glb_export.py` 重建。那就得知道
+glb 已从仓里清掉（派生产物），云端/新机只能靠 `glb_export.py` 重建。那就得知道
 **重建出来的 glb 缺了什么**。同一件（和服3 交付 blend），三种输入各跑一遍：
 
 | 输入 | 拆件闸读到的 | 结构/动作能测到 | 结论 |
 | --- | --- | --- | --- |
 | `.blend`（46 件） | 件数 46 / 材质 1 / 最大件 21% / **无绑定 0** | 474 个合成姿势、逐件 weighted 明细 | 最全，能定位到骨与件 |
 | **全量 glb**（自己全选导出，47 对象 / 1.5 MB） | 件数 46 / 材质 1 / **无绑定 3**（`other_01..03`） | 43 个网格、`gate=9.0mm`、逐骨 outside | 与 blend 基本同档，**但多报 3 件无绑定** |
-| `glb/glb_export.py` 轻导出（1 网格 / 0.34 MB） | **件数 1** → G1 不成立，G2/G3/G4/G6 全降 INFO | 只有 `head_01`、`height=0.238m`、`actions=[]` | 信息坍缩：46 件退成 1 件 |
+| `glb_export.py` 轻导出（1 网格 / 0.34 MB） | **件数 1** → G1 不成立，G2/G3/G4/G6 全降 INFO | 只有 `head_01`、`height=0.238m`、`actions=[]` | 信息坍缩：46 件退成 1 件 |
 
 三条读数各说了一件真事：
 
-1. **轻导出会静默坍缩判词**。`glb/glb_export.py` 的设计是「只导顶点最多的那个网格 + 骨架」，
+1. **轻导出会静默坍缩判词**。`glb_export.py` 的设计是「只导顶点最多的那个网格 + 骨架」，
    于是拆件闸在它上面只会给出「单件、G1 不成立、其余全是 G1 的连带」——看着是一堆 INFO，
    实际是「这份 glb 根本没资格进这道闸」。用它跑出来的拆件/动作判词**不能当资产判词用**。
-   要全件就得像这次一样在 Blender 里全选导出（47 对象），或者 `glb/glb_export.py --mesh` 只能指一个，
+   要全件就得像这次一样在 Blender 里全选导出（47 对象），或者 `glb_export.py --mesh` 只能指一个，
    索性加一个 `--all` 更合适（待办，不在本轮）。
 2. **同一道闸，blend 与 glb 口径不一致**：blend 侧 `无绑定=0`，glb 侧 `无绑定=3`。
    差的这 3 件（`other_01/02/03`）有骨架修改器但**没有任何权重**——blend 侧把
@@ -1669,10 +1669,10 @@ python _rigcheck\run.py rigfit x.obj                      # 进门八项预检�
 python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定件看双候选
 blender -b --factory-startup -P _rigcheck\part/part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
 python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
-blender -b x.blend -P _rigcheck\head/head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
+blender -b x.blend -P _rigcheck\head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
-blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
-blender -b x.blend -P _rigcheck\pose/pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
+blender -b x.blend -P _rigcheck\bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位
+blender -b x.blend -P _rigcheck\pose_shot.py -- --outdir <abs> --tag t --poses "upper_arm_fk.R:x:40" --heat --heat-thresh 5   # 位移热力图  # 按件重跑 heat
 ```
 
 #### 十六之十七之八 拆件判词分流：重拆 / 重出（2026-12-07，1108 T2）

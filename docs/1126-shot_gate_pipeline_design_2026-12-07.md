@@ -720,7 +720,7 @@ C2 暂时仍 record-only；下一步把 `edge_diff` 的 `max_edge_dev_px / max_r
 「C2 metric upgraded to edge_diff, record-only; corr/profile_dev retired from verdict」。
 历史健康资产 core_digest 不变；C2 由 fail 变 pass 的资产会显式记 `metric_switched`，不会冒充 inputs_changed。
 
-**pose_hash。** 新增 `_rigcheck/pose/pose_hash.py`（Blender 内运行）：所有 armature 的 `pose.bones[*].matrix`
+**pose_hash。** 新增 `_rigcheck/pose_hash.py`（Blender 内运行）：所有 armature 的 `pose.bones[*].matrix`
 与 `matrix_world`，统一 round 4 位后排序哈希。实测：
 
 - `pose_std_base` 与 `pose_w_thigh90`（只改权重）→ `bc2bf44e2dfff55e`，一致；
@@ -765,7 +765,7 @@ python3 run.py viewselfcheck --shots DIR --baseline-store baseline_edges.json \
 
 **渲染侧 sidecar。** `shot/shot_turnaround.py` 渲完三视图后落 `<outdir>/pose_sidecar.json`：
 
-- `pose_hash`（复用 `pose/pose_hash.py`，全部 armature 的 `pose.bones.matrix` + `matrix_world`，round 4）；
+- `pose_hash`（复用 `pose_hash.py`，全部 armature 的 `pose.bones.matrix` + `matrix_world`，round 4）；
 - `blender_version / engine / resolution / seed / frame / film_transparent`；
 - `cams`：front/side/back 三台相机的 `matrix_world`（round 6）。
 
@@ -1206,7 +1206,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.33 reports/shots 拆分执行（2026-12-08）
 
-- `split/split_shots_tree.py`：按边界 dry-run → 硬链接复制 → `_count`/`samefile` 校验 → `--delete` 删旧；
+- `split_shots_tree.py`：按边界 dry-run → 硬链接复制 → `_count`/`samefile` 校验 → `--delete` 删旧；
   不移动、不复制 `asset_pending_left`。
 - 本次复制 **127 个**目录：`fixtures/shots 89`、`analysis 16`、`legacy 22`；
   `--verify` 文件数与硬链接校验 **0 mismatch**，再删旧 127。

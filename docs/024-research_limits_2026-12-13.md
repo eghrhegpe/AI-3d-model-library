@@ -23,13 +23,13 @@
 |---|------|---------|---------|---------|------|
 | L1 | 判据无负控 = 绿得没有证据 | 负控覆盖率 = 有负控规则 / 规则总数 | 覆盖率不得低于基线；新增无尺规则即红 | **17/46 = 36.96%**；29 条无尺（其中 12 条理由写「待补」） | Gate B ✓ |
 | L2 | 阈值散落只在 9 个登记口径内可见 | 字面量散落处数（逐阈值 + 合计） | 判据失败即红；字面量总数只减不增 | 9 条阈值，字面量 **0** 处（4 CLEAN / 5 CONST_ONLY） | Gate C ✓ |
-| L3 | 绿依赖作者本机 | 三类静态差异：未声明第三方 / 测试裸名 import / 依赖未入库文件 | 任一非空即红；裸名与豁免条数棘轮 | 三项均为 **0**；CI run `49069801823` 实跑 433 文件 **FAIL=0 ERROR=0**（6m08s） | Gate A ✓ |
+| L3 | 绿依赖作者本机 | 三类静态差异：未声明第三方 / 测试裸名 import / 依赖未入库文件 | 任一非空即红；裸名与豁免条数棘轮 | 三项均为 **0**（12-13 收敛后） | Gate A ✓ |
 | L4 | 干净检出仍有 ENV 漂移 | testrun 的 ENV/SKIP 数，CI 与本机对比 | 两侧 ENV 集合差异逐件归因 | CI `ENV=13` vs 本机 `ENV=7`（差 6 件未归因） | 未建闸 |
 | L5 | 判据输入是夹具，不是真资产 | 覆盖真资产的判据条数 / 判据总数 | 逐条标注「夹具 / 真树 / 需要资产字节」 | viewer 契约 24 项全夹具；golden 120 张**无一张带发饰**（已由 test_head_hair_shape 补一维） | 部分 |
 | L6 | 柔性部件绑定仍靠人写 spring spec | 自动生成 spec 的部件类型数 / 需要手写的部件类型数 | 逐部件类型盘点 | 裙 / 发 / 挂件全部手写 JSON（hello-3dneko 同样边界） | 未测 |
 | L7 | 权重判据「搬了但没标定」 | 已外置条数 / 需按角色标定的条数 | criteria/*.json 每条是否有 why + 标定 profile | **已搬**：`criteria/skirt_gt.json` 4 条（吃腿率≤0.05 / 覆盖率≥0.9 / 腿吃裙≤0.2 / IoU≥0.75）；`claim_skirts.json` 2 套 profile（默认/标定）；只标定过 1 个角色 | 部分 |
 | L8 | 跨轮 delta 有字段但无验收线 | `dojo grade --baseline` 的 Δ 是否进判词 | scorecard 必须含 delta 且超阈值即红 | **已实现**：`dojo.py --baseline` 输出 Δ 读数（第 341 行）；但 Δ 只打印，不参与 pass/fail | 部分 |
-| L9 | skip 已分四类但没进闸 | obsolete / unclassified / 无期限 temporary 的件数；伪 skip（`print skip` + `return`）件数 | 上述三类计数只减不增 | **已实现** `skip_audit.py`（environmental / temporary / obsolete / unclassified + `# skip-until:` 期限 + 伪 skip 检出）；但**未接 CI、无棘轮**，跑不跑靠人 | 部分 |
+| L9 | SKIP 有理由但无棘轮 | 无理由 SKIP 件数 | 无理由 SKIP 只减不增 | 理由完整率 **100%**（testrun 每条 SKIP 都带 why：needs bpy / budget / 测试自 skip）；但无计数闸，新增裸 SKIP 不会被拦 | 未建 |
 
 ## 2. 三条闸的口径（已落地）
 
@@ -63,25 +63,12 @@
 - 基线只减不增；放宽必须 `--write` 并在此账留一行理由。
 - 读数必须带单位与量级（s / 处 / 条 / %），不接受「基本干净」。
 
-## 4.5 12-13 收口：CI 从 7 红到 0
-
-首个把三闸接进 CI 的 run 报了 7 个 ModuleNotFound（`mesh_tint` / `mesh_topo` / `rig_health` / `shell_bbox_match` / `rtree` / …）。逐条定位后全是**同一个病**：族迁移的修复被旧快照回退，而本机因 cwd/PYTHONPATH 侥幸能过。
-
-- 4 件测试退回裸 import（`from mesh_tint import`）→ 恢复包路径，本机 4/4 rc=0
-- 8 件根脚本同样退回裸 import（`batch_link_probe` / `hilite_render` / `paint_by_bone` / `preview_parts` / `sleeve_isolate` / `show_island` / `rename_apply` / `multipart_audit`）
-- `hits_audit._ALLOW_HIT_FILE` 丢了 `shot_root.py`（12-13 改名：根 `shot.py` 与包同名互遮）
-- `requirements-ci.txt` 丢了 `rtree`（`test_proximity` 唯一 FAIL）
-
-**判据升级**：A2 原来只看「有没有 `sys.path.insert`」，把「插了仓库根、却 import 族件」判成已自举——这正是 CI 假绿的形态。现在解析 insert/append/切片赋值里的路径片段，要求**族目录名或同族某件的 `<件>.py`** 出现；`registry.find_script(...,"x.py").parent` 这类动态写法同族放行。升级后对旧 HEAD 复跑：5 个裸名（与 CI 红项一一对应），对新 HEAD 0。
-
-最终 run `49069801823`：gate 6m08s / bpy-bind 43s / **0 error**（2 warning 是 Node 20 弃用）。
-
 ## 5. 下一步排序（按性价比）
 
 1. **L4 ENV 归因**：把 CI 与本机的 6 件 ENV 差异逐件写进 testrun 报告，判「环境缺件」还是「测试写死了本机路径」——这是当前最贵的一条：ENV 差异会让「干净检出绿」继续打折。
-2. **L9 skip_audit 进闸**：把四分类接到 CI，冻结 obsolete / unclassified / 伪 skip 件数（工具已写好，缺的是调用点）。
+2. **L9 SKIP 理由闸**：无理由 SKIP 计数冻结，新增即红（理由现在 100% 有，缺的是闸）。
 3. **L1 补负控**：29 条里挑「理由=待补」的 12 条，每周补 3 条。
 4. **L8 让 Δ 进判词**：`dojo --baseline` 的 Δ 目前只打印；加每指标 Δ 上限，超限即红。
 5. **L7 逐角色标定**：`claim_skirts.json` 只有 2 套 profile、只标定 1 个角色；按资产扩 profile 并用 `skirt_gt` 的 score 回归。
 
-> 12-13 复核记录：L7「权重判据散在函数字面量」与 L8「dojo 无 --baseline」在写本账时已不成立（前者已外置到 `criteria/skirt_gt.json`，后者 `dojo.py:341` 已输出 Δ）；L9「无 skip 审计」同样已不成立（`skip_audit.py` 已把 skip 分四类并抓伪 skip）。本账据此改为「搬了但没标定 / 有 Δ 但没进判词 / 分了类但没进闸」——三处都是**工具存在、调用点缺失**，这正是 L1 那条「闸不跑等于没有」的第三次复现。
+> 12-13 复核记录：L7「权重判据散在函数字面量」与 L8「dojo 无 --baseline」在写本账时已不成立（前者已外置到 `criteria/skirt_gt.json`，后者 `dojo.py:341` 已输出 Δ）。本账据此改为「搬了但没标定 / 有字段但没进判词」。

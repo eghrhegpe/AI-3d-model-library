@@ -157,7 +157,7 @@ un.py budget . --tier pc`。
   四档 `--tier quest|vrchat-pc|mobile|pc`，面/骨比直接印分带。退出码 1 = 有资产超标，含义是"别直接进绑定"，不是"资产坏"。
 - **刻意不做成第五道闸门**：`deliver` 的四条判据回答"出去的东西坏没坏"，预算回答"进来的东西该不该绑"，两件事。
   混在一起会让一个正确绑好的高模展示件被误判 BLOCKED。
-- **原料已有、只差阈值**：每骨支配顶点的空间跨度 → `bone/bone_extent.py` + `misbind_audit.py`；部件壳数 → `component_audit.py`。这两项要进 `budget` 得再定阈值，样本不够，先不写。
+- **原料已有、只差阈值**：每骨支配顶点的空间跨度 → `bone_extent.py` + `misbind_audit.py`；部件壳数 → `component_audit.py`。这两项要进 `budget` 得再定阈值，样本不够，先不写。
 
 ## 八、按成本排的行动顺序
 
@@ -175,7 +175,7 @@ un.py budget . --tier pc`。
 |---|---|---|
 | **查破面 / 数四边面** | **OBJ** | GLB 的 glTF 容器只存三角形，四边面在 GLB 里永远是被三角化后的结果；OBJ 保留原面数（实测四边面版 OBJ：9,236 四边 / 3,625 三角 / 5 五边，GLB 同模型只剩 22,091 三角）。Blender 原生导入，`blender -b` 拓扑体检（连通分量、非流形边、x 直方图）一律以 OBJ 或 `.blend` 为准。 |
 | **素模/贴图交换**（喂 Tripo/生图管线/重拓扑/拆件） | **OBJ** | 默认格式（2026-11-28 扩）。贴图外挂 MTL+PNG，旧颜色不藏进二进制，剥/换贴图干净；带骨架 GLB 喂贴图工具有「产出丢蒙皮」风险（`404-fangnai_texture_trials_2026-11-28.md` §3 风险项），OBJ 无蒙皮可丢、贴图产出与骨架天然解耦；四边面保留，过重拓扑/拆件工具不丢信息。贴完把贴图贴回主 `.blend` 重导 GLB 进验收。代价见下方「边界」。 |
-| **量形变 / 交付验收** | **GLB** | 唯一口径。`.blend` 视口 ≠ 引擎结果（修改器栈、`parent_type` 双重形变都只在 GLB 里暴露），`glb/glb_probe.py` 只认 GLB；交付数字必须出 `blender -b --python _rigcheck\glb/glb_probe.py -- --glb x.glb --poses`。 |
+| **量形变 / 交付验收** | **GLB** | 唯一口径。`.blend` 视口 ≠ 引擎结果（修改器栈、`parent_type` 双重形变都只在 GLB 里暴露），`glb_probe.py` 只认 GLB；交付数字必须出 `blender -b --python _rigcheck\glb_probe.py -- --glb x.glb --poses`。 |
 | **进 Unity / Unreal** | FBX | 仅当目标引擎要求 FBX 时才转；Blender→FBX 有轴向与单位坑，转完必须重跑一次 GLB 口径探针复核。 |
 | **AR / 打印 / 其他** | USDZ / STL / 3MF | 与本项目验收无关，不作为任何检查的输入。 |
 
@@ -188,7 +188,7 @@ un.py budget . --tier pc`。
   「产出丢蒙皮」风险，OBJ 无蒙皮可丢，贴图产出与骨架天然解耦；四边面保留过重拓扑/拆件不丢信息。
   流程固定为：导 OBJ → 外部工具产贴图 → 贴图贴回主 `.blend` → 重导 GLB 走 `deliver` 验收。
 - **`.work/` 试验中间件尽量 OBJ**（拓扑/贴图/拆件类交换）：中间产物默认导 OBJ 而不是 GLB。
-  **形变/动作验收探针例外**——`glb/glb_probe.py`/`glb/glb_gate.py`/`deliver` 只认 GLB
+  **形变/动作验收探针例外**——`glb_probe.py`/`glb_gate.py`/`deliver` 只认 GLB
   （OBJ 装不下骨架/权重/形态键/动画），别拿 OBJ 喂形变探针。
 - **OBJ 的四个代价，选型时心里有数**：
   单 UV 层（Blender 只导 active UV layer，多 UV 集玩法会丢）；
@@ -212,7 +212,7 @@ un.py budget . --tier pc`。
      `run.py` 外的 `vrm_inject.py` 注入器 + 莲样板实测（`docs/728`）；
    - Unity Humanoid / UE IK Retargeter：引擎侧配 Avatar/Profile，骨名可不动但要有连续链；
    - MMD：センター/上半身2/腕捩… 命名表重写（**注意 §一 的 MMD 坑：上半身≠chest**）。
-   验收口径现成：映射完重导 GLB 重跑 `glb/glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
+   验收口径现成：映射完重导 GLB 重跑 `glb_probe.py --poses`，数字应与映射前一致（改名不改权重）。
 2. **表情形态键（morph targets）**：全树 `morph_targets=0`。VRM 基础集 7 个（happy/angry/sad/relaxed/surprised/aa/ih…）
    + blink 系。卡通头走**贴图表情**也行（VRM 支持 texture 型表情），但要显式做，不是默认存在。
    与 face 骨链无关——`500-koharu_rigify_delivery_2026-11-28.md` §四已证 face 骨链在无五官几何的头上是纯噪声。
@@ -380,7 +380,7 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 附加链（发/壳/裙）不进任何档，只登记。**写法已定（2026-12-09，ADR-009 §二十.59）**：`语义_链号.段号.侧`，侧在末尾，与 Rigify 原生 `DEF-f_index.01.L` 同序——
 `DEF-hair_long_01.01.L`（发链 #1 第 1 段左）、`DEF-shell_01.01`（壳 #1 第 1 段）、`DEF-skirt`（单根）。
 旧写法 `DEF-hair_long_L_01_01` / `DEF-shell01_01` 由 `bone_census.parse_attached` 标 `legacy`，只统计不判红；存量 8 根，改真件需单独过一遍（副本实测：改骨名会自动同步顶点组，同姿势形变 sha1 逐位相同）。
-工具：`_rigcheck/bone/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
+工具：`_rigcheck/bone_census.py`（`audit(骨名列表)` → 档位/缺核/手指数/面数/附加链）。
 
 ## 12. 骨架来源纪律（2026-12-08，独角兽事故后定；同日修正一次）
 
@@ -388,7 +388,7 @@ v2 加一层权威：**`参考图/` 槽位目录里按固定文件名归槽，�
 
 - **禁止不可复现的骨进入 rig。** 导入网格只取 MESH；随网格带进来、且 metarig 生成不出的 ARMATURE 一律删除并记 `foreign_bone_dropped`。外部关节坐标只走 `joints.json` 数值，不走骨对象。
 - **权重只允许写在 `use_deform=True` 的骨上。** 这是红线：`head`/`neck` 是 Rigify 控骨（parent `MCH-ROT-head/neck`），合法存在，但**不能在它们身上写权重**——写在上面就是死组，顶点不会跟任何骨。
-- **绑定期强制过闸**：`_rigcheck/rig/rig_audit.py`。`FAIL_DEAD_GROUP`（权重落在非形变骨）是必拦项。
+- **绑定期强制过闸**：`_rigcheck/rig_audit.py`。`FAIL_DEAD_GROUP`（权重落在非形变骨）是必拦项。
 - 事故证据（`stageB_a2.blend`，2026-12-08）：`head` 组出现在 `Body` / `Body_hair` / `HeadShell` 三件网格上；`Body_hair` 有 1,551 个顶点挂在该组。后果：头转只带三分之一，其余挂在手臂/胸骨上。审计判词 `FAIL_DEAD_GROUP`。
 - 同日修正：首版把 `head`/`neck` 误判为「Tripo/ARP 外来骨」——从 stageA 重新 generate 后两者同样出现（parent `MCH-ROT-head/neck`），证明是 Rigify 原生产物。判据因此从「骨名回溯 metarig」改为「能否重新生成复现」。
 
