@@ -7,6 +7,32 @@
 **这里保存的不只是模型，还有可复用的制作经验**：成功路线、失败试验、判据与工具都沉淀在项目文档中。
 项目灵感来自AI对抗赛，各语言模型能否在视觉能力有限的情况下，纯靠算法，协作跑通3D绑定全流程呢,待本仓库慢慢开发。
 
+## 30 秒试一下：拿一个坏模型跑体检
+
+不需要资产库、不需要 Blender，一个文件就能出结论。
+
+```bash
+pip install -e _rigcheck                        # 装出 rigcheck 命令（也可直接 python3 _rigcheck/run.py）
+python3 _rigcheck/fixtures/demo/make_demo_glb.py   # 生成 270 KB 样例（已入库，跳过也行）
+rigcheck quickcheck _rigcheck/fixtures/demo/demo_bad_rig.glb --target quest
+```
+
+样例是按「外部用户最常撞上的三种病」造的：权重和 0.5、8 个顶点权重全零、7,938 面超 quest 档。输出：
+
+```
+结论        FAIL
+面数        7,938 / 7,500  超 438：引擎压力上升…
+骨骼        2 / 75
+结构        FAIL
+  [FAIL] UNWEIGHTED_VERTS  有顶点完全没被骨骼影响
+        → 这些点会钉在原地：在 Blender 里逐个查权重
+  [FAIL] WEIGHT_SUM  顶点权重和不是 1
+        → 导出前归一化权重（Normalize All），否则形变会缩
+跳过        形变探针｜截图回归｜动作可用性（需 Blender）
+```
+
+三件事值得注意：**每条判词都带一句「会出什么事」和「下一步做什么」**；**跑不了的检查明写「跳过」，不会被当成通过**；退出码 `0/1/2` 分别表示「过 / 没过 / 没跑成」，可直接接 CI（`--strict` 把 WARN 也算失败）。机器可读报告落在 `./.quickcheck/quickcheck.json`。
+
 ## 三分钟跑通
 
 不需要装 Blender，三条命令就能看到这个仓在管什么：
