@@ -2563,3 +2563,20 @@ T._TREES.clear()                          ; T.except_pass(d)  # 2
 **处置**：`toollint_rules.py` 当时是并发会话的未提交半成品（`M`，10:07），不在别人的工作区上动刀。修法写在这里：`key = (str(p), p.stat().st_mtime_ns, p.stat().st_size)`，或在测试里显式 `T._TREES.clear()`（后者只治测试，不治根）。
 
 **当前 selftest 读数**：232 ✓ / 2 ✗，两条红均来自此项。
+
+---
+
+### 三十一.25 `_TREES` stale + `_tree_of` 返回 None：一并修掉（2026-12-13）
+
+上节记的两条红（`test_except_pass` / `test_json_inline_dump`）与另两条（`test_rules_hostile_input` / `test_probe_catalog`）同源，在 `toollint_rules`：
+
+| 缺陷 | 现象 | 修法 |
+|---|---|---|
+| `_TREES` 只按路径做 key | 同进程"先扫→改文件→再扫"拿回旧 AST，`new` 恒 0 | `key=(path, st_mtime_ns, st_size)` |
+| `_tree_of` 语法错返回 `None` | 14 个调用点只有 10 个 `except SyntaxError`，4 个直接 `tree.body` → `AttributeError`，8 条规则一起崩 | 14 处统一 `if tree is None: continue` |
+
+第二条的严重性：`_tree_of` 的 docstring 说"与 `fastast.parse` 一致（记 None）"，但调用点按"抛 `SyntaxError`"写的——**契约两边不一致，谁也没发现**，直到垃圾树用例把 8 条规则一次性打崩。真仓无语法错文件，`continue` 分支 0 命中，无回归。
+
+复验：4 个文件全绿（`test_except_pass` / `test_json_inline_dump` / `test_rules_hostile_input` 3/3 / `test_probe_catalog` 7/7）；`test_def_drift`、`test_tool_registry` 不受影响。
+
+提交：`2af97f6`。
