@@ -2498,3 +2498,32 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 **遗留（需拍板）**：单次 `run` 仍 ~50s（610 项检查 × 全树读文件），`test_regression` 361 case 单跑 >900s，仍撞 selftest 600s。下一步只能**逐检查打点**（`RIGCHECK_PROFILE=1` 在 `run` 里每项前后计时）再决定：哪些能并、哪些能缓存、哪些该拆出 selftest 单独定时跑。
 
 提交：`d407af7`。
+
+---
+
+### 三十一.23 `RIGCHECK_PROFILE=1` 落地：50s 到底花在哪（2026-12-13）
+
+上节说"下一步只能逐检查打点"，本节兑现。做法：`run()` 首行按环境变量给**所有** `check_*` 包一层计时（运行时，不逐处改写——15 个点手改容易漏，新增的还自动覆盖）；末尾在总判词**之前**打账单（guard 只读末行做摘要，别被带偏）。默认关，零开销（一个 `getenv`），实测关闭时输出 0 行。
+
+**账单**（本机，`RIGCHECK_PROFILE=1 python3 _rigcheck/toollint.py .`）：
+
+| 项 | 秒 | 备注 |
+|---|---|---|
+| `check_three_cache_freshness` | 5.25 | 12 个资产 × `vs._partmap` 0.4s/个；覆盖它要动 viewer 服务（生产进程），暂不动 |
+| `check_readout_abs_paths` | 4.92 | 走 `_json_files` 全树（`reports/` 上万 json） |
+| `check_shim_copies` | 4.52 | |
+| `check_blender_dep` | 4.44 | |
+| `check_family_health` | 3.85 | |
+| `check_blender_bypass` | 3.28 | |
+| `check_docs_work_refs` | 3.13 | |
+| `check_tools_registry` | 2.59 | 已从 7.6s 降到这（family_dirs/script_file 缓存） |
+| 合计 | **43.3s / 30 项** | 其余时间在 run 的非 check 逻辑 |
+
+**结论与分界**：单项最高 5.25s，**没有单点是 50s 的元凶**——是 30 项 × 平均 1.4s 的加总。继续抠单项是线性收益（抠到 0 也只有 ~43s），且每项都绑着判据语义，风险不低。
+
+真正的杠杆在**结构**：`test_regression.py` 361 个 case 串行单跑，摊下来每 case 2.5s。要进 600s 只有两条路，都需要拍板：
+
+1. **拆分**：按 `Test*` 类切成 3–4 个文件（如 `test_regression_cli.py` / `_docs.py` / `_ledger.py`），selftest 并行跑；改动大但一劳永逸。
+2. **拆出** selftest：把 `test_regression` 从 `run.py selftest` 移出，交 CI 定时跑（本地门禁只跑快集）。
+
+提交：`3e16a85`。
