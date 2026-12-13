@@ -2624,3 +2624,53 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 新增 `tests/test_cwd_independent.py`：扫 `tests/*.py` 的相对字面量，带两条**自证用例**（造坏例必被抓 / noqa 必放行）——防止判据自己是空转。上线即抓到 1 处，说明它不是空跑。
 
 提交：`65368ab`（判据 + 死测试）、`fb1e7fc`（5 处缓存）。
+
+---
+
+### 三十一.28 P0 缓存契约 + P1 测试生命周期（2026-12-13）
+
+#### P0：`_BPY_CACHE` / `_BPY_TOP_CACHE` 漏掉了
+
+用户核对 GitHub master 时点出：上一轮清点的 5 处缓存清单里**没有** `toollint._BPY_CACHE` 与 `_BPY_TOP_CACHE`。核实无误——两处都是纯路径 key，且**读不到时写 False 负缓存**（文件后来出现也永远 False）。
+
+修：新增 `_file_sig(path) = (路径, st_mtime_ns, st_size)`，`None` 表示拿不到 stat、**不许缓存**；两处读失败一律 `return False` 不落缓存；写回前判 `key is not None`。
+
+新增 `tests/test_file_cache_contract.py`（7 例）覆盖每一类缓存：
+
+| 缓存 | 用例 |
+|---|---|
+| `_BPY_CACHE` | missing→created（治负缓存）/ 内容变必失效 |
+| `_BPY_TOP_CACHE` | 函数内延迟 import 不算顶层 / 顶层变了要刷新 |
+| 负缓存条目 | 读不到的文件不得进 `_BPY_CACHE` |
+| `_TREES` | 先扫、改、再扫 |
+| `limits.crit` / `repair_router.table` | 改判据/路由表必重载 |
+
+**反证**：把 `_file_sig` 退回 `(路径,)` → 本用例 2 红；恢复 7/7 OK。
+
+#### P1：skip 不是通过，永久 skip 是债
+
+`skip_audit.py` 把 51 处 skip 归四类：
+
+| 类 | 数量 | 处置 |
+|---|---|---|
+| environmental | 19 | 放行（无 bpy/Node/Pillow/trimesh/单仓 checkout/数据形态缺字段） |
+| temporary | 30 | 必须 `# skip-until: YYYY-MM-DD`；无期限 ERROR、超期 WARNING |
+| obsolete | 2 | ERROR（已清/已迁走/永久消失 → 删/迁/重写） |
+| 伪 skip（print+return） | 0 | 原 1 处（`test_vrm_humanoid`）已改 `skipTest` |
+
+**不只看次数**：temporary 反复出现 ≠ obsolete；是否死亡要看依赖还在不在、业务契约还有没有。判据只把"声称缺件 + 期限"摆出来，删除决定留给人——这一条明确写在模块 docstring 里。
+
+**基线冻结**：存量 28 条进 `baselines/skip_audit_baseline.json`，只拦新增（同 `scripts_root_baseline` 先例）。
+
+**验收 11 例**，含两条防绕过：
+
+- `test_rewording_does_not_clear_alert`：把"交付件不在盘"改成"交付件暂时不在盘"→ 仍报（基线 key 含原因文本，改说法洗不掉债）；
+- `test_baseline_suppresses_existing_only`：同一文件多塞一条同文案 → 只报新增那条。
+
+**反证**：删掉 `classify` 的 obsolete 分支 → 2 红；恢复 11/11 OK。
+
+#### 关于 P2（并行化）
+
+按用户意见暂缓。依据不变：43.3s 是 30 项 × 平均 1.4s 的加总，单项最高 5.25s；先做共享上下文（AST / 全树遍历 / bpy 探测 / registry）与依赖图，再谈线程池，且串行与并行结果必须逐项一致（rc / 警告 / 拒跑状态）。`RIGCHECK_PROFILE=1` 账单保留。
+
+提交：`40f9468`（P0）、`3c1269f`（P1）。
