@@ -3567,7 +3567,7 @@ for name in [...]:
 
 几何算法本身可用，**唯一缺口是入口三处名字写死**。
 
-**改动**：新增 `skirt/name_override.py`（按显式名字重建 `SKIRT_OBJS/LEG_OBJS/LEGNAMES/GRP/CAND`，不改 lib 内部）；`skirt_depth_frames.py` 接 `--objs/--legs/--legbones` 并加 `THRESH=`。实测 miko：传真名 rc=0 / 60 帧 `DEP 4.473 12` / 出 json；不传 rc=2 / `NO_MEASURE`。`tests/test_skirt_depth_frames_override.py` 2 例（13.6s）。
+**改动**：新增 `_rigcheck/skirt/skirt_name_override.py`（按显式名字重建 `SKIRT_OBJS/LEG_OBJS/LEGNAMES/GRP/CAND`，不改 lib 内部；原 `name_override.py`，已补族前缀）；`_rigcheck/skirt/skirt_depth_frames.py` 接 `--objs/--legs/--legbones` 并加 `THRESH=`。实测 miko：传真名 rc=0 / 60 帧 `DEP 4.473 12` / 出 json；不传 rc=2 / `NO_MEASURE`。`_rigcheck/tests/test_skirt_depth_frames_override.py` 2 例（13.6s）。
 
 **对 §31.41 的修正**：约束 2 有了第一个落点——`name_override` 证明「显式名字 → 候选集重建」可跑；但语义角色表（`thigh_L → DEF-thigh.L`、`skirt_chain → SKIRT-*`、`skirt_mesh → cloth_long`）仍是手工传参，没进清单。
 
@@ -3591,6 +3591,6 @@ miko 的三件 `card1_chain_skirt` / `card1_chain_v2_skirt` / `card1_chain_mb_sk
 
 **口径提醒**：23.52mm 是 miko 件、左大腿单侧 45°、`THRESH=1.0mm` 下的读数；与表里鞍马小春的 6.73mm / 19 点不同资产不同口径，**不可横比**。
 
-**并发教训**：并发会话的批量改名把 `name_override` 替换成 `skirt_name_override` 时，`skirt_depth_frames.py` 里已经带 `skirt_` 的引用被二次替换成 `skirt_skirt_name_override`（模块不存在）——`tests/test_skirt_depth_frames_override.py` 会因此变红。这类批量补前缀要先做幂等判断，已在 `0a55dbb` 修正。
+**并发教训**：并发会话的批量改名把 `name_override` 替换成 `skirt_name_override` 时，`skirt/skirt_depth_frames.py` 里已经带 `skirt_` 的引用被二次替换成 `skirt_skirt_name_override`（模块不存在）——`tests/test_skirt_depth_frames_override.py` 会因此变红。这类批量补前缀要先做幂等判断，已在 `0a55dbb` 修正。
 
 提交：`e0a3929`。
