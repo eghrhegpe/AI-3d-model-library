@@ -2470,3 +2470,31 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 **附带教训（并发仓）**：`git commit` 连续 `fatal: unable to read 9fa0d46…`，`git fsck` 却不报 missing——是并发会话 index 里存着一个已丢失 blob，`--amend` 要读完整 index 被它卡住。解法：备份 `cp .git/index /tmp/idx.bak` → `rm .git/index && git reset --mixed HEAD` 重建（工作区不动）→ add 目标文件 → amend。**先备份再动 index**，否则并发会话的 staged 一起没。
 
 提交：`56ee80d`（并覆盖了一次误提交的 `test`，未 push，历史干净）。
+
+---
+
+### 三十一.22 性能债：`toollint.run` 90s → 50s，`test_regression` 撞 600s 上限（2026-12-13）
+
+**表象**：`run.py selftest` 里 `test_regression.py rc=124 超时 >600s`。单跑计时 >900s，不是并发假红。
+
+**追法（三步，每步都留读数）**：
+
+1. **栈采样**（`signal.ITIMER_REAL` + `traceback.extract_stack`，1.5s 一次）：20 次采样里 10 次在 `toollint.scan_stats`。
+2. **单点计时**：`scan_stats('.')` = **21.9s**。原因 `rglob("*.py")` 走全树——`.git` 的 18 万对象、`reports/` 上万 json 全 stat 一遍才按 parts 过滤。
+3. **改 `os.walk` 剪 `.git`/`__pycache__`/`node_modules`** → **0.64s（34×）**，计数一字不差（541 / 1503 / 962）。
+
+第二轮采样又抓到两处：
+
+| 热点 | 机理 | 修法 |
+|---|---|---|
+| `registry.family_dirs` | 648 条台账每条问一次，每次 iterdir+逐目录 glob | 进程内缓存 + `invalidate()` |
+| `registry.script_file` | 每条 ×20 个族目录各一次 `exists()` | `family_stems()` 缓存 stem 集合，纯内存查 |
+| `toollint._walk` 默认 skip 空 | `_json_files` 把 `.git` 全 stat | 默认剪 `.git`/`__pycache__`/`node_modules` |
+
+**踩坑**：`family_dirs` 第一版用「子目录 mtime」做缓存 key——结果 **648×20 次 stat 成了新热点**，137s 只降到 105s。改成纯路径 key 才有效（一个进程内族目录集合不会变，需要时 `invalidate()`）。
+
+**读数**：`TestToollintRefusal` 4 case **137s → 100s**；单次 `toollint.run` **90s+ → ~50s**。
+
+**遗留（需拍板）**：单次 `run` 仍 ~50s（610 项检查 × 全树读文件），`test_regression` 361 case 单跑 >900s，仍撞 selftest 600s。下一步只能**逐检查打点**（`RIGCHECK_PROFILE=1` 在 `run` 里每项前后计时）再决定：哪些能并、哪些能缓存、哪些该拆出 selftest 单独定时跑。
+
+提交：`d407af7`。
