@@ -3574,3 +3574,23 @@ for name in [...]:
 **仍未闭环**：#10 原网格对照（有无锥化）要同一件跑三组；本轮只验了 REST 与单侧 45°，没跑逐帧回归曲线。
 
 提交：`5eed538`。
+
+### §31.44 姿态驱动逐帧曲线：miko 三版同口径对照，两版同源
+
+miko 的三件 `card1_chain_skirt` / `card1_chain_v2_skirt` / `card1_chain_mb_skirt` 拓扑完全一致（11 对象、同顶点数、`RIG-geo` 52 骨、25 根 SKIRT）。没有 action，改用 `skirt/skirt_pose_frames.py` 由脚本驱动左大腿 `DEF-thigh.L` 按 `(1:0°, 12:0°, 34:45°, 52:45°, 60:0°)` 摆动，逐帧算穿深。
+
+| 版本 | 峰值 | 峰值帧 | 曲线 json md5 |
+|---|---|---|---|
+| `card1_chain_skirt` | 23.52mm | f26 | `3a3c7e0a1357` |
+| `card1_chain_v2_skirt` | 23.52mm | f26 | `3a3c7e0a1357` |
+| `card1_chain_mb_skirt` | 23.52mm | f26 | `a171f15fb118` |
+
+**`_skirt` 与 `_v2_skirt` 是同源数据**：`cloth_long` 顶点坐标哈希 `04a51edaf1b4`、顶点权重哈希 `8e5fcbfee539`、`leg_L` 哈希 `64d873ff2488` 三者全同，曲线 json 也逐位相同。两个文件名代表的两版**在 cloth_long 上根本没产生不同的解**。
+
+这比“读数逐位相同”的证据更硬（直接比顶点坐标和权重，不比汇总读数），给表里「历史否决复核」的疑问（加密 / A2 / 平滑三项几何量逐位相同）补了同型证据：很可能也是没产生不同解，而不是“强修复吸收到同一解”。
+
+**口径提醒**：23.52mm 是 miko 件、左大腿单侧 45°、`THRESH=1.0mm` 下的读数；与表里鞍马小春的 6.73mm / 19 点不同资产不同口径，**不可横比**。
+
+**并发教训**：并发会话的批量改名把 `name_override` 替换成 `skirt_name_override` 时，`skirt_depth_frames.py` 里已经带 `skirt_` 的引用被二次替换成 `skirt_skirt_name_override`（模块不存在）——`tests/test_skirt_depth_frames_override.py` 会因此变红。这类批量补前缀要先做幂等判断，已在 `0a55dbb` 修正。
+
+提交：`e0a3929`。
