@@ -2836,12 +2836,12 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 | 规划项 | 项目现状（证据） |
 |---|---|
-| 拓扑：非流形边 | `mesh_struct.py` / `mesh_view.py`（边界边与非流形边**分开计数**，丛雨实测 5349 / 195） |
+| 拓扑：非流形边 | `mesh/mesh_struct.py` / `mesh/mesh_view.py`（边界边与非流形边**分开计数**，丛雨实测 5349 / 195） |
 | 水密判定 | `core/actiongate.py:42`「水密 = 无边界边 且 无非流形边」；且非流形边分全局/局部两档（比规划细） |
-| 连通组件 | `mesh_topology.py` 并查集、`uv_conncomp_probe.py` |
+| 连通组件 | `mesh/mesh_topology.py` 并查集、`uv/uv_conncomp_probe.py` |
 | 尺寸比例/朝向 | `obj_facing.py`（镜像拟合定左右轴）、`axis_guard.py`、`rigfit` 高度带 |
-| 逐件/碎件 | `part_peek.py`（suspect）、`part_join_audit.py` |
-| UV 质量 | `glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
+| 逐件/碎件 | `part/part_peek.py`（suspect）、`part/part_join_audit.py` |
+| UV 质量 | `glb/glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
 | 多视角截图 | `deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
 | 一条命令出总判定 | `s3gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
 
@@ -2849,7 +2849,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 #### 真缺 3 项
 
-1. **通用 mesh 自交**（triangle-triangle intersection）。仓库只有领域特化版（`hair_cross.py` 头发穿插、`armpit_constraint_probe.py` 腋下），没有「这件网格自己跟自己相交」的通用判据。规划特意提醒 `is_watertight` ≠ 自交，这一条是对的。
+1. **通用 mesh 自交**（triangle-triangle intersection）。仓库只有领域特化版（`hair/hair_cross.py` 头发穿插、`armpit_constraint_probe.py` 腋下），没有「这件网格自己跟自己相交」的通用判据。规划特意提醒 `is_watertight` ≠ 自交，这一条是对的。
 2. **按模型类型分规则**。全库没有 `model_type` 概念，人物/动物/产品共用 S3 一套标准。
 3. **缺陷证据页**。有 `reportlib.py` / `vrt_report.py`，但没有「缺陷位置 + 区域截图 + 修复建议」的 HTML 聚合页。
 
