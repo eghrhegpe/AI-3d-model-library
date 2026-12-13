@@ -3540,3 +3540,37 @@ for name in [...]:
 **并发提示**：本轮执行期间 HEAD 被另一会话从 `5e2cc42` 推到 `1b7a9e9`，我的两个夹具文件被其 commit 一并收走；`_rigcheck/skirt/skirt_zero_cross.py` 的 diff 已确认只含本改动。
 
 提交：`5d00484`。
+
+### §31.43 更正 §31.40：本机**有**裙子资产，缺口是名字不是资产
+
+§31.40 写「分件对象 + 裙骨链 + 60 帧动作三者交集 0」。**这个结论是错的**，错在三处方法：
+
+1. 用**字符串**命中代替**对象**存在。`tripo_part_1` 命中 6 个，但 v19/v20 里那是顶点组残留，不是对象；`SKIRT-` 命中 107 个，但字符串可能是骨、也可能是顶点组。
+2. `SKIRT-` 命中 107 个，只看了 `head -8`（barb 5 个 + 莲 v19–24），**剩下 99 个没看**就下了“交集 0”的判断。
+3. 只扫了 `AI-3d-model-library` 下的 `.blend`，没按仓核查：`rigcheck-assets`（`.gitignore` 写着 `*.blend`，资产是 `.obj` 生成源，4 角色多套服装）、`rigcheck-binding`（4 个 blend，`Metarig` 67 骨 / `Rig` 410 骨，**0 根 SKIRT 骨**）、`bind-studio`（2 个，`DEF_Rig` 79 骨，0 根裙骨）。
+
+**实际存在**：`.work/tripo_h35_miko_2026-12-08/` 下 101 个 blend 含 `SKIRT-`。`card1_chain_skirt.blend`：
+
+- `RIG-geo` 52 骨，其中 **`SKIRT-ROOT` + 24 根 `SKIRT-i-j`**
+- 对象是语义化分件：`cloth_long`(15591v) / `cloth_top`(10724v)、`leg_L`(1291v) / `leg_R`(534v)、`arm_*` / `hand_*` / `head` / `foot_*`
+- 腿骨 `DEF-thigh.L` / `DEF-shin.L` / `DEF-thigh.R` / `DEF-shin.R`
+- 无 action（求解期姿态由脚本驱动，`skirt_pen_fix_lib` 里 `if False: arm.animation_data_clear()` 就是那个约定）
+
+**默认跑**：`NO_MEASURE reason=no_candidate_verts arm=RIG-geo n_bones=52 n_skirts=0`，rc=2——对象名不是 `tripo_part_7/4`，`SKIRT_OBJS` 为空。
+
+**换真名后能测**（`name_override.apply` 重建 GRP/CAND）：`cloth_long` 有 15590 顶点带裙骨权重、`cloth_top` 为 **0**（它是上衣不是裙），CAND `[15587, 0]`。
+
+| 姿态 | max | >1mm 点数 |
+|---|---|---|
+| REST | **4.47mm** | **12** |
+| 左大腿抬 45° | **19.47mm** | **114** |
+
+几何算法本身可用，**唯一缺口是入口三处名字写死**。
+
+**改动**：新增 `skirt/name_override.py`（按显式名字重建 `SKIRT_OBJS/LEG_OBJS/LEGNAMES/GRP/CAND`，不改 lib 内部）；`skirt_depth_frames.py` 接 `--objs/--legs/--legbones` 并加 `THRESH=`。实测 miko：传真名 rc=0 / 60 帧 `DEP 4.473 12` / 出 json；不传 rc=2 / `NO_MEASURE`。`tests/test_skirt_depth_frames_override.py` 2 例（13.6s）。
+
+**对 §31.41 的修正**：约束 2 有了第一个落点——`name_override` 证明「显式名字 → 候选集重建」可跑；但语义角色表（`thigh_L → DEF-thigh.L`、`skirt_chain → SKIRT-*`、`skirt_mesh → cloth_long`）仍是手工传参，没进清单。
+
+**仍未闭环**：#10 原网格对照（有无锥化）要同一件跑三组；本轮只验了 REST 与单侧 45°，没跑逐帧回归曲线。
+
+提交：`5eed538`。
