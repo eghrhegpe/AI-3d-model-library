@@ -2827,3 +2827,38 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 探针只证明**代表性违规能被发现**，不证明判据覆盖所有可能违规。`hit` 只证明判据在叫，不证明它叫得对。46/46 不能读成"46 项判据绝对正确"。
 
 提交：`3468d9e`。
+
+### §三十一.31 外部白模 QA 规划对照：8 项已有、3 项真缺、3 项不该照做
+
+用户给了一份 GPT 的完整规划（存 `docs/2026-12-13-tripo3d-qa-plan-外部规划.md`）。逐项对照现状，结论是**不宜照它新建管线，宜当覆盖率清单**。
+
+#### 它建议的六大类，项目已有 8 项
+
+| 规划项 | 项目现状（证据） |
+|---|---|
+| 拓扑：非流形边 | `mesh_struct.py` / `mesh_view.py`（边界边与非流形边**分开计数**，丛雨实测 5349 / 195） |
+| 水密判定 | `core/actiongate.py:42`「水密 = 无边界边 且 无非流形边」；且非流形边分全局/局部两档（比规划细） |
+| 连通组件 | `mesh_topology.py` 并查集、`uv_conncomp_probe.py` |
+| 尺寸比例/朝向 | `obj_facing.py`（镜像拟合定左右轴）、`axis_guard.py`、`rigfit` 高度带 |
+| 逐件/碎件 | `part_peek.py`（suspect）、`part_join_audit.py` |
+| UV 质量 | `glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
+| 多视角截图 | `deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
+| 一条命令出总判定 | `s3gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
+
+`s3gate` 的设计比规划的 `PASS/WARNING/FAIL` 更细：它把「未焊件」「碎件 suspect」明确判为处理步骤而非缺陷（`PASS_WITH_LIMITS`），且坚持「零新判据、规则引用既有单源」。
+
+#### 真缺 3 项
+
+1. **通用 mesh 自交**（triangle-triangle intersection）。仓库只有领域特化版（`hair_cross.py` 头发穿插、`armpit_constraint_probe.py` 腋下），没有「这件网格自己跟自己相交」的通用判据。规划特意提醒 `is_watertight` ≠ 自交，这一条是对的。
+2. **按模型类型分规则**。全库没有 `model_type` 概念，人物/动物/产品共用 S3 一套标准。
+3. **缺陷证据页**。有 `reportlib.py` / `vrt_report.py`，但没有「缺陷位置 + 区域截图 + 修复建议」的 HTML 聚合页。
+
+#### 不该照做 3 点
+
+1. **不新建 `tripo3d_qa/` 平行管线**。它建议的六层目录（loader/checks/render/reports）在 895 脚本里全部已有对应物，再开一套等于第二事实源。
+2. **不用 trimesh 取代 bpy 主链**。trimesh 适合无 bpy 环境兜底，但项目渲染/权重/骨架全在 Blender 内；主链换库会丢功能。
+3. **不引入「AI 判完」**。`s3gate` 现在的做法是「视觉完整性缺失是人工出口，工具点名提示、不冒充判完」——这比让多模态模型给结论更诚实，也符合本项目对假绿的长期治理。
+
+#### 建议动作
+
+把它当 checklist，把缺的 3 项补进 `s3gate` 的 known_limits 或新增判据，而不是另建系统。第 1 项（通用自交）优先级最高：它是唯一「规划点出、项目完全没有、且能被确定性算法判定」的项。
