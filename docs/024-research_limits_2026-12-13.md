@@ -59,6 +59,16 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - Gate：`test_skip_dirs_single_def`（顶层赋值 >1 即红 + shim 剪枝集不许含 `.work`）
 - Owner：tools ｜ Review：2026-12-20
 
+### L02d 读数门牌（本机绿 ≠ 已入库）
+
+- Claim：账本读数能说清自己读的是哪棵树
+- Limitation：只比 **HEAD 与工作树**两块；`index` 的中间态不参与判定——它本来就会撒谎（本轮实测：`git status` 报 `MM` 而 `git diff HEAD` 为空；甚至把已提交的 `provenance.py` 同时记成 `D`（index 里删）与 `??`（盘上在））。修法只有 `git read-tree HEAD`，没有别的读法能替代
+- Metric：接入 provenance 的账本工具数 / 三态判定（`commit-backed` 才可当已入库）
+- Evidence：**3/3**（`rulebench --check-coverage` / `criteria_audit --check` / `skip_audit`）都打印 `head=<8位> work=<8位>`；探针改一字节后 `CI=1` → rc=2 且明写「这份读数还没进库」，不设 CI → rc=0 只 warn；六态 13 个负控
+- Classification：**MEASURED**（CI 里非 `commit-backed` 即 rc=2，但本地改动放行——本地改动是日常，不该被当犯罪）
+- Gate：`tests/test_provenance.py`（`provenance.py` 让三个账本工具自报门牌）
+- Owner：tools ｜ Review：2026-12-20
+
 ### L03 阈值语义单源
 
 - Claim：同一语义阈值只有一个权威定义，消费者都能追溯
@@ -165,7 +175,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 
 | 状态 | 含义 | 当前条目 |
 |---|---|---|
-| EXECUTED | 实际运行并通过 | L01 / L02 / L02c / L03 / L09 |
+| EXECUTED | 实际运行并通过 | L01 / L02 / L02c / L02d / L03 / L09 |
 | UNPROVEN | 判据在跑，但区分能力未知 | L02b（16 条无尺）/ V01 / V02 |
 | SKIPPED | 因环境/策略未执行 | L10（本机无 bpy） |
 | FAILED | 已证实违反约束 | 0 |
@@ -185,6 +195,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - **判据恒绿（L02c）**：写 shim-copies 负控时测试红 0≠1，追下去是 `SKIP_DIRS` 二次赋值把 `.work` 剪掉了。同一个读数「0」在报表上长得一模一样，只能靠「负控 + 扫描面」两条证据区分。
 - **读数不等于入库（本轮最贵的一课）**：本地 `rulebench --check-coverage` 报 30/46、`skip_audit` 报 OK，CI 却连续三次红在同一边界。查下去**不是判据写错**，是 HEAD 里根本没有那份改动——`tests/test_fast_tier_negative_controls.py` 在提交树里是 untracked，`rulebench.py` 的 5 条 `CONTROLS` 登记、`baselines/rulebench.json` 的 16 条无尺、`rigcheck_tools.py` 的 9 条 `skirt_*` 全部丢失。成因：共享工作树没有写锁，兄弟会话的 `commit-tree` 用的是自己那份陈旧 index，把我 staged 的 blob 换成了旧内容，`git diff --cached` 当时是绿的、`git log` 也有提交，只有 `git show <commit>:<path>` 才看得见。修法：私有 `GIT_INDEX_FILE` 重放 + 提交后逐路径从提交对象反查（5/5 命中）再 push。
 - **「读判词」≠「写判据」（criteria_audit 口径修正）**：`core/quickcheck.py` 的渲染分支 `if over > 0 and b["verdict"] in ("WARN", "BLOCKED")` 被判据账本记成「新增 1 行判据」，gate 因此 exit 1。该行没有任何阈值，只是拿已有结论决定要不要多打一行说明。口径上加 `VERDICT_CMP_RE`：先抠掉 `in ("WARN"…)` / `== "FAIL"` / `!= "WARN"` 这类转发片段再判判词；6 个负控钉两边（显示分支不记、真阈值同句/隔行仍记）。账本 38 行 → **36 行**（`--write` 收紧，含 1 个已消失文件 `verdict_map.py`）。
+- **读数是门牌问题，不是判据问题（L02d）**：把「本机绿」写成判据、而不是靠纪律去提醒。`provenance.py` 只比 HEAD 与工作树（**不读 index**，因 index 会报假 MM，实测把已提交文件记成 `D`+`??`）；CI 里非 `commit-backed` 一律 rc=2，本地只 warn。探针实测：改一字节 → `CI=1` rc=2 / 本地 rc=0。三个账本工具全部接入，五态 EXECUTED 5 → **6**。
 - **CI 首次转绿**：run `49092731995`（`801080f`）gate 无 annotation，此前 `49090483114`（`e40bc80`）与 `49089629138`（`d052ec5`）分别红在「判据新增 1 行」与「skip 无期限」。
 - 写账过程三处自查纠错：L07（权重判据已外置）、L08（`dojo --baseline` 已输出 Δ）、L09（`skip_audit` 已实现）都被我写成「未做」，复核源码后改判为「工具存在、调用点缺失」。这是 L02 原则在文档层的复现。
 
@@ -196,7 +207,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - **共享工作树无写锁**：同一文件被并发写回旧快照后，`git add -A` 会把旧内容当成本次改动提交——本轮实测 3 次（024 被 8351345、f59c718 等「只改 INDEX」的提交整文件退回）。治理方向：分仓库 worktree 隔离，或提交前 `git diff --cached --stat` 核对范围。
 - C 闸的 0 只覆盖 9 条登记口径；未登记阈值的散落完全在视野外。
 - `import_smoke` 只导包不导脚本（脚本顶层有副作用），脚本级由 testrun 覆盖。
-- **「本机绿」不能当证据**：同一份读数可能来自三棵不同的树（工作树 / index / HEAD）。本轮 30/46 在本地连绿三次、在 CI 连红三次，唯一可靠的判定是 `git show <commit>:<path>`。已把这条写进提交纪律：push 前逐路径反查提交对象，不只看 `git log` 有没有那条提交。
+- **「本机绿」不能当证据**：同一份读数可能来自三棵不同的树（工作树 / index / HEAD）。现在由 L02d 自动标门牌，不再靠纪律口头提醒。本轮 30/46 在本地连绿三次、在 CI 连红三次，唯一可靠的判定是 `git show <commit>:<path>`。已把这条写进提交纪律：push 前逐路径反查提交对象，不只看 `git log` 有没有那条提交。
 - `workspace_stability_check` 在共享工作树里两次 rc=2，用 `SKIP_PREPUSH=1` 留痕——**该留痕不因后续 CI 成功而销账**；「CI 通过」「本地 pre-push 曾失败」「push 时跳过检查」三个事实同时成立。
 
 ## 7. 下一轮（按用户给的优先级）
