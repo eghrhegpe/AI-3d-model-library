@@ -63,10 +63,11 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 
 - Claim：账本读数能说清自己读的是哪棵树
 - Limitation：只比 **HEAD 与工作树**两块；`index` 的中间态不参与判定——它本来就会撒谎（本轮实测：`git status` 报 `MM` 而 `git diff HEAD` 为空；甚至把已提交的 `provenance.py` 同时记成 `D`（index 里删）与 `??`（盘上在））。修法只有 `git read-tree HEAD`，没有别的读法能替代
-- Metric：接入 provenance 的账本工具数 / 三态判定（`commit-backed` 才可当已入库）
+- Metric：接入 provenance 的账本工具数 / 三态判定（`commit-backed` 才可当已入库）/ 扫描面成分（tracked : untracked : dirty）
 - Evidence：**3/3**（`rulebench --check-coverage` / `criteria_audit --check` / `skip_audit`）都打印 `head=<8位> work=<8位>`；探针改一字节后 `CI=1` → rc=2 且明写「这份读数还没进库」，不设 CI → rc=0 只 warn；六态 13 个负控
 - Classification：**MEASURED**（CI 里非 `commit-backed` 即 rc=2，但本地改动放行——本地改动是日常，不该被当犯罪）
-- Gate：`tests/test_provenance.py`（`provenance.py` 让三个账本工具自报门牌）
+- Evidence 追加：`toollint` 三个入口（fast / 全量 / tree）同口径打门牌，本仓实测 **tracked 1562 / untracked 8 / dirty 3** —— 本机视野 1570 件里 **11 件未入库**，CI 只有 1562。非 git 树（`tree` 模式指外部仓）返回「无法判定」，不冒充 0
+- Gate：`tests/test_provenance.py` + `tests/test_toollint_provenance.py`（后者 8 例：干净/未跟踪/已改/非 py 不计/非 git 降级/label 两极性/tier 必打印）
 - Owner：tools ｜ Review：2026-12-20
 
 ### L03 阈值语义单源
