@@ -3465,3 +3465,41 @@ self.assertEqual([], SI.validate_finding(good))
 - 普查只在 3 类字段上做了；`COPLANAR_OVERLAP` 的 `plane_dist` 全 0（共面本来就该是 0）是正常，但没设「该不该有分布」的判据，仍是人看。
 
 提交：`4dd61db`。
+
+### §31.40 实测：裙子逐帧穿深在本机跑不起来（单资产定制）
+
+2026-12-13。为回答「本机到底能不能跑裙子尺」，把三条前提逐项验。
+
+**前提是写死的。** `skirt/skirt_pen_fix_lib.py` 顶部：
+
+| 写死的 | 值 | 依赖的是 |
+|---|---|---|
+| 对象名 | `tripo_part_7/4`（裙）、`tripo_part_1/2`（腿） | 鞍马小春私服的 Tripo 分件编号 |
+| 骨名 | `SKIRT-*` 裙骨链、`L_Thigh/L_ThighTwist*` 腿骨 | 该件 refit rig 命名 |
+| 坐标 | `z < 0.56`、`BAND_Z = 0.545` | 该件归一化高度 |
+
+**本机资产（1175 个 `.blend`，全部 zstd 压缩，二进制 grep 无效，须用 zstandard 解压后再搜）**：
+
+- 含 `tripo_part_1` 对象名：6 个。其中 `lian_peak_r3` / `lian_seam_r3_nb` / `lian_walkik` 是完整分件版（241 对象、`walk_cycle` 0–60 帧）；莲 v17/v19/v20 已合并成 `tripo_part_0`。
+- 含 `SKIRT-` 字符串：107 个（莲 v19–v24 的 `DEF_Rig` 骨名、`barb_*` 系列）。
+- 分件对象 + 裙骨链 + 60 帧动作三者同时满足：**0 个**。
+
+**实测读数。** `lian_walkik.blend` 分件齐、动画在（`Lian_Rig` 上 `walk_cycle_v2`），跑 `skirt_depth_frames.py -- lian_probe1`：60 帧无报错，输出 60 行 `DEP f 0.000 0`，json 全 0。
+
+**全 0 不是「零穿深」，是「一个点都没量」。** 三层断点：
+
+1. `CHAIN = [pb for pb in arm.pose.bones if pb.name.startswith("SKIRT-")]`：莲的三个 armature（`Armature` 42 骨 / `Lian_Rig` 501 骨 / `Metarig` 158 骨）里带 `SKIRT` 的 **0 个**，`best` 全 `None`；
+2. `arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")` 取到第一个 `Armature`（42 骨），真绑定是 `Lian_Rig`（501 骨）——**就算有裙骨也会抓错 rig**；
+3. `CAND` 要求 `b and z < 0.56 and w > 0.05`，结果 `CAND = [0, 0]`，而 `GRP` 本身有 1866 / 3577 个元素。
+
+把 `CAND` 换成全索引绕过前两条，仍在 `hip_plane` 炸：`leg_segments()` 找 `L_Thigh` 等五个骨名，莲是 Rigify 的 `ORG-thigh.L` / `thigh_tweak.L.001`，`segs` 为空。
+
+**结论**：`skirt/` 不是裙子通用尺，是「鞍马小春私服 + Tripo refit」这一件的一次性工具。它输出的 0 是「未判」，与 §31.39 的 `EDGE_PIERCE` 同源——**有值，但值的含义被掏空**。表里 `6.73mm / 19 点 / 91.5 / 3.40×` 只能来自资产机那件，本机不可能复现；任何「接进流水线」的动作（待办 #10 穿零门接线）都必须先把这种情形拦成未判，否则流水线会拿 60 行 `0.000` 当绿灯。
+
+**改动**：新增 `skirt/skirt_guard.py:measure_guard(chain_names, cand_counts)`（纯判定，返回 `(ok, reason)`）；`skirt_depth_frames.py` 跑帧前调用，失败打印 `NO_MEASURE reason=... arm=... n_bones=...` 并 `exit 2`、不写 json；`tests/test_skirt_guard.py` 4 例（无链 / 链有但候选 0 / 候选列表空 / 正常）。反证：撤掉 `if not chain_names` 分支后 `measure_guard([], [1])` 返回 `(True, '')`，测试变红。
+
+实测 `lian_walkik` 现在直接报 `NO_MEASURE reason=no_skirt_chain arm=Armature n_bones=42 n_skirts=2`，无 json。
+
+**没做的**：没改 `arm` 选取为「骨数最多」、没把 `z < 0.56` 改成相对分位、没做骨名映射表——三项都会动到 `skirt/` 下 90+ 个共用 `skirt_pen_fix_lib` 的脚本，得单独立项。
+
+提交：`5e2cc42`。
