@@ -216,7 +216,8 @@
 | [`843-measurement_confounders_2026-12-09.md`](../843-measurement_confounders_2026-12-09.md) | 体检先验口径、再验数值——本轮 6 次「结论翻车」里 5 次不是数据错，是**读错了对象或读到了旧状态**；这张表把每条的症状和现在的自动防护对齐。 | 现役 | 千恋万花-常陆茉子 706 骨架膝修 · 26 件全库体检 · 小春手臂无权重 | 2026-12-09 建 |
 | [`844-quad_bowtie_state_2026-12-13.md`](../844-quad_bowtie_state_2026-12-13.md) | 134 件 Tripo 源件量清、可定位到面号；三类判据对负例分离 449 倍，但删面会新开边界（+49 边），7 类缺口未关。 | 现役 | `_ref/quad-retopology` 22 道门槛移植 + 全库实跑 + blender 视觉验证；探针 `topofl`，基线 `reports/topofl/` | 2026-12-13 落档 |
 | [`845-action_safety_gate_2026-12-13.md`](../845-action_safety_gate_2026-12-13.md) | 几何判「是不是蝶形」的 98.9% 精度推不出删除安全；三态许可后全库 3395 个待删面 3346 个可删、49 个拒——但四审实测这 49 个里 48 个是误杀（最大壳一个面没少），判据已从「壳数增」改为「最大壳面数真下降」。 | 现役 | `core/actiongate.py` + `tests/test_actiongate.py`（8 组负控）+ 全库 102 件回放 | 2026-12-13 落档 |
-| [`846-bowtie_scale_calibration_2026-12-13.md`](../846-bowtie_scale_calibration_2026-12-13.md) | 蝶形集中在微面（报警面中位 0.89 mm²、88% <10 mm²），但 ≥10 mm² 的面也有 0.04–0.24% 真折；MIN_WARP 可消除 8204 个 ≥90°，剩 5397 个不可救。附 abs 钳位与退化面两个口径 bug。 | 现役 | `fold_v2.py` / `beauty_probe3.py` / `core/triangulate.py`，全库 223 万四边面 | 2026-12-13 落档 |
+| [`846-bowtie_scale_calibration_2026-12-13.md`](../846-bowtie_scale_calibration_2026-12-13.md) | 蝶形集中在微面（报警面中位 0.89 mm²、88% <10 mm²），但**不是只有微面**——≥10 mm² 的面也有 0.04–0.24% 的真折。MIN_WARP 可消除 8204 个 ≥90°，剩 5397 个不可救。 | 现役 | `fold_by_area.py` / `fold_clean.py` / `beauty_probe3.py`，全库 102 件 223 万四边面 | 2026-12-13 落档 |
+| [`847-qualified_region_audit_2026-12-13.md`](../847-qualified_region_audit_2026-12-13.md) | 315 个 qualified 条/折面聚成 302 簇、最大 3 面、290 孤立——不存在区域性折叠；79 个是绕向翻转、163 个是孤立高曲率面，集中在腰胯与膝弯褶皱带。权重与变形两层缺面号映射，未做。 | 现役 | `qualified_regions.py` / `qualified_class.json` / `qualified_vs_neighbors.json`，75 件 70 个独立几何 | 2026-12-13 落档 |
 | [`900-pipeline_overview_2026-11-29.md`](../900-pipeline_overview_2026-11-29.md) | 全树总览（活文档）**：S0–S6 + 快车道 + 12 资产现状表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](../1000-viewer_baseline_chart_2026-12-01.md) | 控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](../1001-multi_outfit_delivery_schema_2026-12-01.md) | 多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
@@ -443,6 +444,7 @@
 | [`2026-12-12-外部对照-hello-3dneko.md`](../2026-12-12-外部对照-hello-3dneko.md) | hello-3dneko 的强项是"模型返回之后的五步合成链"（重拓扑/UV/烘焙/反投/表情/发束），我们的强项是"可追责的验收链"；差的是能判的对象，不是判据。 | 现役 | 本机读码 + 实跑（对方 162 测试单命令全绿 70.4s）；两仓 HEAD `5d5701d` / `1fb17a4` | 2026-12-12 00:50 对照完成；07:0x 补 §六 三件实测（先验系数/截断机制/我们的 env-miss 洞） |
 | [`2026-12-12-未结清项台账.md`](../2026-12-12-未结清项台账.md) | 现役文档里「待拍板 / 待补 / 待接」的 6 项汇总**：从 271 篇现役的「状态」行扫出，逐条给出待什么、卡在谁 | 现役 | 本机扫描（docs/*.md 头部状态字段，判据：含「待拍板/待补/待做/待定」且服役=现役） | 12-12 建；**6 条全部结清**：802 / 808 / 1046 / 1047 / 1048 / 818 |
 | [`2026-12-12-裙骨绑定SOP.md`](../2026-12-12-裙骨绑定SOP.md) | 裙骨绑定的操作口径**：先跑级联探针 → route 诊断 → 按信号选路线；历史与数字全在 ADR，正文不复述 | 现役 | 本机实跑（ADR-009 二十.242/.243/.244） | 12-12 建 |
-| **合计** | 431 篇 | 现役 277 · 证据 152 · 归档 2 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=432 -->
+| [`2026-12-13-tripo3d-qa-plan-外部规划.md`](../2026-12-13-tripo3d-qa-plan-外部规划.md) | 外部输入的 Tripo3D 白模质检规划，**未经本项目验证**；只作需求清单与设计参考，用来和自建判据逐条对照，避免重复造轮子。 | 归档 | 用户于 2026-12-13 提供的 GPT 输出 | 只读参考不参与门禁；存档待评估，评估结论见 `2026-12-13-defect_census.md` §三十一.31 |
+| **合计** | 432 篇 | 现役 277 · 证据 152 · 归档 3 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=433 -->
 <!-- /auto -->
