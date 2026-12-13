@@ -2527,3 +2527,17 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 2. **拆出** selftest：把 `test_regression` 从 `run.py selftest` 移出，交 CI 定时跑（本地门禁只跑快集）。
 
 提交：`3e16a85`。
+
+#### 更正（同日晚，实测）：`test_regression` 已回到 184s
+
+上表的"361 case 单跑 >900s"是**修复前**的读数。三处剪枝（`scan_stats` 34×、`family_dirs`/`family_stems` 缓存、`_walk` 默认剪 `.git`）叠加后：
+
+```
+$ python3 tests/test_regression.py
+Ran 361 tests in 178.920s
+OK (skipped=1, expected failures=5)
+```
+
+**184s 总耗时、361 项全绿**。600s 上限不再是问题，**拆分方案不必做**——两条出路作废，留档备查。
+
+数字纪律：本节先写"需要拍板拆分"，实测后必须回来更正，不能让旧读数继续被引用。
