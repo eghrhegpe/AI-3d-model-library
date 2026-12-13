@@ -2419,9 +2419,9 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 上线过程本身就是自证：
 
 - 第一版报 **19 处**，15 处假阳（中文说明、HTML 产物、docs 指针夹具），同时暴露我自己的 bug——`root` 语义是 `_rigcheck` 自身，却算成了 `root/"_rigcheck"`，`exists()` 全部失效。
-- 修 bug + 边界约束（前界 `^ / 引号 空格`、后界 `空白 引号 括号`）+ 排除产物文本与 `test_docs_*` 后，剩 **4 处全真**：`foot_roll_probe.py` 硬编码本机绝对路径指向已搬走的 `anim/anim_clip_suite.py`；`toollint.py` 生成的 contract 头部、`tripo_stageb.py` 的报错提示、`test_anim_side.py` 的提示命令都指向旧路径。全修，断链 0。
-- 反证：`cf8507a^` 版 `test_gate_regression.py` 喂进去，精确命中 40/47/189/228——正是当年靠 `FileNotFoundError` 才暴露的四处。
-- 自指假阳：`test_link_check.py` 必须含示例断链，`scan()` 早有豁免，新函数漏了，补上。
+- 修 bug + 边界约束（前界 `^ / 引号 空格`、后界 `空白 引号 括号`）+ 排除产物文本与 `test_docs_*` 后，剩 **4 处全真**：`foot_roll_probe.py` 硬编码本机绝对路径指向已搬走的 `anim/anim_clip_suite.py`；`toollint.py` 生成的 contract 头部、`tripo_stageb.py` 的报错提示、`tests/test_anim_side.py` 的提示命令都指向旧路径。全修，断链 0。
+- 反证：`cf8507a^` 版 `tests/test_gate_regression.py` 喂进去，精确命中 40/47/189/228——正是当年靠 `FileNotFoundError` 才暴露的四处。
+- 自指假阳：`tests/test_link_check.py` 必须含示例断链，`scan()` 早有豁免，新函数漏了，补上。
 
 #### 三、`parser_snapshot`
 
@@ -2441,7 +2441,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 六、`toollint_banner`
 
-`TOOLS['bind_gate'].file` 已是 `bind/bind_gate.py`，测试夹具却写扁平 `bind_gate.py` → `is_file()` 为假、整条静默跳过 → 两项假绿。补第 6 条判据：**台账 648 条 file 必须都在盘上**（实测 0 缺失）——规则 25 对不存在的 file 是静默 skip，漏改一条就整条不查。
+`TOOLS['bind_gate'].file` 已是 `bind/bind_gate.py`，测试夹具却写扁平 `bind/bind_gate.py` → `is_file()` 为假、整条静默跳过 → 两项假绿。补第 6 条判据：**台账 648 条 file 必须都在盘上**（实测 0 缺失）——规则 25 对不存在的 file 是静默 skip，漏改一条就整条不查。
 
 #### 七、提交
 
@@ -2465,7 +2465,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 1. `lint_staged` docstring 注明"死证据归 `dead_evidence_report.py`，430c577 回收"；
 2. 测试改 `assertNotIn("nope.json")` 并写依据——把这个决定**锁住**，防止后人"顺手加回判红"。
 
-复验 `test_docs_lint_staged.py`：OK。
+复验 `tests/test_docs_lint_staged.py`：OK。
 
 **附带教训（并发仓）**：`git commit` 连续 `fatal: unable to read 9fa0d46…`，`git fsck` 却不报 missing——是并发会话 index 里存着一个已丢失 blob，`--amend` 要读完整 index 被它卡住。解法：备份 `cp .git/index /tmp/idx.bak` → `rm .git/index && git reset --mixed HEAD` 重建（工作区不动）→ add 目标文件 → amend。**先备份再动 index**，否则并发会话的 staged 一起没。
 
