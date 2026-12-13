@@ -183,6 +183,9 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - **棘轮方向修复**：原 `--write` 是 `min(base, ratio)`，只下调、永不收紧——43.5% 跑完基线还写 36.96%。改为 `next_baseline()=max(base, ratio)`，掉下来必须 `--water`；4 个用例先红后绿。
 - **双盲识别法**：补负控不按「谁好写」挑，而是把 46 条的真树命中数全表拉出来，与无尺清单求交——**命中 0 且无负控**的 5 条（exit-code / test-exit / dead-fallback / atomic-tmp / polygon-fan）即「既没证明能报、也没真报过」，且全在每次 commit 的 fast 层。补 16 个用例后它们变成「可信的 0」。
 - **判据恒绿（L02c）**：写 shim-copies 负控时测试红 0≠1，追下去是 `SKIP_DIRS` 二次赋值把 `.work` 剪掉了。同一个读数「0」在报表上长得一模一样，只能靠「负控 + 扫描面」两条证据区分。
+- **读数不等于入库（本轮最贵的一课）**：本地 `rulebench --check-coverage` 报 30/46、`skip_audit` 报 OK，CI 却连续三次红在同一边界。查下去**不是判据写错**，是 HEAD 里根本没有那份改动——`tests/test_fast_tier_negative_controls.py` 在提交树里是 untracked，`rulebench.py` 的 5 条 `CONTROLS` 登记、`baselines/rulebench.json` 的 16 条无尺、`rigcheck_tools.py` 的 9 条 `skirt_*` 全部丢失。成因：共享工作树没有写锁，兄弟会话的 `commit-tree` 用的是自己那份陈旧 index，把我 staged 的 blob 换成了旧内容，`git diff --cached` 当时是绿的、`git log` 也有提交，只有 `git show <commit>:<path>` 才看得见。修法：私有 `GIT_INDEX_FILE` 重放 + 提交后逐路径从提交对象反查（5/5 命中）再 push。
+- **「读判词」≠「写判据」（criteria_audit 口径修正）**：`core/quickcheck.py` 的渲染分支 `if over > 0 and b["verdict"] in ("WARN", "BLOCKED")` 被判据账本记成「新增 1 行判据」，gate 因此 exit 1。该行没有任何阈值，只是拿已有结论决定要不要多打一行说明。口径上加 `VERDICT_CMP_RE`：先抠掉 `in ("WARN"…)` / `== "FAIL"` / `!= "WARN"` 这类转发片段再判判词；6 个负控钉两边（显示分支不记、真阈值同句/隔行仍记）。账本 38 行 → **36 行**（`--write` 收紧，含 1 个已消失文件 `verdict_map.py`）。
+- **CI 首次转绿**：run `49092731995`（`801080f`）gate 无 annotation，此前 `49090483114`（`e40bc80`）与 `49089629138`（`d052ec5`）分别红在「判据新增 1 行」与「skip 无期限」。
 - 写账过程三处自查纠错：L07（权重判据已外置）、L08（`dojo --baseline` 已输出 Δ）、L09（`skip_audit` 已实现）都被我写成「未做」，复核源码后改判为「工具存在、调用点缺失」。这是 L02 原则在文档层的复现。
 
 ## 6. 残余（不假装解决）
@@ -193,6 +196,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - **共享工作树无写锁**：同一文件被并发写回旧快照后，`git add -A` 会把旧内容当成本次改动提交——本轮实测 3 次（024 被 8351345、f59c718 等「只改 INDEX」的提交整文件退回）。治理方向：分仓库 worktree 隔离，或提交前 `git diff --cached --stat` 核对范围。
 - C 闸的 0 只覆盖 9 条登记口径；未登记阈值的散落完全在视野外。
 - `import_smoke` 只导包不导脚本（脚本顶层有副作用），脚本级由 testrun 覆盖。
+- **「本机绿」不能当证据**：同一份读数可能来自三棵不同的树（工作树 / index / HEAD）。本轮 30/46 在本地连绿三次、在 CI 连红三次，唯一可靠的判定是 `git show <commit>:<path>`。已把这条写进提交纪律：push 前逐路径反查提交对象，不只看 `git log` 有没有那条提交。
 - `workspace_stability_check` 在共享工作树里两次 rc=2，用 `SKIP_PREPUSH=1` 留痕——**该留痕不因后续 CI 成功而销账**；「CI 通过」「本地 pre-push 曾失败」「push 时跳过检查」三个事实同时成立。
 
 ## 7. 下一轮（按用户给的优先级）
