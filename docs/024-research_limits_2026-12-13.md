@@ -23,7 +23,7 @@
 |---|------|---------|---------|---------|------|
 | L1 | 判据无负控 = 绿得没有证据 | 负控覆盖率 = 有负控规则 / 规则总数 | 覆盖率不得低于基线；新增无尺规则即红 | **17/46 = 36.96%**；29 条无尺（其中 12 条理由写「待补」） | Gate B ✓ |
 | L2 | 阈值散落只在 9 个登记口径内可见 | 字面量散落处数（逐阈值 + 合计） | 判据失败即红；字面量总数只减不增 | 9 条阈值，字面量 **0** 处（4 CLEAN / 5 CONST_ONLY） | Gate C ✓ |
-| L3 | 绿依赖作者本机 | 三类静态差异：未声明第三方 / 测试裸名 import / 依赖未入库文件 | 任一非空即红；裸名与豁免条数棘轮 | 三项均为 **0**（12-13 收敛后） | Gate A ✓ |
+| L3 | 绿依赖作者本机 | 三类静态差异：未声明第三方 / 测试裸名 import / 依赖未入库文件 | 任一非空即红；裸名与豁免条数棘轮 | 三项均为 **0**；CI run `49069801823` 实跑 433 文件 **FAIL=0 ERROR=0**（6m08s） | Gate A ✓ |
 | L4 | 干净检出仍有 ENV 漂移 | testrun 的 ENV/SKIP 数，CI 与本机对比 | 两侧 ENV 集合差异逐件归因 | CI `ENV=13` vs 本机 `ENV=7`（差 6 件未归因） | 未建闸 |
 | L5 | 判据输入是夹具，不是真资产 | 覆盖真资产的判据条数 / 判据总数 | 逐条标注「夹具 / 真树 / 需要资产字节」 | viewer 契约 24 项全夹具；golden 120 张**无一张带发饰**（已由 test_head_hair_shape 补一维） | 部分 |
 | L6 | 柔性部件绑定仍靠人写 spring spec | 自动生成 spec 的部件类型数 / 需要手写的部件类型数 | 逐部件类型盘点 | 裙 / 发 / 挂件全部手写 JSON（hello-3dneko 同样边界） | 未测 |
@@ -62,6 +62,19 @@
 - 判据先写会红的测试（TDD），再改实现；负控 = 造一个最小违规，判据必须报红。
 - 基线只减不增；放宽必须 `--write` 并在此账留一行理由。
 - 读数必须带单位与量级（s / 处 / 条 / %），不接受「基本干净」。
+
+## 4.5 12-13 收口：CI 从 7 红到 0
+
+首个把三闸接进 CI 的 run 报了 7 个 ModuleNotFound（`mesh_tint` / `mesh_topo` / `rig_health` / `shell_bbox_match` / `rtree` / …）。逐条定位后全是**同一个病**：族迁移的修复被旧快照回退，而本机因 cwd/PYTHONPATH 侥幸能过。
+
+- 4 件测试退回裸 import（`from mesh_tint import`）→ 恢复包路径，本机 4/4 rc=0
+- 8 件根脚本同样退回裸 import（`batch_link_probe` / `hilite_render` / `paint_by_bone` / `preview_parts` / `sleeve_isolate` / `show_island` / `rename_apply` / `multipart_audit`）
+- `hits_audit._ALLOW_HIT_FILE` 丢了 `shot_root.py`（12-13 改名：根 `shot.py` 与包同名互遮）
+- `requirements-ci.txt` 丢了 `rtree`（`test_proximity` 唯一 FAIL）
+
+**判据升级**：A2 原来只看「有没有 `sys.path.insert`」，把「插了仓库根、却 import 族件」判成已自举——这正是 CI 假绿的形态。现在解析 insert/append/切片赋值里的路径片段，要求**族目录名或同族某件的 `<件>.py`** 出现；`registry.find_script(...,"x.py").parent` 这类动态写法同族放行。升级后对旧 HEAD 复跑：5 个裸名（与 CI 红项一一对应），对新 HEAD 0。
+
+最终 run `49069801823`：gate 6m08s / bpy-bind 43s / **0 error**（2 warning 是 Node 20 弃用）。
 
 ## 5. 下一步排序（按性价比）
 
