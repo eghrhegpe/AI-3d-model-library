@@ -2541,3 +2541,25 @@ OK (skipped=1, expected failures=5)
 **184s 总耗时、361 项全绿**。600s 上限不再是问题，**拆分方案不必做**——两条出路作废，留档备查。
 
 数字纪律：本节先写"需要拍板拆分"，实测后必须回来更正，不能让旧读数继续被引用。
+
+---
+
+### 三十一.24 `_TREES` 缺 mtime 校验：同进程"先扫后改再扫"会读到旧 AST（2026-12-13）
+
+`test_except_pass` / `test_json_inline_dump` 的 `test_baseline_only_blocks_increase` 变红：改完文件再扫，`new` 仍是 0。
+
+**最小复现**（不依赖测试框架）：
+
+```python
+p.write_text("...1 处 except pass...")   ; T.except_pass(d)  # 1
+p.write_text("...2 处 except pass...")   ; T.except_pass(d)  # 仍是 1  ← 应该是 2
+T._TREES.clear()                          ; T.except_pass(d)  # 2
+```
+
+根因：`toollint_rules._tree_of` 的记忆缓存 key 只用 `str(p)`，**不看 mtime/size**。
+
+**影响面**：生产上 `toollint` 单进程只读一次文件，无影响；但**任何"先扫后改再扫"的测试都可能假绿**——这两条恰好断言"应该变红"，才把它暴露出来。属于"尺子自己会撒谎"那一类，比判据错更危险。
+
+**处置**：`toollint_rules.py` 当时是并发会话的未提交半成品（`M`，10:07），不在别人的工作区上动刀。修法写在这里：`key = (str(p), p.stat().st_mtime_ns, p.stat().st_size)`，或在测试里显式 `T._TREES.clear()`（后者只治测试，不治根）。
+
+**当前 selftest 读数**：232 ✓ / 2 ✗，两条红均来自此项。
