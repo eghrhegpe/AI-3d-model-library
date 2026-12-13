@@ -3503,3 +3503,40 @@ self.assertEqual([], SI.validate_finding(good))
 **没做的**：没改 `arm` 选取为「骨数最多」、没把 `z < 0.56` 改成相对分位、没做骨名映射表——三项都会动到 `skirt/` 下 90+ 个共用 `skirt_pen_fix_lib` 的脚本，得单独立项。
 
 提交：`5e2cc42`。
+
+### §31.41 skirt 跨资产改造的三条前置约束（立项用，本次未动 lib）
+
+跨资产改造如果只写启发式，会换一批资产又抓偏。逐条核对现有数据源：
+
+**约束 1：arm 不能只靠「骨数最多」。** 现状 `next(o for o in bpy.data.objects if o.type == "ARMATURE")` 在莲上抓成 42 骨的 `Armature`（真绑定 `Lian_Rig` 501 骨）。改 `max(n_bones)` 能修这一例，但带面部/头发辅助骨或带 Metarig 的资产照样抓偏。要落的是：清单显式 `rig_name` 为权威 → 无指定再启发式 → 启发式命中必须在输出里打标，不静默。
+
+**约束 2：骨名映射放边界层。** 不在 90 个脚本里散 `L_Thigh / ORG-thigh.L` 兼容分支。入口把 Rigify / VRM / Tripo 三套规范映射成语义角色（`thigh_L` / `pelvis` / `skirt_chain`）再喂 lib；关键角色映射为空 → `skirt_guard` 报 `NO_MEASURE`。
+
+**约束 3：z 阈值相对化。** `BAND_Z = 0.545`、`z < 0.56` 不是随手常数：`莲-常服-绑定基线v17.manifest.json` 的 `pipeline.weight_version` 写着「躯干位置连续场（分离双ramp 0.550-0.670 / 0.675-0.795）」，0.545 就是那件资产权重场的分界。它只在身高 ≈1.0 时成立（同文件 `mesh.height_m: 0.9995`、`z_range: [-0.0, 0.9995]`）。改成 `z_min + k*(z_max-z_min)` 或 `k*height_m`，k 从清单读。
+
+**数据源缺口（三条共同卡点）**：`<tag>.manifest.json` 现有 `mesh.bones: 83`（个数）、`glb_structure.joints: 83`（个数）、`vrm.human_bones`（19 个 VRM 角色**名字符串**，如 `leftUpperLeg`）。**没有 rig 名字段，也没有 角色→骨名 映射**。所以约束 1、2 不能只改 skirt 脚本，必须由 pipeline 侧增字段（建议 `roles: {thigh_L: "ORG-thigh.L", ...}`、`rig_name: "Lian_Rig"`）。在此之前，边界层只能靠前缀启发式——正是要避免的东西。
+
+**约束 4（#10 原网格对照）**：`6.73mm / 19 点 / 91.5 / 3.40×` 来自资产机「鞍马小春私服 + Tripo refit」，本机 1175 个 blend 里三前提交集为 0。补跑必须在**同一件**上做：原网格、无前置改动、对比有无锥化，才能判定 3.64 是锥化带来的还是加密拖坏的。
+
+### §31.42 第二处假绿灯：`skirt_zero_cross` 全 SKIP 仍报 PASSED（已修 rc=4）
+
+并发会话已把 #10 落到 `skirt/skirt_zero_cross.py`（三指标 + `--status shadow|gate` + `1b7a9e9` 的 UNDERDSAMPLED/rc=3）。核它时发现同一个病：
+
+```python
+overall = "PASSED"
+for name in [...]:
+    if ob is None:
+        print("ZERO|…|SKIP|no such object: %s"); continue
+```
+
+对象名对不上就 SKIP + continue，`overall` 停在初值 → `RESULT|PASSED` → gate rc=0。实测莲-常服 v20（只有 `tripo_part_0`）：默认 `--objs tripo_part_7,tripo_part_4` → `SKIP×2` + `RESULT|PASSED|status=gate` + **rc=0**。
+
+改法（11 增 1 删）：加 `tested` 计数；`tested == 0` 时 `overall = "NO_MEASURE"`；RESULT 行带 `tested=`；gate 模式加 `rc = 4`。退出码表补成 `0 通过 / 1 FAILED / 2 --expect 不符 / 3 UNDERSAMPLED / 4 NO_MEASURE`。
+
+实测：默认 objs → `NO_MEASURE|tested=0|status=gate`、rc=4；`--objs tripo_part_0` → `PASSED|tested=1`、rc=0（不误伤，48273 面 / 82413 面两件都验过）。
+
+`tests/test_skirt_zero_cross_nomeasure.py` 2 例（unittest，blender 缺失或 v20 不在时 skip），20s 通过；反证：撤 `if tested == 0` 分支 → `AssertionError: 0 != 4`。
+
+**并发提示**：本轮执行期间 HEAD 被另一会话从 `5e2cc42` 推到 `1b7a9e9`，我的两个夹具文件被其 commit 一并收走；`skirt_zero_cross.py` 的 diff 已确认只含本改动。
+
+提交：`5d00484`。
