@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 19 条：ACTIVE 15 / STALE 0 / WITHDRAWN 4；check 报错 0。
+合计 21 条：ACTIVE 16 / STALE 0 / WITHDRAWN 5；check 报错 0。
 
 ## WITHDRAWN
 
@@ -20,6 +20,11 @@
   - 口径 `part_bbox_with_neck_overlap`；件 `deli v4 head`；被 C-1210-17 取代
   - 注：4.46 是分件口径（head bbox 含颈圈重叠），与参照的剪影口径不可直接比
   - 复跑：`blender -b /home/user/dev/AI-3d-model-library/_archive/work-2026-12-10/.work/tripo_h35_miko_2026-12-08/chain_koharu_pin3_fix_wrist_v7.blend --python _rigcheck/head/head_split.py -- --obj head --face-split 12`
+- **C-1214-02** （已撤回）4Kpbr 目录是旧「居家服」件，不能当私服 4K → `belongs_to_other_outfit —`
+  - 口径 `filename_only`；件 `千恋万花-朝武芳乃/私服`；被 C-1214-01 取代
+  - 注：判据只有文件名（caliber=filename_only）。2026-12-14 内容取证推翻：网格逐位 0 偏差、基色签名 0 距离、历史 A/B same_topology。
+  - 复跑：`grep -n "4Kpbr" rigcheck-assets/千恋万花-朝武芳乃/S5贴图观感.json`
+  - 反证条件：逐顶点比对若为 0 偏差，说明这一行只是文件名推断，应撤回
 
 ## ACTIVE
 
@@ -85,4 +90,8 @@
   - 口径 `single_reference`；件 `src h31 原件 glb 单件`；依赖 C-1210-02,C-1210-03,C-1210-04
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --units-per-px 0.063762 --total-h-units 100 --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：补齐 ≥3 件同角色族参照后，若 iris_over_dist 全落在 0.30–0.40，这条限制可解除
+- **C-1214-01** 芳乃私服 4Kpbr 包的「居家服-v4_4K」件，内容属于朝武芳乃-私服-v4（4096 四通道 PBR） → `private_outfit —`
+  - 口径 `obj_vertex_bbox_0.0001m + basecolor_16x16_rgb_signature + historical_ab_diff`；件 `千恋万花-朝武芳乃/私服`
+  - 复跑：`python3 _rigcheck/run.py texaudit --verify-pair "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/朝武芳乃-私服-v4-4k.obj" "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4K）/朝武芳乃-私服-v4-4k.obj"`
+  - 反证条件：若 4Kpbr 那件 obj 与 私服-v4-4k.obj 出现非零顶点偏差、或基色签名距离 >3，本行失效，须回 寝衣装 认领
 
