@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 21 条：ACTIVE 16 / STALE 0 / WITHDRAWN 5；check 报错 0。
+合计 23 条：ACTIVE 18 / STALE 0 / WITHDRAWN 5；check 报错 0。
 
 ## WITHDRAWN
 
@@ -94,4 +94,12 @@
   - 口径 `obj_vertex_bbox_0.0001m + basecolor_16x16_rgb_signature + historical_ab_diff`；件 `千恋万花-朝武芳乃/私服`
   - 复跑：`python3 _rigcheck/run.py texaudit --verify-pair "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/朝武芳乃-私服-v4-4k.obj" "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4K）/朝武芳乃-私服-v4-4k.obj"`
   - 反证条件：若 4Kpbr 那件 obj 与 私服-v4-4k.obj 出现非零顶点偏差、或基色签名距离 >3，本行失效，须回 寝衣装 认领
+- **C-1214-03** 百可花/和服 8K 四通道只配 v2（自带 UV，vt=64716）；v1/v3/v4 网格一根 vt 都没有，不是版本错配 → `mesh_no_uv —`
+  - 口径 `obj_vt_count + uv_bbox + bbox(2.5mm)`；件 `闪耀星骑士-百可花/和服`
+  - 复跑：`python3 _rigcheck/run.py texaudit --verify-pair "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/贴图/百可花-v2.obj" "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v1.obj"`
+  - 反证条件：若 v1/v3/v4 任一 obj 里出现 vt 行（展过 UV）且 UV bbox 与 v2 接近，本条失效，应改判 VERSION_MISMATCH 并查 UV 岛
+- **C-1214-04** 百可花 v1/v3/v4 与 v2 是同一套和服的不同世代：Y 全是 0–1，X/Z 逐代收窄（±0.299→±0.260，±0.358→±0.385） → `14–39 mm mm`
+  - 口径 `obj vertex bbox, 6 维分量差 mm`；件 `闪耀星骑士-百可花/和服`
+  - 复跑：`python3 _rigcheck/run.py texaudit --verify-pair "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v1.obj" "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v2.obj"`
+  - 反证条件：若两代 bbox 差 <2.5mm（同件重导出），说明是同一代的两次下载，本条失效
 
