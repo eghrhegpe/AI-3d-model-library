@@ -251,3 +251,26 @@ combined_motion, walking_cycle]`；`calibration_evidence` 按运动类别独立�
 新增 `eligible_for_calibration(asset, matrix)`：几何证据、来源核验、完整协议（family 每一项 +
 骨架 + 测量版本）、reference 有效、姿势覆盖、人工标签六项全真才 eligible。
 当前两件全部 `provenance_verified=false`、`quality_review_complete=false`。
+
+
+### 采样范围实测（2026-12-14，`_rigcheck@6a05c62`）
+
+不能凭猜决定「要不要采外展/内旋」。新建 `skirt/skirt_hip_dof.py`：按 rest 骨架自定三轴
+（左右髋连线=侧向、双腿 rest 方向均值=竖直、叉积=前方），把大腿向量相对 rest 的偏转拆成
+屈曲/外展/内旋，逐 action 输出。实测三份 Tripo 动作 FBX：
+
+| 片段 | 帧 | 屈曲峰值 | 外展峰值 | 内旋峰值 |
+|---|---|---|---|---|
+| 芳乃 afraid | 63 | 26.1° | 16.3° | 1.1° |
+| 丛雨 angry_01 | 85 | **53.1°** | **27.7°** | 0.1° |
+| 茉子 afraid | 63 | 34.3° | 14.9° | 1.3° |
+
+结论（写入 `baselines/skirt_motion_usage.json` + 矩阵 `scope`）：
+
+- `hip_flexion` 已覆盖 20/35/50°，峰值 53.1° 略高于 severe 档；
+- `hip_abduction` 峰值 27.7°，与 mild/medium 屈曲同量级 → **必须补采样**，现有矩阵只有单骨铰链，测不到；
+- `combined_motion`：同帧屈曲+外展同时出现，单骨铰链不能代替 → 必须补；
+- `hip_rotation` ≤1.3°，暂列低优先（不断言永远不需要）；
+- `walking_cycle`：手写 walk/idle 未纳入本次探针，仍 `UNASSESSED`。
+
+矩阵 `calibration_evidence` 只多记 `priority` / `observed_max_deg` / `status`，不产生任何阈值。
