@@ -1,7 +1,7 @@
 # 915 · Selection Mode P0 与 Override 链路（2026-12-14/15）
 
-> 一句话：圈选 P0 直接扩 `part_viewer.py`（不新起页面），只产出原始面号集合；Override 独立文件绑源 SHA 与候选版本，SHA 不符直接拒；蕾娜第一份 Override 458 面已跑通「校验→重放→六视图一致→hash」，拾取忠实性用 Blender `ray_cast` 120/120 零分歧佐证。
-> 服役：现役（P0 只验蕾娜，不做语义签署）
+> 一句话：圈选 P0 直接扩 `part/part_viewer.py`（不新起页面），只产出原始面号集合；Override 独立文件绑源 SHA 与候选版本，SHA 不符直接拒；蕾娜第一份 Override 458 面已跑通「校验→重放→六视图一致→hash」，拾取忠实性用 Blender `ray_cast` 120/120 零分歧佐证。
+> 服役：现役
 > 来源：`part/part_viewer.py`、`part/part_override.py`、`part/part_measure.py`（截面）
 > 状态：六项硬校验全绿；`boundary_confidence=pending`，`confirmed` 仍为 0
 
@@ -9,7 +9,7 @@
 
 不新起页面的理由（用户 12-15 裁决）：另起页面会复制一套拾取身份、相机、映射与 SHA 校验，后续两套行为必然漂移。
 
-落点：`part_viewer.py` 新增第 6 个模式「选择模式」，与 Review Mode 互不干扰。
+落点：`part/part_viewer.py` 新增第 6 个模式「选择模式」，与 Review Mode 互不干扰。
 
 | 能力 | 实现 |
 | --- | --- |
