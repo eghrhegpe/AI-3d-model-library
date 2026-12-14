@@ -788,3 +788,50 @@ Precision **None**：没有独立负样本候选集，真值集合只含真穿�
 `configs` 的 `directions` 是 `left → DEF-thigh.L`。而 `DEF-thigh.L` 在 x=+0.031，**解剖上是右侧**（B08 已查实骨名与解剖相反）。
 也就是说 36 格里所有 `direction=left` 的格，解剖侧都是右；胶囊 id 是按网格命名的（`thigh_leg_L` = leg_L 网格 = 解剖左），所以覆盖表里"对应侧"看起来像跨到了另一边。
 本轮**不改名**（改名会让旧证据全部失去对应关系），要求下一轮在协议里加 `anatomical_side` 字段并同时记 `direction_id`，两者都进身份块。
+
+## 2026-12-15 第十二轮：解剖侧身份 + 负样本集合（P0/P1）
+
+第十一轮证明工具能区分「代理没覆盖」和「代理不存在」；这一轮先把**侧别语义**修对，再定义 **Precision 的负样本空间**。
+明确不做：不加 shin 半径、不加膝部胶囊、不拿肢体代理顶臀部、不把 hip 双命中当覆盖已验证、不启动阈值标定。
+
+### 1. 解剖侧身份：direction_id ≠ anatomical_side
+
+静置姿态审计（frame 1、无驱动）实测：
+
+| 对象 | x | 结论 |
+|---|---|---|
+| `DEF-thigh.L` | **+0.0308** | 解剖 **RIGHT** |
+| `DEF-thigh.R` | −0.0308 | 解剖 **LEFT** |
+| `leg_L` 网格 | −0.0479 | 解剖 LEFT |
+| `leg_R` 网格 | +0.0481 | 解剖 RIGHT |
+| `cloth_top` | +0.0028 | MIDLINE（不判左右） |
+
+侧别表 revision `2e7df24d62fa022b`。协议规定：`direction_id` 只是实验标签；`anatomical_side` 来自静置几何 x 符号；两者都进身份块；`driver_bone` 与解剖侧交叉校验（不一致 `SIDE_DRIVER_CONFLICT`）；`UNKNOWN` 不得进正式身份块；**交换 anatomical_side 必须被拒**（`SIDE_IDENTITY_MISMATCH`，已有测试）。
+历史 36 格不改名、不覆盖。
+
+### 2. 负样本集合与 Precision
+
+规则冻结在 `skirt_negative_set/1` 的 `rules` 段：裙表面顶点、`depth==0`、排除腿表面容差带（<15mm）、排除真值邻域（<20mm）、限定 scope 区域、全量确定性采样、按 `sample_id` 去重；`0<depth≤10mm` 的擦边点记 UNKNOWN 单独计数，**不并入负样本**。
+实跑（屈曲 f30 同一姿态）：负样本 **26847**，擦边 UNKNOWN 51，表面容差排除 927，真值邻域排除 130。
+
+Precision 语义按裁决表实现：有独立负样本才 `COMPUTED`；无负样本 `NO_NEGATIVE_SET`；负样本集为空 `EMPTY_NEGATIVE_SET`；schema 不合法 `INVALID_NEGATIVE_SET`；三种情况都返回 `None`，不伪造分母。
+
+### 3. 结果：胶囊精度极低，这是设计问题不是求解失败
+
+| 区域 | 代理 | Recall | Precision |
+|---|---|---|---|
+| thigh | `thigh_leg_R`（同侧） | 0.45 | **0.0227** |
+| thigh | `thigh_leg_L` | 0.00 | 0.0000 |
+| knee | 全部胶囊 | 0.00 | 0.00 / None |
+| hip | `thigh_leg_R` / `thigh_leg_L` | 1.0 / 1.0 | 0.0044 / 0.0108 |
+
+P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「顺带命中真相点」的代价是也命中了上万负样本。**Recall 0.45 不能单独引用**，它的精度只有 2.3%。按裁决本轮不调半径——先把这个结论钉住，下一轮再谈代理形状。
+
+### 4. hip 双代理命中：几何重叠，不是侧别错
+
+同侧/跨侧统计（驱动骨 `DEF-thigh.L` = 解剖 RIGHT）：26 个真值点中同侧命中 10、跨侧命中 **1**、两侧同时命中 **1**——跨侧那一个就是 hip 点 `cloth_long|…|v:14213|r:hip`，且它同时被同侧命中。
+结论：这是两个胶囊在髋部空间重叠，不是系统性侧别映射错误。仍按要求单独报，不当覆盖能力。
+
+### 5. 状态
+
+`ProxyCoverageEvaluator` 定义落地并完成真实数据首轮验证；thigh/shin 覆盖有局部证据但存在明确空洞（knee 5 点零覆盖）；`pelvis_glute = UNQUERYABLE`；Precision 本轮首次可算（`COMPUTED`）但极低；PenGate 继续 `INSUFFICIENT_EVIDENCE`，两条阈值 `null`，整体不得越级 `VALIDATED`。
