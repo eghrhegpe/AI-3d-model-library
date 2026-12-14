@@ -1,7 +1,9 @@
 # 903 · GSD 第一阶段：面级资产基线（part_manifest）2026-12-14
 
-> 本阶段验收标准不是「识别出多少部件」，而是：**对任意输入 OBJ，都能证明每个原始面去了哪里、为什么在那里、这份记录属于哪个版本。**
-> 服役状态：已落地（22/22 G1 PASS）　|　入口 `python3 _rigcheck/run.py partmanifest`　|　读数 `_rigcheck/reports/part/manifest/` + `GSD_baseline_2026-12-14.json`
+> 一句话：验收标准不是「识别出多少部件」，而是对任意输入 OBJ 都能证明每个原始面去了哪里、为什么在那里、这份记录属于哪个版本。
+> 服役：现役
+> 来源：22 套服装 G1 七项实测（22/22 PASS）
+> 状态：12-14 建；入口 `python3 _rigcheck/run.py partmanifest`，读数 `_rigcheck/reports/part/manifest/` + `GSD_baseline_2026-12-14.json`
 
 ## 一、五条设计约束（冻结，改动需另开 ADR）
 
@@ -17,7 +19,7 @@
 
 ```json
 {
- "schema_version": 1, "generator": "part_manifest.py",
+ "schema_version": 1, "generator": "part/part_manifest.py",
  "asset": {"asset_id": "路径派生标签", "source_path": "rigcheck-assets/…/*.obj",
            "source_sha256": "…", "weld_tolerance_mm": 0.1, "weld_quant_digits": 4,
            "source_vertex_count": 39831, "source_face_count": 28603},
