@@ -394,3 +394,118 @@ card2 右腿前后厚度 **210mm vs 164mm（+46mm）**、顶点 1308 vs 1209。
 `follow_mode` 应当进协议指纹后再谈读数可比性；在裁决之前，两条阈值继续 `null`，
 状态继续 `INSUFFICIENT_EVIDENCE`。证据落在 `baselines/skirt_pen_cause.json`，
 算术自洽由 `tests/test_skirt_pen_cause.py`（16 项）钉住。
+
+---
+
+## 第六轮：SKIRT-FOLLOW-GATE-V1（裁决落地：接跟随驱动 + PenGate 双轨 + 协议先升级）
+
+裁决原文三段：裙摆**接入**跟随驱动；PenGate 拆成 **BindingGate / RuntimePenGate**；`follow_mode`
+必须先进协议指纹，两条阈值继续 `null`。本轮落地 P0 + P1，P2/P3 留待下一轮。
+
+### P0 协议：工况身份进指纹（已落地）
+
+`skirt_protocol` 升到 schema 2，`POSE_KEYS` 增 `follow_mode / follow_config_id / collision_mode /
+driver_revision / baseline_class`：
+
+| 约束 | 规则 | 理由 |
+|---|---|---|
+| static | `follow_config_id` 必须 `null`，`baseline_class=static_diagnostic` | 没驱动就没有配置，也不许冒充 runtime 基线 |
+| 非 static | `follow_config_id` 必须 16 位参数指纹，`baseline_class=runtime` | 两套参数不同的配置不能共享协议身份 |
+| v1 证据 | `build(schema=v1)` / `verify()` / `schema_of()` 保留 | 旧 36 格不重算、不升级，身份原样保留 |
+
+`follow_config_id = sha256(canonical(驱动参数))[:16]`，参数里含 `revision`——**改实现也要换指纹**：
+第一版驱动（侧向加权）出 id `597298181864b59e`，改成「按腿末端位移方向加权」后升 `bf-2`。
+
+另加 `identity()` 强制身份块（裁决 §6 的 11 个字段 + `identity_id`），新基线一律带。
+
+### P1 驱动：确定性 bone_follow 层（已落地）
+
+`skirt/skirt_follow.py`：转完大腿后，把腿的旋转按下面三条分发到 8 列裙骨——
+
+1. **方向权重** `w = clamp(col_dir · travel_dir, 0, 1)²`：`col_dir` 是该列径向（rest，髋点→该列末层），
+   `travel_dir` 是该腿末端相对 rest 的位移方向。屈曲时正前列跟随、外展时侧列跟随，**不需要为不同动作换规则**。
+2. **层增益** `(0.20, 0.35, 0.45)`，三层相加 = 1.0：腰头最硬、下摆最软，累计到末端正好等于腿角 × w。
+3. **轴空间** 取世界系增量 `R = M_pose·M_rest⁻¹` 再变换回每根裙骨的局部系，不依赖骨朝向对齐。
+
+确定性：无随机、无时间积分、无惯性/阻尼。所以它回答的是「基础跟随能消掉多少相对运动穿透」，
+不回答「列间缝和动态接触怎么解」——这两件按裁决必须独立验证。
+
+### 对照实验结果（static vs bone_follow，同 36 格）
+
+
+| 资产 | 运动 | 档位 | 侧 | static mm | bone_follow mm | 降幅 | 点数 |
+|---|---|---|---|---|---|---|---|
+| card1 | hip_flexion | mild | left | 19.68 | **12.99** | +34.0% | 12→3 |
+| card1 | hip_flexion | mild | right | 21.99 | **14.60** | +33.6% | 6→2 |
+| card1 | hip_flexion | medium | left | 22.51 | **20.82** | +7.5% | 51→9 |
+| card1 | hip_flexion | medium | right | 23.01 | **14.60** | +36.6% | 9→2 |
+| card1 | hip_flexion | severe | left | 21.86 | **21.80** | +0.2% | 47→58 |
+| card1 | hip_flexion | severe | right | 22.34 | **21.64** | +3.1% | 5→8 |
+| card1 | hip_abduction | mild | left | 20.37 | **17.39** | +14.6% | 99→2 |
+| card1 | hip_abduction | mild | right | 10.59 | **4.47** | +57.8% | 1→0 |
+| card1 | hip_abduction | medium | left | 23.52 | **18.00** | +23.5% | 17→8 |
+| card1 | hip_abduction | medium | right | 19.63 | **9.23** | +53.0% | 3→0 |
+| card1 | hip_abduction | severe | left | 21.32 | **19.21** | +9.9% | 10→18 |
+| card1 | hip_abduction | severe | right | 19.02 | **18.08** | +4.9% | 3→10 |
+| card1 | combined_motion | mild | left | 19.24 | **18.68** | +2.9% | 13→13 |
+| card1 | combined_motion | mild | right | 19.22 | **4.68** | +75.6% | 4→0 |
+| card1 | combined_motion | medium | left | 21.96 | **23.34** | -6.3% | 43→17 |
+| card1 | combined_motion | medium | right | 21.21 | **13.44** | +36.6% | 29→2 |
+| card1 | combined_motion | severe | left | 22.61 | **23.83** | -5.4% | 34→33 |
+| card1 | combined_motion | severe | right | 21.15 | **18.90** | +10.6% | 33→5 |
+| card2 | hip_flexion | mild | left | 27.09 | **27.09** | +0.0% | 1→1 |
+| card2 | hip_flexion | mild | right | 21.32 | **22.00** | -3.2% | 4→11 |
+| card2 | hip_flexion | medium | left | 22.64 | **20.44** | +9.7% | 60→6 |
+| card2 | hip_flexion | medium | right | 27.83 | **22.47** | +19.3% | 65→8 |
+| card2 | hip_flexion | severe | left | 22.52 | **20.07** | +10.9% | 49→8 |
+| card2 | hip_flexion | severe | right | 89.07 | **22.00** | +75.3% | 24→11 |
+| card2 | hip_abduction | mild | left | 13.64 | **13.64** | +0.0% | 3→2 |
+| card2 | hip_abduction | mild | right | 40.06 | **13.72** | +65.8% | 6→1 |
+| card2 | hip_abduction | medium | left | 11.92 | **11.52** | +3.4% | 1→1 |
+| card2 | hip_abduction | medium | right | 38.85 | **28.91** | +25.6% | 1→6 |
+| card2 | hip_abduction | severe | left | 19.63 | **12.83** | +34.6% | 14→2 |
+| card2 | hip_abduction | severe | right | 38.85 | **34.02** | +12.4% | 1→29 |
+| card2 | combined_motion | mild | left | 21.04 | **21.04** | +0.0% | 11→11 |
+| card2 | combined_motion | mild | right | 22.38 | **21.80** | +2.6% | 6→8 |
+| card2 | combined_motion | medium | left | 22.79 | **21.29** | +6.6% | 43→10 |
+| card2 | combined_motion | medium | right | 22.98 | **22.38** | +2.6% | 5→8 |
+| card2 | combined_motion | severe | left | 24.61 | **24.61** | +0.0% | 8→8 |
+| card2 | combined_motion | severe | right | 22.64 | **22.35** | +1.3% | 5→12 |
+
+### 五条读数，一条要紧的结论
+
+1. **89.07mm 掉到 22.00mm（−75.3%）**：card2 屈曲 severe 右，两个工况同角同侧同驱动。
+   说明「腿穿过不动的片子」确实是极端案例的主因，P1 的判断被坐实。
+2. **最坏值换家，不是消失**：接跟随之后全表最坏是 **card2 外展 severe 右 38.85→34.02（只降 12.4%）**，
+   点数 1→29——深点被摊平成一片。外展是「侧列让开也不够」，属于结构问题。
+3. **card1 有跟随推不动的地板**：18 格最坏只降 0.2–4.9%，全格最低仍 4.47mm。
+   这部分与「跟不跟」无关，是静态间隙/腿粗——归 P2 与绑定本身，不能靠驱动层解决。
+4. **有 3 格反而更深**：card1 组合 medium 左 −6.3%、组合 severe 左 −5.4%、card2 屈曲 mild 右 −3.2%。
+   粗跟随会把裙摆推进腿里：驱动需要按运动类别分增益，或配碰撞兜底，不能当单调改善。
+5. **中位降幅只有 9.9%**（最大 75.6%）：跟随不是万能钥匙，89mm 是「缺跟随」的极端样本，
+   其余格子各有各的原因。
+
+### 列间证据：残余在缝里，且聚到单列
+
+同一角（43°，card2 屈曲右）两工况对照（`baselines/skirt_column_gap.json`）：
+
+| 工况 | 超阈点数 | 落列上 | 中间带 | 落缝里（>16.875°） | 逐列分布 |
+|---|---|---|---|---|---|
+| static | 27 | 25.9% | 18.5% | **55.6%** | 分散在多列 |
+| bone_follow | 32 | 9.4% | **71.9%** | 18.8% | **30/32 集中在 2 号列（正前 90°）** |
+
+读法：static 时穿透是「整片从缝里穿过去」；跟随之后变成「正前一条带浅浅压住」。
+**残余不再是全局深度问题，而是单列覆盖不足**——下一步该投列密度/代理点（P2），不是整圈碰撞。
+
+### 这轮不做的（下一轮 P2/P3）
+
+- P2 列间：Sync Bone / 列间代理点 / 逐列增益。依据是本轮的「30/32 集中正前单列 + 缝里占 55.6%」。
+- P3 运行时：PhysBones / KawaiiPhysics 参数锁定后要重测；模拟必须固定初始状态、时间步长、
+  预热帧与随机性，否则同姿态出不同结果，读数不可比。
+- BindingGate 尚未实现：它会用现有 structure/frozen 探针（权重份额、驱动缺失、列几何、
+  rest 间隙）出判定，与 RuntimePenGate 分开。**本轮没有把它做成门禁，不许当已交付。**
+
+### 阈值
+
+仍然 `null`。本轮只多了一条纪律：**RuntimePenGate 的边界必须按运动类别分开谈**——
+外展残余 34mm 与屈曲残余 22mm 不是同一件事，一个数字管不了。
