@@ -96,7 +96,7 @@ G3 原先默认输入是服装网格。911 的渲染证明五套都是全身角�
 
 ## 七、验证与提交
 
-- 测试：`test_part_layer.py` 12 项（L-01…L-08）全绿；`test_part_region` 19 项、`test_part_adjudicate` 23 项、`test_part_binding` 15 项、`test_part_seg` 8 项、`test_part_manifest` 16 项、`test_part_classify` 18 项、`test_part_review` 17 项、`test_part_viewer` 6 项、`test_part_blender_check` 8 项无回归。
+- 测试：`tests/test_part_layer.py` 12 项（L-01…L-08）全绿；`test_part_region` 19 项、`test_part_adjudicate` 23 项、`test_part_binding` 15 项、`test_part_seg` 8 项、`test_part_manifest` 16 项、`test_part_classify` 18 项、`test_part_review` 17 项、`test_part_viewer` 6 项、`test_part_blender_check` 8 项无回归。
 - 修掉两个真 bug：`needs_split` 不在 `draft` 的可迁移集合里（人工无法直接从 draft 判拆）；重算面集时把 `region_unknown` 自己算进「已认领」，导致兜底桶被自己吃掉（百可花 37,071 面一度丢失）。
 - 账本：五套 v2/v3 与 `_history/` 留档、`decisions/_migrate_schema_v2.json`、`decisions/queue_2026-12-14_v2.json`。
 
