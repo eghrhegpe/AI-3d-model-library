@@ -37,7 +37,8 @@
 | [`ADR-012`](ADR-012-提交期路径闸改为按身份判.md) | 已定（2026-12-11）：工具侧（一人一份清单 + 按身份判 + `SKIP` 出口 + 分支可见性）已落地；红线 10 已改（`git commit -- <本次路径>`，见 §五.1） | 提交期路径闸从「并集白名单」改成「我这一份」，并配一条纪律：提交只写本次路径，不用 `git add -A` | `_rigcheck/precommit_paths.py`（`.session_paths` 多份、`PRECOMMIT_SESSION` 身份、`branch_note`）、`_rigcheck/.gitignore`（清单不入库）、`AGENTS.md` 红线 10、所有并行会话的提交习惯 |
 | [`ADR-013`](ADR-013-拉伸退化判据三层口径.md) | 已定（2026-12-13 用户裁决：绝对伸长主判 / 比值辅助 / 双门确认） | 旧 1.5× 比值门废弃为观察线；新判据五态（含 INCOMPARABLE），门槛外置 `configs/stretch_gate.json` | 裙装穿透台账（60°/45° 两把尺）；后续任何「两版本读数比大小」的判据 |
 | [`ADR-014`](ADR-014-裙穿透判据拆Delta与绝对双门.md) | 已定（2026-12-14 用户裁决：口径批准；阈值暂不批准，两条均显式 `null`） | 绝对穿透线同时混了「建模初始贴合」与「动画新增」，跨几何失效；拆成 Δ(peak−rest) 与绝对峰值两条，标定域升级为带证据指针与骨架指纹的结构体 | `configs/skirt_pen_gate.json`、`skirt/skirt_thresholds.PenGate`、`baselines/skirt_pen_{miko,card2}.json`、`skirt_fix_verify` 的 frames_over 读数 |
-<!-- src: docs/decisions/ADR-*.md=14 _rigcheck/reports/status.json=1 -->
+| [`ADR-015`](ADR-015-并发提交归属记账.md) | 已定（2026-12-14）：`attrib_scope.py`（claim / check / commit / drift）+ 10 例测试落地；`docs/decisions` 编号 015 | `precommit_paths` 只能拦「下一个提交」，救不了正在发生的那次；补一层归属记账，让「内容在、归属丢」变成可查记录而不是靠人记得 | `_rigcheck/attrib_scope.py`、`tests/test_attrib_scope.py`、`ledger_appended.apply()`（TOOLS 登记）、`.session_paths.<会话>`（本机状态，`.gitignore` 已含 `.session_paths.`） |
+<!-- src: docs/decisions/ADR-*.md=15 _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
