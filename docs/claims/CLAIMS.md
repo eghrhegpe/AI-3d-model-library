@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 26 条：ACTIVE 21 / STALE 0 / WITHDRAWN 5；check 报错 0。
+合计 27 条：ACTIVE 22 / STALE 0 / WITHDRAWN 5；check 报错 0。
 
 ## WITHDRAWN
 
@@ -114,4 +114,8 @@
   - 口径 `face_runs 解码 + 壳派生 + 三处 sha(源/候选/标注) + G3 19 条契约`；件 `蕾娜/当地服饰 + 芳乃/私服 + 百可花/和服`
   - 复跑：`python3 _rigcheck/run.py partregion _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --manifest _rigcheck/reports/part/manifest/千恋万花-蕾娜/当地服饰/manifest.json --check`
   - 反证条件：若某 region 出现面重复认领（CONFLICT）、覆盖不足 1.0、或改源文件后旧标注仍能通过 G3，本条失效
+- **C-1214-08** 审核工作台 P0 面号保真门通过：5 套资产各抽 100 面（seed 20261214）共 500 面，原始文本/加载器/proxy/region 四处逐面相等，且全文件面序一致；proxy 不焊接不重排不三角化 → `500/500 面`
+  - 口径 `raw_faces(文本序) == load_obj_faces == proxy.faces == reconciled 面→region 反查，100 面/套`；件 `蕾娜/芳乃私服/百可花/丛雨寝間着/战舰独角兽`
+  - 复跑：`python3 _rigcheck/run.py partreview "rigcheck-assets/千恋万花-蕾娜/当地服饰/生成源（混元3d-3.0）/蕾娜-混元v1.obj" --reconciled _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --audit --seed 20261214`
+  - 反证条件：若任一资产出现 1 个抽样面在文本/加载器/proxy 三处顶点不一致，或 proxy 面数≠原始面数，本条失效（P0 门不通过，不得开始人工确认）
 
