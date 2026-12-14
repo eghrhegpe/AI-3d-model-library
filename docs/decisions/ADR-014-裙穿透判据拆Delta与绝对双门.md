@@ -198,3 +198,56 @@ card2 右向峰值是左向的 2 倍、Δ 28.2 vs 8.99。只采左侧会把 card
 2. `source_geometry_id` 全 null：card1/card2 是否同源派生，需人工确认后才能算"真独立"。
 3. 标签全空、动作方向只覆盖 `hip_flexion`（`hip_abduction / hip_rotation / combined_step`
    仍是 `unverified`）——标定前必须补齐或明确声明不覆盖。
+
+
+## 第三轮：来源独立性与证据范围（2026-12-14，`_rigcheck@dc056fc` / `edf8b3e`）
+
+裁决要点：P0 两级指纹、P2 深度/范围分离、P3 资格审计通过；**card1/card2 来源独立暂不确认**；
+左右不对称仅诊断；阈值继续 `null`；B 线冻结。
+
+### 几何不同 ≠ 来源独立
+
+- `classify_asset_independence` 拆成 `(几何状态, 来源状态)`：
+  `SAME_FILE` / `SAME_GEOMETRY` / `SAME_DERIVATIVE` / `OTHER_SKELETON` /
+  `GEOMETRY_DISTINCT` / `PROVENANCE_UNKNOWN` / `INDEPENDENT`。
+- 只有 `INDEPENDENT`（几何不同 + `provenance_status=human_verified` + 有 `provenance_evidence`）计入五件。
+- `source_geometry_id=null` 直接判 `PROVENANCE_UNKNOWN`；禁止凭顶点/拓扑/时间/文件名推断来源独立。
+- 当前 coverage 拆为 `assets_geometry_distinct=2`、`assets_sampled(来源核验)=0`、`assets_provenance_unknown=2`。
+
+**来源核验记录**：`baselines/skirt_pen_provenance.json`
+
+| 证据 | 结果 |
+|---|---|
+| card1.glb sha256 | `4707b1cc…`（1587248B） |
+| card2.glb sha256 | `92cd6912…`（1603872B） |
+| card3.glb sha256 | 与 card1 完全相同 → 命名重复不是来源证据 |
+| blend 自定义属性 | 无 `source_geometry_id` / 生成任务 id（只有 `source_shell/bone/verts` 绑定中间量） |
+| 目录生成记录 | 两件各自的生成任务记录不存在 |
+
+结论 `PROVENANCE_UNKNOWN`；升级条件写进记录：生成任务 id / 原始工程指纹 / 人工来源说明三选一。
+
+### 计数对象必须写进协议
+
+`count_semantics` 进入 family：`n = 每件裙对象中穿深>10mm 的候选裙顶点数，按对象求和；
+不跨对象去重，不是射线命中/面数/穿模事件数`。换计数对象/去重口径 = 换 family。
+单元增 `max_depth{value_mm,frame,point_count}` 与 `max_extent{point_count,frame}`：
+card1 medium 左 23.525@f30/17 点，但 max_extent 106 点@**f27**；card2 medium 右 38.846@f22/1 点，
+max_extent 43 点@f55。
+
+### 证据范围（scope）显式声明
+
+`motion_families=[hip_flexion]`、`excluded_motion_families=[hip_abduction, hip_rotation,
+combined_motion, walking_cycle]`；`calibration_evidence` 按运动类别独立记状态
+（`hip_flexion=INSUFFICIENT_EVIDENCE`，其余 `NOT_SAMPLED`），不许合并统计。
+本矩阵结论只适用于 RIG-geo/SKIRT-8x3 × hip_flexion。
+
+### 标签机制
+
+`review_status=pending` 是合法状态（空字段 + pending 不通过完整性校验）；
+`human_reviewed` + 空字段判伪造审查；`initial_fit` / `animation_result` 两维分开。
+
+### 资格闸
+
+新增 `eligible_for_calibration(asset, matrix)`：几何证据、来源核验、完整协议（family 每一项 +
+骨架 + 测量版本）、reference 有效、姿势覆盖、人工标签六项全真才 eligible。
+当前两件全部 `provenance_verified=false`、`quality_review_complete=false`。
