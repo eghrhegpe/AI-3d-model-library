@@ -36,7 +36,8 @@
 | [`ADR-011`](ADR-011-UV岛定义以glb_uv_peek共享UV顶点为准.md) | 已定（2026-12-11，用户定调：把 R53-F2 定死）：viewer 的 200 岛闸门与 UV 检查页只认 `glb_uv_peek.uv_islands`；2D 图必须按同一连通规则着色，截断时只报「可见子集」 | UV 岛 = 三角形经共享 UV 顶点（世界位置与 UV 都量化到 1e-5 后相同）连通的并查集；整件数只认 `glb_uv_peek.uv_islands`，2D 图不再另立一套岛定义 | `_rigcheck/glb/glb_uv_peek.py`（口径真源）、`_rigcheck/defect_viewer/js/uv_islands.js`（前端并查集改为顶点连通）、UV 检查页 2D 注记/截断提示、R53-F2、`docs/1197` 等引用 `uv_islands` 的读数；`uv_peek.uv_islands_welded` 仍只服务 S3/S4a 跨版选版，不进入 viewer 闸门 |
 | [`ADR-012`](ADR-012-提交期路径闸改为按身份判.md) | 已定（2026-12-11）：工具侧（一人一份清单 + 按身份判 + `SKIP` 出口 + 分支可见性）已落地；红线 10 已改（`git commit -- <本次路径>`，见 §五.1） | 提交期路径闸从「并集白名单」改成「我这一份」，并配一条纪律：提交只写本次路径，不用 `git add -A` | `_rigcheck/precommit_paths.py`（`.session_paths` 多份、`PRECOMMIT_SESSION` 身份、`branch_note`）、`_rigcheck/.gitignore`（清单不入库）、`AGENTS.md` 红线 10、所有并行会话的提交习惯 |
 | [`ADR-013`](ADR-013-拉伸退化判据三层口径.md) | 已定（2026-12-13 用户裁决：绝对伸长主判 / 比值辅助 / 双门确认） | 旧 1.5× 比值门废弃为观察线；新判据五态（含 INCOMPARABLE），门槛外置 `configs/stretch_gate.json` | 裙装穿透台账（60°/45° 两把尺）；后续任何「两版本读数比大小」的判据 |
-<!-- src: docs/decisions/ADR-*.md=13 _rigcheck/reports/status.json=1 -->
+| [`ADR-014`](ADR-014-裙穿透判据拆Delta与绝对双门.md) | 已定（2026-12-14 用户裁决：口径批准；阈值暂不批准，两条均显式 `null`） | 绝对穿透线同时混了「建模初始贴合」与「动画新增」，跨几何失效；拆成 Δ(peak−rest) 与绝对峰值两条，标定域升级为带证据指针与骨架指纹的结构体 | `configs/skirt_pen_gate.json`、`skirt/skirt_thresholds.PenGate`、`baselines/skirt_pen_{miko,card2}.json`、`skirt_fix_verify` 的 frames_over 读数 |
+<!-- src: docs/decisions/ADR-*.md=14 _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
