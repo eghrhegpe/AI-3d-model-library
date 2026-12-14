@@ -105,7 +105,7 @@ python3 _rigcheck/toollint.py && python3 _rigcheck/toollint.py --tier fast
 **落地产物**
 
 - `configs/skirt_calib_matrix.json`：计划（5 件启动线、4 档、双侧、7 项观测、质量标签、reference 规则）。
-- `skirt/skirt_calib_matrix.py`：编排器（纯 python），每格只调 `skirt_pose_frames.py`，
+- `skirt/skirt_calib_matrix.py`：编排器（纯 python），每格只调 `skirt/skirt_pose_frames.py`，
   不另写驱动、不产生阈值；`--dry-run` 可先看命令。
 - `baselines/skirt_calib_matrix.json`：当前 2/5 件的实测矩阵（12 格）。状态 `insufficient_evidence`。
 - `tests/test_skirt_calib_matrix.py`：计划自检 + 汇总口径 + 已落盘矩阵的形状校验。
@@ -141,3 +141,60 @@ card2 右向峰值是左向的 2 倍、Δ 28.2 vs 8.99。只采左侧会把 card
 2. **第二骨架体系**：常陆茉子（`SkirtF/B/L/R` 4 向×2 层 + mixamo 腿 + 单网格 `outfit`）有裙骨但
    现有对象级拆分不支持；是否开 `--skirts` + 单网格顶点组拆分，等 A 线稳定后由用户拍板。
 3. **莲**：`rigcheck-assets/…-莲/` 只有 glb/obj + 贴图，未绑定，不作为当前标定对象。
+
+## 第二轮：采样器四层化（2026-12-14，`_rigcheck@6c7f2ea`）
+
+用户裁决：A1/A2 通过并保持、阈值继续 `null`、B 线冻结；只做 P0–P3 四件事，全部不改阈值。
+本轮把采样器从「一个编排函数」拆成四层，并补上一条此前缺失的判据：**有可复现读数 ≠ 有足够证据定义合格边界**。
+
+### P0 采样协议：family / protocol 两级
+
+- `skirt/skirt_protocol.py`：`family_id` 是「尺子 + 骨架体系」（驱动脚本 sha256、帧范围/步长、
+  测量实现版本、计数线、坐标系、骨架指纹）；`protocol_id` = family + 姿势参数
+  （角度、驱动骨、对象/腿骨表）+ 资产网格指纹。
+- 网格指纹**刻意不进 family**：否则 card1/card2 会被判成两个 family，五件资产永远拼不成一组。
+  同 family 不同角度 = `SAME_FAMILY_DIFFERENT_POSE`，禁止拼成一条统计曲线。
+- 基线（固定 45° 单腿）与矩阵（20/35/50° 双侧）因此是两个 protocol：基线 23.525@f26 与
+  矩阵 medium 左向 23.52@f30 的差异由协议解释，不是测量漂移。
+- 基线证据文件补 `protocol` 块（`_rigcheck@6c7f2ea`），目录审计发现全部 12 格同 family；
+  `PenGate` 现在拒收缺 protocol 的读数（16 位 hex + 骨架指纹须与证据一致）。
+
+### P1 资产独立性：指纹判重，不按名字/顶点数
+
+- `skirt/skirt_asset_fingerprint.py`：Blender 侧算「排序坐标 + 面数 + 面积和 + 包围盒」哈希
+  → `mesh_fingerprint`，同时输出 `file_sha256` / `skeleton_signature` / `source_geometry_id`。
+- `skirt_calib_audit.classify_asset_independence` 六态：`INDEPENDENT` / `SAME_GEOMETRY`
+  （同文件或同网格指纹）/ `SAME_DERIVATIVE`（声明同一 `source_geometry_id`）/
+  `OTHER_SKELETON` / `UNKNOWN`（指纹缺失，须人判）/ `MISSING`。只有 INDEPENDENT 计入五件。
+- 实测：card1 `2c880500…` / card2 `79fb8535…`，骨架签名同为 `RIG-geo|52|SKIRT-8x3|sha1:a9f53…`，
+  两者 `source_geometry_id` 均 `null`（派生关系未声明）——判为独立，但这是"未声明"下的形式独立，
+  要不要算真独立仍需人判。
+
+### P2 采样器：rest 独立、曲线完整、深度与范围分维
+
+- 每件资产一个 `reference_id`（`<asset>_rest_v1`），姿势格只引用它，不重复定义 rest。
+- 单元字段：`rest_ref_mm` / `peak_mm` / `peak_frame` / `delta_mm` / `status=MEASURED` /
+  `protocol_id` + `protocol`（含 family）/ `peak_point_count` / `max_point_count` +
+  `max_point_count_frame` / `absolute_curve` / `delta_curve` / `point_curve`。
+- 深度与范围是两个维度：card1 medium 左向峰值 23.52@f30 只有 17 点，但全段最大 106 点出现在 f54；
+  card2 medium 右向峰值 38.85@f22 只 1 点，全段最大 43 点@f55。只存峰值帧点数会丢证据。
+- 12 格重跑读数与首轮**完全一致**（Δ/峰值/帧号逐项相同），说明协议指纹可复现。
+
+### P3 资格审计与标签（只诊断，不判合格）
+
+- `skirt_calib_audit.assess_readiness` 输出四态：`INSUFFICIENT_EVIDENCE`（当前）→
+  `READY_FOR_REVIEW`（覆盖+人工标签齐）→ `CALIBRATED`（阈值有证据）；已标定后出现新分布/协议变化
+  → `REVIEW_REQUIRED`。
+- 覆盖率按**资产**计，不按帧/格：12 格 ≠ 12 个样本。
+- 两级标签：资产级 `quality_label` + 逐格 `{initial_fit, animation_result, review_status, reason}`；
+  标签只能人给，`review_status` 非 `human_reviewed` 直接判缺。当前两件资产标签全空 →
+  审计明确 `assets=2/5`、标签覆盖 0、状态 `INSUFFICIENT_EVIDENCE`。
+- 左右不对称只出 `DIAGNOSTIC_ONLY`（card2 mild 右-左 = 26.423mm，medium 26.926，severe 19.220），
+  不进 PenGate、不新增 asymmetry 阈值。
+
+### 本轮仍未解决
+
+1. 五件启动线还差 3 件；候选的莲（未绑定）/丛雨（0 裙骨）/茉子（另一骨架体系）都进不了本矩阵。
+2. `source_geometry_id` 全 null：card1/card2 是否同源派生，需人工确认后才能算"真独立"。
+3. 标签全空、动作方向只覆盖 `hip_flexion`（`hip_abduction / hip_rotation / combined_step`
+   仍是 `unverified`）——标定前必须补齐或明确声明不覆盖。
