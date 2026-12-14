@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 25 条：ACTIVE 20 / STALE 0 / WITHDRAWN 5；check 报错 0。
+合计 26 条：ACTIVE 21 / STALE 0 / WITHDRAWN 5；check 报错 0。
 
 ## WITHDRAWN
 
@@ -110,4 +110,8 @@
   - 口径 `ang_cover + radius_cv + thin/elong + y_ratio + signed_vol，置信度≤0.55`；件 `rigcheck-assets/**（22 套）`
   - 复跑：`python3 _rigcheck/run.py partclassify _rigcheck/reports/part/manifest/千恋万花-丛雨/刀服/manifest.json --out /tmp/c.json`
   - 反证条件：若后续规则在同一批 22 套上产出任一 visual_required 语义（前后/左右/内外/下摆/袖/领），或置信度超过 0.55，本条失效并须重审规则口径
+- **C-1214-07** region 层机制可证：蕾娜单壳切 2 区（覆盖100%/unknown 0）、芳乃与百可花各 3 壳并 1 区（unknown 39.3%/76.2%）、全程只按原始面号不读 o 段名，改一行源文件旧标注即 PROVENANCE 失效 → `3/3 PASS 套`
+  - 口径 `face_runs 解码 + 壳派生 + 三处 sha(源/候选/标注) + G3 19 条契约`；件 `蕾娜/当地服饰 + 芳乃/私服 + 百可花/和服`
+  - 复跑：`python3 _rigcheck/run.py partregion _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --manifest _rigcheck/reports/part/manifest/千恋万花-蕾娜/当地服饰/manifest.json --check`
+  - 反证条件：若某 region 出现面重复认领（CONFLICT）、覆盖不足 1.0、或改源文件后旧标注仍能通过 G3，本条失效
 
