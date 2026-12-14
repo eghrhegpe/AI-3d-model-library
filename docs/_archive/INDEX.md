@@ -237,6 +237,8 @@
 | [`913-上方向轴纠错与脚部头部候选_2026-12-14.md`](../913-上方向轴纠错与脚部头部候选_2026-12-14.md) | `part_seg` 一直按 z 算高度，但五套生成源全是 Y-up（y 跨 1000–1170mm、脚底 y=0，z 只是深度），此前 `height_band`/`touches_ground` 与「ground 2% 高度带」全部作废；… | 现役 | 蕾娜 59,854 面本地服饰 OBJ + 4K basecolor；五套源 bbox 实测 | 12-14 候选已落 `reports/part/candidates/`，未签任何语义 |
 | [`914-尺寸读数接入语义裁决旁证_2026-12-14.md`](../914-尺寸读数接入语义裁决旁证_2026-12-14.md) | 新增 `part_measure` 把脚长/腿长/腰围变成可复算毫米读数，只用来校核人工边界位置是否合理——它不产生语义、不参与 region 判定，`confirmed` 仍为 0；五套读数已落盘，叠上候选高度跨度后暴露出「百可花 178mm 靴口有真实周长突变但无候选覆盖」。 | 现役 | 五套生成源 OBJ 几何读数（`reports/part/measure/*_2026-12-14.json`）+ crease25 脚部候选 | M-01…M-04 全绿；读数只做旁证，未签任何语义 |
 | [`915-SelectionMode_P0与Override链路_2026-12-14.md`](../915-SelectionMode_P0与Override链路_2026-12-14.md) | 圈选 P0 直接扩 `part/part_viewer.py`（不新起页面），只产出原始面号集合；Override 独立文件绑源 SHA 与候选版本，SHA 不符直接拒；… | 现役 | `part/part_viewer.py`、`part/part_override.py`、`part/part_measure.py`（截面） | 六项硬校验全绿；`boundary_confidence=pending`，`confirmed` 仍为 0 |
+| [`916-SelectionMode交互可信与蕾娜v2_2026-12-15.md`](../916-SelectionMode交互可信与蕾娜v2_2026-12-15.md) | C1 用 Playwright 真实点击回放把交互层补齐（UI-01…UI-06 + 空白点击 + Review 回归，连续 10 轮稳定），过程中抓到两个真 bug（Shift 被当成减选、测试点被底部按钮遮住）；… | 现役 | `part/part_viewer.py`（只读钩子 + reference/preselect）、`tests/part_viewer/test_selection_interaction.py`、`reports/part/overrides/` | C1 通过；C2 未签，`confirmed` 仍为 0 |
+| [`917-左右不对称检测与可判定夹具_2026-12-15.md`](../917-左右不对称检测与可判定夹具_2026-12-15.md) | 造了 5 份可判定真值的合成网格检验 `part_symmetry`，7 条测试全绿；顺带把「面积相等 ≠ 形状相同」和三个选轴/选面 bug 一起修掉，并据此复核了蕾娜 v2 的「鞋面不对称」结论。 | 证据 | 用户 12-15 追问「能构造拼一个网格不对称的情况检验脚本能力吗」；配套工具仓 `5198bcd`、账仓 `382c9f7` | 现役（夹具与阈值可复算；语义结论仍需人工） |
 | [`1000-viewer_baseline_chart_2026-12-01.md`](../1000-viewer_baseline_chart_2026-12-01.md) | 控制台选版图表**：把「哪版更好」从对话搬回 GUI——`variant_select.py` 从已落 parts 读数聚合 `_selection.json`，viewer 只画候选基准版与五项读数；不新增指标、不说最优 | 证据 | 工具+前端实跑（717 口径） | 12-01 建 |
 | [`1001-multi_outfit_delivery_schema_2026-12-01.md`](../1001-multi_outfit_delivery_schema_2026-12-01.md) | 多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；… | 现役 | 本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树） | 12-01 建 |
 | [`1002-unified_dedup_2026-12-01.md`](../1002-unified_dedup_2026-12-01.md) | 统一查重**：一条 `run.py dedup` 聚合三层——文件级内容重复（新 `file_dedup.py`，A/B/C/D 分级给去留建议 + 引用检查防误删活证据图、只读不删）+ 文档结论重复（docdup 短语层剔除无中文噪声）+ 接手红旗/悬空引用（读现成 status）；… | 现役 | 本机实跑（全仓 2175 文件 / 16 组 / 67.2MB / A级0组） | 12-01 建，同日补引用检查 |
@@ -463,6 +465,6 @@
 | [`2026-12-12-未结清项台账.md`](../2026-12-12-未结清项台账.md) | 现役文档里「待拍板 / 待补 / 待接」的 6 项汇总**：从 271 篇现役的「状态」行扫出，逐条给出待什么、卡在谁 | 现役 | 本机扫描（docs/*.md 头部状态字段，判据：含「待拍板/待补/待做/待定」且服役=现役） | 12-12 建；**6 条全部结清**：802 / 808 / 1046 / 1047 / 1048 / 818 |
 | [`2026-12-12-裙骨绑定SOP.md`](../2026-12-12-裙骨绑定SOP.md) | 裙骨绑定的操作口径**：先跑级联探针 → route 诊断 → 按信号选路线；历史与数字全在 ADR，正文不复述 | 现役 | 本机实跑（ADR-009 二十.242/.243/.244） | 12-12 建 |
 | [`2026-12-13-tripo3d-qa-plan-外部规划.md`](../2026-12-13-tripo3d-qa-plan-外部规划.md) | 外部输入的 Tripo3D 白模质检规划，**未经本项目验证**；只作需求清单与设计参考，用来和自建判据逐条对照，避免重复造轮子。 | 归档 | 用户于 2026-12-13 提供的 GPT 输出 | 只读参考不参与门禁；存档待评估，评估结论见 `2026-12-13-defect_census.md` §三十一.31 |
-| **合计** | 451 篇 | 现役 295 · 证据 153 · 归档 3 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=451 -->
+| **合计** | 453 篇 | 现役 296 · 证据 154 · 归档 3 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=453 -->
 <!-- /auto -->
