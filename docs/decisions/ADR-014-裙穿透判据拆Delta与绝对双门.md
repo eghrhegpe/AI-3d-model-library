@@ -705,7 +705,7 @@ B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DE
 
 ### 1. P0 实验身份门禁（`--require-identity`）
 
-`skirt_experiment_identity.py` 把 11 个字段列成硬前置：`asset_sha256 / skeleton_identity / geometry_identity / weight_identity / binding_revision / driver_revision / follow_config_id / collision_mode / baseline_class / protocol_id / family_id`。
+`skirt/skirt_experiment_identity.py` 把 11 个字段列成硬前置：`asset_sha256 / skeleton_identity / geometry_identity / weight_identity / binding_revision / driver_revision / follow_config_id / collision_mode / baseline_class / protocol_id / family_id`。
 缺字段 → `MISSING_IDENTITY`；为空 → `NULL_IDENTITY`；格式坏 → `BAD_IDENTITY_FORMAT`；值不符 → `IDENTITY_MISMATCH`；static 却带配置指纹 → `INCOHERENT_CASE`；外展族用 `world_y` → `MOTION_IDENTITY_INVALID`。
 **不做三件事**：不从旧 baseline 补字段、不用骨架签名替代权重身份、不改旧 lock 去迁就结果。
 
@@ -720,7 +720,7 @@ B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DE
 
 ### 2. P1 代理指标口径（模块落地，接线待定）
 
-`skirt_proxy_metrics.py` 与既有几何度量 `skirt_metrics.py` 分开（一个吃 numpy 几何量、一个管采样对比口径，混一起两边语义都会变形）：
+`skirt/skirt_proxy_metrics.py` 与既有几何度量 `skirt/skirt_metrics.py` 分开（一个吃 numpy 几何量、一个管采样对比口径，混一起两边语义都会变形）：
 
 - Recall 分母 = 真值点数（TP+FN）；Precision 分母 = TP+FP；空分母返回 `None` 不返回 0；
 - 跨角度匹配只用稳定身份 `mesh|topology|v:顶点|r:区域`（面内点用 `f:面|b:重心`，6 位）；
@@ -730,7 +730,7 @@ B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DE
 
 ### 3. P2 旧工况逐条退场
 
-`skirt_motion_validity.py` 只改单条工况、只写带注释副本：36 格中 24 条标 `MOTION_IDENTITY_INVALID`（12 条 `hip_abduction` = `MOTION_AXIS_SEMANTICS_CHANGED`，12 条 `combined_motion` = `INHERITED_AXIS_AND_SIDE_MAPPING_ERRORS`），12 条 `hip_flexion` 保持 VALID。原文件 sha 读前读后比对未变。
+`skirt/skirt_motion_validity.py` 只改单条工况、只写带注释副本：36 格中 24 条标 `MOTION_IDENTITY_INVALID`（12 条 `hip_abduction` = `MOTION_AXIS_SEMANTICS_CHANGED`，12 条 `combined_motion` = `INHERITED_AXIS_AND_SIDE_MAPPING_ERRORS`），12 条 `hip_flexion` 保持 VALID。原文件 sha 读前读后比对未变。
 
 ### 4. P3 card2 新身份 36 格
 
@@ -750,3 +750,41 @@ B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DE
 ### 5. 状态
 
 两条阈值继续 `null`，`calibration_status = INSUFFICIENT_EVIDENCE`。P4（0/4/8/12/14/16° 扫描）尚未开始；P5 的轴重采已在 36 格内完成，但 `combined_motion` 的分量证据（屈曲/外展/合成）还没单独落盘。
+
+## 2026-12-15 第十一轮：ProxyCoverageEvaluator（几何查询式）
+
+裁决把「代理采样器」定成**几何查询**，不是点集生成：对每个真实穿透点问一句「当前碰撞代理几何能不能检测到它」。
+三个对象严格分开，互不生成：`GroundTruthSet` / `ProxyGeometry` / `Coverage`。
+
+### 1. GroundTruthSet 的稳定身份 + 一个差点造就假绿的坑
+
+`sample_id = mesh|topology|v:顶点号|r:区域`；区域按**静置姿态**解剖带固定（waist/hip/thigh/knee，髋=thigh head、膝=thigh tail、踝=shin tail），换姿势不改区域。
+
+第一版脚本直接按目标角度摆骨再量，结果 frame 30 只出 12 点；实际那格是 26 点。原因是驱动曲线 `KEYS=[(1,0),(12,0),(34,A),(52,A),(60,0)]` 在 f30 还在爬坡（40.9° 而非 50°）。**同名姿态 ≠ 同一姿态**——改成按曲线插值后，26 点、峰值 89.709mm 与实验格逐位一致。这类错误不报错、只少点，最容易被当成"读数改善"。
+
+### 2. ProxyGeometry：推导，而不是假装资产里有
+
+本资产对象只有 `leg_L` / `leg_R`（各 7 组）与裙/肢体，**没有 pelvis-glute 碰撞网格**。
+胶囊按「该网格上累计权重最大的 thigh/shin 组」反查驱动骨生成，半径取该组（权重>0.5 的顶点）到骨轴距离的 **P90**，provenance 写成 `DERIVED_P90_RADIAL_FROM_MESH:<mesh>:group=<bone>:n=<n>:rest_pose`。
+实测：`thigh_leg_L` r=83.1mm（驱动骨 `DEF-thigh.R`）、`thigh_leg_R` r=88.8mm（`DEF-thigh.L`）、`shin_*` ≈51mm。
+`pelvis_glute` 记 `GEOMETRY_ABSENT_IN_ASSET`——**不拿肢体胶囊顶替臀部覆盖**。
+
+### 3. 覆盖结果（card2 v3，屈曲 f30，26 个真值点）
+
+| 区域 | 点数 | 对应侧胶囊命中 | 另侧胶囊 | shin 胶囊 | pelvis_glute |
+|---|---|---|---|---|---|
+| thigh | 20 | `thigh_leg_R` **9/20 = 0.45** | 0/20 | 0/20 | UNQUERYABLE 20 |
+| knee | 5 | 0/5 | 0/5 | 0/5 | UNQUERYABLE 5 |
+| hip | 1 | 1/1 | 1/1 | 0/1 | UNQUERYABLE 1 |
+
+Precision **None**：没有独立负样本候选集，真值集合只含真穿透位置，FP 无从定义；代理体积/表面点数不是 Precision。
+
+两条必须同时记住：
+1. **knee 的 5 个点（最深 89.7mm）没有任何代理覆盖**——thigh 胶囊在膝盖处结束、shin 胶囊半径只有 51mm，这一段目前是覆盖空洞，不是"求解失败"。
+2. 覆盖 ≠ 求解：胶囊查得到穿透点，不代表求解器推得出去。
+
+### 4. 新发现的身份坑（未修）
+
+`configs` 的 `directions` 是 `left → DEF-thigh.L`。而 `DEF-thigh.L` 在 x=+0.031，**解剖上是右侧**（B08 已查实骨名与解剖相反）。
+也就是说 36 格里所有 `direction=left` 的格，解剖侧都是右；胶囊 id 是按网格命名的（`thigh_leg_L` = leg_L 网格 = 解剖左），所以覆盖表里"对应侧"看起来像跨到了另一边。
+本轮**不改名**（改名会让旧证据全部失去对应关系），要求下一轮在协议里加 `anatomical_side` 字段并同时记 `direction_id`，两者都进身份块。
