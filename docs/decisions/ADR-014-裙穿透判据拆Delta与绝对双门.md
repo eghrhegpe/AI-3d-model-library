@@ -698,3 +698,55 @@ B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DE
 ### 6. 仍然 `null`
 
 两条裙摆阈值继续 `null`，`calibration_status = INSUFFICIENT_EVIDENCE`。card2 的 B01–B08 全 PASS 只是绑定规则通过，不等于 PenGate 通过，更不等于裙骨系统 VALIDATED。
+
+## 2026-12-14 第十轮 P0–P3：先证明「量的是同一件东西」
+
+核心要求改了口径：不是让裙子更好看，而是先证明每个数字对应正确的骨、正确的腿、正确的运动身份。
+
+### 1. P0 实验身份门禁（`--require-identity`）
+
+`skirt_experiment_identity.py` 把 11 个字段列成硬前置：`asset_sha256 / skeleton_identity / geometry_identity / weight_identity / binding_revision / driver_revision / follow_config_id / collision_mode / baseline_class / protocol_id / family_id`。
+缺字段 → `MISSING_IDENTITY`；为空 → `NULL_IDENTITY`；格式坏 → `BAD_IDENTITY_FORMAT`；值不符 → `IDENTITY_MISMATCH`；static 却带配置指纹 → `INCOHERENT_CASE`；外展族用 `world_y` → `MOTION_IDENTITY_INVALID`。
+**不做三件事**：不从旧 baseline 补字段、不用骨架签名替代权重身份、不改旧 lock 去迁就结果。
+
+端到端两次真实拒绝（不是单测造出来的）：
+
+| 场景 | 结果 |
+|---|---|
+| 拿未修复资产跑 v3 锁 | 18 格全 `IDENTITY_MISMATCH: asset_sha256`（`8d969a65…` ≠ `6640e828…`），实验 `IDENTITY_REJECTED`，退出码 3 |
+| 36 格里仍留 `world_y` 外展格 | `MOTION_IDENTITY_INVALID: motion_axis` 直接拒，整轮不产出基线 |
+
+证据：`baselines/skirt_follow_36_card2_v3_identity_rejected.json`。
+
+### 2. P1 代理指标口径（模块落地，接线待定）
+
+`skirt_proxy_metrics.py` 与既有几何度量 `skirt_metrics.py` 分开（一个吃 numpy 几何量、一个管采样对比口径，混一起两边语义都会变形）：
+
+- Recall 分母 = 真值点数（TP+FN）；Precision 分母 = TP+FP；空分母返回 `None` 不返回 0；
+- 跨角度匹配只用稳定身份 `mesh|topology|v:顶点|r:区域`（面内点用 `f:面|b:重心`，6 位）；
+- 匹配不上记 UNMATCHED 不硬配；INVALID 不算 TRUE_MISS；汇总用合并分母不用比率平均。
+
+26 项测试覆盖上述每一条。**尚未接到真实测量上**：现有测量只出逐顶点精确穿深，还没有「代理采样器」这个对象——先有代理才有 TP/FP 之分，凭空算一个 recall=1.00 只会重演上一轮被点名的假绿。
+
+### 3. P2 旧工况逐条退场
+
+`skirt_motion_validity.py` 只改单条工况、只写带注释副本：36 格中 24 条标 `MOTION_IDENTITY_INVALID`（12 条 `hip_abduction` = `MOTION_AXIS_SEMANTICS_CHANGED`，12 条 `combined_motion` = `INHERITED_AXIS_AND_SIDE_MAPPING_ERRORS`），12 条 `hip_flexion` 保持 VALID。原文件 sha 读前读后比对未变。
+
+### 4. P3 card2 新身份 36 格
+
+输入 `card2_v3_trim4_protect_thigh.blend`（`6640e828…`）、lock v3、外展族改 `abduct`、组合族 `lat + abduct`。18 格 × 2 工况全部 `status=OK`（身份逐格落地），`digest=0d9e5c9478c7bcbf`，**同参重跑 digest 完全一致**。
+
+| 项 | 读数 |
+|---|---|
+| static 最坏 | `hip_flexion` severe 左 50°：**89.71mm / 26 点** |
+| bone_follow 最坏 | `combined_motion` mild 右 20/10°：**48.42mm / 2 点** |
+| 降幅 | min **−3.5%**、median **+4.6%**、max **+74.9%** |
+| 外展族 | 左 41.75→18.87（−54.8%）等，六格全部下降 |
+
+两条必须写下来的观察：
+1. **6 格峰值一字未变**（全在右向）：`combined_motion` mild 右 48.42 点 14→2、`hip_flexion` mild 右 26.65 点 3→3。跟随确实生效（超阈点数变了），但最深处不在被驱动的列上——这正是 P1 要解决的「点身份」问题，不能再用峰值单指标讲效果。
+2. 与 v1 的 75.3% / 22.00 不可比：权重身份与轴都变了，v1 只能当历史。
+
+### 5. 状态
+
+两条阈值继续 `null`，`calibration_status = INSUFFICIENT_EVIDENCE`。P4（0/4/8/12/14/16° 扫描）尚未开始；P5 的轴重采已在 36 格内完成，但 `combined_motion` 的分量证据（屈曲/外展/合成）还没单独落盘。
