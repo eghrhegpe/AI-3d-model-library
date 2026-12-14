@@ -643,3 +643,58 @@ blend 内 **0 个 action、0 个 constraint、0 个 driver** 引用骨名——�
 - 权重身份**已变**（组归属交换 + 交叉清除 + 4 影响裁剪）；
 - 后果：36 格旧读数属旧权重身份，只作历史；新读数必须在新身份上重跑。
 - 阈值仍 `null`，状态仍 `INSUFFICIENT_EVIDENCE`。
+
+## 2026-12-14 第九轮：把绑定变更做成可审计、可逆、身份可冻结
+
+第八轮的修复只证明了「改完能过门」，没证明「改这件事本身可复现、可回退、指标无语义歧义」。第九轮补的是这三件基础能力，不扩修复策略。
+
+### 1. 侧别四态 + 中线硬隔离
+
+`BoneSide = LEFT / RIGHT / MIDLINE / UNKNOWN`。`MIDLINE` 与 `UNKNOWN` **不得**进入自动交换。
+中线骨按 x≈0 判定共 6 根（`DEF-shoulder/.pelvis/.breast` 各 `.L/.R`），全部进 `midline_excluded`。
+判侧改为**按网格质心**（旧版逐顶点判侧会把腿内侧顶点误判为跨侧，产生 47.8 的假阳性）。
+
+包裹件 `cloth_long` 质心 x=0.0145（落在中线带），其 thigh 权重两侧都有（合计 962.8 / 908.7）。
+这类件不判侧、不交换，显式记 `skip_reason = WRAPPED_GARMENT_MULTI_SIDE_DRIVE` 并附 `sided_mass`。
+**SKIP 必须有原因码，不能因为「数值太大」静默跳过。**
+
+### 2. 可逆性审计
+
+快照 → 正向交换 → 逆交换 → 逐顶点逐组比较：48873 条比对、mismatch 0、max_abs_diff 0.0、正向实际改动 43322 条。
+这一条同时暴露了两个真 bug：可逆性测试后忘记重新施加交换（等于在验证原样资产）；`drop_cross` 只做一遍会留下残余。现改为**按组侧整组清除 + 两遍执行**。
+
+### 3. thigh 指标拆三份，不再用一个 `retention` 表达两件事
+
+| 指标 | protect_thigh | naive |
+|---|---|---|
+| `thigh_weight_raw_before` | 1812.83 | 1812.83 |
+| `thigh_weight_raw_after` | 1812.83 | 1715.39 |
+| `thigh_weight_normalized_after` | 1871.52 | 1720.65 |
+| `thigh_mass_retention_raw` | 1.0000 | 0.9463 |
+| `delta_normalized` | +58.69 | +5.26 |
+
+第八轮那个 **103.2%** 因此有了确定解释：分母是原始 thigh 权重、分子是归一化后的占比，两者不同集合不可直接相除。`raw_after/raw_before` 才是「保留率」。
+
+统计器本身也有单测（0.4+0.6 必须累计成 1.0，而不是最后一个顶点的 0.6；另覆盖空网格、零权重、前缀互斥、多网格累计）——累计 bug 之前是靠业务断言间接撞出来的，不该这样。
+
+### 4. 三身份分离与 `binding_revision`
+
+| 身份 | 内容 | 本轮 |
+|---|---|---|
+| skeleton | 52 骨、层级、签名 `4a3ba07337112d04` | 未变 |
+| geometry | 11 网格、48873 顶点、`f3616e21144478e5` | 未变 |
+| weight | 逐顶点组权重 `b6edf8e68904a00f` → `65960b9435ac2fcc` | **已变** |
+
+合成 `binding_revision`：`2309323c2313f9fc` → **`6e782c6305cca391`**，并进工况身份块，使审计能直接回答「这个读数用的是哪一版绑定」。`skirt_identity_lock_v3.json` 钉住 asset sha256 + 三项身份 + `driver_revision=bf-2` + `follow_config_id`；`--check` 不符即非零退出，禁止静默继续。
+
+**骨架签名未变 ≠ 旧测量协议仍兼容。** 权重变了，姿态响应、bone_follow 输入、裙片局部变形、穿透深度与点数全变；旧 36 格只能当历史证据。
+
+### 5. 第九轮复验
+
+新资产 `card2_v3_trim4_protect_thigh.blend`（sha256 `6640e828…`，与第八轮 PASS 资产字节一致，说明流程确定）：
+B01–B08 全 PASS、`max_influences=4`、超限 0、跨侧 0、单骨隔离 `DEF-thigh.R` → `leg_L` 5.33mm / `leg_R` 0.00mm。
+裁剪形变差：abduct50 5.981 / flex43 5.157 / flex43_L 4.786mm（naive 9.961 / 8.463 / 7.475）。
+
+### 6. 仍然 `null`
+
+两条裙摆阈值继续 `null`，`calibration_status = INSUFFICIENT_EVIDENCE`。card2 的 B01–B08 全 PASS 只是绑定规则通过，不等于 PenGate 通过，更不等于裙骨系统 VALIDATED。
