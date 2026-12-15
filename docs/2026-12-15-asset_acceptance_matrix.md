@@ -42,6 +42,7 @@
 | L0-03 | L0 | P1 | V/E/F 与三角折算 | `obj_peek`、`run.py budget` | JSON | 硬 | S3 |
 | L0-04 | L0 | P1 | 法线方向、退化面、重复面、孤立顶点 | `obj_peek`、`mesh_health` | JSON | 硬 | S3 |
 | L0-05 | L0 | P1 | 非流形 / 边界边 / 重合顶点（焊接三数） | `run.py s3gate`（含 `WELD_*` 行） | JSON | 硬（三项全 0 或说明豁免） | S3 |
+| L0-06 | L0 | P1 | **非流形顶点**（真 bowtie vertex：两个面扇共用一个顶点，umbrella 断裂） | 待接（`part_peek` 现只数非流形**边**）→ 暂 `UNVERIFIED`；旁证走 `s3gate` 的 `MANIFOLD` 行 | 缺 | 硬 | S3 |
 | L1-01 | L1 | **P0** | 部件齐全（头/躯干/四肢/手/脚/耳/发饰/服饰） | 无机器判据：`viewcompare` 灰模三视角 + 参考图逐件对照 | 对照图 + 人工三态 | 硬（人工） | S3 |
 | L1-02 | L1 | **P0** | **手指数**（每手 4 指 + 拇指） | 白模 `SKIP`（无 `DEF-hand.*` 权重）；证据走 `_rigcheck/hand_closeup.py`；结论等 `raw finger_count` | 手部特写图 + JSON 清单；U2 后为读数 | 硬 | S3 证据 / U2 结论 |
 | L1-03 | L1 | **P0** | **指间分离**（指缝是否真开） | 白模仅旁证（截面连通块 / 掌背特写）；机器判据待 L4 | `hand_closeup` 掌/背/侧三视角 | 硬 | S3（旁证）/ U2（判据） |
@@ -51,7 +52,8 @@
 | L1-07 | L1 | P1 | 左右对称 / 设计非对称是否成立 | 目检 + `body_meter` | 读数 + 人工 | 软 | S3 |
 | L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→S4b |
 | L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topoflow`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
-| L2-02 | L2 | P2 | 蝶形/翻转/奇异点/极点 | `run.py topoflow` | JSON | 软（分级） | S3 |
+| L2-02 | L2 | P2 | **扭面/自交四边**（投影后边相交；旧称「蝶形」，**不是**拓扑 bowtie vertex）/ 奇异点 / 极点 | `run.py topoflow`（`quad.bowtie` 键名沿用，口径见 §六·六） | JSON | 软（分级） | S3 |
+| L2-02b | L2 | **P1** | **倒置面**（`sj<0`，元素负体积/翻面） | `run.py topoflow`（`quad.flipped`） | JSON | 硬（元素倒置属 invalid，不是「质量差」） | S3 |
 | L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topoflow` | JSON | 软（分级） | S3 |
 | L2-04 | L2 | P1 | 自交（穿模）——**拆两列**：同件自卷 / 跨件层叠 | `run.py s3gate`（`SELF_INTERSECT` 行）+ `si_split`（同件/跨件 + 深度分档） | JSON（pairs / same / cross / deep_*） | 硬：同件自卷 0 容忍；跨件按深度线，**阈值待拍板** | S3 |
 | L2-04b | L2 | P0 | 重复面 / 重合壳（同坐标写两遍） | `run.py s3gate`（`DUP_SHELL` 行） | JSON（重复面数/对数） | 硬（阻断） | S3 |
@@ -193,6 +195,67 @@
 
 **给本资产的一次对照**：四版自交深度 p50 只有 1.1–1.3 mm，**低于 Style3D 的 2 mm 碰撞厚度线**→ 大部分层叠属「比布料碰撞厚度还浅」，记 known_limits 合理；而 >1% 对角线（≈13 mm）的那 88–172 处已越过 5 mm 档、逼近 20 mm 深穿档，**该修**。这条对照比「0 容忍 vs 全放行」的二元争论有用。
 
+## 六·六、二轮查证：术语对齐 + 有公式的指标 + 六处必须改（2026-12-15）
+
+§六·五 解决的是「有没有数字」。这一节解决另外三件事：**我们叫的名字对不对**、**权威给的指标怎么算**、**因此哪几行放错了层**。
+
+### 6.6.1 三个名字我们对不上（先改名，再谈阈值）
+
+| 我们的叫法 | 权威里的叫法 | 权威定义 | 结论 |
+|---|---|---|---|
+| 蝶形（`quad.bowtie`） | **扭面 / 自交四边**（warped / self-crossing quad） | 权威里的 **bowtie vertex 是「非流形顶点」**——两个面扇共用同一顶点、umbrella 断裂（多 chain / 多 cycle）；manifold 的定义是「任何顶点不邻接超过两条边界边，任何边不被超过两个三角共用」（Autodesk Alias、mesh repairing 综述） | 我们判的是把四边形投影后**边相交**（`seg_hit(a,b,c,d) \| seg_hit(b,c,d,a)`），属**几何畸变**，与拓扑无关。应改名 `WARPED_QUAD`；而「真正的非流形顶点」我们**一行都没验**→ 已补 **L0-06（P1 硬，工具待接→UNVERIFIED）** |
+| 翻转四边（`quad.flipped`） | **倒置元素**（inverted / fold-over，负 Jacobian） | FEM 事实标准：`min det J > 0` 是**硬要求**，倒置元素被归为 invalid，不叫「质量差」；Verdict 库的 acceptable 区间是给非退化元素用的 | 应留在 **P1 硬**（L2-02b 已拆），不该在 P2 里跟「软分级」混着 |
+| 奇异点（valence≠4） | **extraordinary vertex** | 内部点 valence=4 才 regular，边界非角点 3、凸角 2、凹角 4；且 Gauss–Bonnet 要求 Σ(1−k/4)π = 2πχ——**奇异点数量是拓扑必然，不是缺陷** | 数量本身不能当分数。判据要三段：连片数（已有 `singular.max_cluster`）、位置（低曲率区/解剖位）、总数。现在的 `singular` 只当排序键还算合理，**不能当验收结论** |
+
+### 6.6.2 有公式的指标：照抄比自造好
+
+- **四边形质量（Verdict，FEM 事实标准）**：Scaled Jacobian 可接受区间 `[0.5, 1]`、Shape `[0.3, 1]`、Skew `[0, 0.5]`、Stretch `[0.25, 1]`；HyperMesh 口径：aspect ratio **很少应超 5:1**，Gauss 点 Jacobian ≥ 0.7 可接受。我们的 `area_ratio_p95` 本质是 stretch² 的代理——**应补 scaled Jacobian p1 ≥ 0.5 与 aspect p95 ≤ 5**，面积比退为旁证（§6.6.4 第 3 条）。
+- **UV 畸变（四件套，均有公式）**：面积畸变 `d(f)=min(10, max(s, 1/s))`（s 为 UV 面积比归一化）；共形畸变 `K=σ1/σ2`（Jacobian 奇异值比）；角度畸变 `Q_ang=1−mean|cosθ|`；**texel spread = 面积加权 std(log2(texel density))，单位 octave**（与全局 UV 缩放无关，这才是「密度均不均」的正确度量）。我们现在 L3-02 只有岛数/重叠，这三条是缺的。
+- **自交深度**：权威做法不是「最近点距离」，而是**穿透体积**——Global Intersection Analysis（截面环 → 两侧 flood fill → 较小侧为穿透侧 → 积分体积），或广义绕数判内外。我们的 per-pair 距离只能**排序**，不能自称「穿透深度」；要定量就得换成体积或绕数。
+- **三角网格最小角**：CGAL 的保证下界 20.7°（R/l_min ≥ √2），只作量级参考——渲染资产不需要满足 FEM 形状界，别拿它当门槛。
+
+### 6.6.3 三档深度线，锚在布料厚度上（回应 §八 待决 5）
+
+Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5 mm/侧（含布料 0.5 mm，总 3 mm）**，Avatar 的 **Skin Offset 默认 3 mm**；官方社区答复紧身件**最低留 0.5 mm**。据此：
+
+| 档 | 值 | 含义 | 处置 |
+|---|---|---|---|
+| 接触线 | **1.5 mm** | 比布料碰撞厚度还浅，等价于「贴合时的正常层叠」 | 放过，计入 known_limits |
+| 深穿线 | **5 mm** | ≈ 2× 布料厚度 + 余量，视觉上已可见 | 要修（本资产 88–172 处 >13 mm 归此档） |
+| 结构线 | **20 mm** | 人体尺度级的穿模（手臂插进躯干） | 必堵，S3 不许出闸 |
+
+**1% 对角线（13 mm）没有外部依据**，从「候选线」降为「只记录」——它是按网格尺度自造的，而网格尺度是生成器给的，会随版本漂。
+
+### 6.6.4 因此必须改的六处（按代价排序）
+
+1. **改名 + 补行**：`蝶形`→`扭面/自交四边`；新增 L0-06 非流形顶点（P1 硬，暂 `UNVERIFIED`）。只改文档和 JSON 键注释，不动读数文件。
+2. **翻转升 P1 硬**：L2-02b；`s3gate` 里应给它一行 `INVERTED_FACE`，不再只在 topoflow 里报数。
+3. **补两个真质量口径**：`topo_flow` 出 `scaled_jacobian_p1` 与 `aspect_p95`（阈值 0.5 / 5），`area_ratio_p95` 保留为旁证。
+4. **SI_LAYER 三档落地**：按 6.6.3 写进 `si_split` 分档（`shallow <1.5 / deep ≥5 / structural ≥20`），13 mm 只进报告。
+5. **UV 补三读数**：conformal `σ1/σ2`、area distortion、texel spread（octave）。`uv_peek` 已能取 UV 与 3D 面积，属可低成本接入。
+6. **L5 直接吃官方证据**：Khronos **glTF-Validator** 的四级严重度（Error/Warning/Info/Hint）里，「权重未归一」是 Warning、「退化三角」是 Info——也就是说**官方不把它们当阻断**，我们的严格程度要自己声明；3D Commerce Asset Validator 的 ~30 项清单（文件大小 / 三角数 / 材质数 / **贴图密度 px·m⁻¹** / 变换 / 无硬边）是「验收矩阵」的行业先例，L5-01 应直接跑 `gltf_validator --format json` 当证据。
+
+### 6.6.5 出处
+
+- Autodesk Alias《Mesh Repair》：degenerate / manifold / oriented / self-intersecting 的定义，且拓扑三项「必须通过才能用其它网格工具」——<https://download.autodesk.com/us/alias/2013help/files/MeshMeshRepair.htm>
+- 《Algorithms for mesh repairing…》：umbrella 与奇异（非流形）顶点/边的形式定义——<http://www.shturl.cc/4fe9bcddcaa7c076d9b039f8ff675f07>
+- Blender 3D Print Toolbox：Solid（非流形/反向）、Degenerate、Distorted——<https://docs.blender.org/manual/fr/3.6/addons/mesh/3d_print_toolbox.html>
+- Bommes 等《State of the Art in Quad Meshing》：regular/extraordinary valence 定义、quad 质量要素——<https://air.unimi.it/retrieve/dfa8b99e-f3b0-748b-e053-3a05fe0a3a96/2012-quad-meshing-STAR.pdf>
+- metric-based quad meshing：奇异点曲率 `(1−k/4)π`、Gauss–Bonnet——<https://arxiv.org/html/1811.12604v1>
+- 《Hex-Mesh Generation and Processing: a Survey》+ Verdict 表：Scaled Jacobian `[0.5,1]` 等 acceptable 区间、倒置=invalid——<https://iris.unica.it/retrieve/eaaae10f-ac6e-4842-9e07-d5a1b6b1e5da/hexmesh_survey.pdf>
+- Altair HyperMesh：aspect ratio 5:1、Gauss 点 Jacobian ≥0.7——<https://2022.help.altair.com/2022.2/hwdesktop/hm/topics/pre_processing/meshing/element_quality_how_its_calculated_c.htm>
+- CGAL 2D Mesh：最小角 20.7° 保证——<https://doc.cgal.org/latest/Mesh_2/index.html>
+- SENC / Global Intersection Analysis：自交路径与**穿透体积**——<https://arxiv.org/pdf/2407.12479v1.pdf>
+- 广义绕数（内外判定）——<https://libigl.github.io/tutorial/>
+- Marvelous Designer《Adjust Collision Thickness》：1.5 mm/侧默认、Skin Offset 3 mm——<https://support.marvelousdesigner.com/hc/en-us/articles/47358430412441>
+- Marvelous Designer 官方社区：紧身件最低 0.5 mm——<https://support.marvelousdesigner.com/hc/en-us/community/posts/48268912853529>
+- UV 四件套公式（area/conformal/angular/texel spread）——<https://arxiv.org/html/2610.02507>
+- Maxon Cinema 4D 贴图密度：一/三/俯视 10.24 / 5.12 / 2.56 px·cm⁻¹——<https://help.maxon.net/c4d/2025/en-us/Content/html/Texel_Density.html>
+- VRChat 性能等级（面数/贴图内存/骨骼/材质槽）——<https://docs.vrczh.org/creators.vrchat.com/avatars/avatar-performance-ranking-system>
+- Khronos glTF-Validator 规则与严重度——<https://raw.githubusercontent.com/KhronosGroup/glTF-Validator/HEAD/ISSUES.md>；流水线用法——<https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Tooling_Production_Pipeline/03_validation.html>
+- 3D Commerce Asset Validator（~30 项清单，含贴图密度 px·m⁻¹）——<http://www.shturl.cc/fcf381793d2664e5ccb60a660a7adb62>
+- SSD 体积损失量级（90° 弯曲 ≈11%）——<https://hal.science/file/index/docid/319640/filename/RHC08-pg.pdf>
+
 ## 七、加新检测项的正门（防回潮）
 
 - 先在本表领 ID 并填「层 / 优先级 / 硬度 / 责任阶段」，**再**决定是否写脚本。不领号直接落文件 = 越界（死路表 [`149`](149-agents_slim_2026-11-30.md)）。
@@ -206,7 +269,7 @@
 2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 S4a→S5a 本地重贴。
 3. **`--require-structure` 是否升为 S3 出口默认**：现为可选严格模式，因存量资产会被一夜判死；如升默认，需先给存量资产一份豁免清单。
 4. **本表是否做进 `run.py` 新子命令**（如 `run.py matrix <asset>` 汇总四态），还是仅文档 + `s3gate` 现有行。
-5. **`SELF_INTERSECT` 拆两行**（同件自卷 / 跨件层叠）与深度线的取值：2026-12-15 `si_split` 实测四版 73–77% 是跨件层叠、深度 p50 ≈1.1–1.3 mm，>1% 对角线（≈13 mm）的只有 88–172 处。单一 0 容忍把 4/4 全判死、失去区分力，拆行与阈值要人批（先例：ADR-013/014 阈值不批准就留 null）。
+5. **`SELF_INTERSECT` 拆两行**（同件自卷 / 跨件层叠）与深度线的取值：2026-12-15 `si_split` 实测四版 73–77% 是跨件层叠、深度 p50 ≈1.1–1.3 mm，>1% 对角线（≈13 mm）的只有 88–172 处。单一 0 容忍把 4/4 全判死、失去区分力，拆行与阈值要人批（先例：ADR-013/014 阈值不批准就留 null）。2026-12-15 二轮查证后：1.5 mm / 5 mm / 20 mm 三档有布料厚度锚（见 §六·六），1% 对角线（13 mm）无外部依据，降为「只记录不定门」。
 6. **审计洞排期**（§5.1 末，本轮已销账三条）：~~内含壳判据~~、~~重复壳独立行~~、~~`PART_SUSPECT` 拆两类~~ 已落地；~~自交退化构型~~ 经复核不是洞（共面构型本无穿透），已撤。剩下 `UV_ABSENT` 口径统一（最便宜，建议先做）、`JOINT_LOOPS` 改名或真去游走边环、两端全开放的体内夹墙无判据。
 
 ---
