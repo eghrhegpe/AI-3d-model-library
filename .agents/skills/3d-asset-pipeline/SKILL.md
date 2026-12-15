@@ -54,6 +54,7 @@ agent_created: true
 | 可疑件要**定位/出图/定责**：分级判据、单一遮罩、边级诊断图、修复与纹理解耦 | **S3a-诊断** | [s3a-diagnosis-render](references/s3a-diagnosis-render.md) |
 | FBX/OBJ/GLB 格式选型、入库用哪种 | S3b 格式 | [s3-format-selection](references/s3-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | S3c 选版 | [s3-variant-selection](references/s3-variant-selection.md) |
+| 基准版有跨件穿模、进 UV 前要不要先做 clearance、怎么切批（**对数≠工作量，壳才是**） | **S3d 跨件 clearance** | [s3d-clearance](references/s3d-clearance.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **S4a 网页 UV** | [s4a-smart-uv](references/s4a-smart-uv.md) |
 | 整模 UV 已过闸，或**单文件多 part 的拆件**（这类才跳过 UV；N 个独立单网格件按 S4a 逐件走），要出首版贴图 / PBR | **S5a 网页贴图** | [s5a-texture-first](references/s5a-texture-first.md) |
 | 网页导出件改名归档、四处引用同步（UV 件/贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
