@@ -875,3 +875,50 @@ P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「�
 - digest：已拆 `measurement_digest` / `identity_digest`。v3 `327afb5e4e2fd437`/`65acec4eb6b0b849`、v4 `327afb5e4e2fd437`/`c30ad451bc0ad746`——数值不变、身份必变，一个 digest 不再兼证两件事。
 - 代理形状：`UNJUDGED`；膝部空洞：`OPEN`；Precision：**口径作废待重算**；`pelvis_glute`：`UNQUERYABLE`；PenGate：`INSUFFICIENT_EVIDENCE`，两条阈值 `null`。
 - 禁止：加 shin 半径、加膝部胶囊、肢体代理顶臀部、把 hip 双命中当覆盖已验证、启动阈值标定。
+
+## 第十四轮：姿态身份修复（P0）+ 膝部候选研究（P1，RESEARCH ONLY）
+
+裁决：批准修正胶囊姿态身份、不批准立即补膝部代理；P0 与 P1 严格隔离；旧 0.45 / 2.3% 标 `INVALID_POSE_MISMATCH`。
+
+### 1. P0：胶囊端点改为当前帧求值结果
+
+`skirt_proxy_pose_capsules.py` 直接读**求值后的** `pose_bone.head/tail`（armature space）经 `matrix_world` 变换，不旋转静置端点、不手叠父级；半径冻结（`RADIUS_CHANGED` 硬拒）。`skirt_proxy_remeasure.py` 对 truth 与 posed spec 做四字段比对（frame / bone / angle / axis），任一不符抛 `POSE_IDENTITY_MISMATCH`，不做近似匹配。
+
+端点位移证明修复确实改变了比较前提：驱动腿 `thigh_leg_R` tail +132.8 mm、`shin_leg_R` +265.6 mm；未驱动腿 0.0 mm。
+
+### 2. 重算读数（26 真值点、f30、40.909°）
+
+| 项 | 静置胶囊（旧） | posed 胶囊（新） |
+| --- | --- | --- |
+| thigh / `thigh_leg_R` | 0.45 | **1.00** |
+| thigh / `shin_leg_R` | 0.00 | **0.55** |
+| knee 全部 | 0.00 | 0.00 |
+| hip / `thigh_leg_R` | 1.00 | 1.00 |
+| 未覆盖点 | 16（knee 5 + thigh 11） | **5（仅 knee）** |
+
+即：thigh 的 11 个「未覆盖」全部是姿态错位造成的假 MISS，不是形状缺口。旧数字失效，新数字是形状证据的第一版。
+
+### 3. Precision 不再用混合分母
+
+`scoped_precision`：thigh 代理只对 `{hip, thigh}` 负样本算，shin 只对 `{thigh, knee}`；waist 命中单列 `waist_hits_outside_scope`，明确「不属于肢体代理精度」。读数 `thigh_leg_R 0.0169`、`shin_leg_R 0.0692`、`thigh_leg_L 0.0035`、`shin_leg_L None`（scope 内无负样本）。这仍是诊断值，不作为形状质量结论。
+
+### 4. P1：膝部候选盖不住，且代价明确
+
+从当前帧膝带（±60 mm 顶点，n=316）沿**关节角平分线**（不是 PCA——薄片里 PCA 会挑出片内最长方向）构造候选：
+
+| 候选 | 半径 | 膝 recall | 膝外新增 FP | 体积 |
+| --- | --- | --- | --- | --- |
+| C0 posed thigh/shin | — | 0/5 | — | 基线 18.41e6 mm³ |
+| `knee_mesh_capsule_p90` | 99.4 mm | **0/5** | waist 0 / thigh **101** / hip 6 | +42.45% |
+| `knee_mesh_capsule_p50`（诊断） | 44.8 mm | 0/5 | 0 / 0 / 0 | +6.12% |
+| `knee_mesh_chain2` | 101.7 / 89.0 mm | 0/5 | 0 / **109** / 12 | +58.57% |
+
+要盖住这 5 点需要 **r ≈ 119.95–124.32 mm**，是肢体管径 p50（44.8 mm）的 2.7 倍。P90 膝半径本身也被内侧顶点抬到 99.4 mm（p50 仅 44.8），与 thigh 的 83 vs 43 同型。
+
+### 5. 结论与状态
+
+膝部 5 点的「缺口」不能靠合法代理形状关闭：加了 99 mm 胶囊仍 0 覆盖却新增 101 个 thigh FP。这说明要质疑的是**真值语义**（这 5 点是深埋腿内 79–90 mm 的穿透点，是否应由「表面代理」负责检出），不是代理形状。
+
+- 姿态身份修复：`DONE`；旧 0.45 / 2.3%：`INVALID_POSE_MISMATCH`（原文件不改写，登记在 `baselines/skirt_measurement_validity.json`）
+- 代理形状：`UNJUDGED`；膝部候选：`RESEARCH_ONLY`，**不接入**
+- `pelvis_glute`：`UNQUERYABLE`；PenGate：`INSUFFICIENT_EVIDENCE`，两条阈值 `null`
