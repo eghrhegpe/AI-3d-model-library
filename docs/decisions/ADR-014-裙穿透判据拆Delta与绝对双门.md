@@ -882,7 +882,7 @@ P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「�
 
 ### 1. P0：胶囊端点改为当前帧求值结果
 
-`skirt_proxy_pose_capsules.py` 直接读**求值后的** `pose_bone.head/tail`（armature space）经 `matrix_world` 变换，不旋转静置端点、不手叠父级；半径冻结（`RADIUS_CHANGED` 硬拒）。`skirt_proxy_remeasure.py` 对 truth 与 posed spec 做四字段比对（frame / bone / angle / axis），任一不符抛 `POSE_IDENTITY_MISMATCH`，不做近似匹配。
+`skirt/skirt_proxy_pose_capsules.py` 直接读**求值后的** `pose_bone.head/tail`（armature space）经 `matrix_world` 变换，不旋转静置端点、不手叠父级；半径冻结（`RADIUS_CHANGED` 硬拒）。`skirt/skirt_proxy_remeasure.py` 对 truth 与 posed spec 做四字段比对（frame / bone / angle / axis），任一不符抛 `POSE_IDENTITY_MISMATCH`，不做近似匹配。
 
 端点位移证明修复确实改变了比较前提：驱动腿 `thigh_leg_R` tail +132.8 mm、`shin_leg_R` +265.6 mm；未驱动腿 0.0 mm。
 
@@ -922,3 +922,294 @@ P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「�
 - 姿态身份修复：`DONE`；旧 0.45 / 2.3%：`INVALID_POSE_MISMATCH`（原文件不改写，登记在 `baselines/skirt_measurement_validity.json`）
 - 代理形状：`UNJUDGED`；膝部候选：`RESEARCH_ONLY`，**不接入**
 - `pelvis_glute`：`UNQUERYABLE`；PenGate：`INSUFFICIENT_EVIDENCE`，两条阈值 `null`
+
+## 第十五轮：KneeTruthSemanticsAudit P0（真值语义双标签）
+
+裁决：不能凭「深埋」把点从 Recall 分母剔除，也不能无条件按普通表面穿透点计入；拆成 `SURFACE_CROSSING` 与 `DEEP_INTERIOR` 两个**可同时成立**的独立属性；本轮只审计，不改几何、不改分母。
+
+### 1. 先修的是审计口径，不是被审计对象
+
+第一版审计自写了一套体内判定（原始网格最近面法线 + 6 轴投票），结论与真值冲突：最近面法线判「外」，parity 2/6，而真值 depth = 89.709 mm。原因查清后不辩自明：
+
+- 真值 `core.depth` 用的是**髋平面切开的闭合体**（`core.closed_tree`）+ 三轴奇偶投票（≥2 轴奇数=在体内），返回值取最近距离；
+- 审计若换一套实现，量到的就是另一个量——这不是「发现了矛盾」，是**审计自己不在同一测量身份上**。
+
+修复：审计直接复用 `core.closed_tree` / `core.depth`。`depth_consistency.max_abs_delta = 0.001 mm`。并把「depth 恒等于最近距离」注明为**定义性质**，不当作几何证据（第一版差点把它读成「这 5 点其实在体外」）。
+
+### 2. 双标签规则（显式，不依赖代理能不能覆盖）
+
+| 标签 | True 的条件 | None 的条件 |
+| --- | --- | --- |
+| `surface_crossing` | 点邻域（80 mm）内裙布边跨越人体表面（符号翻转）≥1 条 | 邻域有边界边/非流形，查不到跨越边时不许断言「没有」 |
+| `deep_interior` | `inside_depth_mm ≥ DEEP_MM`（声明 30 mm，不按读数分布拟合） | 深度缺失 |
+
+两个标签互不排斥。`UNCLASSIFIED` 不进入任何已确认类别的分母；深埋点即使没有表面穿越证据也不会被删除。
+
+### 3. 5 个膝部点的读数
+
+| sample | 深度 | 跨越边 | 最近跨越 | 分类 |
+| --- | --- | --- | --- | --- |
+| `v:4881` | 89.71 | 48 | 37.36 mm | SURFACE_CROSSING+DEEP_INTERIOR |
+| `v:4884` | 86.55 | 46 | 39.13 mm | 同上 |
+| `v:4887` | 83.46 | 48 | 39.32 mm | 同上 |
+| `v:4918` | 79.16 | 54 | 42.59 mm | 同上 |
+| `v:4921` | 83.30 | 58 | 38.51 mm | 同上 |
+
+侧别全为 RIGHT（与侧别表一致）；最近表面区拓扑 `CLEAN`；`UNCLASSIFIED = 0`。
+
+### 4. 这否掉了「语义假缺口」的假设
+
+上一轮我提出「膝部缺口可能是真值语义问题」。审计结果否掉了这个假设：5 点在**两个语义上都成立**——真实表面穿越事件就在 37–43 mm 内，深度 79–90 mm。所以膝部 0/5 是**真实的表面覆盖缺口**，不是定义假象。
+
+同时保留了正确的能力边界：`recall_deep = UNSUPPORTED_CAPABILITY`（不记 0、不记 1），因为当前代理只声明表面覆盖能力。`recall_surface = 0.0`（分母 5）仍照旧计算，正式 Recall 口径未改。
+
+### 5. 状态
+
+`P0 posed capsule` DONE / 旧 Recall·Precision INVALIDATED / P1 膝部候选 RESEARCH_ONLY / 膝部 5 点语义 = **SURFACE_CROSSING+DEEP_INTERIOR（已分类，待人工冻结）** / 膝部几何 NOT_APPROVED / `pelvis_glute` UNQUERYABLE / PenGate `INSUFFICIENT_EVIDENCE`、阈值 `null` / 总体 `INSUFFICIENT_EVIDENCE`。
+
+下一步的候选方向已从「胶囊形状参数」转向「代理类型」（表面穿越检测 ≠ 深埋检测），但在人工冻结分类前不动几何。
+
+## 第十六轮：真值分类冻结 + ProxyCapabilityStudy P0（RESEARCH ONLY）
+
+裁决：冻结 5 点双标签、确认膝部 0/5 为真实表面覆盖缺口、批准换代理类型研究、不批准生产接入。
+
+### 1. 冻结的可审计性
+
+协议值移入 `configs/skirt_truth_classification.json`（`status: FROZEN`），`skirt_truth_tags` 只从配置读 `DEEP_MM` / `MIN_EDGES`，代码里不再有字面常量——改阈值必须改配置并留下 revision。冻结分类落 `baselines/skirt_truth_classification_frozen_knee_v1.json`，`revision = 114ab84f25354c02`，5 点 `sample_id`、世界坐标、`inside_depth_mm` 与审计逐字一致。
+
+标签互不推导已用测试钉住：`depth=85, edges=None` → `surface_crossing=None`（不因深埋推导穿越）；`depth=None, edges=5` → `deep_interior=None`（不因穿越推导深埋）。
+
+### 2. 两个网格候选
+
+都从当前帧实际人体网格膝带（±60 mm）裁出，独立几何/拓扑身份：
+
+| 候选 | 顶点/面 | geometry_digest | topology_digest | 声明能力 |
+| --- | --- | --- | --- | --- |
+| `knee_band_patch` | 315 / 422 | `7bf66eeddb9c8129` | `20f03fe8e49191ec` | MESH_SURFACE_PROXIMITY |
+| `knee_band_simplified`（8 mm 栅格） | 224 / 362 | `a422092dde530b2b` | `d8160e1723028a9f` | MESH_SURFACE_PROXIMITY |
+
+两者都是**开放补片**，`closed: false`，不声明体积能力。
+
+### 3. 评估读数（冻结真值 + 冻结负样本，tol=10 mm 声明值）
+
+| 候选 | 膝部命中 | 逐点距补片 | 分区域 FP | 查询成本 |
+| --- | --- | --- | --- | --- |
+| `knee_band_patch` | **0/5** | 104.9 / 108.1 / 109.4 / 112.1 / 108.5 mm | waist 0 / thigh 0 / knee 0 / hip 0 | 0.196 ms/1k |
+| `knee_band_simplified` | **0/5** | 107.5 / 109.5 / 107.9 / 108.2 / 108.3 mm | 全 0 | 0.152 ms/1k |
+
+### 4. 这一轮真正学到的：不是「换代理类型」，是「真值采样点选错了层」
+
+三个代理家族在膝部都是 0/5：胶囊（r 80–99 mm）、原始网格补片、简化网格补片。逐点距离还更远（105–112 mm）。能盖住这 5 点的只有「体积等于腿本体」的代理——而那等于把真值生成器本身当代理，属于能力错配，不是新代理类型。
+
+原因不在代理：真值集是**逐顶点深埋点**（79–90 mm），而表面类代理回答的是「这里是否发生了表面穿越事件」。用深埋顶点去评分表面代理，任何表面几何都会被判 0/5；这不是发现，是指标投影错了层。
+
+因此本轮**不**把「胶囊盖不住」升级为「需要新代理类型」。下一步该补的是**事件级真值**（穿越事件的位置/法线/深度），代理类型选择必须建立在事件级 Recall 上。
+
+### 5. 状态
+
+膝部真值分类 `FROZEN`；膝部表面覆盖缺口 `CONFIRMED`；膝部深埋能力 `UNSUPPORTED_CAPABILITY`；现有胶囊半径修改 `NOT_APPROVED`；新代理类型研究 `APPROVED — RESEARCH ONLY`；生产接入 `NOT_APPROVED`；`pelvis_glute` `UNQUERYABLE`；PenGate `INSUFFICIENT_EVIDENCE`、阈值 `null`；总体 `INSUFFICIENT_EVIDENCE`。
+
+## 第十七轮：EventTruthAudit P0（事件级真值，只读）
+
+用户修正的表述已采纳：冻结的五点分类不算被推翻，问题在于**分类结果与代理评估目标的空间锚点错配**——`sample_id` 是深埋顶点身份，代理评估要的是穿越事件的位置。
+
+### 1. 事件提取（P0.1）
+
+`skirt/skirt_event_truth.py`：裙布边两端相对人体闭合体符号相反时，用**边与人体三角面的真实交点**作事件位置（不投影顶点），记录 `body_face_id` / 重心坐标 / 表面法线 / `crossing_depth_mm` / 侧别区域；同处多次交点按 `EVENT_DEDUP_MM = 5` 确定性聚类；身份由 `skirt_event_identity.event_id(mesh, edge, body, face, pos)` 给出，可脱离 Blender 复算。
+
+读数：**136 个真实交点 → 62 个事件**（去重后），`algorithm_revision = b060641e7c546583`，事件到人体表面距离最大 **2.1e-05 mm**。
+
+### 2. 一致性验证（P0.2）抓到了一处真问题
+
+| 检查 | 结果 |
+| --- | --- |
+| 事件落在人体表面 | 通过（≤2.1e-05 mm） |
+| 交点两侧符号变化 | 通过（构造即满足） |
+| 可追溯到深埋真值 | **失败**：5 个深埋点 80 mm 内 **0 个真实事件**，最近 132.58–134.06 mm |
+| 重复运行同身份 | 通过（revision 由参数决定，`event_id` 纯函数） |
+| 改半径不改事件 | 通过（提取不读 spec，有静态扫描测试） |
+
+关键量：全场景 **2799 条符号翻转边只对应 136 个真实交点**（cloth_long 41186 边 / 2799 翻转 / 134 交点；cloth_top 32309 / 1035 / 0）。符号翻转是最近面法线在 medial axis 附近切换造成的，**不是穿越证据**。
+
+v1 冻结件里的 `surface_crossing = true` 依据正是「80 mm 内符号翻转边 ≥1」，因此该标签的证据基础不成立。
+
+### 3. 提案 v2（PROPOSED，未生效）
+
+`baselines/skirt_truth_classification_knee_v2_proposed.json`，`revision = 82048f56f4c8adbd`，`supersedes = 114ab84f25354c02`：
+
+- `surface_crossing`: `True → None`（证据不足，**不改成 False**）；
+- `deep_interior`: 保持 `True`，坐标与身份一字未改；
+- v1 保持 `FROZEN`，等人工批准后才替换。
+
+### 4. 事件级三家族对照（P0.3，62 事件，tol = 10 mm 声明值）
+
+| 家族 | 事件 recall | 漏检 | 分区 FP（waist/thigh/knee/hip） | precision |
+| --- | --- | --- | --- | --- |
+| posed 胶囊 | 62/62 = 1.00 | 0 | 1027 / 1224 / 355 / 686 | **0.0185** |
+| `knee_band_patch` | 31/62 = 0.50 | 31 | 0 / 0 / 0 / 0 | 1.0 |
+| `knee_band_simplified` | 32/62 = 0.516 | 30 | 0 / 0 / 0 / 0 | 1.0 |
+
+容差敏感性（5/10/20 mm 命中数）：胶囊 62/62/62；原始补片 28/31/34；简化补片 29/32/35。原始距离全部保留，不挑最好看的容差当正式值。
+
+解读边界：胶囊 recall 1.00 是靠把腿做成两个大圆柱换来的，代价是 3292 个负样本误命中；两个补片 recall ≈0.5 是**范围限制**（只在膝带存在），不能读成「表面检测能力只有一半」；补片 precision 1.0 也因为其邻域内本来就没有负样本。
+
+### 5. 状态
+
+五点双标签真值 `FROZEN`（v2 提案待批）；原始深埋顶点身份 `FROZEN`；两网格候选 `RESEARCH_ONLY`；对五个深埋顶点覆盖 0/5；**表面事件级 Recall = 已测（62 事件）**；Deep Recall `UNSUPPORTED_CAPABILITY`；Precision 不作代理质量结论；胶囊半径修改 `NOT_APPROVED`；新代理生产接入 `NOT_APPROVED`；`pelvis_glute` `UNQUERYABLE`；PenGate `INSUFFICIENT_EVIDENCE`、两条阈值 `null`。
+
+## 第十八轮：EventTruthAudit P1（v2 冻结 + 事件资格 + 膝部有效事件 Recall）
+
+裁决：批准 v2；事件级 Recall 有条件批准为正式口径（分母限于膝部符合资格的事件）；两项都不构成生产接入或 PenGate 依据。
+
+### 1. v2 冻结（P1.1）
+
+`baselines/skirt_truth_classification_knee_v2_frozen.json`，`status: FROZEN`，`revision = 82048f56f4c8adbd`，`supersedes = 114ab84f25354c02`。
+
+- v1 文件 sha256 `4c8d271fada5c8f5…` 记入 `revision_record`，v1 标 `FROZEN_IMMUTABLE`，未原地改写；
+- `change_class = EVIDENCE_SEMANTICS_REVISION`，显式声明「不是几何变化，不是深埋真值撤销」；
+- `invalid_rule` 记录旧判据失效原因：medial-axis 法线切换产生符号翻转，不能作穿越证据（2799 翻转 / 136 交点）；
+- 三态序列化写进文件：`null / false / true` 各表示「证据不足 / 已确认无穿越 / 已确认有穿越」，`None` 不折算成 `False`。
+
+### 2. 事件资格（P1.2）
+
+规则冻结在 `configs/skirt_event_eligibility.json`：`KNEE_BAND_ALONG_LIMB_AXIS`，膝带轴向偏移 ±60 mm，侧别按最近 posed 腿轴判定；`rule_revision = 9883132a038a4c5e`。规则只吃事件位置与姿态关节——签名里没有 spec/radius/hit，改半径或换代理都不影响分类。
+
+62 事件：**ELIGIBLE 29 / OUT_OF_SCOPE 33 / UNCLASSIFIED 0**。分母与 `eligible_event_ids` 同时输出。
+
+### 3. 膝部有效事件 Recall（P1.3）
+
+| 家族 | 膝部 recall | 5/10/20 mm | 全场景（参考） | 分区 FP |
+| --- | --- | --- | --- | --- |
+| posed 胶囊 | 29/29 = 1.00 | 29 / 29 / 29 | 1.00 | 3292（1027/1224/355/686） |
+| `knee_band_patch` | 29/29 = 1.00 | 28 / 29 / 29 | 0.50 | 0 |
+| `knee_band_simplified` | 29/29 = 1.00 | 29 / 29 / 29 | 0.516 | 0 |
+
+关键读法变了：先前「补片 0.5」全部是范围外的 33 个事件；**在膝带资格集合内，三家族都是 29/29**。也就是说膝部事件 Recall 在这个带内已经饱和，不具备区分代理优劣的能力。
+
+真正区分只剩误覆盖：胶囊 3292 个负样本误命中，补片在其邻域 0。但补片邻域本就没有代表性负样本，所以 `precision = NOT_ESTABLISHED` 按裁决固定，不写数字。
+
+### 4. 聚类与身份审计（P1.4）
+
+- 136 真实交点 → 62 事件（`ratio 2.194`），**38 个 cluster 含多成员**，成员映射全量保留在 `member_event_ids`；
+- 全部 62 个 `event_id` 用纯函数脱离 Blender 复算，`mismatch = 0`；
+- 事件到人体表面最大距离 `2.1e-05 mm`；重心坐标 100% 有值；
+- 压缩率不当正确性证明，这一条写进报告字段 `compression_is_not_correctness`。
+
+### 5. 状态
+
+v1 `FROZEN`（不可修改）/ v2 `FROZEN`；五点深埋真值 `FROZEN`；五点表面穿越标签 = `None`；事件提取 `RESEARCH_VALIDATED`；事件级 Recall `APPROVED_AS_METRIC`；**膝部有效事件 Recall 已测但饱和**；两网格候选 `RESEARCH_ONLY`；胶囊半径 `NOT_APPROVED`；Deep Recall `UNSUPPORTED_CAPABILITY`；Precision `NOT_ESTABLISHED`；`pelvis_glute` `UNQUERYABLE`；生产接入 `NOT_APPROVED`；PenGate `INSUFFICIENT_EVIDENCE`、阈值 `null`。
+
+下一道门不再是几何，而是**负样本代表性**：没有可辩护的负样本范围，就没有能区分代理的指标。
+
+## 第十九轮 NegativeSampleScopeAudit P0（2026-12-15）
+
+P1 把膝部代理的正向能力测到了事件集合上限：三个家族在冻结资格集合内均 29/29，没有区分力。
+本轮因此不再动 Recall，只回答一件事——**误覆盖的分母值不值得相信**。
+
+### 旧负样本规则为什么作废
+
+第十二轮的 `skirt/skirt_negatives.py` 用「距真值穿透点 < 20mm」排除邻域。这等于把 Recall 的测量容差
+反过来定义真值，是循环论证；且它的 waist 分量占 18704/26847，是按区域内顶点密度自然堆积的结果，
+不是代表性设计。
+
+### 新规则（FROZEN，`configs/skirt_negative_scope.json`）
+
+命题：在声明的评价空间与姿态下，该位置不属于应被代理命中的真实穿越事件，但仍是代理可能误覆盖的有效查询对象。
+
+| 类别 | 判据 | 进分母 |
+| --- | --- | --- |
+| `CONFIRMED_POSITIVE` | `depth > 10mm` | 否 |
+| `CONFIRMED_NEGATIVE` | `depth == 0` 且到人体表面 ≥ 5mm | 是 |
+| `NEAR_SURFACE_UNCERTAIN` | `depth == 0` 且到人体表面 < 5mm | 否，单列 |
+| `UNCLASSIFIED` | 距离不可用 | 否，单列 |
+
+判据只用**人体系几何**：`depth` 与到腿闭树最近距离。既不读代理命中，也不读事件邻域，
+所以规则与代理类型无关。20mm 栅格去重（每格留最小顶点号）与顶点关联面积两套口径对冲
+「顶点密度当独立样本数」；权重方案（micro / macro 等权区域 / area）在跑任何代理之前写进配置。
+
+读数（card2 v3、f30、50° 外展档）：原始 27981 顶点 → 确认负 27773、不确定 182、确认正 26；
+20mm 去重后 **确认负 2819**、不确定 61、正 11；未分类率 0.0211。区域（去重级）：waist 1611、
+knee 563、thigh 372、hip 273。
+
+### 三家族同分母重放（tol=10mm，DIAGNOSTIC_ONLY）
+
+| 家族 | 误命中 | 微平均 | 宏平均 | 面积加权 | 主要来源区域 |
+| --- | --- | --- | --- | --- | --- |
+| posed 胶囊 | 566/2819 | 0.2008 | 0.3407 | 0.2407 | hip 0.586、thigh 0.559 |
+| `knee_band_patch` | 16/2819 | 0.00568 | 0.0105 | 0.00873 | thigh 0.0403、knee 0.0018 |
+| `knee_band_simplified` | 21/2819 | 0.00745 | 0.0132 | 0.0110 | thigh 0.0457、knee 0.0071 |
+
+三种统计口径给的排序一致：两枚 thigh 胶囊在 hip/thigh 区把体外 55%~59% 的点判成命中，这是
+r=83.1/88.8mm 的几何后果，不是采样偏差。两补片量级低 25~35 倍，但它们只在膝带 ±60mm 声明覆盖
+范围内有资格被这样评价，而且 `knee_band_simplified` 在 knee 区的 0.0071 高于 `patch` 的 0.0018
+（8mm 量化把面推得更远，边界处更容易越界）。
+
+结论仍不给代理排序：单资产、单姿态、单帧的负样本集合不能证明代表性，全部结果固定
+`DIAGNOSTIC_ONLY`；Precision 维持 `NOT_ESTABLISHED`；PenGate 阈值维持 `null`。
+
+### 已知局限
+
+跨姿态只有 f30 一个 pose；负样本区域是裙面投影，不含腿后侧与膝窝这类裙布永远到不了的空域；
+`hip` 区 273 个样本撑起宏平均里最大的一项，说明宏平均也被小样本区域放大。
+
+## 第二十轮 ProxyReachabilityAudit P0（2026-12-15）
+
+负样本规则已经独立于代理，但仍有一个未闭合的循环：如果「可达域」按当前帧裙面实际占据来定义，
+代理漏掉的区域就会自动变成不可达，从评价里消失。本轮把两个概念拆开，并先冻结声明可达域。
+
+### P0.1 声明可达域（`configs/skirt_reachability.json`，FROZEN，`42e65e9690ae0304`）
+
+| 概念 | 定义 | 用途 |
+| --- | --- | --- |
+| `OBSERVED_OCCUPANCY` | 测量姿态（f30）裙面顶点体素 | 一致性自检，不用于定义可达 |
+| `DECLARED_REACHABILITY` | 冻结包络（`lat`/`abduct` × `L`/`R` × 25°/50°，f34）扫掠体素并集 | 可达性判定 |
+| 边界不确定圈 | 紧邻 concrete 的一圈 25mm 单元 | 标 `REACHABILITY_UNKNOWN`，不并入可达 |
+
+实现要点：体素化必须走 `evaluated_depsgraph_get()`——armature 变形只体现在 evaluated mesh 上，
+直接读 `ob.data.vertices` 会得到静置坐标（本轮第一次跑出 0 个单元就是这个错，已修）。
+
+读数：concrete 2264 单元、ring 3562、观测 1832；观测在声明域外 0 个；留出姿态
+（`DEF-thigh.R` / `abduct` / 35°/f34，不参与并集）覆盖率 **1.0000 PASS**。
+第二个观测姿态（`DEF-thigh.R` / `abduct` / 50°/f30）在域外 **33/1827 = 1.8%**。
+
+这 33 个单元是**帧差**：包络在 f34 采样，观测在 f30。它不是错误，但暴露了 P0.1 的一个缺口——
+包络目前只声明角度、没声明帧，跨帧漂移落在了声明域之外。修法（下一 revision 提案，未实施）：
+包络把 `frames` 也纳入身份，或把 ring 宽度按帧间位移开到 2 格。
+
+### P0.2 负样本资格重分配
+
+对上一轮 2819 个 `CONFIRMED_NEGATIVE` 逐点落格：
+
+| 新资格 | 数量 | 进主分母 |
+| --- | --- | --- |
+| `REACHABLE_CONFIRMED_NEGATIVE` | 2817 | 是 |
+| `REACHABILITY_UNKNOWN`（边界圈） | 2 | 否 |
+| `UNREACHABLE` | 0 | 否 |
+| `NEAR_SURFACE_UNCERTAIN`（沿用） | 61 | 否 |
+| `CONFIRMED_POSITIVE`（沿用） | 11 | 否 |
+
+分区（可达确认负）：waist 1611 / hip 273 / thigh 372 / knee 561；不可达全区域 0。
+未分类率 0.0218。
+
+### 这个结果的意义：瓶颈不在可达域
+
+2817/2819 全部落在声明可达域内，几乎没有任何样本被重分类。原因是结构性的——这些负样本本身
+就是**裙面顶点**，裙面顶点当然在裙面扫掠域里。所以可达域这道门虽然建起来了、也自检通过了，
+但它并没有缩小分母，它证明的是另一件事：
+
+> 当前负样本集合是**表面锚定的、单帧的**。它无法代表「裙面与人体之间那层体积空间」，
+> 也无法代表裙面永远到不了的区域（腿后侧、膝窝）。误覆盖率的不可信来源不是可达性，
+> 而是锚定方式与姿态覆盖。
+
+这条结论改变了下一道门的方向：不是继续细化可达域，而是换负样本的空间锚定（体积采样）+ 跨姿态。
+
+### 跨资产：NOT_RUN
+
+card3 与 card1 字节相同（非独立资产）；card1 的驱动/姿态身份未单独冻结。把两者混入汇总会把
+资产差异和驱动差异绑在一起，因此本轮显式记录 `NOT_RUN` 及恢复条件（≥2 件几何不同且各自姿态
+身份冻结的资产），不做任何跨资产数字。
+
+### 本轮不做的事
+
+不重跑三家族误覆盖率——用户已明确本轮只交付分母定义。因此没有任何新的代理排序，Precision 维持
+`NOT_ESTABLISHED`，代理不选、几何不动、生产不接、PenGate 阈值 `null`。
