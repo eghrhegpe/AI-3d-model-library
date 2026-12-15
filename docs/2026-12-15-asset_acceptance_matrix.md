@@ -52,7 +52,7 @@
 | L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topoflow`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
 | L2-02 | L2 | P2 | 蝶形/翻转/奇异点/极点 | `run.py topoflow` | JSON | 软（分级） | S3 |
 | L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topoflow` | JSON | 软（分级） | S3 |
-| L2-04 | L2 | P1 | 自交（穿模） | `run.py s3gate`（`SELF_INTERSECT` 行） | JSON | 硬（可 `SKIP_SELF_INTERSECT=1` 单独豁免，留痕） | S3 |
+| L2-04 | L2 | P1 | 自交（穿模）——**拆两列**：同件自卷 / 跨件层叠 | `run.py s3gate`（`SELF_INTERSECT` 行）+ `si_split`（同件/跨件 + 深度分档） | JSON（pairs / same / cross / deep_*） | 硬：同件自卷 0 容忍；跨件按深度线，**阈值待拍板** | S3 |
 | L2-05 | L2 | P2 | 厚度/薄壳（发丝、裙褶不算破洞） | `part_peek` b/χ + `suspect_render` | JSON + 图 | 软 | S3 |
 | L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topoflow`、`viewcompare` | JSON + 图 | 软 | S3 |
 | L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | 硬 | S3 出口 |
@@ -130,6 +130,7 @@
 2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 S4a→S5a 本地重贴。
 3. **`--require-structure` 是否升为 S3 出口默认**：现为可选严格模式，因存量资产会被一夜判死；如升默认，需先给存量资产一份豁免清单。
 4. **本表是否做进 `run.py` 新子命令**（如 `run.py matrix <asset>` 汇总四态），还是仅文档 + `s3gate` 现有行。
+5. **`SELF_INTERSECT` 拆两行**（同件自卷 / 跨件层叠）与深度线的取值：2026-12-15 `si_split` 实测四版 73–77% 是跨件层叠、深度 p50 ≈1.1–1.3 mm，>1% 对角线（≈13 mm）的只有 88–172 处。单一 0 容忍把 4/4 全判死、失去区分力，拆行与阈值要人批（先例：ADR-013/014 阈值不批准就留 null）。
 
 ---
 
