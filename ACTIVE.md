@@ -35,6 +35,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 - [`docs/001-RIGCHECK.md`](docs/001-RIGCHECK.md) — 闸门手册；凭肉眼判「没坏」就在这翻车
 - [`docs/002-ASSET_STANDARD.md`](docs/002-ASSET_STANDARD.md) — 面数 / 骨数 / 面骨比预算，过门禁才开绑
 - [`docs/1007-目视判定执行规范.md`](docs/1007-目视判定执行规范.md) — 观感层四步三态；把观感当读数会写出假通过
+- [`docs/AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md`](docs/AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md) — 验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4）；**SKIP≠PASS、未验证不得默认为通过**，缺它会拿拓扑数字当放行理由
 - [`docs/1018-拆分形态门禁_2026-12-05.md`](docs/1018-拆分形态门禁_2026-12-05.md) — 拆分 G1–G6；漏跑就把碎件送进绑骨
 - [`docs/149-agents_slim_2026-11-30.md`](docs/149-agents_slim_2026-11-30.md) — 死路总表；同一坑不踩第二遍
 - [`docs/1004-redo_weld_textured_input_2026-12-02.md`](docs/1004-redo_weld_textured_input_2026-12-02.md) — 已绑权重件的拓扑冻结边界

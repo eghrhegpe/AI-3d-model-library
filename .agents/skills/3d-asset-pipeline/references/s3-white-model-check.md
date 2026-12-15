@@ -15,6 +15,8 @@
 | 逐件体检 | `python _rigcheck\run.py raw part_peek -- x.obj --json out.json` | V/E/F、非流形、绕向、b、χ |
 | 两版对比 | `python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj` | 逐件 Δ |
 | 接手现状 | `python _rigcheck\run.py brief . --asset X` | 已登记 / 指针 / 阶段 |
+| **结构层判定**（L1：部件齐全 / 手指数 / 指间分离） | `python _rigcheck\run.py s3gate x.obj --require-structure [--accept-struct CODE,CODE] [--json out]` | 三行 `STRUCT_*`：`SKIPPED`/`UNVERIFIED` 不是 PASS；签字放行才回基线 |
+| **手部特写证据**（白模可跑，无骨依赖） | `blender -b --factory-startup -P _rigcheck/hand_closeup.py -- --src x.obj --outdir D --tag vN` | 左右手 × 掌/背/侧 6 张 + `vN_hand.json`（`src_sha16`/对象名/轴向/mm-per-px）。**只出证据，不判合格** |
 
 ## 判据口径（docs/001 / 119 / 712）
 
@@ -62,7 +64,7 @@
 | # | 检查项 | 判据口径 |
 |---|---|---|
 | 1 | **背面无空白/镂空缺失** | 对照 `--ref-back` 参考图，背面立绘有镂空/分层时模型对应区域是否实心粘连 → 面桥嫌疑（docs/223） |
-| 2 | **肢体/部件齐全** | 正面参考图点名的部件（手指、耳、发饰等）在灰模对应位置有无缺失（docs/704 §八：缺肢缺件才回生成端） |
+| 2 | **肢体/部件齐全** | 正面参考图点名的部件（手指、耳、发饰等）在灰模对应位置有无缺失（docs/704 §八：缺肢缺件才回生成端）。**手部必看图**：`hand_closeup.py` 出的掌/背/侧三视角各看一眼，先数指头再谈指缝；数完按三态（完整 / 有嫌疑 / 不确定）记录 |
 | 3 | **面桥嫌疑** | 「立绘上镂空/分层、模型上实心/粘连」逐处确认；只对背面与侧面（正面直观、背腹最易藏桥） |
 | 4 | **躯干带宽度误差（同批横向比值）** | overlay 读数只认同批横向比值，绝对地板会被姿势差假触发（docs/223 §七）；单独看某个绝对值不算证据 |
 | 5 | **形态差异标注** | 发现差异时把现象列给用户，**由用户标注「缺陷」或「设计还原」**（AI 只记录不出分类结论），两类分开写进选版结论，别只写「目视完整」 |
@@ -78,7 +80,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 **什么时候才真回生成端**：只有缺肢、缺件、背面空白这类**视觉完整性缺失**才是重生成理由；
 非流形读数高、边界边多都不是（docs/704 §八）。先目检确认视觉完整，再决定动不动拓扑数字。
 
-## 出口硬闸（第 1–5 条全打勾才许进 S4a/S4b；第 0 条是分支决定前的先判短路，不进打勾）
+## 出口硬闸（第 1–6 条全打勾才许进 S4a/S4b；第 0 条是分支决定前的先判短路，不进打勾）
 
 白模通过只解锁分支，**不解锁绑骨**。逐条打勾：
 
@@ -90,10 +92,11 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 | 3 | **原始件已归档 + sha256 已记** | 归档在 `智能网格/vN/` 或生成源目录；重试件进 `局部重试实验/`，绝不覆盖原始件。变体页 3D 摘要的「源件 sha」可当场与归档件比对 |
 | 4 | **局部重试决定已做**（补 / 不补 / 接受 known_limits） | 见下节；做了重试就重跑第 1–3 条 |
 | 5 | **分支已二选一**：A 整模 UV→贴图 / B 拆分→直接贴图（B 不走 UV） | 同一版本不并走；A 见 [s4a-smart-uv](s4a-smart-uv.md)，B 见 [s4b-cloud-split](s4b-cloud-split.md) |
+| 6 | **结构层（L1）三条落在四态里**：`STRUCT_PARTS_PRESENT` / `STRUCT_HAND_COUNT` / `STRUCT_HAND_SPLIT` 每条各有证据或人工签收 | `run.py s3gate x.obj --require-structure` 通过（rc=0），或逐条 `--accept-struct <CODE>` 且签字进 JSON。白模阶段 `STRUCT_HAND_COUNT` 天生 `SKIPPED`（无 `DEF-hand.*`），签收文案写「等 U2 `finger_count`」，四态保持 `SKIPPED`。判据表见 [`AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md`](../../../../docs/AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md) |
 
 两条路线的总览与三道硬闸汇总见 [web-uv-texture](web-uv-texture.md)（UV/贴图路由卡）。
 
-**缺第 1–2 条 = 停在本地**，补齐再进网页展 UV。网页版里「选中的那版」如果从没下载过，先下载、跑读数、归档，
+**缺第 1–2 条 = 停在本地**，补齐再进网页展 UV。第 6 条无签收时，结构层按 `UNVERIFIED`/`SKIPPED` 计，出口停在 S3。网页版里「选中的那版」如果从没下载过，先下载、跑读数、归档，
 再回去展 UV；否则你测的和网页改的不是同一份字节。
 
 ## 重试前必须先留存：资产卡 ⋯ →「创建副本」（2026-12-09 实测）
