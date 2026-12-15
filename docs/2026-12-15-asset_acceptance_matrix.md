@@ -53,7 +53,7 @@
 | L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→S4b |
 | L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topoflow`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
 | L2-02 | L2 | P2 | **扭面/自交四边**（投影后边相交；旧称「蝶形」，**不是**拓扑 bowtie vertex）/ 奇异点 / 极点 | `run.py topoflow`（`quad.bowtie` 键名沿用，口径见 §六·六） | JSON | 软（分级） | S3 |
-| L2-02b | L2 | **P1** | **倒置面**（`sj<0`，元素负体积/翻面） | `run.py topoflow`（`quad.flipped`） | JSON | 硬（元素倒置属 invalid，不是「质量差」） | S3 |
+| L2-02b | L2 | **P1** | **倒置面**（元素负体积/翻面） | **3A（只测不判）**：`quad_orient.py`（有向 sj，参考方向取自面外）｜旧口径 `topoflow` 的 `quad.flipped` 仅作历史对照 | JSON（oriented 负面积占比 + 参考不可信分因 + 双层面单列） | 硬（**3B 门禁暂缓**：待覆盖率/目检/阈值三项，见 ADR-017） | S3 |
 | L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topoflow` | JSON | 软（分级） | S3 |
 | L2-04 | L2 | **P0** | 自交（穿模）——按**法向穿透深度毫米**四档，不再 0 容忍一刀切 | `run.py s3gate`（`SELF_INTERSECT` 行带分档）+ `si_split`（同件/跨件） | JSON（deep/mid/shallow/touch 计数 + 最深 + 高度区间 + evidence 按深度排序） | 硬：**≥20mm 阻断**；5–20mm 提醒目检；2–5mm 与 <2mm 只记读数 | S3 |
 | L2-04b | L2 | P0 | 重复面 / 重合壳（同坐标写两遍） | `run.py s3gate`（`DUP_SHELL` 行） | JSON（重复面数/对数） | 硬（阻断） | S3 |
