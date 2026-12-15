@@ -39,7 +39,8 @@
 | [`ADR-014`](ADR-014-裙穿透判据拆Delta与绝对双门.md) | 已定（2026-12-14 用户裁决：口径批准；阈值暂不批准，两条均显式 `null`） | 绝对穿透线同时混了「建模初始贴合」与「动画新增」，跨几何失效；拆成 Δ(peak−rest) 与绝对峰值两条，标定域升级为带证据指针与骨架指纹的结构体 | `configs/skirt_pen_gate.json`、`skirt/skirt_thresholds.PenGate`、`baselines/skirt_pen_{miko,card2}.json`、`skirt_fix_verify` 的 frames_over 读数 |
 | [`ADR-015`](ADR-015-并发提交归属记账.md) | 已定（2026-12-14）：`attrib_scope.py`（claim / check / commit / drift）+ 10 例测试落地；`docs/decisions` 编号 015 | `precommit_paths` 只能拦「下一个提交」，救不了正在发生的那次；补一层归属记账，让「内容在、归属丢」变成可查记录而不是靠人记得 | `_rigcheck/attrib_scope.py`、`tests/test_attrib_scope.py`、`ledger_appended.apply()`（TOOLS 登记）、`.session_paths.<会话>`（本机状态，`.gitignore` 已含 `.session_paths.`） |
 | [`ADR-016`](ADR-016-资产验收体系分层与四态.md) | 已定（2026-12-15，用户裁决：矩阵 + 四态 + P0–P4 + 「未验证不得默认通过」） | 资产验收体系分层与四态口径 | 全部 AI 生成角色资产的 S3 出口判定；`s3gate`（`S3GATE_REV=3`）、`hand_closeup`；新资产入库口径 |
-<!-- src: docs/decisions/ADR-*.md=16 _rigcheck/reports/status.json=1 -->
+| [`ADR-017`](ADR-017-方向参考不得自证.md) | 已定（2026-12-15，用户裁决：批准 3A 修参考方向，不批准直接接 3B 门禁） | 方向参考不得自证：有向缩放雅可比与 3A/3B 拆分 | `core/quad_oriented`、`quad_orient.py` 新读数；矩阵 L2-02b；`quadq` 旧口径定位为 legacy |
+<!-- src: docs/decisions/ADR-*.md=17 _rigcheck/reports/status.json=1 -->
 <!-- /auto -->
 
 > **本表是生成块**（2026-12-02 起，结 ADR-006 §待决 3）：状态认各 ADR 文件的「状态」行，
