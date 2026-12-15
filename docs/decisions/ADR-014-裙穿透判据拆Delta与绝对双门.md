@@ -835,3 +835,43 @@ P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「�
 ### 5. 状态
 
 `ProxyCoverageEvaluator` 定义落地并完成真实数据首轮验证；thigh/shin 覆盖有局部证据但存在明确空洞（knee 5 点零覆盖）；`pelvis_glute = UNQUERYABLE`；Precision 本轮首次可算（`COMPUTED`）但极低；PenGate 继续 `INSUFFICIENT_EVIDENCE`，两条阈值 `null`，整体不得越级 `VALIDATED`。
+
+## 第十三轮：ProxyShapeAudit P0（只读）——审计推翻了被审计的对象
+
+用户裁决：侧别修复 PASS、测量一致性 PASS、**代理形状 UNJUDGED**、膝部空洞 OPEN、**不批准任何形状/半径修改**、不批准启动阈值标定；要求先交付只读 `ProxyShapeAudit P0`（miss / radius / negative 三块 + digest 拆分）。
+
+### 1. 交付了什么
+
+三个只读脚本，`readonly: true`、`candidate_radius_mm` 全程 `null`：
+
+- `skirt_proxy_radius_audit.py`：逐代理用同一批「权重归属顶点」到骨轴重算径向距离分布（P50/P75/P90/P95/max/n），与冻结基线半径并排。
+- `skirt_proxy_audit.py`：合成 miss_audit（未覆盖点到各胶囊轴线/端点/表面距离、最近代理、代理侧别）+ radius 透传 + negative_audit（负样本区域分布、FP 按区域×代理计数）。
+- `skirt_miss_leg_probe.py`：逐腿本体诊断（体内深度 vs 最近表面距离）+ 可选 posed-capsule 对照。
+
+产物落 `baselines/`：`skirt_proxy_radius_audit_card2.json`、`skirt_proxy_shape_audit_card2_flex50L_f30.json`、`skirt_miss_leg_probe_card2_flex50L_f30.json`。
+
+### 2. 三块证据的读数
+
+| 块 | 读数 | 结论 |
+| --- | --- | --- |
+| radius | `thigh_leg_L` base 83.1 / p50 **43.0** / p90 83.1 / max 98.5（n=291）；`thigh_leg_R` base 88.8 / p50 **46.3** / p90 88.8 / max 99.0（n=251）；`shin_*` base 51.5/50.9，p50 36.1/34.0 | 单峰胶囊拟合不了腿：p50 与 p90 差近 2 倍，P90 由髋部宽顶点决定，不是「腿有多粗」 |
+| miss | 26 点未覆盖 16（knee 5 + thigh 11）；knee 点离 shin **表面** 79.65–93.53 mm、离轴线 130.58 mm | 膝部空洞不是「差一点」，是差一整段 |
+| negative | waist 18704 / knee 4019 / thigh 2652 / hip 1472；FP 由两枚 thigh 胶囊主导 | 分母 69.7% 落在腰部，Precision 2.3% 主要反映负样本空间，不是形状 |
+
+### 3. 决定性发现：胶囊不随姿态走，Recall/Precision 都是在错误测量身份下算的
+
+逐腿诊断暴露两件事：
+
+1. 所有未覆盖点 `inside_depth_mm == surface_dist_mm`（如 89.71 == 89.71），且全在 `leg_R` 体内、离 `leg_L` 表面 110–158 mm ⇒ 点的归属没有争议，确实在右腿里。
+2. 用同一批点对**按当前姿态驱动骨重算端点**的胶囊再查一次：`v:6611`（10.19 mm 在 `leg_R` 内）对静置胶囊 MISS +36 mm，对 posed 胶囊 **HIT −50.27 mm**（`shin_leg_R` 也 −6.78 mm）。
+
+即：`skirt_proxy_spec` 里的胶囊端点是**静置姿态世界坐标**，求解/查询时从未按帧重算。腿弯到 41°，胶囊还站在原地。
+
+所以 `thigh recall 0.45`、`precision 0.0227` 是「静置胶囊 vs 弯曲腿」的读数，**不能作为形状证据**，也不能作为「胶囊太粗/太细」的依据。knee 5 点在 posed 后仍在 43–55 mm 外，这一部分才可能是真实形状缺口——但在测量身份修好之前，两者无法分离。
+
+### 4. 状态
+
+- 侧别身份：`PASS`（`2e7df24d62fa022b`，36 格差 0）
+- digest：已拆 `measurement_digest` / `identity_digest`。v3 `327afb5e4e2fd437`/`65acec4eb6b0b849`、v4 `327afb5e4e2fd437`/`c30ad451bc0ad746`——数值不变、身份必变，一个 digest 不再兼证两件事。
+- 代理形状：`UNJUDGED`；膝部空洞：`OPEN`；Precision：**口径作废待重算**；`pelvis_glute`：`UNQUERYABLE`；PenGate：`INSUFFICIENT_EVIDENCE`，两条阈值 `null`。
+- 禁止：加 shin 半径、加膝部胶囊、肢体代理顶臀部、把 hip 双命中当覆盖已验证、启动阈值标定。
