@@ -16,6 +16,7 @@
 | 两版对比 | `python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj` | 逐件 Δ |
 | 接手现状 | `python _rigcheck\run.py brief . --asset X` | 已登记 / 指针 / 阶段 |
 | **结构层判定**（L1：部件齐全 / 手指数 / 指间分离） | `python _rigcheck\run.py s3gate x.obj --require-structure [--accept-struct CODE,CODE] [--json out]` | 三行 `STRUCT_*`：`SKIPPED`/`UNVERIFIED` 不是 PASS；签字放行才回基线 |
+| **非流形顶点**（L0-06：边检查看不到的断扇） | `python _rigcheck/nonmanifold_vertex.py x.obj [--json out] [--top 20]` | `DISCONNECTED_FAN` 计数 + 异常点坐标；边诱发的分叉去重归 `MANIFOLD` 行 |
 | **手部特写证据**（白模可跑，无骨依赖） | `blender -b --factory-startup -P _rigcheck/hand_closeup.py -- --src x.obj --outdir D --tag vN` | 左右手 × 掌/背/侧 6 张 + `vN_hand.json`（`src_sha16`/对象名/轴向/mm-per-px）。**只出证据，不判合格** |
 
 ## 判据口径（docs/001 / 119 / 712）
