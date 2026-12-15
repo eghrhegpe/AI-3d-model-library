@@ -18,6 +18,10 @@
 | **结构层判定**（L1：部件齐全 / 手指数 / 指间分离） | `python _rigcheck\run.py s3gate x.obj --require-structure [--accept-struct CODE,CODE] [--json out]` | 三行 `STRUCT_*`：`SKIPPED`/`UNVERIFIED` 不是 PASS；签字放行才回基线 |
 | **非流形顶点**（L0-06：边检查看不到的断扇） | `python _rigcheck/nonmanifold_vertex.py x.obj [--json out] [--top 20]` | `DISCONNECTED_FAN` 计数 + 异常点坐标；边诱发的分叉去重归 `MANIFOLD` 行 |
 | **手部特写证据**（白模可跑，无骨依赖） | `blender -b --factory-startup -P _rigcheck/hand_closeup.py -- --src x.obj --outdir D --tag vN` | 左右手 × 掌/背/侧 6 张 + `vN_hand.json`（`src_sha16`/对象名/轴向/mm-per-px）。**只出证据，不判合格** |
+| **绕向/倒置证据**（L2-02b 只测不判） | `python _rigcheck/quad_orient.py x.obj --json out.json`；块级 `python _rigcheck/orient_components.py x.obj --blocks N` | g9 契约（9 点内点+面积加权）整片翻/k=4 候选/参考可信与不可用分因；块级 `verdict` 恒 `MEASURED_ONLY`。**不接硬闸**（ADR-017） |
+| **可见性证据**（独立于邻域的第二把尺） | `blender -b --factory-startup -P _rigcheck/backface_probe.py -- --src x.obj --outdir D --tag t --dirs 8 [--render]` | 面积加权「外露却背面」+ 六视图像素剔除损失（分母＝alpha 剪影）。方向数敏感（6/8/12 摆幅 ~40%），只做同口径横比 |
+| **烘焙证据**（翻面对贴图的影响） | `blender -b --factory-startup -P _rigcheck/bake_probe.py -- --src a.obj --flip b.obj --outdir D --tag t [--res 1024] [--dist_m 0.03]` | AO 同构 UV 前后差 + 掩膜；AO 走 `core/aobake_blender`（节点 Distance，单位米）。**封闭腔是盲区**（≥30 mm 恒黑，Δ=0） |
+| **UV 口径证据** | `python _rigcheck/uv_fill_audit.py x.obj --outdir D --tag t [--margin --pack --emit_all]` | fill / bbox / 岛数（`core.uv_island`）/ 亚 texel 面 / 畸变；`--emit_all` 用全白 EMIT 互校面积算法 |
 
 ## 判据口径（docs/001 / 119 / 712）
 
