@@ -27,6 +27,34 @@
 - 同批比较前提：同一生成源、同一焊接状态、同一工具 rev（`tool_rev` 对不上 = `rev_skew`）。
 - 跨源（混元逐面布线 vs Tripo 一致布线）岛数是不同量纲，不能横比。
 
+## 机器口径：分层排名（`variant_select`，ADR-016 起）
+
+选版从「一眼看五个数排个序」升级成**按矩阵优先级分层比较**，仍然不出加权分、不出「最优」：
+
+| 层 | 比什么 | 读数来源 |
+|---|---|---|
+| P0 | 结构层三行签收数 → 非自交类硬阻断 | `s3gate` 的 `STRUCT_*` / `BLOCKED` 行 |
+| P1 | 几何可用性：超深度线穿模数 → 非流形边 → 绕向冲突边 | `si_split` + `part_peek` |
+| P2 | 布线拓扑：奇异点 → 蝶形 → 四边翻转 → 面积比 p95 → 四边占比 | `topo_flow` |
+| P3 | 可迁移性：可疑件 → 焊后块 → 边界边 | `part_peek`（旧口径那五项） |
+
+```bash
+python _rigcheck/variant_select.py --asset <资产目录名> --write
+```
+
+**读数要按归口放**（缺了就沉底并点名，不是默认好）：
+
+```bash
+python _rigcheck/run.py s3gate   "<vN.obj>" --json "_rigcheck/reports/gate/<资产>/<vN>_s3gate.json"
+python _rigcheck/topo_flow.py    "<vN.obj>" --json "_rigcheck/reports/topo/<资产>/<vN>_topoflow.json" --quiet
+python _rigcheck/si_split.py     "<vN.obj>" --json "_rigcheck/reports/si/<资产>/<vN>_si_split.json"
+```
+
+结论字段（`_selection.json` schema 3）：`recommendation.wording` 只给两种——
+**「推荐 vN 作为基准版」**（P0 全签收且无维度冲突）与**「候选基准版 vN（不构成推荐）」**（附 `reasons`）。
+`conflicts` 逐条写清「哪个维度指向哪版」，`needs_human` 为真时**须交由人拍板**。
+新鲜度仍按 `src_sha` 判：对不上 = `stale`，该层判无读数，不拿旧数字排序。
+
 ## 设计级忠实度目视（拓扑读数之外的第二层）
 
 拓扑/几何读数（岛数、overlap、degenerate）**判不了「像不像参考图」**。设计级变体之间，
