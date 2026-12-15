@@ -61,7 +61,7 @@
 | L2-04d | L2 | P1 | 开放片侵入闭合件体内（含两端都在体外的夹墙） | `run.py s3gate`（`BURIED_SHEET` 行，面积占比） | JSON（占比 + 件号 + 位置） | 软（≥30% 需目检） | S3 |
 | L2-05 | L2 | P2 | 厚度/薄壳（发丝、裙褶不算破洞） | `part_peek` b/χ + `suspect_render` | JSON + 图 | 软 | S3 |
 | L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topoflow`、`viewcompare` | JSON + 图 | 软 | S3 |
-| L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | 硬 | S3 出口 |
+| L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | **S3 只记录**（Tripo 智能网格无 UV 是生成端常态，S3 硬卡它等于把 4/4 全判死）；**S4a/S5 出口硬**（无 UV 无法进贴图阶段） | S3（记录）/ S4–S5（硬） |
 | L3-02 | L3 | P2 | UV 重叠 / 拉伸 / 岛分布（岛数 ≤200） | `uv_overlap`、`uv_seam_metrics`、`uv_verdict` | JSON + 图 | 软（分级） | S3/S4 |
 | L3-03 | L3 | P1 | 材质槽 / 贴图引用 / 色彩空间 | `tex_audit`、`package_textures` | JSON | 硬 | S5 |
 | L3-04 | L3 | P2 | 贴图分辨率与缺失（2K 默认，4K 只走特写/迁移） | `glb_texture_peek`、`tex_probe` | JSON | 软 | S5 |
