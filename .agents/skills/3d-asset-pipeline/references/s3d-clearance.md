@@ -140,7 +140,7 @@ python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs 
 
 读数纪律：`self_intersect` 证据里的 `pen_depth` 是扎进对方内部的深度，`out_depth` 是反方向外凸，`depth=max(pen,out)`；**报穿透只报 `pen_depth`/`pen_depth_rel`**，横比旧表和旧图须注明新口径（旧 `selfint_chart.png` 已作废）。公共几何算法（OBJ 三角形加载、tri→件归属、最近点、绕数、可视角采样）只在 `core/si_geom.py` 一份。
 
-**性能口径（v3 实测）**：`si_geom.closest_dists` 走三角 AABB 下界剪枝（24k 三角壳 2391 点 19.1s→1.6s）、绕数/奇偶按预算分批、射线用 BVH（`rays_first_hit`）；`selfint_true_depth` 全量 5879 对 39s→18.4s（输出与暴力版逐字节相同），`selfint_visibility` 30 簇+800 面标定 45s→1.7s（`visibility.json` 与旧版逐字节相同）。改几何原语时先跑 `test_true_depth` 的「pruned vs brute」「BVH vs brute」两例。
+**性能口径（v3 实测）**：`si_geom.closest_dists` 走三角 AABB 下界剪枝（24k 三角壳 2391 点 19.1s→1.6s）、绕数/奇偶按预算分批、射线用 BVH（`rays_first_hit`）；`selfint_true_depth` 全量 5879 对 39s→18.4s（输出与暴力版逐字节相同），`selfint_visibility` 30 簇+800 面标定 45s→1.7s（`visibility.json` 与旧版逐字节相同）。`clearance_screen` 支持 `--si-json` 复用基线 si、试件真深度复用基线顶点缓存（失效集=位移顶点+位移壳，冷/暖结果逐字段相同，`--no-cache` 可关）：单试件 2m01→56s。改几何原语时先跑 `test_true_depth` 的「pruned vs brute」「BVH vs brute」「warm vs cold」三例。
 
 **候选预过滤会漏深埋点（v3 实测，2026-12-16）**：只量「旧口径 >5 mm」的 892 对 → 去重埋点 >5 mm 145 个 / >13 mm 11 个；改成 all_cross 全量 5879 对 → **301 个 / 64 个**（旧预过滤漏掉 156 个 >5 mm、53 个 >13 mm，即 >13 mm 深埋点 83% 在旧过滤之外）。成因：旧口径是到「相交那一三角平面」的距离，埋点可以离该平面很近、却深入对方壳内 20 mm。所有新报表用 all_cross 的 `buried_w`；历史「892 对 / 409 对 / 24 对」只作旧口径对照，不再作缺陷数。
 
@@ -169,4 +169,4 @@ python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs 
 - **覆盖率读作「最严重几处」的集中度**：前三簇 25% 说明问题集中在头几处，不等于修完这三处就完成。
 - **壳编号会变**：重新焊一次 OBJ，`#23` 就不再是同一件。批记录里存壳的**面数与 y 区间**，别只存编号。
 - **全埋件不在 all_cross 里**：候选来自 `self_intersect` 的相交三角对；整件完全包在对方壳内、与对方没有任何三角相交的件不会出现（v3 实测件 82/83 整件埋在壳 0 内约 13.8 mm，是眼球类正常内件，不该当缺陷）。要查这类须按「件 bbox 包含对方 + 抽顶点绕数」另扫。
-- **深埋点先分层再报**：`selfint_true_depth` 落 `buried_vertices.csv`（vertex / source_part / target_shell / dist_mm / winding / inside_p / inside_n / x_mm,y_mm,z_mm，按深度降序）。v3 的 64 个 >13 mm 埋点全部落在隐藏面（8 向射线无一面外露）：件 17→0 22 个、件 16→0 22 个（足踝内衬）、件 6→1 16 个（腰腹内衬）、件 4→0 4 个（头内）；属内侧/内衬深穿，外观不可见，报数时与可见缺陷分列。
+- **深埋点先分层再报**：`selfint_true_depth` 落 `buried_vertices.csv`（vertex / source_part / target_shell / dist_mm / winding / inside_p / inside_n / x_mm,y_mm,z_mm，按深度降序），加 `--classify-visible` 再追加 `visible / n_faces / n_visible_faces`（源件邻接面 8 向射线外露）。v3 实测：>5 mm 301 个埋点里 **可见 55 / 隐藏 246**，>13 mm 64 个**全隐藏**（件 17→0 22、件 16→0 22 足踝内衬，件 6→1 16 腰腹内衬，件 4→0 4 头内）——属内侧/内衬深穿，报数时与可见缺陷分列。壳 17/16 `away:2` 试件埋点 301→303 / 300（>13 64→66 / 64）、跨件 +（-10 / +29），**位移推不离这些内衬深埋点**，别指望 clearance 消掉，要修回生成端。
