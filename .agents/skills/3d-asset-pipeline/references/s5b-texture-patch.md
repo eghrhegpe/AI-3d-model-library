@@ -75,3 +75,10 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 
 `docs/119` §三/末节 · `docs/404` 三路实测 · `docs/405` 手办图标准 · `docs/104` 零 UV 烘焙 ·
 `docs/700` 三角面件评审 · `docs/702` 图集 · `docs/109` 减面 · `docs/403` Tripo 返工账。
+
+## 对用户怎么说（口径句）
+
+- 精修前后一定并排给图，再说「变了多少、变在哪」；改好还是改坏由用户判断。
+- 观感结论写进 `S5贴图观感.json`，它不能替代读数闸门。
+
+措辞按 [voice](voice.md)。

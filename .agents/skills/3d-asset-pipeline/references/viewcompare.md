@@ -3,6 +3,8 @@
 定位：一条命令，三种用途——S3a 白模体检、S3 选版、S5 贴图改前后。区别只在 `--models` 和 `--mode/--views`。
 **参数与产物只在本文件维护**；各卡的用法只写「拿它干什么」，块不复制（同 s5b 对五项清单的做法）。
 
+图注与汇报写法按 [report-layout](report-layout.md) 和 [voice](voice.md)：对照 grid 必展，同内容的单视角图只存档。
+
 它**只出对照图，不出变更指标**（变更指标归 [visual-regression-probe](visual-regression-probe.md)）。
 
 ## 骨架

@@ -82,3 +82,10 @@ blender -b <blend> --python _rigcheck/fit_probe.py -- --out <diag>/fit_probe.jso
 ```
 
 只作预警：`EMPTY`（空骨）与 `FAR`（骨位不匹配）需要人判断是否接受为 known_limit；`DRAPE` / `HULL` 是宽袍噪声，记录不处置。
+
+## 对用户怎么说（口径句）
+
+- 交付时把三件事说清：交到了哪、还缺什么（`known_limits` 逐条讲）、现在能不能用（形变和闸门读数）。
+- 已知问题放在最前面讲，不等用户自己发现。
+
+措辞按 [voice](voice.md)。

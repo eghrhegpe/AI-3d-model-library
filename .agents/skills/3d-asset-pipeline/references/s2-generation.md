@@ -97,7 +97,7 @@ python _rigcheck\run.py genintake <资产目录> --zip <包/文件/通配> --dst
 | 打印 / 高保真视觉 | 高精度 H3.5 | 三角面，面数上限约 5,000,000；出件后必须重拓扑才适合绑定 |
 | 要分件 | 分部件生成（订阅）或本仓 S4b 拆分 | `generate_parts` 与 `texture`/`pbr` **互斥**：带贴图会被拒 `1004`，要分件就得关贴图——与本仓「先分件再贴图」的顺序相反，两者互斥且顺序相反 |
 
-多视图建模的硬约束：**front 不可缺、至少 2 张、同一物体同一光照、建议 ≥256×256**；源图要主体清晰、干净背景。价格以 Studio 面板为准（API 文档价只作量级参考）。依据：[models/p2](https://developers.tripo3d.com/en/models/p2) · [multiview-to-model](https://developers.tripo3d.com/en/docs/generation-multiview-to-model/standard)。
+多视图建模的硬约束：**front 不可缺、至少 2 张、同一物体同一光照**（官方「建议 ≥256×256」＝能收；我们不设像素闸门，原图原样传，见 [s1-reference](s1-reference.md) §喂 Tripo/混元的硬约束）；源图要主体清晰、干净背景。价格以 Studio 面板为准（API 文档价只作量级参考）。依据：[models/p2](https://developers.tripo3d.com/en/models/p2) · [multiview-to-model](https://developers.tripo3d.com/en/docs/generation-multiview-to-model/standard)。
 
 ### 进了 P2 之后：四边面还是三角面（默认四边面）
 
@@ -240,3 +240,11 @@ P2 的价值就是原生四边面能直接进绑定/游戏管线，选三角面�
 `docs/004` 生成侧约束 · `docs/119` §五变体判据 · `docs/121` 防骗名 · `docs/705` genintake ·
 `docs/713` 服装层内生成源 · `docs/714` FBX 防呆 · `docs/148` 命名法规 ·
 `docs/2026-12-08-tripo_image_mode_webgen` 图片模式与翻车台账（证据）。
+
+## 对用户怎么说（口径句）
+
+- 四版回来先说结果：「四个变体都归档并做完体检了，读数在……，下一步进白模检查。」
+- 说缺陷分两类：破面、粘连这类拓扑问题走局部重试；立绘里本来没有的造型问题，回参考图那一步补。
+- 走网页图片模式时，提交前先报「报价 + 已填参数」，等用户点头再点提交。
+
+措辞按 [voice](voice.md)。
