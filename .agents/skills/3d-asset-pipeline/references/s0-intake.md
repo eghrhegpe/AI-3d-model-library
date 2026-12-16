@@ -42,6 +42,10 @@
 （`--dst "<服装>/生成源（tripo3d-p2）/智能网格"`）；多服装资产把生成源落资产级会被
 `layout_audit` 判 A2 硬红，且变体读数与服装归属分不开（docs/713/715）。
 
+**一条命令收流程**：`python _rigcheck/outfit_new.py <资产> <服装> --art <权威源立绘> [--extra <补充参考> ...] --write`
+（默认干跑；建 `<服装>/参考图/{权威源立绘,三视图输入源}` + `.gitkeep`，把混放立绘迁入并登记 `refs.outfits.<服装>.character_art`；
+也可走 `run.py outfit-new ...`）。旧账 `checks.*_note` 为 str 导致登记被契约拦住时，先 `manifest.py --asset <id> --out <asset.json> --repair-notes`。
+
 ## 停止条件
 
 - `brief` 显示「已登记」→ 跳过生成批，直接读 known_limits 与阶段指针。
