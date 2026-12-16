@@ -44,8 +44,8 @@ python _rigcheck\run.py viewcompare ^
 
 ## 产物
 
-- 总拼图 `<outdir>\view_compare_grid.png`：参考图顶行 + 每版一行——**给用户看的就是这一张**。
-- 每版每视角 `{tag}_{view}.png`。
+- 总拼图 `<outdir>\view_compare_grid.png`：参考图顶行 + 每版一行——**白模对照必展这一张**（单视角已含在 grid 内，只存档）。
+- 每版每视角 `{tag}_{view}.png`：被 grid 覆盖，仅存档；要看某处放大另跑特写图，按 report-layout §3「展示分级」作为推荐图展示。
 - 出图后 `dir <outdir>` 确认 grid 落盘再让用户看；缺 grid = 没跑成功，旧目录里的图不算。
 
 ## 边界
