@@ -57,7 +57,7 @@ agent_created: true
 | **分件头身分别生成**（U1c）、头件要落回身体：锚点→海选→反推缩放位移→复测逐行（**缩放位移按搜索来，不手调 SCALE/HSCALE**） | **U1c 分件对位** | [head-align-search](references/head-align-search.md) |
 | **两件要接成一体**（焊颈、接袖、接裙）：找开口环→配对→桥接→复测新增非流形与环残留（**须显式给锚点环，自动配对在原始网格上不稳**） | **U1d 分件装配** | [u1d-part-join](references/u1d-part-join.md) |
 | **手上没有 OBJ、只有截图，或要在手机上做第一次粗对位**：四张同机位 plate + 立绘垫底 → 拖出 `s/DX/DY/DZ` → 导坐标卡（给 GUI 或人用） | **U1c 图版工牌** | [align-workbench](references/align-workbench.md) |
-| 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（`references/u2-bind-pointer.md` 已改为指针） |
+| 绑骨、绑权、形变闸门、Rigify/ARP（**绑完先过 `splitgate`**） | U2 绑骨 | **绑定侧入口 [rig-binding](../rig-binding/SKILL.md)**（[u2-bind-pointer](references/u2-bind-pointer.md) 已改为指针） |
 | 用 Tripo 网页版预览绑骨或取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
@@ -90,12 +90,12 @@ T0 入门    018 → 017 → 009 → 003 → 900   （全仓唯一自产教程 +
 T1 参考图   [tutorial-facing-axis](references/tutorial-facing-axis.md) → [tutorial-refimg](references/tutorial-refimg.md)
             （朝向每件必判 / 为什么 T-pose / 三视图一次出 / 袖留缝）
 T2 体检选版 s3-white-model-check → s3-format-selection → s3-variant-selection + 712 + 714 + 717
-T3 绑骨形变 教程层保留在这里，操作层已迁移：tutorial-rig-mesh-frame → tutorial-binding-routes
-            → tutorial-deform-attribution；操作卡见 rig-binding，不读 u2-bind-pointer 原文
-            （闸门全过不等于能动 / 只取动画曲线 / 折算只是近似；外部路线见 tripo-rig-animation）
+T3 绑骨形变 教程层保留在这里，操作层已迁移：[tutorial-rig-mesh-frame](references/tutorial-rig-mesh-frame.md) → [tutorial-binding-routes](references/tutorial-binding-routes.md)
+            → [tutorial-deform-attribution](references/tutorial-deform-attribution.md)；操作卡见 rig-binding，不读 u2-bind-pointer 原文
+            （闸门全过不等于能动 / 只取动画曲线 / 折算只是近似；外部路线见 [tripo-rig-animation](references/tripo-rig-animation.md)）
 T4 贴图     整模：s4a-smart-uv（展 UV→导出→本地过闸）→ s5a-texture-first（贴图/PBR）
             拆分：s4b-cloud-split（单文件多部件→直接贴图；逐件独立单网格→按件走 S4a）→ s5a-texture-first
-            → tutorial-texture-routes → s5b-texture-patch
+            → [tutorial-texture-routes](references/tutorial-texture-routes.md) → s5b-texture-patch
 T5 出库验收 s6-delivery + 001 + 110
 ```
 
