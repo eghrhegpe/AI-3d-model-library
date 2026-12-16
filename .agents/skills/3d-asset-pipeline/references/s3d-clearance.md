@@ -168,3 +168,5 @@ python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs 
 - **未归类不算干净**：`NO_DEPTH:CONTACT`（零间隙接触）会占到三成以上，它们不加深但会在推离后变负——推完须复测剩余 `cross` **与**未归类数量的变化。
 - **覆盖率读作「最严重几处」的集中度**：前三簇 25% 说明问题集中在头几处，不等于修完这三处就完成。
 - **壳编号会变**：重新焊一次 OBJ，`#23` 就不再是同一件。批记录里存壳的**面数与 y 区间**，别只存编号。
+- **全埋件不在 all_cross 里**：候选来自 `self_intersect` 的相交三角对；整件完全包在对方壳内、与对方没有任何三角相交的件不会出现（v3 实测件 82/83 整件埋在壳 0 内约 13.8 mm，是眼球类正常内件，不该当缺陷）。要查这类须按「件 bbox 包含对方 + 抽顶点绕数」另扫。
+- **深埋点先分层再报**：`selfint_true_depth` 落 `buried_vertices.csv`（vertex / source_part / target_shell / dist_mm / winding / inside_p / inside_n / x_mm,y_mm,z_mm，按深度降序）。v3 的 64 个 >13 mm 埋点全部落在隐藏面（8 向射线无一面外露）：件 17→0 22 个、件 16→0 22 个（足踝内衬）、件 6→1 16 个（腰腹内衬）、件 4→0 4 个（头内）；属内侧/内衬深穿，外观不可见，报数时与可见缺陷分列。
