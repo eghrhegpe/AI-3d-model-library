@@ -149,5 +149,5 @@ python _rigcheck/term_lint.py .                 # 全量：按「文件×规则�
 python _rigcheck/term_lint.py . --write-baseline # 清理后重新冻结（基线只应随清理变小）
 ```
 
-存量（2026-12-16 冻结：165 文件 / 1,811 处，含「指针件」58 处）按项目既有棘轮口径冻结在
-`_rigcheck/termlint_baseline.json`——历史文档不改写，同一文件该类写法变多即红、少了提示下调。
+存量（2026-12-16 冻结，数字以 `_rigcheck/termlint_baseline.json` 为准）按项目既有棘轮口径冻结——
+历史文档不改写，同一文件该类写法变多即红、少了提示下调。
