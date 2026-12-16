@@ -88,8 +88,8 @@
 <!-- auto:critique-open -->
 | 发现 | 分类 | 档位 | 状态 | 结论 | 落地 / 待办 |
 |---|---|---|---|---|---|
-| R2-F5 | 工具 | 待复核 | 采纳 | 坏数据源点击会直接跳转；下拉 option 过长溢出 | docs/105-defect_viewer_2026-11-28.md §信息流三视角审计（第 5 条末） |
-| R2-F6 | 工具 | 待复核 | 采纳 | 显示升级九项（stats 网格行 + 最坏 mm 四档色阶、姿态列表 ×gate 色阶 pill、图例条四段硬边界、… | docs/105-defect_viewer_2026-11-28.md §显示升级 |
+| R2-F5 | 工具 | 待复核 | 采纳 | 坏数据源点击会直接跳转；下拉 option 过长溢出 | docs/_archive/gen-2/105-defect_viewer_2026-11-28.md §信息流三视角审计（第 5 条末） |
+| R2-F6 | 工具 | 待复核 | 采纳 | 显示升级九项（stats 网格行 + 最坏 mm 四档色阶、姿态列表 ×gate 色阶 pill、图例条四段硬边界、… | docs/_archive/gen-2/105-defect_viewer_2026-11-28.md §显示升级 |
 | R6-F5 | 工具 | 待复核 | 挂起 | 锐评结论三档（已复核/待复核/线索）该由工具强制还是只靠人自律 | 计划：（critique_log.py 已实现机器强制；是否再降一档只在文档标注，未做） |
 | R7-F14 | 工具 | 已复核 | 挂起 | docs_lint.py 的 RE_SCRIPT 只认 `_rigcheck/xxx.py`，status.scan… | 计划：_rigcheck/docs_lint.py 扩路径模式（.work/*.py、裸 bl_*.py），并对已自标「存档/过时」的文档放宽 |
 | R7-F15 | 工具 | 已复核 | 挂起 | 缺一个「文档状态一致性」检查器：docs/126 标题已写「问题已修复」但正文仍挂着未修复的「下一步（固化）」清单；… | 计划：新增 `_rigcheck/status_consistency.py`（扫「已修复/已完成」与「未修复/下一步/待办」共现且无完成标记的 .md），挂进 doctor |
@@ -154,7 +154,7 @@
 | R39-F5 | 流程 | 已复核 | 挂起 | 产物目录的「维」没分开（前四个病灶都量不到的第五类臃肿）：8/8 交付件的 绑定成品/ 全是平铺，合计 107 个文… | 计划：按 docs/738 §四方案 F 分阶段：先立目录规约 + status 出黄旗 LAYOUT_FLAT；deliver 新件默认写 绑定成品/<服装>/<线>/ 且新件不经过平铺；存量只在『该资产要出第二套服装』时按需迁并同步改指针（迁移动机=业务需要，不是大扫除）；ARP 遗留移进该资产 .work/。不做一次性全迁 8 件。 |
 | R41-F1 | 流程 | 待复核 | 挂起 | why层判据是约定不是结构：产物层(A)与机器判据层(B)真正共享，why层(C)靠人肉重发现。实锤断点：四视图观感… | — |
 | R41-F2 | 工具 | 待复核 | 采纳 | S3及之前判定只共享产物不固化：s3gate/rigfit/budget的verdict走stdout/可选--js… | manifest --s3gate→checks.s3gate + status S3GATE_NOT_FROZEN（commit 5d79e05，test_s3gate_freeze 18 项）；run.py budget/rigfit 新增 --json 机读出口（test_cli_json 14 项，含 tool_rev 判据版本）；flowcheck 默认接线实测 0/10 假红，已拆 R41-F6 挂起并固化在 _run_flowcheck docstring |
-| R41-F3 | 流程 | 待复核 | 采纳 | 人机'读共享判不共享'：人机同源共享落盘读数JSON（呈现层互通：三态判定/警告条/口径警示均落地），但裁定层割裂—… | viewer_serve.py POST /api/verdict + _s35_apply_verdict（原子写/锁/fv_*白名单）；js/uv.js S3.5 三项按钮与 window.__S35；app.js snapshot().s35 归属守卫；contract.json vw-s35-verdict/s35；测试 19 项（2026-12-06 已归并进 _rigcheck/test_verdict.py）；docs/204 §七、docs/1007 §四补记 |
+| R41-F3 | 流程 | 待复核 | 采纳 | 人机'读共享判不共享'：人机同源共享落盘读数JSON（呈现层互通：三态判定/警告条/口径警示均落地），但裁定层割裂—… | viewer_serve.py POST /api/verdict + _s35_apply_verdict（原子写/锁/fv_*白名单）；js/uv.js S3.5 三项按钮与 window.__S35；app.js snapshot().s35 归属守卫；contract.json vw-s35-verdict/s35；测试 19 项（2026-12-06 已归并进 _rigcheck/tests/test_verdict.py）；docs/204 §七、docs/1007 §四补记 |
 | R41-F4 | 绑定 | 待复核 | 采纳 | S4形变判据版本未随读数固化：docs/738方案A只覆盖glb_gate，deform_probe/deform_… | redo_weld.py 焊接入口 WELD／BLOCKED／SKINNED_INPUT exit 2（R41-F4，commit f700aac）；三探针 RULE_SOURCES/tool_rev 已在 R39 落库（probe_deform/anim_probe/glb_probe 均有 REV+manifest 固化），存量 asset.json 缺版本属未重跑数据非代码缺口 |
 | R41-F5 | 工具 | 待复核 | 挂起 | 正面清单（真的共享了思维的机制）：known_limits抗洗（manifest merge_limits默认保留+… | — |
 | R41-F6 | 工具 | 已复核 | 挂起 | flowcheck 不能直接默认接 doctor：实测枚举 8 个有交付指针的资产 → 0/10 全绿，全是假红。根… | — |
