@@ -844,9 +844,9 @@ P90 半径（83–89mm）的胶囊把大片裙面顶点笼进体内，于是「�
 
 三个只读脚本，`readonly: true`、`candidate_radius_mm` 全程 `null`：
 
-- `skirt_proxy_radius_audit.py`：逐代理用同一批「权重归属顶点」到骨轴重算径向距离分布（P50/P75/P90/P95/max/n），与冻结基线半径并排。
-- `skirt_proxy_audit.py`：合成 miss_audit（未覆盖点到各胶囊轴线/端点/表面距离、最近代理、代理侧别）+ radius 透传 + negative_audit（负样本区域分布、FP 按区域×代理计数）。
-- `skirt_miss_leg_probe.py`：逐腿本体诊断（体内深度 vs 最近表面距离）+ 可选 posed-capsule 对照。
+- `skirt/skirt_proxy_radius_audit.py`：逐代理用同一批「权重归属顶点」到骨轴重算径向距离分布（P50/P75/P90/P95/max/n），与冻结基线半径并排。
+- `skirt/skirt_proxy_audit.py`：合成 miss_audit（未覆盖点到各胶囊轴线/端点/表面距离、最近代理、代理侧别）+ radius 透传 + negative_audit（负样本区域分布、FP 按区域×代理计数）。
+- `skirt/skirt_miss_leg_probe.py`：逐腿本体诊断（体内深度 vs 最近表面距离）+ 可选 posed-capsule 对照。
 
 产物落 `baselines/`：`skirt_proxy_radius_audit_card2.json`、`skirt_proxy_shape_audit_card2_flex50L_f30.json`、`skirt_miss_leg_probe_card2_flex50L_f30.json`。
 
