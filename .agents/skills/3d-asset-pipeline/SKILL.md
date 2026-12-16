@@ -68,6 +68,7 @@ agent_created: true
 | 用 Tripo 网页版预览绑骨 / 取动画曲线（与项目交付格式有冲突） | **外线 Tripo 绑骨与动画** | [rig-binding/route-tripo](../rig-binding/references/route-tripo.md) |
 | 贴图、UV 岛、手办图投影、减面 | S5b 贴图修补 | [s5b-texture-patch](references/s5b-texture-patch.md) |
 | 交付出库、验收、asset.json 指针、多服饰归属、控制台 | S6 交付 | [s6-delivery](references/s6-delivery.md) |
+| 写阶段汇报/体检结论/选版结论：**实用数据与示意图在上、完整数据与原理图在下** | 横切（写法） | [report-layout](references/report-layout.md) |
 | 不知某词含义 / 工具用哪个 / 文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
 > **编号口径**：数字＝顺序、字母＝并列（并列的判据是「**闸门/判据不同**」，不是「输入不同」——同一产物、共用一套判据的两条制造线写在同一卡的并列小节，别另开字母卡；该节撑到 ~40 行或判据互斥时才升卡），不出小数号——`S3.5 → S4a`（整模 UV）/ `S4b`（拆件）/ `S5a`（首版贴图），修补卡 → `S5b`；U 车道 `S2 拆件 → U1`、绑骨与权重 → `U2`、动作 → `U3/U4`；横切卡不带号（`export-naming`）。旧号映射与观感表改名（`S3.5检查.json → S5贴图观感.json`，读侧兼容旧名）见 `docs/_archive/003-PIPELINE.md`，历史文档保留原编号当档案。
@@ -131,6 +132,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 2. 命令一律从仓库根运行（`d:\GameDev\assets-3d-model`）；路径含中文/全角括号时用 `Path` 绝对路径，
    `cd` 全角括号目录会失败。
 3. 结论写进 `docs/*.md` 或资产 `说明.md`，读数写 `_rigcheck/reports/*.json`——两类分开放。
+   面向用户的交付物按 [report-layout](references/report-layout.md) 两层排版：顶层 = 结论 + 实用数据（带口径后缀的速查表）+ 示意图（每图一句图注与路径）+ 待拍板；底层 = 完整数据 + 原理图/判据 + 复现命令。目视项先出图再下结论，缺图记 `UNVERIFIED`。
 4. 收口前对照该阶段 reference 的「出口」清单；缺一项就说缺哪一项，补不上照实写。
 
 ## 横切主题（不属于单一阶段）
@@ -138,6 +140,7 @@ docs 全集的四层分级、哪些已抽/待抽、哪些只配当证据——�
 - **多服饰 / 多生成源**：同角色第二套服装进门 → S6 + [s6-delivery](references/s6-delivery.md) 的「多服饰」节；
   服装层内生成源归属见 [s2-generation](references/s2-generation.md)（docs/713/715/716）。
 - **文档丁达尔效应**：任何结论只写一处；发现两处冲突以 `docs/README.md` 索引指向的那份为准。
+- **汇报排版**：[report-layout](references/report-layout.md) — 所有面向用户的交付物统一「顶层：结论 + 实用数据 + 示意图 + 待拍板；底层：完整数据 + 原理图 + 复现索引」。
 - **证据可复核**：读数必须能由一条命令复现；不可复核的观感结论标注「目视」并写清视角。
 
 ## 其余卡（决策表与学习路径没覆盖的）
