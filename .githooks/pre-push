@@ -1,0 +1,29 @@
+#!/bin/sh
+# 主仓 pre-push（2026-12-17）：只放主仓自己的两道便宜闸（term_lint ~1.8s / doc_scale ~1.5s）。
+# 工具仓那套（toollint/dep/uf）判的是工具树，不在这里跑——主仓 push 不该被工具仓在途 WIP 连坐。
+# 为什么补：主仓此前只有 pre-commit/post-commit，主仓 push 不经过任何 push 侧闸，
+# 且主仓提交不触发工具仓 CI（workflow 在工具仓），只能等 02:00 CST 的定时跑。
+root=$(git rev-parse --show-toplevel) || exit 0
+if [ "${SKIP_PREPUSH:-0}" = "1" ]; then
+  echo "SKIP_PREPUSH=1：主仓 pre-push 已显式跳过（记入 precommit_skips.log）"
+  bl="$root/_rigcheck/hooks/bypass_log.py"
+  [ -f "$bl" ] && python3 "$bl" prepush --root "$root" --log "$root/precommit_skips.log" >/dev/null 2>&1
+  exit 0
+fi
+tl="$root/_rigcheck/term_lint.py"
+if [ -f "$tl" ]; then
+  if ! python3 "$tl" "$root" >/tmp/_main_prepush.log 2>&1; then
+    tail -12 /tmp/_main_prepush.log >&2
+    echo "pre-push：术语歧义闸未过（term_lint 全量）。修掉再推；确需放行用 SKIP_PREPUSH=1（留痕）。" >&2
+    exit 1
+  fi
+fi
+ds="$root/_rigcheck/doc_scale.py"
+if [ -f "$ds" ]; then
+  if ! python3 "$ds" "$root" --check >/tmp/_main_prepush.log 2>&1; then
+    tail -12 /tmp/_main_prepush.log >&2
+    echo "pre-push：文档规模预算超线（doc_scale）。删/归档，或写明理由重冻基线后再推。" >&2
+    exit 1
+  fi
+fi
+exit 0

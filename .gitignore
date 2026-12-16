@@ -40,3 +40,4 @@ _archive/
 !.githooks/
 !.githooks/pre-commit
 !.githooks/post-commit
+!.githooks/pre-push
