@@ -128,8 +128,8 @@ python _rigcheck/si_cluster.py <x.obj> [--line-mm=5] [--radius-mm=10] [--outdir 
 
 | 工具 | 替代的 `.work/` 探针 | 关键口径 |
 |---|---|---|
-| `selfint_true_depth.py` | `true_depth.py` / `true_depth_probe.py` / `eval_true_depth_p2.py` | 旧口径 `depth_rel` 是「顶点到对面三角所在**无限平面**的有符号距离」，粗三角平面上可放大出假深穿；真深度=采样点到对方**壳面**的最近距离，乘广义绕数符号判内外（`--inside winding/parity`、`--audit` 给阈值敏感性）。`--samples vertices` 只采 6 个顶点，大三角穿过小立方体会 0 检出，标称 5 mm 线用 `full`。 |
-| `clearance_screen.py` | `clearance_audit/screen.py` / `attr_p15c2.py` / `true_depth_trials.py` | 一次试件出四本账：位移向量账（moved / 幅度 p50·p95·max / dx·dy·dz / 平均单位方向 / 最近伙伴面法线点积 min·p10·p50·max·n_negative）、全量 si 重跑（`resolved_pairs` **与** `new_pairs` 都出）、真深度复测、方向合法性。 |
+| `selfint_true_depth.py` | `true_depth.py` / `true_depth_probe.py` / `eval_true_depth_p2.py` | 旧口径 `depth_rel` 是「顶点到对面三角所在**无限平面**的有符号距离」，粗三角平面上可放大出假深穿；真深度=采样点到对方**壳面**的最近距离，乘广义绕数符号判内外（`--inside winding/parity`、`--audit` 给阈值敏感性）。默认 `--candidates all_cross`（全部跨件候选；`old_gt_line` 复现旧过滤口径）。**缺陷数报 `buried_w.gt`（按「顶点×目标壳」去重）**，不报 pair 数——一个深埋顶点会连到对方壳上多个三角，pair 有扇出（v3：>13 mm 280 对 vs 64 个去重埋点）；`shell_audit` 标非水密壳（v3 85 件里 63 件有边界边，绕数/奇偶仅近似）。`--samples vertices` 只采 6 个顶点，大三角穿过小立方体会 0 检出，标称 5 mm 线用 `full`。 |
+| `clearance_screen.py` | `clearance_audit/screen.py` / `attr_p15c2.py` / `true_depth_trials.py` | 一次试件出四本账：位移向量账（moved / 幅度 min·p50·max / dx·dy·dz 范围 / 平均单位方向 / 最近伙伴面法线点积 min·p10·p50·max·n_negative）、全量 si 重跑（`resolved_pairs` **与** `new_pairs` 都出）、真深度复测（默认 all_cross 候选 + `buried_gt` / `buried_delta_gt` 去重埋点，与基线逐阈值差）、方向合法性。 |
 | `selfint_visibility.py` | `clearance_audit/visibility_check.py` | 簇代表面外露判定：球面 8 方向射线第一命中=自己即可见；R=1.1×bbox 对角线；随机 800 面标定可见率，传 `--calib-ref 0.736 --calib-tol 0.08` 不达标退出码 3。 |
 
 ```
@@ -139,6 +139,8 @@ python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs 
 ```
 
 读数纪律：`self_intersect` 证据里的 `pen_depth` 是扎进对方内部的深度，`out_depth` 是反方向外凸，`depth=max(pen,out)`；**报穿透只报 `pen_depth`/`pen_depth_rel`**，横比旧表和旧图须注明新口径（旧 `selfint_chart.png` 已作废）。公共几何算法（OBJ 三角形加载、tri→件归属、最近点、绕数、可视角采样）只在 `core/si_geom.py` 一份。
+
+**候选预过滤会漏深埋点（v3 实测，2026-12-16）**：只量「旧口径 >5 mm」的 892 对 → 去重埋点 >5 mm 145 个 / >13 mm 11 个；改成 all_cross 全量 5879 对 → **301 个 / 64 个**（旧预过滤漏掉 156 个 >5 mm、53 个 >13 mm，即 >13 mm 深埋点 83% 在旧过滤之外）。成因：旧口径是到「相交那一三角平面」的距离，埋点可以离该平面很近、却深入对方壳内 20 mm。所有新报表用 all_cross 的 `buried_w`；历史「892 对 / 409 对 / 24 对」只作旧口径对照，不再作缺陷数。
 
 **升格规则（`.work/` 探针要进 `_rigcheck/` 须五条全满足）**
 
