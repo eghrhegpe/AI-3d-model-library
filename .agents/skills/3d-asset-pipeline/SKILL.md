@@ -1,6 +1,6 @@
 ---
 name: 3d-asset-pipeline
-description: 本项目 3D 资产生成侧唯一入口，按阶段路由：S0 接手与现状 → S1 参考图（立绘、三视图、T-pose）→ S2 生成（WorkBuddy、Tripo P2）→ S3 白模体检、格式选型、选版 → S4a 整模 UV 与 S4b 拆分补全二选一 → S5 贴图与 PBR 修补（糊、串色、头部单件）→ S6 入库交付与 asset.json。横切另有导出命名、汇报排版、话术文风与文档索引。用户没指明阶段时先用它定位；绑骨起走 rig-binding。
+description: 本项目生成侧入口：S0 接手；S1 参考图、立绘、三视图、T-pose；S2 WorkBuddy、Tripo P2 生成；S3 白模体检、格式与选版；S4a 整模 UV / S4b 拆分补全；S5 贴图、PBR、糊与串色修补；S6 入库交付和 asset.json。绑骨起走 rig-binding。
 agent_created: true
 ---
 
