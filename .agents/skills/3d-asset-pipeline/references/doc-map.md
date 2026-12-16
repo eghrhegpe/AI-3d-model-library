@@ -18,6 +18,7 @@
 | **先学懂这条产线（教程）** | 本 skill 的 `tutorial-map.md`（四层分级+学习路径）→ `018` → 六篇 `tutorial-*`（朝向/参考图/帧/绑骨/形变/贴图） |
 | 朝向判不出 / front 背反了 | `tutorial-facing-axis`（判据）→ `125`、`172`、`184`§一（证据） |
 | 闸门全过却不能动 | `tutorial-rig-mesh-frame`（J1–J4）→ `129`、`503` |
+| 让回复更自然、像人话 | `voice`（话术与文风，横切） |
 | 生成端骨能不能用 / 供应商选谁 | `tutorial-binding-routes` → `130`、`132`、`137`、`177`、`173` |
 | FBX/GLB/OBJ 格式选型 | `s3-format-selection` → `114`、`714` |
 | 判据/闸门/工具命令 | `001-RIGCHECK.md`、`149` 下沉件、`016-tool_index` |
