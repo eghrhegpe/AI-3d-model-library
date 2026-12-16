@@ -140,6 +140,8 @@ python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs 
 
 读数纪律：`self_intersect` 证据里的 `pen_depth` 是扎进对方内部的深度，`out_depth` 是反方向外凸，`depth=max(pen,out)`；**报穿透只报 `pen_depth`/`pen_depth_rel`**，横比旧表和旧图须注明新口径（旧 `selfint_chart.png` 已作废）。公共几何算法（OBJ 三角形加载、tri→件归属、最近点、绕数、可视角采样）只在 `core/si_geom.py` 一份。
 
+**性能口径（v3 实测）**：`si_geom.closest_dists` 走三角 AABB 下界剪枝（24k 三角壳 2391 点 19.1s→1.6s）、绕数/奇偶按预算分批、射线用 BVH（`rays_first_hit`）；`selfint_true_depth` 全量 5879 对 39s→18.4s（输出与暴力版逐字节相同），`selfint_visibility` 30 簇+800 面标定 45s→1.7s（`visibility.json` 与旧版逐字节相同）。改几何原语时先跑 `test_true_depth` 的「pruned vs brute」「BVH vs brute」两例。
+
 **候选预过滤会漏深埋点（v3 实测，2026-12-16）**：只量「旧口径 >5 mm」的 892 对 → 去重埋点 >5 mm 145 个 / >13 mm 11 个；改成 all_cross 全量 5879 对 → **301 个 / 64 个**（旧预过滤漏掉 156 个 >5 mm、53 个 >13 mm，即 >13 mm 深埋点 83% 在旧过滤之外）。成因：旧口径是到「相交那一三角平面」的距离，埋点可以离该平面很近、却深入对方壳内 20 mm。所有新报表用 all_cross 的 `buried_w`；历史「892 对 / 409 对 / 24 对」只作旧口径对照，不再作缺陷数。
 
 **升格规则（`.work/` 探针要进 `_rigcheck/` 须五条全满足）**
