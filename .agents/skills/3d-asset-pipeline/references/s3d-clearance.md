@@ -124,6 +124,32 @@ python _rigcheck/si_cluster.py <x.obj> [--line-mm=5] [--radius-mm=10] [--outdir 
 
 两个脚本都只读，不改模；`--outdir` 落五件（`height_band_distribution.csv`、`part_pair_ranking.csv`、`spatial_clusters.csv`、`cluster_evidence.json`、`clearance_cluster_report.md`）。
 
+### 深穿口径三件套（2026-12-16 升格，`.work/` 探针已退役）
+
+| 工具 | 替代的 `.work/` 探针 | 关键口径 |
+|---|---|---|
+| `selfint_true_depth.py` | `true_depth.py` / `true_depth_probe.py` / `eval_true_depth_p2.py` | 旧口径 `depth_rel` 是「顶点到对面三角所在**无限平面**的有符号距离」，粗三角平面上可放大出假深穿；真深度=采样点到对方**壳面**的最近距离，乘广义绕数符号判内外（`--inside winding/parity`、`--audit` 给阈值敏感性）。`--samples vertices` 只采 6 个顶点，大三角穿过小立方体会 0 检出，标称 5 mm 线用 `full`。 |
+| `clearance_screen.py` | `clearance_audit/screen.py` / `attr_p15c2.py` / `true_depth_trials.py` | 一次试件出四本账：位移向量账（moved / 幅度 p50·p95·max / dx·dy·dz / 平均单位方向 / 最近伙伴面法线点积 min·p10·p50·max·n_negative）、全量 si 重跑（`resolved_pairs` **与** `new_pairs` 都出）、真深度复测、方向合法性。 |
+| `selfint_visibility.py` | `clearance_audit/visibility_check.py` | 簇代表面外露判定：球面 8 方向射线第一命中=自己即可见；R=1.1×bbox 对角线；随机 800 面标定可见率，传 `--calib-ref 0.736 --calib-tol 0.08` 不达标退出码 3。 |
+
+```
+python _rigcheck/selfint_true_depth.py <x.obj> --outdir DIR [--samples full] [--audit]
+python _rigcheck/selfint_visibility.py <x.obj> --clusters-json DIR/cluster_evidence.json --outdir OUT --calib-ref 0.736
+python _rigcheck/clearance_screen.py <base.obj> --outdir OUT --shells 18 --dirs away:2,radial:-1.5 [--samples full]
+```
+
+读数纪律：`self_intersect` 证据里的 `pen_depth` 是扎进对方内部的深度，`out_depth` 是反方向外凸，`depth=max(pen,out)`；**报穿透只报 `pen_depth`/`pen_depth_rel`**，横比旧表和旧图须注明新口径（旧 `selfint_chart.png` 已作废）。公共几何算法（OBJ 三角形加载、tri→件归属、最近点、绕数、可视角采样）只在 `core/si_geom.py` 一份。
+
+**升格规则（`.work/` 探针要进 `_rigcheck/` 须五条全满足）**
+
+1. 去掉资产硬编码：资产路径、壳号、分区、`R` 全走参数，`R` 从模型 bbox 导出，不写死 `1.2` / `part 18`；
+2. 有 CLI（`main(argv=None)`、`--outdir` 落盘）、模块 docstring 首句，并登记 `rigcheck_tools.TOOLS` 与 `docs/016`；
+3. 有合成夹具回归，**必须有负例或盲区用例**（例如「体内薄片不可见」「大三角穿顶点 vertices=0、full 补采 5.0mm」）；
+4. 公共算法回 `core/` 单一实现源，工具内不重复 OBJ loader / 绕数 / 最近点；
+5. 输出带 `tool` / `rev` / `src_sha16` 与口径字段，只出数据不表 pass/fail；调用别的工具读它的 `--json`，不解析 stdout 文本。
+
+**位移向量账必出字段**（`clearance_screen.py` 的 `screen.json` 行键）：`moved`（实测动了几个顶点，与 `verts_moved_apply` 自报对账）、`mag_p50_mm` / `mag_max_mm`（`ledger.mag_mm` 另有 `min`）、`dx_mm/dy_mm/dz_mm`（各轴位移 `[min,max]` 范围）、`unit_dir_mean`（全部动点位移单位向量的平均方向，漂移方向是否一致）、`dot_normal`（`min/p10/p50/max/n_negative`，位移方向与最近伙伴三角外法线的点积；负值=推向了伙伴的背面）、`topology_equal`（顶点/面/三角序严格相等）。干净推离应表现为 `moved>0`、`mag_max_mm≈请求幅度`、`n_negative=0`、`topology_equal=true`。
+
 ## 边界（写进每批的验收条件）
 
 - 报数三层齐全：原始对 / 空间簇 / 外来壳（壳给两套口径：仅身体 + 全伙伴）；
