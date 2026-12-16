@@ -1,7 +1,7 @@
 # 千恋万花 ACG 角色自绑管线（AI-3d-model-library）
 
 > 用 Tripo / 混元生成二次元少女资产，在 Blender 5.2 里重绑骨、验形变、出成品。
-> 主仓纯文档（白名单只收 `*.md` / `asset.json`）；工具在 `_rigcheck/`（839 脚本 / 27 个 core 模块 / 17 条门禁）。
+> 主仓纯文档（白名单只收 `*.md` / `asset.json`）；工具在 `_rigcheck/`（1000+ 脚本 / 43 个 core 模块 / 32 条门禁）。
 > 这个文件是给 AI 的「一个文件一行」入口地图，比读到 README 第 40 行快。
 
 ## Repository Map
@@ -34,13 +34,16 @@
   - [`skirt.py`](_rigcheck/core/skirt.py): 裙层穿模计数（BVH 三角重叠，全仓唯一实现）
   - [`rigpick.py`](_rigcheck/core/rigpick.py): 骨架选择器（以 Body 的 Armature 修改器为唯一依据）
   - [`uv_island.py`](_rigcheck/core/uv_island.py): UV 岛（最糊岛投影到身高带）
-- [tests/](_rigcheck/tests): 测试（383 个 `.py`，VRT + 门禁回归）
+- [tests/](_rigcheck/tests): 测试（570+ 个 `.py`，VRT + 门禁回归）
 - [probes/](_rigcheck/probes): 探针（28 个，b15–b39）
 - [fixtures/](_rigcheck/fixtures): 可版本化面集清单（`hair958_faces.json` / `fanai_face_442_faces.json`，互不可混用）
 
 ## Quick Commands
 
 ```bash
+# 门禁自检：带缓存约 5 秒；别在 _rigcheck 上裸跑 find/os.walk（FUSE 每目录约 13ms）
+python3 _rigcheck/toollint.py --tier fast
+
 # 状态：秒级，9 件资产真表（不需要 Blender）
 python3 _rigcheck/run.py status
 

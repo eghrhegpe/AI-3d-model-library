@@ -1,7 +1,7 @@
 # AGENTS.md · 3D 资产与 Rigcheck
 
 ## 按任务取上下文
-- 跨仓落点看 `REPO_MAP.md`；当前阶段与现役指针看 `ACTIVE.md`。
+- 一层总览看 `llms.txt`（一文件一行地图）；跨仓落点看 `REPO_MAP.md`；当前阶段与现役指针看 `ACTIVE.md`。
 - 阶段、命令与阈值以 `.agents/skills/3d-asset-pipeline/SKILL.md` 为准；绑定与形变读 `.agents/skills/rig-binding/SKILL.md`；范围或归属不清时读 `.agents/skills/scope-grill/SKILL.md`。证据索引见 `docs/README.md`。只读本任务用到的条目。
 
 ## 主动执行与授权
@@ -18,7 +18,9 @@
 
 ## 机器契约与回归
 - 保持现有退出码、报告 schema、CLI 参数和机器可读输出兼容。判决遵循 `_rigcheck/core/verdict.py`；已采用统一出口的工具保留末行 `RESULT {json}` 及 `verdict`、`rc`，迁移时保留旧消费者依赖的标记。
-- 修缺陷先复现并留一条会失败的回归测试。新判据附负控，用 `python _rigcheck/rulebench.py --strict` 校验；基线变动记入 `debt`。
+- 收工前跑 `python3 _rigcheck/toollint.py --tier fast`（带缓存约 5 秒）；被拦时按输出末尾 `[tier-hint]` 的修法处理，`SKIP_PRECOMMIT` / `SKIP_PREPUSH` 只作最后兜底。改判据先写负控，新判据用 `python _rigcheck/rulebench.py --strict` 校验。
+- 本机 `/home/user` 是 FUSE（每目录打开约 13ms）：全树枚举只用 `git ls-files`、`rg --files` 或显式剪枝（跳过 `.git`、`reports`、`.work`、`.gate_cache`）；在 `_rigcheck` 上裸跑 `find` / `os.walk` / `rglob` 一次是 10 秒级。热路径读盘按文件缓存，不每轮全量重读。
+- 修缺陷先复现并留一条会失败的回归测试；基线变动记入 `debt`。
 - 合成实验的模型族与条件正交，至少三族；自制指标至少跨两族验证，并避免用与受测模型同源的数据自证。
 - 查看器沿用 `_rigcheck/defect_viewer/viewer.css` 的 `:root` design tokens，保留键盘焦点与减少动效支持。改组件使用既有 tokens；改 token 属于设计变更。
 
