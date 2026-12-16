@@ -1,7 +1,7 @@
 # 骨骼映射名怎么选：六族对照与交付建议（2026-12-10）
 
 > 一句话：交付层统一用 VRM 1.0 的 camelCase 槽名（hips / leftUpperArm …），编辑层保留 DEF-xxx.L/.R，中间靠一张别名表；Tripo 交付件按别名能 15/15 填满 Unity Humanoid 必填槽，不改一根骨。
-> 服役：现役
+> 服役：证据
 > 来源：仓内 59 个 GLB 的 joint 名盘点 + 上游 mmd_tools 翻译表（272 条）+ VRM1 fixture
 > 状态：12-10 建
 
