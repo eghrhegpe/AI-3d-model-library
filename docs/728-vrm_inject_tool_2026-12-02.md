@@ -1,6 +1,6 @@
 # 728 · VRM 1.0 骨名映射注入器（vrm_inject.py）与 spec 核对
 
-> 一句话：给已导出的 rigged GLB 纯 Python 注入 `VRMC_vrm` 扩展（52 骨语义映射），不动几何/权重/动画，探针数字逐毫一致。
+> 摘要：给已导出的 rigged GLB 纯 Python 注入 `VRMC_vrm` 扩展（52 骨语义映射），不动几何/权重/动画，探针数字逐毫一致。
 > 服役：证据
 > 来源：ADR-001 定调（2026-12-02）S6 垂直样板莲 + 中深度
 > 状态：已收口（工具落 `_rigcheck/vrm_inject.py`，莲样板验证通过）

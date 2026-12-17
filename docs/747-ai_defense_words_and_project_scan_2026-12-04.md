@@ -1,6 +1,6 @@
 # 747 · AI 防御词/常用词速查 + 本项目回扫（2026-12-04）
 
-> 一句话：把联网核对的 AI 写作套路收成一页速查：对冲垫话、预设反差、程度副词、排比与助手残留；用「删掉后句意是否变化」决定去留。回扫本项目全部 `docs/` 与工具/UI 文案：`极其` 1 处（教程引文，保留），`不是…而是…` 类 40 处（29 文件，均带真实对照，保留），未发现需要批量清理的空转防御词。
+> 摘要：把联网核对的 AI 写作套路收成一页速查：对冲垫话、预设反差、程度副词、排比与助手残留；用「删掉后句意是否变化」决定去留。回扫本项目全部 `docs/` 与工具/UI 文案：`极其` 1 处（教程引文，保留），`不是…而是…` 类 40 处（29 文件，均带真实对照，保留），未发现需要批量清理的空转防御词。
 > 服役：证据
 > 来源：2026-12-04 联网检索并逐条核对以下公开清单：[De-AI Writer 中文 AI 腔模式清单](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/de-ai-writer/references/ai-patterns-zh.md)（35 条，含 wiki `Signs of AI writing` 框架）、[AI Pattern Catalog](https://github.com/ananas-agency/ai-pattern-detector/blob/main/skills/ai-pattern-detector/references/patterns.md)（英文模式+严重度）、[No Corrective Contrast Pattern](https://lullabot.github.io/prompt_library/sales-marketing/rules/no-corrective-contrast-pattern)（防御性反差规则+检测正则）、[Stop AI Slop 中文版](https://www.typingmind.com/skills/vincentold-stop-ai-slop-zh)（程度副词/名词化/排比八条）、[中文 AI 味检测规则](https://github.com/guage1029/ai-write-flow/blob/main/skill/references/ai-flavor-patterns.md)（P0/P1/P2 分级）。
 > 状态：12-04 建

@@ -1,6 +1,6 @@
 # 756 · 查看器闸门跨平台化：硬编码 Edge → 浏览器发现 + 依赖缺口显式化（12-05）
 
-> 一句话：cdp_harness 写死 Windows Edge 路径，非 Windows 机器启动即 FileNotFound，闸门成了「只有原作者那台能跑」；改四源发现，并把 vendor 与软渲前提摆上台面
+> 摘要：cdp_harness 写死 Windows Edge 路径，非 Windows 机器启动即 FileNotFound，闸门成了「只有原作者那台能跑」；改四源发现，并把 vendor 与软渲前提摆上台面
 > 服役：证据
 > 来源：本机实跑（Linux + chromium 141 + three 0.187.0 + swiftshader：`--boot-only` 4/4 绿；回归 156/156 OK；`defect_viewer/js/*.test.mjs` 6 件在 node 22 全绿）
 > 状态：12-05 建

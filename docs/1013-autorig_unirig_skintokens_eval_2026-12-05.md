@@ -1,6 +1,6 @@
 # 1013 · 自动绑骨两套方案（UniRig / SkinTokens）能不能用、在哪跑（2026-12-05）
 
-> 一句话：UniRig/SkinTokens 不是 p2 交付产地，价值在骨架预测可顶掉 ARP AI 关节步；需 ≥14 GB 显存，本机与匿名 Demo 均跑不了。
+> 摘要：UniRig/SkinTokens 不是 p2 交付产地，价值在骨架预测可顶掉 ARP AI 关节步；需 ≥14 GB 显存，本机与匿名 Demo 均跑不了。
 > 服役：证据
 > 来源：HuggingFace 文件清单与 Space 运行时 API 实测 + 两个仓库 README + 本机环境读数
 > 状态：12-05 建；仅完成可行性判定，未在真实 GPU 上跑过（见 §七 置信度）

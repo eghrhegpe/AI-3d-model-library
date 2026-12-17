@@ -1,6 +1,6 @@
 # 713 · 服装层内生成源支持（B 方案：多服饰资产的模型归属）
 
-> 一句话：服装层内生成源支持（B 方案）：`status_scan` 三处修同名串与 outfit 字段、`app.js` visibleGens 双维过滤，多服饰生成源归属按服装层。
+> 摘要：服装层内生成源支持（B 方案）：`status_scan` 三处修同名串与 outfit 字段、`app.js` visibleGens 双维过滤，多服饰生成源归属按服装层。
 > 服役：证据
 > 来源：本机实跑（合成 fixture + 17 项回归 + dimension_check 9/9 + status.json 12 资产零读数漂移）
 > 状态：12-01 建

@@ -1,6 +1,6 @@
 # 155 — 查看器运行时暗失败审计 + 后端操作日记（2026-11-30）
 
-> 一句话：**运行时暗失败审计 + 后端操作日记**：后端 5 高危假绿灯（旧图/旧读数冒充成功、status 静默 stale、whitelist KeyError）+ 前端选择器漂移/剪贴板假成功；`serve --log` 三层日记（subproc 耗时 rc / 错误原因 / 落盘 reports/serve.log）
+> 摘要：**运行时暗失败审计 + 后端操作日记**：后端 5 高危假绿灯（旧图/旧读数冒充成功、status 静默 stale、whitelist KeyError）+ 前端选择器漂移/剪贴板假成功；`serve --log` 三层日记（subproc 耗时 rc / 错误原因 / 落盘 reports/serve.log）
 > 服役：证据
 > 来源：本机实跑（重启 serve 三类请求日志齐全）
 > 状态：11-30

@@ -1,6 +1,6 @@
 # 751 · 原生多部件的逐件审计——L0 结构闸 + UV/贴图聚合探针（2026-12-04）
 
-> 一句话：`run.py multipart` 直读 GLB/OBJ：一层查格式引用闭合，一层出逐件 UV、UV 岛、贴图/POT/小图/draw call；莲 103 件 GLB 6,569 个 UV 岛与 OBJ 图集版 6,571 个 UV 岛对齐。
+> 摘要：`run.py multipart` 直读 GLB/OBJ：一层查格式引用闭合，一层出逐件 UV、UV 岛、贴图/POT/小图/draw call；莲 103 件 GLB 6,569 个 UV 岛与 OBJ 图集版 6,571 个 UV 岛对齐。
 > 服役：证据
 > 来源：本机实跑（莲两版 GLB + 合成 GLB 回归测试）
 > 状态：2026-12-04

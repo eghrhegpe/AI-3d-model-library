@@ -1,6 +1,6 @@
 # 110 · `run.py brief` + `run.py shots` — 资产简报与标准验收三视图
 
-> 一句话：`run.py brief`（资产简报，秒级）+ `run.py shots`（标准验收三视图）+ 渲染三坑
+> 摘要：`run.py brief`（资产简报，秒级）+ `run.py shots`（标准验收三视图）+ 渲染三坑
 > 服役：证据
 > 来源：本机实跑
 > 状态：11-28
