@@ -82,7 +82,7 @@
 
 ## 口径A 控制层统一复测（19 件，开关钉到 IK）
 
-新探针 `_rigcheck/ik_mode_probe.py` 与 `ik_accept.py` 的分工：前者在 `.blend` 上量**控制层**（真实
+新探针 `_rigcheck/ik/ik_mode_probe.py` 与 `ik/ik_accept.py` 的分工：前者在 `.blend` 上量**控制层**（真实
 MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。两者读数差一个量级，台账必须写清来源。
 
 口径A 的跑法（每条都不是可选项，少一条就会退回假读数）：
@@ -137,7 +137,7 @@ MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。
 `rigcheck-dist/_上游参照/Akazure_大肥鱼/`（720 骨、114,410 顶点，MMD 腿链：`ひざ` chain 2 IK→`足ＩＫ`，
 `足首` DAMPED_TRACK→`ひざ` + chain 1 IK→`つま先ＩＫ`），不当交付资产，只当尺子。
 
-专用探针 `_rigcheck/ik_ref_mmd.py`（MMD 骨名，塞不进 Rigify 路径），同口径抬 40 mm：
+专用探针 `_rigcheck/ik/ik_ref_mmd.py`（MMD 骨名，塞不进 Rigify 路径），同口径抬 40 mm：
 
 | 侧 | 顶点数 | 跟手 ratio | 闭合 | 膝角增量 | 拉伸 ratio p99/max | 拉伸 abs p99/max |
 |---|---|---|---|---|---|---|
@@ -155,7 +155,7 @@ MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。
 
 用法（每个修复动作跑完必做一次）：
 
-1. 先跑 `ik_ref_mmd.py` 拿当天基线（同一探针逻辑，排除脚本回归）；
+1. 先跑 `ik/ik_ref_mmd.py` 拿当天基线（同一探针逻辑，排除脚本回归）；
 2. 再跑改过的资产，比同一组字段（ratio / closure / abs_p99 / abs_max）；
 3. 参照件也变差 → 改的是脚本；只有资产变差 → 改的是资产。没有这一步，读数高低无从归因。
 
@@ -181,7 +181,7 @@ MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。
   在 IK 模式下拷的是 `MCH-thigh_ik_target`，朝向控制弱，脚掌大小和鞋型一换就会漂。
 - 下一步应做「脚掌朝向控制」（给 `ORG-foot` / DEF-foot 加平脚约束，或把 `foot_ik` 的旋转也拷过去），
   再复测是否收进 |ratio-1| ≤0.05；继续拧权重是在错误的层上修。
-- 纪律：此轮起，任何权重/绑定改动落盘后先跑 `ik_ref_mmd.py` 拿当天基线，再跑被改件，
+- 纪律：此轮起，任何权重/绑定改动落盘后先跑 `ik/ik_ref_mmd.py` 拿当天基线，再跑被改件，
   比 ratio / closure / abs_p99 / abs_max 四项；参照件同向变差说明改的是脚本。
 
 ### 后续：跟手 >1 不是权重问题，是这件的腿在 40 mm 处超程
@@ -211,13 +211,13 @@ MCH 链，`foot_ik` 直接摆），后者在 `.glb` 上量**临时 2 骨 IK**。
 congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 mm）再量，或修髋位/腿长让 40 mm 可达；
 权重侧留 v5（绝对拉伸 1.05/1.31 mm，优于参照件 0.30/3.69 mm 的 max），**不取 v6**——它把接缝拉出 5.1 mm。
 
-旋钮备忘（都是刚踩到的，写进代码别忘）：`ik_mode_probe.py` 现支持 `--footrot`（脚掌朝向钉到 foot_ik）
+旋钮备忘（都是刚踩到的，写进代码别忘）：`ik/ik_mode_probe.py` 现支持 `--footrot`（脚掌朝向钉到 foot_ik）
 与 `--nostretch`（静音 STRETCH_TO 判可达）；`--footrot` 对本件无效（DEF-foot 本来零旋转，
 过冲来自骨拉伸而非朝向），MMD 参照件靠 `足首` 的 DAMPED_TRACK 才是真朝向控制。
 
 ## 口径B（GLB 临时 2 骨 IK）对 Rigify 类件不可用——台账那列需重建
 
-这轮把 `congyu_sym_animated` 修后导出 GLB，顺手用 `ik_accept.py`（口径B）复测，撞出两件事：
+这轮把 `congyu_sym_animated` 修后导出 GLB，顺手用 `ik/ik_accept.py`（口径B）复测，撞出两件事：
 
 1. **缺陷是真的**：原 GLB 左脚 0 个顶点有 `DEF-foot.L` 权重（`NO_FOOT_VERTS`）；v5 修复件导出后左脚
    409 个顶点、右手 293 个，两侧对得上 —— 说明缺的不是探针，是交付件本身。
@@ -226,7 +226,7 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
    rest 闭合 0.473 mm、抬完 **40.279 mm**，ratio 0.085。原因早前已登记为死路：
    裸 2 骨 IK 加到 DEF-shin 会被 `ORG-*` 上的 `COPY_TRANSFORMS` 覆盖，脚根本不跟。
 
-已给 `ik_accept.py` 补两道闸，把垃圾读数挡在台账外：
+已给 `ik/ik_accept.py` 补两道闸，把垃圾读数挡在台账外：
 
 - `closure_rest > 0.5 mm` → `SELFCHECK_FAIL`（目标没落在末端骨上，后面全错）；
 - 抬完位移 `closure > 5 mm` → `IK_OVERRIDDEN`（IK 被上层约束覆盖，脚没跟）。
@@ -237,7 +237,7 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 
 ## 接缝单点归因：串权、手指跑腿、同侧混权台阶（三类）
 
-拿 `ik_worst_edges.py` 把四件「abs max 超参照基线 3.69 mm」的最差边挖出来，权重组合只有三种：
+拿 `ik/ik_worst_edges.py` 把四件「abs max 超参照基线 3.69 mm」的最差边挖出来，权重组合只有三种：
 
 1. **跨侧串权**：左腿顶点上挂 `DEF-shin.R` 0.14–0.18；`DEF-shin.R.001` 这种带 `.001` 的辅助骨也会串
    （只按名字尾缀 `.L/.R` 过滤会漏掉它们）。`朝武芳乃-居家服` 4,901 处、`koharu_sym_animated` 32,210 处、
@@ -247,7 +247,7 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 3. **同侧混权台阶**：相邻顶点一侧 `DEF-shin.L 0.72 + DEF-foot.L 0.28`、另一侧 `DEF-shin.L 1.0`，
    8 mm 边长上跨 0.28 的权重台阶；或 `.001` 辅助骨与主骨各占一半，两套旋转叠在一起。
 
-清理器 `_rigcheck/wclean_cross.py`（只做 1、2 两类：按顶点 x 符号清对侧骨、按骨-顶点距离 >200 mm 清手指骨，
+清理器 `_rigcheck/archive/dead_tools/2026-12-11/wclean_cross.py`（只做 1、2 两类：按顶点 x 符号清对侧骨、按骨-顶点距离 >200 mm 清手指骨，
 然后归一），四件 A/B：
 
 | 件 | 原件 abs max L/R | 清理后 L/R | 判定 |
@@ -260,13 +260,13 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 结论：接缝单点不是一个病，串权（1、2）可以整段清掉、清完直接进基线；同侧混权台阶（3）清不掉，
 要按 P2 重投或把过渡带拉宽——`koharu_sym` 的 5.37 mm 和 `luhua` 的 5.70 mm 都落在这一类，属未解。
 
-工具备忘：`ik_worst_edges.py` 输出边的绝对增量、静止边长、中点坐标、两端前三权重，用来把毫米定位到具体接缝；
-`wclean_cross.py` 的侧别判定须覆盖 `.L.001` / `.R.001`，只判尾缀会漏掉一半串权（本轮踩到一次，改完居家服
+工具备忘：`ik/ik_worst_edges.py` 输出边的绝对增量、静止边长、中点坐标、两端前三权重，用来把毫米定位到具体接缝；
+`archive/dead_tools/2026-12-11/wclean_cross.py` 的侧别判定须覆盖 `.L.001` / `.R.001`，只判尾缀会漏掉一半串权（本轮踩到一次，改完居家服
 交叉权从 4,901 处涨到 5,528 处、max 从 7.16 落回 4.98）。
 
 ## 全库串权普查：18/18 都有，但不是 abs max 的来源
 
-`wclean_cross.py --count-only` 扫 19 件（`congyu_tpose_p2_bind` 无控制层，另计）：
+`archive/dead_tools/2026-12-11/wclean_cross.py --count-only` 扫 19 件（`congyu_tpose_p2_bind` 无控制层，另计）：
 
 | 件 | 跨侧 | 手指跑腿 |
 |---|---|---|
@@ -307,7 +307,7 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 
 ## 否定两条：折并 `.001` 与「luhua/koharu 的 5 mm 是权重问题」
 
-**一、把 `DEF-*.001` 折进主骨 —— 明显变差，否定。** `wfold_helper.py` 把 11,114 条 `.001` 权重折进主骨后：
+**一、把 `DEF-*.001` 折进主骨 —— 明显变差，否定。** `archive/dead_tools/2026-12-11/wfold_helper.py` 把 11,114 条 `.001` 权重折进主骨后：
 
 | 件 | 清前 abs p99/max | 折并后 |
 |---|---|---|
@@ -387,7 +387,7 @@ congyu 这件该怎么做：先把抬脚目标降到可达域内（当前约 36 
 **只在最差边所在的 z 带上、只在这段邻接环内做局部平滑**，顶点数 225–805 个。
 
 做法（`_rigcheck/wsmooth_band.py`）：
-1. 用 `ik_worst_edges.py` 取该侧最差边，读出它的 `mid(x, y, z)`；
+1. 用 `ik/ik_worst_edges.py` 取该侧最差边，读出它的 `mid(x, y, z)`；
 2. 以该边的 z 为中心开 ±12–15mm 带，侧别用「脚骨权重顶点的 x 符号」自判（各件左右符号不一致，写死会打偏，
    芦花第一次就打到了对侧、R 仍 5.70；加 `--xsign` 显式覆盖后才命中）；
 3. 带内顶点向外 BFS 2 环（约 3–8 倍顶点），跑 2 次「自身 50% + 邻点均值 50%」平滑，最后一次归一；
@@ -471,13 +471,13 @@ skin joints 依次 410 / 410 / 501 / 501 / 222，单网格单图元，`JOINTS_0`
 按 refit 的符号给 8K 小春传 `--xsign 1`，带打到了对侧，读数一动不动（仍 5.37）；改回自动自判（得 −1）后降到 3.67。
 结论：`--xsign` 只在自判明显错时才用，而且必须逐件校验。
 
-## 从脚本自身改善各模型：`seam_relax.py` 把「人肉坐标」换成一条命令
+## 从脚本自身改善各模型：`seam/seam_relax.py` 把「人肉坐标」换成一条命令
 
 前面五件是靠人一路 `probe → worst_edges → 抄 mid(x,y,z) → wsmooth_band --zmin/--zmax` 修的。
-每换一件资产就要重抄一组坐标，等于把口径绑在人的记忆上。`_rigcheck/seam_relax.py` 把这条链固化：
+每换一件资产就要重抄一组坐标，等于把口径绑在人的记忆上。`_rigcheck/seam/seam_relax.py` 把这条链固化：
 
 ```
-python3 _rigcheck/seam_relax.py --blend X.blend --out X.relaxed.blend --json r.json \
+python3 _rigcheck/seam/seam_relax.py --blend X.blend --out X.relaxed.blend --json r.json \
     [--base 40] [--band 14] [--rings 2] [--passes 2] [--baseline 3.69] [--min-gain 0.15] [--force]
 ```
 
@@ -506,7 +506,7 @@ python3 _rigcheck/seam_relax.py --blend X.blend --out X.relaxed.blend --json r.j
 一组带、没跑多轮；自动会继续加宽。健康件（`congyu_school_v4` 2.09/2.57）直接判 `in_baseline`，没有被动过。
 
 入口：`postbind_suite.py --relax` 会追加 `seamrelax` 一步，产物落 `<stem>.relaxed.blend`，判词只做提示级。
-随脚本的纯函数测试 `_rigcheck/test_seam_relax.py`（11 条）守住三处最容易静默坏的地方：
+随脚本的纯函数测试 `_rigcheck/tests/test_seam_relax.py`（11 条）守住三处最容易静默坏的地方：
 `ik_worst_edges` 文本行解析、开带下沿不过地面、接受判据。`_rigcheck/` 被 `.gitignore:14` 忽略，
 这两个文件不入库，靠本节的用法与判据在库内传承。
 
@@ -528,13 +528,13 @@ python3 _rigcheck/seam_relax.py --blend X.blend --out X.relaxed.blend --json r.j
 因为争执点根本不在「分多少」，而在「脚骨必须主导踝下这片」。等比让位保证了归一，
 也不会把小腿/`.001` 一起抬起来。
 
-接入：`seam_relax.py --foot-claim`（探针报 `NO_FOOT_VERTS` 时自动先补这一刀，再走开带平滑）。
+接入：`seam/seam_relax.py --foot-claim`（探针报 `NO_FOOT_VERTS` 时自动先补这一刀，再走开带平滑）。
 `koharu_dessert` 整件跑完：R 由 NA → **0.01 mm**，L 本来就 1.57 在基线内未动。
 注意 L 侧 ratio 1.071 属**可达域超程**（可达目标约 30mm 以下），与接缝不是同一问题。
 
 ## 全库自查（19 件）与防呆
 
-`seam_relax.py --survey-file .work/survey_list.txt` 只读普查结果：**17 件可测全部 ≤3.69mm**
+`seam/seam_relax.py --survey-file .work/survey_list.txt` 只读普查结果：**17 件可测全部 ≤3.69mm**
 （最差 `koharu_sym` 左 3.67）、`NO_SWITCH` 2、**defect 0、over 0**。两件 NO_SWITCH 是
 Tripo 单骨架件（79 骨、无 `IK_FK` 控制层）与 MMD 人工作者参照件，按口径不计。
 
@@ -588,7 +588,7 @@ Tripo 单骨架件（79 骨、无 `IK_FK` 控制层）与 MMD 人工作者参照
    `--nostretch` 峰值变化 ≤0.6mm（甜品店 1.57→1.52、刀服 3.28→3.41）——现值不是「靠脚掌跟随
    或 stretch 撑出来的好看」。
 
-判据纯函数 `decide()` 有 12 条测试（`test_asset_perf.py`），守：尺度归一不放行、过驱动归入
+判据纯函数 `decide()` 有 12 条测试（`tests/test_asset_perf.py`），守：尺度归一不放行、过驱动归入
 reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判结构失败、峰值搬家告警。
 
 ## 残余峰值带 = 踝上 40–60mm 小腿带（不是膝下）
@@ -602,7 +602,7 @@ reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判�
 
 ### `--target`：基线内也继续压
 
-`seam_relax.py` 新增 `--target`（默认 = baseline 3.69）。给 2.4 时，即使该侧已 ≤3.69 也继续开带：
+`seam/seam_relax.py` 新增 `--target`（默认 = baseline 3.69）。给 2.4 时，即使该侧已 ≤3.69 也继续开带：
 
 | 件 | 前 | 后（`--target 2.4`） | 25/30mm 后 |
 |---|---|---|---|
@@ -623,9 +623,9 @@ reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判�
 
 到目前为止全库四件最差腿：丛雨私服 0.83、甜品店 1.57、小春私服 2.37、刀服 R 3.28（TOPO_SPARSE）。
 
-## 真渲对照 `ik_shot.py`（数字之外的第二判据）
+## 真渲对照 `ik/ik_shot.py`（数字之外的第二判据）
 
-毫米和权重都看不见「折痕硬不硬、穿不穿」。`_rigcheck/ik_shot.py` 把目标侧腿按
+毫米和权重都看不见「折痕硬不硬、穿不穿」。`_rigcheck/ik/ik_shot.py` 把目标侧腿按
 踝上窗口取景（默认踝下 40mm → 踝上 160mm，正交、Workbench STUDIO + 腔体），三个口径：
 
 - `--mode gray`：灰模，看折痕与穿插；
@@ -700,7 +700,7 @@ reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判�
 注意本件脚骨顶点**均值≈0**（左右脚分居，均值会抖），只有多数票稳。修完右腿热边 1,421 条，
 峰值 2.01→1.04。
 
-顺带修了 `ik_shot.py` 的 `opt()`：裸旗标 `--tight` 走在末尾会 `IndexError` 崩掉整批渲染。
+顺带修了 `ik/ik_shot.py` 的 `opt()`：裸旗标 `--tight` 走在末尾会 `IndexError` 崩掉整批渲染。
 
 ### 参数扫描（仅左腿，源 = `pre_densify`）
 
@@ -879,7 +879,7 @@ Blender 自带 python 无 scipy，故不引外部求解器，纯 numpy 迭代。
 
 ## 二十九 · 设计剖面：能挪峰值，但会撕裂配饰
 
-### 29.1 先把病因量出来（`ik_zprofile.py`）
+### 29.1 先把病因量出来（`ik/ik_zprofile.py`）
 
 沿 z 每 5mm 统计每箱 abs inc 峰值与该处 foot 份额，取代只看总 max 的读法：
 
@@ -990,7 +990,7 @@ az135 灰模无尖刺（`prof_geo_ab.png`），踝后撕裂消失。
 
 ### 32.1 基线怎么造
 
-`case_c_cyl.py`（纯 numpy，无骨架/无 IK/无材质）：半径 40mm、高 260mm、周向 40 环的圆柱；
+`archive/dead_tools/2026-12-11/case_c_cyl.py`（纯 numpy，无骨架/无 IK/无材质）：半径 40mm、高 260mm、周向 40 环的圆柱；
 三种几何（直筒 / 弯筒 70mm / 斜筒 60mm）；解析 LBS——foot 绕踝（z=45）转 25°，
 两套权重用同一 tanh 形（zc20 / bw140），唯一变量是参数化。
 
@@ -1013,7 +1013,7 @@ Case C 同时作为回归基线：任何新算法先在这根圆柱上跑，超�
 
 ## 三十三 · 芦花：单材质无槽可切，离骨距离也救不了
 
-`mat_scan.py` 读出：Body 单网格 27,196 顶点 / 52,158 面，**单一材质** `tripo_mat_c4fc45a1`，
+`archive/dead_tools/2026-12-11/mat_scan.py` 读出：Body 单网格 27,196 顶点 / 52,158 面，**单一材质** `tripo_mat_c4fc45a1`，
 z 跨 0–994mm（全身），腿部骨权重均值 0.13。材质分段（方案 A）直接判死。
 
 按「顶点到小腿骨段距离 > RAD 则 α=0」试 rad 80/110/150：结果三档相同，α_mean 0.013，
@@ -1056,7 +1056,7 @@ raw 与探针口径不可比。
 
 ## 三十五 · 全库铁板谱系：现有判据在奖励刚性
 
-新工具 `chain_cov.py`：逐件枚举 `DEF-{thigh,shin,foot,toe}.{L,R}[.001/.002]`，按 head→tail 排序成链，
+新工具 `chain/chain_cov.py`：逐件枚举 `DEF-{thigh,shin,foot,toe}.{L,R}[.001/.002]`，按 head→tail 排序成链，
 输出 **single**（腿部 z<300 顶点中单骨权重 ≥0.95 的占比）与 **blend**（相邻段交界 z±10mm 内双段共存 >0.08 的比例，分母只算 wsum>0.5 的活点）。
 
 16 件谱系：茉子制服 **100%** / 芳乃制服 75.9 / 茉子私服2 60.3 / 小春私服 **47.0** / 茉子忍者服 42.0 /
@@ -1075,7 +1075,7 @@ raw 与探针口径不可比。
 
 小春私服 47% 解释了为什么卡在 0.75：近一半腿部顶点是纯单骨刚性块，再压读数压不动，一软化就反弹。
 
-`seg_blend.py`（交界 z±12mm 按 smoothstep 混合两段权重）首版：茉子制服 single 100→95.8%，但活点 217→171、blend 仍 0，
+`archive/dead_tools/2026-12-11/seg_blend.py`（交界 z±12mm 按 smoothstep 混合两段权重）首版：茉子制服 single 100→95.8%，但活点 217→171、blend 仍 0，
 方向或筛选有误（跳过 s≤0.5 后归一化改变了未注入点），须修后重测。
 
 双轴判据：Verdict 增加 `RIGID_SHARE = single%`，>40% 即使 `abs_max <1.0` 也判 **RIGID**（不可交付）。
@@ -1085,7 +1085,7 @@ raw 与探针口径不可比。
 
 按 `single%`（腿部单骨权重 ≥0.95 占比）挑最像铁板的件：茉子制服 100% / blend 0%，探针报 **0.06mm**，全库最漂亮。
 
-**第一步 段间过渡** `seg_blend.py`：交界 z±BAND 内按 smoothstep 混合两段权重。扫 4/8/12/20/30mm：
+**第一步 段间过渡** `archive/dead_tools/2026-12-11/seg_blend.py`：交界 z±BAND 内按 smoothstep 混合两段权重。扫 4/8/12/20/30mm：
 blend 0→100%、single 100→69.1%，abs_max 0.94/1.47/3.34/2.82/2.01 左右跳（单边尖峰），p99 0.05→0.78 平滑上升。
 踩坑：首版用 `MeshVertex.groups[].weight` 直接赋值（只读）→ 无报错但没写入；改 bmesh deform 层后才生效。
 
@@ -1124,7 +1124,7 @@ blend 0→100%、single 100→69.1%，abs_max 0.94/1.47/3.34/2.82/2.01 左右跳
 ## 三十七 · 新口径全库基线（16 件 × 25/30/40mm × 双侧）
 
 **BoneChainResolver 落地**：`chain.py` 提供 `seg_names / resolve / full_chain / coverage / chain_verdict`，
-全部为纯函数（不 import bpy），`test_chain.py` 6 条用例手跑全 PASS。骨段按 head→tail 排序，不再硬编码 `DEF-shin.{side}`。
+全部为纯函数（不 import bpy），`tests/test_chain.py` 6 条用例手跑全 PASS。骨段按 head→tail 排序，不再硬编码 `DEF-shin.{side}`。
 
 CHAIN 判定：某段 `share<0.05` → `CHAIN_BROKEN`；两段 >2:1 → `CHAIN_UNBALANCED`；全无量 → `CHAIN_ABSENT`。
 
@@ -1166,10 +1166,10 @@ CHAIN 判定：某段 `share<0.05` → `CHAIN_BROKEN`；两段 >2:1 → `CHAIN_U
 
 目的：判断交付 GLB 在真实引擎里（只支持 LBS、每顶点最多 4 骨）的形变，是否与我们 Blender 探针的假设一致。
 
-实现：`_rigcheck/glb_lbs.py`（纯 python + numpy，不依赖 Blender）——GLB 分块解析、accessor 解码、TRS→矩阵、
+实现：`_rigcheck/archive/dead_tools/2026-12-11/glb_lbs.py`（纯 python + numpy，不依赖 Blender）——GLB 分块解析、accessor 解码、TRS→矩阵、
 世界矩阵、蒙皮矩阵、绕骨 head 的世界轴旋转、按 4 影响向量化 LBS、按三角面逐边算绝对增量；
 `_rigcheck/bl_pose.py` 在 Blender 侧施加同语义姿态（先静音 353 条 Rigify 约束，使 DEF 骨退化为纯 FK 链），输出同口径读数。
-用法：`python3 _rigcheck/glb_lbs.py <file.glb> DEF-foot.L 25`。
+用法：`python3 _rigcheck/archive/dead_tools/2026-12-11/glb_lbs.py <file.glb> DEF-foot.L 25`。
 
 四步踩坑（读数轨迹 0.00 → 9.24 → 9.11 → 2.65）：
 
@@ -1235,7 +1235,7 @@ L 持平、R 明显变差 → **芦花对剖面注入免疫不是"打错段"，�
 
 ## 40. CHAIN 门禁落地 + 芦花胯部因果实验（三次自我修正）
 
-**① 门禁接入 `asset_perf.py`**：探针循环之前先子进程跑 `chain_scan.py` 解析 `CHAINSCAN ` 行，命中即写 `PERF` 并退出，
+**① 门禁接入 `asset_perf.py`**：探针循环之前先子进程跑 `chain/chain_scan.py` 解析 `CHAINSCAN ` 行，命中即写 `PERF` 并退出，
 不进 5 探针。退出码 `6 = REJECT_CHAIN`、`7 = REJECT_UNBALANCED`，开关 `--allow-unbalanced`。
 实测：`luhua` → `REJECT_UNBALANCED`(7，shin L 2.41:1 / R 2.17:1)、`koharu_sym` → `REJECT_CHAIN`(6，`DEF-shin.*.001` 权重 0)、
 `fangnai_sym` → `PASS_STRICT`(0)。
@@ -1254,7 +1254,7 @@ L 持平、R 明显变差 → **芦花对剖面注入免疫不是"打错段"，�
 另一端 `shin.R + shin.R.001` —— 是**同一条腿表面上的相邻点带着对侧权重**，不是左右腿之间的桥面。
 "胯下跨侧桥边是唯一根因"这一假设证伪。
 
-**③ 串权镜像迁移实验**：`xside_fix.py` 以 48.5mm 定侧，把"站在本侧却带对侧骨权重"的腿部顶点
+**③ 串权镜像迁移实验**：`archive/dead_tools/2026-12-11/xside_fix.py` 以 48.5mm 定侧，把"站在本侧却带对侧骨权重"的腿部顶点
 `.L ↔ .R` 同名迁移（1,989 点），只对被改点还原原权重和，零权重 6 点整体回滚。
 读数：R 43.14 → 38.95（`band` 2.33 → 4.96 变差）、L 45.35 → 36.60（`band` 1.85 不变），
 `over5` 边 91/86 → 202/187。跨侧对打峰消失，但重心搬到 z≈291–309 的髋部接缝、踝带同时恶化。
@@ -1331,7 +1331,7 @@ L 持平、R 明显变差 → **芦花对剖面注入免疫不是"打错段"，�
 
 按 §42 契约执行：三件同时满足「全网格峰值降 ≥30% 且 band 不升」才算成立。
 
-实现 `wseam_ring.py`：硬接边（两端各 ≥0.90 且骨不同）→ 按骨对聚类 → 只在 `X∪Y` 顶点内多源 BFS 得环距 d
+实现 `archive/dead_tools/2026-12-11/wseam_ring.py`：硬接边（两端各 ≥0.90 且骨不同）→ 按骨对聚类 → 只在 `X∪Y` 顶点内多源 BFS 得环距 d
 → `t = 0.5 + 0.5*smoothstep(d/R)` → 按 `(wX+wY)` 守恒重分配 → 归一（`wnorm.check` max 1.0000）。
 `--noband` 为顶点级踝带守卫，R=3。
 
@@ -1942,7 +1942,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 |---|---|
 | `src_vs_bind.py` | 源件/绑定件同口径形状差：裆高、可见腿长拉长比、臂高、逐层宽度差；顶点不配对，只走形状 |
 | `anthropometry.py` | 源网格头高/肩宽/裆高/膝/踝/臀腰围 + 参考带判定 |
-| `hand_fit.py` | `hand` 骨 head 到权重质心距离 + `>0.5` / `>0.2` 覆盖计数 |
+| `hand/hand_fit.py` | `hand` 骨 head 到权重质心距离 + `>0.5` / `>0.2` 覆盖计数 |
 
 **首轮测量**（两件源，H 均 999.5mm）
 
@@ -2003,7 +2003,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 
 **由此定位到权重上界**：thigh 权重顶点 p90 达 0.547，接近骨盆顶 0.549，即 thigh 抢了胯/臀区顶点。抬脚 40mm 时这层顶点被 thigh 带着走，是应变来源，与骨架位置无关。
 
-**新工具**：`bone_fit.py`（顶点到其主骨骨段距离，p50/p90/p99/max，静态、不受 pose/约束/NLA 干扰）、`bone_span.py`（主骨顶点 z 分位 vs 骨段 z 区间，一行判定「骨位错」还是「权重错」）。两件均只读。
+**新工具**：`bone/bone_fit.py`（顶点到其主骨骨段距离，p50/p90/p99/max，静态、不受 pose/约束/NLA 干扰）、`archive/dead_tools/2026-12-11/bone_span.py`（主骨顶点 z 分位 vs 骨段 z 区间，一行判定「骨位错」还是「权重错」）。两件均只读。
 
 **方法学（第 5 次翻案）**：§52/53/54/57/60 相继被推翻，共同点是用未经验证的代理量（跨侧边、收敛性、权重跨度、裙摆跳变、裙摆裆高）代替真量。本轮改用「骨段与顶点的直接空间关系」，一次定论；后续判据须先过 `bone_fit` / `bone_span` 这一对，再谈应变。
 
@@ -2013,7 +2013,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 
 **先排掉三条歧路**：`leg_strain` 恒 0 是因直设 `pose.bones[...].matrix` 被约束覆盖；手工 LBS 只平移 foot 骨得到 40mm 硬断，与 IK 抬脚不是同一实验；把裙腰 thigh 权重让给 pelvis（cz0.48/0.50 × hw0.04/0.08 三档）`abs_max` 一位不动，说明 13.39 与裙腰无关。
 
-**定位**（`ik_edge_field.py --band`，复刻 `ik_mode_probe` 的踝带条件）：13.39mm 的边 mid=(93.3, −131.4, 34.5)mm，一端 `DEF-foot.L` 1.0、一端 `DEF-shin.L.001` 1.0，l0=8.12mm。踝带内 d>3.69 共 48 条，全在同一条斜切线上。
+**定位**（`ik/ik_edge_field.py --band`，复刻 `ik_mode_probe` 的踝带条件）：13.39mm 的边 mid=(93.3, −131.4, 34.5)mm，一端 `DEF-foot.L` 1.0、一端 `DEF-shin.L.001` 1.0，l0=8.12mm。踝带内 d>3.69 共 48 条，全在同一条斜切线上。
 
 **判为错绑而非缺过渡带**：48 条边两端 z 区间重叠——foot 侧 27.6–41.5mm，shin.001 侧 35.8–44.2mm；而 `DEF-foot` 骨段 0–72mm、`DEF-shin.001` 骨段 83–186mm。z35–44 的脚背顶点被绑到 40–140mm 之外的小腿骨。按高度分层解释不通，是顶点序号分块造成的错绑。
 
@@ -2031,7 +2031,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 
 **为什么新增**：仓内已有 5 处连通分量实现（`asset_contract.islands_of`、`body_metrics.islands`、`component_audit.components`、`defect_inv._shell_count`、`bone_inside.island_of_faces`），却没有一层回答「这块网格本身能不能承载权重过渡」。§62 里那个 135mm 是我手算的，不能复现，必须工具化。
 
-**做法**：抽 `core/topo.py`（纯 numpy，不 import bpy）作唯一拓扑实现，`mesh_struct.py` 只读产出。`tests/test_topo.py` 12 项断言全 PASS，含与 BFS 分区的逐壳交叉验算、ragged 面型（三角+四边混排）负控、三条共边负控。
+**做法**：抽 `core/topo.py`（纯 numpy，不 import bpy）作唯一拓扑实现，`mesh/mesh_struct.py` 只读产出。`tests/test_topo.py` 12 项断言全 PASS，含与 BFS 分区的逐壳交叉验算、ragged 面型（三角+四边混排）负控、三条共边负控。
 
 **四维读数**（rest 态，不吃姿态）：壳数与占比 → 开口边/非流形边 → 每带环距 → 硬切边（两端主骨不同且 wjump>0.9）。
 
@@ -2049,7 +2049,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 
 **与 §62 的衔接**：§62 剩余 13 条，本次给了同口径解释——踝带环距 2–9mm，need 23–101mm，而要覆盖的是 z62–76 的 14mm 台阶，14mm 内只容 1–2 个环，放不下。判据从「手算 135mm」升级为工具可复现字段。
 
-**待收编**：五处 islands 副本未改为 `import core.topo.components`；`mesh_struct.py` 暂只统计顶点最多的单 mesh，多 mesh 分件待加 `--all`；`core/topo.py` 与 `mesh_struct.py` 未登记 TOOLS。
+**待收编**：五处 islands 副本未改为 `import core.topo.components`；`mesh/mesh_struct.py` 暂只统计顶点最多的单 mesh，多 mesh 分件待加 `--all`；`core/topo.py` 与 `mesh/mesh_struct.py` 未登记 TOOLS。
 
 ## §64 权重梯度谱：茉子的病是「完全没有过渡段」，不是「过渡带太窄」
 
@@ -2076,7 +2076,7 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 
 **修复顺序（按硬切条数）**：躯干 1138 → 髋 720 → 手-腿 581 → 肩袖 356。躯干排第一，因为从未修过且弯身是高频动作；手-腿 581 是 §48「手焊在裙上」在权重层的残留读数。
 
-**量具**：`mesh_struct.py` 已加 `wgrad`（p10/50/90/99 + share_lt0.2/gt0.5/gt0.9）与 `hard_pairs`（骨对 top10）、`hard_total`。全部 rest 态，不吃姿态、不依赖骨架求值。
+**量具**：`mesh/mesh_struct.py` 已加 `wgrad`（p10/50/90/99 + share_lt0.2/gt0.5/gt0.9）与 `hard_pairs`（骨对 top10）、`hard_total`。全部 rest 态，不吃姿态、不依赖骨架求值。
 
 ## §64 更正（同块）：spine.005/.006 是颈与头，不是胸背
 
@@ -2106,10 +2106,10 @@ L 16.13 记为**结构上限**：权重（四条路线全试）、拆件（沿�
 ### §66 臂-躯干错绑改判（shoulder + upper_arm）
 
 - **依据**：`arm_torso_probe.py` 拉出 0.78–0.88H 臂×躯干硬切共 393 条，其中 `DEF-shoulder.L|DEF-spine.005` 202 + `DEF-shoulder.R|DEF-spine.005` 127 = 329 条，全部位于 z ≥ 0.78H。而实测骨段 `shoulder.L` 0.758–0.763H、`shoulder.R` 0.756–0.761H、`upper_arm.L` 0.763–0.705H、`upper_arm.R` 0.761–0.753H——z ≥ 0.78H 的顶点在几何上不可能属于这两根骨，只能是被错绑到肩袖骨上的头部/颈部侧面顶点。
-- **修法**：`head_reclaim.py` 的骨集从 `shoulder` 扩到 `shoulder` + `upper_arm`，z ≥ 0.78H 且其上权重占优 → 让给 `spine.005`（z < 0.859H）或 `spine.006`（z ≥ 0.859H），全部走 `vertex_groups.add(..., 'REPLACE')`。命中 535 个顶点（483 shoulder + 52 upper_arm）。
+- **修法**：`head/head_reclaim.py` 的骨集从 `shoulder` 扩到 `shoulder` + `upper_arm`，z ≥ 0.78H 且其上权重占优 → 让给 `spine.005`（z < 0.859H）或 `spine.006`（z ≥ 0.859H），全部走 `vertex_groups.add(..., 'REPLACE')`。命中 535 个顶点（483 shoulder + 52 upper_arm）。
 - **读数**（转头 20°，pivot `spine.005`，0.78–0.95H，手工 LBS）：`p99` 12.16 → **1.88mm（−84.5%）**、`over_3.69` 322 → **164 条（−49%）**、`max` 27.29 → **29.37（+7.6%）**。
 - **峰值搬家**：`max` 的新主人是 `spine.005|spine.003`（z 776.4–792.6，`l0`=16.40mm）。二者不是相邻段，中间隔着 `spine.004`，说明 `spine.003` 的顶点被顶到了 0.80H 的胸上段；而且这两点本身就相距 16.4mm，位移差被长边放大。这是几何稀疏，不是错绑。
 - **脊柱链带试算**：高位 0.859 交界 `band` 0.012/0.020/0.030 三档 `max` 一位不动、`p99` 11.72–12.02，与 §65 颈圈结论一致（该处密度容不下过渡带）。低位 0.762/0.778 建带 `b`=0.025/0.040：`max` 21.74/17.34（−25%/−41%），但 `p99` 升到 5.01/4.55、`over` 218/215。
 - **判**：`head2`（只做改判、不加带）采纳为**净改善**——`p99` 与 `over` 两项大幅下降，`max` 仅 +2.08mm 且已定位为几何稀疏长边。低位带属「用 p99 换 max」的 trade-off：摊平一处尖峰换来一片中等台阶，登记为可选、不设默认。
 - **残余**：`b`=0.040 后的新峰值 `breast.R|spine.005`（z 797.5–807.8，`l0`=10.45）是乳房骨与胸椎交界的权重分区边界，属正常硬切，不再追。
-- **量具变更**：`head_reclaim.py` 骨集参数化（`shoulder` + `upper_arm`）；`spine_chain.py` 新增 `--only` 分节点建带，可只对低位两交界操作、不动高位。二者仍为权重-only，不改拓扑、不改骨架。
+- **量具变更**：`head/head_reclaim.py` 骨集参数化（`shoulder` + `upper_arm`）；`spine_chain.py` 新增 `--only` 分节点建带，可只对低位两交界操作、不动高位。二者仍为权重-only，不改拓扑、不改骨架。
