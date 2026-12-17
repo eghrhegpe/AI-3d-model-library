@@ -422,6 +422,7 @@
 | [`2026-12-17-asset-use-tier-acceptance-contract.md`](../2026-12-17-asset-use-tier-acceptance-contract.md) | 把「结构完整」从一刀切硬阻断改成按资产用途分级的验收契约，但**不降低 H1/H3 的几何事实，也不自动豁免**。 | 证据 | 莲-休闲裙 v2/v3 第四轮绑定与动态工程验证、第三轮 A–D 实验 | 拟议文档（评审中、未实施），未接入 `s3gate` / `bindgate`；现有硬裁阈值、现有 `bind-intent`（`bind|static`）、`known_limits` 与正式 `asset.json` 均不修改。未取得充分动态证据前，不得借用途分级正式放宽 H1/H3 硬裁。 |
 | [`2026-12-17-bindchain-layer-contract.md`](../2026-12-17-bindchain-layer-contract.md) | 把共享绑定拆成可独立复测的候选骨、初始权重、静态契约与动态验收。 | 证据 | 茉子私服 2 v3、鞍马小春 obj-8K 拆件、莲 v24 单壳；Blender 5.2.5 LTS。 | 工具本地提交 `aad2e73`；漏绑与肩袖最坏边直接机制已定位；三件仍未通过原有整体验收。 |
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
-| **合计** | 410 篇 | 现役 29 · 证据 381 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=410 -->
+| [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit`（固定服装档）下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控 | 2026-12-17 落地（`split_gate` rev3→rev4） |
+| **合计** | 411 篇 | 现役 30 · 证据 381 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=411 -->
 <!-- /auto -->
