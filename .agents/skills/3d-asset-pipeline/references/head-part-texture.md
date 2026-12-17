@@ -15,7 +15,7 @@
 
 ## 这张卡解决什么
 
-AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目已实测出三条叠加原因（证据见 [docs/727](../../../../docs/727-uv_generation_design_survey_2026-12-02.md) 与 [docs/721](../../../../docs/721-face_crosstalk_shell_fragmentation_2026-12-02.md)）：
+AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目已实测出三条叠加原因（证据见 [docs/727](../../../../docs/2026-12-07-uv_strategy_and_face_atlas_decisions.md) 与 [docs/721](../../../../docs/721-face_crosstalk_shell_fragmentation_2026-12-02.md)）：
 
 1. **碎壳脸**：脸在几何上是几十个三角碎壳（茉子休闲服 v3 = 19 个上部碎壳 / 61+ 个 UV 岛）；
 2. **面积等比布局**：Tripo Smart UV 按 3D 面积等比分配像素——全件 42 壳的 texel density 相对中位**全部 0.98–1.00**，没有按重要度加权；
@@ -97,7 +97,7 @@ python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] -
    - **本地脚本切**（无专用头身分离软件时的替代）：Blender `bisect` + 按连通域/高度取头侧 → 导出 head 件；
    - **切完必须补切口**，否则头件是开壳（[s4b-cloud-split](s4b-cloud-split.md) §Fill Parts）。
 2. **头件单独送 Smart UV**：**必须把头件当独立文件单独上传**——网页版 Smart UV 面向单网格，
-   拆成多部件后 UV 入口不可用（[docs/730](../../../../docs/730-split_skip_uv_2026-12-02.md)）；
+   拆成多部件后 UV 入口不可用（[docs/730](../../../../docs/2026-12-07-uv_strategy_and_face_atlas_decisions.md)）；
    Save 后导出 UV-only 件（未 Save 导出会拿到旧 UV，见 [s4a-smart-uv](s4a-smart-uv.md) §陷阱）。
 3. **读数**：`uv_peek.py`（岛数/退化）+ `uv_area_budget.py`（头件的 density、碎壳、渲染图）。
 4. **判**：串白/串色减少了吗？像素预算涨了几倍？碎壳还剩几片？→ 写 docs 结论（正反都写）。
