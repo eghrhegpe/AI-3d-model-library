@@ -137,8 +137,7 @@
 | [`1199-绑定阶段共享脚本清单.md`](../1199-绑定阶段共享脚本清单.md) | 清空 `.work/` 之前的共享脚本交接单——20 项逐条给「消失后还能不能跑」的判据与体检入口 | 证据 | 本机实跑（`_rigcheck/shared_check.py` 20 项体检：18 OK / 2 WARN / 0 FAIL） | 12-10 建 |
 | [`1204-重复收敛台账_2026-12-11.md`](../1204-重复收敛台账_2026-12-11.md) | 收敛的定义不是「重复归零」，是「每一组重复都有明确裁决」——该收的收掉，不该收的写明为什么，剩下的才不会一轮一轮被重新翻出来。 | 证据 | 用户「继续 100% 重构收敛」；函数级挖到底之后，为避免换个维度反复重挖，把裁决固化 | 已落地（读数 2026-12-11，可复现） |
 | [`2026-11-29-foundation_judgements_rig_anim_topo.md`](../2026-11-29-foundation_judgements_rig_anim_topo.md) | 形变归因、朝向轴、J1–J4 相对帧、主骨承载、`ANIM_CONSTANT` 与边界环 b/χ 六条基石判据合卷。 | 证据 | 123、125、127、129、132–133、712 共 7 篇；原件已入 `_archive/` 保号。 | 各篇 11-29～12-01 落地；125/127/712 的读数/落地附卷已在 `_archive/` 另存。 |
-| [`2026-12-05-bind_diagnostics_repair.md`](../2026-12-05-bind_diagnostics_repair.md) | 12-05 绑定线 18 篇——misbind 改「转骨 20° 看谁真动」、GWN 缠绕数/方位覆盖判手袖、实测定位丛雨 DEF-hand 198.7mm（芦花 57.0mm）并用本件镜像/重摆把 EXPOSED 12→6；… | 证据 | 774–791 共 18 篇（12-05 绑定诊断与闸门）；原件已入 `_archive/` 保号。 | 2026-12-05 落地；合卷 2026-12-17；不借件修补已到本件上限（前臂/躯干无几何可捞）。 |
-| [`2026-12-05-walk_cycle_regeneration.md`](../2026-12-05-walk_cycle_regeneration.md) | 修复 `IK_FK` 导致的摆臂假走路与定格动作，按世界脚轨迹 IK 重生成 `walk_cycle_v2`，四件落脚误差 ≤0.5mm、读 GLB 219 通道/61 帧。 | 证据 | 764–771 共 7 篇（缺 767，属查看器卷）；原件已入 `_archive/` 保号。 | 2026-12-05 落地于 `.work/animfix/*_walkik.blend`；未替换 `walk_cycle`、未写 `asset.json`、未重导交付 GLB；无 root motion；只覆盖四件 Rigify 件。 |
+| [`2026-12-05-bind_diagnostics_and_walk_cycle.md`](../2026-12-05-bind_diagnostics_and_walk_cycle.md) | 12-05 绑定/动作线合卷：权重探针改转骨动态+方位覆盖，角色本件修补把 EXPOSED 12→6；走路假动作根因是 IK_FK=0 吞 FK 键，按世界脚轨迹重生成后四件落脚误差 ≤0.5mm。 | 证据 | 18 件绑定诊断总览与 7 件步态总览；`tests/test_anim_playback.py` 27、`test_anim_limits.py` 10+4、`test_anim_walkgen.py` 相位 5+约束 3+守卫 8。 | 2026-12-05 落地；2026-12-17 两卷合一，原件入 `_archive/` 保号。 |
 | [`2026-12-06-governance_ledger_and_verdict.md`](../2026-12-06-governance_ledger_and_verdict.md) | 12-06 治理主线归为一卷：账与盘脱节、技能与代码有落差；按「入口/上下文守卫 → 假绿收敛 → 判词与读数契约」分层收口。 | 证据 | 各节 26/22/12/10 件总览表与单测数；回归 335 项通过；账号与守卫实测读数见各节。 | 2026-12-06 落地；2026-12-17 四卷合一，原 4 篇入 `_archive/` 保号。 |
 | [`2026-12-06-viewer_contracts_and_robustness.md`](../2026-12-06-viewer_contracts_and_robustness.md) | 查看器线归为一卷：纯函数外提不碰 DOM 契约、部件/模式/降级口径单源、首屏四刀与请求代次/超时/缓存/status SWR 收口；17 轮修复后接口清单仍见 `1056`。 | 证据 | `viewer_contract_check --fixture` 全通过；`js/part_terms.test.mjs` 9 项、`viewer_stage_modes.test.mjs` 18 条；17 轮前后负载、代次、超时与降级读数见各节表。 | 2026-12-06～07 落地；2026-12-17 三卷合一，原 3 篇入 `_archive/` 保号。 |
 | [`2026-12-07-deepseek_skin_baseline.md`](../2026-12-07-deepseek_skin_baseline.md) | 拿社区成品 MMD 模型（Mixamo 67 骨、40 网格、表情驱动 + Vellum 布料）跑自家 `glb_probe`，**判 FAIL（82 姿态 63 超）但 p99 仅 4.1 mm**——超线全部集中在裙摆/发梢/轮廓壳，即本该由物理与修正形态键接管的部位；… | 证据 | 本机实跑（Blender 5.2 无头，`glb_probe --probe deform`，tool_rev=2026-12-06c） | 12-07 建；探针读数 `reports/deepseek_baseline/glb_probe_4K_Lite.json`（该读数已清理，本结论已转述，料不进库） |
@@ -170,9 +169,10 @@
 | [`2026-12-17-bindchain-layer-contract.md`](../2026-12-17-bindchain-layer-contract.md) | 把共享绑定拆成可独立复测的候选骨、初始权重、静态契约与动态验收。 | 证据 | 茉子私服 2 v3、鞍马小春 obj-8K 拆件、莲 v24 单壳；Blender 5.2.5 LTS。 | 工具本地提交 `aad2e73`；漏绑与肩袖最坏边直接机制已定位；三件仍未通过原有整体验收。 |
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
-| **合计** | 157 篇 | 现役 29 · 证据 128 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=157 -->
+| **合计** | 156 篇 | 现役 29 · 证据 127 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=156 -->
 <!-- /auto -->
+
 
 
 
