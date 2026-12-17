@@ -57,6 +57,14 @@
 - 「枢轴世界原点即红」→ `1137` 收窄候选集后挂件 0 命中。
 - 「件数 = 文件数 / UV 岛数」→ `1025`/`1123` 两轮修正，件按连通块、UV 岛按 UV 块。
 
+### 外部网格 QA 参照（2026-12-08）
+
+- **结论**：行业工具的判别力同样卡在代理统计的精度天花板上；真正差距在落地形态（范围声明、CI/DCC 必经路径、warning 必须处置闭环）。可迁移算法点五个，不改任何判据体系。
+- **关键读数**：Khronos glTF Auditor 将非流形/UV 重叠/gutter 标 SLOW（全跑 >1 分钟）；glTF Validator 对 4 个几何差异极大的 GLB 全 0 error；3D-DefectBench 678 个 GLB 中 98.4% 本已 watertight，自交/隐藏面/薄壁 specificity 0.79/0.58/0.27，30 探针 macro MCC 0.272；VLM 几何有效性仅 0.62、render-CLIP 0.48；Unreal Data Validation 保存即跑 + CI；Blender Asset Preflight 30+ 检查 / 12+ profile；ellmos MCP 走 GitHub Actions PR 闸。
+- **对 `s3gate` 四条**：① 把 `checks.s3gate` 冻结并接进 `deliver`（`S3GATE_NOT_FROZEN` 由黄转硬/签核，当前 5 件 U2+ 全缺）；② `PASS_WITH_LIMITS` 每条 warning 必须修复或接受并写理由；③ 列出不可自动化项（面桥、缺件/指头、镜像朝向、空壳眼、感知质量）人工签核；④ UV 岛数、边界占比、体积符号降为高召回低精度预警。
+- **五个算法点**：共享边按顶点 XYZ/UV 键匹配 O(n log n)；按目标分辨率换算最小 UV padding 像素；小连通分量面积+周长双阈值（<0.2% 判小件，大孔保留，只删面不并点，与 `1137` 同构）；探针阈值表定预警或硬闸；VLM 24 视角双家族固定机位只作参考尺。
+- **未溯源**：geomcheck / Blender Asset QA / asset-gatekeeper 未检索到同名 3D 工具；「counts are not positions」取 2012 geometry hash 帖同义证据。
+
 ## 二、贴图 / UV 线
 
 ### 分流表
@@ -101,6 +109,13 @@
 - `602` 第二轮的 UV 岛数读数 → 第三轮校准已推翻，只作过程证据。
 - 「4K 就一定够眼睛细节」→ `736` 用 58×33 px 反例否掉。
 - 「件数 = UV 岛数」→ `1025`/`1123` 两轮修正，件按连通块、UV 岛按 UV 块，两者不可互代。
+
+### UV 合并避坑清单（v9–v15，2026-12-17）
+
+- **原则**：只改 UV、不改几何；先证明口径与收益，再证明 UV 岛数下降；每次合并独立接受/拒绝/回退；不改 `asset.json`、`known_limits` 或正式阈值。
+- **两套缝并列**：契约缝 `seam_len_mm`（内部网格边两侧面 UV 岛根不同）与真实 UV 跳变 `uv_gap_len_mm`（内部流形边至少一端角点 UV 差 >1e-4）；莲 v15-E pairs 为 3802 vs 10121 mm（atlas3 为 16750 / 16758 mm），不能拿契约缝降幅替代实际贴图连续性收益。
+- **绝对长度/密度/比例同报**：折边缝比例 43.7%→49.5% 可能只是分母效应；`seam p95` 恶化必须按面/边配对复核；覆盖率/重叠/畸变以 pack 后 atlas OBJ 外部重算为准。
+- **UV 岛数不是唯一目标**：v15-C 联合重参数化 UV 岛数下降但覆盖率下降，未采纳；覆盖率是软约束（案例预算 ≤2.0pp），覆盖率/UV 岛数两个工作点应显式记录、由资产配置决定；禁止用叠 UV、改几何或合并独立壳伪造 UV 岛数减少；翻面、退化、跨 UV 岛重叠与壳级畸变长尾任一出现即拒绝/回退。
 
 ## 三、拆件 / 壳线
 
@@ -396,3 +411,5 @@
 - [`2026-12-08-intake_delivery_hub.md`](_archive/2026-12-08-intake_delivery_hub.md) — 入库 / 交付链
 - [`2026-12-08-viewer_hub.md`](_archive/2026-12-08-viewer_hub.md) — 渲染 / 查看器
 - [`2026-12-08-docs_convergence_plan.md`](_archive/2026-12-08-docs_convergence_plan.md) — 文档大收敛方案（度量 + 分批）
+- [`2026-12-08-external_mesh_qa_checkers.md`](_archive/2026-12-08-external_mesh_qa_checkers.md) — 外部网格 QA 检查器对照
+- [`2026-12-17-uv-merge-playbook.md`](_archive/2026-12-17-uv-merge-playbook.md) — UV 合并避坑清单
