@@ -3,7 +3,7 @@
 > 一句话：验收标准不是「识别出多少部件」，而是对任意输入 OBJ 都能证明每个原始面去了哪里、为什么在那里、这份记录属于哪个版本。
 > 服役：证据
 > 来源：22 套服装 G1 七项实测（22/22 PASS）
-> 状态：12-14 建；入口 `python3 _rigcheck/run.py partmanifest`，读数 `_rigcheck/reports/part/manifest/` + `GSD_baseline_2026-12-14.json`
+> 状态：12-14 建；入口 `python3 _rigcheck/run.py partmanifest`，读数 `_rigcheck/reports/part/manifest/` + `GSD_baseline_2026-12-14.json`（已出库，现存数据仓 `rigcheck-reports/part/`）
 
 ## 一、五条设计约束（冻结，改动需另开 ADR）
 

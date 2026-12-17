@@ -147,7 +147,7 @@ C 只在 B/A 都做不动时兜底。
 
 ## 相关
 
-- [docs/732](732-head_part_texture_pilot_2026-12-02.md) — 头部独立件试验（§九 拆头面积账；§七 贴图版证伪「脸小=糊」）
+- [docs/732](_archive/732-head_part_texture_pilot_2026-12-02.md) — 头部独立件试验（§九 拆头面积账；§七 贴图版证伪「脸小=糊」）
 - [docs/727](727-uv_generation_design_survey_2026-12-02.md) — texel density 等比证据（Tripo 不按重要度加权）
 - [docs/721](721-face_crosstalk_shell_fragmentation_2026-12-02.md) — 碎壳脸与**取色式**烘图死路
 - [docs/734](734-part_prompt_landscape_2026-12-02.md) — 分件提示词：上游竞品与网络项目（优缺点对照见 §二）

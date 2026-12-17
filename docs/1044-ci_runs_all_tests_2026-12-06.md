@@ -1,6 +1,6 @@
 # 82 个测试文件从未在 CI 里跑过：闸门只跑了一个文件（2026-12-06）
 
-> 一句话：CI 的回归步骤一直是 `python main/_rigcheck/tests/test_regression.py`，而 `tests/test_regression.py` 只跑**它自己模块里**的 290 个用例。仓里另有 82 个 `test_*.py`（383 个用例）——它们只在有人手工 `python -m unittest discover` 时才执行。本地 discover 实测 **673 条全过、60 秒**，所以这不是「写了跑不过」，是「写了没人跑」。
+> 一句话：CI 的回归步骤一直只跑 `main/_rigcheck/tests/test_regression.py`（它自己模块里的 290 个用例），仓里另有 82 个 `test_*.py`（383 个用例）只在手工 `python -m unittest discover` 时执行。本地 discover 实测 **673 条全过、60 秒**——不是「写了跑不过」，是「写了没人跑」。
 > 服役：证据
 > 来源：本机实测（`Ran 673 tests ... OK`，60.4s）
 > 状态：已落地

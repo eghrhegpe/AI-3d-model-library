@@ -1,6 +1,6 @@
 # 912 · layer ontology v2 冻结：对象层与部件语义分轴（2026-12-14）
 
-> 一句话：G3 的输入对象被正式改判——不是「服装网格」而是「含身体/头发/鞋/服装的全身角色」；因此 region 语义拆成 layer / semantic / binding_role 三个独立维度并冻结成 v2，v1 文件一律迁成 `layer=unknown`（绝不按语义反推 garment），新增 `LAYER_SEMANTIC_COMPATIBILITY` 门禁，芳乃与百可花的 `body_ring` 以 `NEEDS_SPLIT / CROSS_LAYER_REGION` 挂起。
+> 一句话：G3 输入对象改判为「含身体/头发/鞋/服装的全身角色」而非「服装网格」；region 语义拆成 layer / semantic / binding_role 三轴冻结成 v2，v1 一律迁 `layer=unknown`（不按语义反推 garment），新增 `LAYER_SEMANTIC_COMPATIBILITY` 门禁，芳乃与百可花的 `body_ring` 以 `NEEDS_SPLIT / CROSS_LAYER_REGION` 挂起。
 > 服役：证据
 > 来源：五套金标 reconciled v1 + 蕾娜 seg40 候选 + 词典 v1→v2
 > 状态：12-14 冻结；confirmed 仍为 0（这是正确状态，不是阻塞）

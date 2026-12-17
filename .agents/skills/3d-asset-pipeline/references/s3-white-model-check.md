@@ -115,7 +115,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 | 3 | **原始件已归档 + sha256 已记** | 归档在 `智能网格/vN/` 或生成源目录；重试件进 `局部重试实验/`，绝不覆盖原始件。变体页 3D 摘要的「源件 sha」可当场与归档件比对 |
 | 4 | **局部重试决定已做**（补 / 不补 / 接受 known_limits） | 见下节；做了重试就重跑第 1–3 条 |
 | 5 | **分支已二选一**：A 整模 UV→贴图 / B 拆分→直接贴图（B 不走 UV） | 同一版本不并走；A 见 [s4a-smart-uv](s4a-smart-uv.md)，B 见 [s4b-cloud-split](s4b-cloud-split.md) |
-| 6 | **结构层（L1）三条落在四态里**：`STRUCT_PARTS_PRESENT` / `STRUCT_HAND_COUNT` / `STRUCT_HAND_SPLIT` 每条各有证据或人工签收 | `run.py s3gate x.obj --require-structure` 通过（rc=0），或逐条 `--accept-struct <CODE>` 且签字进 JSON。白模阶段 `STRUCT_HAND_COUNT` 天生 `SKIPPED`（无 `DEF-hand.*`），签收文案写「等 U2 `finger_count`」，四态保持 `SKIPPED`。判据表见 [`AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md`](../../../../docs/AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX.md) |
+| 6 | **结构层（L1）三条落在四态里**：`STRUCT_PARTS_PRESENT` / `STRUCT_HAND_COUNT` / `STRUCT_HAND_SPLIT` 每条各有证据或人工签收 | `run.py s3gate x.obj --require-structure` 通过（rc=0），或逐条 `--accept-struct <CODE>` 且签字进 JSON。白模阶段 `STRUCT_HAND_COUNT` 天生 `SKIPPED`（无 `DEF-hand.*`），签收文案写「等 U2 `finger_count`」，四态保持 `SKIPPED`。判据表见 [`asset_acceptance_matrix.md`](../../../../docs/2026-12-15-asset_acceptance_matrix.md) |
 
 两条路线的总览与三道硬闸汇总见 [web-uv-texture](web-uv-texture.md)（UV/贴图路由卡）。
 
@@ -163,7 +163,7 @@ v2 实测收益（颈/下颌带重试）：连通件 48→41、非流形边 277�
 - **默认不重试**：芳乃私服三组实测全判负（小件修不了、全选非流形 3.8 倍、中等件拆东墙补西墙）。
 - 缺件可接受 → 记 `known_limits`，别再写「留作局部重绘出口」；必须补 → 回生成端重做一版，重走 S3。
 
-证据与机会台账：[docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)。
+证据与机会台账：[docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)。
 
 ## 停止条件
 

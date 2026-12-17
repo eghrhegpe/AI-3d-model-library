@@ -20,7 +20,7 @@
 | 贴图 | 两问块 + 逐件表；点行换读数（无读数时 SKIP） |
 | 锐评台账 | 412 行真取到；每行 11 格不错位；行数 == 快照 `shown`；`--set-status` 命令可复制；「只看未结清」真生效；资产筛选真生效；轮次索引可点筛 |
 
-**这些一条都没跑过**，原因只有一个：完整模式要 `/api/datasources` 里有 `poses>0` 的读数，而 `reports/defect/` 在新 clone / CI 上是空的（本机也只有一份无姿态的 `lian_vrm_engine.json`）。写了半年的断言，等于没通电。
+**这些一条都没跑过**，原因只有一个：完整模式要 `/api/datasources` 里有 `poses>0` 的读数，而 `reports/defect/` 在新 clone / CI 上是空的（本机也只有一份无姿态的 `lian_vrm_engine.json`，已出库）。写了半年的断言，等于没通电。
 
 ## 二、做法：夹具只「追加」，不碰真数据
 

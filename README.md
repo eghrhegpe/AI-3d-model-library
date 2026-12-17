@@ -154,7 +154,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 项目文档是资产档案的第二层：**模型说明记录“这一件做了什么”，文档沉淀“下一件怎么做、哪些路已经走过”**。
 
 - **[docs/README.md](docs/README.md)** — 知识库总索引，按用途分流到标准、试验、逐资产报告与教程。
-- **[docs/003-PIPELINE.md](docs/003-PIPELINE.md)** — S0–S6 全流程状态机与阶段推进规则。
+- **[docs/003-PIPELINE.md](docs/_archive/003-PIPELINE.md)** — S0–S6 全流程状态机与阶段推进规则。
 - **[docs/002-ASSET_STANDARD.md](docs/002-ASSET_STANDARD.md)** — 面数、骨骼、面骨比预算与交换格式标准。
 - **[docs/001-RIGCHECK.md](docs/001-RIGCHECK.md)** — 闸门手册与 `run.py` 子命令说明。
 - **[docs/016-tool_index_2026-11-29.md](docs/016-tool_index_2026-11-29.md)** — 工具全景索引。
@@ -164,7 +164,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 本项目的许多方法并非原创：**生成链、贴图路由、拆件思路都借鉴了上游项目**。
 它们 clone 在本机 `upstream/` 下（`.gitignore` 已整目录排除，**不随本库分发**），只作对照与参考。
-逐条盘点、许可要点与「被哪些文档引用」的统计见 **[docs/735](docs/735-upstream_inventory_2026-12-02.md)**。
+逐条盘点、许可要点与「被哪些文档引用」的统计见 **[docs/735](docs/_archive/735-upstream_inventory_2026-12-02.md)**。
 
 > **2026-12-07 现状**：云主机上没有 `upstream/`（它从不进 git）。能拉到公开仓的已补在
 > 与主仓平级的 `../_external_repos/`（Charakuru / voxel-chibi-character / cxp-character-forge /
@@ -250,7 +250,7 @@ python _rigcheck/run.py doctor --public
 **没登记的 red 一律照红**——例如文档编号缺失、跨仓引用断裂，以及账仓没 clone 到位时的
 「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
 
-口径与实测边界见 [docs/143](docs/143-distribution_test_2026-11-30.md)；
+口径与实测边界见 [docs/143](docs/_archive/gen-2/143-distribution_test_2026-11-30.md)；
 `backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
 
 ## 目录约定
@@ -299,7 +299,7 @@ python _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb --out r
 
 **文档与台账**：本仓是「方法与读数」的档案馆，引用其中的结论、表格与截图请注明出处；本仓本身未另外声明 CC 协议。
 
-**角色资产**：模型、贴图与绑定工程里的角色版权归原 IP 方，本仓**不授予**任何再分发或商用权利；它们是研究「AI 生成 → 重绑骨 → 可复核读数」这条管线的样本，不是可自由使用的素材。上游项目许可盘点见 [docs/735](docs/735-upstream_inventory_2026-12-02.md)。
+**角色资产**：模型、贴图与绑定工程里的角色版权归原 IP 方，本仓**不授予**任何再分发或商用权利；它们是研究「AI 生成 → 重绑骨 → 可复核读数」这条管线的样本，不是可自由使用的素材。上游项目许可盘点见 [docs/735](docs/_archive/735-upstream_inventory_2026-12-02.md)。
 
 ## AI 协作入口
 

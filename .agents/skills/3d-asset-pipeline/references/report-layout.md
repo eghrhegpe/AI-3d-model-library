@@ -64,7 +64,7 @@
 | S3d clearance | 处理前后局部对比图或簇位置图 | [s3d-clearance](s3d-clearance.md) |
 | S4a UV | UV 布局图（`*_layout.png`） | [s4a-smart-uv](s4a-smart-uv.md) |
 | S5 贴图 | 四视角带材质对照 | [viewcompare](viewcompare.md) |
-| U2 绑骨 | 骨位/权重热力、形变三联图 | [rig-binding](../rig-binding/SKILL.md) |
+| U2 绑骨 | 骨位/权重热力、形变三联图 | [rig-binding](../../rig-binding/SKILL.md) |
 
 **展示分级（2026-12-16 特莉波卡图库审计后补）**：必备清单是最低交卷线，不是上限。**多展高信息量图是鼓励的**——按「这张图是否回答了已有图没回答的决策问题」分四级，不按张数卡：
 
