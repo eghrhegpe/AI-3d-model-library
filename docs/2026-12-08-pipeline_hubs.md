@@ -376,7 +376,16 @@
 - 把 `viewer_serve.py` 模块注释当接口文档 → 已压缩并迁到 `1056`。
 - 「白模页的件 = 焊 0.1mm 连通块」→ `1025` 按 S4 新口径修正，旧说法只作历史。
 
-## 九、原件索引（`_archive/`，保号留档）
+## 九、文档收敛方案（2026-12-08，历史）
+
+- **背景度量**：当时 452 篇、现役 227/证据 223；一句话相似度 >0.75 的成对为 **0**，问题是入口重复而非正文重复（`docs_lint` 0 问题 / 3 提醒）。
+- **三层结构**：教程/SOP 层（现役目标 ≤60 篇）→ 主题 hub 层（6–8 篇，承接现行口径/证据链/未决/已作废）→ 证据层（不删不改证词，只从 hub 挂链）。
+- **分批结果**：B1 hair hub → B2 六线 hub 全齐 → B3 README 导航编号 113→57（去重 44，−45%）；B4 转维护窗口。
+- **硬指标**：每批 `docs_lint` 0 问题；hub 中每个编号都能解析到文件。
+- **后续队列**：未引用老件逐批复核服役、并行线缺头/死指针、53 篇超长头部压缩、入口改指 hub。
+- **2026-12-17 更新**：八篇主题 hub 已合并为本卷；原收敛方案归档保号。
+
+## 十、原件索引（`_archive/`，保号留档）
 
 - [`2026-12-08-white_model_intake_hub.md`](_archive/2026-12-08-white_model_intake_hub.md) — 白模 / 上游体检
 - [`2026-12-08-texture_uv_hub.md`](_archive/2026-12-08-texture_uv_hub.md) — 贴图 / UV 线
@@ -386,3 +395,4 @@
 - [`2026-12-08-bind_pipeline_hub.md`](_archive/2026-12-08-bind_pipeline_hub.md) — 绑骨线
 - [`2026-12-08-intake_delivery_hub.md`](_archive/2026-12-08-intake_delivery_hub.md) — 入库 / 交付链
 - [`2026-12-08-viewer_hub.md`](_archive/2026-12-08-viewer_hub.md) — 渲染 / 查看器
+- [`2026-12-08-docs_convergence_plan.md`](_archive/2026-12-08-docs_convergence_plan.md) — 文档大收敛方案（度量 + 分批）
