@@ -1,7 +1,7 @@
 # 千恋万花 ACG 角色自绑管线（AI-3d-model-library）
 
 > 用 Tripo / 混元生成二次元少女资产，在 Blender 5.2 里重绑骨、验形变、出成品。
-> 主仓纯文档（白名单只收 `*.md` / `asset.json`）；工具在 `_rigcheck/`（1000+ 脚本 / 43 个 core 模块 / 32 条门禁）。
+> 主仓纯文档（白名单只收 `*.md` / `asset.json`）；工具在 `_rigcheck/`（1000+ 脚本 / core 共享模块 / 32 条门禁）。
 > 这个文件是给 AI 的「一个文件一行」入口地图，比读到 README 第 40 行快。
 
 ## Repository Map
@@ -21,8 +21,8 @@
 
 - [run.py](_rigcheck/run.py): 唯一入口（`status` / `doctor` / `gate` / `deliver` / `brief` / `audit` / `glb_export` / `table` / `docslint` / `serve`）
 - [blender_path.py](_rigcheck/blender_path.py): Blender 七级查找（`RIGCHECK_BLENDER` → `BLENDER_EXE` → `PATH` → `~/dev/_tools/blender*` → `~/opt` → `/opt` → `/usr/local/bin`·`/snap/bin`）
-- [agent/agent_api.py](_rigcheck/agent/agent_api.py) + [agent_cli.py](_rigcheck/agent/agent_cli.py) + [mcp_serve.py](_rigcheck/mcp_serve.py): AI 接入层 —— 工具台账检索 / clearance 证据查询 / 判据出图 / si_split / si_cluster / run.py 只读白名单；CLI `python _rigcheck/agent/agent_cli.py search <词>`（`pairs`/`evidence`/`specs`），MCP（stdio，7 工具 + 3 资源 + 1 提示）`python _rigcheck/mcp_serve.py`
-- [core/](_rigcheck/core): 27 个共享模块，关键 11 个：
+- [agent/agent_api.py](_rigcheck/agent/agent_api.py) + [agent_cli.py](_rigcheck/agent/agent_cli.py) + [mcp_serve.py](_rigcheck/mcp_serve.py): AI 接入层 —— 工具台账检索 / clearance 证据查询 / 判据出图 / si_split / si_cluster / run.py 只读白名单；CLI `python _rigcheck/agent/agent_cli.py search|docs <词>`（`docs` 查文档正文，返回行号+摘录+主张；另有 `pairs`/`evidence`/`specs`），MCP（stdio，8 工具 + 3 资源 + 1 提示）`python _rigcheck/mcp_serve.py`
+- [core/](_rigcheck/core): 共享模块（关键 11 个）：
   - [`verdict.py`](_rigcheck/core/verdict.py): 判决唯一词表与唯一出口（六档 Verdict）
   - [`geom.py`](_rigcheck/core/geom.py): 几何（`bake_world` 烘 `matrix_world` / `world_bounds` 取真 bbox）
   - [`topo.py`](_rigcheck/core/topo.py): 拓扑（连通块 / 边界边 / 非流形）
