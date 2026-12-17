@@ -26,15 +26,15 @@ blender -b <拆件.blend> -P _rigcheck/papers/part_sweep.py -- \
 出图公共件（相机取景/清 basis/世界朝向对齐/白模剪影/拼图）都在 `_rigcheck/shotlib.py`，
 **相机代码单源在 papers**——`(pi/2,0,pi)` 手写欧拉角会把图渲成躺着的，
 `frame` 必须走 `(-d).to_track_quat("-Z","Y")`；改 shotlib 等于同时改所有出图脚本。
-单测：`python3 _rigcheck/test_shotlib.py`（纯 numpy，不需要 bpy）。
+单测：`python3 _rigcheck/tests/test_shotlib.py`（纯 numpy，不需要 bpy）。
 
 **每张图都要能自证来历（2026-12-07 起）**：`bind_views`（含 `--preset tpose`） / `silhouette_regress` / `part_sweep`
 出图时会在 `<outdir>/manifest.json` 记下 `file/sha/pix/bytes/tool/tool_rev/blend{path,sha}/cam{ortho_scale,loc,rot}/view/pose/res`。
 拿到一摞图先体检，再谈好不好看：
 
 ```bash
-python3 _rigcheck/shot_audit.py shots/u1parts        # 覆盖/指纹/血缘/机位；硬错退 1
-python3 _rigcheck/shot_audit.py 旧目录 --compare 新目录
+python3 _rigcheck/shot/shot_audit.py shots/u1parts        # 覆盖/指纹/血缘/机位；硬错退 1
+python3 _rigcheck/shot/shot_audit.py 旧目录 --compare 新目录
 #   same / 「几何/权重变了」（机位与 blend 均未变）/ 「换了 blend」/ 「机位变了」
 ```
 

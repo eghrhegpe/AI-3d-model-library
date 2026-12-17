@@ -10,7 +10,7 @@ uv-layout PNG 没有 UV 坐标、也没有 3D 部件概念，用户看着满版�
 1. **连通件渲染图**（PNG）：模型三视，每个 0.1mm 焊后 3D 连通壳一色，大件标号，**上部碎壳候选标红**；
 2. **面积预算表**（JSON）：逐壳的 3D 面积份额 / UV 足迹份额 / **texel density 相对全件中位** / 该壳被切成几个 UV 岛。
 
-工具：`_rigcheck/uv_area_budget.py`（纯 Python z-buffer，不占 Blender/GPU）。
+工具：`_rigcheck/uv/uv_area_budget.py`（纯 Python z-buffer，不占 Blender/GPU）。
 **json + png 必须同 stem 落 `_rigcheck\reports\uv\<资产>\`**——控制台 UV 页只认这一目录
 （缺件时 UI 判「图不在盘」并回显出图命令）；相对路径 `--png area.png` 落 CWD = GUI 永远判缺图。
 命名惯例：`area_budget_<服装>.png/json`（与命令产物同名；版本区分靠 json 内 tool_rev，不靠文件名带日期）。

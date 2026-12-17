@@ -13,12 +13,12 @@
 
 ```bash
 # 1) 只看轮廓（粗定位，无需贴图）
-python3 _rigcheck/head_hair_fit.py \
+python3 _rigcheck/head/head_hair_fit.py \
   --head "<头件.obj>" --ref "<参考图/三视图输入源/tpose.png>" \
   --out .work/fit_head --bpy-python /home/user/bpyenv/bin/python
 
 # 2) 头发重合（需要该头件的 basecolor）
-python3 _rigcheck/head_hair_fit.py \
+python3 _rigcheck/head/head_hair_fit.py \
   --head "<头件.obj>" --ref "<tpose.png>" --out .work/fit_head_hair \
   --basecolor "<头件_basecolor.jpg>" --bpy-python /home/user/bpyenv/bin/python
 ```

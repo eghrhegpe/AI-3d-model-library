@@ -56,7 +56,7 @@ python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install
 只有拐点没有频率就排不出优先级。拿库存动作算比例：
 
 ```
-python3 _rigcheck/anim_freq.py --clips _animlib/clips --bone "thigh|leg" --thr 35,60
+python3 _rigcheck/anim/anim_freq.py --clips _animlib/clips --bone "thigh|leg" --thr 35,60
 ```
 
 口径：四元数幅值 θ = 2·acos|w|（含扭转，对髋屈取上界）；输出每根腿骨 max / p90 / >35° 帧占比。
@@ -66,7 +66,7 @@ python3 _rigcheck/anim_freq.py --clips _animlib/clips --bone "thigh|leg" --thr 3
 ## 动态：合成循环给的静态给不了的三个量
 
 ```
-blender -b --factory-startup -P _rigcheck/anim_cycle_test.py -- <blend> out.json frames=40 cycles=2 peak=55 low=20
+blender -b --factory-startup -P _rigcheck/anim/anim_cycle_test.py -- <blend> out.json frames=40 cycles=2 peak=55 low=20
 ```
 
 曲线不对称（60% 抬、40% 放），一个来回就是一次滞回实验。实测（莲，交付件）：
@@ -102,7 +102,7 @@ blender -b --factory-startup -P _rigcheck/anim_cycle_test.py -- <blend> out.json
 
 ## 对照：MMD（PMX）里的裙是怎么配的
 
-`python3 _rigcheck/pmx_skirt_probe.py <pmx目录> --json out.json`（pymeshio 读刚体与关节，1 单位 ≈ 80mm）：
+`python3 _rigcheck/pmx/pmx_skirt_probe.py <pmx目录> --json out.json`（pymeshio 读刚体与关节，1 单位 ≈ 80mm）：
 
 | 模型 | 链数 | 刚体/链 | 形状 | 半宽/半径 | 质量 | 线性阻尼 | 裙-腿碰撞 |
 |---|---|---|---|---|---|---|---|

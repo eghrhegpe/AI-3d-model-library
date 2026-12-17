@@ -5,9 +5,9 @@
 
 ```
 # 1) 测 + 选出图（每部位最坏一条 + 全部 FAIL）
-blender -b <绑定件>.blend --python _rigcheck/part_suite.py -- --out <dir> [--only leg_hip,waist] [--no-render]
+blender -b <绑定件>.blend --python _rigcheck/part/part_suite.py -- --out <dir> [--only leg_hip,waist] [--no-render]
 # 2) 图 + 数据卡拼图册（系统 python，要 PIL）
-python3 _rigcheck/part_sheet.py --dir <dir>
+python3 _rigcheck/part/part_sheet.py --dir <dir>
 ```
 
 图册三张，排序各管一件事：

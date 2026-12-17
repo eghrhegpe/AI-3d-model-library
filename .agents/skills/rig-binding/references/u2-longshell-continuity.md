@@ -18,10 +18,10 @@
 
 ```
 # 1) 形变量应由全局场生成（位置函数 / 距离场 / 合并体投影），逐壳拍板会撕
-python3 _rigcheck/hair_weight_field.py <blend> --out <blend>      # 沿 z 过渡 + 前后链按 x 混合 + 根部 Head 锚
+python3 _rigcheck/hair/hair_weight_field.py <blend> --out <blend>      # 沿 z 过渡 + 前后链按 x 混合 + 根部 Head 锚
 
 # 2) 静态预算量缝——不摆姿势、不开碰撞、不跑弹簧（3.5s，与真跑物理误差 0.00mm）
-python3 _rigcheck/seam_budget.py <blend> --budget 3               # 判词 SEAM_OVER / BOUND_OK
+python3 _rigcheck/seam/seam_budget.py <blend> --budget 3               # 判词 SEAM_OVER / BOUND_OK
 
 # 3) 出图必须双面光照（EEVEE）；Workbench 单面会把背面压成方块暗斑，假裂
 blender -b -P <tools>/render_eevee.py -- <blend> out.png

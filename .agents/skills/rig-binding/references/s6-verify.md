@@ -99,7 +99,7 @@ PY
 ```bash
 python3 _rigcheck/postbind_suite.py --blend <blend> --obj-a <A源.obj> --obj-t <T源.obj>
 blender -b <blend> -P _rigcheck/papers/part_sweep.py -- --out <dir> --from-json <bindgate.json>
-blender -b <blend> -P _rigcheck/bind_views.py -- --outdir <dir> --preset tpose --views front,side
+blender -b <blend> -P _rigcheck/bind/bind_views.py -- --outdir <dir> --preset tpose --views front,side
 blender -b <blend> -P _rigcheck/papers/silhouette_regress.py -- --obj-a <A源.obj> --obj-t <T源.obj> --out <dir>
 ```
 

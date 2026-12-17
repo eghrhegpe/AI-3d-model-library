@@ -91,7 +91,7 @@ python _rigcheck/run.py fkwalk --blend <件>.blend --write <件>_walk.blend --ou
 
 它做四件事，全部实测不猜：
 
-1. **骨名族映射**（`_rigcheck/rig_names.py`）：`DEF-thigh` / `thigh_fk` / `mixamorig:{S}UpLeg` / `{S}UpLeg` 依次命中，`limits` 同源共用（此前 `limits` 对 mixamo 件报 `FROZEN` 就是没接这个）；
+1. **骨名族映射**（`_rigcheck/rig/rig_names.py`）：`DEF-thigh` / `thigh_fk` / `mixamorig:{S}UpLeg` / `{S}UpLeg` 依次命中，`limits` 同源共用（此前 `limits` 对 mixamo 件报 `FROZEN` 就是没接这个）；
 2. **逐骨摆动轴实测**：转 X/Y/Z 各 20°，看脚（或手）头的位移，取主轴 —— 本件腿/膝是 **Z**、髋抬是**骨本地 Y**、右臂是 **X**（左右骨 roll 不同，不能共用一套轴）；
 3. **膝屈曲方向实测**：+10° 后踝向 −x 才算屈，否则取反；
 4. 出 24 帧 cycle + 读数：脚底 z 区间、支撑相滑移、逐帧脚 x。

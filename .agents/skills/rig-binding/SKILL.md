@@ -79,8 +79,8 @@ python3 _rigcheck/run.py bindgate --blend <绑定件>.blend --json reports/legac
 python3 _rigcheck/run.py eyediag --blend <绑定件>.blend --out reports/<件名>_eyediag.json --sheet reports/<件名>_eyediag.png
 
 # U2 长壳连续性：形变量由场生成 → 静态量缝（不摆姿势；与真跑物理误差 0.00mm）
-python3 _rigcheck/hair_weight_field.py <blend> --out <blend>      # 权重按 z 连续过渡（缝 p99 30→0.07mm）
-python3 _rigcheck/seam_budget.py <blend> --budget 3              # 判词 SEAM_OVER；3.5s，读「哪根骨超预算」
+python3 _rigcheck/hair/hair_weight_field.py <blend> --out <blend>      # 权重按 z 连续过渡（缝 p99 30→0.07mm）
+python3 _rigcheck/seam/seam_budget.py <blend> --budget 3              # 判词 SEAM_OVER；3.5s，读「哪根骨超预算」
 
 # U2 收口：裙骨（建骨+绑权）+ 发缝 + 弹簧，一条命令；前提是 bindgate 已过、缝已定
 python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install --force]   # 25–34s，env 由命令传

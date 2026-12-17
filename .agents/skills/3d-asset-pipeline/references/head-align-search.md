@@ -25,7 +25,7 @@
 * 模型侧：至少两种裁剪口径（含发不含辫 / 含辫）各量一次，同样报离散度。
 * 两侧都取中位数当锚点；**任何一侧 UNSTABLE 就停，先修掩膜，任一侧 UNSTABLE 即停在修掩膜**。
 
-工具：`python3 _rigcheck/head_align_search.py --ref tpose.png --model-mask tex_full.png --json out.json`
+工具：`python3 _rigcheck/head/head_align_search.py --ref tpose.png --model-mask tex_full.png --json out.json`
 （`--model-mask` 用带贴图的正交渲染 alpha，画布/ppw 必须与 `ref_overlay` 同一次运行一致）
 
 ## 3. 反推与应用

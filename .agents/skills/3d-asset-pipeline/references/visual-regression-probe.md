@@ -1,7 +1,7 @@
 # 视觉变更检测（候选）· 改前 / 改后同帧对比
 
 > **状态：候选，未固化（12-07 已有报告 CLI，仍未达固化条件）。**
-> 报告入口：`_rigcheck/shot_diff.py`（`run.py shotdiff`）——同帧前提 + `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`，可选分区 Laplacian 与 `--heatmap` 差异红图；**只报不判、rc=3 只表示不同帧**。
+> 报告入口：`_rigcheck/shot/shot_diff.py`（`run.py shotdiff`）——同帧前提 + `global_mean / p95 / 超32面积 / 轮廓 IoU / 单点最大差 + 超阈值包围盒`，可选分区 Laplacian 与 `--heatmap` 差异红图；**只报不判、rc=3 只表示不同帧**。
 > 它仍没有 `doctor` 闸门、没有绝对阈值，也还没走完 §六 的两件资产 × 两轮同帧对比。
 > 定性写作「候选流程」：命令要真实存在，`uv_peek` / `glb_texture_peek` / S5 目视清单仍是各自的判据。
 > 只有按 §六 跑过至少两件真实资产、两轮同帧对比并确认口径稳定后，才讨论是否升级为正式卡。

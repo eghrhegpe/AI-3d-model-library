@@ -51,16 +51,16 @@
 | L1-06 | L1 | **P0** | 穿插、缺失、异常薄片 | `suspect_render.py`（按件 id 上色）+ 目检 | 分类着色图 | 硬（人工） | S3 |
 | L1-07 | L1 | P1 | 左右对称 / 设计非对称是否成立 | 目检 + `body_meter` | 读数 + 人工 | 软 | S3 |
 | L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→S4b |
-| L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topoflow`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
-| L2-02 | L2 | P2 | **扭面/自交四边**（投影后边相交；旧称「蝶形」，**不是**拓扑 bowtie vertex）/ 奇异点 / 极点 | `run.py topoflow`（`quad.bowtie` 键名沿用，口径见 §六·六） | JSON | 软（分级） | S3 |
-| L2-02b | L2 | **P1** | **倒置面**（元素负体积/翻面） | **3A（只测不判）**：`quad_orient.py`（有向 sj，参考方向取自面外）｜旧口径 `topoflow` 的 `quad.flipped` 仅作历史对照 | JSON（oriented 负面积占比 + 参考不可信分因 + 双层面单列） | 硬（**3B 门禁暂缓**：待覆盖率/目检/阈值三项，见 ADR-017） | S3 |
-| L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topoflow` | JSON | 软（分级） | S3 |
+| L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topofl`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
+| L2-02 | L2 | P2 | **扭面/自交四边**（投影后边相交；旧称「蝶形」，**不是**拓扑 bowtie vertex）/ 奇异点 / 极点 | `run.py topofl`（`quad.bowtie` 键名沿用，口径见 §六·六） | JSON | 软（分级） | S3 |
+| L2-02b | L2 | **P1** | **倒置面**（元素负体积/翻面） | **3A（只测不判）**：`quad_orient.py`（有向 sj，参考方向取自面外）｜旧口径 `topofl` 的 `quad.flipped` 仅作历史对照 | JSON（oriented 负面积占比 + 参考不可信分因 + 双层面单列） | 硬（**3B 门禁暂缓**：待覆盖率/目检/阈值三项，见 ADR-017） | S3 |
+| L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topofl` | JSON | 软（分级） | S3 |
 | L2-04 | L2 | **P0** | 自交（穿模）——按**法向穿透深度毫米**四档，不再 0 容忍一刀切 | `run.py s3gate`（`SELF_INTERSECT` 行带分档）+ `si_split`（同件/跨件） | JSON（deep/mid/shallow/touch 计数 + 最深 + 高度区间 + evidence 按深度排序） | 硬：**≥20mm 阻断**；5–20mm 提醒目检；2–5mm 与 <2mm 只记读数 | S3 |
 | L2-04b | L2 | P0 | 重复面 / 重合壳（同坐标写两遍） | `run.py s3gate`（`DUP_SHELL` 行） | JSON（重复面数/对数） | 硬（阻断） | S3 |
 | L2-04c | L2 | P1 | 内含壳（一件整个埋进另一闭合件体内） | `run.py s3gate`（`INNER_SHELL` 行） | JSON（件号 + 顶点数） | 硬（提醒，需目检决定取舍） | S3 |
 | L2-04d | L2 | P1 | 开放片侵入闭合件体内（含两端都在体外的夹墙） | `run.py s3gate`（`BURIED_SHEET` 行，面积占比） | JSON（占比 + 件号 + 位置） | 软（≥30% 需目检） | S3 |
 | L2-05 | L2 | P2 | 厚度/薄壳（发丝、裙褶不算破洞） | `part_peek` b/χ + `suspect_render` | JSON + 图 | 软 | S3 |
-| L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topoflow`、`viewcompare` | JSON + 图 | 软 | S3 |
+| L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topofl`、`viewcompare` | JSON + 图 | 软 | S3 |
 | L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | **S3 只记录**（Tripo 智能网格无 UV 是生成端常态，S3 硬卡它等于把 4/4 全判死）；**S4a/S5 出口硬**（无 UV 无法进贴图阶段） | S3（记录）/ S4–S5（硬） |
 | L3-02 | L3 | P2 | UV 重叠 / 拉伸 / 岛分布（岛数 ≤200） | `uv_overlap`、`uv_seam_metrics`、`uv_verdict` | JSON + 图 | 软（分级） | S3/S4 |
 | L3-03 | L3 | P1 | 材质槽 / 贴图引用 / 色彩空间 | `tex_audit`、`package_textures` | JSON | 硬 | S5 |
@@ -219,7 +219,7 @@ Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5
 ### 6.6.4 因此必须改的六处（按代价排序）
 
 1. **改名 + 补行**：`蝶形`→`扭面/自交四边`；新增 L0-06 非流形顶点（P1 硬，暂 `UNVERIFIED`）。只改文档和 JSON 键注释，不动读数文件。
-2. **翻转升 P1 硬**：L2-02b；`s3gate` 里应给它一行 `INVERTED_FACE`，不再只在 topoflow 里报数。
+2. **翻转升 P1 硬**：L2-02b；`s3gate` 里应给它一行 `INVERTED_FACE`，不再只在 topofl 里报数。
 3. **补两个真质量口径**：`topo_flow` 出 `scaled_jacobian_p1` 与 `aspect_p95`（阈值 0.5 / 5），`area_ratio_p95` 保留为旁证。
 4. **SI_LAYER 三档落地**：按 6.6.3 写进 `si_split` 分档（`shallow <1.5 / deep ≥5 / structural ≥20`），13 mm 只进报告。
 5. **UV 补三读数**：conformal `σ1/σ2`、area distortion、texel spread（octave）。`uv_peek` 已能取 UV 与 3D 面积，属可低成本接入。

@@ -16,7 +16,7 @@
 ## 2. 命令
 
 ```bash
-/home/user/bpyenv/bin/python _rigcheck/part_join.py \
+/home/user/bpyenv/bin/python _rigcheck/part/part_join.py \
   --head-obj 头4_副本-v2.obj --head-scale 0.505 --head-dz 0.6552 \
   --body-obj 下2_副本-v1.obj \
   --rings 0.861:0.897 \
@@ -26,8 +26,8 @@
 * `--rings` 是按**环质心 z** 定位两条要焊的环；不给就跑自动配对（只作候选侦察，不作交付）。
 * 动笔写这条命令前先 `Read` 本卡；改动参数名以脚本 `--help` 为准。
 * 退出码：`0` PASS / `3` 前置 FAIL（不出几何）/ `4` 复测 FAIL（几何已写出供排查）。
-* 审计单由 `_rigcheck/part_join_audit.py` 画（纯 `python3` + matplotlib，不依赖 bpy），
-  `part_join.py` 会自己调它；单独重画：`python3 _rigcheck/part_join_audit.py out/join.rings.json out/join.json out/audit.png`。
+* 审计单由 `_rigcheck/part/part_join_audit.py` 画（纯 `python3` + matplotlib，不依赖 bpy），
+  `part_join.py` 会自己调它；单独重画：`python3 _rigcheck/part/part_join_audit.py out/join.rings.json out/join.json out/audit.png`。
 
 ## 3. 判据（全部要落在报告里）
 

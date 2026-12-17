@@ -11,7 +11,7 @@
 跟手度 |ratio−1|≤0.10、局部拉伸 p99 ≤1.20、闭合 ≤2 mm、左右对称 |Δratio|≤0.05；
 交付模式默认 FK，`IK_FK=0` 的件必须过完前四条才按 IK 交。
 
-## 口径（`_rigcheck/ik_accept.py`）
+## 口径（`_rigcheck/ik/ik_accept.py`）
 
 临时挂 2 骨 IK，**不写回文件**，一个件两趟：
 
@@ -26,7 +26,7 @@
 跑法：
 
 ```bash
-blender -b --factory-startup -P _rigcheck/ik_accept.py -- <件.glb> <out.json> [--copyrot] [--mm 40]
+blender -b --factory-startup -P _rigcheck/ik/ik_accept.py -- <件.glb> <out.json> [--copyrot] [--mm 40]
 ```
 
 `--copyrot` 是「足向通道」：目标初始姿态取 `foot` 骨的世界矩阵，`foot` 上挂 `COPY_ROTATION`，
