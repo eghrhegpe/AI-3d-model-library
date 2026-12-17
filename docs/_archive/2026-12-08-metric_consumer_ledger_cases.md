@@ -276,11 +276,11 @@ FPR=1.000；用「更花的资产」标定，σ0 被放大到 4 倍，δ=0.12 �
 
 ### 11.3 正交证据：把 UV 线框画在贴图上
 
-![丛雨刀服（手绘，正常）](assets/2026-12-08_uv_overlay_congyu_painted.png)
+![丛雨刀服（手绘，正常）](../assets/2026-12-08_uv_overlay_congyu_painted.png)
 
-![小春 tripo（迁移烘焙）](assets/2026-12-08_uv_overlay_koharu_baked.png)
+![小春 tripo（迁移烘焙）](../assets/2026-12-08_uv_overlay_koharu_baked.png)
 
-![莲常服（碎片重打包）](assets/2026-12-08_uv_overlay_lian_repack.png)
+![莲常服（碎片重打包）](../assets/2026-12-08_uv_overlay_lian_repack.png)
 
 看图就够了：
 - **丛雨·刀服**：岛落在真人绘内容上（头发、皮肤、衣褶有明确笔触），岛内岛外是同一张画；
@@ -973,7 +973,7 @@ px/m 同比升到 2182，莲 1224、丛雨 1381 只会更不够——**预置名
 3D 对齐取 9 cm 窗（头部 / 胸腹），网格 256×256 反查最近面取重心坐标，旧/新各采样一遍，
 都放大到 512 px：
 
-![重烘焙对照](assets/2026-12-09_rebake_lian_old_vs_new.png)
+![重烘焙对照](../assets/2026-12-09_rebake_lian_old_vs_new.png)
 
 看图得到的结论比数字更冷：**密度 240 → 1223 px/m，肉眼差别只在边界锐度**。色块内部
 没有新增细节，因为莲的贴图内容本身就是平涂色块（Tripo 输出），不是手绘高频纹理。
