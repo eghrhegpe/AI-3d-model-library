@@ -31,7 +31,7 @@
   - [`eval.py`](_rigcheck/core/eval.py): 顶点求值（`vert_array` / `evald` / `vert_map`）
   - [`cli.py`](_rigcheck/core/cli.py): CLI 工具（`opt` / `payload` / `parse_range` / `exit_calls`）
   - [`proportions.py`](_rigcheck/core/proportions.py): 比例 / 骨长自参照（P1 跨件一致性）
-  - [`skirt.py`](_rigcheck/core/skirt.py): 裙层穿模计数（BVH 三角重叠，全仓唯一实现）
+  - [`skirt_bvh.py`](_rigcheck/core/skirt_bvh.py): 裙层穿模计数（BVH 三角重叠，全仓唯一实现）
   - [`rigpick.py`](_rigcheck/core/rigpick.py): 骨架选择器（以 Body 的 Armature 修改器为唯一依据）
   - [`uv_island.py`](_rigcheck/core/uv_island.py): UV 岛（最糊岛投影到身高带）
 - [tests/](_rigcheck/tests): 测试（570+ 个 `.py`，VRT + 门禁回归）
