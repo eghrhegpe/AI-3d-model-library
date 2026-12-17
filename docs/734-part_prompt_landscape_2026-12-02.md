@@ -98,7 +98,7 @@ Charakuru 的「分组」我们要用，cxp 的「不分开生成」我们要守
 
 ## 相关
 
-- [docs/730](730-split_skip_uv_2026-12-02.md) — 拆件后 UV 入口失效（分次上传的硬依据）
+- [docs/730](_archive/730-split_skip_uv_2026-12-02.md) — 拆件后 UV 入口失效（分次上传的硬依据）
 - [docs/732](_archive/732-head_part_texture_pilot_2026-12-02.md) — 头部独立件试验与读数（拆头降级依据）
 - [docs/736](2026-12-09-uv_skeleton_script_and_weight_zone.md) — 眼睛像素预算实测 + 发/脸分组路线的优缺点
 - [docs/721](721-face_crosstalk_shell_fragmentation_2026-12-02.md) — 碎壳脸与逐岛取色死路

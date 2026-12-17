@@ -75,7 +75,7 @@ rev3 判法：
 - 一件眼件都没有 → `WARN` `EYE_PAINTED_NO_ISLAND`，**不拦交付形态**，开合/表情交 `eyeprobe` + S5 观感；
 - G1 已红时仍降 `INFO` + `cause: G1`。
 
-`SPLIT_GATE_REV` 2→3；退出码 0 包含画眼 WARN。实测三例见 [docs/1099](1099-split_gate_g4_eyes_2026-12-07.md)。
+`SPLIT_GATE_REV` 2→3；退出码 0 包含画眼 WARN。实测三例见 [docs/1099](_archive/1099-split_gate_g4_eyes_2026-12-07.md)。
 
 ## 二点七、rev4（2026-12-17）：按用途分档 `use_tier`
 
