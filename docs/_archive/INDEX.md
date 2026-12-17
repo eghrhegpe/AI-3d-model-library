@@ -150,19 +150,17 @@
 | [`2026-12-08-tripo_image_mode_webgen.md`](../2026-12-08-tripo_image_mode_webgen.md) | 把国内站 `studio.tripo3d.com` 的「上传图 → 生图/4K → 生成多视图 → 转 3D」这条新链路写成可复核的操作底稿——四段各有各的计费与坑，四视图虽零扣费但会因提示词、子模式、槽序、侧视质量翻车；本文按「现象 → 真因 → 处置 → 代价」记失败模式，先认账再谈自动化。 | 证据 | 2026-12-08 云主机浏览器（`plane=bu`）两轮实跑（单人立绘一轮、T-pose 三视图一轮）+ 用户 16:35/16:39 手机端截图对照；样本与截图落 `.work/tripo_image_mode_2026-12-08/` | 2026-12-08 建；建模段只到「填好四图、停在按钮前」，成品质量未验 |
 | [`2026-12-08-w0_final.md`](../2026-12-08-w0_final.md) | W0（4K / A′）结论：v2 图集非 hair-only 作废，改 v3（CPU 重采样 54.2%）重跑 Check1 通过；状态降级为管线/几何通过、贴图语义有缺陷。 | 现役 | W0 验收（A′ 4K 图集，Tripo p2 源） | conditional pass（4K）**：管线/几何通过，贴图语义待 B/C 解决；2K 口径不适用 |
 | [`2026-12-09-uv_skeleton_script_and_weight_zone.md`](../2026-12-09-uv_skeleton_script_and_weight_zone.md) | 12-09～11 五卷合一：白模对 UV 盲、眼睛清晰度主因是绘制、薄片判据 <0.1mm；biped 立骨与 PMX 参照边界；脚本收敛 B0 快照；裙摆链弯 13/15 不可分件；zone v3.1 校服 arm 60° 231.9→64.8mm。 | 证据 | 五节总览表；`test_sheet_thickness` 7 项、`pmx_fit` 11 个 PMX、`part/part_scan.py` 扫描 15 GLB、`core/part_vote.py` 22 项测试。 | 2026-12-09～11 落地；2026-12-17 五卷合一。 |
+| [`2026-12-12-ledger_topo_gsd_and_gates.md`](../2026-12-12-ledger_topo_gsd_and_gates.md) | 12-12～15 四卷合一：现役待办 6 条全部结清；蝶形删除几何收益近零、`MIN_WARP` 折叠 309→246；GSD 七态状态机 confirmed 始终为 0；CI 全量 673 条，`table --write` 213→107.7s、pre-commit 41–49→12.8s。 | 证据 | 四节内容；`actiongate` 3,395→3,346 可删、折叠 309→246、视觉差分 0.225%；pre-commit 12.8s。 | 2026-12-12～15 落地；2026-12-17 四卷合一。 |
 | [`2026-12-12-外部对照-hello-3dneko.md`](../2026-12-12-外部对照-hello-3dneko.md) | hello-3dneko 的强项是"模型返回之后的五步合成链"（重拓扑/UV/烘焙/反投/表情/发束），我们的强项是"可追责的验收链"；差的是能判的对象，不是判据。 | 证据 | 本机读码 + 实跑（对方 162 测试单命令全绿 70.4s）；两仓 HEAD `5d5701d` / `1fb17a4` | 2026-12-12 00:50 对照完成；07:0x 补 §六 三件实测（先验系数/截断机制/我们的 env-miss 洞） |
-| [`2026-12-12-未结清项台账.md`](../2026-12-12-未结清项台账.md) | 现役文档里「待拍板 / 待补 / 待接」的 6 项汇总**：从 271 篇现役的「状态」行扫出，逐条给出待什么、卡在谁 | 证据 | 本机扫描（docs/*.md 头部状态字段，判据：含「待拍板/待补/待做/待定」且服役=现役） | 12-12 建；**6 条全部结清**：802 / 808 / 1046 / 1047 / 1048 / 818 |
 | [`2026-12-12-裙骨绑定SOP.md`](../2026-12-12-裙骨绑定SOP.md) | 裙骨绑定的操作口径**：先跑级联探针 → route 诊断 → 按信号选路线；历史与数字全在 ADR，正文不复述 | 证据 | 本机实跑（ADR-009 二十.242/.243/.244） | 12-12 建 |
-| [`2026-12-13-topo_safety_bowtie_minwarp.md`](../2026-12-13-topo_safety_bowtie_minwarp.md) | 四边面蝶形 88.4% 落在微面且真折为零，删除可守卫但几何近乎零收益；`MIN_WARP` 改按 warp 选对角线后三件 ≥90° 折叠 309→246。 | 证据 | 844–850 共 7 篇读数；原件已入 `_archive/` 保号（`actiongate` 3,395 候选→3,346 可删；折叠 309→246）。 | 2026-12-13 落档。 |
-| [`2026-12-14-gsd_region_review.md`](../2026-12-14-gsd_region_review.md) | GSD 从「服装语义现实」到 part_manifest → 语义词典 → region/G3 → 三层本体 v2，并把人工裁决焊成七态状态机与面号保真/Blender 核验/浏览器审查页/Selection Mode；**confirmed 始终为 0（正确状态）**。 | 证据 | 902–916 共 15 轮（12-14～12-15）；原件已入 `_archive/` 保号。 | 2026-12-14～15 落地；合卷 2026-12-17；所有候选与 Override 均为 pending，未签语义。 |
 | [`2026-12-15-asset_acceptance_matrix.md`](../2026-12-15-asset_acceptance_matrix.md) | AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。 | 现役 | 2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016` | 已定（2026-12-15）；机器执行 = `_rigcheck/s3gate.py`（`S3GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八 |
-| [`2026-12-15-gates_test_perf_and_env.md`](../2026-12-15-gates_test_perf_and_env.md) | CI 改全量 673 条并补双闸防假绿，`table --write` 213→107.7s、pre-commit 41–49→12.8s，修 Blender 路径错判与无骨架 GLB 假失败。 | 证据 | 919、1044、1094、1196、1203、1205 共 6 篇；原件已入 `_archive/` 保号。 | 各篇落地时间见下表；pre-commit 剩余三项要动判据的提速选项未获批；`shared_check` 只覆盖绑定核心 20 项。 |
 | [`2026-12-17-asset-use-tier-acceptance-contract.md`](../2026-12-17-asset-use-tier-acceptance-contract.md) | 把「结构完整」从一刀切硬阻断改成按资产用途分级的验收契约，但不降低 H1/H3 的几何事实，也不自动豁免。 | 证据 | 莲 v2/v3 第四轮工程验证；`H1/H3 conditional` 需遮挡/权重/动态接缝/动态穿插四类证据全部补齐，否则回退 BLOCKED。 | 拟议，评审中。 |
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
-| **合计** | 147 篇 | 现役 29 · 证据 118 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=147 -->
+| **合计** | 144 篇 | 现役 29 · 证据 115 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=144 -->
 <!-- /auto -->
+
 
 
 
