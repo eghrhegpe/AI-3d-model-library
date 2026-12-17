@@ -219,8 +219,9 @@
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit`（固定服装档）下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控 | 2026-12-17 落地（`split_gate` rev3→rev4） |
 | [`2026-12-17-uv-merge-playbook.md`](../2026-12-17-uv-merge-playbook.md) | UV 合并只改 UV、不改几何；先证明口径与收益，再证明UV 岛数下降；每次合并独立接受/拒绝/回退。 | 证据 | 莲-休闲裙 v3 e4 atlas3→v15-B/D/E pairs（1290→295 UV 岛）与后续多边候选/局部裁剪实验。 | 经验记录；不改 `asset.json`、`known_limits` 或正式阈值。 |
 | **合计** | 206 篇 | 现役 29 · 证据 177 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=207 -->
+<!-- src: docs/[0-9]*.md=201 -->
 <!-- /auto -->
+
 
 
 
