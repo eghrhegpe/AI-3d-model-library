@@ -3,7 +3,7 @@
 > 主张：裙摆教程与本项目 8×2 扇区插值同骨架；15 个交付 GLB 中 13 个仍是不可分件的整件；链弯 v2 重测确认 4 件结构待修，扩散只削尖峰不抹结构。
 > 类型：实测
 > 前提：B 站 BV1z94v6TEZ4 教程字幕、15 个交付 GLB 静态扫描、`shots_compare` v2 的 15°/45° 重测。
-> 证据：教程字幕（不入仓）与 `docs/175`/`docs/173` 实测；`part_scan.py` 扫描 15 个 GLB；`shots_compare --glb --baseline zero --no-shot` 逐档单进程重测。
+> 证据：教程字幕（不入仓）与 `docs/175`/`docs/173` 实测；`part/part_scan.py` 扫描 15 个 GLB；`shots_compare --glb --baseline zero --no-shot` 逐档单进程重测。
 > 边界：易混分类为启发式（无材质语义，裤装并入裙、睫毛算薄片）；链弯 gate 取角色级；分件扩散只做 15° 目检，未做动画帧验收；45° 只测 6 轮。
 > 服役：证据
 > 状态：2026-12-10 落档；原件已入 `_archive/` 保号。

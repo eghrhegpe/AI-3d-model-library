@@ -29,7 +29,7 @@
 ## 二、绑定区抽入清单
 
 - 从 300+ 条石山一次性脚本中抽 **22 条**：13 条文件头带来源（`probe_glb`、`measure_joints`、`measure_arm`、`side_audit`、`isl_report`、`edge_weights`、`anim_probe_nonla`、`shell_render_blender`、`tex_render_blender`、`export_obj_solid`、`fix_obj_yup`、`decimate_mobile`、`bone_liveness`）+ 9 条我方工具（`detach_hand`、`handskirt`、`leg_halo`、`peak_band`、`pose_pair_delta`、`topo_gate`、`topo_probe`、`vis_strain`、`xside_legs`），全部登记 `TOOLS`。
-- 删除 `gauge_overlay.py`（被 `body_sheet.py` 完全取代）；不收单件手术（结论已进 docs）与已收敛脚本。
+- 删除 `gauge_overlay.py`（被 `body/body_sheet.py` 完全取代）；不收单件手术（结论已进 docs）与已收敛脚本。
 - 冒烟诚实口径：13 条只过 `ast.parse` + `probe_glb` 空跑，其余需具体 blend/glb；第一次真用跑不通当场修。
 
 ## 三、原件索引（`_archive/`，保号留档）
