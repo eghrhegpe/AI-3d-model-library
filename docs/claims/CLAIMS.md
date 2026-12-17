@@ -1,6 +1,6 @@
 # 结论台账（自动生成，勿手改；改 claims.jsonl）
 
-合计 27 条：ACTIVE 22 / STALE 0 / WITHDRAWN 5；check 报错 0。
+合计 36 条：ACTIVE 31 / STALE 0 / WITHDRAWN 5；check 报错 0。
 
 ## WITHDRAWN
 
@@ -30,22 +30,27 @@
 
 - **C-1210-01** 交付 v7 head 主壳 8292 面，z 0.9053–1.1673（含颈杯重叠段） → `0.9053–1.1673 m`
   - 口径 `head_object_bbox_v7`；件 `deli v7 head`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b /home/user/dev/AI-3d-model-library/_archive/work-2026-12-10/.work/tripo_h35_miko_2026-12-08/chain_koharu_pin3_fix_wrist_v7.blend --python _rigcheck/head/head_split.py -- --obj head --face-split 12`
   - 反证条件：换 v6/v5 复导，面数与 z 范围若变，说明这一行绑在具体版本上
 - **C-1210-02** 原件（小春制服 h3.1，未绑定）虹膜宽 20.7 ‰H → `20.7 ‰H`
   - 口径 `render_ortho_dark_iris`；件 `src h31 原件 glb`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --thr 0.45 --open 4 --min-px 200 --units-per-px 0.063762 --total-h-units 100 --overlay /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px_eyeoverlay.png --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：换 1024² 重渲复测，若偏离 >1.5 ‰H，说明取景或阈值把读数带偏
 - **C-1210-03** 原件眼距（两眼中心）57.9 ‰H → `57.9 ‰H`
   - 口径 `render_ortho_dark_iris`；件 `src h31 原件 glb`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --thr 0.45 --open 4 --min-px 200 --units-per-px 0.063762 --total-h-units 100 --overlay /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px_eyeoverlay.png --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：同上
 - **C-1210-04** 原件 虹膜宽/眼距 = 0.358（尺度无关） → `0.358 -`
   - 口径 `render_ortho_dark_iris`；件 `src h31 原件 glb`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --thr 0.45 --open 4 --min-px 200 --units-per-px 0.063762 --total-h-units 100 --overlay /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px_eyeoverlay.png --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：若另一件参照读数也在 0.30–0.40 之外，则这个比值不能当"脸的量对不对"的判据
 - **C-1210-05** 原件眼线中心距发顶 128.3 ‰H → `128.3 ‰H`
   - 口径 `render_ortho_dark_iris`；件 `src h31 原件 glb`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --thr 0.45 --open 4 --min-px 200 --units-per-px 0.063762 --total-h-units 100 --overlay /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px_eyeoverlay.png --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：同上
 - **C-1210-06** 折角 12° 前壳的 bbox 下界 976.8mm 是侧发条尖端，不是刘海下沿 → `976.8 mm`
@@ -55,22 +60,27 @@
   - 反证条件：若把侧发条从 head 里切走，前壳 zmin 应当直接跳到 1.027 附近
 - **C-1210-08** 交付正面可见脸 88mm = 75.5 ‰H（中心带发际 1.0271 → 颏 0.939） → `75.5 ‰H`
   - 口径 `center_band_bangs_to_chin`；件 `deli v7 head`；依赖 C-1210-06
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b /home/user/dev/AI-3d-model-library/_archive/work-2026-12-10/.work/tripo_h35_miko_2026-12-08/chain_koharu_pin3_fix_wrist_v7.blend --python _rigcheck/head/head_split.py -- --obj head --face-split 12`
   - 反证条件：中心带改用 |x|<0.04 重算，若落到 70‰H 以下，说明发际线位置本身随带宽漂
 - **C-1210-09** 发际（刘海下沿）自顶：交付 117.6 ‰H vs 原件 117.8 ‰H，差 0.2 ‰H → `117.6 ‰H`
   - 口径 `bangs_bottom_from_top`；件 `deli v7 head + src h31`；依赖 C-1210-06
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b /home/user/dev/AI-3d-model-library/_archive/work-2026-12-10/.work/tripo_h35_miko_2026-12-08/chain_koharu_pin3_fix_wrist_v7.blend --python _rigcheck/head/head_split.py -- --obj head --face-split 12`
   - 反证条件：原件那侧的 117.8 是像素眼估（y≈300），若用几何法重算偏差 >2‰H，这条要重写
 - **C-1210-10** 判定：交付头型分配与原件一致，不存在"脸被前发吞掉一半" → `MATCH -`
   - 口径 `face_and_bangs_vs_src`；件 `deli v7 vs src h31`；依赖 C-1210-02,C-1210-08,C-1210-09
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b /home/user/dev/AI-3d-model-library/_archive/work-2026-12-10/.work/tripo_h35_miko_2026-12-08/chain_koharu_pin3_fix_wrist_v7.blend --python _rigcheck/head/head_split.py -- --obj head --face-split 12`
   - 反证条件：若贴图侧补上后实测面部比例与原件差 >10%，此判定作废（当前只有剪影与比例，没有五官观感）
 - **C-1210-11** head_hc_tex 图集与 hc UV 的轮廓吻合：cover 0.966（eroded）/ fill 0.942 → `0.966 cover`
   - 口径 `uv_atlas_cover_fill`；件 `deli v7 head + head_hc_tex`
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`python3 _rigcheck/uv/uv_atlas_match.py --obj /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/uvcheck/head_v7c.obj --atlas /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/uvswap/head_hc_tex_texture_pbr_20250901.png --res 1024`
   - 反证条件：控制线（原件自身 UV+自身图集）必须 cover≈1.0；若控制线掉下来，是这个尺子坏了
 - **C-1210-12** 但内容不对应：hc UV 采到的色与几何位置无关（镜像 ΔR 0.225 vs 随机 0.272，相关 0.25） → `0.225 ΔR`
   - 口径 `mirror_consistency_dR`；件 `deli v7 head + head_hc_tex`；依赖 C-1210-11
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`python3 _rigcheck/uv/uv_atlas_match.py --obj /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/uvcheck/head_v7c.obj --atlas /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/uvswap/head_hc_tex_texture_pbr_20250901.png`
   - 反证条件：8 种全局变换（flip/rot/swap）里若有任一 cover 超过 id 的 0.966，说明是整体翻转而非逐面错位
 - **C-1210-15** head 与 body 是「头套颈、故意不焊」：颈杯面到 body 表面 p50 14.0mm（p90 36） → `14.0 mm`
@@ -88,6 +98,7 @@
   - 反证条件：若参照件本身也是 0.95H 之后才见峰，则"最晚"不成立
 - **C-1210-19** 眼尺读数只有一件参照（小春制服 h3.1），只能当「本件 vs 该件」的对照，不能当跨件判据 → `LIMITED -`
   - 口径 `single_reference`；件 `src h31 原件 glb 单件`；依赖 C-1210-02,C-1210-03,C-1210-04
+  - 证据注：证据为 .work 生成物，已按 docs/219 出库（盘上与 _archive/ 均无归档副本）；按 command 可复跑重建读数
   - 复跑：`blender -b --factory-startup --python _rigcheck/render_ortho_views.py -- "/home/user/dev/AI-3d-model-library/rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-原件-v1.glb" /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv 640 head && python3 _rigcheck/eye_ruler.py /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/srcv_px.png --mode dark --units-per-px 0.063762 --total-h-units 100 --json /home/user/dev/AI-3d-model-library/.work/tripo_h35_miko_2026-12-08/shots_verify/heads/eye_src_h31.json`
   - 反证条件：补齐 ≥3 件同角色族参照后，若 iris_over_dist 全落在 0.30–0.40，这条限制可解除
 - **C-1214-01** 芳乃私服 4Kpbr 包的「居家服-v4_4K」件，内容属于朝武芳乃-私服-v4（4096 四通道 PBR） → `private_outfit —`
@@ -118,4 +129,40 @@
   - 口径 `raw_faces(文本序) == load_obj_faces == proxy.faces == reconciled 面→region 反查，100 面/套`；件 `蕾娜/芳乃私服/百可花/丛雨寝間着/战舰独角兽`
   - 复跑：`python3 _rigcheck/run.py partreview "rigcheck-assets/千恋万花-蕾娜/当地服饰/生成源（混元3d-3.0）/蕾娜-混元v1.obj" --reconciled _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --audit --seed 20261214`
   - 反证条件：若任一资产出现 1 个抽样面在文本/加载器/proxy 三处顶点不一致，或 proxy 面数≠原始面数，本条失效（P0 门不通过，不得开始人工确认）
+- **C-1214-09** P2-lite 只读审查页可把 59,854 面与「三角→原始面 / 面→region / 边界边」三张表内联成 1.9MB 单文件，无外链、file:// 可开；页内抽检 10/10 三角的顶点属于其自报原始面，UNKNOWN 面数与 reconciled 精确相等（百可花 37,071） → `10/10 + 37,071=37,071 三角/面`
+  - 口径 `V/T/S/R/B base64 内联 + 拖拽旋转/五模式/Pick 回源面号，抽 10 三角回原始 OBJ 比对，UNKNOWN 面数与 reconciled.region_unknown.face_count 对账`；件 `蕾娜/当地服饰 + 百可花/和服`
+  - 复跑：`python3 _rigcheck/part/part_viewer.py "rigcheck-assets/千恋万花-蕾娜/当地服饰/生成源（混元3d-3.0）/蕾娜-混元v1.obj" --reconciled _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --html /tmp/x.html`
+  - 反证条件：若任一被点选三角的顶点不落在其自报原始面内，或 UNKNOWN 面数与 reconciled 的 region_unknown.face_count 不等，或页面出现任何外链依赖，本条失效
+- **C-1214-10** Blender 5.2.5 真导入后，五套金标 210,674 个面全文件逐面等于原始 OBJ 文本序（0 处不一致），顶点 float32 逐点哈希相等、bbox 偏差 2.7e-5 mm、壳数与 manifest 1/65/119/21/332 全部相等 → `210674/210674 面`
+  - 口径 `bpy obj_import(use_split_objects=False, forward=Y, up=Z) → polygon.vertices 逐面比对 + float32 顶点哈希 + bmesh remove_doubles(0.1mm) 连通分量`；件 `蕾娜/芳乃/百可花/丛雨寝間着/战舰独角兽`
+  - 复跑：`python3 _rigcheck/run.py partblender <x.obj> --manifest <m.json> --sample 100 --seed 20261214 --out <r.json>`
+  - 反证条件：若任一资产在 Blender 里出现 1 个面序不一致、或面数/顶点数不等、或壳数与 manifest 不等，本条失效，P0-b 门不通过
+- **C-1214-11** 浏览器审查页可用于分区判读：点选面号与 Blender ray_cast 命中 polygon index 24/24 一致（含 6 个空点两边都报无面）；同参数六视图轮廓 IoU 0.9775–0.9837、bbox 偏差 ≤1px、分区一致率 99.49%–99.98% → `24/24 + IoU≥0.9775 + 分区≥99.49% 点/视图`
+  - 口径 `同一 SC=min(W,H)/DIM*0.86、ortho=W/SC、900x840；Canvas 画家算法 vs Workbench FLAT 真 z-buffer；像素按调色板归类比 region`；件 `百可花/和服 + 蕾娜/当地服饰`
+  - 复跑：`python3 _rigcheck/part/part_viewer.py <obj> --reconciled <r.json> --html <x.html>；渲染 python3 _rigcheck/run.py partblender <obj> --reconciled <r.json> --render <dir>`
+  - 反证条件：若页内点选面号与 ray_cast 出现任一不一致（空点只算一边报面也判不一致），或任视图分区一致率低于 99%，本条失效
+- **C-1214-12** 蕾娜的 region_0001/region_0002 是把整件衣服按 z=0 对切（各 29,927 面，边界穿头顶与脚踝，region_0002 有 336 面越界到 z>0）；已按 REJECTED/INVALID_GEOMETRIC_SPLIT 正式否决并生成 v2，v1 与两条 region 的原始面集全部留档，59,854 面退回 unknown → `29927/29927 + 336越界 + v2全unknown 面`
+  - 口径 `逐面统计 z 分布（region_0001 z<0 面 0 个；region_0002 z>0 面 336 个）+ 六视图目视 + apply_decision 生成 version=2、history 保留原面集与理由、supersedes 记 v1 sha`；件 `蕾娜/当地服饰`
+  - 复跑：`python3 _rigcheck/run.py partadjudicate _rigcheck/reports/part/reconciled/蕾娜_当地服饰.json --decision _rigcheck/reports/part/decisions/蕾娜_当地服饰_reject1.json --manifest <m.json> --out _rigcheck/reports/part/reconciled/蕾娜_当地服饰_v2.json --history-dir _rigcheck/reports/part/reconciled/_history`
+  - 反证条件：若旧 reconciled 被就地改写（v1 不存）、或 history 里没有原面集、或 v2 里仍残留 front_panel/back_panel 命名，本条失效
+- **C-1214-13** G4 硬门禁可从原始面反查：任何非 confirmed region、unknown 语义、面集不全相等、资产 SHA 不符、角色越界、面重复的绑定计划一律 BLOCKED；蕾娜 v2 上实测「旧对切去绑」判 UNKNOWN_REGION，「整件 unknown 绑 cloth_sim」判 NOT_CONFIRMED+UNKNOWN_BOUND，且覆盖统计把 unknown 面单列（59,854）不伪装成已处理 → `15/15 用例 + 2/2 真实错法被拦 项`
+  - 口径 `validate_binding_plan 八类判据逐条反例（B-01…B-09）+ coverage 四类面数（bound/none/unconfirmed/unknown）+ run.py partbinding 真实调用`；件 `蕾娜/当地服饰 v2`
+  - 复跑：`python3 _rigcheck/run.py partbinding <plan.json> --reconciled _rigcheck/reports/part/reconciled/蕾娜_当地服饰_v2.json --manifest <m.json>`
+  - 反证条件：若任一非 confirmed region 的计划被判 PASS，或面集只覆盖 region 一部分仍 PASS，或 coverage 把 unknown 面计入已处理，本条失效
+- **C-1214-14** 蕾娜「当地服饰」OBJ 实为全身角色网格：折角候选 40° 切出 3 块（30,722 / 19,387 / 7,111 面，占 51.33/32.39/11.88%），60° 起并成 1 块（99.56%）；UV 为 1,437 个 UV 岛（最大 2.27%），因此没有任何几何或贴图证据能给出「前片/后片」，z=0 之外的任何坐标切同样无据 → `3块@40° / 1块@60° / UV 1437岛 块`
+  - 口径 `折角缝=单邻面或法线夹角>crease；40/50/60/70/80° 五档扫描 + UV 岛并查集 + Blender 六视图同参数渲染(missing_faces 0)`；件 `蕾娜/当地服饰`
+  - 复跑：`python3 _rigcheck/run.py partseg "<蕾娜.obj>" --crease 40 --min-faces 500 --manifest <m.json> --out <c.json>`
+  - 反证条件：若存在某种纯几何/纯贴图判据能在蕾娜单壳内稳定切出前片与后片（且不是坐标平面），或六视图显示网格不含头/发/腿等身体部位，本条失效
+- **C-1214-15** 五套金标是全身角色网格而非纯服装：芳乃 region_0001（body_ring，18,081 面）z 跨度 11.2→984.4 mm（全网格高 ~1,060 mm），百可花 region_0001（body_ring，11,564 面）z 跨度 395.0→967.8 mm；词典 15 类全为服装件，无异于「身体/头发/皮肤/鞋」类别 → `芳乃 973.2mm / 百可花 572.8mm mm`
+  - 口径 `按 reconciled 面集回原始 OBJ 顶点取 z 极值（mm），与全网格 z 范围对照；配套六视图目视（腿/鞋/手指/头发可辨）`；件 `芳乃/私服 + 百可花/和服`
+  - 复跑：`python3 - <<'PY' 取 region_0001 面集 z 极值 PY`
+  - 反证条件：若 region_0001 的 z 跨度读错（例如按 1-based 取错顶点），或六视图显示这些面只覆盖腰环而不含腿/袖，本条失效
+- **C-1214-16** 语义词典 v2 把 region 拆成 layer/semantic/binding_role 三轴：layer ∈ {body,hair,garment,footwear,accessory,unknown}，各层限定合法语义；v1 文件缺 layer 一律迁成 unknown 且不按语义反推 garment；LAYER_SEMANTIC_COMPATIBILITY 拦下 garment+skin_surface、body+front_panel、unknown 层 confirmed、layer 多值、缺 layer 五种情况 → `5 类反例全拦 + 12 项测试 项`
+  - 口径 `configs/part_ontology.json v2 + part_region.migrate_layers + check_reconciled 与 review_problems 两处同源判据；测试 L-01…L-08`；件 `五套金标 reconciled`
+  - 复跑：`python3 _rigcheck/run.py partadjudicate <rec> --decision _migrate_schema_v2.json --manifest <m> --out <v+1> --history-dir _rigcheck/reports/part/reconciled/_history`
+  - 反证条件：若某个 v1 文件迁出非 unknown 的 layer，或 garment+skin_surface / body+front_panel 的组合能通过 confirmed 检查，本条失效
+- **C-1214-17** 芳乃 region_0001（18,081 面 body_ring，z 11.2→984.4 mm）与百可花 region_0001（11,564 面，z 395.0→967.8 mm）以 NEEDS_SPLIT + CROSS_LAYER_REGION 挂起：旧 region 与面集整条留在版本链，未经拆分不得 confirmed → `2/2 NEEDS_SPLIT · confirmed 0 region`
+  - 口径 `迁移到 layer=unknown 后按 needs_split 裁决（原因码闭表），G3 复检 PASS；版本 v2→v3 且旧版进 _history/`；件 `芳乃/私服 + 百可花/和服`
+  - 复跑：`python3 _rigcheck/run.py partadjudicate <v2> --decision <split.json> --manifest <m> --out <v3> --history-dir _history`
+  - 反证条件：若两条 region 在没有拆分的情况下被确认，或旧版本被就地改写（_history 里缺失），本条失效
 
