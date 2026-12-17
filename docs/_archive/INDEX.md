@@ -153,7 +153,6 @@
 | [`2026-12-07-uv_strategy_and_face_atlas_decisions.md`](../2026-12-07-uv_strategy_and_face_atlas_decisions.md) | UV 检查拆轨并撤下「块数」主判词；焊后 pack 利弊互见，四边面重展 Tripo/xatlas 各有胜场，眼区最终走固定几何 + 重分配重烘。 | 证据 | 192、727、730、1077–1078、1123、1125 共 7 篇；原件已入 `_archive/` 保号。 | 12-01～12-07 陆续落地；W2 采用 round4 硬焊 + brute（cover 64.0%、p99 1.34）；W0/W0b 各耗 10 积分后封口；B1 v4-A 保留为 B 方案，生产用 v3-tex-1.6x。 |
 | [`2026-12-07-visual_proof_and_view_selfcheck.md`](../2026-12-07-visual_proof_and_view_selfcheck.md) | 截图链统一单帧 1024²、剥掉 `shot_diff` 三处假读数并加基线闸，新增 `view_selfcheck` 六条跨视角自洽判据并修正 `viewcompare` 相机 180° 反向。 | 证据 | 1100–1105、1107、1121–1122 共 9 篇 + 2026-12-09 deliver_shots_auto；原件已入 `_archive/` 保号。 | 2026-12-07 落地（`test_shot_diff` 43、`test_shot_track` 24、`test_shot_base` 19、`test_view_selfcheck` 27 等）；`shot_base` 当时未接 `run.py shots`；`view_selfcheck` 语义层（VLM）未做。 |
 | [`2026-12-08-bind_contract_gate.md`](../2026-12-08-bind_contract_gate.md) | 从死组 `head` 迁权（1,551 顶点→`DEF-spine.006`）与 head_tip 止损，到用「顶点位移」一量顶五做绑定契约闸；修掉三处假通过、补语义白名单，再把 `bind_contract` 的第二内核并回 `riglib`（行为逐字一致），规则/打印/落盘/判词各收一处。 | 证据 | 1170–1182 共 13 篇（12-08 绑定契约与闸门统一）；原件已入 `_archive/` 保号。 | 2026-12-08 落地；合卷 2026-12-17；语义层明确降级为资产级定制。 |
-| [`2026-12-08-docs_convergence_plan.md`](../2026-12-08-docs_convergence_plan.md) | 452 篇不是重复太多（一句话相似度 >0.75 的成对为 0），是**入口太多、分层太浅**：现役 227 篇里真正的现行口径被当日日志淹没。收敛做法是「教程层 → 主题 hub → 证据层」，不删文、不改证词。 | 证据 | 本机实测（本仓 2026-12-08 现状 + docs_lint / docs_meta / 引用计数脚本） | 2026-12-08 建；B1–B3 完成，B2 六条线 hub 全齐（B4 归维护窗口，见 §5） |
 | [`2026-12-08-external_mesh_qa_checkers.md`](../2026-12-08-external_mesh_qa_checkers.md) | 行业工具的判别力同样卡在"代理统计"的精度天花板上，真正的差距在落地形态——范围声明、CI/DCC 必经路径、warning 必须处置的闭环；本文把这些自陈边界与读数摘出来，作为 s3gate 改造的外部参照。 | 证据 | 2026-12-08 本机联网检索（npm / PyPI / arXiv / 官方文档 / 社区帖），链接逐条落表；名字对不上的三条单列 §五 | 2026-12-08 建；只做对照与算法索引，不改任何判据；未进 `_archive/INDEX.md`，索引待 `table --write` |
 | [`2026-12-08-hair_npr_extract_cli.md`](../2026-12-08-hair_npr_extract_cli.md) | A′ 独立图集落地后的 14 篇——贴图语义纠偏（仅 9.9% 皮肤错配 + 花环 11.9% 属设计）、NPR/程序化底图、CPU 遮瑕、几何提取（停用 UV 块口径）、9,558 面图集与 45,367 面账平、head 顶点组 reroot 后 45° 转头通过，并固化成 `hair/hair_cut.py`。 | 证据 | 1147–1156、1160–1163 共 14 篇（12-08 hair 落地）；原件已入 `_archive/` 保号。 | 2026-12-08 落地；合卷 2026-12-17；W0 语义判据见 `2026-12-07-hair_w0_semantics.md`。 |
 | [`2026-12-08-hair_uv_s3gate_clay.md`](../2026-12-08-hair_uv_s3gate_clay.md) | 长发按几何连通分量切 `Hair_Long`（7,484 面拓扑守恒）并算清 4K UV 装不下；`s3gate` 改同产线分位输出并冻进 checks、另起 `defect_inv.py` 双轴绝对判词（10 件 GLB 全 FAIL）；… | 证据 | 1183–1195 共 13 篇（12-08 长发/UV/s3gate/白模）；原件已入 `_archive/` 保号。 | 2026-12-08 落地；合卷 2026-12-17；s3gate 无标签未重估阈值、defect_inv 未接 deliver、mm 单位未解。 |
@@ -181,9 +180,10 @@
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
 | [`2026-12-17-uv-merge-playbook.md`](../2026-12-17-uv-merge-playbook.md) | UV 合并只改 UV、不改几何；先证明口径与收益，再证明UV 岛数下降；每次合并独立接受/拒绝/回退。 | 证据 | 莲-休闲裙 v3 e4 atlas3→v15-B/D/E pairs（1290→295 UV 岛）与后续多边候选/局部裁剪实验。 | 经验记录；不改 `asset.json`、`known_limits` 或正式阈值。 |
-| **合计** | 168 篇 | 现役 29 · 证据 139 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=168 -->
+| **合计** | 167 篇 | 现役 29 · 证据 138 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=167 -->
 <!-- /auto -->
+
 
 
 
