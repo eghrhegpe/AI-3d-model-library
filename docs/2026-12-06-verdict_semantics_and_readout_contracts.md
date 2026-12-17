@@ -1,6 +1,6 @@
 # 判词口径、Δ 表语义与读数新鲜度合卷（1027、1046–1048、1064–1066、1090–1091、1093，2026-12-06）
 
-> 一句话：把「判词/读数」里所有会把不确定说成通过、把差异说成退化的口径统一：形变摘要单源（`defect_summary`）修老读数崩溃与三种措辞；首屏 `_verdict` 补 `STAGE_UNKNOWN`（指针缺失不许冒充已交付）；151/151 Δ 对照全是变体 → 逐对判 `rev/variant`、变体只列差异；判据方向由受控扰动标定并修 `sheet_comps` 厚度口径；Δ 带 `metric_rev`、读数新鲜度拆 `rev_retyped`、换义表由指标表 `since` 派生。
+> 一句话：统一判词/读数口径——形变摘要单源、首屏补 `STAGE_UNKNOWN`、Δ 逐对判 `rev/variant`、判据方向受控标定、Δ 带 `metric_rev`。
 > 服役：证据
 > 来源：1027、1046–1048、1064–1066、1090–1091、1093 共 10 篇；原件已入 `_archive/` 保号。
 > 状态：2026-12-06 落地；`test_verdict` 12、`test_verdict_audit` 9、`test_diff_metric_rev` 9、`test_diff_mode` 16、`test_freshness_states` 18、`test_criterion_probe` 13、`test_part_table` 7、`defect_summary.test.mjs` 18 等；回归 335 项全过。

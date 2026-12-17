@@ -1,6 +1,6 @@
 # 视觉证据链与视图自洽闸合卷（1100–1107、1121–1122，2026-12-07）
 
-> 一句话：从「截图能不能证明数据」出发，把截图链统一到单帧 1024²、把 `shot_diff` 里三处假读数（空前景 iou=1、退化帧、终端 OK）剥成 `None/NO_SUBJECT/可比` 并补连通块级细缝候选、按社区工具实测补质心疑漂（≥0.5px）、落地 `shot_base accept/check` 基线闸（细缝/疑漂/换帧/无主体/血缘变/新帧未入册一律 rc=1）；新增 `view_selfcheck` 六条跨视角自洽判据并默认开，多资产试跑后 C4 改「断体+碎屑」、`auto_views` 歧义不猜；`viewcompare` 补 `--ref-auto` 并修相机 180° 反向。
+> 一句话：截图链统一单帧 1024²、剥掉 `shot_diff` 三处假读数并加基线闸，新增 `view_selfcheck` 六条跨视角自洽判据并修正 `viewcompare` 相机 180° 反向。
 > 服役：证据
 > 来源：1100–1105、1107、1121–1122 共 9 篇；原件已入 `_archive/` 保号。
 > 状态：2026-12-07 落地（`test_shot_diff` 43、`test_shot_track` 24、`test_shot_base` 19、`test_view_selfcheck` 27 等）；`shot_base` 当时未接 `run.py shots`；`view_selfcheck` 语义层（VLM）未做。

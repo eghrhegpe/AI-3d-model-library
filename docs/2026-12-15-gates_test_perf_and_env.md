@@ -1,6 +1,6 @@
 # 测试/提交门禁、性能与运行环境真相合卷（919、1044、1094、1196、1203、1205，2026-12-06～12-15）
 
-> 一句话：CI 从只跑 1 个测试文件改为 `unittest discover` 全量 673 条；`testrun`/`smoke_start` 两条闸互补（三态分流 + 每文件独立子进程 + `--staged`，修 8 个文件 117 条断言被 `PASS_INLINE` 假绿）；`table --write` 213→107.7s（`--only` 单块 18.5s）、pre-commit 41–49→12.8s（判据一处未改）；「本机没 Blender」是 `which` 错判，真路径 `~/dev/_tools/blender-5.2.5-linux-x64/blender` 并在 `status` 打 `BLENDER` 行；无骨架 GLB 的 shots 假失败两 bug 修掉（`NoArmature`/`measure_dir` 反推 stem）。
+> 一句话：CI 改全量 673 条并补双闸防假绿，`table --write` 213→107.7s、pre-commit 41–49→12.8s，修 Blender 路径错判与无骨架 GLB 假失败。
 > 服役：证据
 > 来源：919、1044、1094、1196、1203、1205 共 6 篇；原件已入 `_archive/` 保号。
 > 状态：各篇落地时间见下表；pre-commit 剩余三项要动判据的提速选项未获批；`shared_check` 只覆盖绑定核心 20 项。
