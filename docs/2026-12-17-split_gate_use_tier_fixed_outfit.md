@@ -1,7 +1,10 @@
-> 一句话：**拆件形态闸按用途分档**——`use_tier=fixed_outfit`（固定服装档）下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变
+> 主张：**拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。
+> 类型：判据
+> 前提：`use_tier` 两档（`full_swap`/`fixed_outfit`）；固定服装档下 G1/G2/G3/G4/G6 不作为形态阻断。
+> 证据：用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。
+> 边界：G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变。
 > 服役：现役
-> 来源：用户 2026-12-17 拍板；莲 v24 `deliver` 实测在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控
-> 状态：2026-12-17 落地（`split_gate` rev3→rev4）
+> 状态：2026-12-17 落地（`split_gate` rev3→rev4）。
 
 # 拆件闸用途分档：`use_tier=fixed_outfit`
 
