@@ -69,5 +69,16 @@
 - 消费侧：`part/part_map.py select <glb> <partmap.json> [--role a,b] [--part 7,4] [--json out]` 按角色/原始 ID 输出每个 primitive 的选中顶点/三角计数与半开区间 runs（不改 GLB）。莲 v24 实测：`--role cloth_skirt,shoe` → parts `[7,8,9,23,24]`，16,025 顶点 / 19,746 三角；`--role hair` → parts `[0,17,18,19,20,22,27]`，14,414 顶点 / 12,146 三角（GLB 顶点因 UV/法线缝拆分略多于 blend：如 part7 12,443→12,491）。
 - 交付硬门禁：`manifest.py` 重建顶层台账时若 `files.part_map` 已声明，现验 `part_map.check(args.glb, map)`；失败（`GLB_SHA_MISMATCH`/ID 集不等/角色非法等）直接 rc=2、不覆盖旧 `asset.json`；PASS 结果写 `checks.part_map`。负控见 `tests/test_manifest_preserve_fields.py::test_stale_part_map_blocks_manifest_write`。
 - 顺带修 `part/part_audit.py` 单材质网格读取 `material_index` 的 KeyError（改走 `me.polygons.foreach_get("material_index", mi)`；莲 v24 实测 `part_groups=103`、`mat_groups=1` 正常产出）。
-- 状态面新鲜度（2026-12-17 续）：`status_scan` 增 `PART_MAP_MISSING`（`files.part_map` 指针悬空）/ `PART_MAP_STALE`（映射校验不 PASS，msg 带具体 code 如 `GLB_SHA_MISMATCH`）黄旗；判据版本入 `RULE_SOURCES["part_map"] = ("part_map.py", "PART_MAP_REV")`（`PART_MAP_REV = 1` 同时供 `manifest.py` 写 `checks.part_map.tool_rev`，不得再硬编码），旧 `tool_rev` 会被既有 `RULE_REV_OLD` 抓到。负控 `tests/test_part_map_status.py` 4 例（新鲜不报 / sha 漂移 / 缺映射文件 / tool_rev 漂移）；莲现状跑 `run.py status` 无此两类旗。
+- 状态面新鲜度（2026-12-17 续）：`status_scan` 增 `PART_MAP_MISSING`（`files.part_map` 指针悬空）/ `PART_MAP_STALE`（映射校验不 PASS，msg 带具体 code 如 `GLB_SHA_MISMATCH`）黄旗；判据版本入 `RULE_SOURCES["part_map"] = ("part/part_map.py", "PART_MAP_REV")`（`PART_MAP_REV = 1` 同时供 `manifest.py` 写 `checks.part_map.tool_rev`，不得再硬编码），旧 `tool_rev` 会被既有 `RULE_REV_OLD` 抓到。负控 `tests/test_part_map_status.py` 4 例（新鲜不报 / sha 漂移 / 缺映射文件 / tool_rev 漂移）；莲现状跑 `run.py status` 无此两类旗。
+## 五、Blender 落点：不拆件把选择写成顶点组（2026-12-17 续）
+
+Q: `select` 只给区间/计数，怎么真的在 Blender 里“选中这些部件继续处理”？新增 `_rigcheck/part/part_select_apply.py`（Blender 无头脚本，读源 `.blend` 的 `part` POINT 属性，不依赖 GLB 顶点序/拆点）：
+
+`blender -b --factory-startup -P _rigcheck/part/part_select_apply.py -- <源.blend> <源.partmap.json> --role cloth_skirt,shoe [--part 7,24] [--out 输出.blend] [--json 报告.json]`
+
+- 选择解析与 `part/part_map.py select` 共用 `resolve_selection()`（纯映射表逻辑，无 bpy）；未知角色（`ROLE_UNKNOWN`）/未声明请求 ID（`PART_REQUEST_UNKNOWN`）/空选择（`SELECT_EMPTY`）直接 rc=1，不静默写空组。
+- 在源网格上按顶点 `part` ID 写顶点组：`PSEL_ALL` = 选中并集；按请求角色另建 `PSEL_<role>`（同前缀旧组先清，可重复执行）；不改 bone 权重组（莲 v24 原有 129 组保留，共 132）。
+- 校验源 blend 的 part ID 集 == partmap `declared_ids`（全量网格；`BLEND_PART_IDS_MISMATCH` 硬失败，防 blend 与映射表漂移）；`--out` 不能等于源 blend，默认另存 `<源>.partsel.blend`，源 sha 与 partmap 绑定不变。
+- 莲 v24 实测：`--role cloth_skirt,shoe` → 15,894 顶点 / 11,009 面（源 blend 77,462 顶点；`PSEL_cloth_skirt`=12,443 顶点/part7，`PSEL_shoe`=3,451 顶点/parts 8,9,23,24，`PSEL_ALL`=15,894），源 blend sha `c4aabfda…` 前后不变；GLB `select` 同选择 16,025 顶点，差 131 是 glTF 导出沿 UV/法线缝拆点所致——所以该出口读源 blend 而不是拿 GLB 区间去套索引。负控：`--role hat` rc=1 `ROLE_UNKNOWN`。
+- 边界：顶点组是“选中 handle”，解决后续按部件加权重/材质/形态键/遮罩时选得准；不自动拆件，不解决 73 个未映射小件（仍用 `--part` 原 ID），也不替代换装/独立发件/指骨/真眼件改造。写入的是 `part` 属性，若资产只有 GLB 无源 blend 则该出口不可用（用 `select` 的 runs 消费）。
 - 边界：仍只选“现有顶点大区”；73 个未映射小件（多为发饰碎片/面部细节/裙饰）未赋角色，用原 ID 选择；换装/独立发件/指骨/真正眼件仍要几何或权重改造。
