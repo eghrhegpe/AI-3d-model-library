@@ -4,7 +4,7 @@
 
 > 类型：实测
 > 前提：774–791、764–771 原篇与四件 Rigify 件实测（Blender；`.work/animfix/*_walkik.blend`）；原件在 `_archive/` 保号。
-> 证据：18 件绑定诊断总览与 7 件步态总览；`tests/test_anim_playback.py` 27、`test_anim_limits.py` 10+4、`test_anim_walkgen.py` 相位 5+约束 3+守卫 8。
+> 证据：18 件绑定诊断总览与 7 件步态总览；`tests/test_anim_playback.py` 27、`tests/test_anim_limits.py` 10+4、`tests/test_anim_walkgen.py` 相位 5+约束 3+守卫 8。
 > 边界：不借件修补已到本件上限（前臂/躯干无几何可捞）；`walk_cycle_v2` 仍为 `.work/` 验证件，未替换交付动作、无 root motion；只覆盖四件 Rigify 件。
 > 服役：证据
 > 状态：2026-12-05 落地；2026-12-17 两卷合一，原件入 `_archive/` 保号。
