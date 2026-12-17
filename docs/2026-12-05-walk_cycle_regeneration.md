@@ -21,7 +21,7 @@
 | 手臂（770） | 逐轴 +10° 测轴：上臂 X 摆动、肘屈 = `forearm_fk.X`；rest 肘已 63° 不能拉直，叠 8° 基础 + 6° 随摆 | 四件肘 8..14°，GLB 里 `DEF-forearm.L` 74.1°→77.1° |
 | 连拍纠偏（771） | 正交侧面每 2 帧渲 31 帧拼连拍；bind 肘角四件差 60°（63.1/34.6/7.2/1.7），判据改**绝对角** (0,158)；莲 T-pose 手高 762=肩高 758，加 `--arms-down auto` 二分降手；轴探测 `probe_axis(kind)`；加 `--lean 3`/`--chest-twist 5` | 四件行程 291.7/291.7、CV 0.0–1.3、绝对肘 25..31、膝 3..56、判定全 OK |
 
-复现：`run.py playback --blend ... --clip idle,walk_cycle [--fix --write ...]`；`run.py limits --blend ... [--clip walk_cycle --strict]`；`run.py walkgen --blend ... --write ... --stride 300 --lift 60 --elbow 25 --arms-down auto --lean 3 --chest-twist 5`。测试 `test_anim_playback.py`（27）、`test_anim_limits.py`（10+4）、`test_anim_walkgen.py`（相位 5+约束 3+守卫 8）。
+复现：`run.py playback --blend ... --clip idle,walk_cycle [--fix --write ...]`；`run.py limits --blend ... [--clip walk_cycle --strict]`；`run.py walkgen --blend ... --write ... --stride 300 --lift 60 --elbow 25 --arms-down auto --lean 3 --chest-twist 5`。测试 `tests/test_anim_playback.py`（27）、`tests/test_anim_limits.py`（10+4）、`tests/test_anim_walkgen.py`（相位 5+约束 3+守卫 8）。
 
 ## 三、未解决与边界
 
