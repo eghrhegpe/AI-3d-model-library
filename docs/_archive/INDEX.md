@@ -282,7 +282,7 @@
 | [`2026-12-17-bindchain-layer-contract.md`](../2026-12-17-bindchain-layer-contract.md) | 把共享绑定拆成可独立复测的候选骨、初始权重、静态契约与动态验收。 | 证据 | 茉子私服 2 v3、鞍马小春 obj-8K 拆件、莲 v24 单壳；Blender 5.2.5 LTS。 | 工具本地提交 `aad2e73`；漏绑与肩袖最坏边直接机制已定位；三件仍未通过原有整体验收。 |
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit`（固定服装档）下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控 | 2026-12-17 落地（`split_gate` rev3→rev4） |
-| [`2026-12-17-uv-merge-playbook.md`](../2026-12-17-uv-merge-playbook.md) | UV 合并避坑清单：契约缝与真实 UV 跳变双口径并列、绝对长度/密度/比例同报、岛数不是唯一目标、分桶加冗余编码可视化小岛、重叠检测器口径与实验区边界。 | 证据 | 莲-休闲裙 v3 e4 atlas3→v15-E pairs（1290→295 岛）与 v15-C/负收益样本；`_rigcheck/uv/uv_seam_metrics.py`、`uv_island_size.py` 与契约测试 | 经验记录；不改 `asset.json`/`known_limits`/正式阈值；合并算法仍留实验区 |
-| **合计** | 270 篇 | 现役 30 · 证据 240 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| [`2026-12-17-uv-merge-playbook.md`](../2026-12-17-uv-merge-playbook.md) | UV 合并只改 UV、不改几何；先证明口径与收益，再证明UV 岛数下降；每次合并独立接受/拒绝/回退。 | 证据 | 莲-休闲裙 v3 e4 atlas3→v15-B/D/E pairs（1290→295 UV 岛）与后续多边候选/局部裁剪实验。 | 经验记录；不改 `asset.json`、`known_limits` 或正式阈值。 |
+| **合计** | 271 篇 | 现役 30 · 证据 241 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=271 -->
 <!-- /auto -->
