@@ -120,8 +120,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 **测量与参照**
 
-- **没骨架时抓网格立骨** — 232 个源件 0 失败，但五个坑会让人以为通了 → [1200](docs/1200-未绑定网格抓取与基线骨架.md)
-- **PMX 能不能当参照骨架** — 能当躯干+腿的模板，手臂不行；同一批还得挑件（两副参照差一倍） → [1201](docs/1201-PMX参照骨架契合度.md)、[1085](docs/1085-pmx_baseline_band_2026-12-08.md)
+- **没骨架时抓网格立骨 + PMX 参照骨架** — `rig_stub` 五个坑（飞点/轴序/开壳热权/裙摆/转轴）；PMX 只可当躯干+腿模板、同角色同姿月鸢 0.72%H 最稳 → [1200–1202 合卷](docs/2026-12-10-reference_skeleton_and_pmx.md)、[1085](docs/1085-pmx_baseline_band_2026-12-08.md)
 - **腿比例对账** — 七款 MMD 成品同尺对照，koharu 腿根错位是大腿段短 50mm，不是整条腿短 → [019](docs/019-leg_proportions_mmd_2026-12-12.md)
 - **读数干扰项** — 16 条骗到过我们的坑（读错对象 / 读到旧状态），逐条对齐自动防护 → [843](docs/843-measurement_confounders_2026-12-09.md)
 
