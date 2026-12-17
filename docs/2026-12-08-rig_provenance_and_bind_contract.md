@@ -1,7 +1,5 @@
 # 出图口径、骨架来源与绑定契约闸合卷（2026-12-08）
-
 > 主张：出图两层单源已够、34 处渲染只 5 处该接守门；脖子没了是 HeadShell 遮挡，真问题是 1,551 顶点挂死组 `head`，随后迁权修复并以顶点位移设绑定契约闸。
-
 > 类型：实测
 > 前提：1164–1182 原篇与 a3 头发/绑定重跑；原件均在 `_archive/` 保号。
 > 证据：两节 6 件 + 13 件总览表；`used_deform 71 / covered 71`；`rig_audit` 回到 `OK`。
@@ -10,7 +8,6 @@
 > 状态：2026-12-08 落地；2026-12-17 两卷合一，原件入 `_archive/` 保号。
 
 ## 一、出图口径纠偏与骨架来源审计（1164–1169）
-
 | 编号 | 主题 | 关键结论 / 结果 |
 |---|---|---|
 | 1164 | 视觉工具盘点 | `_rigcheck` 渲染/视图类 65 个工具按四层（基础设施/出图/对比审计/布局规范）盘点：丰富过头、缺统一看门狗 |
@@ -35,7 +32,6 @@
 - [1169-rig_provenance_audit_2026-12-08.md](_archive/1169-rig_provenance_audit_2026-12-08.md)
 
 ## 二、绑定契约闸、死组修复与 riglib 统一（1170–1182）
-
 | 编号 | 主题 | 关键结论 / 结果 |
 |---|---|---|
 | 1170 | hair 死组修复 a3 | `Body_hair` 补回丢失 Armature modifier；1,551 死组顶点迁 `DEF-spine.006`，长发按 z 分三段（`DEF-spine.006`/`hair_01`/`hair_02`），袖口 420 顶点原权不动；`rig_audit` 回到 `OK` |
@@ -80,6 +76,5 @@
 - [1182-rules_wired_threshold_2026-12-08.md](_archive/1182-rules_wired_threshold_2026-12-08.md)
 
 ## 三、原件索引（`_archive/`，保号留档）
-
 - [`2026-12-08-shot_pipeline_and_rig_provenance.md`](_archive/2026-12-08-shot_pipeline_and_rig_provenance.md)
 - [`2026-12-08-bind_contract_gate.md`](_archive/2026-12-08-bind_contract_gate.md)
