@@ -42,12 +42,6 @@
 | [`116-tripo_mesh_redo_line_2026-11-29.md`](../116-tripo_mesh_redo_line_2026-11-29.md) | Tripo 网格重做线定调 + 芦花全链试点，当晚五件千恋资产全量入库 | 证据 | 本机实跑（Blender 5.2.3 全链 + deliver） | 11-29 |
 | [`117-lian_tripo_rig_retarget_2026-11-29.md`](../117-lian_tripo_rig_retarget_2026-11-29.md) | 莲 Tripo 三角面件全链实录：103 碎件剥骨重绑 + 三动作重定向一次跑通 | 证据 | 本机实跑（无头全链） | 11-29 |
 | [`119-route_generation_part_policy_2026-11-29.md`](../119-route_generation_part_policy_2026-11-29.md) | 生成件处理口径定调（路线总纲）** + §五多变体登记规范；§一按现行口径写 S4a 网页 Smart UV（Save → 导出 UV-only 件，skill `s4a-smart-uv`） | 证据 | 汇总既有实跑（113–118/200/601/603） | 11-29 建，12-04 订正 |
-| [`123-deform_attribution_prior_art_2026-11-29.md`](../123-deform_attribution_prior_art_2026-11-29.md) | 形变归因方法的先例普查（是否重复造轮子） | 证据 | 网络检索（arXiv/ACM/教材/插件发布页） | 11-29 |
-| [`125-facing_axis_2026-11-29.md`](../125-facing_axis_2026-11-29.md) | 朝向判据与 front 视图修正（`facing.py` + shots 自动定 front/back/side）+ 八件镜像取证 + R35 复审（本主题墙 8 处「左右互搏」的查清与收口） | 证据 | 本机实跑（Blender 5.2 无头 ×15；R35 复审 8 件指针件 `facing.py` 复跑 + 3 子代理分片） | 11-29 / 12-02 R35 复审收口 |
-| [`127-ref_overlay_2026-11-29.md`](../127-ref_overlay_2026-11-29.md) | 设定图叠模型正视图（辅助尺子非闸门）：IoU+分带+手性读数 + 抠像/渲染六坑 + 拒出数守卫 | 证据 | 本机实跑（七件） | 11-29 |
-| [`129-rig_mesh_frame_check_2026-11-29.md`](../129-rig_mesh_frame_check_2026-11-29.md) | 骨架与网格「相对帧」体检（骨架能自洽地胡说），工具 `asset_rig_frame.py` | 证据 | 本机实跑（无头 ×5） | 11-29 |
-| [`132-rig_weight_gate_2026-11-29.md`](../132-rig_weight_gate_2026-11-29.md) | 主骨承载进闸门（`glb_gate` 硬判）+ 四次自我打脸实录 | 证据 | 本机实跑（无头 + 纯 Python） | 11-29 |
-| [`133-dead_anim_gate_2026-11-29.md`](../133-dead_anim_gate_2026-11-29.md) | 4 件交付资产的 retarget 动画是死的（欧拉骨吃四元数键）→ `ANIM_CONSTANT` 闸门 | 证据 | 本机实跑（无头） | 11-29 |
 | [`138-asset_storage_v2_2026-11-29.md`](../138-asset_storage_v2_2026-11-29.md) | 资产素材存储 v2：服装层 + 参考图槽位 + refs 登记三层（丛雨试点全槽命中） | 证据 | 本机实跑（丛雨试点 + 回归网 13/13） | 11-29 |
 | [`148-generation_source_naming_2026-11-30.md`](../148-generation_source_naming_2026-11-30.md) | 存储 v3 生成源命名**：`生成源（端-版本）/选项/变体` 三层 + 两条归类规则（同拓扑=一份、出处定生成源vs绑定成品）+ 12 件迁移映射 | 证据 | 本机实跑（12 件搬迁 layout 12/12 PASS） | 11-30 |
 | [`149-agents_slim_2026-11-30.md`](../149-agents_slim_2026-11-30.md) | AGENTS.md 瘦身下沉件**：闸门/尺子分类总表（10 项 pass/fail 归属）+ 根文件移出的长证据归档（出库三坑/生成块/overlay 三坑/serve 细节） | 现役 | 对话内锐评落地（未重跑复核，档案性） | 11-30 建 · 12-02 §生成块追加工具计数口径两条 |
@@ -65,7 +59,6 @@
 | [`707-part_flag_spec_single_source_2026-12-01.md`](../707-part_flag_spec_single_source_2026-12-01.md) | 白模判据分色 ↔ 处置列同源**：旧两套算法（首 token vs 处置优先级）在存量 2,381 件里分叉 363 件（15.2%）；… | 证据 | 本机实测（存量普查 + 10 例一致性 + 镜像闸反向红/绿 + headless 截图） | 12-01 建 |
 | [`708-tpose_refimg_success_2026-12-01.md`](../708-tpose_refimg_success_2026-12-01.md) | T-pose 参考图炼图配方（芳乃私服）：A-pose/flat colors 是打回配方；侧视偏 3/4 用 strict 90-degree + one eye 修好，宽袖需显式写 sleeve/torso 分离 | 证据 | 本机实跑（ImageGen 4 张 + 像素水印核查 + 联网对照） | 12-01 建 |
 | [`710-refimg_sop_strategy_2026-12-01.md`](../710-refimg_sop_strategy_2026-12-01.md) | 立绘→三视图→单图 全过程策略表**：一张表定死 S0-a~f 六步（立绘合规→**一次出三视图**（指令依从性高于逐张炼）→按全白间隙裁图+pad 1024²→**分区核读新规则**（上半身看姿势/袖分离、下半身看裙袜鞋，两段都过才可用）→水印核查→精确 merge 登记）；… | 证据 | 本机实跑（芳乃私服全流程 + 与逐张链式 6 张对照） | 12-01 建 |
-| [`712-topology_b_chi_readouts_2026-12-01.md`](../712-topology_b_chi_readouts_2026-12-01.md) | 边界环 b 与欧拉 χ 进判据：b=1 占开口件 69%；视觉抽查证实开放薄面不是缺陷，disc/annulus/tube 不进 suspect，碎裂 74→2、健康 677→809 | 证据 | 本机实测（933 件重跑 + 合成 6 案例 + 4 件渲图 + headless 截图） | 12-01 建 |
 | [`713-outfit_local_gen_src_support_2026-12-01.md`](../713-outfit_local_gen_src_support_2026-12-01.md) | 服装层内生成源支持（B 方案，多服饰模型归属）**：`status_scan` 三处（_mesh_files 进服装层只收生成源子树 / _has_mesh_dirs 归组键=最后一级生成源 / _dimensions_for 递归扫+outfit 字段+完整路径计数防同名串）+ `app.js`… | 证据 | 本机实跑（合成 fixture + 17 项回归 + dimension_check 9/9 + status.json 12 资产零读数漂移） | 12-01 建 |
 | [`715-multi_outfit_breakpoints_2026-12-01.md`](../715-multi_outfit_breakpoints_2026-12-01.md) | 多服饰断点矩阵：五条链各自的单服装假设逐条列清；本轮修 overlay --outfit、refs 登记、主指针优先、跨生成源读数加前缀，交付指针见 1001 | 证据 | 本机实跑（`test_ledger_metrics` 全套 + 合成双源夹具） | 12-01 建 |
 | [`716-refimg_outfit_crosstalk_2026-12-01.md`](../716-refimg_outfit_crosstalk_2026-12-01.md) | 参考图页串素材：主服装在顶层、refs.outfits 只登记旁套时推测图归属丢失；修隐式主服装 tab + 归属判据改为「注册过或含参考图/」，实跑 UNOWNED=[] | 证据 | 本机实跑（合成夹具 + 芳乃实件 `_refimgs`/`scan_asset`） | 12-01 建 |
@@ -151,6 +144,7 @@
 | [`1157-tiered_test_conclusion_rationale_2026-12-08.md`](../1157-tiered_test_conclusion_rationale_2026-12-08.md) | 把项目里的三级主链（L0 3D 契约 → L1 图像自洽 → L2 语义复核）和拆件/纹理/五官三类专项闸的结论口径收成一张选择表——每一级先回答“它要证明什么”，再决定用哪一档结论；正向写法是“本级保证什么、在什么条件下选它、边界交给谁”，而不是把下一级的判断提前到上一级。 | 证据 | 汇总 `1121` 的 L0–L2 顺序与 C0–C6、`1137` 的 L0 五项标定、`1018` 的拆件 G1–G6、`1126` 的硬/软判据、`1133`/`1139`/`1141`/`1146`/`w0_final` 的纹理三态、`1125` §四/§九 的 W2 与 B1 v3-tex 读数 | 2026-12-08 建；口径 + 首批 JSON 字段与影子日志落地（`verdict_map.py`），未改任何现有工具退出码与阈值 |
 | [`1199-绑定阶段共享脚本清单.md`](../1199-绑定阶段共享脚本清单.md) | 清空 `.work/` 之前的共享脚本交接单——20 项逐条给「消失后还能不能跑」的判据与体检入口 | 证据 | 本机实跑（`_rigcheck/shared_check.py` 20 项体检：18 OK / 2 WARN / 0 FAIL） | 12-10 建 |
 | [`1204-重复收敛台账_2026-12-11.md`](../1204-重复收敛台账_2026-12-11.md) | 收敛的定义不是「重复归零」，是「每一组重复都有明确裁决」——该收的收掉，不该收的写明为什么，剩下的才不会一轮一轮被重新翻出来。 | 证据 | 用户「继续 100% 重构收敛」；函数级挖到底之后，为避免换个维度反复重挖，把裁决固化 | 已落地（读数 2026-12-11，可复现） |
+| [`2026-11-29-foundation_judgements_rig_anim_topo.md`](../2026-11-29-foundation_judgements_rig_anim_topo.md) | 六条基石判据各自钉死——形变归因先例普查确认「单骨旋转+边长畸变」是成熟方法、折算只作无动作时的外推；朝向 front 渲染曾全反（Tripo 重绑线面朝 +Y），改 `facing.py` 读脚趾骨自动定 front 并全量重渲，但骨架会自洽地胡说，… | 证据 | 123、125、127、129、132–133、712 共 7 篇；原件已入 `_archive/` 保号。 | 各篇 11-29～12-01 落地；125/127/712 的读数/落地附卷已在 `_archive/` 另存。 |
 | [`2026-12-05-bind_diagnostics_repair.md`](../2026-12-05-bind_diagnostics_repair.md) | 12-05 绑定线 18 篇——misbind 改「转骨 20° 看谁真动」、GWN 缠绕数/方位覆盖判手袖、实测定位丛雨 DEF-hand 198.7mm（芦花 57.0mm）并用本件镜像/重摆把 EXPOSED 12→6；… | 证据 | 774–791 共 18 篇（12-05 绑定诊断与闸门）；原件已入 `_archive/` 保号。 | 2026-12-05 落地；合卷 2026-12-17；不借件修补已到本件上限（前臂/躯干无几何可捞）。 |
 | [`2026-12-05-walk_cycle_regeneration.md`](../2026-12-05-walk_cycle_regeneration.md) | 六件交付 `.blend` 按存盘真播——三件 `IK_FK=0` 脚摆精确 0（走路只摆臂）；`afraid/agree/angry` 是 0.0mm 定格、`idle` 只有微晃；… | 证据 | 764–771 共 7 篇（缺 767，属查看器卷）；原件已入 `_archive/` 保号。 | 2026-12-05 落地于 `.work/animfix/*_walkik.blend`；未替换 `walk_cycle`、未写 `asset.json`、未重导交付 GLB；无 root motion；只覆盖四件 Rigify 件。 |
 | [`2026-12-06-asset_chain_ledger_audit.md`](../2026-12-06-asset_chain_ledger_audit.md) | 12-06 白班 26 篇——权威源/守卫编排/退役判定/优化盘点、交付链与贴图重建（12/12 GLB 落盘）、阶段单源化与技能-执行对账；核心结论是「账与盘脱节、技能与代码有落差」。 | 证据 | 794–819 共 26 轮审计与修复；原件已入 `_archive/` 保号。 | 2026-12-06 落地；合卷 2026-12-17。配套治理篇见 `2026-12-06-context_guard_governance.md`（820–841）。 |
@@ -204,9 +198,10 @@
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit`（固定服装档）下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 逐件带绑定与 G9–G11 拓扑缺陷仍硬；默认档 `full_swap` 判据一字不变 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控 | 2026-12-17 落地（`split_gate` rev3→rev4） |
 | [`2026-12-17-uv-merge-playbook.md`](../2026-12-17-uv-merge-playbook.md) | UV 合并只改 UV、不改几何；先证明口径与收益，再证明UV 岛数下降；每次合并独立接受/拒绝/回退。 | 证据 | 莲-休闲裙 v3 e4 atlas3→v15-B/D/E pairs（1290→295 UV 岛）与后续多边候选/局部裁剪实验。 | 经验记录；不改 `asset.json`、`known_limits` 或正式阈值。 |
-| **合计** | 192 篇 | 现役 29 · 证据 163 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=192 -->
+| **合计** | 186 篇 | 现役 29 · 证据 157 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=186 -->
 <!-- /auto -->
+
 
 
 
