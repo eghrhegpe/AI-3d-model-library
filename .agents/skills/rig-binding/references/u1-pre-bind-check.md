@@ -51,7 +51,7 @@ blend 换了（切件/重绑）时取景会跟着 bbox 变，只能归「机位�
 |---|---|---|---|---|
 | 1 | `s3gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
 | 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
-| 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6 | `SPLIT_PASS` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
+| 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6（`--use-tier fixed_outfit` 时 G1–G4/G6 只记录） | `SPLIT_PASS` / `SPLIT_NA_TIER` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
 | 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0），并区分「纯色件」与「贴图丢了」 | `OK` / `MISSING` / `TEX_ABSENT` | `MISSING`、`TEX_ABSENT` → rc=2 |
 
 顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。

@@ -122,7 +122,7 @@ blender -b <blend> -P _rigcheck/papers/silhouette_regress.py -- --obj-a <A源.ob
 
 ## 交付前检查表
 
-- [ ] `splitgate` 通过（不是 `split` 读数）
+- [ ] `splitgate` 通过（不是 `split` 读数；台账 `files.use_tier=fixed_outfit` 时 `SPLIT_NA_TIER` 也算过，拆件形态只记录）
 - [ ] `cover --isolate` 各区间无 `n=0`
 - [ ] `weights` LEAK <10%
 - [ ] `deform_probe` 失败归零或已登记

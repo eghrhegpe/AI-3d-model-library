@@ -77,6 +77,23 @@ rev3 判法：
 
 `SPLIT_GATE_REV` 2→3；退出码 0 包含画眼 WARN。实测三例见 [docs/1099](1099-split_gate_g4_eyes_2026-12-07.md)。
 
+## 二点七、rev4（2026-12-17）：按用途分档 `use_tier`
+
+**为什么**：莲 v24 绑定/形变/VRM 全过，`deliver` 却在 1/5 拆件闸被 `SPLIT_FAIL_REGEN` 拒（G1 件数 1<8，单图集 UV 跨件）。拆件闸防的是「交付后改不动」，不是「绑不上」——用它否掉固定服装展示件的交付，是拿一种用途的验收口径卡另一种用途。
+
+**口径**（详见 [docs/2026-12-17-split_gate_use_tier_fixed_outfit](2026-12-17-split_gate_use_tier_fixed_outfit.md)）：
+
+| `files.use_tier` | G1 / G2 / G3 / G4 / G6 | G5 逐件带绑定 / G9–G11 拓扑缺陷 |
+|---|---|---|
+| `full_swap`（缺省） | 硬判（与 rev3 一字不变） | 硬判 |
+| `fixed_outfit` | 只记录（`INFO` + `tier_waived`，判词 `SPLIT_NA_TIER`，rc=0） | **仍硬判** |
+
+- 档位是资产级声明（`files.use_tier`，`manifest.py --use-tier` / `deliver --use-tier`），未知档位抛 `ValueError` / rc=2；
+- 真拆件仍 `SPLIT_PASS`；`status_scan._verdict` 对 `SPLIT_NA_TIER` 出 `PASS_TIER_NA`（不是 `SPLIT_BLOCKED`，也不是 `PASS`）；
+- 负控：`tests/test_split_tier.py`。
+
+`SPLIT_GATE_REV` 3→4；既有阈值（`MIN_PARTS / MAX_VERT_SHARE / MAX_TRI_SHARE / UNBOUND_TOLERANCE`）未动。
+
 ## 三、绑定文档归位
 
 | 原位置（生成侧） | 现位置（绑定侧） | 生成侧 |
