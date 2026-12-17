@@ -1,6 +1,6 @@
 # 1120 · DeepSeek 官方 Blender 模型：上游落盘 + 三件事复现（2026-12-07）
 
-> 一句话：社区开源件 `deepseek_pure.blend` 落进本机 `upstream/DeepSeek_Blender_Model/`（不入库），并按本库链路跑通三件事——配骨盘点（143 件 / rigify 559 骨）、头发跟头（head 转 45° 中位 76.2mm / max 376.1mm）、裙骨链（单骨 25° 中位 0 / max 227.5mm）；它也反证了「头发不跟头」只是发布版把修改器关了，不是技术限制。
+> 一句话：社区件 `deepseek_pure.blend` 落本机 `upstream/`（不入库）并跑通配骨盘点（143 件）、头发跟头（中位 76.2mm / max 376.1mm）与裙骨链。
 > 服役：证据
 > 来源：GitHub `xxxxxxur/deepseek-blender-model`（LFS 62,027,726 B，sha256 `573656d2…b80ed`）+ 本机 Blender 5.2.5 无头实跑
 > 状态：12-07 建；许可是 CC BY-NC-SA 4.0，只借方法不复制资产

@@ -1,6 +1,6 @@
 # 759 · 首屏判定不再出现裸 PASS（2026-12-05）
 
-> 一句话：`run.py status` / `brief` 的第一行改成 `判定 ｜ 结构 ｜ 形变超线` 三段；8 件交付件全部从 `PASS_WITH_LIMITS` 的读法改为 `DEFORM_FAIL_KNOWN`，S1 件的 S3 闸 PASS 不再冒充交付判词。只派生显示层，冻结的 `asset.json` 一字未动。
+> 一句话：`run.py status`/`brief` 首行改 `判定 ｜ 结构 ｜ 形变超线` 三段；8 件交付件改 `DEFORM_FAIL_KNOWN`，S1 的 S3 PASS 不再冒充交付判词，只派生显示层。
 > 服役：证据
 > 来源：本机实跑（status / brief / table / selftest）+ 45 轮锐评与 docs/1005 的读数
 > 状态：12-05 建

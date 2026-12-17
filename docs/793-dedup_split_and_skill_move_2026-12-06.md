@@ -1,4 +1,4 @@
-> 一句话：**同一件事只留一个判据**——`split_audit` 曾自带一套阈值（4 件/3 材质/0.40）与 `split_gate` 的 G1–G6（8 件/3 材质/0.45）打架，现已改为薄封装；生成侧的 `s4-rigging`/`tripo-rig-animation` 迁入 `rig-binding`，原位置留指针，两包 0 断链
+> 一句话：同一件事只留一个判据：`split_audit` 去掉与 `split_gate` 打架的阈值改薄封装；`s4-rigging`/`tripo-rig-animation` 迁入 rig-binding，原位置留指针、0 断链。
 > 服役：证据
 > 来源：本机实跑（四件 `split` 重测、链接校验脚本）
 > 状态：12-06 建
