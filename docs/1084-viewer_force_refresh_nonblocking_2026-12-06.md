@@ -1,7 +1,7 @@
 # 1084 · 手动刷新不再被后台 status 锁拖满 120s
 
 > 一句话：**`/api/status?force=1` 遇到后台刷新持 `_STATUS_LOCK` 时，不再阻塞等满 120s；改为立即回旧 `status.json` + `status_refreshing=true`，前端沿用现有轮询等到新文件**。首次没有 `status.json` 时仍走同步生成。
-> 服役：现役
+> 服役：证据
 > 来源：用户「继续」（接 docs/1059 的 status SWR / docs/1068 的请求代次）
 > 状态：2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过
 

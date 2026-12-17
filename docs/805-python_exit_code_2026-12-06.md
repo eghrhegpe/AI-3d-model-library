@@ -3,7 +3,7 @@
 2026-12-06 · 关联 `docs/804`（raw 首跑的发现）
 
 > 一句话：Blender 用 `--python` 跑脚本时，脚本抛未捕获异常、进程照样 `exit=0`——这是「脚本崩了但 rc 说没事」这类假绿的总源头。在 `run_blender` 统一加 `--python-exit-code 2` 之后，崩就报 2；脚本自己 `sys.exit(1)` 表判定失败的不受影响。三条重链实测未误伤。
-> 服役：现役
+> 服役：证据
 > 来源：`run.py raw bone_extent` 空场景 IndexError 却 `exit=0`；控制/步态/限位三链实测
 > 状态：已落地
 

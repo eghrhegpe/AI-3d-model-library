@@ -1,7 +1,7 @@
 # 1144 · 渲染修好了：黑块根因是 UV 层错位，A′ 4K 视觉验收通过
 
 > 一句话：黑块不是贴图问题、也不是 margin 问题，是 **`pack_islands` 作用在 active UV 层**——我新建了 `hpack` 但没设 active，pack 改的其实是老的 `UVMap`，而材质和 bake 读的是 `hpack`（未打包的原 UV），两层错位 → 采样落到空白。加上 `me.uv_layers.active = uv_new` 后一次跑通：**4K 与 mip4 三视图无黑块、无杂色，mip4 只是正常软化。**
-> 服役：现役
+> 服役：证据
 > 来源：用户「试试看」
 > 状态：2026-12-07 建；Check1 视觉通过
 

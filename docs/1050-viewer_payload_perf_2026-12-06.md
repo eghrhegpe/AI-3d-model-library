@@ -1,7 +1,7 @@
 # 查看器首屏负载四刀：几何缓存、参考图缩略图、DPR 封顶、UV 停帧
 
 > 一句话：参考图页原来一次拉 5.93MB 原图，模型页每次现算 4.13MB JSON；四刀都不改判据，实测参考图 5.93MB → 96KB、UV 几何 0.99s → 0.005s。
-> 服役：现役
+> 服役：证据
 > 来源：用户「查看器用的代码性能如何，别告诉我加载预览图还不如加载模型」；`viewer_serve._uv_mesh` / `renderRefImg()` 实测。
 > 状态：2026-12-06 落地；`TestViewerPayloadPerf` 6 条 + `TestUvPbrCompanion` 3 条通过。后续 compact 几何见第五节。
 

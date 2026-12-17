@@ -1,7 +1,7 @@
 # 841 · 同一条口径的第二份实现：toollint 数盘、docgen 数 HEAD
 
 > 一句话：**tools 侧 `_scripts` 数的是盘上 glob，docs 侧的 `docgen._tool_counts` 数的是工具仓 HEAD——同一个数两处实现，于是并发会话在写新脚本时，toollint 连报「未挂 1 / 016 未覆盖 1 / 新增未收编 1」三条假红。** 已把 `_scripts` 对齐到 HEAD。
-> 服役：现役
+> 服役：证据
 > 来源：用户「继续分析吧」（接 docs/840 的"两处口径"线）
 > 状态：2026-12-06 落地
 

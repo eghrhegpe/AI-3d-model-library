@@ -3,7 +3,7 @@
 2026-12-06 · 关联 `docs/807`（重导 GLB）、`docs/806`（账盘脱节）
 
 > 一句话：tripo 原生导出给了 4 张 2K PBR（basecolor / normal / roughness / metallic），而 `.blend` 里只留了 1 张 `tripo_rgb_*.jpg`——丛雨那张是 2048² 且打包可用，**芳乃 / 芦花那两张是 0×0、未打包、引用的 jpg 全仓不存在**。所以「从 `.blend` 重导 GLB」对三件里有 1 件会出白模；贴图不该从 blend 走，`relink --write` 已加贴图门禁。
-> 服役：现役
+> 服役：证据
 > 来源：用户「贴图生成（2K）我不是已经放了 tripo 原生导出吗，带贴图加 PBR，那里还需要从 blender 重新导入？」；实测 mtl / blend images / 重导 GLB 的 JSON
 > 状态：已落地（`tex_probe` 门禁 + `texlink` 已实现），2026-12-12 核实收口
 

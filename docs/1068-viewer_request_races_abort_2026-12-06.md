@@ -1,7 +1,7 @@
 # 1068 · 请求层第二轮：status/metas/intake 代次、旧大 JSON 取消、空参考图兜底
 
 > 一句话：**`refreshStat`、`metasFresh`、`loadIntake` 都加了请求代次；`switchData` 现在会 abort 上一条大 defect JSON；`/api/refimgs` 返回 `{}` 时不再读 `g.auth` 抛 TypeError**。这轮补的是“旧请求晚到仍能覆盖新页面”和“空响应没有兜底”两类边角。
-> 服役：现役
+> 服役：证据
 > 来源：用户「继续」（接 docs/1062 的缓存代次）
 > 状态：2026-12-06 落地；`TestViewerPayloadPerf` 10/10、`TestStatusRefreshSWR` 4/4、`TestViewerSwitchRaceGuard` 4/4，定向 18/18；契约 28/28、无 GL 17+3、注释预算 11 通过
 

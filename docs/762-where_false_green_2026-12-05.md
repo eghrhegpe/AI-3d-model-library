@@ -1,7 +1,7 @@
 # 762 · `where` 的假全绿：约束骨上 0.00% 与权重口径复现（2026-12-05）
 
 > 一句话：Blender 在盘不在 PATH 揭开 run.py where 的假全绿：Rigify 约束覆盖 rotation_euler，网格没动却打印 0；加 BONE_BLOCKED 判死 + --pure-weights
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（Blender 5.2.5 LTS）+ 8 件 `asset.json` 的 `deform_probe.peak`
 > 状态：12-05 建
 

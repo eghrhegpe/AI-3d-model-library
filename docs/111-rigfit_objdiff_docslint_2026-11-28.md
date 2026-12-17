@@ -1,7 +1,7 @@
 # 111 · rigfit + objdiff + docslint — 绑前预检、版本对比、文档 lint
 
 > 一句话：`rigfit`（绑前预检）+ `objdiff`（两版 OBJ Δ表）+ `docslint`（docs 引用检查）
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑
 > 状态：11-28
 

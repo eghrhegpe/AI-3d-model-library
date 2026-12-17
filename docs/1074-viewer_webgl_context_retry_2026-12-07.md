@@ -1,7 +1,7 @@
 # 1074 · WebGL 上下文丢失提示与“重试恢复”真能恢复
 
 > 一句话：**`stage3d`/`uv3d` 丢失 WebGL 时显示可见提示；“重试恢复”不再调 Three 的 `forceContextRestore()`，改为在丢失前抓住 `WEBGL_lose_context` 扩展对象并直接 `restoreContext()`。CDP 实测按钮从“仍显示丢失”变为“3D 已恢复”，1.6s 后提示自动隐藏。**
-> 服役：现役
+> 服役：证据
 > 来源：用户「继续分析其余隐患」（接 docs/1073 的 status boot 非阻塞）
 > 状态：2026-12-07 落地；CDP 真实页面丢失→点按钮→恢复通过；`TestViewerWebGLContextUi` 2/2、定向 27/27、契约 28/28、无 GL 17+3、注释预算 11 通过
 

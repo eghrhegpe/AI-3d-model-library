@@ -1,7 +1,7 @@
 # 1101 · 截图差改口径：把「未测」从「通过」里剥出来（2026-12-07）
 
 > 一句话：`shot_diff` / `shot_track` 三处读数会让报告**看起来像判定**——空前景 IoU=1.0、退化帧照出 iou≈1、终端把 `REPORT` 打成 `OK`；本轮把这三处改成 `None` / `NO_SUBJECT` / `可比`，并给 1px 裂缝补了连通块级候选（`seam_candidates`），判据收口到 `pixlib` 一份。
-> 服役：现役
+> 服役：证据
 > 来源：2026-12-07 用户「锐评本机项目截图回归或截图工具设计」→ 锐评里三条最小复现被测出 → 用户「尝试改进」
 > 状态：2026-12-07 落地；`test_shot_diff` 37/37、`test_shot_track` 22/22、`test_pixlib` 16/16、`test_shotlib` 25/25、`test_shot_audit` 8/8；`toollint` 全绿（index-coverage 410/410）；真机两轮同参 0 差、注入 1px 缝被 `SEAM` 命中
 

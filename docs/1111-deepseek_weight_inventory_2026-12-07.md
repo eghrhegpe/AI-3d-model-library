@@ -1,7 +1,7 @@
 # 1111 · DeepSeek 娘配骨盘点：权重到底分给了谁（2026-12-07）
 
 > 一句话：**mixamo 骨架 67 骨、54 根分到权重、13 根零权重；头发 58% 挂头 / 29% 挂 Spine2，裙子 96% 挂 Hips，全件无肢端串扰，但「过归一」与 4 骨截断风险确实存在。**
-> 服役：现役
+> 服役：证据
 > 来源：`upstream/DeepSeek_Reset_4K_Lite/DeepSeek_Reset_4K_Lite/DeepSeek_Reset_4K_Lite.blend`（Blender 5.2.1 工程，mixamo 命名 `mixamorig:*`）
 > 状态：**已完成盘点，未改任何资产**，原始读数为 `weight_deepseek/inventory.json`
 

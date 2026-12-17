@@ -3,7 +3,7 @@
 2026-12-06 · 关联 `docs/814`（relink 分桶）、`docs/1012`（独角兽重绑 runbook）
 
 > 一句话：两只独角兽账里写着 `deliverable_lost=2026-12-04`，`relink` 于是把它们当"来源也缺"。实际 `rigcheck-assets/<资产>/<服装>/生成源（tripo3d-p2）/贴图生成（4Kpbr）/` 里 obj + 4 张 4K PBR + mtl 全在（各约 20MB）。已给两件补 `files.gen_obj`，`relink` 改成能区分「源在可重做 / 源也无」。
-> 服役：现役
+> 服役：证据
 > 来源：用户「仓库里应该有可供绑定的素材呢」
 > 状态：已落地
 

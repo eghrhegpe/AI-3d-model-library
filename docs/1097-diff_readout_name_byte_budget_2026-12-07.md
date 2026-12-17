@@ -1,7 +1,7 @@
 # 1097 · Δ 读数文件名的字节预算（ext4 单段 255）
 
 > 一句话：`_diff_<A>__<B>.json` 把两条变体 stem 拼在一起，两套服装前缀叠加后单段到过 **289 字节**，超过 ext4 `NAME_MAX=255`——文件在 Linux 上根本落不了盘，`git pull` 直接 `ENAMETOOLONG`；改成**拼对后按 200 字节预算截断（首尾保留 + sha1 短哈希）**，单件读数名一律不动。
-> 服役：现役
+> 服役：证据
 > 来源：2026-12-07 拉远端时账仓 2 个文件（小春甜品店服 273 / 289 字节）导致 pull 失败、`toollint`/`test_regression` 报 `OSError: File name too long`
 > 状态：12-07 落地；`pair_readout_name` 进 `rigcheck_util`，`tests/test_pair_readout_name.py` 4 组，存量 2 件改名迁移
 

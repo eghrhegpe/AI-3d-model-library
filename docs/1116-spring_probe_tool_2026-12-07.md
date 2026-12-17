@@ -1,7 +1,7 @@
 # 1116 · SpringBone 探针转正：`run.py spring` 与默认 SKIP 的离线回归（2026-12-07）
 
 > 一句话：把 T5 的 node 侧验证收编成 `run.py spring`——纯 Python 解析（humanoid/链/参数/collider）+ `--run` 才调 node 无头测垂落/超调/收敛，配 2,716 B 仓内 fixture 与默认 SKIP 的离线回归；实测读数与 `docs/1114` 基线逐位吻合。
-> 服役：现役
+> 服役：证据
 > 来源：承接 `docs/1114` T5 收口；本机实跑（2026-12-07）
 > 状态：2026-12-07 落地；工具与 fixture 已在工具仓提交 `f14897d`，`docs/016` 已登记
 

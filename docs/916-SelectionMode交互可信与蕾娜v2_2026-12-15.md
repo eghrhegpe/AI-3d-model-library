@@ -1,7 +1,7 @@
 # 916 · Selection Mode 交互可信与蕾娜 v2（C1/C2）
 
 > 一句话：C1 用 Playwright 真实点击回放把交互层补齐（UI-01…UI-06 + 空白点击 + Review 回归，连续 10 轮稳定），过程中抓到两个真 bug（Shift 被当成减选、测试点被底部按钮遮住）；C2 产出蕾娜 v2 鞋体 Override 1040 面（pending），六视图对照后判定 **needs_review**——不是选区漏选，而是该资产鞋面左右不对称：右脚只有平台鞋底，鞋面只存在于左足。
-> 服役：现役
+> 服役：证据
 > 来源：`part/part_viewer.py`（只读钩子 + reference/preselect）、`tests/part_viewer/test_selection_interaction.py`、`reports/part/overrides/`
 > 状态：C1 通过；C2 未签，`confirmed` 仍为 0
 

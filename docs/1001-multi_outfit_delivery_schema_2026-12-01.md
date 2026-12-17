@@ -1,7 +1,7 @@
 # 1001 · 多服饰交付 schema：单 `asset.json` + `files.outfits`
 
 > 一句话：**多服饰交付 schema**：单 `asset.json` + `files.outfits.<服装>`；顶层 `files` 保留兼容主指针 + `primary_outfit`，每套独立 `checks/known_limits`，状态取最坏；`deliver --outfit`/`--stamp-sha --outfit`/`--primary-outfit` 三个入口；版本链按 `(服装, stem)`
-> 服役：现役
+> 服役：证据
 > 来源：本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树）
 > 状态：12-01 建
 

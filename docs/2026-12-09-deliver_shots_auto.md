@@ -1,7 +1,7 @@
 # deliver --shots auto：交付那一刻自动留一张「现状图」（2026-12-09）
 
 > 一句话：**把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）；默认关，失败只落 error.log 不拦交付。
-> 服役：现役
+> 服役：证据
 > 来源：用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」
 > 状态：现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
 

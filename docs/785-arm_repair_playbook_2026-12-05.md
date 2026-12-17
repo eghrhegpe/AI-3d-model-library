@@ -5,7 +5,7 @@
 
 
 > 一句话：丛雨 `DEF-hand` 骨长 **198.7mm**，芦花只有 **57.0mm**——差 3.5 倍，这才是「手周围没点」和「借来的手变大 3.5 倍」的同一个根因；实测镜像右上臂可把 `upper_arm.L` 从 0.33 抬到 **0.92**，从芦花搬前臂+手能让 cover 全 **1.00** 但视觉是巨手，因为按骨长缩放了 3.5 倍。
-> 服役：现役
+> 服役：证据
 > 来源：本机实测（Blender 5.2.5 headless；`/tmp/sl/mirror.py`、`transfer.py`、`export_hand.py`；补件件 `/tmp/sl/congyu_mir.blend`、`congyu_borrow.blend`）
 > 状态：现役
 > 2026-12-05

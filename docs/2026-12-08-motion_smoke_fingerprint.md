@@ -1,7 +1,7 @@
 # motion_smoke 证据加「同件指纹」：U3 准入不再认旧 ran（2026-12-08）
 
 > 一句话：账里早有 `blend`/`blend_sha`，但 `motion_smoke_ok()` 只读 `ran/g6/g8`——重刷权重后旧的 `ran=true` 照过 U3。本轮把「按证据自己记的那条 blend 路径复算 sha12」接进唯一判据：指纹不一致 / 缺指纹 / 件丢失，一律不放行。
-> 服役：现役
+> 服役：证据
 > 来源：2026-12-08 用户「T1 烟测前置 … `rig_task` 不比对指纹，重刷权重后旧 `ran` 仍放行」
 > 状态：已落地（`rigcheck_util.motion_smoke_ok(checks, root)` + `rig_task.card(root=)`；`test_bind_gate` 41 项、新增 `test_rig_task` 10 项；芳乃账内证据复算一致，无追溯降级）
 

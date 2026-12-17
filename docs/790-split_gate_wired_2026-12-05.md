@@ -1,5 +1,5 @@
 > 一句话：**拆件闸门接进首屏**：`checks.split` 或 `reports/split/<资产>.json` 读不到就当 `SPLIT_UNKNOWN`，读到 `MONOLITH` 一律 `SPLIT_BLOCKED`（优先于形变），`PARTIAL` 在形变绿时 `SPLIT_PARTIAL`；四件里丛雨/芳乃/芦花从 `PASS_WITH_LIMITS` 直接掉到 `SPLIT_BLOCKED`
-> 服役：现役
+> 服役：证据
 > 来源：本机 `run.py status` 实测 + `docs/789` 判定
 > 状态：12-05 建
 

@@ -1,7 +1,7 @@
 # 1076 · `force=1` 锁空闲时也走后台，不再同步跑满 20s
 
 > 一句话：**`/api/status?force=1` 不再在锁空闲时同步跑 `run.py status`；它启动唯一后台刷新，本次立即回旧 payload + `status_refreshing=true`。前端用一个 `_statusForcePending` 把“这次是手动 force”带到后续 poll，等新 status 真到再清缓存、重拉进门报告。**
-> 服役：现役
+> 服役：证据
 > 来源：用户「继续分析其余隐患」（接 docs/1084 的锁忙非阻塞 / docs/1073 的首刷 boot）
 > 状态：2026-12-07 落地；锁空闲 force 真实 HTTP 23.8/2.6/2.2ms；`TestStatusRefreshSWR` 12/12、定向 28/28、契约 28/28、无 GL 17+3、注释预算 11 通过
 

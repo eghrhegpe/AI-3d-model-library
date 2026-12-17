@@ -1,7 +1,7 @@
 # 1109 任务编排复核：T1 之后，剩下两件的顺序与证据链缺口
 
 > 一句话：T1/T3/T4/T5 已落，剩 T2（拆件退回出口）与 T6（快材质）；按「解锁资产数 / 人天」排，T2 必须先做，且 T1 的烟测证据还缺「绑定文件指纹」这一层防陈旧。
-> 服役：现役
+> 服役：证据
 > 来源：2026-12-07 用户「继续分析任务编排合理性」+ 本机实跑 `run.py task --all`
 > 状态：分析完成；T1 证据链的 `blend/blend_sha` 已在库（`run.py bindgate --register`，非工作树）；**2026-12-08 复核**：T2 已收口，`rig_task` 侧「拿当前 blend 指纹与记录比对」**已接**（`motion_smoke_ok(checks, root)` + `test_rig_task` 10 项，见 `docs/2026-12-08-motion_smoke_fingerprint.md`）；T6 仍未开工
 

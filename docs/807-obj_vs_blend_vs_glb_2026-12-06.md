@@ -3,7 +3,7 @@
 2026-12-06 · 关联 `docs/806`（账盘脱节）
 
 > 一句话：OBJ 只覆盖几何那一段，而那段本来就不看 GLB（`s3gate`/`obj_peek`/`part_peek` 全是 OBJ 入口）。OBJ 格式里没有 `joints` / `weights` / `animations`——绑定验收的核心恰好在这三样里。真正省事的解法不是换 OBJ，是**从 `.blend` 现场重导 GLB**：实测 17.3s，出 3.3MB，结构闸 PASS，骨架 73 根、动画 5 条、`JOINTS_0`/`WEIGHTS_0` 全在。
-> 服役：现役
+> 服役：证据
 > 来源：用户「那用 obj 不就行了？」；`glb_export` 重导 + GLB JSON chunk 直读
 > 状态：已落地（`run.py relink`）
 
