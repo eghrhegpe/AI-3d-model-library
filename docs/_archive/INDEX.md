@@ -166,11 +166,10 @@
 | [`2026-12-15-asset_acceptance_matrix.md`](../2026-12-15-asset_acceptance_matrix.md) | AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。 | 现役 | 2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016` | 已定（2026-12-15）；机器执行 = `_rigcheck/s3gate.py`（`S3GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八 |
 | [`2026-12-15-gates_test_perf_and_env.md`](../2026-12-15-gates_test_perf_and_env.md) | CI 改全量 673 条并补双闸防假绿，`table --write` 213→107.7s、pre-commit 41–49→12.8s，修 Blender 路径错判与无骨架 GLB 假失败。 | 证据 | 919、1044、1094、1196、1203、1205 共 6 篇；原件已入 `_archive/` 保号。 | 各篇落地时间见下表；pre-commit 剩余三项要动判据的提速选项未获批；`shared_check` 只覆盖绑定核心 20 项。 |
 | [`2026-12-17-asset-use-tier-acceptance-contract.md`](../2026-12-17-asset-use-tier-acceptance-contract.md) | 把「结构完整」从一刀切硬阻断改成按资产用途分级的验收契约，但不降低 H1/H3 的几何事实，也不自动豁免。 | 证据 | 莲 v2/v3 第四轮工程验证；`H1/H3 conditional` 需遮挡/权重/动态接缝/动态穿插四类证据全部补齐，否则回退 BLOCKED。 | 拟议，评审中。 |
-| [`2026-12-17-bindchain-layer-contract.md`](../2026-12-17-bindchain-layer-contract.md) | 把共享绑定拆成可独立复测的候选骨、初始权重、静态契约与动态验收。 | 证据 | 茉子私服 2 v3、鞍马小春 obj-8K 拆件、莲 v24 单壳；Blender 5.2.5 LTS。 | 工具本地提交 `aad2e73`；漏绑与肩袖最坏边直接机制已定位；三件仍未通过原有整体验收。 |
 | [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
-| **合计** | 156 篇 | 现役 29 · 证据 127 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=156 -->
+| **合计** | 155 篇 | 现役 29 · 证据 126 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=155 -->
 <!-- /auto -->
 
 
