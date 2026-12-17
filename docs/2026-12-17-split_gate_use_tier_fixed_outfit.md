@@ -64,5 +64,6 @@
   4. `role` 名只认 `part_roles._ROLE_FAMILIES` 单一真源（测试钉住两表相等），未知 ID / 非法 role / side / conf 均失败（`MAP_ROLE_*`）；
   5. PASS 同时输出 `mapped_parts / mapped_vertices / coverage`；部分映射合法但覆盖率可计数。
 - 台账接入：`files.part_map` 指针（`manifest.py` `_FILE_STR` 契约 + `_kept_files` 保全，deliver 重建不洗掉）与 `checks.part_map`（`verdict/tool_rev/map_rev/src_sha256/total_parts/mapped_parts/mapped_vertices/coverage`）。
-- 负控：`_rigcheck/tests/test_part_map.py` 10 例（通过+覆盖、sha 漂移、缺属性、非整数/负值、未知/缺失 ID、非法 role/id、side/conf、POSITION 计数不一致、角色表单一真源、CLI 0/1 退出码）；`test_manifest_preserve_fields.py` 追加 `files.part_map` 重建保全断言。
+- 负控：`_rigcheck/tests/test_part_map.py` 10 例（通过+覆盖、sha 漂移、缺属性、非整数/负值、未知/缺失 ID、非法 role/id、side/conf、POSITION 计数不一致、角色表单一真源、CLI 0/1 退出码）；`tests/test_manifest_preserve_fields.py` 追加 `files.part_map` 重建保全断言。
+- VRM 派生同步（2026-12-17 实测）：用带 `_PART` 的 `v24.glb` 重建 `v24.vrm.glb`（10,326,844 B，sha `900a1714…`）与 `v24.spring.vrm.glb`（10,338,424 B，sha `80fb0c38…`），节点列表 112 个与旧版逐名相同，`VRMC_vrm.humanoid`（21 骨）/ meta（`莲-常服`）/ `VRMC_springBone`（37 链 88 节 2 碰撞体）原样保留（扩展按节点索引引用，未手改）；两个 VRM 均带 78,549 点 `_PART`（103 值）。台账 `files.vrm_sha / vrm_mb` 与 `outfits.常服.vrm_sha / spring_sha` 已同步，`run.py status` 无 STALE 旗（仅剩既存 `S35_CHECK_ABSENT`、`POINTER_MISSING`）。
 - 边界：仍只选“现有顶点大区”；73 个未映射小件（多为发饰碎片/面部细节/裙饰）未赋角色，用原 ID 选择；换装/独立发件/指骨/真正眼件仍要几何或权重改造。
