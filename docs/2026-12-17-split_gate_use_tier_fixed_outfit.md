@@ -51,3 +51,18 @@
 - 不带 `part` 的 mesh 导出与旧版逐字节相同（同件重导 sha 不变）；`part_attr=False` 重导莲 v24 也与旧 `v24.glb` 逐字节一致（`b6ba8da5…`）。
 - `_PART` 是**匿名 ID**（`tripo_part_N` 原编号，0–109 跳号）；`part→role` 语义映射仍需固化到台账（top20 覆盖 87.5% 顶点 / top30 覆盖 91.8%），映射绑定网格 sha，未知 ID 须报错。它解决“选哪些现有顶点”，不解决眼件/指骨/头发分离/真换装（仍需几何或权重改造）。
 - 负控：`_rigcheck/tests/test_part_export.py`（6 例：临时属性只在导出瞬间存在并清理、无 part 不建属性、已有 `_PART` 不覆盖不删、`part_attr=False` 不拷贝、导出异常也清理、既有 def_bones/animation_mode 参数不丢）。
+
+## 四、`part → role` 映射表与硬校验（2026-12-17 续）
+
+匿名 `_PART` ID 要能安全驱动选择，必须有「ID → 角色」映射且不许静默漂移。落成 **`<glb 同名>.partmap.json` 侧车 + `_rigcheck/part/part_map.py` 校验器**：
+
+- 映射内容（莲 v24，`map_rev=1`，`莲-常服-绑定基线v24.partmap.json`）：`glb_sha256`、`source_blend_sha256`、`declared_ids`（103 个 ID 全量声明）、`roles`（top30/103 个 part 按顶点数 + 正/侧/背三视图高亮渲染人工判读，覆盖 72,149/78,549 = **91.85%** 顶点；每项 `role` + `label` + `side` + `conf`）。代表：`0` 主发 / `3` 脸 / `14·15` 双眼 / `16` 领圈 / `4` 连衣裙身 / `7` 裙摆荷叶边 / `5·6` 泡泡袖 / `1·2` 腿 / `8·9` 鞋 / `12·13` 前臂+手。
+- 校验判据（`python3 _rigcheck/part/part_map.py check <glb> <partmap.json>`，纯 stdlib，rc 0/1/2）：
+  1. `glb_sha256` 必须等于当前 GLB —— 重导后未复核映射直接 `GLB_SHA_MISMATCH`；
+  2. `_PART` 在每个 primitive 都存在、count == POSITION count、值全为整数且 ≥0（`PART_ATTR_MISSING / PART_COUNT_MISMATCH / PART_NON_INTEGER / PART_NEGATIVE`）；
+  3. GLB 实际 ID 集 == `declared_ids`（`IDS_UNKNOWN / IDS_MISSING`），不是“查不到就跳过”；
+  4. `role` 名只认 `part_roles._ROLE_FAMILIES` 单一真源（测试钉住两表相等），未知 ID / 非法 role / side / conf 均失败（`MAP_ROLE_*`）；
+  5. PASS 同时输出 `mapped_parts / mapped_vertices / coverage`；部分映射合法但覆盖率可计数。
+- 台账接入：`files.part_map` 指针（`manifest.py` `_FILE_STR` 契约 + `_kept_files` 保全，deliver 重建不洗掉）与 `checks.part_map`（`verdict/tool_rev/map_rev/src_sha256/total_parts/mapped_parts/mapped_vertices/coverage`）。
+- 负控：`_rigcheck/tests/test_part_map.py` 10 例（通过+覆盖、sha 漂移、缺属性、非整数/负值、未知/缺失 ID、非法 role/id、side/conf、POSITION 计数不一致、角色表单一真源、CLI 0/1 退出码）；`test_manifest_preserve_fields.py` 追加 `files.part_map` 重建保全断言。
+- 边界：仍只选“现有顶点大区”；73 个未映射小件（多为发饰碎片/面部细节/裙饰）未赋角色，用原 ID 选择；换装/独立发件/指骨/真正眼件仍要几何或权重改造。
