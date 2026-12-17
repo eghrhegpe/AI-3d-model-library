@@ -15,7 +15,7 @@
   | 你看到的形态 | 走这条 |
   |---|---|
   | N 个独立文件、每件一个网格 | 逐件走本卡；`grep -c "^vt "` >0 的带原生 UV，直接进 S5a |
-  | 一个 GLB 里装多个 part | 走 [s5a-texture-first](s5a-texture-first.md) 直接贴图；贴图会给每件出 UV（103 件实测，[docs/700](../../../../docs/700-lian_triangle_pipeline_review_2026-11-28.md)） |
+  | 一个 GLB 里装多个 part | 走 [s5a-texture-first](s5a-texture-first.md) 直接贴图；贴图会给每件出 UV（103 件实测，[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)） |
 - **静态 / 百万面件不走本卡**：`高精度`（百万面）二级即与 `智能网格` 隔离（[docs/002](../../../../docs/002-ASSET_STANDARD.md) §面数隔离），
   进不了 S2 门禁；贴图以生成端自带 PBR 为准，交付走 `deliver --bind-intent static`（`bind=na`）。
   要给它重展 UV 属单独立项，不是默认路径。
@@ -37,7 +37,7 @@
 1. 要展 UV 的版本**已在本地落盘**，版本号与网页版将选的一致；
 2. 同一文件跑过 `python _rigcheck\run.py s3gate <file>`，退出码 0（未过项已写 `known_limits` 并经用户确认）；
 3. 原始件已归档 + sha256 已记；重试件不覆盖原始件；
-4. 局部重试决定已做（补 / 不补 / 接受缺失）。**进 S4a/S4b（UV 或贴图任一）后窗口关闭**，证据见 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；
+4. 局部重试决定已做（补 / 不补 / 接受缺失）。**进 S4a/S4b（UV 或贴图任一）后窗口关闭**，证据见 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；
 5. 已二选一：走本卡（整模 UV）还是 S4b [s4b-cloud-split](s4b-cloud-split.md)（拆分→直接贴图）。
 
 **缺第 1–2 条 = 停在原地，补齐再开 UV**。网页历史里「看着像」不算；测过的字节才算。

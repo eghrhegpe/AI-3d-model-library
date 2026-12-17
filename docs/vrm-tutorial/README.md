@@ -9,7 +9,7 @@
 
 - 这是**外部教程原文的论文级整理**，只挂索引、**不背书判据**（`tutorial-map` §外部教程原文）。
 - 判据以本仓 skill 为准；教程里「能搬什么」的部分才往产线里搬，且必须落到具体命令或断言上。
-- 整合速查版（按主题而非按集）看 [`../005-VRM_TUTORIAL_PIPELINE.md`](../005-VRM_TUTORIAL_PIPELINE.md)。
+- 整合速查版（按主题而非按集）看 [`../_archive/gen-1/005-VRM_TUTORIAL_PIPELINE.md`](../_archive/gen-1/005-VRM_TUTORIAL_PIPELINE.md)。
 
 ## 逐集
 

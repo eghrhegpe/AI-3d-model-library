@@ -24,7 +24,7 @@ UV Retry 窗口已关、积分已烧。
 
 **为什么 B 里有一支直接贴图**：2026-12-02 实测的形态是「**一个模型内部装多个 part**」——
 这种整体点 Smart UV 时入口不可用/易灰（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)）。
-这类件走贴图模块：莲 103 件实测，贴图件 **103/103 件带 UV**、6,569 岛、103 张图（[docs/700](../../../../docs/700-lian_triangle_pipeline_review_2026-11-28.md)）——
+这类件走贴图模块：莲 103 件实测，贴图件 **103/103 件带 UV**、6,569 个 UV 岛、103 张图（[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)）——
 UV 由贴图模块逐件生成，接缝质量按单件计。
 
 **形态差别（2026-12-06 补）**：把件**导出成 N 个独立文件、每件一个网格**之后，上传形态就是单网格，
@@ -69,7 +69,7 @@ UV 由贴图模块逐件生成，接缝质量按单件计。
 | 逐步操作 | 按段拆 |
 | 多版 UV 包对比 / 截图回复口径 | [s4a-smart-uv](s4a-smart-uv.md) |
 | 下载归档命名闸门 | [export-naming](export-naming.md) |
-| 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
+| 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
 | 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s5a-texture-first](s5a-texture-first.md) |
 | 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md) + [s4b-cloud-split](s4b-cloud-split.md) |
 

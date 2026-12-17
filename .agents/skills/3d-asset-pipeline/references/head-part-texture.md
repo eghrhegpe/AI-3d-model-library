@@ -9,7 +9,7 @@
 > 需 **面积 ×9–25** ⇒ 该拆的是**「发 vs 脸」**（脸占该件面积 0.85%→19.6%，**×23**），
 > 且发/脸**分组出图**顺带**切断「头发染色到脸/脖子」的串色通道**。
 > 详见 [docs/2026-12-09-uv_skeleton_script_and_weight_zone.md](../../../../docs/2026-12-09-uv_skeleton_script_and_weight_zone.md)、
-> [docs/732](../../../../docs/732-head_part_texture_pilot_2026-12-02.md) §七/§八/§九。
+> [docs/732](../../../../docs/_archive/732-head_part_texture_pilot_2026-12-02.md) §七/§八/§九。
 
 > 词汇：本卡「壳」= 0.1mm 焊后 3D 连通块（`weld_shells`），与 UV 岛是两个量纲，别互译；「抽卡」= 重出同一件结果随机、不可复现。
 

@@ -4,7 +4,7 @@
 
 在 Tripo Studio 网页版给**已验收的整模 UV**或**已封闭的拆分件**生成首版贴图 / PBR，落盘后交给 S5 本地精修。
 **本卡只贴图、不重展 UV**——整模的 UV 来自上一张卡 [s4a-smart-uv](s4a-smart-uv.md)。
-两类件直接进本卡：①**单文件多 part** 的拆件（贴图会给每件出 UV，莲 103 件实测 103/103 带 UV，[docs/700](../../../../docs/700-lian_triangle_pipeline_review_2026-11-28.md)）；
+两类件直接进本卡：①**单文件多 part** 的拆件（贴图会给每件出 UV，莲 103 件实测 103/103 带 UV，[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)）；
 ②**N 个独立单网格件**里已经带原生 UV（`grep -c "^vt "` >0）的那些。没有 UV 的独立件先走 S4a。
 生成端已直出贴图的件（自带 UV + PBR）不需要本卡的 UV 段，直接接 [s5b-texture-patch](s5b-texture-patch.md)（此判断已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条），直接按 [s5b-texture-patch](s5b-texture-patch.md) 处理。
 
