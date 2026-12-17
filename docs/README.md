@@ -57,14 +57,7 @@
 
 ### 按线读（主题 hub，先看这个）
 
-- **hair / A′ 图集 / 拆离 / 头跟随 / CLI** → [`2026-12-08-hair_a_prime_hub.md`](2026-12-08-hair_a_prime_hub.md)（现行口径 6 条 + 未决 5 条 + 已作废 4 条）
-- **W0 贴图验收（mip4 gutter / 2K 结构 / 黑块 / 图集语义）** → [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
-- **拆件 / 壳清单 / 五轮拆 / 岛裁决 / 切平面** → [`2026-12-08-split_shell_hub.md`](2026-12-08-split_shell_hub.md)
-- **绑骨 / 权重 / 动作（六阶段 SOP + 判据选尺）** → [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)（分流 10 行 + 口径 8 + 未决 6 + 作废 4）
-- **入库 / 交付（落点三层 / dist 成品区 / relink / 重出 / VRM）** → [`2026-12-08-intake_delivery_hub.md`](2026-12-08-intake_delivery_hub.md)（分流 9 + 口决 7 + 未决 5 + 作废 4）
-- **渲染 / 查看器 / 前端** → [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)（分流 13 + 口径 9 + 未决 4 + 作废 4）
-- **贴图 / UV（施工、取色、岛口径、眼预算、UV 页）** → [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)（分流 10 + 口径 7 + 未决 4 + 作废 4）
-- **白模 / 上游体检（契约五项、朝向、拓扑判据、首行判定）** → [`2026-12-08-white_model_intake_hub.md`](2026-12-08-white_model_intake_hub.md)（分流 12 + 口径 8 + 未决 5 + 作废 4）
+- **全流水线八条线总账（白模 / 贴图 / 拆件 / hair / W0 / 绑骨 / 入库 / 查看器）** → [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md)（八节各含分流表、现行口径、未决与已作废；先按线跳节）
 
 ### 按问题读
 
@@ -75,13 +68,13 @@
 - 批量登记进门（一条命令）→ `705`（`run.py genintake`）
 - 什么证据配进 git、reports 胖了 → `219`（账/料总则：唯一存放处进库，可重跑 dump 出库）
 
-**绑骨与形变** → 先进 [`2026-12-08-bind_pipeline_hub.md`](2026-12-08-bind_pipeline_hub.md)
+**绑骨与形变** → 先进 [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §六
 - 只查一件事时直达：六阶段与「不许」→ `792`；量什么先选尺子 → `1031`；形变超线归因 → `103`
 
-**贴图与 UV** → 先进 [`2026-12-08-texture_uv_hub.md`](2026-12-08-texture_uv_hub.md)
-- 验收判据（mip4 gutter / 2K 结构 / 黑块）→ [`2026-12-08-w0_texture_gate_hub.md`](2026-12-08-w0_texture_gate_hub.md)
+**贴图与 UV** → 先进 [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §二
+- 验收判据（mip4 gutter / 2K 结构 / 黑块）→ [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §五
 
-**渲染 / 查看器 / 前端** → 先进 [`2026-12-08-viewer_hub.md`](2026-12-08-viewer_hub.md)
+**渲染 / 查看器 / 前端** → 先进 [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §八
 - 只改一件事时直达：页面功能与红线 → `141`（施工记录 `142`）；接口 → `1056`；渲染落点与封面 → `158`；重复文件去留 → `1002`
 - 审计不要整树展开：先读 `209` §五「已知边界」，再按「[每轮注意力预算](#每轮注意力预算2026-11-30)」分片；改前/改后证据在 `146`
 
