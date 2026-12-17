@@ -23,7 +23,7 @@ S3 白模（本地 s3gate 过闸 + 同件归档 + 局部重试决定）
 UV Retry 窗口已关、积分已烧。
 
 **为什么 B 里有一支直接贴图**：2026-12-02 实测的形态是「**一个模型内部装多个 part**」——
-这种整体点 Smart UV 时入口不可用/易灰（[docs/730](../../../../docs/2026-12-07-uv_strategy_and_face_atlas_decisions.md)）。
+这种整体点 Smart UV 时入口不可用/易灰（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)）。
 这类件走贴图模块：莲 103 件实测，贴图件 **103/103 件带 UV**、6,569 岛、103 张图（[docs/700](../../../../docs/700-lian_triangle_pipeline_review_2026-11-28.md)）——
 UV 由贴图模块逐件生成，接缝质量按单件计。
 
@@ -71,7 +71,7 @@ UV 由贴图模块逐件生成，接缝质量按单件计。
 | 下载归档命名闸门 | [export-naming](export-naming.md) |
 | 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
 | 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s5a-texture-first](s5a-texture-first.md) |
-| 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-uv_strategy_and_face_atlas_decisions.md) + [s4b-cloud-split](s4b-cloud-split.md) |
+| 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md) + [s4b-cloud-split](s4b-cloud-split.md) |
 
 ## 编号说明
 

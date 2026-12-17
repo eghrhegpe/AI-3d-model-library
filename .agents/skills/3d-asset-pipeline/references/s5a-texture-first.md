@@ -13,7 +13,7 @@
 | 入口 | 前置 | 要不要 UV 读数 |
 |---|---|---|
 | **A 整模** | [s4a-smart-uv](s4a-smart-uv.md) 停止条件四项全满足 | **要**：UV-only 件已落盘 + 本地读数过闸 |
-| **B 拆分件** | [s4b-cloud-split](s4b-cloud-split.md) 完成：部件清单/边界/封闭检查过 | **直接贴图**：网页版 Smart UV 面向单网格，多部件不进 UV（[docs/730](../../../../docs/2026-12-07-uv_strategy_and_face_atlas_decisions.md)） |
+| **B 拆分件** | [s4b-cloud-split](s4b-cloud-split.md) 完成：部件清单/边界/封闭检查过 | **直接贴图**：网页版 Smart UV 面向单网格，多部件不进 UV（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)） |
 
 - A 手里没有 UV 读数路径 → **回 UV 卡**取读数，贴图这一步只贴。
 - B **不需要 UV 读数**，但需要部件清单 + 封闭检查；按页面的逐部件/整体提示贴图，**按页面的逐部件提示贴图**。
