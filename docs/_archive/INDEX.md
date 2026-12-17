@@ -154,12 +154,12 @@
 | [`2026-12-12-外部对照-hello-3dneko.md`](../2026-12-12-外部对照-hello-3dneko.md) | hello-3dneko 的强项是"模型返回之后的五步合成链"（重拓扑/UV/烘焙/反投/表情/发束），我们的强项是"可追责的验收链"；差的是能判的对象，不是判据。 | 证据 | 本机读码 + 实跑（对方 162 测试单命令全绿 70.4s）；两仓 HEAD `5d5701d` / `1fb17a4` | 2026-12-12 00:50 对照完成；07:0x 补 §六 三件实测（先验系数/截断机制/我们的 env-miss 洞） |
 | [`2026-12-12-裙骨绑定SOP.md`](../2026-12-12-裙骨绑定SOP.md) | 裙骨绑定的操作口径**：先跑级联探针 → route 诊断 → 按信号选路线；历史与数字全在 ADR，正文不复述 | 证据 | 本机实跑（ADR-009 二十.242/.243/.244） | 12-12 建 |
 | [`2026-12-15-asset_acceptance_matrix.md`](../2026-12-15-asset_acceptance_matrix.md) | AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。 | 现役 | 2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016` | 已定（2026-12-15）；机器执行 = `_rigcheck/s3gate.py`（`S3GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八 |
-| [`2026-12-17-asset-use-tier-acceptance-contract.md`](../2026-12-17-asset-use-tier-acceptance-contract.md) | 把「结构完整」从一刀切硬阻断改成按资产用途分级的验收契约，但不降低 H1/H3 的几何事实，也不自动豁免。 | 证据 | 莲 v2/v3 第四轮工程验证；`H1/H3 conditional` 需遮挡/权重/动态接缝/动态穿插四类证据全部补齐，否则回退 BLOCKED。 | 拟议，评审中。 |
-| [`2026-12-17-region-semantic-binding-proposal.md`](../2026-12-17-region-semantic-binding-proposal.md) | 连通壳只是拓扑单位，不是语义单位，也不是运动单位；共享绑定应从「整壳一个语义类别」升级为「壳内区域语义 + 区域候选骨」，不改网格切割也能约束权重。 | 证据 | 莲-休闲裙 v3 e4 主壳误判（zmax>0.83H 整壳判 head_hair，袖子骨权重清零、手壳飞离约 70.56 mm）；茉子共享绑定跨侧串权/骨架语义实验；第四轮壳分类包络后端。 | 拟议文档（评审中、未实施）；不改共享绑定默认后端，不改原始资产与正式阈值。 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
-| **合计** | 144 篇 | 现役 29 · 证据 115 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=144 -->
+| [`2026-12-17-use_tier_and_region_semantic_proposals.md`](../2026-12-17-use_tier_and_region_semantic_proposals.md) | 12-17 两份拟议合一：结构完整按固定服装/完整人体/静态展示三档验收，H1/H3 conditional 须四类动态证据否则回退 BLOCKED；连通壳只是拓扑单位，共享绑定升级为壳内区域语义 + 区域候选骨，不改切割也能约束权重。 | 证据 | H1/H3 conditional 需遮挡/权重/动态接缝/动态穿插四类证据；莲 v2/v3 第四轮数据与区域候选骨实验。 | 拟议，评审中；2026-12-17 两卷合一。 |
+| **合计** | 143 篇 | 现役 29 · 证据 114 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=143 -->
 <!-- /auto -->
+
 
 
 
