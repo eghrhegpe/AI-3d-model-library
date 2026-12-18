@@ -194,11 +194,11 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
 | **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、G0–G4 日记（旧称 S0–S3.5；不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
-| **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、S4–S6 日记同址 | https://github.com/eghrhegpe/rigcheck-dist |
+| **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、绑定侧日记同址（U1–U5 + S6；旧件 S4–S6） | https://github.com/eghrhegpe/rigcheck-dist |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
 | **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
-| **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定工程 `.blend`、`asset.json`、S4–S6 日记同址（clone 即得）；glb 等派生产物不入库，按需挂 Release | https://github.com/eghrhegpe/rigcheck-dist |
+| **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定工程 `.blend`、`asset.json`、绑定侧日记同址（U1–U5 + S6；旧件 S4–S6）（clone 即得）；glb 等派生产物不入库，按需挂 Release | https://github.com/eghrhegpe/rigcheck-dist |
 
 本地开发时，按目录语义克隆到对应位置。**两种布局工具都认**（`auto_bind_root` 同时探测兄弟目录 `../rigcheck-*` 与子目录 `rigcheck-*/`，见 `_rigcheck/rigcheck_util.py`）——照哪种 clone 都跑得起来，别混着放：
 
@@ -275,7 +275,7 @@ rigcheck-tools/               ← 工具链仓库（独立）
 rigcheck-binding/             ← 绑定工作区（独立）：石山大字节排除、试验脚本收编
 └─ <资产>/<服装>/绑定过程石山/ ← 试验脚本、dbg_*、逐版本试验件（大字节不进 git）
 
-rigcheck-dist/                ← 成品区（独立）：权威 asset.json + S4–S6 日记 + 绑定成品目录
+rigcheck-dist/                ← 成品区（独立）：权威 asset.json + 绑定侧日记（U1–U5 + S6；旧件 S4–S6）+ 绑定成品目录
 ├─ <资产>/asset.json          ← 权威台账（status/brief 从它取数）
 └─ <资产>/<服装>/绑定工作区（<生成线>）/ ← `.blend` 入 git（clone 即得）；glb 派生产物按需挂 Release / 从 blend 重建
 ```
