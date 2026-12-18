@@ -154,3 +154,99 @@ python _rigcheck/term_lint.py . --write-baseline # 清理后重新冻结（基�
 
 存量（2026-12-16 冻结，数字以 `_rigcheck/termlint_baseline.json` 为准）按项目既有棘轮口径冻结——
 历史文档不改写，同一文件该类写法变多即红、少了提示下调。
+
+## 十二、UV 指标术语（2026-12-18 加，单源在 `_rigcheck/uv/uv_terms.py`）
+
+UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且都在「[0,1] 占比」这个区间里，
+拿两个不同口径的数字并排一放，看起来像回归、其实是换尺子。2026-12-18 实测：同一个
+`cake_v1_packed_legal.obj`，「覆盖率」能读出四个值——
+
+| 口径 | 值 | 备注 |
+|---|---|---|
+| 解析 UV 面积占比 `uv_area_frac` | 0.4299 | 与 `target_uvarea` 精确吻合，唯一能直接和预算比 |
+| 格心栅格 `covered_frac`（`uv_raster_coverage`） | 0.4300 | 与解析差 0.0001 |
+| PIL 填充 `coverage_fill`（旧） | 0.5073 | 碎片边界整格计入，虚高 18% |
+| 报告里记的 `coverage_1024` | 0.4982 | 2.32× 单 chart 放大之前的值，附在了最终件旁边 |
+
+规律：填充口径的虚高随 chart 碎片化上升（道具 6 chart +1.1%、莲 376 chart +3.5%、
+春琉 2,407 chart +10.9%、蛋糕 2,887 chart +18.0%）。**碎片化资产上不能用填充口径做覆盖率。**
+
+本轮自查出的实际混用（已按本表改正）：
+
+1. 「覆盖 0.4982」→ 该文件是 `uv_area_frac` 0.4299 / `covered_frac` 0.4300。
+2. 把 xatlas 的 `utilization` 0.871 与覆盖并列 → 外部算法口径，只能写 `utilization`，禁止跨口径比较。
+3. 「occ 799,308」→ `occupied_cells`（含 1px padding 的 3×3 膨胀）；比例是 `occupancy_dilated` 0.762。
+4. 「膨胀率 1.2397」→ 实为 chart 数比 `chart_count_ratio`；面积膨胀看 `uvarea_after/uvarea_before`。
+5. 「纹素预算 −19%」→ 面积 −19%、线性 −10%（k=0.90），别说成一个数。
+6. 「零缩放排料」→ 须写「相对标定后图集的零缩放」；相对原始资产是 k=0.90。
+
+单源与机检：`uv/uv_terms.py` 登记 38 个指标 + 12 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
+自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 6 个
+公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
+另有一条守卫：全库只允许 `uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
+
+```bash
+python _rigcheck/uv/uv_terms.py --doc     # 打印本节表格（改表请重跑）
+python _rigcheck/uv/uv_terms.py --check   # 词表自检
+```
+
+<!-- auto:uv-terms -->
+| 规范名 | 中文 | 单位 | 阶段 | 公式 / 口径 | 代码位置 | 坑 |
+|---|---|---|---|---|---|---|
+| `uv_area_frac` | UV 面积占比（解析） | 比值（可 >1，重叠按面累加） | any | Σ 面 UV 面积 / 画布面积；不栅格化、不含 padding | `解析计算（基准脚本 uvarea / calibrate 的 uvarea_after），与 covered_frac 互为对照` | 唯一能直接和 target_uvarea 比的口径 |
+| `covered_frac` | 格心覆盖率（栅格） | 比值 0–1 | any | G×G 格心采样，有任意三角覆盖的格 / G²；重叠只计 1 次 | `uv/uv_raster_coverage.py::raster_coverage` | 与解析面积占比差 <0.3% |
+| `coverage_fill` | 覆盖面占比（PIL 填充，已弃用） | 比值 0–1 | any | PIL polygon 填充，res-1 缩放，边界整格计入 | `基准脚本 _coverage()（历史口径）` | 碎片 chart 多时虚高：蛋糕 0.5073 vs 格心 0.4300（+18%） |
+| `overlap_cells_over_covered` | 覆盖格内重叠格比例 | 比值 0–1 | any | counts>1 的格 / covered 格 | `uv/uv_raster_coverage.py::raster_coverage` | 同 UV 岛自重叠也计入 |
+| `max_stack` | 单格最大覆盖层数 | 层 | any | counts.max() | `uv/uv_raster_coverage.py::raster_coverage` | 合法图集应为 1 |
+| `occ` | 膨胀掩膜占用格数 | px（1024² 画布） | pack | 排料掩膜按 padding 膨胀后的非零格计数 | `uv/uv_global_pack.py::pack_charts_global → stats.occupied_cells` | 含 padding，不能当覆盖率用；比例看 occupancy_dilated |
+| `occupancy_dilated` | 膨胀占用率 | 比值 0–1 | pack | occupied_cells / resolution² | `uv/uv_global_pack.py::pack_charts_global → stats.occupancy_dilated` | 蛋糕 0.762（pad=1，3×3 膨胀）；与 covered_frac 差一个 padding 量级 |
+| `density_area` | 面积密度 | unit²/UV² | any | Σ 3D 面积 / Σ UV 面积（逐 chart） | `uv/uv_global_pack.py::calibrate_chart_density → densities_before/after` | 越小 = 单位 UV 承载的 3D 面积越少 = UV 给得越足 |
+| `rho_area_px_per_mm` | 纹素密度（面积向） | px/mm | any | (res/unit_to_mm)·sqrt(A_UV/A_3D) | `uv/uv_texel_metrics.py::atlas_texel_stats` | 与 density_area 互为倒数式，别混叫「密度」 |
+| `rho_min_px_per_mm` | 最差方向纹素密度 | px/mm | any | (res/unit_to_mm)·σ_min(J)，J=UV 对 3D 的雅可比 | `uv/uv_texel_metrics.py::atlas_texel_stats` |  |
+| `min_altitude_px` | 面边最小高度（等效） | px | any | 按面：min_e(2·A_uv/(n·L_e))·res，跨面取 5/50/95 分位（面按 1/n 分摊面积） | `uv/uv_texel_metrics.py::chart_texel_stats` | 最窄面边高代理，不是 chart 物理有效宽度；<1px 即采样会漏 |
+| `min_altitude_px_per_face_p95` | 每 chart 最小边高再取低端 5 分位 | px | any | 取各 chart 的 min_altitude_px['5'] 后再做 5 分位：np.percentile(alt_px, 5) | `uv/uv_texel_metrics.py::atlas_texel_stats` | ⚠ 键名写 p95 但实现是 5 分位低尾（95% 的 chart 高于此值），新代码勿按字面理解 |
+| `target_density` | 标定目标面积密度 | unit²/UV² | pre_pack | 由 target_uvarea 反解，可带 density_weights 分区加倍 | `uv/uv_global_pack.py::calibrate_chart_density` |  |
+| `density_scale_k` | 标定线性缩放 k | 倍数 | pre_pack | k = sqrt(target_uvarea / 当前 uvarea) | `调用侧（基准脚本 k 逐档下探）` | 面积与纹素密度按 k² 变；k=0.90 ⇒ 面积 0.81（−19%），线性 −10% |
+| `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套；绝对 1e-12 与 1e-6 网格 UV 的最小非零 area2 同量级，贴阈值三角在 12 位落盘后可能翻成退化（蛋糕 final 记录 0 非法、回读 4 chart） |
+| `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
+| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
+| `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
+| `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对 |
+| `overlap_faces` | 参与重叠的面数 | 个 | any | 至少命中一对重叠三角的面去重计数 | `uv/uv_injectivity.py::audit_faces` |  |
+| `whole_island_mirrored` | 整 chart 镜像 | 布尔 | any | chart 内 signed area 求和 < 0 | `uv/uv_injectivity.py::audit_faces` |  |
+| `audit_legal` | 合法（精确） | 布尔 | any | 退化=0 且 翻面=0 且 重叠对=0（whole_atlas_audit 含跨 chart） | `uv/uv_legalize.py::whole_atlas_audit / uv_injectivity.exact_legal` | 只说「合法」不写这三个分项，等于没给口径；内存判定后须对落盘 OBJ 重读复算（重算 legal 才算数） |
+| `bad_charts` | 非法 chart 数 | 个 | any | 按 UV 连通域分组后 audit_legal=false 的组数 | `uv/uv_legalize.py::whole_atlas_audit` | 拆点网格上连通域=面，这个数会等于面数，禁用于拆点件 |
+| `charts_in` | 输入 chart 数 | 个 | repair | 按 UV 连通域计的输入组数 | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
+| `actual_charts` | 输出 chart 数 | 个 | repair | 修复后 chart 数（拆片后） | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
+| `chart_count_ratio` | chart 数比 | 倍数 | repair | actual_charts / charts_in | `基准脚本（旧键 expansion_rate，命名有误已弃用）` | 不是面积膨胀率；面积膨胀看 uvarea_after/uvarea_before |
+| `subcharts` | 拆出子片数 | 个 | repair | Σ 非法 chart 切出的子片 | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
+| `fixed_single_faces` | 单面就地修复数 | 个 | repair | 负面积/退化单面用 make_positive_face_uv 修好的个数 | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
+| `padding` | chart 间距 | px（1024 画布） | pack | 掩膜膨胀半径，两 chart 至少隔 2·padding | `uv/uv_global_pack.py::pack_charts_global` | ≠ margin |
+| `margin` | 画布边缘留白 | px | pack | 画布四周保留带 | `uv/uv_global_pack.py::pack_charts_global` | ≠ padding |
+| `dilation_ratio` | 掩膜膨胀面积比 | 倍数 | pre_pack | 膨胀后掩膜面积 / 原 UV 面积 | `uv/uv_global_pack.py::estimate_pack_target_range` |  |
+| `scale_all` | 统一排料缩放 | 倍数 | pack | shrink_count=0 时为 1.0，否则取最小 chart 缩放 | `uv/uv_global_pack.py::pack_charts_global → stats` |  |
+| `shrink_count` | 被缩小的 chart 数 | 个 | pack | scale < 1 的 chart 数 | `uv/uv_global_pack.py::pack_charts_global → stats` |  |
+| `zero_scale` | 零缩放排料 | 布尔 | pack | shrink_count=0（scale 全 1）——只相对**标定后图集**成立 | `uv/uv_global_pack.py::pack_charts_global → stats` | 相对原始资产是 k，不是 1 |
+| `interior_ratio_pad` | 有效内部像素率 | 比值 0–1 | post_pack | 扣除 pad 环后的内部像素 / 填充像素（按 pad 分别给键 pad1/pad2…） | `uv/uv_texel_metrics.py::atlas_texel_stats → interior_ratio_padN` | 这才是「能不能被采到」的口径，比 covered_frac 小一个 padding 量级 |
+| `effective_uv_area_pad` | 有效 UV 面积 | 比值 0–1 | post_pack | interior_px / res²（按 pad 分别给键） | `uv/uv_texel_metrics.py::atlas_texel_stats → effective_uv_area_padN` |  |
+| `fraction_rho_min_below` | 纹素密度不足三角占比（未加权） | 比值 0–1 | any | rho_min < 阈值（0.5 / 1.0 px/mm）的三角数 / 全部三角数（np.mean，未加权） | `uv/uv_texel_metrics.py::atlas_texel_stats → fraction_rho_min_below_0_5 / _1` | 三角数占比，不是 3D 面积加权；与 rho_min 分位（3D 面积加权）不是同一口径 |
+| `utilization` | xatlas 自报利用率 | 比值 0–1 | pack | xatlas 内部口径（排料后 chart 面积/画布） | `uv/uv_legalize.py::xatlas_pack_existing → meta.utilization` | 外部算法口径，禁与 covered_frac / occupancy_dilated 并列比较 |
+
+**禁用/易混别名**
+
+| 别写 | 改写为 | 理由 |
+|---|---|---|
+| 膨胀率 | `chart_count_ratio` | 旧基准键 expansion_rate 实为 chart 数比；面积膨胀须用 uvarea_after/uvarea_before |
+| expansion_rate | `chart_count_ratio` | 命名不副实，历史 JSON 保留，新代码用 chart_count_ratio |
+| 覆盖率 | `covered_frac` | 必须限定口径：解析面积占比 uv_area_frac / 格心 covered_frac / 已弃用 coverage_fill |
+| 占用率 | `occupancy_dilated` | 含 padding 膨胀；不含 padding 的是 covered_frac |
+| 利用率 | `utilization` | xatlas 专用，禁跨口径比较 |
+| util | `utilization` | 同上 |
+| occ | `occ` | stats.occupied_cells 的简称，写报告时用 occupied_cells 或 occupancy_dilated |
+| 密度 | `density_area` | 必须限定：面积密度 density_area / 纹素密度 rho_area_px_per_mm |
+| 合法 | `audit_legal` | 须同时给出退化/翻面/重叠三项计数 |
+| 退化 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
+| 零缩放 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
+| padding | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
+<!-- src: _rigcheck/uv/uv_terms.py=1 -->
+<!-- /auto -->
