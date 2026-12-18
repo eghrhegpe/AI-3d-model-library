@@ -9,7 +9,7 @@
 
 | verdict | 含义 | 能不能交 |
 |---|---|---|
-| `PASS` | 拆件过 + 形变全绿 | 可以 |
+| `PASS` | 拆件过 + 形变全绿（`fixed_outfit` 档不要求拆件形态时判 `PASS_TIER_NA`/`SPLIT_NA_TIER`，不是「拆件合格」，同样可以交但不承诺拆件） | 可以 |
 | `PASS_WITH_LIMITS` | 有已登记限制 | 要逐条念限制 |
 | `PASS_NO_DEFORM` | 没测形变 | 未测，先测 |
 | `DEFORM_FAIL_KNOWN` | 单骨姿态超线 | 修好再交 |

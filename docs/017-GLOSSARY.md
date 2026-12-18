@@ -183,7 +183,7 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 单源与机检：`uv/uv_terms.py` 登记 38 个指标 + 12 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
 自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 6 个
 公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
-另有一条守卫：全库只允许 `uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
+另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
 
 ```bash
 python _rigcheck/uv/uv_terms.py --doc     # 打印本节表格（改表请重跑）
