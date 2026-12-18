@@ -1,9 +1,9 @@
-# S3c · 选版规范（基准版 ≠ 最优）
+# G1 出口体检·选版 · 选版规范（基准版 ≠ 最优）
 
 ## 这张卡解决什么
 
-多版生成件里选**加工起点**。选版是 S3 的出口动作，**必须在进 UV 前完成**——
-进了 UV 再换版 = 新版本要重走 S3 → S4a/S4b，旧 UV/贴图作废。
+多版生成件里选**加工起点**。选版是 G1 出口体检的出口动作，**必须在进 UV 前完成**——
+进了 UV 再换版 = 新版本要重走 G1 出口体检 → G2 贴图（工具卡 s4a/s4b），旧 UV/贴图作废。
 
 ## 表述规范（docs/717，用户拍板）
 
@@ -73,7 +73,7 @@ python _rigcheck/si_split.py     "<vN.obj>" --json "_rigcheck/reports/si/<资产
 命令与产物见 [viewcompare](viewcompare.md)（灰模三视角；`--models` 给本资产全部版本，`--ref-front/-back` 给参考图）。
 
 **期望产物**：`view_compare_grid.png`（参考图顶行 + 每版一行）——给用户看的就是这张。
-（S3a 白模体检与本卡选版是**同一张图**——同一渲染器 + 同一批版本 + 同一参考图 + 同一 outdir，当成同一套渲一遍。）
+（G1 出口白模体检与本卡选版是**同一张图**——同一渲染器 + 同一批版本 + 同一参考图 + 同一 outdir，当成同一套渲一遍。）
 
 ### 逐部位可勾选清单（对着参考图同框问用户）
 
@@ -92,7 +92,7 @@ python _rigcheck/si_split.py     "<vN.obj>" --json "_rigcheck/reports/si/<资产
 
 - 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_obj`（有最终 FBX 才补 `gen_fbx`）；
 - 未选版版本的可用局部已登记为候选或 `known_limits`；
-- 选版结论定下后才进 S4a/S4b；进 UV 后不再改基准版。
+- 选版结论定下后才进 G2 贴图（工具卡 s4a/s4b）；进 UV 后不再改基准版。
 
 ## 详读指针
 

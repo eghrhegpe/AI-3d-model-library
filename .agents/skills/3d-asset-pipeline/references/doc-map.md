@@ -22,7 +22,7 @@
 | 生成端骨能不能用 / 供应商选谁 | `tutorial-binding-routes` → `130`、`132`、`137`、`177`、`173` |
 | FBX/GLB/OBJ 格式选型 | `s3-format-selection` → `114`、`714` |
 | 判据/闸门/工具命令 | `001-RIGCHECK.md`、`149` 下沉件、`016-tool_index` |
-| 全流程状态机 S0–S6 / 下一步 | `003-PIPELINE.md`、`900-pipeline_overview` |
+| 全流程状态机（G0–G4 生成侧 / S4–S6 绑定侧；历史记 S0–S6）/ 下一步 | `003-PIPELINE.md`、`900-pipeline_overview` |
 | 术语混淆（交付指针/新鲜度/两个台账） | `017-GLOSSARY.md` |
 | 某个词/某工具不知道指哪个 | `017`、`016` |
 | 生成侧接口约束 / 提示词 | `004`、`107`、`708`、`710` |

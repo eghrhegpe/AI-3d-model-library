@@ -1,4 +1,4 @@
-# S6 · 交付出库 / 验收指针 / 多服饰 / 控制台
+# G4 选版入库·交付（工具卡 s6）· 交付出库 / 验收指针 / 多服饰 / 控制台
 
 ## 入口（一条命令）
 
@@ -6,8 +6,8 @@
 python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigcheck-dist\X\asset.json --poses
 ```
 
-`--poses` **必带**；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉（docs/003 S2）。
-`--s3gate reports\s3gate\<件名>.json` 可选透传：把 S3 判定随交付冻结进 `checks.s3gate`（R41-F2，见 S4 卡入口）。
+`--poses` **必带**；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉（docs/003，历史 S2 节）。
+`--s3gate reports\s3gate\<件名>.json` 可选透传：把 G1 出口体检判定随交付冻结进 `checks.s3gate`（R41-F2，见 G2 入口卡 s4a-smart-uv）。
 交付件 `.blend/.glb` 放成品区 `rigcheck-dist/<资产>/<服装>/绑定工作区（<生成线>）/`（落点 `deliver_layout.py` 算），
 `asset.json` 同址，`files` 指成品区仓内相对路径（docs/740）。
 
@@ -44,7 +44,7 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 | 参考图/叠加 | `overlay --outfit` 取服装基准；`--ref-art` 只写顶层、第二套走 `--ref-view` |
 | 变体读数/Δ | 跨生成源同名件加源前缀（`「服装·源名」`），变体页显示资产相对路径 |
 | 状态/闸门 | 服装层内 `生成源（…）` 在 glb_gate 仍是 `zone=source`，不计交付 |
-| 交付指针 | 资产卡/S0 顶层主指针优先、`refs.outfits` 兜底（旧逻辑把旁套当主服装） |
+| 交付指针 | 资产卡/G0·接手（s0-intake）顶层主指针优先、`refs.outfits` 兜底（旧逻辑把旁套当主服装） |
 | 参考图串台 | `implicit_main_outfit` 补隐式 tab，推测图归属认「注册过 or 含参考图/」（docs/716） |
 
 第二套立绘：`manifest.py --ref-view 服装.character_art=REL`（docs/715）。
@@ -72,10 +72,10 @@ python _rigcheck\run.py deliver --asset X --blend x.blend --glb x.glb --out rigc
 
 ## 详读指针
 
-`docs/003` S2/S6 · `docs/001` 验收判据 · `docs/110` shots · `docs/105` 查看器 ·
+`docs/003` 状态机 · `docs/001` 验收判据 · `docs/110` shots · `docs/105` 查看器 ·
 `docs/138` 存储 v2 · `docs/713/715/716` 多服饰 · `docs/714/717` 生成源指针与选版表述。
 
-## S6 前置：骨-网格兼容性体检（非阻塞）
+## 交付前置：骨-网格兼容性体检（非阻塞）
 
 ```bash
 blender -b <blend> --python _rigcheck/fit_probe.py -- --out <diag>/fit_probe.json

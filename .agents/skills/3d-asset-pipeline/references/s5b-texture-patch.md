@@ -1,9 +1,9 @@
-# S5b · 贴图修补 / UV 岛 / 手办图 / 减面
+# G2 贴图·本地修补（工具卡 s5b）· 贴图修补 / UV 岛 / 手办图 / 减面
 
 ## 入口（先数岛定路线）
 
 网页版首版：**整模**走 [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)；
-**单文件多部件拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按 S4a）。
+**单文件多部件拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按网页 UV（s4a））。
 本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
@@ -13,7 +13,7 @@ python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
 > **口径（ADR-011，2026-12-11 定死）**：viewer / UV 检查页的 200 岛闸门读 `glb_uv_peek.uv_islands`
-> （共享 UV 顶点并查集，整件 GLB 读数）；`uv_peek.uv_islands_welded` 是 S3/S4a 跨版选版的 0.1mm 焊后口径，
+> （共享 UV 顶点并查集，整件 GLB 读数）；`uv_peek.uv_islands_welded` 是 G1 出口体检/网页 UV 跨版选版的 0.1mm 焊后口径，
 > 两者不互比、不互相替代。2D 图按同一连通规则着色；`uvmesh` 截断时只报「2D 可见子集」并并列整件读数。
 白模若 UV=0（如 Tripo P2 私服四版），贴图需走重贴流程，权威对照只对照拓扑不对照贴图（docs/714）。
 
@@ -68,7 +68,7 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 
 ## 停止条件
 
-- 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 S6。
+- UV 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 G4·交付（工具卡 s6）。
 - 贴图一坨（Tripo 直出常见）→ 走重贴，别硬交（docs/403 Tripo 返工账）。
 
 ## 详读指针

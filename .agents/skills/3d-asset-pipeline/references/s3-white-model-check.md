@@ -1,4 +1,4 @@
-# S3a · 白模体检（几何 QC 与出口闸）
+# G1 出口体检 · 白模体检（几何 QC 与出口闸）
 
 ## 这张卡解决什么
 
@@ -8,7 +8,7 @@
 
 ## 交卷版式（按 [report-layout](report-layout.md)：顶层给决定，底层给复核）
 
-S3 的目视项是人工出口，**只回数字表格不算交卷**。任何白模体检汇报（对话回复或报告）按下面两块摆；遣词造句按 [voice](voice.md)（先说结论、短句、术语第一次出现给半句白话解释）：
+G1 出口体检的目视项是人工出口，**只回数字表格不算交卷**。任何白模体检汇报（对话回复或报告）按下面两块摆；遣词造句按 [voice](voice.md)（先说结论、短句、术语第一次出现给半句白话解释）：
 
 **顶层（实用层，先给）**：
 
@@ -17,7 +17,7 @@ S3 的目视项是人工出口，**只回数字表格不算交卷**。任何白�
 3. **必备示意图三张**（最低交卷线，不是上限；高信息量推荐图——局部特写、深穿/可见性分层图、口径对照、批次前后对比——按 [report-layout](report-layout.md) §3「展示分级」一并展示）：
    - 三视角对照网格 `view_compare_grid.png`（参考顶行 + 每版一行，命令见 [viewcompare](viewcompare.md)）；
    - 手部特写 `hand_grid.png` 或左右手 × 掌/背/侧（`hand_closeup.py`）；
-   - 问题定位图：可疑件/非流形/翻面位置（`suspect_render.py`）或自穿模/簇分布图（涉及 S3d 时）。
+   - 问题定位图：可疑件/非流形/翻面位置（`suspect_render.py`）或自穿模/簇分布图（涉及跨件 clearance 时）。
 4. **待拍板**：选项、代价、拍完解锁哪一步；目视清单里缺图的项标 `UNVERIFIED`。
 
 **底层（证据层，后放）**：完整数据（四版自交四档、逐件/逐壳/逐簇表、`s3gate` JSON 路径、异常点坐标）→ 原理与判据（5 mm 线双依据、3A/3B 交集口径、判据口径与盲区）→ 复现命令（`python _rigcheck/run.py s3gate <vN>.obj`）与证据目录。
@@ -28,7 +28,7 @@ S3 的目视项是人工出口，**只回数字表格不算交卷**。任何白�
 
 | 目的 | 命令 | 读数 |
 |---|---|---|
-| **一条链出总判定**（S3 出口 pass/fail 进退出码） | `python _rigcheck\run.py s3gate x.obj\|x.glb [--json]` | 焊接三数 + 逐件 + UV 岛 + 预算合成 verdict |
+| **一条链出总判定**（G1 出口体检 pass/fail 进退出码） | `python _rigcheck\run.py s3gate x.obj\|x.glb [--json]` | 焊接三数 + 逐件 + UV 岛 + 预算合成 verdict |
 | 整件焊接健康（三数） | `python _rigcheck\run.py raw obj_peek -- x.obj` | 连通块 / 边界边 / 重合顶点 |
 | 逐件体检 | `python _rigcheck\run.py raw part_peek -- x.obj --json out.json` | V/E/F、非流形、绕向、b、χ |
 | 两版对比 | `python _rigcheck\run.py raw part_peek -- a.obj --compare b.obj` | 逐件 Δ |
@@ -103,15 +103,15 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 **什么时候才真回生成端**：只有缺肢、缺件、背面空白这类**视觉完整性缺失**才是重生成理由；
 非流形读数高、边界边多都不是（docs/704 §八）。先目检确认视觉完整，再决定动不动拓扑数字。
 
-## 出口硬闸（第 1–6 条全打勾才许进 S4a/S4b；第 0 条是分支决定前的先判短路，不进打勾）
+## 出口硬闸（第 1–6 条全打勾才许进 G2 贴图；第 0 条是分支决定前的先判短路，不进打勾）
 
 白模通过只解锁分支，**不解锁绑骨**。逐条打勾：
 
 | # | 条件 | 怎么证 |
 |---|---|---|
-| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 S4a/S4b 网页链 | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准：有 `生成源*/贴图生成*` 先查它；`智能网格/` 只是白模归档；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s4a-smart-uv 卡才发现不用进 |
+| 0 | **先判「自带 UV+PBR 短路」**——生成件若已有可用 UV+PBR，根本不进 G2 网页 UV/拆分链（工具卡 s4a/s4b） | `grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准：有 `生成源*/贴图生成*` 先查它；`智能网格/` 只是白模归档；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图 → 跳过 A/B，直接走 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF（小春实锤）。**在决定 A/B 之前判**，别进了 s4a-smart-uv 卡才发现不用进 |
 | 1 | **送网页的那一版已落盘本地**（A 送 UV / B 送贴图），版本号与网页版将选的一致 | 本地有同名 `vN.obj/.glb`；不是「网页历史里有」 |
-| 2 | **同一文件有本地 QC 读数且过闸** | `run.py s3gate <file>` 退出码 0（含本轮新增的 `DUP_SHELL` 硬阻断与 `INNER_SHELL` 提醒）；未过的项写进 `known_limits` 并经用户确认。**读数冻结进 `checks.s3gate`**（`manifest.py --s3gate`），S4 入口才有机器证据「S3 已过」 |
+| 2 | **同一文件有本地 QC 读数且过闸** | `run.py s3gate <file>` 退出码 0（含本轮新增的 `DUP_SHELL` 硬阻断与 `INNER_SHELL` 提醒）；未过的项写进 `known_limits` 并经用户确认。**读数冻结进 `checks.s3gate`**（`manifest.py --s3gate`），G2 入口才有机器证据「G1 出口体检已过」 |
 | 3 | **原始件已归档 + sha256 已记** | 归档在 `智能网格/vN/` 或生成源目录；重试件进 `局部重试实验/`，绝不覆盖原始件。变体页 3D 摘要的「源件 sha」可当场与归档件比对 |
 | 4 | **局部重试决定已做**（补 / 不补 / 接受 known_limits） | 见下节；做了重试就重跑第 1–3 条 |
 | 5 | **分支已二选一**：A 整模 UV→贴图 / B 拆分→直接贴图（B 不走 UV） | 同一版本不并走；A 见 [s4a-smart-uv](s4a-smart-uv.md)，B 见 [s4b-cloud-split](s4b-cloud-split.md) |
@@ -119,7 +119,7 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 
 两条路线的总览与三道硬闸汇总见 [web-uv-texture](web-uv-texture.md)（UV/贴图路由卡）。
 
-**缺第 1–2 条 = 停在本地**，补齐再进网页展 UV。第 6 条无签收时，结构层按 `UNVERIFIED`/`SKIPPED` 计，出口停在 S3。网页版里「选中的那版」如果从没下载过，先下载、跑读数、归档，
+**缺第 1–2 条 = 停在本地**，补齐再进网页展 UV。第 6 条无签收时，结构层按 `UNVERIFIED`/`SKIPPED` 计，出口停在 G1 出口体检。网页版里「选中的那版」如果从没下载过，先下载、跑读数、归档，
 再回去展 UV；否则你测的和网页改的不是同一份字节。
 
 ## 重试前必须先留存：资产卡 ⋯ →「创建副本」（2026-12-09 实测）
@@ -157,11 +157,11 @@ overlay 已接白模：`python _rigcheck\run.py overlay --glb x.obj --ref 参考
 
 v2 实测收益（颈/下颌带重试）：连通件 48→41、非流形边 277→131、非流形/千面 5.51→2.59，y0.831–0.842 那件 184 面/26% 非流形**消失**；只剩 y0.847–0.873 右下颌 201 面/10% 的单侧碎片。读法与出图按本节上一条走（`s3gate` + `suspect_render` + `viewcompare` 各跑一遍）。产物归档到 `智能网格/全身/局部重试实验/vN-部位-MM/`，绝不覆盖 `vN/`。
 
-## 局部重试窗口：在 S3 做决定，拖到 UV 就作废
+## 局部重试窗口：在 G1 出口体检做决定，拖到 UV 就作废
 
-- 网页版局部重试每个版本 **3 次**（Tripo 2026-12 当期政策，免费档更少，以页面显示为准），只在白模阶段可用；**进入 S4a/S4b（UV 或贴图任一）即作废**，回不去。这是「S3 局部重试」（回生成端改件），与 s4a-smart-uv 里的「UV Retry」（重排布局）是两个概念，分开记。
+- 网页版局部重试每个版本 **3 次**（Tripo 2026-12 当期政策，免费档更少，以页面显示为准），只在白模阶段可用；**进入 G2 贴图（工具卡 s4a/s4b，UV 或贴图任一）即作废**，回不去。这是「G1 局部重试」（回生成端改件），与 s4a-smart-uv 里的「UV Retry」（重排布局）是两个概念，分开记。
 - **默认不重试**：芳乃私服三组实测全判负（小件修不了、全选非流形 3.8 倍、中等件拆东墙补西墙）。
-- 缺件可接受 → 记 `known_limits`，别再写「留作局部重绘出口」；必须补 → 回生成端重做一版，重走 S3。
+- 缺件可接受 → 记 `known_limits`，别再写「留作局部重绘出口」；必须补 → 回生成端重做一版，重走 G1 出口体检。
 
 证据与机会台账：[docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)。
 
@@ -171,8 +171,8 @@ v2 实测收益（颈/下颌带重试）：连通件 48→41、非流形边 277�
 - 汇报按 §交卷版式 交卷：顶层有结论 + 速查表 + 三张示意图（含图注与路径）+ 待拍板，底层有完整数据与判据；目视清单三态由用户勾完；
 - 出口硬闸 6 条全打勾；
 - 出「推荐 vN 作为基准版」结论（措辞见 [s3-variant-selection](s3-variant-selection.md)）；
-- → A：[s4a-smart-uv](s4a-smart-uv.md)（整模 UV→贴图）；B：[s4b-cloud-split](s4b-cloud-split.md)（单文件多部件→**直接贴图，不展 UV**；逐件独立单网格→按件走 S4a）。
-  **先回 S3 补齐再进 S4**。
+- → A：[s4a-smart-uv](s4a-smart-uv.md)（整模 UV→贴图）；B：[s4b-cloud-split](s4b-cloud-split.md)（单文件多部件→**直接贴图，不展 UV**；逐件独立单网格→按件走工具卡 s4a）。
+  **先回 G1 出口体检补齐再进 G2**。
 
 ## 详读指针
 
