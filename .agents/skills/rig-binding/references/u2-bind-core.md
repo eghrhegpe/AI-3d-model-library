@@ -4,10 +4,10 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（S5a 贴图/PBR），或 S5a/S5b 明确记录为零 UV 重贴特例；
+**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（**G2 贴图** / 工具卡 `s5a`），或 G2 贴图阶段（`s5a`/`s5b`）明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产 UV 保持冻结。
 
-**U2 入口前置**（R41-F2）：生成侧 S3 白模体检的基准件要过 `s3gate`，把 `--json` 报告登记进 asset.json，
+**U2 入口前置**（R41-F2）：生成侧 **G1 白模出口体检**的基准件要过 `s3gate`，把 `--json` 报告登记进 asset.json，
 入口才有机器证据「白模体检已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
 
 ```powershell

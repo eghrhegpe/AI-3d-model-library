@@ -16,7 +16,7 @@
 
 | 方向 | 指针 | 交接物 |
 |---|---|---|
-| 上游 | [u2-bind-pointer](../../3d-asset-pipeline/references/u2-bind-pointer.md) 预检 + [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md) S5a | T/A-pose 整模、预算过闸 |
+| 上游 | [u2-bind-pointer](../../3d-asset-pipeline/references/u2-bind-pointer.md) 预检 + [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（G2 贴图，工具卡 `s5a`） | T/A-pose 整模、预算过闸 |
 | 本卡 | 外线 网页绑骨/动画 | 预览骨架、动画曲线、候选 FBX/GLB |
 | 下游 | 回 U2 形变闸门 → S6 | 重定向到自家骨架的动画；生成端骨架只作参照 |
 
