@@ -43,7 +43,7 @@ cd rigcheck-assets && git clone https://github.com/eghrhegpe/rigcheck-tools _rig
 python3 _rigcheck/run.py status
 ```
 
-你看到的是一张实时状态表：每件资产走到哪一步（S2 生成 / S4 绑定 / S5 形变验收）、判定是什么、卡在哪条读数上。
+你看到的是一张实时状态表：每件资产走到哪一步（生成侧 G0–G4 / 绑定侧 U1–U5；旧件仍可能记 S4–S6）、判定是什么、卡在哪条读数上。
 
 ![run.py status 的实际输出](docs/assets/quickstart-status.png)
 
