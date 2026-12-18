@@ -61,7 +61,7 @@
 | L2-04d | L2 | P1 | 开放片侵入闭合件体内（含两端都在体外的夹墙） | `run.py s3gate`（`BURIED_SHEET` 行，面积占比） | JSON（占比 + 件号 + 位置） | 软（≥30% 需目检） | S3 |
 | L2-05 | L2 | P2 | 厚度/薄壳（发丝、裙褶不算破洞） | `part_peek` b/χ + `suspect_render` | JSON + 图 | 软 | S3 |
 | L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topofl`、`viewcompare` | JSON + 图 | 软 | S3 |
-| L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | **S3 只记录**（Tripo 智能网格无 UV 是生成端常态，S3 硬卡它等于把 4/4 全判死）；**S4a/S5 出口硬**（无 UV 无法进贴图阶段） | S3（记录）/ S4–S5（硬） |
+| L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | **G1 白模出口体检只记录**（Tripo 智能网格无 UV 是生成端常态，G1 出口体检硬卡它等于把 4/4 全判死）；**G2 贴图出口硬**（无 UV 无法进贴图阶段） | G1 出口体检（记录）/ G2 贴图（硬） |
 | L3-02 | L3 | P2 | UV 重叠 / 拉伸 / 岛分布（岛数 ≤200） | `uv_overlap`、`uv_seam_metrics`、`uv_verdict` | JSON + 图 | 软（分级） | S3/S4 |
 | L3-03 | L3 | P1 | 材质槽 / 贴图引用 / 色彩空间 | `tex_audit`、`package_textures` | JSON | 硬 | S5 |
 | L3-04 | L3 | P2 | 贴图分辨率与缺失（2K 默认，4K 只走特写/迁移） | `glb_texture_peek`、`tex_probe` | JSON | 软 | S5 |
@@ -256,7 +256,7 @@ Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5
 ## 八、待决
 
 1. **S3 基准版**：v3 布线最优（quad 79.0%、蝶形 17、翻转 11、奇异 49），v4 拆分更干净（72 件），v2 最大件最低（34.1%）。按本表得先清 `L3-01/L3-03/L0-02` 才能谈选版。
-2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 S4a→S5a 本地重贴。
+2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 G2 贴图：网页 UV（工具卡 `s4a`）→网页贴图（工具卡 `s5a`）本地重贴。
 3. **`--require-structure` 是否升为 S3 出口默认**：现为可选严格模式，因存量资产会被一夜判死；如升默认，需先给存量资产一份豁免清单。
 4. **本表是否做进 `run.py` 新子命令**（如 `run.py matrix <asset>` 汇总四态），还是仅文档 + `s3gate` 现有行。
 5. **`SELF_INTERSECT` 拆两行**（同件自卷 / 跨件层叠）与深度线的取值：2026-12-15 `si_split` 实测四版 73–77% 是跨件层叠、深度 p50 ≈1.1–1.3 mm，>1% 对角线（≈13 mm）的只有 88–172 处。单一 0 容忍把 4/4 全判死、失去区分力，拆行与阈值要人批（先例：ADR-013/014 阈值不批准就留 null）。2026-12-15 二轮查证后：1.5 mm / 5 mm / 20 mm 三档有布料厚度锚（见 §六·六），1% 对角线（13 mm）无外部依据，降为「只记录不定门」。
