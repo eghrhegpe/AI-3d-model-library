@@ -207,14 +207,14 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `min_altitude_px_per_face_p95` | 每 chart 最小边高再取低端 5 分位 | px | any | 取各 chart 的 min_altitude_px['5'] 后再做 5 分位：np.percentile(alt_px, 5) | `uv/uv_texel_metrics.py::atlas_texel_stats` | ⚠ 键名写 p95 但实现是 5 分位低尾（95% 的 chart 高于此值），新代码勿按字面理解 |
 | `target_density` | 标定目标面积密度 | unit²/UV² | pre_pack | 由 target_uvarea 反解，可带 density_weights 分区加倍 | `uv/uv_global_pack.py::calibrate_chart_density` |  |
 | `density_scale_k` | 标定线性缩放 k | 倍数 | pre_pack | k = sqrt(target_uvarea / 当前 uvarea) | `调用侧（基准脚本 k 逐档下探）` | 面积与纹素密度按 k² 变；k=0.90 ⇒ 面积 0.81（−19%），线性 −10% |
-| `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套 |
+| `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套；绝对 1e-12 与 1e-6 网格 UV 的最小非零 area2 同量级，贴阈值三角在 12 位落盘后可能翻成退化（蛋糕 final 记录 0 非法、回读 4 chart） |
 | `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
 | `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
-| `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0 |
+| `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对 |
 | `overlap_faces` | 参与重叠的面数 | 个 | any | 至少命中一对重叠三角的面去重计数 | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_island_mirrored` | 整 chart 镜像 | 布尔 | any | chart 内 signed area 求和 < 0 | `uv/uv_injectivity.py::audit_faces` |  |
-| `audit_legal` | 合法（精确） | 布尔 | any | 退化=0 且 翻面=0 且 重叠对=0（whole_atlas_audit 含跨 chart） | `uv/uv_legalize.py::whole_atlas_audit / uv_injectivity.exact_legal` | 只说「合法」不写这三个分项，等于没给口径 |
+| `audit_legal` | 合法（精确） | 布尔 | any | 退化=0 且 翻面=0 且 重叠对=0（whole_atlas_audit 含跨 chart） | `uv/uv_legalize.py::whole_atlas_audit / uv_injectivity.exact_legal` | 只说「合法」不写这三个分项，等于没给口径；内存判定后须对落盘 OBJ 重读复算（重算 legal 才算数） |
 | `bad_charts` | 非法 chart 数 | 个 | any | 按 UV 连通域分组后 audit_legal=false 的组数 | `uv/uv_legalize.py::whole_atlas_audit` | 拆点网格上连通域=面，这个数会等于面数，禁用于拆点件 |
 | `charts_in` | 输入 chart 数 | 个 | repair | 按 UV 连通域计的输入组数 | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
 | `actual_charts` | 输出 chart 数 | 个 | repair | 修复后 chart 数（拆片后） | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
