@@ -212,6 +212,10 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对；全图扫描跳过 \|area2\| ≤ 2·area_tol 的三角（自身面积 ≤ area_tol，不可能成对），whole_atlas_audit.triangles 是扫描数不是总三角数（蛋糕合法图集 46651 面只扫 46646） |
+| `dormant_pairs` | 灰区重叠对（休眠重叠） | 对 | any | 0 < 精确 2D 相交面积 ≤ area_tol 的三角对（被绝对容忍阈值放行的正重叠） | `uv/uv_legalize.py::subthreshold_overlap_audit` | whole_atlas_audit 只把 >area_tol 的对计入 whole_pairs，这类对仍判「合法」但确有重叠；实测蛋糕合法图集 39 对（全在同 chart 内，最大 0.98×tol；chart 2119 的 17402×2009=0.66×tol，17402 一半面积埋在 2009 里，放大 1.24× 即翻非法）；⚠ truncated=True 时是枚举到 max_pairs 的下界不是全量 |
+| `dormant_cross_chart` | 跨 chart 灰区重叠对 | 对 | any | dormant_pairs 中 chart_a != chart_b 的对数 | `uv/uv_legalize.py::subthreshold_overlap_audit` | 同 chart 折叠 vs 跨 chart 贴边；蛋糕合法图集 39 对全为同 chart（0 跨 chart） |
+| `dormant_max_area` | 最大灰区重叠面积 | UV² | any | max(area) over 0 < area ≤ area_tol 的相交对；无则 0 | `uv/uv_legalize.py::subthreshold_overlap_audit` | 与 area_tol 比：越接近 1 越易在缩放/重摊/舍入后翻成 whole_pairs |
+| `dormant_flagged` | 高危灰区重叠对数 | 对 | any | area > flag_frac·area_tol 的休眠重叠对数（默认 flag_frac=0.25，离翻线不足 4×） | `uv/uv_legalize.py::subthreshold_overlap_audit` | 0 才说明灰区余量充足；>0 的 chart 属于「合法但不稳」（蛋糕合法图集 5 对） |
 | `overlap_faces` | 参与重叠的面数 | 个 | any | 至少命中一对重叠三角的面去重计数 | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_island_mirrored` | 整 chart 镜像 | 布尔 | any | chart 内 signed area 求和 < 0 | `uv/uv_injectivity.py::audit_faces` |  |
 | `audit_legal` | 合法（精确） | 布尔 | any | 退化=0 且 翻面=0 且 重叠对=0（whole_atlas_audit 含跨 chart） | `uv/uv_legalize.py::whole_atlas_audit / uv_injectivity.exact_legal` | 只说「合法」不写这三个分项，等于没给口径；内存判定后须对落盘 OBJ 重读复算（重算 legal 才算数） |
@@ -251,5 +255,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | 退化 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
 | 零缩放 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
 | padding | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
+| 灰区重叠 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
+| 休眠重叠 | `dormant_pairs` | 同「灰区重叠」 |
 <!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->
