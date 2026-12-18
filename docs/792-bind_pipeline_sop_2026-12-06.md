@@ -12,7 +12,7 @@
 
 | 阶段 | 入口条件 | 唯一命令 | 判词 | 产物 | 失败回退 |
 |---|---|---|---|---|---|
-| **S1 素材** | 有 tripo 生成件 | `run.py where <path>` / `run.py gate` | 有无 asset.json | 素材清单 | 回生成端 |
+| **G0 参考图** | 有 tripo 生成件 | `run.py where <path>` / `run.py gate` | 有无 asset.json | 素材清单 | 回生成端 |
 | **U1 绑定前检查** | 已有 asset.json | `s3gate --bind-intent bind` → `rigfit` → `splitgate` → `texprobe` | 白模 `PASS/PASS_WITH_LIMITS/BLOCKED`；拆件 `SPLIT_PASS/SPLIT_FAIL`；贴图 `OK/MISSING` | 分件 blend + `checks.s3gate` 证据 | 白模 BLOCKED → 回生成端；拆件 FAIL → 按 1003 两条理由重拆；贴图 MISSING → 先补贴图 |
 | **U2 绑骨** | U1 通过 | `run.py rigfit`（绑前）+ 绑 | 面骨比/焊接/UV 通过 | 骨架 + 权重 | 回 U1（拓扑错，绑了也白绑） |
 | **U2 绑权** | U2 绑骨完成 | `run.py cover --radius 40 --isolate <区间>` → `run.py weights` → `bindgate --clip-check 1 --register` | 隔离后 n>0 且 cover≥0.9；LEAK<10%；**动作烟测已跑**（G6 p99.9 / G8 clip 不 FAIL） | 权重 + `checks.bindgate` | 骨偏 → 重排骨；真缺 → 回生成端 |
