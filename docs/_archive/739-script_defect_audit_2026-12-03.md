@@ -230,7 +230,7 @@
 **三个版本号一次 bump**（同一批改动，不各 bump 一次）：`ANIM_PROBE_REV` 2026-12-03→**2026-12-04**、`anim_defect_export.DEFECT_TOOL_REV` 1→**2**、`GLB_PROBE_REV` 1→**2**。
 影响面实测：冻结台账里 `checks.anim_probe.tool_rev` 全为 `None`（存量普遍缺），所以这次 bump **不新增红**、也不新增 `RULE_REV_OLD` 黄——旧读数的「数值」不变，「判词」在下次重跑时按新口径给。**要不要重跑动作读数由下一轮定**：口径改了，压缩侧读数会变差（只会更严），重跑是必要的，但要排 Blender 档期。
 
-本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `tests/test_s3gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
+本轮累计 **27 项**回归（§4.7 的 22 → 27）；selftest 36/36，`run.py critique` 0 问题，docslint 0 问题。toollint 红项**只来自并行会话未提交的 `tests/test_g1gate_freeze.py`**（2 处死兜底 + 未挂 `016` 台账），本批文件 0 新增红。
 
 ### 4.9 已落地：第十二批（规则 16 的 `rev` 归属，2026-12-04）
 

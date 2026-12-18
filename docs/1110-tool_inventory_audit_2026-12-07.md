@@ -20,7 +20,7 @@
 
 ## 二、能干啥（有闸且带实测读数的）
 
-素材分区 → 生成入库 → 拆件（splitgate）→ 绑前（rigfit/s3gate）→ 绑骨（GWN/方位覆盖/骨长）→ 绑权（bind_gate/肢端越区 0.5% 线）→ 形变（402 姿态 p99/spike）→ 渲染与截图回归（EEVEE 0 差 + 基线闸）→ 治理（toollint/docslint/table-check + 147 测试 + 判词缓存）。
+素材分区 → 生成入库 → 拆件（splitgate）→ 绑前（rigfit/g1gate）→ 绑骨（GWN/方位覆盖/骨长）→ 绑权（bind_gate/肢端越区 0.5% 线）→ 形变（402 姿态 p99/spike）→ 渲染与截图回归（EEVEE 0 差 + 基线闸）→ 治理（toollint/docslint/table-check + 147 测试 + 判词缓存）。
 
 这条链的特点是：**每一环都有「不通过」的判词和退路**，不是"跑完给个数"。
 

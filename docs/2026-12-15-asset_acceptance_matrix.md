@@ -1,7 +1,7 @@
 > 摘要：AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。
 > 服役：现役
 > 来源：2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016`
-> 状态：已定（2026-12-15）；机器执行 = `_rigcheck/s3gate.py`（`S3GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八
+> 状态：已定（2026-12-15）；机器执行 = `_rigcheck/g1gate.py`（`G1GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八
 
 # AI 角色资产验收矩阵（AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX）
 
@@ -37,11 +37,11 @@
 
 | ID | 层 | P | 检测对象 | 方法（工具入口） | 证据类型 | 硬度 | 责任阶段 |
 |---|---|---|---|---|---|---|---|
-| L0-01 | L0 | P1 | 能否打开/导入导出 | `run.py s3gate`、`run.py raw obj_peek` | JSON 读数 | 硬 | S3 |
+| L0-01 | L0 | P1 | 能否打开/导入导出 | `run.py g1gate`、`run.py raw obj_peek` | JSON 读数 | 硬 | S3 |
 | L0-02 | L0 | P3 | 对象数量与命名（禁 UUID 名进绑骨） | `run.py raw part_peek --json`、`rename_apply` | JSON + 改名前后对照 | 硬 | S3→S4 |
 | L0-03 | L0 | P1 | V/E/F 与三角折算 | `obj_peek`、`run.py budget` | JSON | 硬 | S3 |
 | L0-04 | L0 | P1 | 法线方向、退化面、重复面、孤立顶点 | `obj_peek`、`mesh_health` | JSON | 硬 | S3 |
-| L0-05 | L0 | P1 | 非流形 / 边界边 / 重合顶点（焊接三数） | `run.py s3gate`（含 `WELD_*` 行） | JSON | 硬（三项全 0 或说明豁免） | S3 |
+| L0-05 | L0 | P1 | 非流形 / 边界边 / 重合顶点（焊接三数） | `run.py g1gate`（含 `WELD_*` 行） | JSON | 硬（三项全 0 或说明豁免） | S3 |
 | L0-06 | L0 | P1 | **非流形顶点**（真 bowtie vertex：两个面扇只共用一个顶点，link 断裂） | `nonmanifold_vertex.py`（判据 `core.topo.vertex_link_stats`：link 连通 + 邻居 degree≤2）；边诱发的分叉**去重**归 L0-05 | JSON（断扇点数 + 异常点坐标 + `src_sha16`） | 硬（**阈值待批**：0 容忍会让四版 4/4 全挂，见 §四） | S3 |
 | L1-01 | L1 | **P0** | 部件齐全（头/躯干/四肢/手/脚/耳/发饰/服饰） | 无机器判据：`viewcompare` 灰模三视角 + 参考图逐件对照 | 对照图 + 人工三态 | 硬（人工） | S3 |
 | L1-02 | L1 | **P0** | **手指数**（每手 4 指 + 拇指） | 白模 `SKIP`（无 `DEF-hand.*` 权重）；证据走 `_rigcheck/hand_closeup.py`；结论等 `raw finger_count` | 手部特写图 + JSON 清单；U2 后为读数 | 硬 | S3 证据 / U2 结论 |
@@ -50,15 +50,15 @@
 | L1-05 | L1 | **P0** | 五官/耳/发型/发饰是否存在且不粘连 | 目检 + `head_split`、`eye_ruler` | 特写图 + 读数 | 硬（人工） | S3 |
 | L1-06 | L1 | **P0** | 穿插、缺失、异常薄片 | `suspect_render.py`（按件 id 上色）+ 目检 | 分类着色图 | 硬（人工） | S3 |
 | L1-07 | L1 | P1 | 左右对称 / 设计非对称是否成立 | 目检 + `body_meter` | 读数 + 人工 | 软 | S3 |
-| L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→S4b |
+| L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→G2 拆分→补全 |
 | L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topofl`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
 | L2-02 | L2 | P2 | **扭面/自交四边**（投影后边相交；旧称「蝶形」，**不是**拓扑 bowtie vertex）/ 奇异点 / 极点 | `run.py topofl`（`quad.bowtie` 键名沿用，口径见 §六·六） | JSON | 软（分级） | S3 |
 | L2-02b | L2 | **P1** | **倒置面**（元素负体积/翻面） | **3A（只测不判）**：`quad_orient.py`（有向 sj，参考方向取自面外）｜旧口径 `topofl` 的 `quad.flipped` 仅作历史对照 | JSON（oriented 负面积占比 + 参考不可信分因 + 双层面单列） | 硬（**3B 门禁暂缓**：待覆盖率/目检/阈值三项，见 ADR-017） | S3 |
 | L2-03 | L2 | P2 | 相邻面面积比 p95、边长 CV | `run.py topofl` | JSON | 软（分级） | S3 |
-| L2-04 | L2 | **P0** | 自交（穿模）——按**法向穿透深度毫米**四档，不再 0 容忍一刀切 | `run.py s3gate`（`SELF_INTERSECT` 行带分档）+ `si_split`（同件/跨件） | JSON（deep/mid/shallow/touch 计数 + 最深 + 高度区间 + evidence 按深度排序） | 硬：**≥20mm 阻断**；5–20mm 提醒目检；2–5mm 与 <2mm 只记读数 | S3 |
-| L2-04b | L2 | P0 | 重复面 / 重合壳（同坐标写两遍） | `run.py s3gate`（`DUP_SHELL` 行） | JSON（重复面数/对数） | 硬（阻断） | S3 |
-| L2-04c | L2 | P1 | 内含壳（一件整个埋进另一闭合件体内） | `run.py s3gate`（`INNER_SHELL` 行） | JSON（件号 + 顶点数） | 硬（提醒，需目检决定取舍） | S3 |
-| L2-04d | L2 | P1 | 开放片侵入闭合件体内（含两端都在体外的夹墙） | `run.py s3gate`（`BURIED_SHEET` 行，面积占比） | JSON（占比 + 件号 + 位置） | 软（≥30% 需目检） | S3 |
+| L2-04 | L2 | **P0** | 自交（穿模）——按**法向穿透深度毫米**四档，不再 0 容忍一刀切 | `run.py g1gate`（`SELF_INTERSECT` 行带分档）+ `si_split`（同件/跨件） | JSON（deep/mid/shallow/touch 计数 + 最深 + 高度区间 + evidence 按深度排序） | 硬：**≥20mm 阻断**；5–20mm 提醒目检；2–5mm 与 <2mm 只记读数 | S3 |
+| L2-04b | L2 | P0 | 重复面 / 重合壳（同坐标写两遍） | `run.py g1gate`（`DUP_SHELL` 行） | JSON（重复面数/对数） | 硬（阻断） | S3 |
+| L2-04c | L2 | P1 | 内含壳（一件整个埋进另一闭合件体内） | `run.py g1gate`（`INNER_SHELL` 行） | JSON（件号 + 顶点数） | 硬（提醒，需目检决定取舍） | S3 |
+| L2-04d | L2 | P1 | 开放片侵入闭合件体内（含两端都在体外的夹墙） | `run.py g1gate`（`BURIED_SHEET` 行，面积占比） | JSON（占比 + 件号 + 位置） | 软（≥30% 需目检） | S3 |
 | L2-05 | L2 | P2 | 厚度/薄壳（发丝、裙褶不算破洞） | `part_peek` b/χ + `suspect_render` | JSON + 图 | 软 | S3 |
 | L2-06 | L2 | P2 | 局部密度变化与布线连续性 | `run.py topofl`、`viewcompare` | JSON + 图 | 软 | S3 |
 | L3-01 | L3 | P1 | UV 是否存在且有效 | `run.py raw uv_peek`、`glb_uv_peek` | JSON | **G1 白模出口体检只记录**（Tripo 智能网格无 UV 是生成端常态，G1 出口体检硬卡它等于把 4/4 全判死）；**G2 贴图出口硬**（无 UV 无法进贴图阶段） | G1 出口体检（记录）/ G2 贴图（硬） |
@@ -79,7 +79,7 @@
 
 **`最大件占比` 不能单独读**（2026-12-15 实测反例）：v2 的 34.1% 全仓最低，看着「拆得最干净」，实际是**身体被劈成两件**——膝/大腿在 `#1`、胯以上在 `#0`，腰线处断开；v3 的 45.3% 反而是「腿+躯干+臂同一壳」的正常身体，脚与裙各自独立。单件占比低 ≠ 结构好，必须与 L1-08 的连通性一起读。
 
-### 选版：硬裁 → 支配 → tiebreak（`run.py raw s3_pick -- a.obj b.obj c.obj`）
+### 选版：硬裁 → 支配 → tiebreak（`run.py raw g1_pick -- a.obj b.obj c.obj`）
 
 上面 §三 管「单版能不能过」，这里管「几版里选哪版」。顺序固定，不许跳步：
 
@@ -116,7 +116,7 @@
 | 项 | 四态 | 依据 |
 |---|---|---|
 | L0-03 面数/顶点 | `PASS` | v1–v4 四版读数见 `说明.md`；v3 28,831 面 / 27,123 顶点 |
-| L0-05 焊接三数 | `PASS_WITH_LIMITS` | `s3gate` 提醒碎件/未焊，不上闸；四版 72–88 件 |
+| L0-05 焊接三数 | `PASS_WITH_LIMITS` | `g1gate` 提醒碎件/未焊，不上闸；四版 72–88 件 |
 | L1-01 部件齐全 | `UNVERIFIED` | 灰模三视角已对照，缺正式三态签收 |
 | L1-02 手指数 | `SKIP`（白模不可测） | 无 `DEF-hand.*`；`finger_count` 抛 `RuntimeError` |
 | L1-03 指间分离 | `UNVERIFIED` | 已有 v1–v4 × 左右 × 掌/背/侧 24 张特写（`.work/hand_probe_2026-12-15/`），未逐版签三态 |
@@ -128,9 +128,9 @@
 
 结论口径：**S3 出口当前不成立**——`L3-01/L3-03/L0-02` 三条 FAIL，`L1-01/L1-03` 两条 UNVERIFIED。拓扑领先（v3）不能抵消结构层与 UV 的缺口。
 
-## 五、`s3gate` 怎么执行这张表
+## 五、`g1gate` 怎么执行这张表
 
-机器能判的 L0/L2/L3 早就进了退出码；缺的是 L1。`S3GATE_REV=3` 起追加三行（`STRUCT_CODES`）：
+机器能判的 L0/L2/L3 早就进了退出码；缺的是 L1。`G1GATE_REV=3` 起追加三行（`STRUCT_CODES`）：
 
 | 代码 | 四态默认 | 含义 |
 |---|---|---|
@@ -144,11 +144,11 @@
 - **`--require-structure`**：三条无证据即升 `BLOCKED`，rc=1。S3 出口真闸。
 - **`--accept-struct STRUCT_HAND_COUNT[,...]`**：逐条人工签字放行，签字记录进 JSON（谁签、签的是哪条）。
 
-不变式写在 `_row()` 里：**`exec=UNVERIFIED` 不得配 `level=PASS`**。负控测试 `tests/test_s3gate_structure.py` 四条（默认不阻断 / 严格模式 rc 0→1 / 签收后回基线且有痕 / 拼错代码不生效）。
+不变式写在 `_row()` 里：**`exec=UNVERIFIED` 不得配 `level=PASS`**。负控测试 `tests/test_g1gate_structure.py` 四条（默认不阻断 / 严格模式 rc 0→1 / 签收后回基线且有痕 / 拼错代码不生效）。
 
-> **附卷（§5.1–§5.11 判据审计与标定轮次）**：约 480 行实测审计（区分力审计、穿透深度四档、3A/3B 独立性、s3gate rev4、硬证据面数等，2026-12-15–16）已原样迁出至
+> **附卷（§5.1–§5.11 判据审计与标定轮次）**：约 480 行实测审计（区分力审计、穿透深度四档、3A/3B 独立性、g1gate rev4、硬证据面数等，2026-12-15–16）已原样迁出至
 > [`docs/_archive/2026-12-15-asset_acceptance_matrix-s5审计附卷.md`](_archive/2026-12-15-asset_acceptance_matrix-s5审计附卷.md)（子节号不变，按 `5.1`–`5.11` 可检索）。
-> 本页 §五 只留 s3gate 三行追加与三种严格度；§一–§四 主表与 §六–§八 边界不动。
+> 本页 §五 只留 g1gate 三行追加与三种严格度；§一–§四 主表与 §六–§八 边界不动。
 
 ## 六、`hand_closeup.py` 的职责边界（证据生成器，不是验收器）
 
@@ -219,7 +219,7 @@ Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5
 ### 6.6.4 因此必须改的六处（按代价排序）
 
 1. **改名 + 补行**：`蝶形`→`扭面/自交四边`；新增 L0-06 非流形顶点（P1 硬，暂 `UNVERIFIED`）。只改文档和 JSON 键注释，不动读数文件。
-2. **翻转升 P1 硬**：L2-02b；`s3gate` 里应给它一行 `INVERTED_FACE`，不再只在 topofl 里报数。
+2. **翻转升 P1 硬**：L2-02b；`g1gate` 里应给它一行 `INVERTED_FACE`，不再只在 topofl 里报数。
 3. **补两个真质量口径**：`topo_flow` 出 `scaled_jacobian_p1` 与 `aspect_p95`（阈值 0.5 / 5），`area_ratio_p95` 保留为旁证。
 4. **SI_LAYER 三档落地**：按 6.6.3 写进 `si_split` 分档（`shallow <1.5 / deep ≥5 / structural ≥20`），13 mm 只进报告。
 5. **UV 补三读数**：conformal `σ1/σ2`、area distortion、texel spread（octave）。`uv_peek` 已能取 UV 与 3D 面积，属可低成本接入。
@@ -256,12 +256,12 @@ Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5
 ## 八、待决
 
 1. **S3 基准版**：v3 布线最优（quad 79.0%、蝶形 17、翻转 11、奇异 49），v4 拆分更干净（72 件），v2 最大件最低（34.1%）。按本表得先清 `L3-01/L3-03/L0-02` 才能谈选版。
-2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 G2 贴图：网页 UV（工具卡 `s4a`）→网页贴图（工具卡 `s5a`）本地重贴。
+2. **贴图补导路线**：Tripo 重导 GLB + 2K，还是 G2 贴图：网页 UV（G2 网页 UV）→网页贴图（G2 网页贴图）本地重贴。
 3. **`--require-structure` 是否升为 S3 出口默认**：现为可选严格模式，因存量资产会被一夜判死；如升默认，需先给存量资产一份豁免清单。
-4. **本表是否做进 `run.py` 新子命令**（如 `run.py matrix <asset>` 汇总四态），还是仅文档 + `s3gate` 现有行。
+4. **本表是否做进 `run.py` 新子命令**（如 `run.py matrix <asset>` 汇总四态），还是仅文档 + `g1gate` 现有行。
 5. **`SELF_INTERSECT` 拆两行**（同件自卷 / 跨件层叠）与深度线的取值：2026-12-15 `si_split` 实测四版 73–77% 是跨件层叠、深度 p50 ≈1.1–1.3 mm，>1% 对角线（≈13 mm）的只有 88–172 处。单一 0 容忍把 4/4 全判死、失去区分力，拆行与阈值要人批（先例：ADR-013/014 阈值不批准就留 null）。2026-12-15 二轮查证后：1.5 mm / 5 mm / 20 mm 三档有布料厚度锚（见 §六·六），1% 对角线（13 mm）无外部依据，降为「只记录不定门」。
 6. **审计洞排期**（§5.1 末，本轮已销账三条）：~~内含壳判据~~、~~重复壳独立行~~、~~`PART_SUSPECT` 拆两类~~ 已落地；~~自交退化构型~~ 经复核不是洞（共面构型本无穿透），已撤。剩下 `UV_ABSENT` 口径统一（最便宜，建议先做）、`JOINT_LOOPS` 改名或真去游走边环、两端全开放的体内夹墙无判据。
 
 ---
 
-**详读指针**：`docs/001` 闸门手册 · `docs/002` §3.1 资产标准 · [`1007`](1007-目视判定执行规范.md) 目视执行规范 · `docs/704` §八 什么才回生成端 · `docs/149` 死路总表 · `.agents/skills/3d-asset-pipeline/references/s3-white-model-check.md` S3 出口硬闸 · `_rigcheck/s3gate.py` `structure_rows()`。
+**详读指针**：`docs/001` 闸门手册 · `docs/002` §3.1 资产标准 · [`1007`](1007-目视判定执行规范.md) 目视执行规范 · `docs/704` §八 什么才回生成端 · `docs/149` 死路总表 · `.agents/skills/3d-asset-pipeline/references/g1-white-model-check.md` S3 出口硬闸 · `_rigcheck/g1gate.py` `structure_rows()`。

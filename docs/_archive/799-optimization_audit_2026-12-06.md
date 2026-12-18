@@ -43,7 +43,7 @@ python _rigcheck\<脚本>.py  14 种脚本（技能包直接调，不走 run.py�
 
 | 命令 | 属阶段 | 判断 |
 |---|---|---|
-| `gate` `texture` `morph` `material` `layout` `eyeprobe` | S1/S2 入场闸 | 技能包 s3-inspection 走的是 `s3gate` 一条链，**这些是被它聚合掉的**，不该重复教 |
+| `gate` `texture` `morph` `material` `layout` `eyeprobe` | S1/S2 入场闸 | 技能包 g1-inspection 走的是 `g1gate` 一条链，**这些是被它聚合掉的**，不该重复教 |
 | `audit` `where` `forensics` | S3/S4 排障 | 该进「排障卡」，目前只在教程里出现 |
 | `glb_export` `vrm` | S6 交付 | **该进 s6**，现在交付卡只说 `deliver`，没说这两个 |
 | `loops` `magnitude` `symbols` | 工具类 | 可不动 |
@@ -65,7 +65,7 @@ python _rigcheck\<脚本>.py  14 种脚本（技能包直接调，不走 run.py�
 |---|---|---|---|
 | **P0** | `long_shell_chain` 最小测试：给定一个已知长壳，断言「建出 2 级链、DEF- 前缀、use_deform=True、父骨挂对」 | 半天 | 改骨架 + 技能包在用 + 零测试 |
 | **P1** | 技能包补「排障卡」：`audit`/`where`/`forensics` 三件，各一句什么时候用 | 1 小时 | 现在排障全靠翻 tutorial |
-| **P1** | `s6-delivery` 补 `glb_export`/`vrm` 两条 | 半小时 | 交付卡漏了实际导出的两条命令 |
+| **P1** | `g4-delivery` 补 `glb_export`/`vrm` 两条 | 半小时 | 交付卡漏了实际导出的两条命令 |
 | **P2** | `glb_export` 最小测试：导出后断言节点数/材质数/关节数与输入一致 | 半天 | 交付必经 |
 | **不做** | 80 篇历史文档归档 | 高 | 它们不进操作路径，不害人 |
 

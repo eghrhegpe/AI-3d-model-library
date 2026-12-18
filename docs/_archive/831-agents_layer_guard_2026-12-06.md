@@ -58,7 +58,7 @@ ag_echo = [p for ln in AGENTS for p in BUDGET_ECHO if p in ln]
 
 ## 六、遗留（未做）
 
-- `s4a-smart-uv.md` 208 行仍最长，拆分需读取日志。
+- `g2-smart-uv.md` 208 行仍最长，拆分需读取日志。
 - `run.py doctor` 4 项存量红（`status` / `table` / `critique` / `viewer_types`）。
 - `pose/pose_sweep.py`（`_rigcheck/` 未跟踪，并发会话）未动。
 - `REPO_MAP.md`（六仓落点表）尚未纳入任何守卫：它的「路径是否还存在」可以机检，但会误报（资源区/成品区在别的仓），需要先设计白名单。

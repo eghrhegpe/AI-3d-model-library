@@ -1,4 +1,4 @@
-# G2 贴图·头部独立件（工具卡 s4b-补）· 让脸/眼不再糊
+# G2 贴图·头部独立件· 让脸/眼不再糊
 
 > **2026-12-02 晚修订（四条实测结论）**：
 > ① 贴图版实测把「脸小 → 脸糊」证伪（2048 下**脸**清楚）；
@@ -91,14 +91,14 @@ python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] -
 
 ## 步骤
 
-0. **白模体检**：目标件跑 `run.py s3gate <obj>` 过闸；跑 `head_split_scan.py` 确认可分；
+0. **白模体检**：目标件跑 `run.py g1gate <obj>` 过闸；跑 `head_split_scan.py` 确认可分；
 1. **分离头部**（二选一）：
-   - **网页 Tripo Segment**（见 [s4b-cloud-split](s4b-cloud-split.md)）：能切出 head part 就用它；
+   - **网页 Tripo Segment**（见 [g2-cloud-split](g2-cloud-split.md)）：能切出 head part 就用它；
    - **本地脚本切**（无专用头身分离软件时的替代）：Blender `bisect` + 按连通域/高度取头侧 → 导出 head 件；
-   - **切完必须补切口**，否则头件是开壳（[s4b-cloud-split](s4b-cloud-split.md) §Fill Parts）。
+   - **切完必须补切口**，否则头件是开壳（[g2-cloud-split](g2-cloud-split.md) §Fill Parts）。
 2. **头件单独送 Smart UV**：**必须把头件当独立文件单独上传**——网页版 Smart UV 面向单网格，
    拆成多部件后 UV 入口不可用（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)）；
-   Save 后导出 UV-only 件（未 Save 导出会拿到旧 UV，见 [s4a-smart-uv](s4a-smart-uv.md) §陷阱）。
+   Save 后导出 UV-only 件（未 Save 导出会拿到旧 UV，见 [g2-smart-uv](g2-smart-uv.md) §陷阱）。
 3. **读数**：`uv_peek.py`（岛数/退化）+ `uv_area_budget.py`（头件的 density、碎壳、渲染图）。
 4. **判**：串白/串色减少了吗？像素预算涨了几倍？碎壳还剩几片？→ 写 docs 结论（正反都写）。
 5. **合回整模**：头件贴图与身体贴图如何共存（多材质 / UDIM / 分 tile）——**这一步是独立课题**，
@@ -118,9 +118,9 @@ python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] -
 
 ## 相关
 
-- [s4a-uv-area-budget](s4a-uv-area-budget.md) — texel density 与连通件渲染图（本卡的读数工具）
-- [s4a-smart-uv](s4a-smart-uv.md) — 选版主观/数值两层口径
-- [s4b-cloud-split](s4b-cloud-split.md) — Tripo 拆分与补全
+- [g2-uv-area-budget](g2-uv-area-budget.md) — texel density 与连通件渲染图（本卡的读数工具）
+- [g2-smart-uv](g2-smart-uv.md) — 选版主观/数值两层口径
+- [g2-cloud-split](g2-cloud-split.md) — Tripo 拆分与补全
 
 ## 对用户怎么说（口径句，措辞按 [voice](voice.md)）
 

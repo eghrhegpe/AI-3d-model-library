@@ -20,7 +20,7 @@
 | 闸门全过却不能动 | `tutorial-rig-mesh-frame`（J1–J4）→ `129`、`503` |
 | 让回复更自然、像人话 | `voice`（话术与文风，横切） |
 | 生成端骨能不能用 / 供应商选谁 | `tutorial-binding-routes` → `130`、`132`、`137`、`177`、`173` |
-| FBX/GLB/OBJ 格式选型 | `s3-format-selection` → `114`、`714` |
+| FBX/GLB/OBJ 格式选型 | `g1-format-selection` → `114`、`714` |
 | 判据/闸门/工具命令 | `001-RIGCHECK.md`、`149` 下沉件、`016-tool_index` |
 | 全流程状态机（G0–G4 生成侧 / S4–S6 绑定侧；历史记 S0–S6）/ 下一步 | `003-PIPELINE.md`、`900-pipeline_overview` |
 | 术语混淆（交付指针/新鲜度/两个台账） | `017-GLOSSARY.md` |

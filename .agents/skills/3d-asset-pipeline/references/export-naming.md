@@ -11,8 +11,8 @@ UV 件与贴图件都用这一张卡，不重复写两份。
 
 | 产物 | 示例 | 备注 |
 |---|---|---|
-| UV-only 件 | `朝武芳乃-私服-v4-uv.glb` | 由 [s4a-smart-uv](s4a-smart-uv.md) 产出 |
-| 贴图件 | `朝武芳乃-私服-v4-4k.glb` | 由 [s5a-texture-first](s5a-texture-first.md) 产出 |
+| UV-only 件 | `朝武芳乃-私服-v4-uv.glb` | 由 [g2-smart-uv](g2-smart-uv.md) 产出 |
+| 贴图件 | `朝武芳乃-私服-v4-4k.glb` | 由 [g2-texture-first](g2-texture-first.md) 产出 |
 | 素模交换 | `朝武芳乃-私服-v4-uv.obj` | 贴图外挂，配同名 `.mtl` |
 
 **先看目录归属再信文件名**：芳乃私服的 `智能UV/` 与 `贴图生成（2K|4K）/` 都曾把文件名写成
@@ -27,7 +27,7 @@ UV 件与贴图件都用这一张卡，不重复写两份。
 │   ├── 智能网格/[<部件>/]      ← 素模，-vN 版本号
 │   ├── 智能UV/[<部件>/]        ← -uv 件 + uv-layout*.png
 │   └── 贴图生成（<档位>[pbr]）/[<部件>/]  ← 贴图件
-└── 说明.md / S5贴图观感.json
+└── 说明.md / G2贴图观感.json
 ```
 
 三条硬规矩：
@@ -38,7 +38,7 @@ UV 件与贴图件都用这一张卡，不重复写两份。
 
 **改目录名要同步的账**：`_provenance.json`（character 级 + asset 级）、`_selection.json`、`*_parts.json`（**文件名里也内嵌了路径串，改了要连文件一起改名**）、`status.json`（别手改，跑 `run.py status` 重刷，它只重算不写资产）。`_rigcheck/` 在 `.gitignore:14` 里，账本不进 git，同步只在本地生效——换机器/换副本就得重跑 `status`，别假设账本跟着文件走。
 
-> 2026-12-08 实修：甜品店服曾把 2K 贴图落在服装根下 `贴图生成（tripo3d-p2）/全身/`，与 `生成源（tripo3d-p2）/贴图生成（tripo3d-p2）/` 同名不同级，genintake 的目录派生路径一改就断。已移入 `生成源（tripo3d-p2）/贴图生成（2K）/全身/`，同步 `_provenance.json`(2)、`说明.md`(3)、`S5贴图观感.json`(2)、shots/viewcompare manifest(16)、variants 记录(2)。
+> 2026-12-08 实修：甜品店服曾把 2K 贴图落在服装根下 `贴图生成（tripo3d-p2）/全身/`，与 `生成源（tripo3d-p2）/贴图生成（tripo3d-p2）/` 同名不同级，genintake 的目录派生路径一改就断。已移入 `生成源（tripo3d-p2）/贴图生成（2K）/全身/`，同步 `_provenance.json`(2)、`说明.md`(3)、`G2贴图观感.json`(2)、shots/viewcompare manifest(16)、variants 记录(2)。
 
 ## 改名必须同步四处（否则贴图断链）
 

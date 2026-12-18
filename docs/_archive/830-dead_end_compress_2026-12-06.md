@@ -25,13 +25,13 @@
 
 三条都是「Tripo 局部重试」这一个触发器，合计 549 字。并成一条 180 字：
 
-> **Tripo 局部重试**：每版本 3 次、只在白模阶段、进 UV/贴图即作废；默认不用（芳乃四次全负，它不读参考图）；下载前手选「当前版本」，重试件不覆盖原始版（归档 `智能网格/` 保底）。决定在 S3 做——[s3-white-model-check](../.agents/skills/3d-asset-pipeline/references/s3-white-model-check.md) §局部重试窗口，证据 `docs/729`。
+> **Tripo 局部重试**：每版本 3 次、只在白模阶段、进 UV/贴图即作废；默认不用（芳乃四次全负，它不读参考图）；下载前手选「当前版本」，重试件不覆盖原始版（归档 `智能网格/` 保底）。决定在 S3 做——[g1-white-model-check](../.agents/skills/3d-asset-pipeline/references/g1-white-model-check.md) §局部重试窗口，证据 `docs/729`。
 
 保留的全部判据：次数（3）、阶段边界（白模 / 进 UV 即废）、默认态度（不用 + 为什么）、下载陷阱（默认上一版本 + 手选 + 核对）、不覆盖原始版（归档保底）、决策时机（S3）。删掉的：四次实验的逐版本细节（docs/729 有）。
 
 ### 2. 其余条目加粗触发器、砍掉复述
 
-- `0 UV` 207 → 160 字：三类处置（零 UV 单网格先展 / 拆分件直接贴 / 源件带 `vt` 直用）合成一句，判据仍指 `s3-white-model-check` 出口第 0 条。
+- `0 UV` 207 → 160 字：三类处置（零 UV 单网格先展 / 拆分件直接贴 / 源件带 `vt` 直用）合成一句，判据仍指 `g1-white-model-check` 出口第 0 条。
 - `格式分工` 116 → 97 字：删「见 tripo-rig-animation」（指针在 `tripo-rig-animation` 卡里已有入链）。
 - 其余条目只加粗触发器，字数不动（本来就短）。
 
@@ -77,6 +77,6 @@ DEAD_END_MAX = 180
 
 ## 七、遗留（未做）
 
-- `s4a-smart-uv.md` 208 行仍是最长的一份，拆分要读取日志。
+- `g2-smart-uv.md` 208 行仍是最长的一份，拆分要读取日志。
 - `run.py doctor` 4 项存量红（`status` / `table` / `critique` / `viewer_types`）未处理。
 - `pose/pose_sweep.py`（`_rigcheck/` 下未跟踪文件，并发会话的）未动。

@@ -34,7 +34,7 @@
 | `u2-bind-core.md:104` | 「→ 进 S5」 | 「→ 进 U3/U4（动作）」 |
 | `u2-weights.md:31` | 「回 S2 查拆件」 | 「回 U1 查拆件」 |
 
-第 3 条改的时候差点又搞错：`s3gate` 是**生成侧 S3（白模体检）**的门禁，不是绑定侧旧号。绑定入口要求它，是「白模体检得先过」，不能写成「历史名 S3」。
+第 3 条改的时候差点又搞错：`g1gate` 是**生成侧 S3（白模体检）**的门禁，不是绑定侧旧号。绑定入口要求它，是「白模体检得先过」，不能写成「历史名 S3」。
 
 **② `rig/rig_task.py` 的阶段名（最严重）**
 
@@ -62,7 +62,7 @@ python _rigcheck/run.py skillnum          # 只报
 python _rigcheck/run.py skillnum --strict # 有残留 rc=1（1=有违规 / 2=没判成，2026-12-11 归位）
 ```
 
-扫 `.agents/skills/rig-binding/**/*.md`，匹配裸 `S2/S3/S4/S5`。豁免：`S6`、带字母的生成侧号（`S3a/S3b/S3c/S4a/S4b/S5a/S5b`）、`S3.5`、`docs/` 引用行、「生成侧 S3」、`S3GATE`/`s3gate` 机器名、迁移说明行。
+扫 `.agents/skills/rig-binding/**/*.md`，匹配裸 `S2/S3/S4/S5`。豁免：`S6`、带字母的生成侧号（`S3a/S3b/S3c/S4a/S4b/S5a/S5b`）、`S3.5`、`docs/` 引用行、「生成侧 S3」、`G1GATE`/`g1gate` 机器名、迁移说明行。
 
 当前：**0 处残留**。
 

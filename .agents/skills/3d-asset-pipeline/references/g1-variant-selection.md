@@ -3,7 +3,7 @@
 ## 这张卡解决什么
 
 多版生成件里选**加工起点**。选版是 G1 出口体检的出口动作，**必须在进 UV 前完成**——
-进了 UV 再换版 = 新版本要重走 G1 出口体检 → G2 贴图（工具卡 s4a/s4b），旧 UV/贴图作废。
+进了 UV 再换版 = 新版本要重走 G1 出口体检 → G2 贴图（G2 网页 UV/G2 拆分→补全），旧 UV/贴图作废。
 
 ## 表述规范（docs/717，用户拍板）
 
@@ -16,7 +16,7 @@
 3. **读数带口径**：读数 + 「同批互比」前提 + 「碎≠碎」注记；
 4. **留局部重绘出口**：未选版本的可用局部（如 v2 领口盘扣）列为候选、单独登记；
    但**局部重试窗口会关**——目标版本一进 UV/贴图，三次机会作废。
-   候选只能记 `known_limits` 或回生成端重做，见 [s3-white-model-check](s3-white-model-check.md) §局部重试窗口；
+   候选只能记 `known_limits` 或回生成端重做，见 [g1-white-model-check](g1-white-model-check.md) §局部重试窗口；
 5. **可复核命令**：`python _rigcheck\run.py raw part_peek -- "<vN.obj>" --json out.json`。
 
 ## 选版不能只看一个数
@@ -34,7 +34,7 @@
 
 | 层 | 比什么 | 读数来源 |
 |---|---|---|
-| P0 | 结构硬裁 H1 身体完整 → H2 脚鞋独立 → H3 手在躯干 → 非自交硬阻断 → 结构层签收数 | `s3_pick.structure_of`（现算）+ `s3gate` 的 `STRUCT_*` / `BLOCKED` 行 |
+| P0 | 结构硬裁 H1 身体完整 → H2 脚鞋独立 → H3 手在躯干 → 非自交硬阻断 → 结构层签收数 | `g1_pick.structure_of`（现算）+ `g1gate` 的 `STRUCT_*` / `BLOCKED` 行 |
 | P1 | 几何可用性：超深度线穿模数 → 非流形边 → 绕向冲突边 | `si_split` + `part_peek` |
 | P2 | 布线拓扑：奇异点 → 蝶形 → 四边翻转 → 面积比 p95 → 四边占比 | `topo_flow` |
 | P3 | 可迁移性：可疑件 → 焊后块 → 边界边 | `part_peek`（旧口径那五项） |
@@ -43,16 +43,16 @@
 python _rigcheck/variant_select.py --asset <资产目录名> --write
 ```
 
-P0 第一段是**结构硬裁**，由 `s3_pick.py` 实现、选版脚本直接 import 现算（不落 sidecar，盘上字节即证据）：
+P0 第一段是**结构硬裁**，由 `g1_pick.py` 实现、选版脚本直接 import 现算（不落 sidecar，盘上字节即证据）：
 `part_peek` 的 `vertex_comp` + 四条高度带（脚 0.02–0.07H / 膝 0.20–0.30H / 裙 0.48–0.56H / 胸 0.64–0.72H）
 判「膝件 == 身体件（H1）」「脚件 ≠ 身体件（H2）」「指尖件 == 身体件（H3）」。这三条不过的版本**排不进榜首**，
 哪怕它在 P1/P2/P3 每层都更优——焊腰、切脚都是不可逆动作。两份结论分叉时以 `variant_select` 为准，
-`s3_pick.py` 只当结构硬裁的计算器与人工复核卡，不当第二个选版入口。
+`g1_pick.py` 只当结构硬裁的计算器与人工复核卡，不当第二个选版入口。
 
 **读数要按归口放**（缺了就沉底并点名，不是默认好）：
 
 ```bash
-python _rigcheck/run.py s3gate   "<vN.obj>" --json "_rigcheck/reports/gate/<资产>/<vN>_s3gate.json"
+python _rigcheck/run.py g1gate   "<vN.obj>" --json "_rigcheck/reports/gate/<资产>/<vN>_g1gate.json"
 python _rigcheck/topo_flow.py    "<vN.obj>" --json "_rigcheck/reports/topo/<资产>/<vN>_topoflow.json" --quiet
 python _rigcheck/si_split.py     "<vN.obj>" --json "_rigcheck/reports/si/<资产>/<vN>_si_split.json"
 ```
@@ -92,7 +92,7 @@ python _rigcheck/si_split.py     "<vN.obj>" --json "_rigcheck/reports/si/<资产
 
 - 五要素齐全，结论写进资产 `说明.md` 与 `asset.json.files.gen_version / gen_obj`（有最终 FBX 才补 `gen_fbx`）；
 - 未选版版本的可用局部已登记为候选或 `known_limits`；
-- 选版结论定下后才进 G2 贴图（工具卡 s4a/s4b）；进 UV 后不再改基准版。
+- 选版结论定下后才进 G2 贴图（G2 网页 UV/G2 拆分→补全）；进 UV 后不再改基准版。
 
 ## 详读指针
 

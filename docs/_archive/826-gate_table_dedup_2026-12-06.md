@@ -13,7 +13,7 @@
 |---|---|
 | 面数/骨预算 | 阈值 + 「减面或改档」 |
 | 权重保护 | 「已绑权重保持拓扑冻结」 |
-| 白模 → 网页 UV | 落盘 + `s3gate` 过闸 + 归档 |
+| 白模 → 网页 UV | 落盘 + `g1gate` 过闸 + 归档 |
 | A 整模 UV → 贴图 | UV-only + 三个读数 |
 | 白模 → 分支 | 二选一 + 互斥 |
 | 拆分形态 | G1–G6 六判据 |
@@ -28,11 +28,11 @@
 | 闸 | 判据在哪 |
 |---|---|
 | 面数/骨预算 | `SKILL.md` §九条硬闸 3（真源 `rigcheck_util.BUDGET_TIERS`） |
-| 白模 → 网页 UV | `SKILL.md` §九条硬闸 7 + `s3-white-model-check` §出口硬闸 |
+| 白模 → 网页 UV | `SKILL.md` §九条硬闸 7 + `g1-white-model-check` §出口硬闸 |
 | 拆分形态 | `SKILL.md` §九条硬闸 9 + `run.py splitgate`（`docs/1018`） |
-| 焊接 | `s3-white-model-check` §判据口径 |
+| 焊接 | `g1-white-model-check` §判据口径 |
 | 形变 | `tutorial-deform-attribution` |
-| 贴图 | `s5a-texture-first` §硬前提 |
+| 贴图 | `g2-texture-first` §硬前提 |
 
 11 行全部改成两列。重叠判据行 **7 → 0**（按 3-gram 0.5 阈值对 `SKILL.md` 闸门行逐行比对，实测归零）。文件 69 → 72 行：行数略增，但增的是落点，不是判据。
 

@@ -19,7 +19,7 @@
 
 同一件事写了三遍，清单这份最弱：它没有触发词、没有「先读」，只有「这份卡大概讲什么」。
 
-留法：决策表与学习路径不动，清单只保留**这两处都没覆盖的 6 份**（`s3-inspection` / `web-uv-texture` / `s4a-uv-area-budget` / `viewcompare` / `visual-regression-probe` / `tutorial-map`）。
+留法：决策表与学习路径不动，清单只保留**这两处都没覆盖的 6 份**（`g1-inspection` / `web-uv-texture` / `g2-uv-area-budget` / `viewcompare` / `visual-regression-probe` / `tutorial-map`）。
 
 副作用：`tutorial-facing-axis`、`tutorial-refimg` 原来只靠清单被链接，删清单就会变孤儿——把学习路径里那两个裸代码名改成真链接，顺手修好了导航。
 
@@ -77,5 +77,5 @@
 ## 六、遗留（未做）
 
 - `hard-rules.md` §死路表 有 4 条超过 3 行，违反它自己写的「新坑只写一行触发器 + 指针，条目超过 3 行就下沉（`docs/149`）」。压缩它们要保留判据（局部重试 3 次、下载默认选上一版本、0 UV 三类处置），不是纯删字，单开一轮更稳。
-- `s4a-smart-uv.md` 208 行仍是最长的一份，是否拆分取决于整读频率，需读取日志。
+- `g2-smart-uv.md` 208 行仍是最长的一份，是否拆分取决于整读频率，需读取日志。
 - `run.py doctor` 4 项存量红与 `pose/pose_sweep.py`（并发会话的未跟踪文件）都未动。

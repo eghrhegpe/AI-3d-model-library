@@ -11,7 +11,7 @@
 
 | 类型 | 位置 | 份数 |
 |---|---|---|
-| 多行命令块 | `viewcompare` 调用（`s3-variant-selection` / `s3-white-model-check` / `s5a-texture-first` / `s5b-texture-patch`） | 4 |
+| 多行命令块 | `viewcompare` 调用（`g1-variant-selection` / `g1-white-model-check` / `g2-texture-first` / `g2-texture-patch`） | 4 |
 | 单行读数命令 | `glb_uv_peek … --json … --uvmap …`（`s5a` / `s5b`） | 2 |
 | 迁移前言 | `route-tripo` / `u2-bind-core` 头部两行；两张指针卡各两行叙事 | 4 处 |
 
@@ -30,10 +30,10 @@
 
 | 卡 | 保留 |
 |---|---|
-| `s3-variant-selection` | 灰模三视角、`--models` 给全部版本 |
-| `s3-white-model-check` | 灰模三视角；`compare-shots` 边界段下沉到 `viewcompare.md` |
-| `s5a-texture-first` | `shots` 单行仍在（本卡观感复核的入口），多档同框指过去 |
-| `s5b-texture-patch` | 改前/改后同框指过去，`--models` 示例保留在指针句里 |
+| `g1-variant-selection` | 灰模三视角、`--models` 给全部版本 |
+| `g1-white-model-check` | 灰模三视角；`compare-shots` 边界段下沉到 `viewcompare.md` |
+| `g2-texture-first` | `shots` 单行仍在（本卡观感复核的入口），多档同框指过去 |
+| `g2-texture-patch` | 改前/改后同框指过去，`--models` 示例保留在指针句里 |
 
 理由：这两处已经**开始分叉**（`gray` 三视角 / `tex` 四视角），继续抄下去就是同一个 flag 在四份里慢慢变得不一致——`docs/826` 的教训是「摘要表最危险的地方不是长，而是它把判据抄了一遍」，命令块同理。
 
@@ -76,4 +76,4 @@
 
 - `tripo-rig-animation` ↔ `u2-bind-pointer`：删掉前言后两卡各 3 行，3-gram 相似度仍高，但已不再有重复内容行；合并要改 12 处链接、净收益 ~2 行，判定为**不值得**，结案。
 - `run.py doctor` 4 项存量红（`status` / `table` / `critique` / `viewer_types`）仍未处理。
-- `s4a-smart-uv.md` 208 行是全包最长的一份，是否按「UV 闸门 / 岛处理 / 重展策略」拆成三份，取决于它实际被整读的频率（`visual-regression-probe` 那类低频卡不值得拆）——需要先有读取日志再决定，本轮不动。
+- `g2-smart-uv.md` 208 行是全包最长的一份，是否按「UV 闸门 / 岛处理 / 重展策略」拆成三份，取决于它实际被整读的频率（`visual-regression-probe` 那类低频卡不值得拆）——需要先有读取日志再决定，本轮不动。

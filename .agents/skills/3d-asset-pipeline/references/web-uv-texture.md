@@ -1,21 +1,21 @@
-# G2 贴图 · 网页 UV（工具卡 s4a）与拆件（工具卡 s4b）：两条互斥路线，贴图是共同下游
+# G2 贴图 · 网页 UV与拆件（G2 拆分→补全）：两条互斥路线，贴图是共同下游
 
 ## 这张卡解决什么
 
 这一步不是一条「UV 然后贴图」的单线，而是**两条互斥的前置路线，贴图是共同下游**：
 
 ```
-G1 出口体检过的白模（本地 s3gate 过闸 + 同件归档 + 局部重试决定）
+G1 出口体检过的白模（本地 g1gate 过闸 + 同件归档 + 局部重试决定）
   │
   ├─ A 整模 / 单网格
-  │    网页 UV（s4a）─ Save ─ 导出 UV-only 件 ─ 本地 uv_peek/glb_uv_peek 过闸
+  │    网页 UV─ Save ─ 导出 UV-only 件 ─ 本地 uv_peek/glb_uv_peek 过闸
   │         │  不过 → 回网页 Retry（仍在 UV 阶段）
   │         └─ 过
-  │    网页贴图 / PBR（s5a）─ 导出 ─ 本地复读 → G2 本地精修（s5b）
+  │    网页贴图 / PBR（G2 网页贴图）─ 导出 ─ 本地复读 → G2 本地精修（G2 本地修补）
   │
   └─ B 拆分 / 多部件
-       拆分→补全（s4b：Segment + Fill Parts，部件清单/封闭检查）
-       → 网页贴图 / PBR（s5a；单文件多 part：贴图给每件出 UV）─ 导出 ─ 本地复读 → G2 本地精修（s5b）
+       拆分→补全（G2 拆分→补全：Segment + Fill Parts，部件清单/封闭检查）
+       → 网页贴图 / PBR（G2 网页贴图；单文件多 part：贴图给每件出 UV）─ 导出 ─ 本地复读 → G2 本地精修（G2 本地修补）
 ```
 
 **为什么 A 要分段**：本地 UV 验收工具只吃**已下载的文件**。UV 和贴图写在同一张卡里，用户 Save 后
@@ -28,29 +28,29 @@ UV Retry 窗口已关、积分已烧。
 UV 由贴图模块逐件生成，接缝质量按单件计。
 
 **形态差别（2026-12-06 补）**：把件**导出成 N 个独立文件、每件一个网格**之后，上传形态就是单网格，
-每件按单网格规则走：带原生 UV（`grep -c "^vt "` >0）的直接进网页贴图（s5a），没有 UV 的先走网页 UV（s4a）。
+每件按单网格规则走：带原生 UV（`grep -c "^vt "` >0）的直接进网页贴图，没有 UV 的先走网页 UV。
 判据取**上传时的文件形态**（几个文件、每文件几个网格）。
 
 ## 两条路线
 
 | 路线 | 卡 | 前置 | 出口 |
 |---|---|---|---|
-| **A 整模** | [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md) | 单网格；白模出口硬闸 5 条 | UV 读数过闸 + UV 件落盘 → 贴图落盘 |
-| **B 拆分** | [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md) | 部件清单/边界/封闭检查过 | 贴图落盘；**不要求 UV 读数** |
+| **A 整模** | [g2-smart-uv](g2-smart-uv.md) → [g2-texture-first](g2-texture-first.md) | 单网格；白模出口硬闸 5 条 | UV 读数过闸 + UV 件落盘 → 贴图落盘 |
+| **B 拆分** | [g2-cloud-split](g2-cloud-split.md) → [g2-texture-first](g2-texture-first.md) | 部件清单/边界/封闭检查过 | 贴图落盘；**不要求 UV 读数** |
 
 共用：[export-naming](export-naming.md)（归档命名四同步）。
-上游：[s3-white-model-check](s3-white-model-check.md)（白模出口硬闸）。
-本地精修 / 图集 / 反投 / 减面：[s5b-texture-patch](s5b-texture-patch.md)。
+上游：[g1-white-model-check](g1-white-model-check.md)（白模出口硬闸）。
+本地精修 / 图集 / 反投 / 减面：[g2-texture-patch](g2-texture-patch.md)。
 
 ## 三道硬闸（违反即停）
 
-1. **白模 → 任一路线**：送网页的版本必须**本地落盘 + 同件 `run.py s3gate` 读数过闸 + 原始件归档 + 局部重试决定已做**。
-   网页历史里「看着像」不算；测过的字节才算。第 0 条（自带 UV+PBR 短路）在分支决定前先判，见 [s3-white-model-check](s3-white-model-check.md) §出口硬闸。
+1. **白模 → 任一路线**：送网页的版本必须**本地落盘 + 同件 `run.py g1gate` 读数过闸 + 原始件归档 + 局部重试决定已做**。
+   网页历史里「看着像」不算；测过的字节才算。第 0 条（自带 UV+PBR 短路）在分支决定前先判，见 [g1-white-model-check](g1-white-model-check.md) §出口硬闸。
 2. **A 整模 UV → 贴图**：UV Save 后必须**先导出 UV-only 件**并跑 `uv_peek` / `glb_uv_peek`；
-   没有读数 → Texture / PBR 入口不开放；不过 → 回 Retry。详见 [s4a-smart-uv](s4a-smart-uv.md) §口径句。
+   没有读数 → Texture / PBR 入口不开放；不过 → 回 Retry。详见 [g2-smart-uv](g2-smart-uv.md) §口径句。
 3. **B 拆分 → 贴图**：单文件多 part 的件直接进贴图（Smart UV 入口对该形态不可用，实测见 docs/730；贴图会给每件出 UV，见 docs/700）；
-   N 个独立单网格件按单网格规则走（带原生 UV 的直接进网页贴图 s5a）。
-   只有要「整模单图集 UV」时才在 DCC 合并回整模、重走 G1 出口体检→网页 UV（s4a）——这是例外，不是默认。
+   N 个独立单网格件按单网格规则走（带原生 UV 的直接进网页贴图 G2 网页贴图）。
+   只有要「整模单图集 UV」时才在 DCC 合并回整模、重走 G1 出口体检→网页 UV——这是例外，不是默认。
 
 ## 对用户怎么说（口径句，措辞按 [voice](voice.md)）
 
@@ -64,16 +64,16 @@ UV 由贴图模块逐件生成，接缝质量按单件计。
 | 原节 | 现在位置 |
 |---|---|
 | 上游/下游/旁路 | 本页 + 两张卡开头 |
-| AI×用户分工 | 按段拆进 [s4a-smart-uv](s4a-smart-uv.md) / [s5a-texture-first](s5a-texture-first.md) |
+| AI×用户分工 | 按段拆进 [g2-smart-uv](g2-smart-uv.md) / [g2-texture-first](g2-texture-first.md) |
 | 硬前提 | 按段拆；UV 级在 UV 卡，贴图级在贴图卡 |
 | 逐步操作 | 按段拆 |
-| 多版 UV 包对比 / 截图回复口径 | [s4a-smart-uv](s4a-smart-uv.md) |
+| 多版 UV 包对比 / 截图回复口径 | [g2-smart-uv](g2-smart-uv.md) |
 | 下载归档命名闸门 | [export-naming](export-naming.md) |
-| 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；操作决定在 [s3-white-model-check](s3-white-model-check.md) |
-| 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [s5a-texture-first](s5a-texture-first.md) |
-| 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md) + [s4b-cloud-split](s4b-cloud-split.md) |
+| 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；操作决定在 [g1-white-model-check](g1-white-model-check.md) |
+| 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [g2-texture-first](g2-texture-first.md) |
+| 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md) + [g2-cloud-split](g2-cloud-split.md) |
 
 ## 编号说明
 
-阶段口径（ADR-007）：**G2 贴图内的网页 UV（整模 UV，工具卡 s4a）与拆分→补全（云端拆件，工具卡 s4b）是同级二选一**，贴图 `s5a/s5b` 是两条分支的共同下游。
+阶段口径（ADR-007）：**G2 贴图内的网页 UV（整模 UV，G2 网页 UV）与拆分→补全（云端拆件，G2 拆分→补全）是同级二选一**，贴图 `G2 网页贴图/本地修补` 是两条分支的共同下游。
 本地精修、图集、反投、减面仍回 G2 本地精修（`docs/204` §一）。

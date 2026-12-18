@@ -4,7 +4,7 @@
 
 白模选完版、还没进 UV 时，回答一个问题：**这批穿模能不能靠有限、局部、不破坏拓扑的推离收住，还是要回生成端？**
 
-这张卡的位置是 G1 出口体检与 G2 网页 UV（s4a）之间。**顺序不能倒**：先展 UV 再发现要大范围 clearance，UV 岛与后续贴图一起返工。
+这张卡的位置是 G1 出口体检与 G2 网页 UV之间。**顺序不能倒**：先展 UV 再发现要大范围 clearance，UV 岛与后续贴图一起返工。
 
 > 一句话：`cross` 对数是严重度样本，**壳数才是工作量**。报数必须同时给「原始对 / 空间簇 / 外来壳」三层，缺一层就能把人带沟里。
 
@@ -101,11 +101,11 @@
 ```
 python _rigcheck/si_split.py <x.obj> --lines-mm=5 --json out.json     # 对数是否降、档位是否变
 python _rigcheck/si_cluster.py <x.obj> --line-mm=5 --radius-mm=10 --outdir DIR
-python _rigcheck/run.py s3gate <资产目录>                              # H1/H2/H3 必须仍 PASS
+python _rigcheck/run.py g1gate <资产目录>                              # H1/H2/H3 必须仍 PASS
 ```
 
 1. `cross` 对下降，且**没有**转成 `same`（推离过头会把衣层翻进自己）；
-2. `s3gate` 的 `STRUCT_PARTS_PRESENT` / `STRUCT_HAND_SPLIT` 不变，`BODY_CONNECTED` 须保持 PASS；
+2. `g1gate` 的 `STRUCT_PARTS_PRESENT` / `STRUCT_HAND_SPLIT` 不变，`BODY_CONNECTED` 须保持 PASS；
 3. 面数、顶点数、UV 状态（应仍为 0）不变——clearance 只许动顶点位置；
 4. 每批记「改前 / 改后」的 `raw_pair` 与 `cluster` 两列，只报对不报簇 = 无法复核。
 

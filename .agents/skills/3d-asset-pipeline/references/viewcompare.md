@@ -1,7 +1,7 @@
 # viewcompare · 对照图渲染（唯一维护处）
 
 定位：一条命令，三种用途——G1 出口体检、选版、G2 贴图改前后。区别只在 `--models` 和 `--mode/--views`。
-**参数与产物只在本文件维护**；各卡的用法只写「拿它干什么」，块不复制（同 s5b 对五项清单的做法）。
+**参数与产物只在本文件维护**；各卡的用法只写「拿它干什么」，块不复制（同 G2 本地修补 对五项清单的做法）。
 
 图注与汇报写法按 [report-layout](report-layout.md) 和 [voice](voice.md)：对照 grid 必展，同内容的单视角图只存档。
 
@@ -54,4 +54,4 @@ python _rigcheck\run.py viewcompare ^
 
 - 控制台 `compare-shots` 是**另一口径**：走 `mesh_render.py` 单版三视角（front/back/left）落 `reports/compare/<资产>/`，不出 grid、不收多版（`docs/110`）。
 - 单版标准三视图用 `run.py shots`，与 `viewcompare` 各出一张、并排给用户看。
-- 渲图只提供事实，判词归用户：三态记录与写回见各卡的「四视图观感复核」（`fv_*` 清单只在 [s5a-texture-first](s5a-texture-first.md) 那一处维护）。
+- 渲图只提供事实，判词归用户：三态记录与写回见各卡的「四视图观感复核」（`fv_*` 清单只在 [g2-texture-first](g2-texture-first.md) 那一处维护）。

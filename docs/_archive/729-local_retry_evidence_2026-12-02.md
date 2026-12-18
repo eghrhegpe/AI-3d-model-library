@@ -6,7 +6,7 @@
 > 状态：2026-12-02 自 skill `web-uv-texture.md` 下沉（原文 §局部重试窗口闸门及四个子节）
 
 > 定位：这是**证据档案**，不是操作卡。操作层只保留「进 UV 前先做局部重试决定」的一行触发器，
-> 见 `references/s3-white-model-check.md` §出口硬闸与 `references/hard-rules.md` 死路表。
+> 见 `references/g1-white-model-check.md` §出口硬闸与 `references/hard-rules.md` 死路表。
 > 本文回答「为什么不能默认重试」「为什么窗口一关就没救」「哪些结论已被证伪」。
 
 ## 一、窗口语义与机会台账

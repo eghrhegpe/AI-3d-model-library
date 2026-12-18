@@ -245,7 +245,7 @@ AGENTS 强调「读数要可复现」，但**判据变了不通知 = 读数不�
 `deform_pose` ×8、`anim_probe` ×6。**只有这四个键。**
 
 而 `_rigcheck/` 里明明有：`glb_uv_peek` / `glb_uv_overlap_peek` / `uv_area_budget` /
-`glb_texture_peek` / `seam_slip` / `s3gate` / `variant_select` / `ref_overlay` /
+`glb_texture_peek` / `seam_slip` / `g1gate` / `variant_select` / `ref_overlay` /
 `budget` / `layout` / `flowcheck`……**贴图与 UV 阶段（S3.5 / S5）完全靠人工目视**，
 skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。这不是 oversight，是**已知缺口**，
 但它意味着：**资产在贴图阶段任何时候都能「过闸门出库」**——因为那阶段没有闸门。
@@ -285,7 +285,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 - `glb/glb_gate.py:432-435` **已经产出** `tool_rev` 与 `src_sha256`；
 - `manifest.py:715-718` 固化时**只抄了** `verdict` + `findings`，**把版本信息丢了**；
 - `toollint` 规则 16 的双键契约（`src_sha*` + `*rev*`）**已经覆盖** `part_peek`/`uv_peek`/`obj_diff`/
-  `defect`/`anim_defect`/`glb_uv_peek`/`s3gate`/`ref_overlay`——**只是没要求冻结副本也带**；
+  `defect`/`anim_defect`/`glb_uv_peek`/`g1gate`/`ref_overlay`——**只是没要求冻结副本也带**；
 - `probe_deform.py` / `anim/anim_probe.py` / `rig/rig_families.py` **都没有 rev 键**（grep 0 命中）；
 - 8 份 `asset.json` 的 `checks` 里**一个 rev 都没有**（四键 `glb_gate`/`deform_probe`/`deform_pose`/`anim_probe`，无 rev）。
 
@@ -497,7 +497,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 方案 | 落地物 | 状态 |
 |---|---|---|
-| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `s3gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`tests/test_rule_rev.py` 12 项全过 |
+| **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `g1gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`tests/test_rule_rev.py` 12 项全过 |
 | **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`tests/test_magnitude.py` 10 项全过 |
 | **C** 只拦增量 | `scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
 | **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`tests/test_glb_cloud.py` 24 项全过 |

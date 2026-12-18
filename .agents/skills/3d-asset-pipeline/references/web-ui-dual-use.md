@@ -61,7 +61,7 @@
 | 首访 500 报 WebGL 上下文 | 页面标题仍是本站，刷新或换入口能恢复 | 与本机 WebGL 缺失同源：换入口能进页面，但查看器仍不加载；按下节处置，别只反复刷新 |
 | 站点 503 `server: envoy` | curl 与浏览器同结果 | 先换域名（`.com` 可用的情形下优先用 `.com`，`.ai/.cn` 作为后备）；判据只覆盖当前出口，判据只覆盖当前出口 |
 | 只有图没有文 | 提交按钮灰 | 补一句「角色 + 服饰 + 全身立绘 + 白底」这类最短提示词 |
-| 以为改名成功，网页卡还是旧名 | 导出弹窗「文件名」已变，但 `i` 面板标题未变、无「模型信息已更新」 | 导出名≠资产名；网页改名只走 `i`→模型信息→铅笔→Enter，见 G1 白模生成卡改名节（s2-generation） |
+| 以为改名成功，网页卡还是旧名 | 导出弹窗「文件名」已变，但 `i` 面板标题未变、无「模型信息已更新」 | 导出名≠资产名；网页改名只走 `i`→模型信息→铅笔→Enter，见 G1 白模生成卡改名节（g1-generation） |
 | 点资产卡只出蓝框、主区不加载、底部没有「分享/导出」 | `canvas.getContext('webgl')` 为 `null` | **WebGL 缺失，不是点击坐标问题**：卡片是 2D 缩略图能选中，查看器要 WebGL 才起得来；见下节 |
 | 智能 UV · 点岛核对 | 点 UV 布局里任一岛 → 3D 同步高亮（点模型也反选岛） | 点 `袖/躯干/裙/小臂` 各一次，判是否各自成岛；只给肉眼结论，不给岛数 |
 | 智能 UV · 免费重试 | `button` 文案 `免费重试（N 次）`，N=3→2→1→0 | 每次约 60 秒，只变 packing；用完变「重试 10 积分/次」，展开 20/次 |
@@ -95,7 +95,7 @@ const gl = document.createElement('canvas').getContext('webgl2') ||
 --use-angle=swiftshader --enable-unsafe-swiftshader
 ```
 
-代价是登录态可能掉、要人接管重登一次（见上节「复用现有 Chrome 会话」，重启须人点头）。**不动浏览器即转手机端**，直接走手机端「导出」——移动端 WebGL 正常，底部工具条在；导出后按 G1 白模生成卡（s2-generation）的 `genintake` 落库。
+代价是登录态可能掉、要人接管重登一次（见上节「复用现有 Chrome 会话」，重启须人点头）。**不动浏览器即转手机端**，直接走手机端「导出」——移动端 WebGL 正常，底部工具条在；导出后按 G1 白模生成卡（g1-generation）的 `genintake` 落库。
 
 ### 修通步骤（2026-12-08 23:3x 实测，含导出全链）
 
@@ -186,7 +186,7 @@ i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,which:13,bub
 - **两块 WebGL 画布 + swiftshader 会把渲染进程打崩**：页面变 `500 Internal Server Error / Error creating WebGL context`，`canvas.getContext('webgl2')` 返回 null。此时不是网页坏了，是软渲染掉了。
 - 平台会把 `/var/run/gem/browser-supervisor.json` 回滚回带 `--disable-gpu` 的配置；修法 = `sudo` 删 `--disable-gpu`、加 `--use-angle=swiftshader --enable-unsafe-swiftshader`，`sudo kill <主 chrome pid>` 后 ~10s 自动重启，WebGL 复测 true，**登录态会掉，需 `interaction_request_action(browserControl)` 请用户重登**。
 - 该页 `bu.screenshot()` 常 30s 超时（CDP 抓不到帧），改用 `document.body.innerText` 读面数/按钮；等生成结束时再抓一张。
-- 手柄拖拽本身能成，前提是坐标按上面换算（见 s3-white-model-check「重试编辑器」节）。
+- 手柄拖拽本身能成，前提是坐标按上面换算（见 g1-white-model-check「重试编辑器」节）。
 
 ## 导出弹窗补记（v2 重试件实测）
 

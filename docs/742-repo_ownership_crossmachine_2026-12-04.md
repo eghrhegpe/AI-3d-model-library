@@ -16,11 +16,11 @@
 | 主仓 `AI-3d-model-library`（`assets-3d-model/`） | 方法文档 `docs/`、`AGENTS.md` 入口规则 | 写报告/决策/索引的子代理 | 只写 `*.md`；**不写资产、不写脚本**（白名单只收 md） |
 | 工具链 `rigcheck-tools`（嵌套 `_rigcheck/`） | 探针/闸门/`run.py` 编排，纯代码 | 审脚本/改工具的子代理 | 改脚本去这里单独提交；**不收读数**（读数属账仓） |
 | 账仓 `rigcheck-data`（嵌套 `_rigcheck/reports/`） | 读数与台账 JSON、`critique/`、`uv/` | 出读数/销账的子代理 | 「账进它、料不进任何库」（`docs/219`）；根级散件已冻结（规则 14） |
-| 资源区 `rigcheck-assets`（嵌套，仓根=资产根） | 生成侧不变量：参考图、生成源字节、S0–S3.5 日记 | 生成侧/选版/贴图的子代理 | **禁塞成品/状态/S4–S6 日记**（`docs/740` 定案 2） |
+| 资源区 `rigcheck-assets`（嵌套，仓根=资产根） | 生成侧不变量：参考图、生成源字节、G0–G4 日记 | 生成侧/选版/贴图的子代理 | **禁塞成品/状态/S4–S6 日记**（`docs/740` 定案 2） |
 | 成品区 `rigcheck-dist`（嵌套） | 绑定工程 `.blend`、权威 `asset.json`、S4–S6 日记同址 | 绑定/交付/出库的子代理 | 权威台账唯一源；blend clone 即得，glb 派生产物按需挂 Release（12-04 改道，`docs/740` §一.5） |
 | 绑定工作区 `rigcheck-binding`（嵌套） | 绑定过程石山：试验 `*.py`+`*.md`、大字节排除 | 绑定试验的子代理 | 试验脚本进历史，`*.blend` 等大字节不进 git |
 
-**跨仓红线**（子代理最易踩，证据见 `docs/740`/`AGENTS`）：资源区禁塞成品与交付日记；账仓不放 `*.md`；绑定工作区不放交付成品。**日记按阶段拆两本**（`docs/740`）：生成侧 agent 只看 assets 的 S0–S3.5，绑定 agent 只看 dist 的 S4–S6，两本互设指针。
+**跨仓红线**（子代理最易踩，证据见 `docs/740`/`AGENTS`）：资源区禁塞成品与交付日记；账仓不放 `*.md`；绑定工作区不放交付成品。**日记按阶段拆两本**（`docs/740`）：生成侧 agent 只看 assets 的 G0–G4，绑定 agent 只看 dist 的 S4–S6，两本互设指针。
 
 > **布局对齐（12-04 同日补）**：README 写的 clone 步骤是**平级布局**（资源区/成品区/绑定工作区 `../rigcheck-*` 与主仓平级），但本机实测**五个独立仓全部嵌套在 `assets-3d-model/rigcheck-*`**（含 `_rigcheck` 与 `_rigcheck/reports`）。工具侧 `auto_bind_root`/`asset_dir_candidates`（`rigcheck_util.py`）**两种布局都探测**（兄弟目录 + 子目录），`status`/`brief`/`deliver` 均按仓根自动发现，不受影响。README 已改：clone 步骤拆「布局 A 平级 / 布局 B 嵌套」两段、目录树行补注，消除「照平级措辞 clone 到错位置」的歧义；换机时二选一，别混放。
 

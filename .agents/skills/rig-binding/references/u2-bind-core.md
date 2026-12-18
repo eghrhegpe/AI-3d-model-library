@@ -4,16 +4,16 @@
 
 ## 入口（先过预检）
 
-**前置**：已完成 [s5a-texture-first](../../3d-asset-pipeline/references/s5a-texture-first.md)（**G2 贴图** / 工具卡 `s5a`），或 G2 贴图阶段（`s5a`/`s5b`）明确记录为零 UV 重贴特例；
+**前置**：已完成 [g2-texture-first](../../3d-asset-pipeline/references/g2-texture-first.md)（**G2 贴图** / G2 网页贴图），或 G2 贴图阶段（`G2 网页贴图`/`G2 本地修补`）明确记录为零 UV 重贴特例；
 白模直接开绑属于跳级。已绑权重的资产 UV 保持冻结。
 
-**U2 入口前置**（R41-F2）：生成侧 **G1 白模出口体检**的基准件要过 `s3gate`，把 `--json` 报告登记进 asset.json，
-入口才有机器证据「白模体检已过」；`status` 报 `S3GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
+**U2 入口前置**（R41-F2）：生成侧 **G1 白模出口体检**的基准件要过 `g1gate`，把 `--json` 报告登记进 asset.json，
+入口才有机器证据「白模体检已过」；`status` 报 `G1GATE_NOT_FROZEN` = 还没固化（存量件普遍缺，属历史）。
 
 ```powershell
-python _rigcheck\run.py s3gate <基准件> --json reports\s3gate\<件名>.json
-python _rigcheck\manifest.py --asset X --out ...\asset.json --s3gate reports\s3gate\<件名>.json
-# ↑ 单传 = 外科式只写 checks.s3gate，不动 files/bind/known_limits；deliver 可 --s3gate 随交付透传
+python _rigcheck\run.py g1gate <基准件> --json reports\g1gate\<件名>.json
+python _rigcheck\manifest.py --asset X --out ...\asset.json --g1gate reports\g1gate\<件名>.json
+# ↑ 单传 = 外科式只写 checks.g1gate，不动 files/bind/known_limits；deliver 可 --g1gate 随交付透传
 ```
 
 网页版绑骨/动画曲线走 [tripo-rig-animation](route-tripo.md)（外线（Tripo））；

@@ -11,7 +11,7 @@
 |---|---|
 | 文件 / 行数 | 36 份 / 3025 行 |
 | 祈使禁令句（同 `docs/822` 口径） | **131 句**，分布在 29 份 |
-| 最脏五份 | `s4a-smart-uv` 17 · `s6-verify` 11 · `hard-rules` 10 · `visual-regression-probe` 10 · `s1-reference` 8 |
+| 最脏五份 | `g2-smart-uv` 17 · `s6-verify` 11 · `hard-rules` 10 · `visual-regression-probe` 10 · `g0-reference` 8 |
 | 孤儿（没有任何文件引用） | 0 份 |
 | 3-gram Jaccard ≥0.45 的重复对 | 1 对：`tripo-rig-animation` ↔ `u2-bind-pointer`（0.62） |
 
@@ -19,7 +19,7 @@
 
 ## 二、本轮清掉最脏的一份
 
-`s4a-smart-uv.md` 17 句 → 0 句，共 21 处改写。多数是「否定式指令 → 停在哪一步」：
+`g2-smart-uv.md` 17 句 → 0 句，共 21 处改写。多数是「否定式指令 → 停在哪一步」：
 
 | 改前 | 改后 |
 |---|---|
@@ -30,7 +30,7 @@
 | 已绑权重的资产**禁止重展 UV** | 已绑权重的资产**UV 保持冻结** |
 | **不许把主观层伪装成读数** | **主观层按主观层回答** |
 
-顺带把两处小节名从「禁止句」改成「**口径句**」（`s4a-smart-uv` §AI 对用户怎么说、`visual-regression-probe` §四），三处 `§禁止句` 指针同步。理由：那里装的是「AI 该怎么回用户」的成品话术，用「禁止」命名会让人以为是给 agent 的禁令。
+顺带把两处小节名从「禁止句」改成「**口径句**」（`g2-smart-uv` §AI 对用户怎么说、`visual-regression-probe` §四），三处 `§禁止句` 指针同步。理由：那里装的是「AI 该怎么回用户」的成品话术，用「禁止」命名会让人以为是给 agent 的禁令。
 
 ## 三、两条新守卫（`entrycheck` rev 5）
 

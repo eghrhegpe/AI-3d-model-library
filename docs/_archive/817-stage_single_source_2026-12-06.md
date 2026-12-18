@@ -18,7 +18,7 @@
 | `_rigcheck/rig/rig_task.py` | 6 |
 | `_rigcheck/status_scan.py` | 1 |
 
-再加 `u1-pre-bind-check`、`u3-u4-motion`、`3d-asset-pipeline` 的三份、`hard-rules`、`s3-inspection`、文档 204/816——**11 个文件各写一段**。
+再加 `u1-pre-bind-check`、`u3-u4-motion`、`3d-asset-pipeline` 的三份、`hard-rules`、`g1-inspection`、文档 204/816——**11 个文件各写一段**。
 
 同一件事有 11 份说法，任何一次改动只动 1–2 份，剩下 9 份就变成"另一种口径"。三轮下来，读者看到的是三个互相矛盾的版本，于是"分工变稀了"。
 
@@ -26,7 +26,7 @@
 
 1. 编号从 S 迁到 U，`SKILL.md` 改了，`rig/rig_task.py` 没改 → 用户跑任务卡看到的是 `S2 拆件`，技能包说 `U1`。
 2. U1 从"拆件验收"扩成"绑定前检查"，`u1-*.md` 改了，`792` 的表格列还是"唯一命令 splitgate"。
-3. `s3gate` 是生成侧 S3 的门禁，被绑定入口引用；但没人写清这是"借证据"，于是它看起来像绑定侧的命令。
+3. `g1gate` 是生成侧 S3 的门禁，被绑定入口引用；但没人写清这是"借证据"，于是它看起来像绑定侧的命令。
 
 ## 二、这轮做的收敛
 
@@ -35,9 +35,9 @@
 ```python
 {"id": "U1", "name": "U1 绑定前检查",
  "entry": "已有 asset.json，准备进绑定",
- "cmds": ["s3gate", "rigfit", "splitgate", "texprobe"],
- "verdict": "s3gate PASS/PASS_WITH_LIMITS；splitgate SPLIT_PASS；texprobe OK",
- "exit": "s3gate BLOCKED → 回生成端；拆件 FAIL → 按 docs/1003 重拆；贴图 MISSING → 先补贴图"}
+ "cmds": ["g1gate", "rigfit", "splitgate", "texprobe"],
+ "verdict": "g1gate PASS/PASS_WITH_LIMITS；splitgate SPLIT_PASS；texprobe OK",
+ "exit": "g1gate BLOCKED → 回生成端；拆件 FAIL → 按 docs/1003 重拆；贴图 MISSING → 先补贴图"}
 ```
 
 **谁从这里取**：
@@ -48,7 +48,7 @@
 
 当前：`stages：一致`。
 
-**关键规矩写进注释**：每个阶段的 `cmds` 只放"归它管"的命令；别的阶段的命令要进来，必须在 `entry` 里写"借谁的证据"，**不许把归属挪过来**。`s3gate` 属于生成侧，U1 里写的是「借 s3gate 的出口证据」，不是"U1 的门禁命令"。
+**关键规矩写进注释**：每个阶段的 `cmds` 只放"归它管"的命令；别的阶段的命令要进来，必须在 `entry` 里写"借谁的证据"，**不许把归属挪过来**。`g1gate` 属于生成侧，U1 里写的是「借 g1gate 的出口证据」，不是"U1 的门禁命令"。
 
 ## 三、为什么不是再加一份文档
 

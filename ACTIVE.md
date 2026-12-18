@@ -7,7 +7,7 @@
 
 ## 一、当前指针（全仓只有这一处）
 
-S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口径 Check1 + Check2 通过、**判 conditional pass**（管线/几何过，贴图语义待 B/C；`1146` 纠错后 v2 集作废、v3 岛内容 54.2%），**2K 口径判不适用**；并行线 U2 绑骨门禁已落地 gate_rc 单表化与 rc_class 断言。
+G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并验收：4K 口径 Check1 + Check2 通过、**判 conditional pass**（管线/几何过，贴图语义待 B/C；`1146` 纠错后 v2 集作废、v3 UV 岛内容 54.2%），**2K 口径判不适用**；并行线 U2 绑骨门禁已落地 gate_rc 单表化与 rc_class 断言。
 下一轮待拍板：S6 五件事的开工顺序（`docs/1141` §五 / `docs/decisions/ADR-001`）。2K 口径已在 §五 记为「不保留」（W0 全身 2K 停投积分），本节不再列为待拍板项。
 
 **2026-12-11 绑定成品区清零**：13 套服装的旧交付二进制（`.blend`/`.blend1`/`.glb`，含 `_repack` 与带骨架的源快照）全部删除，归档 527.8 MB → 21.9 MB（释放 503.4 MB），账在 `_archive/binding-2026-12-11/DELETE_LOG_2026-12-11.md` 与 `莲交付件删除记录_2026-12-11.md`（逐件 sha256）。成品可交付数 **12 → 0**，新绑从**未绑定 obj** 重开（§二十.151）；`run.py status` 会因 `DELIVERABLE_MISSING` 成片报红，属预期，不是回归。重出前不要按老名册对账，`说明.md` 的交付指针与 `rig-binding`/`ik-acceptance.md` 的读数引用均为**已删件**。
@@ -18,10 +18,10 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 |---|---|---|---|
 | S0 生成 | 参考图合规（两口径）+ 九特征点齐 | `docs/107` | — |
 | S1 体检 | `obj_peek` 三数 + `budget` 过线 | `docs/001` | — |
-| S4b 拆分 | G1–G6 全过 | `docs/1018` | `docs/1133` |
+| G2 拆分→补全 拆分 | G1–G6 全过 | `docs/1018` | `docs/1133` |
 | S3 白模 / UV | 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
-| S5a 贴图 | 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
-| U1 拆件验收 | 同 S4b（G1–G6） | `docs/1018` | `docs/1136` |
+| G2 网页贴图 贴图 | UV 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
+| U1 拆件验收 | 同 G2 拆分→补全（G1–G6） | `docs/1018` | `docs/1136` |
 | U2 绑骨 | `glb_gate` PASS + `rigfit` 不 BLOCKED + `gate_rc` | `docs/001` | `docs/1126` |
 | U3 / U4 动作 | `IK_FK=1.0` + `anim_probe` mm + GLB span 成对 | `rig-binding` U3/U4 | `docs/102` |
 | S6 入库 | `deliver --poses` 推导；五件事仍主动推迟 | `ADR-001` | — |
@@ -62,12 +62,12 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 | 项 | 17:30 读数 | 相对 12-08 基线 | 归属 / 处置 |
 |---|---|---|---|
-| `E12` 引用层禁令句 | **61 句**（16 份 reference） | 18 → 61（+43） | skill / web-ui 线（`web-ui-dual-use` 12、`s2-generation` 10、`head-align-search` 7、`u2-weights` 5、`u1-pre-bind-check` 5）；处置二选一：那路改成正述，或按文件抬线并写理由。本路未动其内容 |
+| `E12` 引用层禁令句 | **61 句**（16 份 reference） | 18 → 61（+43） | skill / web-ui 线（`web-ui-dual-use` 12、`g1-generation` 10、`head-align-search` 7、`u2-weights` 5、`u1-pre-bind-check` 5）；处置二选一：那路改成正述，或按文件抬线并写理由。本路未动其内容 |
 | `E10` 正文禁令句 | **0** | 1 → 0（已闭） | 本路（rig-binding `HEAT_GAP` 行改正述） |
 | `E17` 不可达文档 | **0** | 45 → 0（已闭） | 本路：豁免域补 `.work/`、`_rigcheck/reports|archive|baselines`、`docs/freeze/`（那是料/交接件，不是文档）；唯一残留 8 篇 1164/1165/1166/1167/1168/1177/1182/1183 补头部后经 INDEX 可达，selftest 22 例盖住 |
 | `E20` 工具计数 | **0**（659/659） | 已闭 | 本路（`table --write` 重算，工具计数 657 → 659） |
 | `docs_lint` | **50 项 / 3 提醒** | 66 → 50（8 篇补头后 −16） | 跨三路：死证据指针 11 处 7 篇（`1108`/`1123`/`1125` 的 `visual_proof` 目录已出库）、裸编号 `1099` 歧义 4 处，均为「处置归属」而非新增漂移 |
-| `layout` | **6 硬 / 1 软**（rc=1） | 新增漂移 | **归属 UV 线，本路不搬**：6 个 `.json` 全是生成件——茉子 `_backup/uv-v8-75.2pct/全身-v8-uv_uv.json`（**12-09 17:41 仍在写**，S5a 贴图线活跃）+ 小春 `全身/v1~v4` 与 `局部重试实验` 下 `_体检图/suspects_*.json`（12-09 00:43，`suspect_render.py` 默认落点 `mesh 同目录/_体检图`）；docs/reports 零引用、git 忽略。软项 1：茉子 `参考图/四视图输入源（T姿）/说明.md`（存量）。闸门口径（docs/002 §九、2026-11-29 决策）：`_` 目录不豁免内容、中间件归 `.work/`，搬件由人决定；根治二选一（①改 `suspect_render` 默认输出到 `.work/` 并隔离存量；②`_体检图/suspects_*.json` 按生成证据降 info 并同步 docs/002），均涉 UV 线习惯，19:30 标「仍开/归属 UV 线」 |
+| `layout` | **6 硬 / 1 软**（rc=1） | 新增漂移 | **归属 UV 线，本路不搬**：6 个 `.json` 全是生成件——茉子 `_backup/uv-v8-75.2pct/全身-v8-uv_uv.json`（**12-09 17:41 仍在写**，G2 网页贴图 贴图线活跃）+ 小春 `全身/v1~v4` 与 `局部重试实验` 下 `_体检图/suspects_*.json`（12-09 00:43，`suspect_render.py` 默认落点 `mesh 同目录/_体检图`）；docs/reports 零引用、git 忽略。软项 1：茉子 `参考图/四视图输入源（T姿）/说明.md`（存量）。闸门口径（docs/002 §九、2026-11-29 决策）：`_` 目录不豁免内容、中间件归 `.work/`，搬件由人决定；根治二选一（①改 `suspect_render` 默认输出到 `.work/` 并隔离存量；②`_体检图/suspects_*.json` 按生成证据降 info 并同步 docs/002），均涉 UV 线习惯，19:30 标「仍开/归属 UV 线」 |
 | `toollint` | **19:20 已闭（增量收编）**：新增未收编 16→**0**（`4905772` 补 16 条 TOOLS：5 个 py CLI + 9 个 `blender_file` + `heat_figs`/`plot_sweep` 顶层直跑 py；`entry=None`，runner 按代码实测）；存量 35 / 掉队 0；台账 210、盘上 689、016 覆盖 689/689 | 新增漂移已清 | **16 件全已提交、docs/016 均有用途与 runner，不是孤儿**。**文案/口径不一致（D6 候选）**：增量提示写「要么进 docs/016 索引」，但 `has_entry` 只认 TOOLS/run.py 引用/test/viewer，docs/016 覆盖 689/689 仍红——提示第三条是错的，待统一。其余硬增量均属产出线、本路不代改：**banner-visible 新增 5**（`chain_gap.py` +1、`shots_compare.py` +4，`test_toollint_banner` 同步红，属绑定/截图线，需补 stdio 兜底或抬基线）、exit-code 6（`group_color`/`uv_pack_groups`/`uv_weld_pack`/`shell_list_audit`/`part_join`/`part_sheet`）、test-exit 16、silent-except 10、reports-root 22、accounts-missing 14、readout-fp 15、blender-dep 分叉 2（`proof_marks`/`apply_align_card`）；dead-fallback 仅剩 1（`shots_compare_sheet.py:89`）、stdio 剩 7。**本路新引入的两条已修并提交 `4a5846d`**（`tool_registry.py:125` 空值兜底、`gate_snapshot.py` stdio 兜底），test_tool_registry 5/5、test_gate_snapshot 5/5（首跑遇并行提交导致一次 flaky，重跑全绿）、test_tool_count_source/test_tools_api 绿 |
 | `doctor` | **7 项**：`status` `layout` `table` `docslint` `toollint` `viewer_types` `viewer_ai_contract` | 6 → 8 → 7（`status_schema` 已闭、`table` 随新件过期） | **`status` = 资产 4 红，不是文档红传染**：`run.py status` 的 rc 只看 `doc["red"]`（`status_scan` 末行），与 guard 判词无关；4 条全为 `DELIVERABLE_MISSING`——`战舰少女-独角兽/常服/绑定工作区（tripo-p2.0）/unicorn_tripo_animated.blend|.glb`、`碧蓝航线-独角兽/幸福乐章/绑定工作区（tripo-p2.0）/unicorn_animated.blend|.glb`，两份 `asset.json` 的 `known_limits` 均已记账「2026-12-03 清仓丢失、全盘复核无存件」，`status` 均为 `PASS_WITH_LIMITS`；`status_scan` 对丢失件**不看 known_limits、无条件报红**，故处置只有一条：回 S2 重跑 deliver（`.work/unicorn_bind_4k_2026-12-07` 停在 12-08 20:21，未在重出）；`table`/`layout`/`toollint`/`docslint` 见本表其他行；`viewer_types`/`viewer_ai_contract` 属 viewer 线 |
 
@@ -176,7 +176,7 @@ S5a 贴图 / A′（hair 独占图集 + 并碎岛）已实现并验收：4K 口�
 
 **E12 清零（2026-12-09 23:1x）：引用层禁令句 63→0，判词首次 `ENTRY_OK`**
 
-- 63 句分布在 16 个 `references/*.md`（web-ui-dual-use 12 / s2-generation 10 / head-align-search 7 / u1-pre-bind-check 5 / u2-weights 5 …）。
+- 63 句分布在 16 个 `references/*.md`（web-ui-dual-use 12 / g1-generation 10 / head-align-search 7 / u1-pre-bind-check 5 / u2-weights 5 …）。
 - 改法统一走「正述」，不删信息：`不要/禁止/不许 X` → `只走 Y` 或 `X 不成立`；结论、判据、代价一个不动（如「禁止 bbox」→「bbox 一律不用」、「不要拿整体 IoU 交差」→「三项任一超即不合格」）。
 - 收口：`entry_check` 判词 **ENTRY_OK**（E12 **0 句** / E17 全可达 / E20 同步 / E21–E23 全 OK）——本窗口第一次全绿。
 - 依据：E12 的意图是「禁令只许住在 AGENTS 红线层」；`references/` 是「怎么干」的说明书，讲祈使否定无法执行，讲正述才可照做。

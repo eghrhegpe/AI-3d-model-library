@@ -61,10 +61,10 @@ python3 _rigcheck/run.py deliver --asset ch_x --blend x.blend --glb x.glb \
 ## 关键概念（新人卡点）
 
 - **两套编号，不共用一条线**（ADR-007）：
-  - **生成侧**（`3d-asset-pipeline`，现行）：`S0 接手与现状 → S1 参考图 → S2 生成 → S3 白模体检·格式·选版 → S4a 整模 UV / S4b 拆分 → S5 贴图 → S6 入库交付`
+  - **生成侧**（`3d-asset-pipeline`，现行）：`S0 接手与现状 → S1 参考图 → S2 生成 → S3 白模体检·格式·选版 → G2 网页 UV 整模 UV / G2 拆分→补全 拆分 → S5 贴图 → S6 入库交付`
   - **绑定侧**（`rig-binding`，现行）：`U1 绑定前检查 → U2 绑骨·绑权 → U3 局部动作 / U4 全身动作 → S6 交付验收`
   - **交叉点**：绑定侧 **U1 只认「最终贴图生成件」**（生成侧 S5 之后才开始）；**`S6` 两边共用但含义不同**——生成侧=入库交付，绑定侧=交付验收
-  - **同阶段别名**：`拆件` 在生成侧是 **S4b**、在绑定侧归 **U1**；`绑骨` 是 **U2**，**不是 S2**
+  - **同阶段别名**：`拆件` 在生成侧是 **G2 拆分→补全**、在绑定侧归 **U1**；`绑骨` 是 **U2**，**不是 S2**
   - ⚠ **`docs/003-PIPELINE.md` 的 S 编号是 11-28 旧版**（S2=绑骨 / S4=动画 / S5=贴图），与现行 skill 不一致——**以 skill 为准，docs/003 只当历史证据读**
 - **两套 Verdict，别混**：
   - **资产档位**（`asset.json.status`，`status` 表里看到的是这套）：`PASS` / `PASS_WITH_LIMITS`（过但有已知限制，必须带 `known_limits`）/ `BLOCKED` / `SPLIT_BLOCKED`（拆件没过）/ `DEFORM_FAIL_KNOWN`（形变超线已知未修）/ `STAGE_UNKNOWN`

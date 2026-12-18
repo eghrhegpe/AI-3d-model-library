@@ -43,7 +43,7 @@
 2. **B5 2 件归属不到服装**（丛雨 / 芳乃 各悬空 1）：需人工认件或补归属（同处）。
 3. **`tool_root or root` 残留默认**：`variant_scan.scan_asset` / `variant_select.build` / `write_selection` 仍接受「不传就按资产根找 reports」，下一颗雷（`1079` §三 P0-1）。
 4. **入库闸尚未升级为 `layout_audit.audit_asset`**：现在只拦「多服装 + 资产级生成源」一种，建议写盘前直接跑结构体检（`1079` §三 P0-2）。
-5. **存量 UV 回填 / `.work/variants` 批次隔离**：已入库 FBX 需重跑 `fbx_to_obj` 补 UV 再重跑 `variant_scan` 与 `s3gate`；`intake.json` 按 dst 摘要分批（`1079` §三 P1-4、P1-5）。
+5. **存量 UV 回填 / `.work/variants` 批次隔离**：已入库 FBX 需重跑 `fbx_to_obj` 补 UV 再重跑 `variant_scan` 与 `g1gate`；`intake.json` 按 dst 摘要分批（`1079` §三 P1-4、P1-5）。
 
 ## 五、已作废 / 别当口径用
 

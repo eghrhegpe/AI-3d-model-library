@@ -309,7 +309,7 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 ```powershell
 # 源件结构闸门（看 RIGGED_NOTE 已绑）
-python _rigcheck\run.py s3gate "rigcheck-assets\千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb"  # dangling-ok：件已清理，读数留档
+python _rigcheck\run.py g1gate "rigcheck-assets\千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb"  # dangling-ok：件已清理，读数留档
 # 41 骨导出 + 两道闸（.work 里 koharu_src41_base.glb）
 python _rigcheck\glb/glb_gate.py <导出glb>
 blender -b --python _rigcheck\glb/glb_probe.py -- --glb <导出glb> --out r.json --poses

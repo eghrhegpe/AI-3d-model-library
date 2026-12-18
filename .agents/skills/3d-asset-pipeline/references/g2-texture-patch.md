@@ -1,14 +1,14 @@
-# G2 贴图·本地修补（工具卡 s5b）· 贴图修补 / UV 岛 / 手办图 / 减面
+# G2 贴图·本地修补（G2 本地修补）· 贴图修补 / UV 岛 / 手办图 / 减面
 
 ## 入口（先数岛定路线）
 
-网页版首版：**整模**走 [s4a-smart-uv](s4a-smart-uv.md) → [s5a-texture-first](s5a-texture-first.md)；
-**单文件多部件拆分件**走 [s4b-cloud-split](s4b-cloud-split.md) → [s5a-texture-first](s5a-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按网页 UV（s4a））。
+网页版首版：**整模**走 [g2-smart-uv](g2-smart-uv.md) → [g2-texture-first](g2-texture-first.md)；
+**单文件多部件拆分件**走 [g2-cloud-split](g2-cloud-split.md) → [g2-texture-first](g2-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按网页 UV）。
 本阶段接本地精修/图集/减面，不重复网页操作。
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
-# GLB 数岛 + 材质数分档：命令与落盘路径同 [s5a-texture-first](s5a-texture-first.md) §7（那一份是唯一维护处）
+# GLB 数岛 + 材质数分档：命令与落盘路径同 [g2-texture-first](g2-texture-first.md) §7（那一份是唯一维护处）
 ```
 
 **岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
@@ -46,7 +46,7 @@ python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
 
 本地精修（手绘质感叠加、重贴、图集）改变的是**观感层**，读数闸门抓不到。精修版落盘后
 出带材质四视图，与参考图同框，**AI 不出观感结论、逐项问用户**，清单与判据口径同
-[s5a-texture-first](s5a-texture-first.md) §四视图观感复核（**五项 id 与判据只在那一处维护**，
+[g2-texture-first](g2-texture-first.md) §四视图观感复核（**五项 id 与判据只在那一处维护**，
 本卡不复制清单，防两处口径漂移；逐项三态记录）：
 
 ```powershell
@@ -58,7 +58,7 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 **期望产物（并排给用户看）**：`<资产>\.work\shots\<glb文件名>_grid.png` ＋ `<资产>\.work\viewcompare\view_compare_grid.png`（改前/改后同框）。出图后 `dir` 两个 outdir 确认落盘。
 
 多版（改前 vs 精修后）同框对照是这里的关键——精修有没有把观感改坏，只有并排看得清。
-结论写回 `S5贴图观感.json` 对应 `fv_*` 项，不替代读数闸门。
+结论写回 `G2贴图观感.json` 对应 `fv_*` 项，不替代读数闸门。
 
 **如果这轮同时改了 UV 布局 / 图集**：四视图清单仍要问，但它只判观感；另按
 [visual-regression-probe](visual-regression-probe.md) 做一次改前 / 改后同帧变更检测
@@ -68,7 +68,7 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 
 ## 停止条件
 
-- UV 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 G4·交付（工具卡 s6）。
+- UV 岛数过闸 + 贴图落单图集 + 四视图对齐（手办图路线）+ **精修后四视图观感五项问过用户** → 进 G4·交付（g4-delivery）。
 - 贴图一坨（Tripo 直出常见）→ 走重贴，别硬交（docs/403 Tripo 返工账）。
 
 ## 详读指针
@@ -79,6 +79,6 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 ## 对用户怎么说（口径句）
 
 - 精修前后一定并排给图，再说「变了多少、变在哪」；改好还是改坏由用户判断。
-- 观感结论写进 `S5贴图观感.json`，它不能替代读数闸门。
+- 观感结论写进 `G2贴图观感.json`，它不能替代读数闸门。
 
 措辞按 [voice](voice.md)。

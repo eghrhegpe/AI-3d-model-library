@@ -954,7 +954,7 @@ polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / ban
 2. **入口不是 `run.py` 就崩**。`check_tools_registry` 对没有 `run.py` 的树直接
    `FileNotFoundError` → rc=2「没判」。新项目用 `main.py` / pytest 口径时，台账整条不适用，
    而读数呈现的是"拒判"，不是"不适用"。
-3. **读数契约不可移植**。`SCOPES` 写死 `part/uv/defect/texture/s3gate` 六个落点、键名写死
+3. **读数契约不可移植**。`SCOPES` 写死 `part/uv/defect/texture/g1gate` 六个落点、键名写死
    `src_sha* + *rev*`。实测新项目自带的 topology 读数（键为 `edge_len_p95`、`flipped`，落在它自己的 reports 下）
    **完全不在判据范围**（0 判）；反过来，它还会拿**本仓**的 `FROZEN_FILES` 去比，报出
    "名单缺项 4"——跨项目假红。
@@ -2843,9 +2843,9 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 | 逐件/碎件 | `part/part_peek.py`（suspect）、`part/part_join_audit.py` |
 | UV 质量 | `glb/glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
 | 多视角截图 | `deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
-| 一条命令出总判定 | `s3gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
+| 一条命令出总判定 | `g1gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
 
-`s3gate` 的设计比规划的 `PASS/WARNING/FAIL` 更细：它把「未焊件」「碎件 suspect」明确判为处理步骤而非缺陷（`PASS_WITH_LIMITS`），且坚持「零新判据、规则引用既有单源」。
+`g1gate` 的设计比规划的 `PASS/WARNING/FAIL` 更细：它把「未焊件」「碎件 suspect」明确判为处理步骤而非缺陷（`PASS_WITH_LIMITS`），且坚持「零新判据、规则引用既有单源」。
 
 #### 真缺 3 项
 
@@ -2857,15 +2857,15 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 1. **不新建 `tripo3d_qa/` 平行管线**。它建议的六层目录（loader/checks/render/reports）在 895 脚本里全部已有对应物，再开一套等于第二事实源。
 2. **不用 trimesh 取代 bpy 主链**。trimesh 适合无 bpy 环境兜底，但项目渲染/权重/骨架全在 Blender 内；主链换库会丢功能。
-3. **不引入「AI 判完」**。`s3gate` 现在的做法是「视觉完整性缺失是人工出口，工具点名提示、不冒充判完」——这比让多模态模型给结论更诚实，也符合本项目对假绿的长期治理。
+3. **不引入「AI 判完」**。`g1gate` 现在的做法是「视觉完整性缺失是人工出口，工具点名提示、不冒充判完」——这比让多模态模型给结论更诚实，也符合本项目对假绿的长期治理。
 
 #### 建议动作
 
-把它当 checklist，把缺的 3 项补进 `s3gate` 的 known_limits 或新增判据，而不是另建系统。第 1 项（通用自交）优先级最高：它是唯一「规划点出、项目完全没有、且能被确定性算法判定」的项。
+把它当 checklist，把缺的 3 项补进 `g1gate` 的 known_limits 或新增判据，而不是另建系统。第 1 项（通用自交）优先级最高：它是唯一「规划点出、项目完全没有、且能被确定性算法判定」的项。
 
 ### §三十一.32 通用自交检测：三次「判据自己错了」，一次「反证自己撒谎」
 
-`self_intersect.py` + 接入 `s3gate`。这是外部规划里唯一值得立刻做的缺口。
+`self_intersect.py` + 接入 `g1gate`。这是外部规划里唯一值得立刻做的缺口。
 
 #### 为什么 `is_watertight` 不算数
 
@@ -2971,7 +2971,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 更糟：截断版报「最深 0.242% 对角线」，全量报「最深 0.683%」——**连「最深多少」都会错**。
 
-结论：`candidate_overflow=True` 时，报告里的每个数字都只是采样，不是结论。`s3gate` 现在会把「总/已测/未处理」三个数原样打出来，并给出全量复判命令（`--max-candidates=0`，90k 面约 64s）。
+结论：`candidate_overflow=True` 时，报告里的每个数字都只是采样，不是结论。`g1gate` 现在会把「总/已测/未处理」三个数原样打出来，并给出全量复判命令（`--max-candidates=0`，90k 面约 64s）。
 
 #### 第 4 个「说的和做的不一致」
 
@@ -3032,7 +3032,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 #### cap 的语义错位（第三次「声明和实现不符」）
 
-`MAX_CANDIDATES` 原来作用在「候选对列表长度」上（364 万），40 万会触发截断。改成作用在「真精判数」上（21 万）之后，**cap 永不触发**——于是 s3gate 默认路径从「秒级 + 采样」变成「46 秒 + 完整」。
+`MAX_CANDIDATES` 原来作用在「候选对列表长度」上（364 万），40 万会触发截断。改成作用在「真精判数」上（21 万）之后，**cap 永不触发**——于是 g1gate 默认路径从「秒级 + 采样」变成「46 秒 + 完整」。
 
 两个数字都对，但参数名没说清它管哪个。这属于同一类毛病：**名字承诺的语义和代码执行的语义不一致**。
 
@@ -3136,7 +3136,7 @@ bash -c 'python3 tests/... | grep -c "^FAIL\|^ERROR"; exit $?'
 
 也就是说：259 处里最严重的一处，法向只扎进去 0.27 单位、约对角线的 0.2%。**之前报的 0.92 单位是交线长度，高估了 3.4 倍。**
 
-`s3gate` 现在报法向深度，并把交线长度注明「不是深度」。
+`g1gate` 现在报法向深度，并把交线长度注明「不是深度」。
 
 #### 三、风险分级只加字段，不改判定
 
@@ -3180,7 +3180,7 @@ bash -c 'python3 tests/... | grep -c "^FAIL\|^ERROR"; exit $?'
 
 外部有一份对仓库的产品/工程评价（2026-12-13），要点：目录失控、不是开箱即用的工具、TA 黑话挡住目标用户。数字我实测核对过，基本准确。这轮做了三件，其中一件是数据反驳。
 
-#### 一、`s3gate` 加「鼠标该点哪」
+#### 一、`g1gate` 加「鼠标该点哪」
 
 `detail` 回答「发生了什么」（给复核者看数字），`action` 回答「往哪个方向走」，新增的 `HOWTO` 回答「在 Blender 里按哪个键」。
 
@@ -3190,7 +3190,7 @@ bash -c 'python3 tests/... | grep -c "^FAIL\|^ERROR"; exit $?'
 
 顺手修了一个会让人白找半小时的问题：evidence 的 `face_a` 是**三角化后 0-based**，Blender 界面从 1 开始。HOWTO 里明写「设成 face_a + 1」。
 
-**门禁**：`tests/test_s3gate_howto.py` 用 AST 扫源码，把所有判为 BLOCKED 的 code 和 HOWTO 的键对齐。新增阻断项不写步骤，立刻红。另有「每步必须是动作」与「HOWTO 里不许有已改名的死条目」。
+**门禁**：`tests/test_g1gate_howto.py` 用 AST 扫源码，把所有判为 BLOCKED 的 code 和 HOWTO 的键对齐。新增阻断项不写步骤，立刻红。另有「每步必须是动作」与「HOWTO 里不许有已改名的死条目」。
 
 #### 二、`--quick`：快，但绝不用快出来的假数字
 
@@ -3282,7 +3282,7 @@ if cap is not None and total_cand > cap:
 
 这个定性比「低估 9.6 倍」准确得多，也严重得多：抽样意味着「到处都看了，但不确定」；切一刀意味着「只查了模型一部分，然后说这部分没问题」。用户读到的「20 处」会理解成「这个模型基本干净」，实际是「另半个模型没查」。
 
-#### 所以在 `s3gate` 里把 `--quick` 改成跳过
+#### 所以在 `g1gate` 里把 `--quick` 改成跳过
 
 原设计是「压预算 → 8s 出结果、明确写未判」。测完发现：那 8 秒查的是模型的一个切片，而且报告里除了「未判」不会暴露这件事。
 
@@ -3333,7 +3333,7 @@ cap=20  trans= 2  unprocessed=298  x 范围 -2.5~-2.5
 
 | 命令 | 输入 | 查什么 |
 |---|---|---|
-| `s3gate` | `.obj` / 生成件 `.glb` | 还没绑的白模：水密、分件、UV、穿模、三角预算 |
+| `g1gate` | `.obj` / 生成件 `.glb` | 还没绑的白模：水密、分件、UV、穿模、三角预算 |
 | `prebind` | `.blend` / `.glb` | 有骨架、还没绑皮：骨架摆位（臂下垂角、手骨到腿骨距离） |
 | `quickcheck` | `.glb` / `.vrm` | 已绑好皮、要进引擎：权重、面数、骨骼数、目标平台档位 |
 

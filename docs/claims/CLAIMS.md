@@ -23,7 +23,7 @@
 - **C-1214-02** （已撤回）4Kpbr 目录是旧「居家服」件，不能当私服 4K → `belongs_to_other_outfit —`
   - 口径 `filename_only`；件 `千恋万花-朝武芳乃/私服`；被 C-1214-01 取代
   - 注：判据只有文件名（caliber=filename_only）。2026-12-14 内容取证推翻：网格逐位 0 偏差、基色签名 0 距离、历史 A/B same_topology。
-  - 复跑：`grep -n "4Kpbr" rigcheck-assets/千恋万花-朝武芳乃/S5贴图观感.json`
+  - 复跑：`grep -n "4Kpbr" rigcheck-assets/千恋万花-朝武芳乃/G2贴图观感.json`
   - 反证条件：逐顶点比对若为 0 偏差，说明这一行只是文件名推断，应撤回
 
 ## ACTIVE

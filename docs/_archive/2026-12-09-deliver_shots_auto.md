@@ -11,7 +11,7 @@
 
 真正的缺口不是「工具不会看」，而是**证据不随交付自动落袋**。这一轮只补这一段，不改任何判据。
 
-## 二、三条硬约束（照 --s3gate auto / --defects auto 同款）
+## 二、三条硬约束（照 --g1gate auto / --defects auto 同款）
 
 1. **不拦交付**：渲染失败只落 `deliver_shots_error.log` + 打印，`checks.shots.ok=false`，退出码仍由闸门决定；
 2. **不吃生产台账**：`shot.py` 的 `record_hit` 会往 `reports/shot_spec_hits.jsonl` 追行，这里用 `RIGCHECK_SPEC_HITS` 指到临时文件、渲完即删（2026-12-09 已踩过「未隔离账本多出一条指向已删目录的 bare 行」）；

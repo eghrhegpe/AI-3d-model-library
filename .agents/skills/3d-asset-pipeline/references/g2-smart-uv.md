@@ -1,28 +1,29 @@
-# G2 贴图·网页 UV（工具卡 s4a）· 只展 UV，不出贴图
+# G2 贴图·网页 UV· 只展 UV，不出贴图
 
 ## 这张卡解决什么
 
 在 **Tripo Studio 网页版**把白模展成可用 UV，**只做 UV**。
-贴图 / PBR 是**下一张卡** [s5a-texture-first](s5a-texture-first.md)；本卡结束在 Save + 导出 UV-only 件这一步。
+贴图 / PBR 是**下一张卡** [g2-texture-first](g2-texture-first.md)；本卡结束在 Save + 导出 UV-only 件这一步。
 
 **三条不走本卡的入口（先判再分流）**：
 
 - 生成件若已自带可用 UV + PBR（`grep -c "^vt " <生成源目录>/*.obj` >0（生成源目录以 status.json model_dirs 为准：有 `生成源*/贴图生成*` 先查它；`智能网格/` 只是白模归档；旧资产可能是 `obj原始模型*/`） 且同目录有 basecolor 真图，小春实锤），
-  **不走本卡**——这条短路已上移为 [s3-white-model-check](s3-white-model-check.md) §出口硬闸第 0 条，
-  在 A/B 分支决定之前就该判；直接按 [s5b-texture-patch](s5b-texture-patch.md) 接 Principled BSDF 导出。
+  **不走本卡**——这条短路已上移为 [g1-white-model-check](g1-white-model-check.md) §出口硬闸第 0 条，
+  在 A/B 分支决定之前就该判；直接按 [g2-texture-patch](g2-texture-patch.md) 接 Principled BSDF 导出。
 - **先按上传形态分流**（判据是上传时的文件形态，不是「这件被拆过」）：
 
   | 你看到的形态 | 走这条 |
   |---|---|
-  | N 个独立文件、每件一个网格 | 逐件走本卡；`grep -c "^vt "` >0 的带原生 UV，直接进网页贴图（工具卡 s5a） |
-  | 一个 GLB 里装多个 part | 走 [s5a-texture-first](s5a-texture-first.md) 直接贴图；贴图会给每件出 UV（103 件实测，[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)） |
+  | N 个独立文件、每件一个网格 | 逐件走本卡；`grep -c "^vt "` >0 的带原生 UV，直接进网页贴图 |
+  | 一个 GLB 里装多个 part | 走 [g2-texture-first](g2-texture-first.md) 直接贴图；贴图会给每件出 UV（103 件实测，[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)） |
 - **静态 / 百万面件不走本卡**：`高精度`（百万面）二级即与 `智能网格` 隔离（[docs/002](../../../../docs/002-ASSET_STANDARD.md) §面数隔离），
   进不了 G1 白模门禁；贴图以生成端自带 PBR 为准，交付走 `deliver --bind-intent static`（`bind=na`）。
   要给它重展 UV 属单独立项，不是默认路径。
 - **「拆过的件」仍带 UV**：本地分离（连通域 / 按材质）保留 UV 层，只是整模图集按件摊薄、单件有效 texel 变低；
-  单文件多 part 的件拆分补全后直接进 [s5a-texture-first](s5a-texture-first.md)，
+  单文件多 part 的件拆分补全后直接进 [g2-texture-first](g2-texture-first.md)，
   贴图模块会给每件出 UV（莲 103 件实测：贴图件 103/103 带 UV、6,569 岛、103 张图）；
   逐件导出的独立单网格件则各自按本卡走。
+- **本地语义 UV 合法化工具线（实验，非网页 Smart UV）**：已有 UV / 候选图集需要精确审计、合法化、合并、重排已有 UV（不改 3D 几何、不删面）时，先走 `_rigcheck/uv/`：`uv_injectivity.py`（精确翻面/退化/正面积重叠审计）→ `uv_legalize.py`（非法 chart 拆分、缝点重建、xatlas 重排已有 UV、整岛镜像回正、跨岛重叠收缩、零 UV 补位）→ `uv_chart_merge.py`（保持单射的裁片合并）；语义方向场与自适应策略在 `uv_semantic_core.py` / `uv_semantic_direction.py` / `uv_semantic_policy.py`。验收仍用 `uv_verdict.py` + `uv_seam_metrics.py`；这条线优先精确合法性与纹素可用性，不把 200 岛当硬删条件。
 
 本卡的硬闸只约束「需要网页展 UV 的单网格件」。
 
@@ -32,13 +33,13 @@
 
 ## 上游硬闸（过闸才开 UV）
 
-来自 [s3-white-model-check](s3-white-model-check.md) §出口硬闸，逐条确认：
+来自 [g1-white-model-check](g1-white-model-check.md) §出口硬闸，逐条确认：
 
 1. 要展 UV 的版本**已在本地落盘**，版本号与网页版将选的一致；
-2. 同一文件跑过 `python _rigcheck\run.py s3gate <file>`，退出码 0（未过项已写 `known_limits` 并经用户确认）；
+2. 同一文件跑过 `python _rigcheck\run.py g1gate <file>`，退出码 0（未过项已写 `known_limits` 并经用户确认）；
 3. 原始件已归档 + sha256 已记；重试件不覆盖原始件；
-4. 局部重试决定已做（补 / 不补 / 接受缺失）。**进 G2 贴图（工具卡 s4a/s4b，UV 或贴图任一）后窗口关闭**，证据见 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；
-5. 已二选一：走本卡（整模 UV）还是拆分→补全（工具卡 s4b，[s4b-cloud-split](s4b-cloud-split.md)）（拆分→直接贴图）。
+4. 局部重试决定已做（补 / 不补 / 接受缺失）。**进 G2 贴图（G2 网页 UV/G2 拆分→补全，UV 或贴图任一）后窗口关闭**，证据见 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；
+5. 已二选一：走本卡（整模 UV）还是拆分→补全（G2 拆分→补全，[g2-cloud-split](g2-cloud-split.md)）（拆分→直接贴图）。
 
 **缺第 1–2 条 = 停在原地，补齐再开 UV**。网页历史里「看着像」不算；测过的字节才算。
 
@@ -52,14 +53,14 @@
 | **Save 后导出 UV-only 件** | 用户 | **本卡硬性动作**：导出 GLB（优先）或 OBJ，文件名带 `-uv`；**这一步到此收尾** |
 | 归档 / 命名 / 四同步 | AI | 见 [export-naming](export-naming.md) |
 | `uv_peek` / `glb_uv_peek` 读数 | AI | 布局验收的**正式判据**；截图可作低置信度线索，不作判据 |
-| 下游交接 | AI | 读数过闸后才把用户送去 [s5a-texture-first](s5a-texture-first.md) |
+| 下游交接 | AI | 读数过闸后才把用户送去 [g2-texture-first](g2-texture-first.md) |
 
 ## 出发前 AI 必须确认的四件事
 
 1. **基准版是哪版**（版本号 + 选版结论一句话），让用户在网页版里直接对号；
 2. **只做 UV，不做贴图**——明确告诉用户本卡结束时会先导出 UV 件；
 3. **返回物清单**：UV-only 模型（GLB/OBJ）+ uv-layout 截图 ×Retry 次数 + 网页版 Utilization 读数；
-4. **还有没有想改的细节**（领口/配饰）——有就回 G1 出口体检做局部重试，**进 G2 贴图（工具卡 s4a/s4b，UV 或贴图任一）即作废**。
+4. **还有没有想改的细节**（领口/配饰）——有就回 G1 出口体检做局部重试，**进 G2 贴图（G2 网页 UV/G2 拆分→补全，UV 或贴图任一）即作废**。
 
 ## 硬前提（违反即停）
 
@@ -70,8 +71,8 @@
   但按件导出的独立件若 UV 已随拆分丢/摊薄，可以重新走本卡。
 - **换 UV 会丢弃已有贴图** → 顺序只能 UV → 贴图，不可逆。
 - 已绑权重的资产**UV 保持冻结**（等同拓扑冻结）。
-- 分支互斥：同一版本只走一条分支（工具卡 s4a 或 s4b，均属 G2 贴图）；单文件多 part 的拆件直接贴图，
-  逐件单网格件各自走网页 UV（s4a）；只有要整模单图集时才合并回整模重走 G1 出口体检→网页 UV（s4a）（例外）。
+- 分支互斥：同一版本只走一条分支（G2 网页 UV 或 G2 拆分→补全，均属 G2 贴图）；单文件多 part 的拆件直接贴图，
+  逐件单网格件各自走网页 UV；只有要整模单图集时才合并回整模重走 G1 出口体检→网页 UV（例外）。
 - 分辨率救不了几何：非流形 / 翻面 / 缺件在 G1 出口体检解决，UV 阶段只解决布局。
 
 ## 网页版逐步操作
@@ -124,12 +125,12 @@
    - OBJ：`python _rigcheck\uv_peek.py x-uv.obj`
 
    读数必须齐：`vt` / `uv_bbox_area` / `uv_overlap` / `degenerate_vt` / `uv_islands` / `uv_islands_welded` / `weld_shells` / `textures_found`。
-   （口径：「焊后」= 0.1mm 虚拟焊合并同坐标顶点后的计数，定义在 s4a-uv-area-budget 卡；原始/焊后混比会翻选版，`docs/192` §二（原 `docs/723`））
+   （口径：「焊后」= 0.1mm 虚拟焊合并同坐标顶点后的计数，定义在 g2-uv-area-budget 卡；原始/焊后混比会翻选版，`docs/192` §二（原 `docs/723`））
    过闸线：**`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0`**；`uv_overlap>0.05` 与岛数>200 **记录并解释**，不直接判死
    （对称件镜像叠放是常态；岛数>200 只禁采样型取色与岛选拆件，不阻塞生成端直出贴图）。
    **先对布局量级**：预览是大块岛、导出却是数千密集细岛 → 视为未保存的默认 UV，回网页 Save 重导，它当不了过闸件。
 7. **不过闸 → 回网页版 Retry**（此时仍停留在 UV 阶段，窗口还开），**停在 UV 阶段等读数**。
-   过闸 → 归档 + 记读数路径 → 才进入 [s5a-texture-first](s5a-texture-first.md)。
+   过闸 → 归档 + 记读数路径 → 才进入 [g2-texture-first](g2-texture-first.md)。
 
 ## 选版口径：主观层 + 数值层（AI 必须先转述，再让用户选）
 
@@ -140,7 +141,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 `python _rigcheck\uv_area_budget.py x.obj --png _rigcheck\reports\uv\<资产>\area_budget_<服装>.png --json _rigcheck\reports\uv\<资产>\area_budget_<服装>.json`
 （**json+png 同 stem 落 `reports/uv/<资产>/`，否则控制台 UV 页判缺图**），
 把图和表给用户，再问三句（脸要不要更清楚 / 哪些是主角件 / 看不到的地方能不能少给像素）。
-口径与实测见 [s4a-uv-area-budget](s4a-uv-area-budget.md)。
+口径与实测见 [g2-uv-area-budget](g2-uv-area-budget.md)。
 
 ### 主观层：五条看图清单（顺序 = 优先级）
 
@@ -190,7 +191,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 1. 解包遇到乱码文件名：OBJ/MTL 按包版本号规范改名 `常陆茉子-<服装>-vN.obj`；MTL 的 `newmtl` 是 UUID 不用管。
 2. 每版跑 `uv_peek` 同口径横评（vt / 覆盖率 / 重叠比 / 岛数）；截图只作低置信度线索，不能替代读数。
    要比"哪个部位更清楚"再加跑 `uv_area_budget.py`（面积预算表 + 连通件渲染图，见
-   [s4a-uv-area-budget](s4a-uv-area-budget.md)）与 `uv_island_stats.py`（大岛 Top-N 覆盖）。
+   [g2-uv-area-budget](g2-uv-area-budget.md)）与 `uv_island_stats.py`（大岛 Top-N 覆盖）。
    岛数取 **`uv_islands_welded`（焊后口径）**；原始 `uv_islands` 只作对账，不参与跨版排序。
 3. **Tripo 智能 UV 的 overlap≈1.0 是常态，不直接判死刑**：对称件（左右袖/腿/发绺）镜像叠放同一 UV 区
    是常规做法，64×64 栅格法把对称叠也算重叠。真要防的是**非对称件互相叠**（等贴图回来目检串色，`docs/721`）。
@@ -202,7 +203,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 如果这轮不仅换 UV 版式，还要重烘 / 重贴 / 换图集，按
 [visual-regression-probe](visual-regression-probe.md) 做改前 / 改后同帧对比：
 只报“变了多少、变在哪”，由用户判改善 / 回归 / 可接受。
-该卡当前是**候选流程，不是闸门**，不替代 `uv_peek` 与 G2 四视图观感清单（`S5贴图观感.json`），atlas 图只作布局参考，像素级对比用导出件。
+该卡当前是**候选流程，不是闸门**，不替代 `uv_peek` 与 G2 四视图观感清单（`G2贴图观感.json`），atlas 图只作布局参考，像素级对比用导出件。
 
 ## 收到 UV 截图/多版包时的回复口径
 
@@ -232,7 +233,7 @@ AI 的动作是**先把主观层翻译成用户能看图回答的问题，并给
 - UV 已 Save；
 - **UV-only 件已落盘本地**（GLB/OBJ，文件名带 `-uv`）；
 - **本地读数过闸**：`vt>0` + `uv_bbox_area≥0.5` + `degenerate_vt=0`，overlap/岛数已记录并解释；
-- 读数 JSON 路径已写进资产 `说明.md`（贴图观感五项不在这张卡登记，落点见 [s5a-texture-first](s5a-texture-first.md)）；
+- 读数 JSON 路径已写进资产 `说明.md`（贴图观感五项不在这张卡登记，落点见 [g2-texture-first](g2-texture-first.md)）；
 - 归档命名已按 [export-naming](export-naming.md) 处理。
 
 四项齐了才进贴图；缺一就留在本卡。

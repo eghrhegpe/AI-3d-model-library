@@ -11,7 +11,7 @@
 
 前六轮只清了正文（20 句）和几份最脏的引用（131→91），留下的是 27 份里零散分布的 89 句——每份 1–9 句，单看都不致命，但它们是**唯一还在教模型「先想坏做法」的地方**。
 
-数量前列（改前）：`visual-regression-probe` 9、`s1-reference` 8、`s5a-texture-first` 7、`web-uv-texture` 6、`tutorial-facing-axis` 6。
+数量前列（改前）：`visual-regression-probe` 9、`g0-reference` 8、`g2-texture-first` 7、`web-uv-texture` 6、`tutorial-facing-axis` 6。
 
 ## 二、改写范式（沿用 `docs/822` 四类，本轮新增两类）
 
@@ -30,7 +30,7 @@
 
 改完之后 E12 仍报 3 句残留，逐句看是：
 
-- `s5a-texture-first`「B **不要求** UV 读数」
+- `g2-texture-first`「B **不要求** UV 读数」
 - `web-uv-texture`「**不要求** UV 读数」表格单元
 - `web-uv-texture`「没有读数 → **禁止**点 Texture / PBR」（这一句是真禁令，已改成「入口不开放」）
 
@@ -48,7 +48,7 @@
 NEG_REF_BASELINE = 0
 ```
 
-报错时仍点名文件（`s1-reference.md+1`），定位力没丢，维护点从 28 条降为 1 条。`ENTRY_REV` 6→7。
+报错时仍点名文件（`g0-reference.md+1`），定位力没丢，维护点从 28 条降为 1 条。`ENTRY_REV` 6→7。
 
 ## 五、验收
 
@@ -65,9 +65,9 @@ NEG_REF_BASELINE = 0
 
 ## 六、局限与失败预案
 
-- **改写是语义替换，不是机器校验过的等价**。89 处逐条手改，风险最高的是把「禁令」改成「建议」（例如 `s3-white-model-check` 的「不得直接 S4」→「先回 S3 补齐再进 S4」，语气仍是硬门槛，但不是同一句式）。缓解：判据/阈值/命令零改动，只动语气；闸门本身由 `hard-rules` 与 SKILL.md 九条硬闸兜底，重复防护仍在。
+- **改写是语义替换，不是机器校验过的等价**。89 处逐条手改，风险最高的是把「禁令」改成「建议」（例如 `g1-white-model-check` 的「不得直接 S4」→「先回 S3 补齐再进 S4」，语气仍是硬门槛，但不是同一句式）。缓解：判据/阈值/命令零改动，只动语气；闸门本身由 `hard-rules` 与 SKILL.md 九条硬闸兜底，重复防护仍在。
 - **E12 归零后失去 ratchet 的历史**。以后再冒禁令只报「N 句 + 哪份」，不会知道「原本允许几句」。这是有意的：允许值就该是 0。
-- **置信度**：清零与守卫（E12、selftest）高；「改写后语义未变」中——只抽查了数量前列的 5 份（`visual-regression-probe`、`s1-reference`、`s5a-texture-first`、`web-uv-texture`、`tutorial-facing-axis`）逐句对照，其余按同一范式批量改。
+- **置信度**：清零与守卫（E12、selftest）高；「改写后语义未变」中——只抽查了数量前列的 5 份（`visual-regression-probe`、`g0-reference`、`g2-texture-first`、`web-uv-texture`、`tutorial-facing-axis`）逐句对照，其余按同一范式批量改。
 - **失败预案**：若某句改写被证明改变了门槛（读者据此放行），回滚该句并在 `NEG_REF_BASELINE` 抬 1、在本文档记原因——而不是把整轮撤销。
 
 ## 七、遗留（未做）

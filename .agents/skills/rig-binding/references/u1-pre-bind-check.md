@@ -2,7 +2,7 @@
 
 绑定侧所有「能拦人」的检查都在这张表。没列进来的，就是只报不拦。
 
-**开工先认源（2026-12-06）**：`s3gate`/`rigfit` 的输入取 `asset.json.files.gen_obj`；若它仍指
+**开工先认源（2026-12-06）**：`g1gate`/`rigfit` 的输入取 `asset.json.files.gen_obj`；若它仍指
 `智能网格/` 白模，而同服装 `生成源*/贴图生成*` 已有同 stem 前缀的最终件，先按
 `GEN_PTR_STALE` 改指针，再跑门禁。目录首件只作线索；`绑定工作区/` 成品与 `*带动作*/*animated*`
 都只作预览，几何原件以指针为准。
@@ -49,25 +49,25 @@ blend 换了（切件/重绑）时取景会跟着 bbox 变，只能归「机位�
 
 | 顺序 | 命令 | 管什么 | 判词 | 拦不拦 |
 |---|---|---|---|---|
-| 1 | `s3gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
+| 1 | `g1gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
 | 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
 | 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6（`--use-tier fixed_outfit` 时 G1–G4/G6 只记录） | `SPLIT_PASS` / `SPLIT_NA_TIER` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
 | 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0），并区分「纯色件」与「贴图丢了」 | `OK` / `MISSING` / `TEX_ABSENT` | `MISSING`、`TEX_ABSENT` → rc=2 |
 
-顺序不是随便排的：`s3gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
+顺序不是随便排的：`g1gate` 判「白模能不能用」，不过就不必谈拆件；`rigfit` 先说「绑了会撞哪堵墙」；`splitgate` 只判形态；`texprobe` 兜底——避免绑到一半才发现是白模。
 
 **账上的证据位（实况，2026-12-07）**：
 
 | 读数 | 落点 | 怎么验 |
 |---|---|---|
-| `s3gate` | `s3gate --json` → `manifest --s3gate` → `checks.s3gate` | `status` 报 `S3GATE_NOT_FROZEN` = 没固化 |
-| `rigfit` | **没有 `--rigfit`，但读数在 `checks.s3gate.checks` 里**：s3gate ④ 段把六行判定直搬（`TRI_BUDGET`/`FACE_BONE_RATIO`/`FLIP_SHEET`/`MTL_MISSING`/`FACING`/`JOINT_LOOPS`） | `test_ledger_reach.py`：真跑一件 OBJ，六码必须全在 |
+| `g1gate` | `g1gate --json` → `manifest --g1gate` → `checks.g1gate` | `status` 报 `G1GATE_NOT_FROZEN` = 没固化 |
+| `rigfit` | **没有 `--rigfit`，但读数在 `checks.g1gate.checks` 里**：g1gate ④ 段把六行判定直搬（`TRI_BUDGET`/`FACE_BONE_RATIO`/`FLIP_SHEET`/`MTL_MISSING`/`FACING`/`JOINT_LOOPS`） | `test_ledger_reach.py`：真跑一件 OBJ，六码必须全在 |
 | `splitgate` | `deliver` 第一步 → `checks.split`（且 `SPLIT_FAIL` 拒绝交付） | `test_deliver_rc.py` |
 | `texprobe` | **无账**：只在 `relink --write` 链上当闸（`MISSING` → rc=2 跳过导出），不进 `asset.json` | —— |
 
 `rigfit` 曾经被 `skillxref` 长期报成「没通道」，那是按 manifest 参数名字面判的错判：
 命令名对不上 ≠ 读数没进账。现在 `skillxref` 按「读数有没有真写进某个 checks 域」判，
-并把去向打印出来（`rigfit→checks.s3gate`）。
+并把去向打印出来（`rigfit→checks.g1gate`）。
 
 `texprobe` 曾经是真缺口：交付口只有 `glb_gate` 的 `images` 计数，不判——0 张贴图的 GLB 能过闸。
 **2026-12-07 两头都堵上了**，而且是实跑撞出来的两处假绿：
@@ -145,7 +145,7 @@ G4 眼件**不因拆件改变**——拆件不会长出眼球。
 ## 只报不拦的（不是门禁）
 
 `cover`、`solid`、`inside`、`weights`、`normals`、`rigfit` 本身都只出读数，退出码不拦。要拦必须：
-① `splitgate` / `s3gate` / `texprobe` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件与 `s3gate` 证据位接了）。
+① `splitgate` / `g1gate` / `texprobe` 这类带 `ERROR` 判据的；② 或把读数接进 `status_scan`（目前只有拆件与 `g1gate` 证据位接了）。
 
 ## 绑定后「无脑跑一轮」：`postbind_suite.py`
 

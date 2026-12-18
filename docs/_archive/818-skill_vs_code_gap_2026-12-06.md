@@ -37,7 +37,7 @@
 - `manifest` 的 24 个参数里没有 `--splitgate` / `--rigfit` / `--texprobe`
 - `rigfit`、`texprobe` 同理，跑完只在终端留一行
 
-结果：U1 第 2/3/4 步**在账本上不存在**。下一轮谁来看，只能看到 `checks.s3gate`。
+结果：U1 第 2/3/4 步**在账本上不存在**。下一轮谁来看，只能看到 `checks.g1gate`。
 
 ### 落差 2：拆件 FAIL 也照交，账本却写 PASS
 

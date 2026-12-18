@@ -2,7 +2,7 @@
 
 > **抽自** `125`（front/back 渲反的实证与根因）、`172`（OBJ 90° 轴审计与四路互证）、
 > `184` §一（无骨架白模 `obj_facing.py`）、`129`（网格侧交叉判据）。证据数字留在原文，这里只教判据与 why。
-> 操作层在 [s0-intake](s0-intake.md) / [s3-white-model-check](s3-white-model-check.md)；本文讲「为什么朝向必须单独设一道闸」。
+> 操作层在 [g0-intake](g0-intake.md) / [g1-white-model-check](g1-white-model-check.md)；本文讲「为什么朝向必须单独设一道闸」。
 
 ## 一、一句话
 

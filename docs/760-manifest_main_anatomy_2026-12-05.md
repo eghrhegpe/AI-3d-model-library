@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | CLI 声明 + parse | 490–555 | 66 | 24 个参数 | 无状态 |
 | 早退：`--check` / 缺参 / outfit 互斥 | 556–586 | 31 | 三条退出 | 只读 args |
-| 读 4 个输入 JSON | 588–591 | 4 | gate/probe/anim/s3gate | 只读 |
+| 读 4 个输入 JSON | 588–591 | 4 | gate/probe/anim/g1gate | 只读 |
 | 必填输入审计 | 596–644 | 49 | `_REQUIRED` 表 + 路径存在性 | 只读 |
 | 独立模式：`--backfill-over` | 646–692 | 47 | 整份重算 over_total | 改写 doc |
 | 独立模式：`--stamp-sha` | 697–739 | 43 | 冻结指纹 | 改写 doc |
@@ -27,7 +27,7 @@
 | 旧账各段取回 | 909–934 | 26 | `_kept_checks` 等 | 只读 |
 | **doc 骨架组装** | 935–971 | 37 | 整份账的形 | 写 doc |
 | checks：gate | 975–1009 | 35 | geometry/rig/glb_gate | 写 checks |
-| checks：s3gate | 1014–1015 | 2 | 白模总判定 | 写 checks |
+| checks：g1gate | 1014–1015 | 2 | 白模总判定 | 写 checks |
 | **checks：probe** | 1017–1089 | 73 | 形变读数（+8 个「别低报」注释） | 写 checks |
 | checks：anim | 1091–1117 | 27 | 逐帧动作 | 写 checks |
 | **判定四连** | 1140–1150 | 11 | gate/bind/probe/anim 各自 bad? | 纯逻辑 |

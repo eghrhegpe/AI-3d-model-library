@@ -28,7 +28,7 @@
 | 编号 | 主题 | 关键结论 / 改动 |
 |---|---|---|
 | 1024 | 匿名资产条目 | 仓根未跟踪 `work/` 被 `_is_asset_dir` 兜底判成资产 → 账里多 `{dir:'work', asset_id:'-', status:null}`，弄红 schema 快照两条并把短名 `work` 塞进规则 25 名字表；处置：散件挪 `.work/koharu_split_scratch/`，新增守卫 `asset_id` 为空或 `'-'` 就红；余量：`status_scan` 可把无账本目录单列 `others` 而非入 `assets[]`，临时产物一律进 `.work/` |
-| 1025 | 部件口径三分 | 连通块（焊 0.1mm 拓扑连通壳，实测 1/96/105/134）≠ 语义部件（S4b 节点/对象序）≠ 绑定级部件（U1 ≥8 件/材质分家/眼件独立）；`configs.js` 的 `PART_TERMS/partTerm` 单源；3D 摘要改「连通块 N · 语义部件 M（未跑 multipart 显示 —）」，按钮/表头/图例全跟随；语义部件按钮按 `semTargetIndex`「同号+顶点数相等」守卫，不按顶点数全表搜；`part_peek` 的 `n_parts` 数据 schema 不改名；颜色算法未改、`worst_edges` 尚不在 `obj_three` |
+| 1025 | 部件口径三分 | 连通块（焊 0.1mm 拓扑连通壳，实测 1/96/105/134）≠ 语义部件（G2 拆分→补全 节点/对象序）≠ 绑定级部件（U1 ≥8 件/材质分家/眼件独立）；`configs.js` 的 `PART_TERMS/partTerm` 单源；3D 摘要改「连通块 N · 语义部件 M（未跑 multipart 显示 —）」，按钮/表头/图例全跟随；语义部件按钮按 `semTargetIndex`「同号+顶点数相等」守卫，不按顶点数全表搜；`part_peek` 的 `n_parts` 数据 schema 不改名；颜色算法未改、`worst_edges` 尚不在 `obj_three` |
 | 1026 | 五段查看器矩阵与 vMode | 素材/台账无 3D；白模/UV 密度预览/源选版/形变/动作共用单例 `#viewport`（`borrowViewport/releaseViewport`），仅 UV 判读交付 GLB 用独立 `#uv3dCanvas`；串色根因是全局 `vMode`：改 `V_STAGE_MODES + vModeAllowed`（白模只留 `clay/comp/sus/flags/band`，UV 留 `clay/uvdensity`），`setVMode` 按当前页校验，`_vModeByStage` 每页记住模式，进白模先写回模式再 `/api/obj-three`，深链 `uvdensity` 白模回落 `sus`，删白模「UV 密度」按钮（静态 testid 199→198）；未拆五套 WebGL 上下文 |
 | 1045 | UV 页缺图处置文案 | UV 页重做把 `r.uvmap` 为空时的 `pic` 渲染成空串（与「密度读数正常」同形）；PNG 不进库是合法常态，恢复 `vw-uv-map-absent` 可见提示「没有分色图，不是没有密度读数——要目检重跑带 `--uvmap` 命令」；教训：重做 UI 先问「没有数据时长什么样」，契约红先本地复现再归因；`uv.js` 暂无 js 单测靠契约 |
 

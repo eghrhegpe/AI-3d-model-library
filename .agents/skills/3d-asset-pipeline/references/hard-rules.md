@@ -53,13 +53,13 @@
 | 闸 | 判据在哪 |
 |---|---|
 | 面数/骨预算 | `SKILL.md` §九条硬闸 3（真源 `rigcheck_util.BUDGET_TIERS`） |
-| 焊接 | [s3-white-model-check](s3-white-model-check.md) §判据口径 |
+| 焊接 | [g1-white-model-check](g1-white-model-check.md) §判据口径 |
 | 权重保护 | `SKILL.md` §九条硬闸 2 |
 | 形变 | [tutorial-deform-attribution](tutorial-deform-attribution.md) |
-| 贴图 | [s5a-texture-first](s5a-texture-first.md) §硬前提 |
-| 白模 → 网页 UV | `SKILL.md` §九条硬闸 7 + [s3-white-model-check](s3-white-model-check.md) §出口硬闸 |
-| A 整模 UV → 贴图/PBR | `SKILL.md` §九条硬闸 8 + [s4a-smart-uv](s4a-smart-uv.md) §口径句 |
-| B 拆分件 → 贴图 | [s4b-cloud-split](s4b-cloud-split.md) |
+| 贴图 | [g2-texture-first](g2-texture-first.md) §硬前提 |
+| 白模 → 网页 UV | `SKILL.md` §九条硬闸 7 + [g1-white-model-check](g1-white-model-check.md) §出口硬闸 |
+| A 整模 UV → 贴图/PBR | `SKILL.md` §九条硬闸 8 + [g2-smart-uv](g2-smart-uv.md) §口径句 |
+| B 拆分件 → 贴图 | [g2-cloud-split](g2-cloud-split.md) |
 | 白模 → 分支 | `SKILL.md` §九条硬闸 6 |
 | 拆分形态 | `SKILL.md` §九条硬闸 9 + `run.py splitgate`（`docs/1018`） |
 | 归档命名 | [export-naming](export-naming.md) |
@@ -68,8 +68,8 @@
 
 - **A-pose 不做**：一律 T-pose；侧视严格 90°、单眼可见、双脚对齐；袖子与躯干留缝（`docs/708`）。
 - **混元已弃**：单图/多视图不做，以 Tripo P2 为准（`docs/711` 路径已失效）。
-- **0 UV 不是缺陷**：P2 白模多零 UV——零 UV 单网格件先 Smart UV 再贴图，**单文件多部件**直接贴图（逐件单网格仍按件走网页 UV，工具卡 s4a），源件带 `vt`+basecolor 直用（三类判据见 [s3-white-model-check](s3-white-model-check.md) 出口第 0 条）。「白模不错就绑骨」是跳级。
-- **Tripo 局部重试**：每版本 3 次、只在白模阶段、进 UV/贴图即作废；默认不用（芳乃四次全负，它不读参考图）；下载前手选「当前版本」，重试件不覆盖原始版（归档 `智能网格/` 保底）。决定在 G1 出口体检做——[s3-white-model-check](s3-white-model-check.md) §局部重试窗口，证据 `docs/729`。
+- **0 UV 不是缺陷**：P2 白模多零 UV——零 UV 单网格件先 Smart UV 再贴图，**单文件多部件**直接贴图（逐件单网格仍按件走网页 UV，G2 网页 UV），源件带 `vt`+basecolor 直用（三类判据见 [g1-white-model-check](g1-white-model-check.md) 出口第 0 条）。「白模不错就绑骨」是跳级。
+- **Tripo 局部重试**：每版本 3 次、只在白模阶段、进 UV/贴图即作废；默认不用（芳乃四次全负，它不读参考图）；下载前手选「当前版本」，重试件不覆盖原始版（归档 `智能网格/` 保底）。决定在 G1 出口体检做——[g1-white-model-check](g1-white-model-check.md) §局部重试窗口，证据 `docs/729`。
 - **格式分工**：Tripo 官方推荐 FBX 存骨架/动画，项目交付走 GLB；FBX 只在引擎点名时导，且要修旗标与动画名（`docs/114`）。生成端骨架只作预览/动画源，不进交付。
 - **「居家服」已更名「私服」**：新放上来的正版「居家服」是第三套服装，两套并存（`docs/714` 顶部注记）。
 - **查看器源码分片读**：先读 `docs/105` 契约 + `docs/146` 改前改后证据。

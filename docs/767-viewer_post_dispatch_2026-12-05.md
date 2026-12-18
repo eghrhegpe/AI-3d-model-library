@@ -55,7 +55,7 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 拆完之后又补了两轮（`TestViewerPostEndpoints` 3 → 14 条），原则是**只测纯本地能验的**，不造假桩：
 
-- **`/api/verdict`（写回 S3.5检查.json）**：把 `_status_asset` / `_asset_file` 指到临时树，真读真写。验四件：状态与 label 一致、备注两端空白去掉、**备注传空要清掉旧备注**（否则上一次的裁定理由会跟到下一次）、每次写回留一条流水。
+- **`/api/verdict`（写回 G2贴图观感.json）**：把 `_status_asset` / `_asset_file` 指到临时树，真读真写。验四件：状态与 label 一致、备注两端空白去掉、**备注传空要清掉旧备注**（否则上一次的裁定理由会跟到下一次）、每次写回留一条流水。
 - **`verdict_log` 只留 100 条**：连打 105 次，长度必须停在 100。表无限长会拖慢首屏，而没人会翻第 101 条。
 - **服装不一致 → 409**：不能把 A 服装的裁定写进 B 服装的表。这条是分离两套表的关键边界。
 - **`/api/ref-art`（参考图登记）**：`_asset_root` 指到临时资产根，真拷一张 PNG、真改 `asset.json`。验：字节一致、`refs.character_art` 与 `refs.outfits.<服装>.views.<role>` 写对键、返回体带 `rel`；**没有 asset.json 时必须 `registered: false` 并在 note 里写明「refs 未落盘」**——图拷进去了但账没记，这是最容易假装成功的地方。

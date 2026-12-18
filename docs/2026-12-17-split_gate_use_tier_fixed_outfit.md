@@ -50,7 +50,7 @@
 
 `fixed_outfit` 不拆件后，交付件上唯一精确的部件选择键是 **`_PART` 自定义属性**（源 mesh 的 `part` POINT 整型分区；莲 v24 为 103 个 Tripo 原碎片 ID，0 跨 part 边、0 混合面）。`riglib.export_glb()` 默认在导出瞬间把选中 mesh 的 `part` 拷成 `_PART` 并开 `export_attributes=True`，导出后移除临时 `_PART`（不污染 blend）；`part_attr=False` 可关。
 
-- 莲 v24 实测：加 `_PART` 后 78,549 点 / 103 值，`POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0` 与 indices **字节全同**；`glb_gate`（WARN/EMPTY_CHAIN）、`s3gate`（BLOCKED，readouts/checks 全同）、`glb_probe deform`（除路径/时间/src_sha 外逐字段同）读数零变化；体积 +3.1%（+314 KB，导出器写 FLOAT32）；`vrm_inject` 注入后 `_PART` 保留。
+- 莲 v24 实测：加 `_PART` 后 78,549 点 / 103 值，`POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0` 与 indices **字节全同**；`glb_gate`（WARN/EMPTY_CHAIN）、`g1gate`（BLOCKED，readouts/checks 全同）、`glb_probe deform`（除路径/时间/src_sha 外逐字段同）读数零变化；体积 +3.1%（+314 KB，导出器写 FLOAT32）；`vrm_inject` 注入后 `_PART` 保留。
 - 不带 `part` 的 mesh 导出与旧版逐字节相同（同件重导 sha 不变）；`part_attr=False` 重导莲 v24 也与旧 `v24.glb` 逐字节一致（`b6ba8da5…`）。
 - `_PART` 是**匿名 ID**（`tripo_part_N` 原编号，0–109 跳号）；`part→role` 语义映射仍需固化到台账（top20 覆盖 87.5% 顶点 / top30 覆盖 91.8%），映射绑定网格 sha，未知 ID 须报错。它解决“选哪些现有顶点”，不解决眼件/指骨/头发分离/真换装（仍需几何或权重改造）。
 - 负控：`_rigcheck/tests/test_part_export.py`（6 例：临时属性只在导出瞬间存在并清理、无 part 不建属性、已有 `_PART` 不覆盖不删、`part_attr=False` 不拷贝、导出异常也清理、既有 def_bones/animation_mode 参数不丢）。

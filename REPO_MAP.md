@@ -23,7 +23,7 @@
 | 参考图 / 立绘 / 三视图 | `rigcheck-assets/` 资源区 | `<资产>/参考图/…` | 放行 |
 | 绑定工程 `.blend`（骨架/权重/修改器） | `rigcheck-dist/` 成品区 | `<资产>/<服装>/绑定工作区（<生成线>）/` | 放行 |
 | 权威台账 `asset.json` / S4–S6 日记 | `rigcheck-dist/` 成品区 | `<资产>/` | 放行 |
-| S0–S3.5 日记 | `rigcheck-assets/` 资源区 | `<资产>/说明.md` | 放行 |
+| G0–G4 日记 | `rigcheck-assets/` 资源区 | `<资产>/说明.md` | 放行 |
 | 方法文档 / 报告 / 决策 | 主仓（本仓） | `docs/*.md` 或根 `*.md` | 放行 |
 | 脚本 / 闸门 / `run.py` | `_rigcheck/` 工具仓 | 仓根 `*.py` | 放行；`reports/` 另属账仓 |
 | 读数 / 台账 JSON | `_rigcheck/reports/` 账仓 | 按工具产物路径 | 放行（位图/料按 `docs/219` 例外） |

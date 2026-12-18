@@ -2,7 +2,7 @@
 
 **这张卡解决什么**：任何面向用户的交付物（对话回复、阶段报告、资产 `说明.md` 的现状段）都按同一副骨架摆内容——**先用「结论 + 实用数据 + 示意图」让用户能做决定，再把「完整数据 + 原理图 + 复现索引」放底下备查**。本卡管摆放顺序与必需要素，遣词造句按 [voice](voice.md)，判据读数仍归各阶段卡。
 
-**为什么有这张卡（2026-12-16 特莉波卡白模检查实测）**：`s3gate` 的读数一条不缺，回给用户的只有文字表格、一张图没带；图其实早已落盘在 `.work/`（`view_compare_grid`、`hand_grid`、可疑件定位图），补带三张才算完整交卷。G1 出口体检的目视项是人工出口，数字代替不了图。同型旧账：2026-12-09 拿可疑件计数直接推荐 v2、未出定位图，被当场判错（`s3-white-model-check` §目检）。
+**为什么有这张卡（2026-12-16 特莉波卡白模检查实测）**：`g1gate` 的读数一条不缺，回给用户的只有文字表格、一张图没带；图其实早已落盘在 `.work/`（`view_compare_grid`、`hand_grid`、可疑件定位图），补带三张才算完整交卷。G1 出口体检的目视项是人工出口，数字代替不了图。同型旧账：2026-12-09 拿可疑件计数直接推荐 v2、未出定位图，被当场判错（`g1-white-model-check` §目检）。
 
 ## 1 两层四块（总览）
 
@@ -58,11 +58,11 @@
 
 | 阶段 | 必备示意图 | 出图入口 |
 |---|---|---|
-| G0 参考图 | 四视图/朝向标注拼图 | [s1-reference](s1-reference.md) |
-| G1 出口体检 | ① 三视角对照网格 `view_compare_grid.png`（参考顶行 + 每版一行）② 手部特写（掌/背/侧，四版并排）③ 可疑件/翻面/非流形定位图 ④ 自穿模或簇位置图（涉及 clearance 时） | [viewcompare](viewcompare.md)、`hand_closeup.py`、`suspect_render.py`、[s3a-diagnosis-render](s3a-diagnosis-render.md) |
-| G1 出口体检·选版 | 多版并排图 + 读数表 | [s3-variant-selection](s3-variant-selection.md) |
-| G1 出口体检·clearance | 处理前后局部对比图或簇位置图 | [s3d-clearance](s3d-clearance.md) |
-| G2 贴图·网页 UV（s4a） | UV 布局图（`*_layout.png`） | [s4a-smart-uv](s4a-smart-uv.md) |
+| G0 参考图 | 四视图/朝向标注拼图 | [g0-reference](g0-reference.md) |
+| G1 出口体检 | ① 三视角对照网格 `view_compare_grid.png`（参考顶行 + 每版一行）② 手部特写（掌/背/侧，四版并排）③ 可疑件/翻面/非流形定位图 ④ 自穿模或簇位置图（涉及 clearance 时） | [viewcompare](viewcompare.md)、`hand_closeup.py`、`suspect_render.py`、[g1-diagnosis-render](g1-diagnosis-render.md) |
+| G1 出口体检·选版 | 多版并排图 + 读数表 | [g1-variant-selection](g1-variant-selection.md) |
+| G1 出口体检·clearance | 处理前后局部对比图或簇位置图 | [g1-clearance](g1-clearance.md) |
+| G2 贴图·网页 UV | UV 布局图（`*_layout.png`） | [g2-smart-uv](g2-smart-uv.md) |
 | G2 贴图 | 四视角带材质对照 | [viewcompare](viewcompare.md) |
 | U2 绑骨 | 骨位/权重热力、形变三联图 | [rig-binding](../../rig-binding/SKILL.md) |
 
@@ -88,8 +88,8 @@
 
 - **结论先后图**：先写结论句，图紧跟它支持的那段；一图只支撑一个点，同图不在两个小节复用。
 - **目视项先有图再下结论**：G1 出口体检的 5 项目视清单（背面缺失 / 部件齐全 / 面桥 / 躯干带 / 形态差异）与手部数指，均按「图 → 用户三态（完整 / 有嫌疑 / 不确定）→ 写回结论」的顺序；图没出就写「目视未验」。
-- **AI 不出观感结论**：图只提供事实与读数，三态判定交用户勾（`s3-white-model-check` §可勾选清单）。
-- **图注写出「看不了什么」**：可疑件定位图受判据非对称与 bbox 涂色失真限制（`s3-white-model-check` §目检），图注要标「仅定位线索、不作缺陷清单」。
+- **AI 不出观感结论**：图只提供事实与读数，三态判定交用户勾（`g1-white-model-check` §可勾选清单）。
+- **图注写出「看不了什么」**：可疑件定位图受判据非对称与 bbox 涂色失真限制（`g1-white-model-check` §目检），图注要标「仅定位线索、不作缺陷清单」。
 - **大图给预览 + 全尺寸路径**：顶层的图用可读预览，原尺寸文件留 `.work/` 并给路径。
 - **缺图写法**：写「缺图：<哪一项>，补图命令 `<命令>`」，同时把该目视项记 `UNVERIFIED`；拿文字读数代替目视结论不算验过。
 
@@ -154,7 +154,7 @@
 | 判定 | BLOCKED | BLOCKED | BLOCKED | BLOCKED |
 | 折算三角 | 51,227 | 50,756 | 51,600 | 52,299 |
 | 四边占比 | 74.7% | 72.6% | 79.0% | 78.7% |
-| 深穿 ≥20 mm（`s3gate`） | 37 处 / 40.9 mm | 4 处 / 24.8 mm | 20 处 / 26.0 mm | 5 处 / 23.0 mm |
+| 深穿 ≥20 mm（`g1gate`） | 37 处 / 40.9 mm | 4 处 / 24.8 mm | 20 处 / 26.0 mm | 5 处 / 23.0 mm |
 | 5 mm 起修线合计（跨件） | 940 | 857 | 1,140（892） | 917 |
 | 去向 | 结构淘汰（手脚焊死） | 结构淘汰（腰断） | 基准候选 | 结构淘汰（脚与躯干同件） |
 
@@ -166,7 +166,7 @@
 
 **④ 待拍板**：自交处置三选一（本地 clearance / `known_limits` 签字 / 回生成端）；KPI 用 892 对数还是 341 对外露·深；4 处位移是否落地；#3 归改件还是回生成端；G2 网页 UV 开工时机。
 
-**底层**：⑤ 完整数据 = 四版自交四档、逐壳/逐簇表、`s3gate` JSON 路径；⑥ 原理 = 5 mm 线双依据、3A/3B 交集口径、判据盲区；⑦ 复现 = `python _rigcheck/run.py s3gate <vN>.obj`。
+**底层**：⑤ 完整数据 = 四版自交四档、逐壳/逐簇表、`g1gate` JSON 路径；⑥ 原理 = 5 mm 线双依据、3A/3B 交集口径、判据盲区；⑦ 复现 = `python _rigcheck/run.py g1gate <vN>.obj`。
 
 ## 7 交卷前自检（逐条打勾）
 

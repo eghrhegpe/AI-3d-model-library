@@ -91,10 +91,10 @@ python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stamp-sh
 
 ```powershell
 python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stage S4
-python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --outfit 校服 --stage S3.5
+python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --outfit 校服 --stage G2
 ```
 
-metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如 `S4`/`S3.5`（`S` 可省）。
+metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如 `S4`/`G2`（`S` 可省）。
 带任何交付/重建参数会拒绝（与 `--primary-outfit` 同纪律）；`--outfit` 指向不存在的块也拒绝——
 先 `deliver --outfit` 建块再写阶段，别凭空造一个只有 stage 的服装。
 重跑 `deliver` 不会洗掉 `stage`：`_file_block` 的保全键集已含它（与 `gen_*`、冻结指纹同律）。
@@ -117,10 +117,10 @@ metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如
   `_overlay_ref` 主服装基准优先级。
 - `VariantReadoutNaming` 增 B4 两例：源内子目录重名 stem 判定 + `scan_asset` 真跑 v1/x、v2/x 两份读数不覆盖。
 - `tests/test_deliver_rc.py` 通过：`--outfit` 报告命名不影响崩溃不固化的既有契约。
-- `tests/test_stage_ledger.py` 10 项（12-02 加，阶段指针进台账那一批）：写入口三条护栏（归一化 `s3.5→S3.5`、
+- `tests/test_stage_ledger.py` 10 项（12-02 加，阶段指针进台账那一批）：写入口三条护栏（归一化 `s3.5→G2`、
   带交付参数拒、块不存在拒）+ 旁套写不脏顶层 + `_file_block` 保住 `stage` + 读出口四态
   （缺键 / 一致不响 / 不一致 `STAGE_LEDGER_CONFLICT` / **半阶段不误红**：`说明.md` 的「当前 S 几」模板只吃整数，
-  台账写 S3.5 属手写侧表达力缺口，只出行动提示）。
+  台账写 G2 属手写侧表达力缺口，只出行动提示）。
 - 全树 `python _rigcheck\run.py status .` 跑通，存量无 `files.outfits` 的资产读数不变。
 
 ## 六、边界

@@ -12,7 +12,7 @@
 | 问题 | 处 | 处置 |
 |---|---|---|
 | 证据页已随 reports 清理移除 | 6 处（R28-F8/F11/F12、R35-F3/F6，及 R9-F2 的一个脚本） | `critique_log.py --prune-evidence`：移到 `evidence_retired[]` 留痕，写明「219 账/料分治，读数可重跑」 |
-| 证据指向改名前的技能卡 | R41-F1 | `--edit-finding`：`s3.5-texture.md → s4a-smart-uv.md`、`s5-texturing.md → s5a-texture-first.md` |
+| 证据指向改名前的技能卡 | R41-F1 | `--edit-finding`：`s3.5-texture.md → g2-smart-uv.md`、`s5-texturing.md → g2-texture-first.md` |
 | landed 点名的脚本不存在 | R41-F3 | 原记录写 `test_s35_verdict.py`，实际已并进 `tests/test_verdict.py`；改落地文本（**注意：新文本里只要还出现旧文件名，校验器仍会拒**——第一次改就被这条挡住） |
 
 结果：`critique-check：0 个问题`。

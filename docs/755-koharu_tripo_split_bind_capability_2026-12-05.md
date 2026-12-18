@@ -21,7 +21,7 @@
 - **自带 1 套 `Armature`，41 根 deform 骨**：Root / Hip / Pelvis / Waist / Spine01 / Spine02 / NeckTwist01-02 / Head / L-R_Clavicle / Upperarm / Forearm / Hand + 各 LimbTwist01-02 + CalfTwist——**Mixamo/Tripo 标准骨架**，骨位置合理（Hip z=0.568、Head z=0.807、L_Hand y=0.328）。
 - **118 个 `tripo_part_N` 拆件全部已蒙皮**（都有 vertex_groups 绑到这 41 骨）。
 - **手骨对得上手网格**：`L_Hand` 0.15m 半径内有 2,759 个顶点；手指网格（tripo_part_25/46/47/57/86/89/94/95，y=±0.33..0.39、z=0.69..0.73 手部高度带）也在 Hand 附近。
-- `run.py s3gate` 判 **PASS_WITH_LIMITS**，并明确标 `RIGGED_NOTE 已绑（skin 1 / joints 41）`——工具承认它已绑。
+- `run.py g1gate` 判 **PASS_WITH_LIMITS**，并明确标 `RIGGED_NOTE 已绑（skin 1 / joints 41）`——工具承认它已绑。
 
 **这推翻了一个想当然的前提**：源件不是「零骨架白模、要从头摆 metarig」，而是「生成端已绑好 41 骨、只差调优」。
 
@@ -92,7 +92,7 @@ height=1.000m（源件单位空间）  gate=9.0mm  FAILED 166/246
 
 # 五、拆件绑定能力研究结论（本文要交付的认知）
 
-1. **原生拆件 ≠ 白模**：Tripo 拆件源件可能**生成端已自带骨架 + 逐件蒙皮**（小春 118 件全蒙皮到 41 骨）。进门先 `s3gate` 看 `RIGGED_NOTE`、再量骨-网格对齐度，别默认要重摆。
+1. **原生拆件 ≠ 白模**：Tripo 拆件源件可能**生成端已自带骨架 + 逐件蒙皮**（小春 118 件全蒙皮到 41 骨）。进门先 `g1gate` 看 `RIGGED_NOTE`、再量骨-网格对齐度，别默认要重摆。
 2. **已蒙皮的拆件，绑定能力体现在「调优」而非「从零绑」**：twist 分权、根骨偏移、缺指骨是三类典型待调优点；`glb_gate` 的 `TWIST_FED`/`EMPTY_CHAIN` 与 `glb_probe` 的 `bone_axis_outside` 就是这三类的探测器。
 3. **补指骨链是拆件绑定四路的落点**：手指网格作为「跨多骨域的自由拆件」，按 `docs/1003` §四走 heat+零权重吸附，或按解剖边界直接 1.0；长壳（裙摆/大袖）另走 §五骨链/平滑。
 4. **摆错的 metarig 不可救**：骨-网格轴朝向对不上时（2.1 脊柱倒摆、手骨在脚底），调权重无意义，只能弃件重摆——但先确认源件有没有自带骨架，别急着摆。

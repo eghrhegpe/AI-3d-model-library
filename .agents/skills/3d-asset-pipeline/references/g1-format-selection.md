@@ -1,9 +1,9 @@
-# G1 白模·格式（工具卡 s3b）· 格式选型（FBX / OBJ / GLB）
+# G1 白模·格式（G1 白模·格式）· 格式选型（FBX / OBJ / GLB）
 
 ## 这张卡解决什么
 
 白模体检后、归档/交接前，选**用哪种格式保存与交换**。只讲格式生态位，不讲拓扑判据
-（拓扑体检见 [s3-white-model-check](s3-white-model-check.md)）。
+（拓扑体检见 [g1-white-model-check](g1-white-model-check.md)）。
 
 ## FBX 防呆（docs/714）
 

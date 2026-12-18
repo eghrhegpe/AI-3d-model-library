@@ -19,7 +19,7 @@
 | 201 | [`201-congyu_rigify_redo_2026-11-28.md`](201-congyu_rigify_redo_2026-11-28.md) | 丛雨重做绑骨交付（抄模板前量轴向 / FACE_KEEP 对照 / heat 部分无解） |
 | 202 | [`202-stage_axis_unlock_text_2026-12-01.md`](202-stage_axis_unlock_text_2026-12-01.md) | 三套阶段定义归一到 skill 决策表 S0–S6，解锁后说这一步能做什么；权威是 skill 不是 docs/018 七站 |
 | 203 | [`203-inspector_removal_stage_consolidation_2026-12-01.md`](203-inspector_removal_stage_consolidation_2026-12-01.md) | 检查器 100% 复读别处读数 → 整个删除；阶段进度收敛到顶栏看+左栏导航 |
-| 204 | [`204-s35_bridge_check_2026-12-01.md`](204-s35_bridge_check_2026-12-01.md) | skill 硬规矩不重排编号；三问块是 S5 判据不推翻，补 S3.5 桥接检查 6 项 + 权威源落读数 |
+| 204 | [`204-g2_bridge_check_2026-12-01.md`](204-g2_bridge_check_2026-12-01.md) | skill 硬规矩不重排编号；三问块是 S5 判据不推翻，补 S3.5 桥接检查 6 项 + 权威源落读数 |
 | 208 | [`208-refresh_uniformity_state_guard_2026-12-01.md`](208-refresh_uniformity_state_guard_2026-12-01.md) | **刷新不统一审计**：`_uvManual` 被自动退档覆盖不是孤例——两族共 8 处。位置语义状态跨上下文续命（`_vPicked`/`_uvHotSrc` 换资产靠索引不越界静默套新件）；状态变更出口多而漏（切页/ |
 | 209 | [`209-front_back_source_of_truth_chain_2026-12-01.md`](209-front_back_source_of_truth_chain_2026-12-01.md) | **前后端事实源传递链审计**：主服装被推导三次，`_refimgs` 不看 `files.primary_outfit` + 前端二次退档 → 实测 5 个资产顶栏「校服/和服/常服」而参考图页显示「默认」。接回声明名 |
 | 211 | [`211-duty_boundary_judgment_tables_2026-12-01.md`](211-duty_boundary_judgment_tables_2026-12-01.md) | **职责边界续审**：处置权重手抄表与 FLAG_SPEC.rank 语义反转、身高带阈值三处各写一份且热区标签按等分错位；前者改从 rank 派生、后者收进 rigcheck_util 单源，toollint 镜像闸扩 |
@@ -29,7 +29,7 @@
 | 216 | [`216-reports_residual_png_cleanup_2026-12-02.md`](216-reports_residual_png_cleanup_2026-12-02.md) | **214 的续片：残余散图清理（604→599 MB）**。删根级 11-29 试验日调试 PNG ×24（15.2 MB，逐张查未跟踪+manifest 零命中+全仓零引用）；**「零引用≠可删」两条实证**——`s |
 | 217 | [`217-readout_path_relative_2026-12-02.md`](217-readout_path_relative_2026-12-02.md) | **读数路径口径切换**：writer 全量改 `repo_rel`（含 `seam_slip` 漏掉的 else 分支、Blender 侧 `bpy.data.filepath`、`_resolve_ptr` 连预哈希 |
 | 221 | [`221-cdp_harness_extraction_2026-12-02.md`](221-cdp_harness_extraction_2026-12-02.md) | **213 §六 欠片落地：13 份 CDP 样板抽 `_rigcheck/cdp_harness.py`**（2,861→1,924 行，净 −765）。**「同构度已实测：差异只有 timeout/window」被证 |
-| 222 | [`222-s3_inspection_bottleneck_and_s3gate_2026-12-02.md`](222-s3_inspection_bottleneck_and_s3gate_2026-12-02.md) | 白模检测链三路证据盘点（工具/台账/实测）定六瓶颈落三条：P0 并内核（并查集/OBJ 解析/量化键收单源，两件真树位级回归）、P2 判据单源（`S3_*` 常量进 rigcheck_util，数值逐字不变）、P1 新增 |
+| 222 | [`222-g1_inspection_bottleneck_and_g1gate_2026-12-02.md`](222-g1_inspection_bottleneck_and_g1gate_2026-12-02.md) | 白模检测链三路证据盘点（工具/台账/实测）定六瓶颈落三条：P0 并内核（并查集/OBJ 解析/量化键收单源，两件真树位级回归）、P2 判据单源（`S3_*` 常量进 rigcheck_util，数值逐字不变）、P1 新增 |
 | 224 | [`224-official_outfit_naming_2026-12-02.md`](224-official_outfit_naming_2026-12-02.md) | 联网核官方服饰名 + 逐套看仓库立绘，丛雨四套里**三套对上官方**（神刀服/校服/居家服≈睡衣），唯独主指针「和服」对不上官方任何名字（官方列表无「和服」词）；且上轮「常服=和服旧名」的定案**存疑**——官方「常服」 |
 | 300 | [`300-matsuri_rigify_trial_2026-11-27.md`](300-matsuri_rigify_trial_2026-11-27.md) | 茉子 Rigify 绑骨三版摆位对照（T-pose / 整转 / 逐骨摆位） |
 | 400 | [`400-honami_obj_health_2026-11-28.md`](400-honami_obj_health_2026-11-28.md) | 芳乃 v1–v4 智能网格 OBJ 体检（输出端没焊接） |

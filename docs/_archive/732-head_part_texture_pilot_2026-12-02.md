@@ -42,7 +42,7 @@
 
 | 步 | 动作 | 产出 |
 |---|---|---|
-| 0 | `run.py s3gate` + `head/head_split_scan.py` 过闸 | 基线读数 |
+| 0 | `run.py g1gate` + `head/head_split_scan.py` 过闸 | 基线读数 |
 | 1 | 分离头部：网页 Tripo Segment，失败则本地 bisect 脚本切（切完补切口） | `head_part.obj` + `body_part.obj` |
 | 2 | 头件**单独上传** Tripo → Smart UV → Save → 导出 UV-only 件（未 Save 会拿到旧 UV，docs/727 §陷阱） | 头件 UV-only 导出件 |
 | 3 | `uv/uv_peek.py` + `uv/uv_area_budget.py` 读数 | 头件岛数 / density / 碎壳数 / 渲染图 |

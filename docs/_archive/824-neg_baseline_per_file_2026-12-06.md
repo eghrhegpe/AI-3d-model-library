@@ -9,7 +9,7 @@
 
 `docs/823` 的 E12 只看总数，理论上「清一份、涨另一份」能互相抵消。现在改成 `NEG_REF_BASELINE` 字典（文件名 → 冻结句数），判据是**每份的新增必须为 0**，报告「冻结 N / 新增 M + 哪几份涨了」。新出现的 reference 基线默认 0，即自带禁令就红。
 
-顺带解决的问题：清哪份不再由我挑。当前 29 份的冻结值就是优先级表，最大的三份是 `visual-regression-probe` 9、`s1-reference` 8、`web-uv-texture` 7 / `s5a-texture-first` 7。
+顺带解决的问题：清哪份不再由我挑。当前 29 份的冻结值就是优先级表，最大的三份是 `visual-regression-probe` 9、`g0-reference` 8、`web-uv-texture` 7 / `g2-texture-first` 7。
 
 ## 二、本轮清掉两份
 
@@ -46,4 +46,4 @@
 
 ## 五、下一份按数据挑
 
-当前冻结值前列：`visual-regression-probe` 9 · `s1-reference` 8 · `web-uv-texture` 7 · `s5a-texture-first` 7 · `tutorial-facing-axis` 6。下一轮直接取最大那份，不再由人挑。
+当前冻结值前列：`visual-regression-probe` 9 · `g0-reference` 8 · `web-uv-texture` 7 · `g2-texture-first` 7 · `tutorial-facing-axis` 6。下一轮直接取最大那份，不再由人挑。

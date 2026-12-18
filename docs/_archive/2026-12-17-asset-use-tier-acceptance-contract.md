@@ -4,7 +4,7 @@
 > 类型：裁决
 > 前提：固定服装角色/完整可换装人体/静态展示模型三档；莲-休闲裙 v2/v3 第四轮绑定与动态工程验证、第三轮 A–D 实验。
 > 证据：莲 v2/v3 第四轮工程验证；`H1/H3 conditional` 需遮挡/权重/动态接缝/动态穿插四类证据全部补齐，否则回退 BLOCKED。
-> 边界：拟议文档（评审中、未实施），未接入 `s3gate`/`bindgate`；现有硬裁阈值、`bind-intent`、`known_limits` 与正式 `asset.json` 均不修改；未取得充分动态证据前不得放宽 H1/H3。
+> 边界：拟议文档（评审中、未实施），未接入 `g1gate`/`bindgate`；现有硬裁阈值、`bind-intent`、`known_limits` 与正式 `asset.json` 均不修改；未取得充分动态证据前不得放宽 H1/H3。
 > 服役：证据
 > 状态：拟议，评审中。
 > 试件：莲-休闲裙 v2 原版（多壳对照组）与 v3 ankle-repaired（优先工程候选）第四轮工程验证。
@@ -86,7 +86,7 @@
 
 ## 5. 与现有闸门的关系（不改变现状）
 
-- `s3gate.py` 当前只支持 `--bind-intent bind|static`；本契约的三档用途是**拟议扩展**，建议未来增加 `--use-tier full_outfit|fixed_costume|static_display` 或等价字段，默认行为不变。
+- `g1gate.py` 当前只支持 `--bind-intent bind|static`；本契约的三档用途是**拟议扩展**，建议未来增加 `--use-tier full_outfit|fixed_costume|static_display` 或等价字段，默认行为不变。
 - 在闸门实现之前，固定服装角色的条件验收只能作为实验报告/工程评审证据，不能写入正式放行或修改 `asset.json`。
 - 任何阈值调整必须单独立项并留回归数据，不能借用途分级名义放宽。
 

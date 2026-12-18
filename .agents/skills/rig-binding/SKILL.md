@@ -33,7 +33,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 
 | 用户说 | 阶段 | 读 |
 |---|---|---|
-| 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（s3gate→rigfit→splitgate→texprobe） |
+| 「这模型能不能进绑定」「白模行不行」「能不能拆」「为什么换不了皮」 | U1 绑定前检查 | [u1-pre-bind-check](references/u1-pre-bind-check.md)（g1gate→rigfit→splitgate→texprobe） |
 | 「一具骨架都没有」「从网格建骨」「NO_ARMATURE」 | U2 建骨（U2 前置） | [u2-build-from-geometry](references/u2-build-from-geometry.md)（端点实测→比例定关节→`skel`→section/cover） |
 | 「骨架怎么摆」「骨在不在皮里」「角色穿模/脱体」 | U2 绑骨 | [u2-bind-core](references/u2-bind-core.md)（摆位/长壳/换装）+ [false-green](references/false-green.md) §截面法 |
 | 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸；九步命令都在该页，主线不重复） |
@@ -55,7 +55,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 
 ```
 # U1 绑定前检查（四件事，按此顺序）
-python3 _rigcheck/run.py s3gate <obj|glb> --bind-intent bind --json reports/s3gate/<件名>.json  # 白模能不能用（BLOCKED 即止）
+python3 _rigcheck/run.py g1gate <obj|glb> --bind-intent bind --json reports/g1gate/<件名>.json  # 白模能不能用（BLOCKED 即止）
 python3 _rigcheck/run.py rigfit <obj|glb> --bones 150 --tier pc                                 # 绑了会撞哪堵墙（只报）
 python3 _rigcheck/run.py splitgate <blend|glb>                                                  # 拆件形态 G1–G6
 python3 _rigcheck/run.py texprobe <blend> --json reports/tex/<件名>.json                            # 贴图在不在（MISSING 即止；读数必落盘）
@@ -150,7 +150,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 
 ## 与生成侧的分界
 
-`3d-asset-pipeline` 管到 **G2 贴图**（工具卡 `s4b` 拆分/补全、`s5a` 贴图）；本 skill 从「分件已就绪、要摆骨绑权」接管。
+`3d-asset-pipeline` 管到 **G2 贴图**（G2 拆分→补全 拆分/补全、`G2 网页贴图` 贴图）；本 skill 从「分件已就绪、要摆骨绑权」接管。
 同一件事两边都有描述时，绑定侧以本 skill 为准，生成侧卡只作背景。
 
 **接缝处的归属**（详见 [cross-side-ownership](references/cross-side-ownership.md)）：

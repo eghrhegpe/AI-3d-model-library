@@ -97,7 +97,7 @@ python3 _rigcheck/align_workbench.py --config cfg.json --out 对位工牌-图版
 ## 不覆盖
 
 - 不做装配、不焊、不判应力 —— 那是 U1d；
-- 不做 UV/贴图 —— G2 贴图（工具卡 s4a/s5a）；
+- 不做 UV/贴图 —— G2 贴图（G2 网页 UV/G2 网页贴图）；
 - 不做**绑定** —— U2；
 - 不焊：`apply_align_card.py` 只摆位不合并，接缝 >10mm 一律拒焊（55mm 硬焊=拉伸面）。
 - 图版给不了旋转（欧拉）校正，只支持平移+等比缩放；侧倾/偏航要先在三视图阶段修掉。

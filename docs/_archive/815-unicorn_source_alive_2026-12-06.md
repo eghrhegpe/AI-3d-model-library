@@ -68,7 +68,7 @@
 
 不是 `relink`（那只管 blend→glb 重导），而是绑骨链的 S3：
 
-1. OBJ 导入 → 检查朝向、尺度、UV 岛数（`s3gate` 会查 UV 岛 > 200 禁采样取色）
+1. OBJ 导入 → 检查朝向、尺度、UV 岛数（`g1gate` 会查 UV 岛 > 200 禁采样取色）
 2. 按 `docs/1003` 判拆分（`split_gate` G1–G6）
 3. `docs/1012` 的 runbook 里已有这两件的前次经验（73 骨 Rigify、heat 逐岛、torso_twist 峰值 189mm 等），可以照着复用
 4. 绑完 `deliver` 出账，那时才删 `deliverable_lost`、写新的 `blend_sha/glb_sha`

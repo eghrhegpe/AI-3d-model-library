@@ -142,7 +142,7 @@ B 反而更少；覆盖率、大岛数、最大岛占比全同）。B 的原始�
   单独出图或单独材质（Tripo 官方：裁头单独生成、眼睛单独材质与分辨率预算），或本地重展时按重要度分配像素；
   碎壳是**几何属性**，别指望 UV 阶段修（同族死路 `docs/721`）。
 - 读数：`_rigcheck/reports/uv/千恋万花-常陆茉子/area_budget_{A,B}_20261202.json` + `.png`（连通件渲染图）。
-- 判据与流程已进 skill 新卡 [s4a-uv-area-budget](../.agents/skills/3d-asset-pipeline/references/s4a-uv-area-budget.md)。
+- 判据与流程已进 skill 新卡 [g2-uv-area-budget](../.agents/skills/3d-asset-pipeline/references/g2-uv-area-budget.md)。
 
 ## 贴图版实测（2026-12-02 19:18 导出，A/B 各一张 2048 basecolor）——**"脸小就糊"被证伪**
 
