@@ -203,13 +203,13 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `density_area` | 面积密度 | unit²/UV² | any | Σ 3D 面积 / Σ UV 面积（逐 chart） | `uv/uv_global_pack.py::calibrate_chart_density → densities_before/after` | 越小 = 单位 UV 承载的 3D 面积越少 = UV 给得越足 |
 | `rho_area_px_per_mm` | 纹素密度（面积向） | px/mm | any | (res/unit_to_mm)·sqrt(A_UV/A_3D) | `uv/uv_texel_metrics.py::atlas_texel_stats` | 与 density_area 互为倒数式，别混叫「密度」 |
 | `rho_min_px_per_mm` | 最差方向纹素密度 | px/mm | any | (res/unit_to_mm)·σ_min(J)，J=UV 对 3D 的雅可比 | `uv/uv_texel_metrics.py::atlas_texel_stats` |  |
-| `min_altitude_px` | 面边最小高度 | px | any | 三角在 UV 中的最小高（分位 5/50/95） | `uv/uv_texel_metrics.py::chart_texel_stats` | <1px 即采样会漏 |
-| `min_altitude_px_per_face_p95` | 面边最小高度（全图集 p95） | px | any | atlas 级聚合：各 chart 最小高的 95 分位 | `uv/uv_texel_metrics.py::atlas_texel_stats` |  |
+| `min_altitude_px` | 面边最小高度（等效） | px | any | 按面：min_e(2·A_uv/(n·L_e))·res，跨面取 5/50/95 分位（面按 1/n 分摊面积） | `uv/uv_texel_metrics.py::chart_texel_stats` | 最窄面边高代理，不是 chart 物理有效宽度；<1px 即采样会漏 |
+| `min_altitude_px_per_face_p95` | 每 chart 最小边高再取低端 5 分位 | px | any | 取各 chart 的 min_altitude_px['5'] 后再做 5 分位：np.percentile(alt_px, 5) | `uv/uv_texel_metrics.py::atlas_texel_stats` | ⚠ 键名写 p95 但实现是 5 分位低尾（95% 的 chart 高于此值），新代码勿按字面理解 |
 | `target_density` | 标定目标面积密度 | unit²/UV² | pre_pack | 由 target_uvarea 反解，可带 density_weights 分区加倍 | `uv/uv_global_pack.py::calibrate_chart_density` |  |
 | `density_scale_k` | 标定线性缩放 k | 倍数 | pre_pack | k = sqrt(target_uvarea / 当前 uvarea) | `调用侧（基准脚本 k 逐档下探）` | 面积与纹素密度按 k² 变；k=0.90 ⇒ 面积 0.81（−19%），线性 −10% |
 | `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套 |
 | `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
-| `canonical_flipped_faces` | 朝向轴翻面数 | 个 | any | 相对 chart 内多数朝向判定的翻面 | `uv/uv_injectivity.py::audit_faces` | 与 flipped_faces 不同口径 |
+| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0 |
 | `overlap_faces` | 参与重叠的面数 | 个 | any | 至少命中一对重叠三角的面去重计数 | `uv/uv_injectivity.py::audit_faces` |  |
@@ -229,7 +229,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `zero_scale` | 零缩放排料 | 布尔 | pack | shrink_count=0（scale 全 1）——只相对**标定后图集**成立 | `uv/uv_global_pack.py::pack_charts_global → stats` | 相对原始资产是 k，不是 1 |
 | `interior_ratio_pad` | 有效内部像素率 | 比值 0–1 | post_pack | 扣除 pad 环后的内部像素 / 填充像素（按 pad 分别给键 pad1/pad2…） | `uv/uv_texel_metrics.py::atlas_texel_stats → interior_ratio_padN` | 这才是「能不能被采到」的口径，比 covered_frac 小一个 padding 量级 |
 | `effective_uv_area_pad` | 有效 UV 面积 | 比值 0–1 | post_pack | interior_px / res²（按 pad 分别给键） | `uv/uv_texel_metrics.py::atlas_texel_stats → effective_uv_area_padN` |  |
-| `fraction_rho_min_below` | 纹素密度不足面积占比 | 比值 0–1 | any | rho_min 低于 0.5 / 1.0 px/mm 的 3D 面积加权占比 | `uv/uv_texel_metrics.py::atlas_texel_stats → fraction_rho_min_below_0_5 / _1` |  |
+| `fraction_rho_min_below` | 纹素密度不足三角占比（未加权） | 比值 0–1 | any | rho_min < 阈值（0.5 / 1.0 px/mm）的三角数 / 全部三角数（np.mean，未加权） | `uv/uv_texel_metrics.py::atlas_texel_stats → fraction_rho_min_below_0_5 / _1` | 三角数占比，不是 3D 面积加权；与 rho_min 分位（3D 面积加权）不是同一口径 |
 | `utilization` | xatlas 自报利用率 | 比值 0–1 | pack | xatlas 内部口径（排料后 chart 面积/画布） | `uv/uv_legalize.py::xatlas_pack_existing → meta.utilization` | 外部算法口径，禁与 covered_frac / occupancy_dilated 并列比较 |
 
 **禁用/易混别名**
