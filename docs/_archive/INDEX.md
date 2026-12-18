@@ -157,7 +157,7 @@
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
 | [`2026-12-17-use_tier_and_region_semantic_proposals.md`](../2026-12-17-use_tier_and_region_semantic_proposals.md) | 12-17 两份拟议合一：结构完整按固定服装/完整人体/静态展示三档验收，H1/H3 conditional 须四类动态证据否则回退 BLOCKED；连通壳只是拓扑单位，共享绑定升级为壳内区域语义 + 区域候选骨，不改切割也能约束权重。 | 证据 | H1/H3 conditional 需遮挡/权重/动态接缝/动态穿插四类证据；莲 v2/v3 第四轮数据与区域候选骨实验。 | 拟议，评审中；2026-12-17 两卷合一。 |
 | **合计** | 143 篇 | 现役 29 · 证据 114 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=143 -->
+<!-- src: docs/[0-9]*.md=144 -->
 <!-- /auto -->
 
 
