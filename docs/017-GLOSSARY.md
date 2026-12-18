@@ -211,10 +211,13 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
 | `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
-| `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对 |
+| `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对；全图扫描跳过 \|area2\| ≤ 2·area_tol 的三角（自身面积 ≤ area_tol，不可能成对），whole_atlas_audit.triangles 是扫描数不是总三角数（蛋糕合法图集 46651 面只扫 46646） |
 | `overlap_faces` | 参与重叠的面数 | 个 | any | 至少命中一对重叠三角的面去重计数 | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_island_mirrored` | 整 chart 镜像 | 布尔 | any | chart 内 signed area 求和 < 0 | `uv/uv_injectivity.py::audit_faces` |  |
 | `audit_legal` | 合法（精确） | 布尔 | any | 退化=0 且 翻面=0 且 重叠对=0（whole_atlas_audit 含跨 chart） | `uv/uv_legalize.py::whole_atlas_audit / uv_injectivity.exact_legal` | 只说「合法」不写这三个分项，等于没给口径；内存判定后须对落盘 OBJ 重读复算（重算 legal 才算数） |
+| `legal_stable` | 回读合法一致性 | 布尔 | any | 内存 audit_legal == write_uv_obj(12 位)→load_obj 重读后的 audit_legal | `uv/uv_legalize.py::roundtrip_audit` | False = 落盘舍入把合法性判定翻了；交付须 reload_legal=True 且 legal_stable=True |
+| `min_abs_area2` | 最小 \|area2\| | UV²（area2 口径） | any | min over triangles \|signed UV area2\| | `uv/uv_legalize.py::roundtrip_audit` | 对照退化阈值 1e-12：≈1× 即刀锋（1e-6 网格 UV 的最小非零 area2 就是 1e-12） |
+| `critical_triangles` | 临界三角数（刀锋区） | 个 | any | 0 < \|area2\| ≤ margin_mult·area_tol 的三角数（默认 4×1e-12，含已退化 ≤area_tol 的） | `uv/uv_legalize.py::roundtrip_audit` | >0 表示有三角离退化阈值不足 margin_mult 倍，再导出/舍入可能翻非法 |
 | `bad_charts` | 非法 chart 数 | 个 | any | 按 UV 连通域分组后 audit_legal=false 的组数 | `uv/uv_legalize.py::whole_atlas_audit` | 拆点网格上连通域=面，这个数会等于面数，禁用于拆点件 |
 | `charts_in` | 输入 chart 数 | 个 | repair | 按 UV 连通域计的输入组数 | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
 | `actual_charts` | 输出 chart 数 | 个 | repair | 修复后 chart 数（拆片后） | `uv/uv_legalize.py::repair_illegal_charts → stats` |  |
