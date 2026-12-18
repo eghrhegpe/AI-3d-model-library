@@ -193,7 +193,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 | 仓库 | 装什么 | 地址 |
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
-| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、S0–S3.5 日记（不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
+| **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、G0–G4 日记（旧称 S0–S3.5；不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
 | **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、S4–S6 日记同址 | https://github.com/eghrhegpe/rigcheck-dist |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
@@ -264,7 +264,7 @@ AI-3d-model-library/          ← 本仓库（方法文档）
 └─ rigcheck-*/                ← 其余三仓（资源区/绑定工作区/成品区，各自独立 git；平级或嵌套见上方「布局 A/B」——本行画的是平级形态，嵌套时它们落在 AI-3d-model-library/ 内；连同工具仓/账仓共五个独立仓）
 
 rigcheck-assets/              ← 资源区（独立，仓根=资产生成侧根）
-├─ <资产名>/                  ← 说明.md（S0–S3.5）+ 参考图/ + 生成源（来源）/
+├─ <资产名>/                  ← 说明.md（G0–G4）+ 参考图/ + 生成源（来源）/
 └─ README.md                  ← 权威 asset.json 在成品区 rigcheck-dist（docs/740 日记拆书）
 
 rigcheck-tools/               ← 工具链仓库（独立）
