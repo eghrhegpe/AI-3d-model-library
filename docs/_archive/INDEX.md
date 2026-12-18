@@ -156,7 +156,8 @@
 | [`2026-12-15-asset_acceptance_matrix.md`](../2026-12-15-asset_acceptance_matrix.md) | AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。 | 现役 | 2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016` | 已定（2026-12-15）；机器执行 = `_rigcheck/g1gate.py`（`G1GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八 |
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
 | [`2026-12-17-use_tier_and_region_semantic_proposals.md`](../2026-12-17-use_tier_and_region_semantic_proposals.md) | 12-17 两份拟议合一：结构完整按固定服装/完整人体/静态展示三档验收，H1/H3 conditional 须四类动态证据否则回退 BLOCKED；连通壳只是拓扑单位，共享绑定升级为壳内区域语义 + 区域候选骨，不改切割也能约束权重。 | 证据 | H1/H3 conditional 需遮挡/权重/动态接缝/动态穿插四类证据；莲 v2/v3 第四轮数据与区域候选骨实验。 | 拟议，评审中；2026-12-17 两卷合一。 |
-| **合计** | 143 篇 | 现役 29 · 证据 114 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| [`2026-12-18-G1可靠性口径加固.md`](../2026-12-18-G1可靠性口径加固.md) | 琴濑 G1 体检数据可靠性复核后的判据口径加固——深穿改有符号 pen、位点分簇、WELD_STUCK 距离焊预览、身体件定义与低置信朝向回退。 | 现役 | 2026-12-18 用户授权「完善脚本逻辑」（承接同日《琴濑-G1数据可靠性分析.md》九项实测） | 已落实到 `_rigcheck`（si_split REV=2 / g1gate / g1_pick / view_compare / mesh_topology），回归与 rulebench 通过 |
+| **合计** | 144 篇 | 现役 30 · 证据 114 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=144 -->
 <!-- /auto -->
 
