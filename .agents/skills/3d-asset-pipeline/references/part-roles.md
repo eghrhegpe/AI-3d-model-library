@@ -22,6 +22,7 @@
 | 件名前缀提示 | 同文件 `_NAME_HINTS` | 名称只当提示，命中后仍走几何校验 |
 | 映射表允许的 role 镜像 | `_rigcheck/part/part_map.py::ALLOWED_ROLES` | `tests/test_part_map.py` 钉住与真源集合相等 |
 | 角色判定（几何 + 权重） | 同文件 `propose()` | 输出 role + conf + why |
+| 几何 zone 判据 | 同文件 `_ZONE_RULES` / `_ZONE_PRIORITY`，`zone_of()` / `zones_for()` | 文档 zone 表的 token 与代码逐字对齐 |
 
 核对当前集合（机器读数）：
 
@@ -53,19 +54,32 @@ python -c "import sys;sys.path.insert(0,'_rigcheck');from part.part_roles import
 
 ## 几何 zone 圈定（T-pose 归一化坐标，经验值）
 
-命名与初判用这些区间；最终 role 仍以 `propose()` 的几何 + 权重判定为准，名称只当提示。
+坐标口径与 `part_features.py` 一致：**x = 左右、y = 前后、z = 上下**；z 按模型 z 跨度归一。
+判定规则在 `_rigcheck/part/part_roles.py::_ZONE_RULES`，优先级
+`eye > foot > arm > hair_long > head > skirt > cloth_top`，都不命中返回空串（不硬套）。
+下表「判据 token」与代码逐字对应，同步闸按 token 校对。
 
-| zone | 区间 | 备注 |
+| zone | 判据 token | 说明 |
 |---|---|---|
-| `hair_long_*` | z 0.50–0.99 的薄壳 | 双马尾、发片都在此区 |
-| `head_*` | 上部其余 | 与发区互补 |
-| `cloth_top_*` | z 0.60–0.85 | 荷叶领上衣 |
-| `skirt` | z 0.45–0.60 | 裙与荷叶边 |
-| `arm_*` | \|y\| > 0.30 且 0.65 < z < 0.80 | 左右臂 |
-| `foot_*` | z < 0.15 | 脚与鞋 |
-| `eye_L`/`eye_R` | 0.82 < z < 0.91、0.008 < \|y\| < 0.070、x > 0.04 | G4「眼件左右齐」的入口 |
+| `eye` | `z=(0.82,0.91)`、`x≥0.04`、`y≤0.08`、`verts≤64` | 眼区，左右各一件；G4「眼件左右齐」的入口 |
+| `foot` | `z=(0.00,0.15)` | 脚与鞋 |
+| `arm` | `z=(0.65,0.80)`、`x≥0.30`、`zspan≤0.45` | 手臂向左右张开，横轴是 x |
+| `hair_long` | `z=(0.50,0.99)`、`zmax≥0.90`、`xspan≤0.20` | 双马尾、发片 |
+| `head` | `z=(0.80,1.00)` | 上部其余 |
+| `skirt` | `z=(0.45,0.60)`、`zmin≥0.30` | 裙与荷叶边 |
+| `cloth_top` | `z=(0.60,0.85)`、`zmin≥0.45` | 荷叶领上衣 |
 
-区间按件高归一，换模型按比例平移；同一件在不同姿势下要重算。
+> 旧版把手臂判据写成 `|y|>0.30`（2026-12-19 按 `part_features.py` 的坐标改正：横轴是 x，y 是前后）。
+> 这正是「文档抄一份、代码另有一份」会出的错，现在由同步闸盯住。
+
+命名与初判用这些区间；最终 role 仍以 `propose()` 的几何 + 权重判定为准，名称只当提示。
+整批件做归一时，传入的件集要覆盖全身，否则 bounds 算出来会偏：
+
+```cmd
+python -c "import sys,json;sys.path.insert(0,'_rigcheck');from part.part_roles import zones_for;print(json.dumps(zones_for(json.load(open('feats.json'))),ensure_ascii=False,indent=1))"
+```
+
+`feats.json` 是 `part_features.py` 的导出（每个件的 bbox/zspan/verts/top_bones）。
 
 ## 硬边判定规则（三条）
 
@@ -88,6 +102,7 @@ python -c "import sys;sys.path.insert(0,'_rigcheck');from part.part_roles import
 - 其它卡（`g2-split-decision.md`、`g2-cloud-split.md`、绑骨侧 `u2-weights.md`）只引用本卡，不重复抄表；
 - 本卡与代码的一致性由 `_rigcheck/tests/test_part_roles.py` 第 5 节校验（文档角色表 = 真源集合 = `part_map.ALLOWED_ROLES`，
   文档删一行即判红）；改 role 集合后跑该测试与 part 相关测试即可。
+- zone 表同样在校验范围内（第 5 节末段）：判据 token 与 `_ZONE_RULES` 逐字对齐，改代码里的数就同步改本卡的 token。
 
 ## 相关卡
 
