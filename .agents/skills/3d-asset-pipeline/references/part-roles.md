@@ -176,6 +176,19 @@ blender -b x.blend -P _rigcheck/bind/bind_audit.py -- --roles
 `lid_L`（cloth→skin）。带资产前缀或碎片名的件，按名会落进 cloth 桶、阈值更宽；
 按 role 判落 skin 桶（阈值更严）。其余 15 件两套一致。
 
+真资产 A/B（`bind_audit`，三个已绑好的 blend，证据
+`_rigcheck/reports/gate-klass/ab_real_assets.json`）：
+
+| 资产 | 件名 | 按名 | 按 role | 读数变化 |
+|---|---|---|---|---|
+| `fangnai_afraid.blend` | `Fangnai_Sym_Body` | cloth | skin | 同一读数 59.29×，判词 `STRETCH_CLOTH` → `STRETCH_SKIN` |
+| `congyu_angry.blend` | `Body` | skin | skin | 无变化 |
+| `arp73/src_sym.blend` | `Body` | skin | skin | 无变化 |
+
+阈值差是实质性的：skin 2.0、cloth 3.0（`rig/rig_profile.py`）——落错桶等于宽 1.5 倍，
+2.0–3.0 之间的皮肤形变按 cloth 判会放过。带资产前缀的整身壳是当前唯一的错判来源，
+所以 `--roles` 的价值集中在这类件上；已按规范命名的资产两套口径一致。
+
 代码：`part_roles.classify_parts()` / `classify_diff()` / `role_of_feature()`；
 bpy 侧装配在 `part_features.role_classes()`。
 
