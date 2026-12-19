@@ -37,7 +37,7 @@ python -c "import sys;sys.path.insert(0,'_rigcheck');from part.part_roles import
 | `skin_head` | 头面（含眉/嘴/眼睑碎片） | 眼件左右各一件 | `head_*`、`eye_L`/`eye_R` | head、spine_4 |
 | `hair` | 头发 | 头↔发、发↔脸 | `hair_long_*`、`hair_*` | hair |
 | `cloth_upper` | 上衣 | 身↔衣 | `cloth_top_*` | spine_noroot、spine_5、pelvis、breast、shoulder、upper_arm |
-| `cloth_coat` | 长外套/连衣裙 | 身↔衣 | `coat_*` | 同上 + thigh、forearm |
+| `cloth_coat` | 长外套/连衣裙 | 身↔衣 | `coat_*` | spine_noroot、spine_5、pelvis、breast、thigh、shoulder、upper_arm、forearm |
 | `cloth_skirt` | 裙 | 裙↔腿 | `skirt` | spine_low、pelvis、thigh |
 | `accessory_waist` | 腰饰/腰带 | 衣↔腰饰 | `obi_*` | spine_12、pelvis |
 | `accessory_sleeve` | 袖口/袖饰 | 臂↔袖 | `sleeve_trim_*` | spine_345、shoulder、upper_arm、forearm |
