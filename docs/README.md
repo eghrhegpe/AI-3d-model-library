@@ -12,9 +12,14 @@
 1. **[`../ACTIVE.md`](../ACTIVE.md)** — **活性层唯一入口**：现在在哪（1 条在途指针）+ 阶段判据表 + 12 篇必读
 2. **`.agents/skills/3d-asset-pipeline/SKILL.md`** — 项目级 skill，唯一操作事实源：判阶段、给命令、按一层 references 直达证据（住隐藏目录，直接 Read）
 3. `../AGENTS.md` — 只剩 10 条红线与路由（196 行旧版已归档 `docs/1019`）
-4. 本文 = **证据层门厅**（进步顺序、按用途读与收录规则）；**根层全量表**在 [`_archive/INDEX.md`](_archive/INDEX.md)，按需查；合并后的 **5 卷证据合卷 + 教程合卷**各自带原件清单，**归档原件**按编号进 `docs/_archive/`；**两代试错记录共 101 篇**已迁 [`_archive/gen-1/README.md`](_archive/gen-1/README.md)（32 篇）与 [`_archive/gen-2/README.md`](_archive/gen-2/README.md)（69 篇），编号→文件回查表在那，`docs/<编号>` 原路径已失效
+4. 本文 = **证据层门厅**：怎么进门、按用途读、收录规则都写在下面。
+   - 想查「有哪些文档」→ 先看 [`_archive/INDEX.md`](_archive/INDEX.md)（按需查，不进必读路径）。
+   - 5 卷证据合卷和教程合卷各自在文末带「原件清单」；归档原件按编号放进 `docs/_archive/`，文件名不变。
+   - 两代试错记录共 101 篇已迁入 [`_archive/gen-1/README.md`](_archive/gen-1/README.md)（32 篇）和 [`_archive/gen-2/README.md`](_archive/gen-2/README.md)（69 篇）；编号 → 文件回查表就在那里，旧的 `docs/<编号>` 原路径已经失效。
 5. [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) — **全树总览（30 秒版）**：S0–S6 状态机 + 同构件快车道、什么定死了/什么故意留口、12 资产现状表
 6. 按下面「按用途读」跳，不要顺着目录瞎翻
+
+> **读到旧编号 / 旧文档时**：先看 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)——三步认身份、旧编号回查、旧词速查。旧词口径完整表在 [`017-GLOSSARY.md`](017-GLOSSARY.md) §十三 / §十四。
 
 ## 每轮注意力预算（2026-11-30）
 
@@ -54,6 +59,7 @@
 ## 按用途读（2026-12-08 收敛：按线 + 按问题，逐篇清单见 INDEX）
 
 > 收敛口径：本页只留**入口**（hub / SOP / 判据）；逐篇「是什么」去 [`_archive/INDEX.md`](_archive/INDEX.md) 按关键词查。
+> 小提醒：下面写的 `NNN` 是**编号指针，不是路径**；如果 `docs/` 根目录没有对应文件，去 `docs/_archive/NNN-*.md` 按前缀找，或先看 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)。
 
 ### 按线读（主题 hub，先看这个）
 

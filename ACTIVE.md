@@ -47,6 +47,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 - 证据的住处：`docs/` + [`_archive/INDEX.md`](docs/_archive/INDEX.md) 全量清单。本仓物理路径不动，层级靠本页与清单区分。
 - 新文档先问「它改变动作吗」：改变 → `docs/decisions/` 的 ADR 或本页；只是读数/对照 → 按 `YYYY-MM-DD-<topic>.md` 进 `docs/`。
 - 编号段已封盘（2026-12-08 起不再领号，末号见 `_archive/INDEX.md`）；共享文档（本页、`002`、`REPO_MAP.md`、`AGENTS.md`）同一时刻只由一路会话写入。
+- 读到旧编号或旧文档时，先看 [`docs/_archive/HOW_TO_READ_OLD_DOCS.md`](docs/_archive/HOW_TO_READ_OLD_DOCS.md)：先认服役状态，再按旧编号回查原件，遇到「岛 / 翻面 / 接缝 / 块 / 指纹」等旧词按 `docs/017-GLOSSARY.md` §十三 / §十四 读。
 
 ## 五、维护窗口（2026-12-08 07:28 设，截止 2026-12-10 07:28）
 

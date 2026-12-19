@@ -255,7 +255,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `binding_sanity.py` | Blender | 现有权重是不是「就近分骨」：主导骨 vs 空间最近骨 | 9 s |
 | `component_audit.py` | Blender | 连通块拆分：错绑的点是成片的还是散点 | 12 s |
 | `paint_by_bone.py` | Blender | 按主导骨上色，正交渲染四视图（看领地要看图） | 6 s |
-| `geodesic_bind.py` | Blender | 测地线分骨 + 孤岛归属 + 接缝平滑，改权重（试验中） | 全景 40 s |
+| `geodesic_bind.py` | Blender | 测地线分骨 + 几何孤岛（壳）归属 + 接缝平滑，改权重（试验中） | 全景 40 s |
 | `pmx/pmx_peek.py` | 裸 Python | 不开 Blender 读 PMX（MMD）：面/骨/表情/物理/权重类型分布 | 197 个 14 s，184 个读通 |
 | `pmx/pmx_roundtrip.py` | Blender + mmd_tools | PMX 导入 → GLB 导出，量往返丢了什么 | 26k 面 10 s，303k 面 2 min |
 | `arp_trial.py` | Blender + Auto-Rig Pro | 把 ARP 整套人形骨架套到已交付网格上：摆参考骨 → `match_to_rig` → `bind_to_rig` → GLB | 75k 顶点 21 s |
