@@ -228,7 +228,7 @@
 | 1066 | 变体对照不算恶化 | `diff_json(mode="variant")` 输出 `worse=False`、`delta` 照旧，`mode` 随 Δ 落盘、页脚文案跟着换；同日修正过度一刀切（见 1093） |
 | 1093 | 对照口径逐对判 | `obj_diff.pair_mode(a,b)` 唯一判据：两侧 stem 去 `-vN/_vN` 后同名且原本不等 → `rev`，否则 `variant`；`variant_scan.diff_mode` 退化为别名，`genintake` 第二个生产者同步接入；端到端合成树验证落盘正确；局限：只看文件名、存量 32 份 Δ 无 `mode` |
 | 1091 | 读数新鲜度多一态 | `readout_freshness` 拆 `rev_retyped`（判据换义·不可比）与 `rev_skew`（旧判据可重跑）；顺序 missing→unpinned→stale→版本；前端 `FRESH_MARK` 加「判据换义·不可比」；`missing` 会盖住换义提示，`SEMANTIC_REVS` 当时靠手写 |
-| 1090 | 换义表由指标派生 | `part_peek._METRICS` 变六元组 `(键, 全名, 表头短名, 格式, 判向, since)`，`SEMANTIC_REVS` 由 `since` 派生；`uv_peek` 补 `UV_SEMANTIC_REVS`（r3 UV 块数改用焊后口径）；逐件表头与单元格从 `_METRICS` 取（更正：表头「带」是 `y_band` 高度带，不是薄壳）；`test_part_table` 表头逐字快照锁契约 |
+| 1090 | 换义表由指标派生 | `part_peek._METRICS` 变六元组 `(键, 全名, 表头短名, 格式, 判向, since)`，`SEMANTIC_REVS` 由 `since` 派生；`uv_peek` 补 `UV_SEMANTIC_REVS`（r3 UV 岛数改用焊后口径）；逐件表头与单元格从 `_METRICS` 取（更正：表头「带」是 `y_band` 高度带，不是薄壳）；`test_part_table` 表头逐字快照锁契约 |
 
 ### 二、四条主线
 
