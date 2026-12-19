@@ -24,7 +24,8 @@
 
 ```
 bind-studio/
-  _seed/congyu_tpose_p2_bind.blend   # 唯一的 T-pose 构造件，作参考基准（来源不可复现，见 §二十.148）
-  SOURCES.json                       # 入场台账
-  <角色>/<件>/                        # 每件从这里重开，00_src → 01_pose → 02_rig → 03_weights
+  SOURCES.json                       # 入场台账（随主仓 git 跟踪）
+  <角色>/<件>/                        # 每件从这里重开，00_src → 01_pose → 02_rig → 03_weights（WIP .blend 不入库）
 ```
+
+- 唯一 T-pose 种子参考件已收存到 `rigcheck-dist/_seed/congyu_tpose_p2_bind.blend`（2026-12-19 从主仓忽略区迁出，随成品区 git 跟踪）；旧 `bind-studio/_seed/` 仅作历史路径，不再保留第二份副本。

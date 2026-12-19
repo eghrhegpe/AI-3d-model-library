@@ -14,7 +14,7 @@
 
 - 渲染脚本曾硬编码 `front = 相机在 -Y`（Blender 惯例），但本仓交付件的角色**面朝 +Y**。
   于是 front/back 标签长期渲反，每件都得撞一次（`125`）。
-- 骨架的左右也可能非 canonical（`.L` 骨落在解剖右手侧），
+- 骨架的左右标注也可能相反（`.L` 骨落在解剖右手侧），
   照抄别件的 rig 模板会把四肢骨摆进空气。
   ⚠ **这是「左右标签问题」，不是「朝向偏了 90°」**——修法是绑定阶段对调左右骨名 + 镜像权重，
   转 90° 没用。轴向成族（Tripo ±X / 混元 ±Z）那个 90° 偏航是**另一件事**（见 §四「无骨架白模」，
@@ -38,7 +38,7 @@ OBJ 导入器默认 `forward_axis='NEGATIVE_Z', up_axis='Y'`（Y-up → Blender 
 
 | 资产状态 | 判据 | 工具 |
 |---|---|---|
-| **有骨架** | 正面轴 = 脚踝→脚趾的世界水平分量（脚趾指哪 = 面朝哪，无 toe 用 shin 兜底）；**左右 canonical**（= 左右骨标注是否正确）= 面朝 `f`、上为 +Z 时检查 `*.L` 是否落在 `L = up × f` 侧 | `facing.py --json`，看 `facing` / `facing_spec_ok`（朝向轴是否合规） / `l_side`（左右标注是否 canonical） |
+| **有骨架** | 正面轴 = 脚踝→脚趾的世界水平分量（脚趾指哪 = 面朝哪，无 toe 用 shin 兜底）；**左右标注正确**= 面朝 `f`、上为 +Z 时检查 `*.L` 是否落在 `L = up × f` 侧 | `facing.py --json`，看 `facing` / `facing_spec_ok`（朝向轴是否合规） / `l_side`（左右标注是否正确） |
 | **无骨架白模** | 左右轴 = 体素点云自镜像 IoU 峰值（矢状面 ⊥ 该轴）；符号 = 头带+大腿带的「前后平侧」投票（**凸出较小的一侧为正面**：长发/和服背面被披发盖成整壳） | `obj_facing.py`，低置信走 `--render` 双候选目检：`python _rigcheck\run.py objface x.obj --render <绝对outdir>`，出 `<outdir>\<件名>_cand_a.png` + `_cand_b.png` 两张候选正脸（520px，Blender 沿拟合轴渲），哪张脸正朝前 = 符号取哪个 |
 
 无骨架件的关键纪律：
@@ -67,8 +67,8 @@ OBJ 导入器默认 `forward_axis='NEGATIVE_Z', up_axis='Y'`（Y-up → Blender 
 
 ## 七、停手条件与纪律
 
-- 有骨架件：`facing.py` 给出轴 + 左右是否 canonical，日志落 `FRONT_DIR ... source=...`；
-  ⚠ **两个 canonical 分开看**：`facing_spec_ok` = 朝向轴是否合规；`l_side` = 左右骨标注是否 canonical
+- 有骨架件：`facing.py` 给出轴 + 左右标注是否正确，日志落 `FRONT_DIR ... source=...`；
+  ⚠ **两个判据分开看**：`facing_spec_ok` = 朝向轴是否合规；`l_side` = 左右骨标注是否正确
   （两者正交，2026-12-02 R35-F1 消歧改名，旧字段名 `canonical_facing` 保留为别名）；
 - 无骨架件：`obj_facing.py` 轴/符号置信非 LOW，或已用 `--render` 双候选目检定案；
 - 跨阶段一致：骨架脚趾方向 vs 网格实际面朝必须差 0°（不是 90°/180°）——

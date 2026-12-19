@@ -127,7 +127,7 @@
 |---|---|---|---|
 | `tests/test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
 | `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
-| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
+| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probes/probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
 
 **为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
 它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
@@ -1048,7 +1048,7 @@ polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / ban
 
 ## 二十四、摸牌第一轮：六种通用气味，以及「断言当校验」的 47 条（2026-12-12 10:5x）
 
-上一节只用 9 条静态判据。这一轮换了六种与语言习惯有关的形状（`_rigcheck/probe_catalog.py`，
+上一节只用 9 条静态判据。这一轮换了六种与语言习惯有关的形状（`_rigcheck/probes/probe_catalog.py`，
 自检 4 例：每种形状必中一次、测试件豁免 assert、干净文件 silent、语法错文件不崩）：
 
 | 气味 | hello-3dneko（168 件 / 52.7k 行） | 本仓 `_rigcheck`（1,348 件 / ~25 万行） |
@@ -1163,7 +1163,7 @@ def verify(uv_layers=0, manifold=False):
 
 ### 24.8 本轮的净产出与下一步
 
-产出：`_rigcheck/probe_catalog.py`（10 种形状，7 例自检）、`toollint.py --tree`（9 条通用判据递归）、
+产出：`_rigcheck/probes/probe_catalog.py`（10 种形状，7 例自检）、`toollint.py --tree`（9 条通用判据递归）、
 判据三态（pass/fail/skip）、视野读数、`SCOPE` 开关。全部有负控/自检。
 
 下一步按欠账大小排：
@@ -1340,7 +1340,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 ## §二十六 第四轮摸牌：语法层「跑到就炸」的十类
 
-前几轮摸的是资源/并发/编码（§二十四），这一轮换口味：专找**静态可判定、运行时必炸**的形状。新增 `_rigcheck/probe_syntax.py`，10 个探针，同一把尺子跑两个仓。
+前几轮摸的是资源/并发/编码（§二十四），这一轮换口味：专找**静态可判定、运行时必炸**的形状。新增 `_rigcheck/probes/probe_syntax.py`，10 个探针，同一把尺子跑两个仓。
 
 | 探针 | 查什么 | 本仓 `_rigcheck`（1,371 件 / 24.6 万行） | 参考仓 hello-3dneko（168 件 / 5.3 万行） |
 |---|---|---|---|

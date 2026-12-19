@@ -1,5 +1,7 @@
 # G1 出口体检 · 白模体检（几何 QC 与出口闸）
 
+> **读法**：本文的「翻面」指**网格翻面**（法线 / 面朝向反），不是 UV 翻面；「边界接缝读数」指开放薄面的边界读数，不是 UV 接缝。
+
 ## 这张卡解决什么
 
 只回答一个问题：**这版白模能不能当基准版往下走**。
@@ -39,7 +41,7 @@ G1 出口体检的目视项是人工出口，**只回数字表格不算交卷**�
 | **绕向/倒置证据**（L2-02b 只测不判） | `python _rigcheck/quad_orient.py x.obj --json out.json`；块级 `python _rigcheck/orient_components.py x.obj --blocks N` | g9 契约（9 点内点+面积加权）整片翻/k=4 候选/参考可信与不可用分因；块级 `verdict` 恒 `MEASURED_ONLY`。**不接硬闸**（ADR-017） |
 | **可见性证据**（独立于邻域的第二把尺） | `blender -b --factory-startup -P _rigcheck/backface_probe.py -- --src x.obj --outdir D --tag t --dirs 8 [--render]` | 面积加权「外露却背面」+ 六视图像素剔除损失（分母＝alpha 剪影）。方向数敏感（6/8/12 摆幅 ~40%），只做同口径横比 |
 | **烘焙证据**（翻面对贴图的影响） | `blender -b --factory-startup -P _rigcheck/bake_probe.py -- --src a.obj --flip b.obj --outdir D --tag t [--res 1024] [--dist_m 0.03]` | AO 同构 UV 前后差 + 掩膜；AO 走 `core/aobake_blender`（节点 Distance，单位米）。**封闭腔是盲区**（≥30 mm 恒黑，Δ=0） |
-| **UV 口径证据** | `python _rigcheck/uv_fill_audit.py x.obj --outdir D --tag t [--margin --pack --emit_all]` | fill / bbox / 岛数（`core.uv_island`）/ 亚 texel 面 / 畸变；`--emit_all` 用全白 EMIT 互校面积算法 |
+| **UV 口径证据** | `python _rigcheck/uv_fill_audit.py x.obj --outdir D --tag t [--margin --pack --emit_all]` | fill / bbox / UV 岛数（`core.uv_island`）/ 亚 texel 面 / 畸变；`--emit_all` 用全白 EMIT 互校面积算法 |
 
 ## 判据口径（docs/001 / 119 / 712）
 

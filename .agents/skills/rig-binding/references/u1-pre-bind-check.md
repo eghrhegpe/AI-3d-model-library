@@ -33,7 +33,7 @@ blender -b <拆件.blend> -P _rigcheck/papers/part_sweep.py -- \
 拿到一摞图先体检，再谈好不好看：
 
 ```bash
-python3 _rigcheck/shot/shot_audit.py shots/u1parts        # 覆盖/指纹/血缘/机位；硬错退 1
+python3 _rigcheck/shot/shot_audit.py shots/u1parts        # 覆盖/像素指纹/血缘/机位；硬错退 1
 python3 _rigcheck/shot/shot_audit.py 旧目录 --compare 新目录
 #   same / 「几何/权重变了」（机位与 blend 均未变）/ 「换了 blend」/ 「机位变了」
 ```
@@ -50,7 +50,7 @@ blend 换了（切件/重绑）时取景会跟着 bbox 变，只能归「机位�
 | 顺序 | 命令 | 管什么 | 判词 | 拦不拦 |
 |---|---|---|---|---|
 | 1 | `g1gate <obj\|glb> --bind-intent bind` | 白模体检总判定：焊接三数 / 逐件 suspect / UV 岛 / 面数档 / 面骨比 / 朝向 | `PASS` / `PASS_WITH_LIMITS` / `BLOCKED` | `BLOCKED` → rc=1 |
-| 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 翻面） | 过 / 注意 / 超 | 只报，不拦 |
+| 2 | `rigfit <obj\|glb> --bones <N> --tier <档>` | 绑前适配：这份网格进骨链会撞哪堵墙（面数档 / 面骨比 / 焊接 / 网格翻面） | 过 / 注意 / 超 | 只报，不拦 |
 | 3 | `splitgate <blend\|glb>` | 拆件形态 G1–G6（`--use-tier fixed_outfit` 时 G1–G4/G6 只记录） | `SPLIT_PASS` / `SPLIT_NA_TIER` / `SPLIT_FAIL` | 任一 ERROR → rc=1 |
 | 4 | `texprobe <blend>` | 贴图在不在（packed 或 size>0），并区分「纯色件」与「贴图丢了」 | `OK` / `MISSING` / `TEX_ABSENT` | `MISSING`、`TEX_ABSENT` → rc=2 |
 
@@ -92,7 +92,7 @@ blend 换了（切件/重绑）时取景会跟着 bbox 变，只能归「机位�
 判据来源：`docs/1003` 只允许两条拆件理由——材质分区/遮盖、跨关节长壳自建骨链；反对 100+ 件乱拆。
 
 **整模件（未拆分件）不是免检，也不是必 FAIL**：先在 DCC 本地拆（连通域 / 按材质，分离保留 UV 层）再跑 `splitgate`。
-G1/G2/G6 能不能过取决于源件本身的连通块数（单体件拆不到 G1 要求的件数）；
+G1/G2/G6 能不能过取决于源件本身的连通壳数（单体件拆不到 G1 要求的件数）；
 G4 眼件**不因拆件改变**——拆件不会长出眼球。
 
 **G3 在 rev2（2026-12-07）换了尺子**：原来判「材质数 ≥3」，本线是单图集 + 智能 UV、

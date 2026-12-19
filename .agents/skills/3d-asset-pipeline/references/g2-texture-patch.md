@@ -1,6 +1,6 @@
 # G2 贴图·本地修补（G2 本地修补）· 贴图修补 / UV 岛 / 手办图 / 减面
 
-## 入口（先数岛定路线）
+## 入口（先数 UV 岛定路线）
 
 网页版首版：**整模**走 [g2-smart-uv](g2-smart-uv.md) → [g2-texture-first](g2-texture-first.md)；
 **单文件多部件拆分件**走 [g2-cloud-split](g2-cloud-split.md) → [g2-texture-first](g2-texture-first.md)（直接贴图，不展 UV；逐件独立单网格另按网页 UV）。
@@ -8,18 +8,18 @@
 
 ```
 python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
-# GLB 数岛 + 材质数分档：命令与落盘路径同 [g2-texture-first](g2-texture-first.md) §7（那一份是唯一维护处）
+# GLB 数 UV 岛 + 材质数分档：命令与落盘路径同 [g2-texture-first](g2-texture-first.md) §7（那一份是唯一维护处）
 ```
 
-**岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
-> **口径（ADR-011，2026-12-11 定死）**：viewer / UV 检查页的 200 岛闸门读 `glb_uv_peek.uv_islands`
+**UV 岛 >200 禁采样型取色**。材质数分档：>50 严重碎片化 / >20 偏高 / 单材质 ✓（PBR 直用）。
+> **口径（ADR-011，2026-12-11 定死）**：viewer / UV 检查页的 200 UV 岛闸门读 `glb_uv_peek.uv_islands`
 > （共享 UV 顶点并查集，整件 GLB 读数）；`uv_peek.uv_islands_welded` 是 G1 出口体检/网页 UV 跨版选版的 0.1mm 焊后口径，
 > 两者不互比、不互相替代。2D 图按同一连通规则着色；`uvmesh` 截断时只报「2D 可见子集」并并列整件读数。
 白模若 UV=0（如 Tripo P2 私服四版），贴图需走重贴流程，权威对照只对照拓扑不对照贴图（docs/714）。
 
 **闸门只管「采样型取色」，为什么？**（why 层 → [tutorial-texture-routes](tutorial-texture-routes.md) §三 UV 三问）：
-采样型取色的前提是「一岛 ≈ 一语义区」，岛数爆炸（芳乃 1,294 / 芦花 3,493 实测）时同一 texel 被多部件共享、
-取色互相污染；**结构型逐岛平涂不受岛数限制**（`docs/106`），所以 >200 不是禁贴图，是禁「采样型取色 + 岛选拆件」。
+采样型取色的前提是「一 UV 岛 ≈ 一语义区」，UV 岛数爆炸（芳乃 1,294 / 芦花 3,493 实测）时同一 texel 被多部件共享、
+取色互相污染；**结构型逐 UV 岛平涂不受 UV 岛数限制**（`docs/106`），所以 >200 不是禁贴图，是禁「采样型取色 + UV 岛选拆件」。
 
 ## 路线选择（docs/404 / 405 / 104）
 
@@ -33,7 +33,7 @@ python _rigcheck\uv_peek.py x.obj          # OBJ 数岛
 
 ## 生成端直出贴图件的坑
 
-拿到「生成端直出贴图」的分件三角面件，先判：拆分是否无损、贴图是否绕过岛数闸门、
+拿到「生成端直出贴图」的分件三角面件，先判：拆分是否无损、贴图是否绕过 UV 岛数闸门、
 开洞/浮空件怎么判、**朝向必须先量**（VAST 件每件朝向不同）——docs/700。
 要把 103 碎图 draw call 打包成单图集：docs/702（Blender 5.2 四坑 + 与 v1 逐毫对照）。
 

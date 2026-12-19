@@ -3,7 +3,8 @@
 > 摘要：**术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右标注——规范词 + 别名映射（附各词全仓实测次数与复算命令）
 > 服役：现役
 > 来源：本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧）
-> 状态：12-01 建 / 12-02 补 §七 / 12-16 补 §十一（机检） / 12-18 补 §一 G/S 旧别名映射
+> 状态：12-01 建 / 12-02 补 §七 / 12-16 补 §十一（机检） / 12-18 补 §一 G/S 旧别名映射 / 12-19 补 §十三（翻面/接缝/块/指纹）、§十四（1069 合卷）
+> 读旧文档时的白话版速查见 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)；本表是唯一规范词源。
 
 **为什么要这张表**：锐评台账里挂着两条同因未结清项——R7-F17「全仓无术语表」、R21-F7
 「同一概念四种叫法」。实测口径（`agents.md` + `README.md` + `docs/*.md` 共 138 份规则文档，
@@ -89,29 +90,31 @@ PY
 | `STALE_NO_FROZEN_SHA`（黄） | 无冻结指纹，只能比 `backup_manifest` | 清单被 `doctor` 全树重算 → 判据自证，别当清白 |
 | `STAMPED_BASELINE`（黄） | 指纹是 `--stamp-sha` 事后补的（`sha_src=stamped`） | 只覆盖补写以来；要真自证得重跑 `deliver` |
 
-## 六、网格侧：**件 / 壳 / 岛 / 段**
+## 六、网格侧：**件 / 壳 / UV 岛 / 段**
 
 | 规范词 | 判据 | 坑 |
 |---|---|---|
-| **连通壳** | 顶点连通分量（`obj_peek.py` / `part/part_peek.py`） | 「孤岛」指壳，不指 UV 岛 |
-| **UV 岛** | UV 展开连通块（`uv/uv_peek.py` / `glb/glb_uv_peek.py`） | 岛数 >200 只卡**采样型取色**，不卡结构型分色 |
-| **分件** | 交付层面的部件拆分（裙摆/袖子/发束） | 与壳、岛都不是一回事，数量互不相等 |
+| **连通壳** | 顶点连通分量（`obj_peek.py` / `part/part_peek.py`） | 「孤岛」指壳，不指 UV 岛；英文代码 `island` 两义（见 §十三） |
+| **UV 岛** | UV 展开连通块（`uv/uv_peek.py` / `glb/glb_uv_peek.py`） | UV 岛数 >200 只卡**采样型取色**，不卡结构型分色 |
+| **分件** | 交付层面的部件拆分（裙摆/袖子/发束） | 与壳、UV 岛都不是一回事，数量互不相等 |
 | **变体** | 同一次生成的多个候选（Tripo 一次 4 版） | 全保留全登记，别挑一版走人 |
 | **素材 / 生成源 / 交付件** | 素材 = 生成侧输入（`counted=False` 不计判定）；交付件 = 交付指针指的件 | 结构闸门只扫交付区，素材读数仍进 `gate.json` |
 
-## 七、朝向与左右：**两个正交量，别叫同一个名字**（2026-12-02 加，R35-F1）
+## 七、朝向与左右：**三个同名量，别叫同一个名字**（2026-12-02 加，R35-F1；2026-12-19 补第三义「绕序归一」）
 
 | 规范词 | 指什么 | 机读字段 | 坑 |
 |---|---|---|---|
 | **朝向轴合规** | 角色面朝方向对不对（本仓基准：Blender +Y = 引擎 −Z = VRM 0.x） | `facing.py` 的 `facing_spec_ok`（旧名 `canonical_facing`，保留为别名） | 朝向错 = 偏航问题，转 90°/180° 能修 |
 | **左右标注 canonical** | `.L` 骨是否落在解剖左手侧（`L = up × f`） | `facing.py` 的 `l_side` | **左右标签错 ≠ 角色被镜像**；修法是对调骨名 + 镜像权重，转朝向没用 |
+| **绕序归一（winding）** | 只出现在 UV 指标层：对 3D 绕序相对邻面反置的面（`winding_reversed`）把 UV 有向面积取负号，再计翻面 | `uv/uv_injectivity.py` 的 `canonical_flipped_faces` / `canonical_mixed_sign_faces` 等，见 §十二 `uv_terms` ⚠ 同名异义 | **不是朝向、也不是左右**；写文档一律写「绕序归一」，别写裸 `canonical`（`term_lint` 对该前缀的标识符豁免，管不到） |
 
-> **为什么单开一节**：这两个量过去都叫 canonical，于是同一批 8 件交付件在 `docs/125`（左右标注）
+> **为什么单开一节**：前两个量过去都叫 `canonical`，于是同一批 8 件交付件在 `docs/125`（左右标注）
 > 标「非canonical」、在 `docs/172`（朝向轴）标「`canonical_facing=true` 全绿」——
 > **两处都不算错，但同读会读到两个相反答案**。同理「非 canonical = 绕 Y 差 90°」是误读：
 > 90° 偏航是**轴向成族**那件事（Tripo ±X / 混元 ±Z，`docs/184`），与左右标签无关。
 >
 > 复算：`python _rigcheck/facing.py <指针件>.glb --json` → 看 `facing_spec_ok` 与 `l_side` 两字段。
+> **第三义**（2026-12-19）：`_rigcheck/uv/uv_terms.py` 里 `canonical_flipped_faces` 等一族的 `canonical` 前缀指「3D 绕序归一」，与上面两个量都无关；它藏在代码标识符里、`term_lint` 对标识符豁免，只能在 §十二 指标表靠 ⚠ 同名异义注记拦。**改名前写文档一律写「绕序归一」。**
 
 ## 八、锐评台账内部：**三档四态八域**
 
@@ -135,16 +138,18 @@ PY
 
 ## 十一、术语歧义机检（2026-12-16 加）
 
-本表与 `docs/1069` 的写作规则过去只能靠人记；`_rigcheck/term_lint.py` 把其中
-**三条能用上下文判定的高危规则**做成了机检（不改历史，只拦新增）：
+本表与 §十四 的写作规则过去只能靠人记；`_rigcheck/term_lint.py` 把其中
+**五条能用上下文判定的高危规则**做成了机检（不改历史，只拦新增）：
 
 | 规则 | 命中 | 应写 |
 |---|---|---|
-| 裸「岛」 | 未带 `UV` 限定、不在孤岛/半岛/岛屿等复合词里、也不在引号内 | **UV 岛**（UV 单位）或 **壳**（几何单位，见 `1069` / §六） |
-| 裸 `canonical` | 未构成标识符（`canonical_facing` 等不算），也不在引号内 | **朝向轴合规** 或 **左右标注**（见 §七） |
+| 裸「岛」 | 未带 `UV` 限定、不在孤岛/半岛/岛屿等复合词里、也不在引号内 | **UV 岛**（UV 单位）或 **壳**（几何单位，见 §六 / §十四） |
+| 裸 `canonical` | 未构成标识符（`canonical_facing` 等不算），也不在引号内 | **朝向轴合规**、**左右标注** 或 **绕序归一**（见 §七） |
 | 「指针件」 | 旧别名，未在引号/反引号内 | **交付指针**（见 §一；`阶段指针` 不受影响） |
+| 裸「利用率」 | 未带 `UV`／`图集`／`信息`／`xatlas` 限定、不在引号内 | **UV 利用率**、**图集利用率**、**面板 Utilization** 或 **xatlas 利用率**（见 §十二） |
+| 「UV 块」 | 带 `UV` 限定的 `UV 块` / `UV 块数`，未在引号/反引号内 | **UV 岛**（见 §六 / §十三；裸「块」不单独拦） |
 
-口径与 1069 一致：围栏代码块、行内反引号、引号内引用不判（引用旧词不是复用旧词）；`--staged` 已接进 pre-commit（只判新增行，`TERM_GATE=off` 可整体关）。
+口径与 §十四 一致：围栏代码块、行内反引号、引号内引用不判（引用旧词不是复用旧词）；`--staged` 已接进 pre-commit（只判新增行，`TERM_GATE=off` 可整体关）。**没做成词形机检的三个**是 `覆盖率`、`密度`、`合法`：2026-12-19 实测它们跨义项太散（现役 51 / 69 / 61 处，分布 37 / 30 / 26 个文件：测试覆盖率、索引覆盖率、骨密度、信息密度、URL 合法……），限定词是开放集合，词形规则会变误报机；UV 指标语境下的口径仍由 §十二 `uv_terms` 别名表约束（覆盖率→`covered_frac`、密度→`density_area`、合法→`audit_legal`）。同理 `块`、`翻面`、`接缝`、`指纹` 也不做整词机检（跨义项或开放搭配：可疑块/色块/代码块、网格翻面/形变翻面、UV 接缝/装配缝、文件指纹/缓存指纹），只拦 `UV 块` 这个高置信短语，其余按 §十三 限定写法。
 
 ```bash
 python _rigcheck/term_lint.py . --staged        # 提交前：只判本次 + 行，有命中 rc=1
@@ -152,7 +157,7 @@ python _rigcheck/term_lint.py .                 # 全量：按「文件×规则�
 python _rigcheck/term_lint.py . --write-baseline # 清理后重新冻结（基线只应随清理变小）
 ```
 
-存量（2026-12-16 冻结，数字以 `_rigcheck/termlint_baseline.json` 为准）按项目既有棘轮口径冻结——
+存量（2026-12-16 冻结、12-19 重冻，数字以 `_rigcheck/termlint_baseline.json` 为准）按项目既有棘轮口径冻结——
 历史文档不改写，同一文件该类写法变多即红、少了提示下调。
 
 ## 十二、UV 指标术语（2026-12-18 加，单源在 `_rigcheck/uv/uv_terms.py`）
@@ -169,7 +174,7 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 | 报告里记的 `coverage_1024` | 0.4982 | 2.32× 单 chart 放大之前的值，附在了最终件旁边 |
 
 规律：填充口径的虚高随 chart 碎片化上升（道具 6 chart +1.1%、莲 376 chart +3.5%、
-春琉 2,407 chart +10.9%、蛋糕 2,887 chart +18.0%）。**碎片化资产上不能用填充口径做覆盖率。**
+春琉 2,407 chart +10.9%、蛋糕 2,887 chart +18.0%）。**碎片化资产上不能用填充口径（`coverage_fill`）当 UV 面积占比。**
 
 本轮自查出的实际混用（已按本表改正）：
 
@@ -183,7 +188,7 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 单源与机检：`uv/uv_terms.py` 登记 53 个指标 + 16 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
 自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 10 个
 公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
-另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
+另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖栅格实现（禁止再写第二套 `_coverage`）。
 
 ```bash
 python _rigcheck/uv/uv_terms.py --doc     # 打印本节表格（改表请重跑）
@@ -209,7 +214,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `density_scale_k` | 标定线性缩放 k | 倍数 | pre_pack | k = sqrt(target_uvarea / 当前 uvarea) | `调用侧（基准脚本 k 逐档下探）` | 面积与纹素密度按 k² 变；k=0.90 ⇒ 面积 0.81（−19%），线性 −10% |
 | `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套；绝对 1e-12 与 1e-6 网格 UV 的最小非零 area2 同量级，贴阈值三角在 12 位落盘后可能翻成退化（蛋糕 final 记录 0 非法、回读 4 chart） |
 | `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
-| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
+| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里的 `canonical` 前缀=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」；§七 2026-12-19 已把本义登记为第三义「绕序归一」，写文档一律写「绕序归一」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对；全图扫描跳过 \|area2\| ≤ 2·area_tol 的三角（自身面积 ≤ area_tol，不可能成对），whole_atlas_audit.triangles 是扫描数不是总三角数（蛋糕合法图集 46651 面只扫 46646） |
 | `dormant_pairs` | 灰区重叠对（休眠重叠） | 对 | any | 0 < 精确 2D 相交面积 ≤ area_tol 的三角对（被绝对容忍阈值放行的正重叠） | `uv/uv_legalize.py::subthreshold_overlap_audit` | whole_atlas_audit 只把 >area_tol 的对计入 whole_pairs，这类对仍判「合法」但确有重叠；实测蛋糕合法图集 49 对（全在同 chart 内，最大 0.98×tol；chart 2119 的 17402×2009=0.66×tol，17402 一半面积埋在 2009 里，放大 1.24× 即翻非法；修复 SAT/clip_area 浅重叠漏判前 39 对）；⚠ truncated=True 时是枚举到 max_pairs 的下界不是全量 |
@@ -251,21 +256,53 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 
 | 别写 | 改写为 | 理由 |
 |---|---|---|
-| 膨胀率 | `chart_count_ratio` | 旧基准键 expansion_rate 实为 chart 数比；面积膨胀须用 uvarea_after/uvarea_before |
-| expansion_rate | `chart_count_ratio` | 命名不副实，历史 JSON 保留，新代码用 chart_count_ratio |
-| 覆盖率 | `covered_frac` | 必须限定口径：解析面积占比 uv_area_frac / 格心 covered_frac / 已弃用 coverage_fill |
-| 占用率 | `occupancy_dilated` | 含 padding 膨胀；不含 padding 的是 covered_frac |
-| 利用率 | `utilization` | xatlas 专用，禁跨口径比较 |
-| util | `utilization` | 同上 |
-| occ | `occ` | stats.occupied_cells 的简称，写报告时用 occupied_cells 或 occupancy_dilated |
-| 密度 | `density_area` | 必须限定：面积密度 density_area / 纹素密度 rho_area_px_per_mm |
-| 合法 | `audit_legal` | 须同时给出退化/翻面/重叠三项计数 |
-| 退化 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
-| 零缩放 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
-| padding | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
-| 灰区重叠 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
-| 休眠重叠 | `dormant_pairs` | 同「灰区重叠」 |
-| 针状面 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
-| 针状三角 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
+| 「膨胀率」 | `chart_count_ratio` | 旧基准键 expansion_rate 实为 chart 数比；面积膨胀须用 uvarea_after/uvarea_before |
+| 「expansion_rate」 | `chart_count_ratio` | 命名不副实，历史 JSON 保留，新代码用 chart_count_ratio |
+| 「覆盖率」 | `covered_frac` | 必须限定口径：解析面积占比 uv_area_frac / 格心 covered_frac / 已弃用 coverage_fill |
+| 「占用率」 | `occupancy_dilated` | 含 padding 膨胀；不含 padding 的是 covered_frac |
+| 「利用率」 | `utilization` | xatlas 专用，禁跨口径比较 |
+| 「util」 | `utilization` | 同上 |
+| 「occ」 | `occ` | stats.occupied_cells 的简称，写报告时用 occupied_cells 或 occupancy_dilated |
+| 「密度」 | `density_area` | 必须限定：面积密度 density_area / 纹素密度 rho_area_px_per_mm |
+| 「合法」 | `audit_legal` | 须同时给出退化/翻面/重叠三项计数 |
+| 「退化」 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
+| 「零缩放」 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
+| 「padding」 | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
+| 「灰区重叠」 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
+| 「休眠重叠」 | `dormant_pairs` | 同「灰区重叠」 |
+| 「针状面」 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
+| 「针状三角」 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
 <!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->
+
+## 十三、2026-12-19 补登记的同名异义对象（翻面 / 接缝 / 块 / 指纹 / 孤岛）
+
+> 触发：清完裸「岛」后做了一次全仓歧义源普查（非归档 tracked md 252 篇）。这几个词各自跨两条业务线，字面读不出取哪一义；除带 `UV` 限定的「UV 块」外都不适合词形机检，只在这里钉写法。实测：翻面 40 处/24 文件，接缝 124 处/44 文件，`块数` 31 处/15 文件，指纹 115 处/41 文件，孤岛 27 处/9 文件。
+
+| 词 | 并存的义 | 怎么写 | 别混 |
+|---|---|---|---|
+| **翻面** | ① UV 翻面（`flipped_faces`，signed area2<0）② 网格翻面（法线反、布片朝里，`normals_audit`）③ 形变翻面（肘/膝塌陷，局部翻面让 `sd` 符号失效） | 写「UV 翻面」「网格翻面」「形变翻面」 | 裸「翻面」不写进结论 |
+| **接缝 / 缝** | ① UV 接缝（chart 边界、选缝、贴图可见性）② 装配/形变缝（头身错位 mm、「接缝归零」「接缝 0mm」） | UV 侧写「UV 接缝」；长度侧写「接缝差（mm）」 | 接缝差单位是 mm，不是图集量 |
+| **块 / 块数** | ① 壳（连通块：`components` 返回的「块数」）② UV 岛（旧写 `UV 块` / `焊后 UV 块数`，12-19 起 `term_lint` 拦 `UV 块`）③ 诊断图块（可疑块/色块） | 壳写「壳/连通壳」；UV 写「UV 岛」；诊断图写「可疑块」 | 「块数」必须带限定，不单写 |
+| **指纹** | ① 壳稳定键指纹：`(面数, 质心X, 质心Y, 质心Z)` / `shell_slice.fp` ② 文件/像素 sha 指纹（冻结指纹、`backup_manifest`、贴图 REV）③ 读数/缓存指纹（`reports` 白名单、`gate_cache`） | 写「稳定键」「文件 sha 指纹」「缓存指纹」 | 稳定键口径见 §十四 |
+| **孤岛 / island** | 中文「孤岛」一律指壳；代码英文 `island` 两义：`uv_island_labels`/`core/uv_island.py` 是 UV 岛，`add_island_bones.py`/`fix_tiny_islands.py`/`core/bmesh_islands.py`（「面连通岛」）是几何孤岛 | 新文写「壳」；英文标识符按模块实义读 | `term_lint` 放过复合词「孤岛」（§十一）；读代码别按名字猜 |
+
+## 十四、壳 / UV 岛 / 稳定键定义（2026-12-19 由 `1069` 合卷）
+
+> 原 `1069` 的三处歧义实例与定义表并入本节；原件入 `_archive/` 保号。写文档或建表只用下表的名称，历史「岛」「UV 块」只作旧称引用。
+
+| 术语 | 定义 | 唯一实现 | 常见误读 → 后果 |
+|---|---|---|---|
+| 焊 | round4 坐标量化（四舍五入到 4 位小数当键，同键即焊）；**不是距离阈值合并** | `rigcheck_util.weld_key` / `load_obj_faces` | 用 `bmesh.remove_doubles(0.1mm)` → 距离口径，壳数不同 |
+| 壳 shell | 0.1mm 焊后 **3D 顶点连通块**：面内相邻顶点建边、union 顶点；**共享顶点即同壳，不要求共享边** | `mesh_topo.component_labels` + `shell_slice.shell_stats` | 按边连通 → 独角兽 426 壳（正确 355），差 71 |
+| UV 岛 | loop 邻接：①同面相邻角合并；②**同一网格顶点上 UV(round4) 相同**的角跨面合并；坐标不同=缝 | `uv_peek.uv_island_labels` | 只用 UV 坐标键、不带顶点 → 独角兽 773 UV 岛（正确 749） |
+| `岛` / `UV 块`（旧称） | 1112 历史文本与飞书旧列头里的 `岛`，以及旧读数里的 `UV 块` / `UV 块数`，一律指 **UV 岛**，不指几何壳 | — | 读成几何壳 → 把 390 当 390 个 3D 块 |
+| 一壳多 UV 岛 | UV 缝的正常结果，不是缺陷 | `uv_peek` 模块文档 | 当成脏数据 → 误判「切坏了」 |
+| 开边 | 只被 1 个面使用的边；按边首顶点归到所在壳 | `shell_stats`（`edge_count==1`） | 当「壳的轮廓」或缺陷 → 本模不水密，会误杀全部壳 |
+| 非流形边 | 被 >2 个面使用的边 | `shell_stats`（`edge_count>2`） | 当切坏判据 → 1112 已定口径：只判「增量是否只出现在切口带」 |
+| 质心 | 焊后代表顶点坐标的**算术平均**，cm，**1 位小数** | `shell_stats` `cx/cy/cz` | 面积加权或留 2 位 → 稳定键对不上，按序号切片必切错 |
+| 稳定键 | `面数\|质心X\|质心Y\|质心Z`（1 位 cm） | `shell_slice.fp` | 只用面数 → 并列时不可引用（芳乃 22/65，独角兽 297/355） |
+
+**三处歧义实例（均可复现）**：① 同一列三种名——`1112` §十三 基线表列头写「壳 | 岛」、§十四 写「UV 岛」、飞书壳清单写「UV岛」，三处数值都是 390；② 壳定义漏掉「顶点连通、不要求共享边」，按边连通同网格算 426 壳 vs 项目口径 355，差 71；③ 质心漏「算术平均、1 位 cm」，面积加权 + 2 位重算后稳定键与清单对不上。
+
+**写作规则**：几何单位只写「壳」，UV 单位只写「UV 岛」，不复用单字旧称或 `UV 块`；提到壳须带「顶点连通」，提到质心须带「算术平均、1 位 cm」；面数并列引用壳一律用稳定键，不只用 Sxx；`hair` 是多 UV 岛集合，引用写「N UV 岛 / M 面」。可检索符号：`weld_key`、`component_labels`、`shell_stats`、`uv_island_labels`、`shell_slice.fp`、`稳定键`。

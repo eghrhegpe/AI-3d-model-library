@@ -1,6 +1,6 @@
 # ACTIVE — 现在在哪、下一步读哪几篇（活性层唯一入口）
 
-> 一句话：**活性层唯一入口**：1 条在途指针 + 1 张阶段判据表 + 12 篇必读；其余 430 篇是证据，只在需要时经 `docs/README.md` 全量清单反查。
+> 一句话：**活性层唯一入口**：1 条在途指针 + 1 张阶段判据表 + 12 篇必读；其余证据篇目（含 5 卷证据合卷与教程合卷）只在需要时经 `docs/README.md` 与 `_archive/INDEX.md` 反查，历史原件在 `docs/_archive/`。
 > 服役：现役（本页自身；由 `entrycheck` E21 守着条目数与链接）
 > 来源：docs 治理 2026-12-08；骨架取自 `.agents/skills` 现行 S/U 阶梯（`3d-asset-pipeline` S0–S6 / `rig-binding` U1–U4），旧版状态机 `003` 已退役进 `_archive`
 > 状态：2026-12-08 建；主线切换或验收收口时只改 §一 一段
@@ -19,7 +19,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 | S0 生成 | 参考图合规（两口径）+ 九特征点齐 | `docs/107` | — |
 | S1 体检 | `obj_peek` 三数 + `budget` 过线 | `docs/001` | — |
 | G2 拆分→补全 拆分 | G1–G6 全过 | `docs/1018` | `docs/1133` |
-| S3 白模 / UV | 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
+| S3 白模 / UV | UV 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
 | G2 网页贴图 贴图 | UV 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
 | U1 拆件验收 | 同 G2 拆分→补全（G1–G6） | `docs/1018` | `docs/1136` |
 | U2 绑骨 | `glb_gate` PASS + `rigfit` 不 BLOCKED + `gate_rc` | `docs/001` | `docs/1126` |
@@ -47,6 +47,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 - 证据的住处：`docs/` + [`_archive/INDEX.md`](docs/_archive/INDEX.md) 全量清单。本仓物理路径不动，层级靠本页与清单区分。
 - 新文档先问「它改变动作吗」：改变 → `docs/decisions/` 的 ADR 或本页；只是读数/对照 → 按 `YYYY-MM-DD-<topic>.md` 进 `docs/`。
 - 编号段已封盘（2026-12-08 起不再领号，末号见 `_archive/INDEX.md`）；共享文档（本页、`002`、`REPO_MAP.md`、`AGENTS.md`）同一时刻只由一路会话写入。
+- 读到旧编号或旧文档时，先看 [`docs/_archive/HOW_TO_READ_OLD_DOCS.md`](docs/_archive/HOW_TO_READ_OLD_DOCS.md)：先认服役状态，再按旧编号回查原件，遇到「岛 / 翻面 / 接缝 / 块 / 指纹」等旧词按 `docs/017-GLOSSARY.md` §十三 / §十四 读。
 
 ## 五、维护窗口（2026-12-08 07:28 设，截止 2026-12-10 07:28）
 
@@ -123,7 +124,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 **D9 已闭（`fc151d3`）**：guard 与 doctor 不再把 docslint/toollint/table 各跑两遍。
 
 - 原实现：`_gate` 用 `_IN_GATE` 把 doctor 内部分项一律挡在缓存外，理由是「同一份判词缓存两次、命中顺序会乱」。代价是提交前 `guard` 再 `doctor`，docslint（12–31s）/ toollint（29–43s）/ table（22–31s）全部再算一遍——D9 说的 35s 重叠即此。
-- 改法：允许嵌套命中。缓存键本就是「闸门名 + 该闸门读的那几个仓的指纹」（`gate_cache.GATE_SCOPE`），同名同树判词必然相同；内层写一份、外层整段再写一份，只多占几个 KB。
+- 改法：允许嵌套命中。缓存键本就是「闸门名 + 该闸门读的那几个仓内容的缓存指纹」（`gate_cache.GATE_SCOPE`），同名同树判词必然相同；内层写一份、外层整段再写一份，只多占几个 KB。
 - 边界：`--fix`（会改盘）、`--no-cache`、非默认 `--path`（键里没有路径，两个根会串味）一律直跑。
 - 验证：`test_gate_nested_cache` 4 例（doctor 内部吃到单独跑写的 docslint 缓存 / 三条直跑路径），`test_gate_cache` 5/5、`test_gate_snapshot` 7/7 仍绿。
 - **实测局限（如实记）**：缓存键含六仓 `status`，本机并行线在两分钟内让 docslint 键变了三次（`25319e…`→`35c19a…`→`829232…`），真跑 doctor 连续 miss。收益只在「树静止」窗口兑现，机制本身已由单测钉死——别把「这次没命中」读成「机制没生效」。

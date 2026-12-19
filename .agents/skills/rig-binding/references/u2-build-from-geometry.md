@@ -16,8 +16,8 @@
 | `rig_build_lian.py` | **[DEPRECATED 2026-12-11]** 与 `rig_from_obj` 重复，仅留作对照 | 不作入口 |
 | `joint_prior.py` | 关节落点口径：肘 0.560 / 膝 0.499（按肢体内部比例，**不按 z 高度**），容差 ±0.10 | 任何要定关节的场合 |
 
-历史教训别重推：[`docs/2026-12-09-uv_skeleton_script_and_weight_zone.md`](../../../../docs/2026-12-09-uv_skeleton_script_and_weight_zone.md)（五个坑 + PMX 比例先验）、
-[`docs/1072`](../../../../docs/1199-绑定阶段共享脚本清单.md)（`.work` 消失后还能不能跑）；入场台账见
+历史教训别重推：[`docs/2026-12-09-uv_skeleton_script_and_weight_zone.md`](../../../../docs/_archive/2026-12-09-uv_skeleton_script_and_weight_zone.md)（五个坑 + PMX 比例先验）、
+[`docs/1072`](../../../../docs/_archive/1199-绑定阶段共享脚本清单.md)（`.work` 消失后还能不能跑）；入场台账见
 [`bind-studio/README.md`](../../../../bind-studio/README.md)。
 
 ## 一条硬前提：必须是真 T-pose

@@ -33,7 +33,7 @@
 
 `.vrm` → UniVRM 导入 Unity 工程 → Rig 设 Humanoid、Configure 全绿 → 加 VRC Avatar Descriptor（视角/Viseme）+ 发裙发骨链的 PhysBone → SDK `Build & Test` 本地验证 → `Build & Publish` 上传。
 
-VRM **不省这一步**，省的是「配 Humanoid 时逐骨对名」——humanBones 已经在文件里，UniVRM 读得到。反过来说，若走 FBX 直入 Unity，那一步必须手工对 15 骨，且没有 meta/表情预设可继承。骨名五套体系（VRM 1.0 / VRM 0.x / Unity `HumanBodyBones` / mixamo / Rigify）的对照见 [`docs/1070`](../1070-骨名四表对照.md)。
+VRM **不省这一步**，省的是「配 Humanoid 时逐骨对名」——humanBones 已经在文件里，UniVRM 读得到。反过来说，若走 FBX 直入 Unity，那一步必须手工对 15 骨，且没有 meta/表情预设可继承。骨名五套体系（VRM 1.0 / VRM 0.x / Unity `HumanBodyBones` / mixamo / Rigify）的对照见 [`docs/1070`](../_archive/1070-骨名四表对照.md)。
 
 **关键不变量**：VRM 1.0 就是 glTF 二进制容器，`glb_probe` 解析的是同一套 JSON + BIN 块。所以「数值只认 GLB」这条 AGENTS 硬规矩**不被打破**——它约束的是「量在导出件上，不在 .blend 视口」，`.vrm` 正是导出件。要改的只是文件名白名单，不是读数口径。
 

@@ -115,19 +115,19 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 - **四边面蝶形/折叠** — 134 件源件全部带蝶形（中位 37.5 个、92% 是宽 <3mm 的针），能定位到面号、能自动删 29 面 → [844](docs/_archive/844-quad_bowtie_state_2026-12-13.md)
 - **拓扑安全守卫** — 检出精度推不出删除安全：全库 3395 个待删面里 98.6% 可删、1.4% 会劈开壳必须拒，未判定面单列不吞，三态覆盖 100% → [845](docs/_archive/845-action_safety_gate_2026-12-13.md)
-- **rest 面-面自交** — 一件试点即出 7,367 对严格穿透（≥10mm 506 对），故只出读数、不定阈值 → [719](docs/719-selfintersection_rest_census_2026-12-02.md)
+- **rest 面-面自交** — 一件试点即出 7,367 对严格穿透（≥10mm 506 对），故只出读数、不定阈值 → [719](docs/_archive/719-selfintersection_rest_census_2026-12-02.md)
 - **碎片泡沫 vs 连续壳** — 混元直出「读数好看」是因为面被切成 1,437–4,190 个壳，不是几何更干净；两个指标测的不是一回事 → [1191](docs/_archive/1191-fragmentation_vs_continuous_shell_2026-12-08.md)
 
 **测量与参照**
 
-- **没骨架时抓网格立骨 + PMX 参照骨架** — `rig_stub` 五个坑（飞点/轴序/开壳热权/裙摆/转轴）；PMX 只可当躯干+腿模板、同角色同姿月鸢 0.72%H 最稳 → [1200–1202 合卷](docs/_archive/2026-12-10-reference_skeleton_and_pmx.md)、[1085](docs/1085-pmx_baseline_band_2026-12-08.md)
-- **腿比例对账** — 七款 MMD 成品同尺对照，koharu 腿根错位是大腿段短 50mm，不是整条腿短 → [019](docs/019-leg_proportions_mmd_2026-12-12.md)
-- **读数干扰项** — 16 条骗到过我们的坑（读错对象 / 读到旧状态），逐条对齐自动防护 → [843](docs/843-measurement_confounders_2026-12-09.md)
+- **没骨架时抓网格立骨 + PMX 参照骨架** — `rig_stub` 五个坑（飞点/轴序/开壳热权/裙摆/转轴）；PMX 只可当躯干+腿模板、同角色同姿月鸢 0.72%H 最稳 → [1200–1202 合卷](docs/_archive/2026-12-10-reference_skeleton_and_pmx.md)、[1085](docs/_archive/1085-pmx_baseline_band_2026-12-08.md)
+- **腿比例对账** — 七款 MMD 成品同尺对照，koharu 腿根错位是大腿段短 50mm，不是整条腿短 → [019](docs/_archive/019-leg_proportions_mmd_2026-12-12.md)
+- **读数干扰项** — 16 条骗到过我们的坑（读错对象 / 读到旧状态），逐条对齐自动防护 → [843](docs/_archive/843-measurement_confounders_2026-12-09.md)
 
 **绑定与形变**
 
-- **绑定六阶段与判据选择** — 60+ 命令收成一张表，同一问题几把尺子时先查表 → [792](docs/792-bind_pipeline_sop_2026-12-06.md)、[1031](docs/1031-判据选择表_2026-12-06.md)
-- **形变口径的盲区** — 现闸门只有「边长」一条腿；判「通过」的姿态里 4/26 有 >90° 硬折、16/26 面积塌到 <50% → [718](docs/718-deform_metric_blindspot_bend_collision_2026-12-02.md)
+- **绑定六阶段与判据选择** — 60+ 命令收成一张表，同一问题几把尺子时先查表 → [792](docs/_archive/792-bind_pipeline_sop_2026-12-06.md)、[1031](docs/1031-判据选择表_2026-12-06.md)
+- **形变口径的盲区** — 现闸门只有「边长」一条腿；判「通过」的姿态里 4/26 有 >90° 硬折、16/26 面积塌到 <50% → [718](docs/_archive/718-deform_metric_blindspot_bend_collision_2026-12-02.md)
 - **形变契约闸** — 用「预测位移 vs 实测位移」一个量替掉逐层巡检（网格/骨骼/组名/摆骨/权重和） → [1173](docs/_archive/1173-bind_contract_gate_2026-12-08.md)
 - **裙骨绑定** — 级联探针 → route 诊断 → 按信号选路线，正文只留操作口径 → [2026-12-12-裙骨绑定SOP](docs/2026-12-12-裙骨绑定SOP.md)
 
@@ -185,7 +185,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 ## 项目组成与本地还原
 
-模型二进制按区分流：**生成源与参考图字节进资源区仓**、**绑定工程 `.blend` 进成品区仓**（均 clone 即得）；glb 等派生产物不入库，按需走 Release（`fetch.py` 取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+模型二进制按区分流：**生成源与参考图字节进资源区仓**、**绑定工程 `.blend` 进成品区仓**（均 clone 即得）；glb 等派生产物不入库，按需走 Release（`fetch.py` 取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留文件 sha 指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
 **六仓协同**：文档/账/料/工具/资源/成品各归其位（`docs/740`）。
 本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`。
@@ -194,11 +194,12 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 |---|---|---|
 | **本仓库**（`AI-3d-model-library`） | 方法文档 `docs/`、入口规则 `AGENTS.md`（资产账已迁出） | https://github.com/eghrhegpe/AI-3d-model-library |
 | **资源区**（`rigcheck-assets`） | **资产根（生成侧）**：参考图、生成源（含模型字节，clone 即得）、G0–G4 日记（旧生成编号已退役；不变量层） | https://github.com/eghrhegpe/rigcheck-assets |
-| **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、绑定侧日记同址（U1–U5 + S6；旧件 S4–S6） | https://github.com/eghrhegpe/rigcheck-dist |
+| **成品区**（`rigcheck-dist`） | **绑定成品**：绑定工程 `.blend`（骨架/权重/修改器）、权威台账 `asset.json`、绑定侧日记同址（U1–U5 + S6；旧件 S4–S6）（clone 即得）；glb 等派生产物不入库，按需挂 Release | https://github.com/eghrhegpe/rigcheck-dist |
 | **工具链仓库**（`rigcheck-tools`） | `_rigcheck/` 全部脚本（探针 / 闸门 / `run.py` 编排），**纯代码**，不收读数 | https://github.com/eghrhegpe/rigcheck-tools |
 | **账仓**（`rigcheck-data`） | `_rigcheck/reports/` 的读数与台账（`status.json`、`critique/`、`uv/`、`backup_manifest.sha256`） | https://github.com/eghrhegpe/rigcheck-data |
 | **绑定工作区**（`rigcheck-binding`） | 绑定过程石山：大字节排除、试验脚本 `*.py`+`*.md` 收编进 git | https://github.com/eghrhegpe/rigcheck-binding |
-| **成品区**（`rigcheck-dist`） | **成品与权威台账**：绑定工程 `.blend`、`asset.json`、绑定侧日记同址（U1–U5 + S6；旧件 S4–S6）（clone 即得）；glb 等派生产物不入库，按需挂 Release | https://github.com/eghrhegpe/rigcheck-dist |
+
+> **表外例外**：`bind-studio/` 是主仓内的绑定工作室（只跟踪 `README.md`、`SOURCES.json`；WIP `.blend` 不入库，T-pose 种子件在 `rigcheck-dist/_seed/`）；`rigcheck-dist` 保留 `fetch.py` / `pack_stage.py` 两个发布通道脚本；`_rigcheck/reports` 保留少量可复现分析脚本。细节见 `REPO_MAP.md` §二。
 
 本地开发时，按目录语义克隆到对应位置。**两种布局工具都认**（`auto_bind_root` 同时探测兄弟目录 `../rigcheck-*` 与子目录 `rigcheck-*/`，见 `_rigcheck/rigcheck_util.py`）——照哪种 clone 都跑得起来，别混着放：
 
@@ -250,7 +251,7 @@ python _rigcheck/run.py doctor --public
 「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
 
 口径与实测边界见 [docs/143](docs/_archive/gen-2/143-distribution_test_2026-11-30.md)；
-`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
+`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）文件 sha 指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
 
 ## 目录约定
 

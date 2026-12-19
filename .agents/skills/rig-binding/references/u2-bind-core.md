@@ -37,7 +37,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 裙摆 | **近似刚体**：Hips 主导，腿骨只拿一点 | Skirt_Vellum 3,694 顶点：Hips 96% / 双 UpLeg 合计 2% |
 | 需要摆动时 | 先刚体、再**侧向混合**，α 从 0.5 起 | `frac = clamp((hip_z − 0.02 − v.z)/0.45, 0, 1) * α`；抬腿 60° 越界 2424 → α0.5 2186 / α0.7 2104 / α0.9 2056 |
 | 权重盘点 | `weight_inventory.py` 的**世界空间口径** | 不认 rigify 骨名（`mixamorig` 下 rigify 肢端名单直接失效），所以只能按坐标/有权率/影响骨数判 |
-| 接缝 | `seam_slip.py` 当第五项检测 | 静息下 ≤6mm 且主导骨不同的点对视为接缝，摆骨后量位移差；DeepSeek 娘基线：同壳 0 / 跨件 75.78mm |
+| 装配接缝（非 UV 接缝） | `seam_slip.py` 当第五项检测 | 静息下 ≤6mm 且主导骨不同的点对视为接缝，摆骨后量位移差；DeepSeek 娘基线：同壳 0 / 跨件 75.78mm |
 | 验收姿态 | `yaw60 / arm90 / leglift60 / stance / combo` | 五姿态批测后读数进 `accept.json` |
 
 **这套口径自带两个已知缺陷，绑前先认领**：
@@ -114,7 +114,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 | 二级链骨在 GLB 里断成根关节 | `rig_fixup.py` 四件套 | docs/601 |
 | 部分顶点拿不到权重 | 最近骨补权（已内联资产 .work/） | docs/201 |
 | GLB 看着没事但 .blend 判 BLOCKED | 信 .blend，GLB 会骗人 | docs/201 |
-| .L 标签非 canonical | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
+| .L 左右标注非「canonical」 | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
 | 长壳手术 0 候选 | z 窗口切掉了高位长壳 → `--list-candidates` 看全表 | 本卡 §长壳手术 |
 | 链骨在 GLB 里没权重 | 骨名缺 `DEF-` 前缀 → `rig_fixup.py:42` 漏掉 | 本卡 §长壳手术 |
 | 头发转头时跟躯干转 / 抬肩被带走 | 链骨挂点写死 `DEF-spine` → `--anchor DEF-spine.006` | 本卡 §长壳手术 |
@@ -130,7 +130,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 
 ## 裙子/长壳二级摆动（教程对标 2026-12-09）
 
-> 证据在 [docs/1101](../../../../docs/2026-12-09-uv_skeleton_script_and_weight_zone.md)；本节是操作侧一行指针，数值与判据以该合卷与 `u2-weights` 为准。
+> 证据在 [docs/1101](../../../../docs/_archive/2026-12-09-uv_skeleton_script_and_weight_zone.md)；本节是操作侧一行指针，数值与判据以该合卷与 `u2-weights` 为准。
 
 - B 站「小裙裙绑骨」教程（8 向 × 45° 扇形骨 + 自动权重 + Damped Track）与 `docs/175` 已验的 8×2 扇区插值方案**同骨架不同实现**：教程 = 175 的 Blender 原生工具版，不是新路线。
 - 要二级摆动（裙摆/发梢飘）：**Damped Track 影响系数 0.3–0.5**（默认 1 硬跟）、**每段追下一段成链**、**根部追髋/头骨**——教程猫耳篇（BV1heWT6iEUA）给的参数，对裙子同样适用。

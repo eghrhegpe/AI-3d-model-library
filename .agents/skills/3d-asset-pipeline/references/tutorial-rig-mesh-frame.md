@@ -37,7 +37,7 @@
 
 ## 四、三个容易误判的坑
 
-- **同轴 ≠ 帧一致**：反射（镜像）错位下臂轴照样同轴，但左右颠倒。判反射要看 J4 朝向双源（或 canonical 检查）。
+- **同轴 ≠ 帧一致**：反射（镜像）错位下臂轴照样同轴，但左右颠倒。判反射要看 J4 朝向双源（或左右标注检查）。
 - **长骨的 `mean_dist_mm` 天然偏大**：`DEF-shoulder.*` 是 0.9m 长骨，平均距离 200–300mm 是几何必然。
   只看**手/指骨**这类短骨、贴手的骨。
 - **A-pose 资产 J1 不灵**：手臂下垂时横向展开由躯干宽度决定，臂轴不显形 → 改看 J2/J3。
@@ -53,7 +53,7 @@
 - 交付前跑一次 `asset_rig_frame.py`（J1 + 骨架侧坐标，一次进程批量）；
 - J2 读 `glb_probe --poses` 的 `bone_axis`，只盯手/指骨；
 - J3 转 45° 看被驱动顶点落哪条臂；
-- J4 渲四联图（+X/−X/+Y/−Y）目检正脸，与骨架脚趾方向对齐；渲染命令走既定先例 `_rigcheck\asset_facing_sheets.py`（docs/129 §J4）：贴图着色 Workbench `MATERIAL`（§四坑：`FLAT`+`SINGLE` 是灰模剪影，看不见脸），产物 `_rigcheck\reports\frame_check\sheet_<资产tag>.png` 四联拼图 + `<tag>_{plusX,minusX,plusY,minusY}.png` 单视图。该脚本的 `JOBS` 表按资产登记（指针件路径），单件补查就在表里加一行再跑；
+- J4 渲四联图（+X/−X/+Y/−Y）目检正脸，与骨架脚趾方向对齐；渲染命令走既定先例 `_rigcheck\asset_facing_sheets.py`（docs/129 §J4）：贴图着色 Workbench `MATERIAL`（§四坑：`FLAT`+`SINGLE` 是灰模剪影，看不见脸），产物 `_rigcheck\reports\frame_check\sheet_<资产tag>.png` 四联拼图 + `<tag>_{plusX,minusX,plusY,minusY}.png` 单视图。该脚本的 `JOBS` 表按资产登记（交付指针路径），单件补查就在表里加一行再跑；
 - **四条全过才进形变闸门**，否则先修帧——带着错位进形变闸门，读数全是假信号。
 
 ## 深挖出处（C 层证据，按需翻）
