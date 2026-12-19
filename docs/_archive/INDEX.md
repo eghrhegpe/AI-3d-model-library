@@ -44,8 +44,9 @@
 | [`2026-12-19-evidence_tooling_governance.md`](../2026-12-19-evidence_tooling_governance.md) | 工具链、判据选择、测试口径、文档治理与仓库工程审计证据合卷（含 019–024、920 转证据） | 证据 | 见文末「原件清单」；每行保留原文档头的一句话/摘要，正文只留主题主线结论。 | 2026-12-19 由 31 篇证据合卷；原件已归档 |
 | [`2026-12-19-evidence_viewer_runtime.md`](../2026-12-19-evidence_viewer_runtime.md) | 查看器接口、渲染与截图、无头路由、运行时暗失败与跨平台契约证据合卷 | 证据 | 见文末「原件清单」；每行保留原文档头的一句话/摘要，正文只留主题主线结论。 | 2026-12-19 由 18 篇证据合卷；原件已归档 |
 | [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](../2026-12-19-tutorial_huanmao_openagi_toolchain.md) | 外部产线教程的 5 篇合卷入口——把「AI 爬虫 / 节点工作站 / 全流程生成 / 表情与动画 / 纹理坐标与性能 / 多角度投射与 UE 拆件绑定」收成可检索的五段，判据不从这里取，只从 `tutorial-map` 指回本仓证据。 | 现役 | 原件 5 篇均已移入 `docs/_archive/`（保持编号/文件名不变），逐句原话与 BV 表按原入口 010–014 回查。 | 2026-12-19 由 010–014 五篇合卷；原件已归档 |
-| **合计** | 29 篇 | 现役 21 · 证据 8 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=29 -->
+| [`2026-12-19-uv-auto-plan.md`](../2026-12-19-uv-auto-plan.md) | 雪菜两版零 UV 白模复现三份历史发片，自动首选两份，整模均未过闸。G1 后 UV 研究，独立发壳，米制 Y 向上、+X 正面。 | 证据 | `_rigcheck/uv/uv_auto_plan.py` 与 `_rigcheck/reports/uv/ys_auto_plan_01/`。 | 实验，未替换基准版。 |
+| **合计** | 30 篇 | 现役 21 · 证据 9 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=30 -->
 <!-- /auto -->
 
 
