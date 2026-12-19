@@ -105,7 +105,7 @@ PY
 |---|---|---|---|
 | **朝向轴合规** | 角色面朝方向对不对（本仓基准：Blender +Y = 引擎 −Z = VRM 0.x） | `facing.py` 的 `facing_spec_ok`（旧名 `canonical_facing`，保留为别名） | 朝向错 = 偏航问题，转 90°/180° 能修 |
 | **左右标注 canonical** | `.L` 骨是否落在解剖左手侧（`L = up × f`） | `facing.py` 的 `l_side` | **左右标签错 ≠ 角色被镜像**；修法是对调骨名 + 镜像权重，转朝向没用 |
-| **绕序归一（winding）** | 只出现在 UV 指标层：对 3D 绕序相对邻面反置的面（`winding_reversed`）把 UV 有向面积取负号，再计翻面 | `uv_injectivity.py` 的 `canonical_flipped_faces` / `canonical_mixed_sign_faces` 等，见 §十二 `uv_terms` ⚠ 同名异义 | **不是朝向、也不是左右**；写文档一律写「绕序归一」，别写裸 `canonical`（`term_lint` 对该前缀的标识符豁免，管不到） |
+| **绕序归一（winding）** | 只出现在 UV 指标层：对 3D 绕序相对邻面反置的面（`winding_reversed`）把 UV 有向面积取负号，再计翻面 | `uv/uv_injectivity.py` 的 `canonical_flipped_faces` / `canonical_mixed_sign_faces` 等，见 §十二 `uv_terms` ⚠ 同名异义 | **不是朝向、也不是左右**；写文档一律写「绕序归一」，别写裸 `canonical`（`term_lint` 对该前缀的标识符豁免，管不到） |
 
 > **为什么单开一节**：前两个量过去都叫 `canonical`，于是同一批 8 件交付件在 `docs/125`（左右标注）
 > 标「非canonical」、在 `docs/172`（朝向轴）标「`canonical_facing=true` 全绿」——
