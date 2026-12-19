@@ -26,6 +26,7 @@
 | 几何 zone 判据 | 同文件 `_ZONE_RULES` / `_ZONE_PRIORITY`，`zone_of()` / `zones_for()` | 文档 zone 表的 token 与代码逐字对齐 |
 | 硬边规则 | 同文件 `_SEAM_RULES`，`required_seams()` / `seam_tokens()` | 文档硬边表的 token 与代码逐字对齐 |
 | 件名 stem 规范 | 同文件 `_STEM_TO_ROLE`，`stem_of()` / `check_names()` / `suggest_names()` | 文档 stem 表逐行对齐；改 stem 表要同步改拆分侧 |
+| stem 的资产名前缀容忍 | `core/part_vocab.py::stem_of()`（前缀整身壳 → `body`）、`asset_prefix_of()` | 落地提交 `a1ab408f`（改动说明 `26b8953`） |
 | role → 形变桶 | `core/part_vocab.py::ROLE_CLASS`（闸门分类 `core/partclass.py` 与 `klass_for()` 共用） | 文档 class 表逐行对齐 |
 | 闸门分类的两套口径（按名 / 按几何 role） | `part_roles.classify_parts()` / `classify_diff()`，bpy 侧装配 `part_features.role_classes()` | 开关 `--roles`，默认走按名 |
 
