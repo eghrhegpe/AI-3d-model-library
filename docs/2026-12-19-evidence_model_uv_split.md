@@ -32,7 +32,7 @@
 | 1063-tripo_hair_curve_ab_2026-12-07 | 小春 Tripo P2 头三档实测：A 侧 20,122 个 UV 岛太碎不可用，B 侧空间归并 10 束可绑但丢细节，转曲线只值手改发型、不进产线。 | `1063-tripo_hair_curve_ab_2026-12-07.md` |
 | 1112-component_texture_methods_2026-12-07 | **没有一种方法能贴好所有组件**——先把组件拆到语义组、量组件级 UV 读数，再按「组件类型 × 形态」选法；本表把 CXP 第 5 步的方法层借过来（不拷脚本），落成判据表 + 一件真资产的 2–3 天试跑单。 | `1112-component_texture_methods_2026-12-07.md` |
 | 1120-shell_list_audit_and_slice_2026-12-07 | 壳清单 65 行的面数/顶点/UV岛/开边/非流形/尺寸/质心与源 OBJ **65/65 对得上、29,807 面守恒**；但 **Sxx 序号在 10 组面数并列（22 壳）上不唯一**，已给每行加“稳定键”，并新增按稳定键找壳的切片工具；9 组切片 P1 通过，P5 有三组按原 1% 口径不过。 | `1120-shell_list_audit_and_slice_2026-12-07.md` |
-| 1137-asset_contract_five_checks_2026-12-07 | 资产契约五项（变换/枢轴/零面积面/缺材质/微小孤岛）做成单 bpy 进程、按位退出码门禁；孤岛线 1.0mm²/1.0mm，已接 postbind_suite，DeepSeek_Reset 20→0。 | `1137-asset_contract_five_checks_2026-12-07.md` |
+| 1137-asset_contract_five_checks_2026-12-07 | 资产契约五项（变换/枢轴/零面积面/缺材质/微小几何壳——旧称孤岛）做成单 bpy 进程、按位退出码门禁；几何壳硬线 1.0mm²/1.0mm，已接 postbind_suite，DeepSeek_Reset 20→0。 | `1137-asset_contract_five_checks_2026-12-07.md` |
 | 2026-12-07-hair_uv_and_springbone | 12-07 三条线合卷：hair 归属与 W0 验收收敛到 48 块/3,020 面与 4K 48/48；UV 按连通域/焊后口径决策、五官瓶颈是眼 cell 面积；SpringBone node 无头可复算但独角兽常服只到骨级 demo。 | `2026-12-07-hair_uv_and_springbone.md` |
 | 2026-12-07-intake_visual_and_skin_baseline | 12-07 三卷合一：社区成品过不了裸蒙皮闸（82 姿态 63 超、p99 4.1mm）；入库默认值/体检/G4 眼件与肢端越区纠偏；截图链单帧 1024²、剥三处假读数并加 view_selfcheck 六条。 | `2026-12-07-intake_visual_and_skin_baseline.md` |
 | 2026-12-08-hair_extract_uv_and_g1gate | 12-08 hair 线合卷：贴图语义纠偏仅 9.9% 皮肤错配，NPR/程序化底图与 CPU 遮瑕落地；长发按几何连通分量切 `Hair_Long`（7,484 面守恒），4K UV 装不下，g1gate 分位输出冻结。 | `2026-12-08-hair_extract_uv_and_g1gate.md` |
