@@ -3,6 +3,25 @@
 # 起因：.git/hooks 里的手装副本与源已分叉（主仓 2983B / 工具仓 3152B / 源 3152B+），
 # 克隆新机器更没有 hook —— 于是把"入口"也纳入版本控制，实现只留一份。
 root=$(git rev-parse --show-toplevel) || exit 0
+check_tool_worktree() {
+  # 六仓纪律：_rigcheck 必须是工具仓的正常 Git 工作树；bare 快照/手工拷贝会悄悄跑旧门禁。
+  rc_dir="$root/_rigcheck"
+  [ -d "$rc_dir" ] || return 0
+  rc_abs=$(cd "$rc_dir" 2>/dev/null && pwd -P) || return 0
+  top=$(git -C "$rc_abs" rev-parse --show-toplevel 2>/dev/null || true)
+  [ -n "$top" ] && top=$(cd "$top" 2>/dev/null && pwd -P)
+  if [ "$top" != "$rc_abs" ]; then
+    echo "pre-commit: _rigcheck 不是独立的工具仓工作树（实际顶层：${top:-无}）。" >&2
+    echo "这通常意味着它被设成 bare 仓库或只是手工拷贝的旧快照，门禁会静默跑旧版本。" >&2
+    echo "修法：把工具仓 bare 仓库放到 _rigcheck 外并注册 worktree，或重新 clone；更新只用 git -C _rigcheck pull --ff-only。" >&2
+    exit 2
+  fi
+  dirty=$(git -C "$rc_abs" status --porcelain --untracked-files=no 2>/dev/null | head -n 1)
+  if [ -n "$dirty" ]; then
+    echo "[pre-commit] 注意：_rigcheck 工作树有未提交改动，本次门禁按当前工作树版本执行（工具改动应在 _rigcheck 单独提交）。" >&2
+  fi
+}
+check_tool_worktree
 for src in "$root/_rigcheck/hooks/pre-commit" "$root/hooks/pre-commit"; do
     [ -f "$src" ] && exec sh "$src"
 done

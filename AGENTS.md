@@ -12,6 +12,7 @@
 ## 六仓与资产红线
 - 主仓以 Markdown 为主；模型字节只进资源区或成品区。生成源与参考图归 `rigcheck-assets`；绑定工程 `.blend`、权威 `asset.json` 与绑定侧日记（U1–U5 + S6；旧件 S4–S6）归 `rigcheck-dist`；交付派生 GLB 从工程重建，留在版本库之外。
 - 代码归 `_rigcheck`，机读产物归独立的 `_rigcheck/reports`，绑定实验归 `rigcheck-binding`。操作以 skill 为准，经验与决策进 `docs/`，每类信息只维护一个真源。
+- `_rigcheck/` 应是工具仓的正常 Git 工作树（`.git` 可为 worktree 指针；bare 对象库放在 `_rigcheck` 外，本机 `/home/user/dev/rigcheck-tools.git`，`_rigcheck/` 用 worktree/clone 注册）；更新只在 `_rigcheck/` 内 `git pull --ff-only` 或提交；主仓 hook 会自检并拒绝非工作树形态。
 - 底模缺陷走局部重绘，修复后再绑定。已绑权重则冻结拓扑，只改骨与权重。开绑前按 `rigcheck_util.BUDGET_TIERS` 验预算；白模过闸后先选整模 UV 或拆分贴图。
 - 绑定件和成品均过 `run.py splitgate`。交付数值以 `blender -b` 的导出件和 `glb_probe --out` 为准；GLB 是中间件，VRM 是交付格式（[ADR-010](docs/decisions/ADR-010-交付物定为VRM.md)）。
 - 选版称「基准版」，附读数、复跑命令与局部重绘出口。
