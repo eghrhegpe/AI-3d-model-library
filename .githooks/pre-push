@@ -22,7 +22,7 @@ ds="$root/_rigcheck/doc_scale.py"
 if [ -f "$ds" ]; then
   if ! python3 "$ds" "$root" --check >/tmp/_main_prepush.log 2>&1; then
     tail -12 /tmp/_main_prepush.log >&2
-    echo "pre-push：文档规模预算超线（doc_scale）。删/归档，或写明理由重冻基线后再推。" >&2
+    echo "pre-push：现役文档行数超预算（doc_scale）。把证据篇标成「服役：证据」或删减；总行数增长只提示不拦。" >&2
     exit 1
   fi
 fi
