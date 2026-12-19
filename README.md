@@ -229,6 +229,13 @@ python _rigcheck/run.py status
 
 根 `.gitignore` 已把 `_rigcheck/` 及其下的 `reports/` 排除出本仓库，两个嵌套仓库都不会被误提交。
 
+克隆完成后，在本仓和工具仓各启用一次版本化 hooks（不随 clone 自动生效）：
+
+```bash
+git config core.hooksPath .githooks
+git -C _rigcheck config core.hooksPath .githooks
+```
+
 ## 公开 clone 的预期红项（不是仓库坏了）
 
 公开 clone 里生成源与参考图在资源区仓、绑定工程 `.blend` 在成品区仓，均随 clone 到位；glb 等派生产物按需走 Release（`fetch.py` 取回前不在盘）、`.work/` 与石山大字节不进 git，「料」（探针可重跑的 png/dump）按账/料分治也不进任何库。
