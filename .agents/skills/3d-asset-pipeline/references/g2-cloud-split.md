@@ -156,9 +156,8 @@ join 成一个 → Edit 模式 select_all → mesh.separate(type='LOOSE') → �
 - `bindgate G7` 找不到 `hair` 类件 → 直接 `SKIP`（「无 hair 类件，判据无处落」），等于不做穿模判；
 - `response` 的 `CLASS_HINT` 也全哑。
 
-规矩：分离后立刻按几何 zone 打名（`hair_long_*`（z 0.50–0.99、薄壳）、`cloth_top_*`（0.60–0.85）、`skirt`（0.45–0.60）、
-`arm_L/R`（|y|>0.30、0.65<z<0.80）、`foot_L/R`（z<0.15）、`head_*`），再做 `bindchain`/`bindgate`。
-`eye_L/eye_R` 另按眼区圈定后固定命名（`0.82<z<0.91`、`0.008<|y|<0.070`、`x>0.04`），这是 G4「眼件左右齐」的入口。
+规矩：分离后立刻按几何 zone 打名——zone 区间、件名规范与 role 名统一看 [part-roles](part-roles.md)，
+那里是单一真源；打完名再做 `bindchain`/`bindgate`。
 
 ## 对用户怎么说（口径句）
 
