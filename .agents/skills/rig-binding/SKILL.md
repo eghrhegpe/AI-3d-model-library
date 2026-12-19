@@ -117,7 +117,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 5. **骨长/骨位改过，动作必须重做**。旋转量不变但骨长变了，落地点全错。
 6. **数字绿不算过**，必须过识图六项（多肢体/脱体/穿模/手形/落地/长壳），见 [docs/791](../../../docs/_archive/2026-12-05-bind_diagnostics_and_walk_cycle.md)。
 7. **镜像只补整段缺失，且必须用「替换」模式**。叠加会在运动时浮出（实测第三条腿）；`parent_type='ARMATURE'` 再挂 Armature 修改器会双重变形。
-8. **骨在不在皮里用截面/隔离判**，不用有符号距离。开口布 + 局部翻面会让 `sd` 符号失效，实测报 `-231mm → OK` 而 50mm 内 0 顶点。
+8. **骨在不在皮里用截面/隔离判**，不用有符号距离。开口布 + 局部形变翻面会让 `sd` 符号失效，实测报 `-231mm → OK` 而 50mm 内 0 顶点。
 9. **影响位置的量只由全局场生成**。权重、物理组、位移容差都算「位置量」；拆件只是几何分区，不是决策分区。
    逐壳决定权重，边界上必然出现 30mm 级的缝。量它用 `seam_budget`（静态，不跑物理），见 [u2-longshell-continuity](references/u2-longshell-continuity.md)。
 10. **判「坏没坏」用双面光照出图（EEVEE）**。Workbench 单面会把背面压成整片方块暗斑，
@@ -153,7 +153,7 @@ Windows 把 `python3` 换成 `python`、`/` 换成 `\`。
 `3d-asset-pipeline` 管到 **G2 贴图**（G2 拆分→补全 拆分/补全、`G2 网页贴图` 贴图）；本 skill 从「分件已就绪、要摆骨绑权」接管。
 同一件事两边都有描述时，绑定侧以本 skill 为准，生成侧卡只作背景。
 
-**接缝处的归属**（详见 [cross-side-ownership](references/cross-side-ownership.md)）：
+**左右侧交界处的归属**（职责边界，不是网格接缝；详见 [cross-side-ownership](references/cross-side-ownership.md)）：
 
 | 归绑定侧（不可推回） | 归生成侧（可推回，须带证据） | 归判据层（阈值与口径的改动在此受理） |
 |---|---|---|

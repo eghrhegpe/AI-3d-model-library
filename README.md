@@ -185,7 +185,7 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 ## 项目组成与本地还原
 
-模型二进制按区分流：**生成源与参考图字节进资源区仓**、**绑定工程 `.blend` 进成品区仓**（均 clone 即得）；glb 等派生产物不入库，按需走 Release（`fetch.py` 取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
+模型二进制按区分流：**生成源与参考图字节进资源区仓**、**绑定工程 `.blend` 进成品区仓**（均 clone 即得）；glb 等派生产物不入库，按需走 Release（`fetch.py` 取回校验）；过程石山与 `.work` 不进 git，由 `backup_manifest.sha256` 留文件 sha 指纹。普通浏览者只需阅读本页与各资产 `说明.md`，无需搭建本地环境。
 
 **六仓协同**：文档/账/料/工具/资源/成品各归其位（`docs/740`）。
 本仓现只收**方法文档**——资产账在资源区 `rigcheck-assets`，成品与权威台账在成品区 `rigcheck-dist`。
@@ -250,7 +250,7 @@ python _rigcheck/run.py doctor --public
 「真源塌缩」（那是装错，不是缺件）。判据放宽到「已知缺件」，不放宽到「所有红」。
 
 口径与实测边界见 [docs/143](docs/_archive/gen-2/143-distribution_test_2026-11-30.md)；
-`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
+`backup_manifest.sha256` 记不进 git 的大文件（石山/`.work`）文件 sha 指纹，公开 clone 上按仓内容多为查无此行，属预期（复原靠资源区/成品区 clone、glb 按需 Release + 本清单校验）。
 
 ## 目录约定
 

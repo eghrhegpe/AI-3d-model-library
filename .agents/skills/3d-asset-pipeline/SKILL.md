@@ -49,7 +49,7 @@ agent_created: true
 | 多版里推荐哪版、结论怎么表述 | G1 出口体检·选版 | [g1-variant-selection](references/g1-variant-selection.md) |
 | 基准版有跨件穿模、进 UV 前要不要先做 clearance、怎么切批（**对数不等于工作量，壳数才是**） | **G1 出口体检·跨件 clearance** | [g1-clearance](references/g1-clearance.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **G2 贴图·网页 UV** | [g2-smart-uv](references/g2-smart-uv.md) |
-| **已有 UV/候选图集翻面、重叠、UV 岛碎裂、需合法化/合并**（本地语义 UV 线：精确单射审计 → 合法化 → 保单射合并；不改几何不删面） | **G2 贴图·本地语义 UV 合法化** | [g2-smart-uv](references/g2-smart-uv.md)（§不走本卡入口第 4 条；工具 `_rigcheck/uv/uv_injectivity.py` / `uv_legalize.py` / `uv_chart_merge.py` / `uv_semantic_*.py`） |
+| **已有 UV/候选图集 UV 翻面、重叠、UV 岛碎裂、需合法化/合并**（本地语义 UV 线：精确单射审计 → 合法化 → 保单射合并；不改几何不删面） | **G2 贴图·本地语义 UV 合法化** | [g2-smart-uv](references/g2-smart-uv.md)（§不走本卡入口第 4 条；工具 `_rigcheck/uv/uv_injectivity.py` / `uv_legalize.py` / `uv_chart_merge.py` / `uv_semantic_*.py`） |
 | 整模 UV 已过闸，或**单文件多 part 的拆件**（这类才跳过 UV；N 个独立单网格件按 G2 网页 UV 逐件走），要出首版贴图 / PBR | **G2 贴图·网页贴图** | [g2-texture-first](references/g2-texture-first.md) |
 | 网页导出件改名归档、四处引用同步（UV 件与贴图件共用） | 横切（阶段之外） | [export-naming](references/export-naming.md) |
 | 白模要拆成独立部件或补封闭切口（打印、可换装分件；**拆完按件导出成独立单网格件时，每件仍可走 G2 网页 UV**，只有单文件多 part 才不展 UV） | **G2 贴图·拆分→补全** | [g2-cloud-split](references/g2-cloud-split.md) |

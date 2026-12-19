@@ -4,6 +4,7 @@
 > 服役：现役
 > 来源：本机工具链实测
 > 状态：11-28 从 `_rigcheck/README.md` 迁入
+> **读法**：本文的「接缝 / 接缝错位」指网格/装配接缝的位移差（单位 mm），不是 UV 接缝；遇到旧词按 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md) 读。
 
 **本文是这份手册的唯一位置**（2026-11-28 从 `_rigcheck/README.md` 迁来；那里现在只剩 10 行指针）。
 工具本体在 `D:\GameDev\assets-3d-model\_rigcheck\`（就在资产树里，进 3D 目录就能跑；自带 git）。

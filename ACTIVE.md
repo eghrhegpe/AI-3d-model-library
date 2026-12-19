@@ -124,7 +124,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 **D9 已闭（`fc151d3`）**：guard 与 doctor 不再把 docslint/toollint/table 各跑两遍。
 
 - 原实现：`_gate` 用 `_IN_GATE` 把 doctor 内部分项一律挡在缓存外，理由是「同一份判词缓存两次、命中顺序会乱」。代价是提交前 `guard` 再 `doctor`，docslint（12–31s）/ toollint（29–43s）/ table（22–31s）全部再算一遍——D9 说的 35s 重叠即此。
-- 改法：允许嵌套命中。缓存键本就是「闸门名 + 该闸门读的那几个仓的指纹」（`gate_cache.GATE_SCOPE`），同名同树判词必然相同；内层写一份、外层整段再写一份，只多占几个 KB。
+- 改法：允许嵌套命中。缓存键本就是「闸门名 + 该闸门读的那几个仓内容的缓存指纹」（`gate_cache.GATE_SCOPE`），同名同树判词必然相同；内层写一份、外层整段再写一份，只多占几个 KB。
 - 边界：`--fix`（会改盘）、`--no-cache`、非默认 `--path`（键里没有路径，两个根会串味）一律直跑。
 - 验证：`test_gate_nested_cache` 4 例（doctor 内部吃到单独跑写的 docslint 缓存 / 三条直跑路径），`test_gate_cache` 5/5、`test_gate_snapshot` 7/7 仍绿。
 - **实测局限（如实记）**：缓存键含六仓 `status`，本机并行线在两分钟内让 docslint 键变了三次（`25319e…`→`35c19a…`→`829232…`），真跑 doctor 连续 miss。收益只在「树静止」窗口兑现，机制本身已由单测钉死——别把「这次没命中」读成「机制没生效」。

@@ -92,7 +92,7 @@ PY
 | 「这真是 T 吗」 | `bind_views.py --preset tpose`（原 `papers/tpose_shot.py`，12-07 并入） | 清 basis + 全约束静音 + 整链对齐 ±X（半通用：认 `shoulder/upper_arm/forearm/hand` 骨名） |
 | 「还像不像生成源」 | `papers/silhouette_regress.py` | 同机位白模剪影，源 OBJ 绕自身 bbox 四向自对齐，出 IoU |
 | 一轮全过/到底卡哪 | `postbind_suite.py` | 10 阶段一把跑，致命红了退出码 1，出 `suite.md` |
-| 图是哪份 blend/哪版工具渲的 | `shot_audit.py` | 体检 `manifest.json`（覆盖/指纹/blend 血缘/机位），`--compare` 分清「几何变了」与「机位变了」 |
+| 图是哪份 blend/哪版工具渲的 | `shot_audit.py` | 体检 `manifest.json`（覆盖/像素指纹/blend 血缘/机位），`--compare` 分清「几何变了」与「机位变了」 |
 
 排序：**先 `postbind_suite` 定位阶段，再按 FAIL 的那一格去调单件工具**，按定位结果改单件工具，不逐张手出。
 

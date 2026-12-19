@@ -37,7 +37,7 @@ python _rigcheck\run.py budget . --tier pc      # 面数/骨预算门禁
 | 裙摆 | **近似刚体**：Hips 主导，腿骨只拿一点 | Skirt_Vellum 3,694 顶点：Hips 96% / 双 UpLeg 合计 2% |
 | 需要摆动时 | 先刚体、再**侧向混合**，α 从 0.5 起 | `frac = clamp((hip_z − 0.02 − v.z)/0.45, 0, 1) * α`；抬腿 60° 越界 2424 → α0.5 2186 / α0.7 2104 / α0.9 2056 |
 | 权重盘点 | `weight_inventory.py` 的**世界空间口径** | 不认 rigify 骨名（`mixamorig` 下 rigify 肢端名单直接失效），所以只能按坐标/有权率/影响骨数判 |
-| 接缝 | `seam_slip.py` 当第五项检测 | 静息下 ≤6mm 且主导骨不同的点对视为接缝，摆骨后量位移差；DeepSeek 娘基线：同壳 0 / 跨件 75.78mm |
+| 装配接缝（非 UV 接缝） | `seam_slip.py` 当第五项检测 | 静息下 ≤6mm 且主导骨不同的点对视为接缝，摆骨后量位移差；DeepSeek 娘基线：同壳 0 / 跨件 75.78mm |
 | 验收姿态 | `yaw60 / arm90 / leglift60 / stance / combo` | 五姿态批测后读数进 `accept.json` |
 
 **这套口径自带两个已知缺陷，绑前先认领**：

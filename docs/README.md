@@ -19,7 +19,7 @@
 5. [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) — **全树总览（30 秒版）**：S0–S6 状态机 + 同构件快车道、什么定死了/什么故意留口、12 资产现状表
 6. 按下面「按用途读」跳，不要顺着目录瞎翻
 
-> **读到旧编号 / 旧文档时**：先看 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)——三步认身份、旧编号回查、旧词速查。旧词口径完整表在 [`017-GLOSSARY.md`](017-GLOSSARY.md) §十三 / §十四。
+> **读到旧编号 / 旧文档时**：先看 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)——三步认身份、旧编号回查、旧词速查；归档目录首页见 [`_archive/README.md`](_archive/README.md)。旧词口径完整表在 [`017-GLOSSARY.md`](017-GLOSSARY.md) §十三 / §十四。
 
 ## 每轮注意力预算（2026-11-30）
 
