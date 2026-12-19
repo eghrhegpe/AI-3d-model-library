@@ -23,6 +23,7 @@
 | 映射表允许的 role 镜像 | `_rigcheck/part/part_map.py::ALLOWED_ROLES` | `tests/test_part_map.py` 钉住与真源集合相等 |
 | 角色判定（几何 + 权重） | 同文件 `propose()` | 输出 role + conf + why |
 | 几何 zone 判据 | 同文件 `_ZONE_RULES` / `_ZONE_PRIORITY`，`zone_of()` / `zones_for()` | 文档 zone 表的 token 与代码逐字对齐 |
+| 硬边规则 | 同文件 `_SEAM_RULES`，`required_seams()` / `seam_tokens()` | 文档硬边表的 token 与代码逐字对齐 |
 
 核对当前集合（机器读数）：
 
@@ -86,6 +87,36 @@ python -c "import sys,json;sys.path.insert(0,'_rigcheck');from part.part_roles i
 1. role 需要**独立选件或独立换色** → 该处取硬边；
 2. role 只做**归属标记** → 边界留在同一件；
 3. 顶点很少的独立小壳（五官贴片一类）**单独成件**，保留原壳供贴图分 UV 岛；其余碎壳并到最近大件。
+
+### 硬边表（`_SEAM_RULES`，机器可校对）
+
+| 缝 | 判据 token | 含义 |
+|---|---|---|
+| `head_hair` | `mode=cut`、`skin_head↔hair` | 头↔发、发↔脸 |
+| `eye_pair` | `mode=cut`、`zone=eye` | 左右眼各一件 |
+| `body_cloth` | `mode=cut`、`skin_shell↔cloth_upper` | 身↔衣 |
+| `body_skirt` | `mode=cut`、`skin_shell↔cloth_skirt` | 身↔裙 |
+| `body_arm` | `mode=cut`、`skin_shell↔skin_arm` | 身↔臂 |
+| `body_leg` | `mode=cut`、`skin_shell↔skin_leg` | 身↔腿 |
+| `arm_sleeve` | `mode=cut`、`skin_arm↔accessory_sleeve` | 臂↔袖 |
+| `leg_shoe` | `mode=cut`、`skin_leg↔shoe` | 脚↔鞋 |
+| `head_body` | `mode=keep`、`skin_head↔skin_shell` | 头身默认同件，靠发与衣遮挡 |
+
+`required_seams(parts)` 按这批件的 role/zone 报命中项：`cut` 排在前面（该切），`keep` 记着别多切。
+
+### 拆分侧的件名 stem ↔ role（本来就是同源的）
+
+拆分工具（`part_split.py`）与权重白名单（`weight/weight_rebind.py::_ZONE_BONES`）用的件名 stem：
+`head` / `body` / `hip` / `cloth_top` / `coat` / `cloth_long` / `skirt` / `arm` / `hand` / `leg` / `foot` /
+`hair_long` / `hair_cap` / `neck_body`。
+
+它们到 role 的映射**不是另抄一张表**，而是走 `_NAME_HINTS` 的前缀提示，所以两边天生同源：
+`arm`/`hand` → `skin_arm`，`leg`/`foot` → `skin_leg`，`cloth_top` → `cloth_upper`，
+`cloth_long`/`skirt` → `cloth_skirt`，`coat` → `cloth_coat`，`hair_long`/`hair_cap` → `hair`，
+`head` → `skin_head`，`body`/`hip`/`neck_body` → `skin_shell`。
+
+分件后的建议件名由 `suggest_names(features)` 出（zone 前缀 + 侧 + 序号，眼件按左右固定名），
+最终由人审定。
 
 ## 两套名字，用途不同
 
