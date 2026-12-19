@@ -99,19 +99,21 @@ PY
 | **变体** | 同一次生成的多个候选（Tripo 一次 4 版） | 全保留全登记，别挑一版走人 |
 | **素材 / 生成源 / 交付件** | 素材 = 生成侧输入（`counted=False` 不计判定）；交付件 = 交付指针指的件 | 结构闸门只扫交付区，素材读数仍进 `gate.json` |
 
-## 七、朝向与左右：**两个正交量，别叫同一个名字**（2026-12-02 加，R35-F1）
+## 七、朝向与左右：**三个同名量，别叫同一个名字**（2026-12-02 加，R35-F1；2026-12-19 补第三义「绕序归一」）
 
 | 规范词 | 指什么 | 机读字段 | 坑 |
 |---|---|---|---|
 | **朝向轴合规** | 角色面朝方向对不对（本仓基准：Blender +Y = 引擎 −Z = VRM 0.x） | `facing.py` 的 `facing_spec_ok`（旧名 `canonical_facing`，保留为别名） | 朝向错 = 偏航问题，转 90°/180° 能修 |
 | **左右标注 canonical** | `.L` 骨是否落在解剖左手侧（`L = up × f`） | `facing.py` 的 `l_side` | **左右标签错 ≠ 角色被镜像**；修法是对调骨名 + 镜像权重，转朝向没用 |
+| **绕序归一（winding）** | 只出现在 UV 指标层：对 3D 绕序相对邻面反置的面（`winding_reversed`）把 UV 有向面积取负号，再计翻面 | `uv_injectivity.py` 的 `canonical_flipped_faces` / `canonical_mixed_sign_faces` 等，见 §十二 `uv_terms` ⚠ 同名异义 | **不是朝向、也不是左右**；写文档一律写「绕序归一」，别写裸 `canonical`（`term_lint` 对该前缀的标识符豁免，管不到） |
 
-> **为什么单开一节**：这两个量过去都叫 canonical，于是同一批 8 件交付件在 `docs/125`（左右标注）
+> **为什么单开一节**：前两个量过去都叫 `canonical`，于是同一批 8 件交付件在 `docs/125`（左右标注）
 > 标「非canonical」、在 `docs/172`（朝向轴）标「`canonical_facing=true` 全绿」——
 > **两处都不算错，但同读会读到两个相反答案**。同理「非 canonical = 绕 Y 差 90°」是误读：
 > 90° 偏航是**轴向成族**那件事（Tripo ±X / 混元 ±Z，`docs/184`），与左右标签无关。
 >
 > 复算：`python _rigcheck/facing.py <指针件>.glb --json` → 看 `facing_spec_ok` 与 `l_side` 两字段。
+> **第三义**（2026-12-19）：`_rigcheck/uv/uv_terms.py` 里 `canonical_flipped_faces` 等一族的 `canonical` 前缀指「3D 绕序归一」，与上面两个量都无关；它藏在代码标识符里、`term_lint` 对标识符豁免，只能在 §十二 指标表靠 ⚠ 同名异义注记拦。**改名前写文档一律写「绕序归一」。**
 
 ## 八、锐评台账内部：**三档四态八域**
 
@@ -136,15 +138,16 @@ PY
 ## 十一、术语歧义机检（2026-12-16 加）
 
 本表与 `docs/1069` 的写作规则过去只能靠人记；`_rigcheck/term_lint.py` 把其中
-**三条能用上下文判定的高危规则**做成了机检（不改历史，只拦新增）：
+**四条能用上下文判定的高危规则**做成了机检（不改历史，只拦新增）：
 
 | 规则 | 命中 | 应写 |
 |---|---|---|
 | 裸「岛」 | 未带 `UV` 限定、不在孤岛/半岛/岛屿等复合词里、也不在引号内 | **UV 岛**（UV 单位）或 **壳**（几何单位，见 `1069` / §六） |
-| 裸 `canonical` | 未构成标识符（`canonical_facing` 等不算），也不在引号内 | **朝向轴合规** 或 **左右标注**（见 §七） |
+| 裸 `canonical` | 未构成标识符（`canonical_facing` 等不算），也不在引号内 | **朝向轴合规**、**左右标注** 或 **绕序归一**（见 §七） |
 | 「指针件」 | 旧别名，未在引号/反引号内 | **交付指针**（见 §一；`阶段指针` 不受影响） |
+| 裸「利用率」 | 未带 `UV`／`图集`／`信息`／`xatlas` 限定、不在引号内 | **UV 利用率**、**图集利用率**、**面板 Utilization** 或 **xatlas 利用率**（见 §十二） |
 
-口径与 1069 一致：围栏代码块、行内反引号、引号内引用不判（引用旧词不是复用旧词）；`--staged` 已接进 pre-commit（只判新增行，`TERM_GATE=off` 可整体关）。
+口径与 1069 一致：围栏代码块、行内反引号、引号内引用不判（引用旧词不是复用旧词）；`--staged` 已接进 pre-commit（只判新增行，`TERM_GATE=off` 可整体关）。**没做成词形机检的三个**是 `覆盖率`、`密度`、`合法`：2026-12-19 实测它们跨义项太散（现役 51 / 69 / 61 处，分布 37 / 30 / 26 个文件：测试覆盖率、索引覆盖率、骨密度、信息密度、URL 合法……），限定词是开放集合，词形规则会变误报机；UV 指标语境下的口径仍由 §十二 `uv_terms` 别名表约束（覆盖率→`covered_frac`、密度→`density_area`、合法→`audit_legal`）。
 
 ```bash
 python _rigcheck/term_lint.py . --staged        # 提交前：只判本次 + 行，有命中 rc=1
@@ -169,7 +172,7 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 | 报告里记的 `coverage_1024` | 0.4982 | 2.32× 单 chart 放大之前的值，附在了最终件旁边 |
 
 规律：填充口径的虚高随 chart 碎片化上升（道具 6 chart +1.1%、莲 376 chart +3.5%、
-春琉 2,407 chart +10.9%、蛋糕 2,887 chart +18.0%）。**碎片化资产上不能用填充口径做覆盖率。**
+春琉 2,407 chart +10.9%、蛋糕 2,887 chart +18.0%）。**碎片化资产上不能用填充口径（`coverage_fill`）当 UV 面积占比。**
 
 本轮自查出的实际混用（已按本表改正）：
 
@@ -183,7 +186,7 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 单源与机检：`uv/uv_terms.py` 登记 53 个指标 + 16 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
 自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 10 个
 公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
-另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
+另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖栅格实现（禁止再写第二套 `_coverage`）。
 
 ```bash
 python _rigcheck/uv/uv_terms.py --doc     # 打印本节表格（改表请重跑）
@@ -209,7 +212,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `density_scale_k` | 标定线性缩放 k | 倍数 | pre_pack | k = sqrt(target_uvarea / 当前 uvarea) | `调用侧（基准脚本 k 逐档下探）` | 面积与纹素密度按 k² 变；k=0.90 ⇒ 面积 0.81（−19%），线性 −10% |
 | `degenerate_triangles` | 退化三角数 | 个 | any | \|area2\| ≤ zero_tol_eff（默认 1e-12，或 zero_tol_rel×chart UV 面积） | `uv/uv_injectivity.py::audit_faces` | 绝对/相对两套阈值，报告须写用了哪套；绝对 1e-12 与 1e-6 网格 UV 的最小非零 area2 同量级，贴阈值三角在 12 位落盘后可能翻成退化（蛋糕 final 记录 0 非法、回读 4 chart） |
 | `flipped_faces` | 翻面数 | 个 | any | signed area2 < 0 的面数 | `uv/uv_injectivity.py::audit_faces` |  |
-| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里 canonical=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」 |
+| `canonical_flipped_faces` | 绕序归一翻面数 | 个 | any | 对 3D 绕序相对邻面反置的面（winding_reversed）把 UV 有向面积取负号（抵消 3D 绕序局部反置），再计 signed area2 < −zero_tol 的面数 | `uv/uv_injectivity.py::audit_faces` | ⚠ 同名异义：这里的 `canonical` 前缀=3D 绕序归一（winding-normalized），不是 017 §七 的「朝向轴合规 / 左右标注」；§七 2026-12-19 已把本义登记为第三义「绕序归一」，写文档一律写「绕序归一」 |
 | `overlap_pairs` | 重叠三角对数 | 对 | any | 2D 正面积相交三角对（精确裁剪，非采样） | `uv/uv_injectivity.py::audit_faces` |  |
 | `whole_pairs` | 全图重叠对数（含跨 chart） | 对 | any | 全图精确 2D 相交三角对；跨 chart 的另计入 cross_chart_pairs | `uv/uv_legalize.py::whole_atlas_audit` | 合法图集必须为 0；⚠ max_pairs 截断上限（whole_atlas_audit 默认 200000）：值等于 200000 表示「≥200000（已截断）」不是精确对数，cross_chart_pairs 同限，whole_area 只累计已收对；全图扫描跳过 \|area2\| ≤ 2·area_tol 的三角（自身面积 ≤ area_tol，不可能成对），whole_atlas_audit.triangles 是扫描数不是总三角数（蛋糕合法图集 46651 面只扫 46646） |
 | `dormant_pairs` | 灰区重叠对（休眠重叠） | 对 | any | 0 < 精确 2D 相交面积 ≤ area_tol 的三角对（被绝对容忍阈值放行的正重叠） | `uv/uv_legalize.py::subthreshold_overlap_audit` | whole_atlas_audit 只把 >area_tol 的对计入 whole_pairs，这类对仍判「合法」但确有重叠；实测蛋糕合法图集 49 对（全在同 chart 内，最大 0.98×tol；chart 2119 的 17402×2009=0.66×tol，17402 一半面积埋在 2009 里，放大 1.24× 即翻非法；修复 SAT/clip_area 浅重叠漏判前 39 对）；⚠ truncated=True 时是枚举到 max_pairs 的下界不是全量 |
@@ -251,21 +254,21 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 
 | 别写 | 改写为 | 理由 |
 |---|---|---|
-| 膨胀率 | `chart_count_ratio` | 旧基准键 expansion_rate 实为 chart 数比；面积膨胀须用 uvarea_after/uvarea_before |
-| expansion_rate | `chart_count_ratio` | 命名不副实，历史 JSON 保留，新代码用 chart_count_ratio |
-| 覆盖率 | `covered_frac` | 必须限定口径：解析面积占比 uv_area_frac / 格心 covered_frac / 已弃用 coverage_fill |
-| 占用率 | `occupancy_dilated` | 含 padding 膨胀；不含 padding 的是 covered_frac |
-| 利用率 | `utilization` | xatlas 专用，禁跨口径比较 |
-| util | `utilization` | 同上 |
-| occ | `occ` | stats.occupied_cells 的简称，写报告时用 occupied_cells 或 occupancy_dilated |
-| 密度 | `density_area` | 必须限定：面积密度 density_area / 纹素密度 rho_area_px_per_mm |
-| 合法 | `audit_legal` | 须同时给出退化/翻面/重叠三项计数 |
-| 退化 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
-| 零缩放 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
-| padding | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
-| 灰区重叠 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
-| 休眠重叠 | `dormant_pairs` | 同「灰区重叠」 |
-| 针状面 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
-| 针状三角 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
+| 「膨胀率」 | `chart_count_ratio` | 旧基准键 expansion_rate 实为 chart 数比；面积膨胀须用 uvarea_after/uvarea_before |
+| 「expansion_rate」 | `chart_count_ratio` | 命名不副实，历史 JSON 保留，新代码用 chart_count_ratio |
+| 「覆盖率」 | `covered_frac` | 必须限定口径：解析面积占比 uv_area_frac / 格心 covered_frac / 已弃用 coverage_fill |
+| 「占用率」 | `occupancy_dilated` | 含 padding 膨胀；不含 padding 的是 covered_frac |
+| 「利用率」 | `utilization` | xatlas 专用，禁跨口径比较 |
+| 「util」 | `utilization` | 同上 |
+| 「occ」 | `occ` | stats.occupied_cells 的简称，写报告时用 occupied_cells 或 occupancy_dilated |
+| 「密度」 | `density_area` | 必须限定：面积密度 density_area / 纹素密度 rho_area_px_per_mm |
+| 「合法」 | `audit_legal` | 须同时给出退化/翻面/重叠三项计数 |
+| 「退化」 | `degenerate_triangles` | 阈值口径（绝对 1e-12 或 zero_tol_rel）必须写明 |
+| 「零缩放」 | `zero_scale` | 必须带「相对标定后图集」；相对原始资产是 k |
+| 「padding」 | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
+| 「灰区重叠」 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
+| 「休眠重叠」 | `dormant_pairs` | 同「灰区重叠」 |
+| 「针状面」 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
+| 「针状三角」 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
 <!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->

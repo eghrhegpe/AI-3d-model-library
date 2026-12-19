@@ -149,7 +149,7 @@ python _rigcheck\run.py shots --glb x.glb --outdir <资产>\.work\shots        #
 
 | 5 | 四视图一致性 | `fv_fourview_consist` | 整圈四视图拼起来部件、花纹、分色是否同一版，防单视图碰巧过得去 |
 
-> 糊/串色的分流判别：**布局性**（UV 岛碎、利用率低）→ 回 [g2-smart-uv](g2-smart-uv.md) 重展；**几何性**（碎壳脸，docs/721）→ [head-part-texture](head-part-texture.md) 或回生成端局部重绘。先跑 3D 连通壳计数再选路，重出整件是抽卡。
+> 糊/串色的分流判别：**布局性**（UV 岛碎、UV 利用率低）→ 回 [g2-smart-uv](g2-smart-uv.md) 重展；**几何性**（碎壳脸，docs/721）→ [head-part-texture](head-part-texture.md) 或回生成端局部重绘。先跑 3D 连通壳计数再选路，重出整件是抽卡。
 
 「有嫌疑」项写回对应 id 的 `status=partial` + `detail` + `how`；「不确定」标 `partial` 留用户再定。
 数值侧（UV 岛数、材质数、外链闭合）仍只认 `glb_uv_peek` / `glb_texture_peek` 读数——目视清单是观感层，不替代读数闸门。
