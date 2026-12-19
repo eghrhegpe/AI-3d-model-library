@@ -23,6 +23,9 @@
 
 ## 分支选择（从 G1 出口体检出来先二选一）
 
+> 选之前先过一遍 [g2-split-decision](g2-split-decision.md)：填三行（交付目的 / 消费端 role / 件形态）再对判定表，
+> 免得把「换装」当成分件级需求——整模替换的服装没有拆分收益。
+
 | 分支 | 技能卡 | 产物 | 典型用途 |
 |---|---|---|---|
 | A · 整模 UV→贴图 | [g2-smart-uv](g2-smart-uv.md) → [g2-texture-first](g2-texture-first.md)（G2 网页 UV→G2 网页贴图） | 整模 UV + 首版贴图/PBR | 单网格、要整模图集 |
