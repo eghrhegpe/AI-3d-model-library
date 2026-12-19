@@ -23,7 +23,7 @@ python _rigcheck\run.py rigfit x.glb [--tier pc]       # 交付件：结构判�
 | 面数预算 | `budget` 的 BUDGET_TIERS（pc 80,000 / mobile 35,000，双档并报） |
 | 面骨比预测 | OBJ 无骨数 → 按 @150（pc 档）/ @60（最小可用）估；分带 ≤500 顺 / ≤2,000 可做 / ≤10,000 硬分段必现 / >10,000 绑不动（`002` §六） |
 | 焊接 | `obj_peek` 三数 + **内建 0.1mm 焊接模拟**：焊后 ≤100 块 → 「先焊，焊完重跑本命令」；焊后仍 >100 → 「焊救不了，回生成端」（`400`/`600`） |
-| UV | 0 vt → S5 走底色烘焙（`104`），反投受岛数闸门（`602`/`106`） |
+| UV | 0 vt → S5 走底色烘焙（`104`），反投受 UV 岛数闸门（`602`/`106`） |
 | 翻面/薄片 | 绕向冲突边、负体积块、零体积薄片块（裙片/发片摆动露背面，`400`） |
 | 材质 | mtllib 指向的 .mtl 缺失（芳乃实测：零材质件喂贴图工具没着落） |
 | GLB 结构 | `glb_gate.gate()` 的 findings 直接搬（RIG_NO_SKIN / UNWEIGHTED_VERTS…） |
@@ -76,7 +76,7 @@ python _rigcheck\run.py docslint .
 
 ## 边界 / 未做
 
-- rigfit 不开 Blender：`.blend` 输入指路 `audit`/`budget`；UV 岛数不数（vt 条数 ≠ 岛数，
-  岛数闸门复跑 `flowcheck`/视图工坊口径）；面骨比在 OBJ 侧是预测值（骨还没绑）。
+- rigfit 不开 Blender：`.blend` 输入指路 `audit`/`budget`；UV 岛数不数（vt 条数 ≠ UV 岛数，
+  UV 岛数闸门复跑 `flowcheck`/视图工坊口径）；面骨比在 OBJ 侧是预测值（骨还没绑）。
 - objdiff 只对比体检数，不做逐顶点位置 diff（面数不同时对不齐，等真需要再说）。
 - docslint 不判内容对错（「结论必须挂证据」的裁决是人/读源码的事，`602` 教训）。

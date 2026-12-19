@@ -27,7 +27,7 @@
 ```
 _rigcheck/testdata/viewer_fixture/
 ├── defect/千恋万花-丛雨/defect_congyu_sym_animated.json   # 2.9 KB：8 顶点 / 12 边 / 3 姿态 / 9 条超线边
-└── uv/千恋万花-丛雨/uv_threeq_fixture.json                # 0.8 KB：一份三问读数（岛级密度 + 判词）
+└── uv/千恋万花-丛雨/uv_threeq_fixture.json                # 0.8 KB：一份三问读数（UV 岛级密度 + 判词）
 ```
 
 三处挂钩，全部是「env 不存在时零影响」：

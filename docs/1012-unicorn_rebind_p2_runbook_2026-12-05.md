@@ -47,7 +47,7 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
   --in .work\rebind_p2\rest.obj --joints .work\rebind_p2\joints.json ^
   --out .work\rebind_p2\stageA.blend --drop-face
 
-# 3) stageB：删 face/非流形、拆岛逐岛 heat、≤4 影响、deform-only GLB
+# 3) stageB：删 face/非流形、拆壳逐壳 heat、≤4 影响、deform-only GLB
 blender -b --factory-startup -P _rigcheck\tripo_stageb.py -- ^
   --blend .work\rebind_p2\stageA.blend --glb .work\rebind_p2\stageB.glb ^
   --save .work\rebind_p2\stageB.blend --rig-name Unicorn_Rig
@@ -67,7 +67,7 @@ blender -b --factory-startup -P _rigcheck\tripo_finale.py -- ^
 
 | 指标 | 121 基线 |
 |---|---|
-| heat 覆盖 | 27,957 / 27,957（逐岛 331/331） |
+| heat 覆盖 | 27,957 / 27,957（逐壳 331/331） |
 | torso_twist 复合 | 189 mm |
 | 重定向 angry_01 | 35.0 mm（22 对全中） |
 | spine 单骨 | 79–107 mm |
@@ -75,9 +75,9 @@ blender -b --factory-startup -P _rigcheck\tripo_finale.py -- ^
 
 ## 五、四个坑（121 已踩，别重踩）
 
-1. 332 个碎岛合体 heat 会全灭 → `separate(LOOSE)` 逐岛 heat 后 join；
-2. 拆出来的原对象 = 最大岛，循环里别漏；
-3. 拆岛必须在 rigify `generate` 之前（generate 会生成 ~140 个 WGT 网格）；
+1. 332 个碎壳合体 heat 会全灭 → `separate(LOOSE)` 逐壳 heat 后 join；
+2. 拆出来的原对象 = 最大壳，循环里别漏；
+3. 拆壳必须在 rigify `generate` 之前（generate 会生成 ~140 个 WGT 网格）；
 4. GLB 一换，`glb_gate` / `anim_probe` 全要重跑，否则静默指向旧读数。
 
 ## 六、重出后的台账回写

@@ -68,8 +68,8 @@ PDF 在 `_rigcheck/papers/`，而 `.gitignore` 里有 `papers/*.pdf`——**PDF 
 
 ## 四、下一步（按能不能验证排序）
 
-1. **可本机验证**：把探针升级成权重——在体素带里做「骨段种子 + 多源 BFS + 归一化」，在 `verU2` 上跑 `pose_sweep`，和现有逐岛 heat 比 skin/cloth/hair 三条线。预期：hair 会变差（桥接），若确实变差，就把它写成「体素测地不适用本资产」的负向结论，省掉后面所有人的试错。
-2. **需 GPU 机（≥14 GB）**：SkinTokens 跑一次，只取骨架关节坐标喂 `smart_metarig.py`（`docs/1013` 已定这个用法），权重仍走 Rigify + 逐岛 heat。
+1. **可本机验证**：把探针升级成权重——在体素带里做「骨段种子 + 多源 BFS + 归一化」，在 `verU2` 上跑 `pose_sweep`，和现有逐壳 heat 比 skin/cloth/hair 三条线。预期：hair 会变差（桥接），若确实变差，就把它写成「体素测地不适用本资产」的负向结论，省掉后面所有人的试错。
+2. **需 GPU 机（≥14 GB）**：SkinTokens 跑一次，只取骨架关节坐标喂 `smart_metarig.py`（`docs/1013` 已定这个用法），权重仍走 Rigify + 逐壳 heat。
 3. **不建议**：PartField 的语义标签。它给的是"这块像不像手"，给不了"把这块切下来"；我们 52.5% 同壳的墙在拓扑，不在语义。
 
 ## 五、边界

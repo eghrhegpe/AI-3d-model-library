@@ -32,9 +32,9 @@ python _rigcheck\run.py selftest --only multipart             # 回归 12 项
 | **逐件贴图是否好用** | 件名（node）、顶点/三角、UV 层数、**逐件 UV 岛**、材质/槽位、baseColor 尺寸、2 的幂、外链、≤128² 小图、draw call | `NO_UV` / `NO_TEX` / `NON_POT` / `EXTERNAL_TEX` / `TINY_TEX` / `DRAWCALL_BAD` | 进 `verdict_code`，**不进 L0 退出码**——成本问题不是文件坏了 |
 
 口径纪律（别把三件事混成一个分）：
-- 逐件岛数是**事实读数**，不是 `docs/139` 的 200 采样闸（那闸只管「能不能本地取色」，对 6,569 岛早爆表，中间档未标定，`docs/1006` D13）；
-- 岛数算法与 `glb_uv_peek` 同源：`(世界位置, UV)` 角点 round(...,5) + 面邻接并查集，乘了 node 世界矩阵（`glbchunk.node_world_matrices`）；
-- **观感密度（会糊岛 / px·m）本工具不算**，仍归 `glb_uv_peek`；本工具只出结构 + 成本判词；
+- 逐件 UV 岛数是**事实读数**，不是 `docs/139` 的 200 采样闸（那闸只管「能不能本地取色」，对 6,569 UV 岛早爆表，中间档未标定，`docs/1006` D13）；
+- UV 岛数算法与 `glb_uv_peek` 同源：`(世界位置, UV)` 角点 round(...,5) + 面邻接并查集，乘了 node 世界矩阵（`glbchunk.node_world_matrices`）；
+- **观感密度（会糊 UV 岛 / px·m）本工具不算**，仍归 `glb_uv_peek`；本工具只出结构 + 成本判词；
 - draw call 按 **primitive 数**计（GLB 里每个 primitive 一个 draw call），材质数单列；两者在原生拆件里常同时等于件数；
 - `verdict_code` 不是 S3 闸门，不写 `asset.json`、不自动改交付状态。
 
@@ -63,7 +63,7 @@ PBR 槽位走 `glb_texture_peek.PBR_SLOTS`，draw call 阈值走 `rigcheck_util.
 ## 三·补 · 同一资产的 OBJ 图集版也能测（`docs/751` 追问）
 
 `rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/莲-水手服-v1-2kpbr.obj`
-——探针同样吃 `.obj`（按 `o` 分件、MTL 解析 `map_*`、岛数复用 `uv_peek.uv_island_labels`）：
+——探针同样吃 `.obj`（按 `o` 分件、MTL 解析 `map_*`、UV 岛数复用 `uv_peek.uv_island_labels`）：
 
 | 读数 | 值 | 说明 |
 |---|---:|---|
@@ -87,17 +87,17 @@ GLB 版能把材料/贴图内嵌闭合，OBJ 版反而暴露了 2 条悬空贴�
   `variants[].multipart` **独立键**（白模 `parts[]` 是 part_peek 口径，两套判词别混）；前端
   `js/multipart_join.js` 纯函数按**件号** join 白模表与 multipart 表，跨表行带**顶点数守卫**
   （顶点数对不上显式「件序未对齐」，别把别件的 UV/贴图当本件读）。汇总头含判词/L0/rev/源件。
-  UV 页密度轨仍走 `glb_uv_peek`，本块只组装不判。实测：莲贴图 GLB（DRAWCALL_BAD/6,569 岛）与
-  OBJ 图集版（L0_ERROR/6,571 岛）各自挂对、判词独立。
+  UV 页密度轨仍走 `glb_uv_peek`，本块只组装不判。实测：莲贴图 GLB（DRAWCALL_BAD/6,569 UV 岛）与
+  OBJ 图集版（L0_ERROR/6,571 UV 岛）各自挂对、判词独立。
 - 若后续要给莲这类件定「拆分质量分」，先拍口径：语义件（103）还是几何连通块（67）；
   本工具的 `parts[]` 只提供读数，不替这个决定（同 `docs/139` 三问分治）。
 
 ## 五、回归
 
 `_rigcheck/tests/test_multipart_audit.py` 合成 2 部件 GLB（A 带 UV+32² 贴图、B 裸件）钉：
-逐件岛数=1 / drawcall=primitive 数 / `TINY_TEX` / `NO_UV` / `NO_TEX` / 材质越界出 `L0_ERROR` /
+逐件 UV 岛数=1 / drawcall=primitive 数 / `TINY_TEX` / `NO_UV` / `NO_TEX` / 材质越界出 `L0_ERROR` /
 索引≥顶点数出 `INDEX_GE_VERTS` / 坏头退出码 1 / 合法件退出码 0；OBJ 侧另钉 `o` 分件、
-逐件岛数、`MISSING_TEX_FILE` 与 32² 小图；两路 summary 均带 `rev`/`file` 溯源（2026-12-04 第二批，
+逐件 UV 岛数、`MISSING_TEX_FILE` 与 32² 小图；两路 summary 均带 `rev`/`file` 溯源（2026-12-04 第二批，
 顺带钉住一个真 bug：PBR 槽循环 `for slot, path, _desc in PBR_SLOTS` 曾把函数参数 `path`（输入
 文件路径）遮蔽成槽路径，summary.file 被写成 `['occlusionTexture']`——循环变量已改 `slot_path`）。
 挂接侧：`tests/test_regression.py` 钉 `_multipart_for` 的 stem/扩展名候选序/独立键（OBJ 变体不得挂上

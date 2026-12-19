@@ -19,7 +19,7 @@ G2 网页贴图 贴图 / A′（hair 独占图集 + 并碎 UV 岛）已实现并
 | S0 生成 | 参考图合规（两口径）+ 九特征点齐 | `docs/107` | — |
 | S1 体检 | `obj_peek` 三数 + `budget` 过线 | `docs/001` | — |
 | G2 拆分→补全 拆分 | G1–G6 全过 | `docs/1018` | `docs/1133` |
-| S3 白模 / UV | 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
+| S3 白模 / UV | UV 岛数 ≤200；整模 UV 或拆分二选一 | `docs/002` §3.1 | `docs/1078` |
 | G2 网页贴图 贴图 | UV 岛短边 ≥16px、ΔE、mip4 无可见缺陷 | `docs/1141` + `docs/1007` | `docs/2026-12-08-w0_final.md` |
 | U1 拆件验收 | 同 G2 拆分→补全（G1–G6） | `docs/1018` | `docs/1136` |
 | U2 绑骨 | `glb_gate` PASS + `rigfit` 不 BLOCKED + `gate_rc` | `docs/001` | `docs/1126` |

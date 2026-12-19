@@ -36,7 +36,7 @@
 | face | 12 | 442 | 28 |
 | **合计** | **65** | **29,807** | **390** |
 
-P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘岛。
+P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘 UV 岛。
 
 ## 三、关键坑：Sxx 序号在面数并列时不唯一
 
@@ -117,7 +117,7 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 ## 七、还没做的（别当成已完成）
 
 1. **P6 只出了图，还没人工过完 65 壳**：9 组分色四视图已渲（`_rigcheck/reports/visual_proof/group_color_私服/fanai_groups_{front,back,right,q34}.png`，1024²）。图上已确认：body（粉）含头、脸皮、刘海、上衣、袖；hair（黄）只有马尾/侧发；face（白）只是眼/眉/嘴贴片；acc（青）含腰结。**但 65 壳逐件归属没有逐条签字**，§十三 的 7 个壳仍属“启发式”。
-2. **组级 pack 有代价**：pack 到 0–1 能把 UV 面积拉起来，但会把“点相连”的岛拆开——body 119→902、hair 64→306、legs 83→438 岛；见 §九。送 Tripo 的组可以用；hair 投影的“≤200 岛”闸门必须先重测或再分组。
+2. **组级 pack 有代价**：pack 到 0–1 能把 UV 面积拉起来，但会把“点相连”的 UV 岛拆开——body 119→902、hair 64→306、legs 83→438 UV 岛；见 §九。送 Tripo 的组可以用；hair 投影的“≤200 岛”闸门必须先重测或再分组。
 3. **face 组不是脸皮**：它只是 12 个眼/眉/嘴贴片（442 面、0.08% 图集）；脸皮与刘海仍在 body 里。这是 §十 结论的延续，不能把 face 组当“脸”送 Tripo。
 4. **hand 的 P5 16 面差是建模差**：切片不改它；要么接受，要么回生成端重出。
 
@@ -131,11 +131,11 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 **做法**：`uv/uv_pack_groups.py` 两组模式，都不 `unwrap`：
 
 - `--mode pack`：Blender `uv.pack_islands(rotate=True, margin=0.002)`；
-- `--mode scale`：整体等比缩放到 0–1，岛内布局不动（岛数/拓扑不变）。
+- `--mode scale`：整体等比缩放到 0–1，UV 岛内布局不动（UV 岛数/拓扑不变）。
 
 **pack 结果（面积是 UV 三角形面积和，不是唯一覆盖）**：
 
-| 组 | 面积前 | 面积后 | 增益 | 岛数前 | 岛数后 |
+| 组 | 面积前 | 面积后 | 增益 | UV 岛数前 | UV 岛数后 |
 |---|---:|---:|---:|---:|---:|
 | body | 0.3182 | 0.6008 | ×1.89 | 119 | **902** |
 | legs | 0.1604 | 0.5475 | ×3.41 | 83 | **438** |
@@ -149,22 +149,22 @@ P2 也过：每组 UV 岛数与清单逐组一致，合计 390；没有跨组粘
 
 **关键发现：组级 pack 不是“岛数不变”。** 原因不是“岛只在顶点处相接”，而是 **Tripo 导出的 OBJ 有 20–36% 同坐标重复顶点**：每条 UV 缝的两侧各是一套独立顶点，Blender 的边连通图块就把同一张 UV 图当成两块，各给 margin。body 的真实图块是 119，未焊时 Blender 数是 902；`uv_peek` raw 的 661 又把点接触图块并在一起，比 Blender 少 241。完整归因、边计数、焊后 9 组实测见 `docs/1123`。于是：
 
-- body 119→902、legs 83→438、hair 64→306，三组超过 `docs/1112` 的 **≤200 岛**闸门；
+- body 119→902、legs 83→438、hair 64→306，三组超过 `docs/1112` 的 **≤200 UV 岛**闸门；
 - hand/acc/shoe/skirt/belt/face 仍在 200 内。
-- 三个超大组恰好是 Tripo 生成组（body/legs）或投影组（hair）：Tripo 会自己重排 UV，岛数不影响；**hair 投影的 ≤200 假设被这轮实测打穿**。
+- 三个超大组恰好是 Tripo 生成组（body/legs）或投影组（hair）：Tripo 会自己重排 UV，UV 岛数不影响；**hair 投影的 ≤200 假设被这轮实测打穿**。
 
-**scale 模式结果**：body/legs/hair/acc/face/shoe/belt 的 UV bbox 本来就已经铺满整张图，整体缩放几乎不涨（×0.99–1.02）；只有 hand（×4.62）和 skirt（×3.93）有收益。也就是说“整体缩放保岛数”救不了稀疏图集，要面积就必须 pack。
+**scale 模式结果**：body/legs/hair/acc/face/shoe/belt 的 UV bbox 本来就已经铺满整张图，整体缩放几乎不涨（×0.99–1.02）；只有 hand（×4.62）和 skirt（×3.93）有收益。也就是说“整体缩放保 UV 岛数”救不了稀疏图集，要面积就必须 pack。
 
 **产物**：
 - pack：`_rigcheck/.work/trials/t3_shells/fanai_私服_packed/`（9 OBJ + `pack_manifest.json`）
 - scale：`_rigcheck/.work/trials/t3_shells/fanai_私服_scaled/`
-- UV 前后对照：`_rigcheck/reports/visual_proof/group_color_私服/uv_face_{before,after}.png`（face 组从 0.11% 铺到 43.6%，图上从几个小点变成满图大岛）。
+- UV 前后对照：`_rigcheck/reports/visual_proof/group_color_私服/uv_face_{before,after}.png`（face 组从 0.11% 铺到 43.6%，图上从几个小点变成满图大 UV 岛）。
 - 两组面数合计都仍是 29,807；`part_peek` 复读 body/hair/hand 壳数 1/20/2 不变。
 
 **取舍建议**：
-- 送 Tripo 的 body/legs/skirt/belt/shoe/acc/face：用 pack 版（面积够，岛数由 Tripo 重排）。
-- hand 平涂：用 pack 版（46.4%、180 岛，平涂足够）。
-- hair 投影：先别按“≤200 岛”直接判死。306 岛里 Top 10 覆盖 70%、Top 50 覆盖 96%（`uv_island_stats`），2K 下平均岛约 114×114 px；要么直接试投影，要么把 hair 再拆成“马尾/侧发”两个子组分别 pack。
+- 送 Tripo 的 body/legs/skirt/belt/shoe/acc/face：用 pack 版（面积够，UV 岛数由 Tripo 重排）。
+- hand 平涂：用 pack 版（46.4%、180 UV 岛，平涂足够）。
+- hair 投影：先别按“≤200 岛”直接判死。306 UV 岛里 Top 10 覆盖 70%、Top 50 覆盖 96%（`uv_island_stats`），2K 下平均 UV 岛约 114×114 px；要么直接试投影，要么把 hair 再拆成“马尾/侧发”两个子组分别 pack。
 
-**焊后更正（`docs/1123`）**：对 9 组先做 0.1mm 焊点再 pack，body 902→119、hair 306→64、hand 180→4，全部 ≤200 岛；body 面积 0.6008→0.6646、hair 0.5490→0.6352。后续送件改用 `fanai_私服_weld_packed/`，不再用未焊的 `fanai_私服_packed/`。
+**焊后更正（`docs/1123`）**：对 9 组先做 0.1mm 焊点再 pack，body 902→119、hair 306→64、hand 180→4，全部 ≤200 UV 岛；body 面积 0.6008→0.6646、hair 0.5490→0.6352。后续送件改用 `fanai_私服_weld_packed/`，不再用未焊的 `fanai_私服_packed/`。
 
