@@ -10,7 +10,7 @@
 ## 全量清单
 
 > 本表是 **`auto:docs-index` 生成块**（2026-12-02 翻方向，ADR-006 选 A）：每篇 docs 的头部元数据（旧四行 `一句话/服役/来源/状态`，或结构化 `主张/类型/前提/证据/边界/服役/状态`）才是人工位，改哪篇只改哪篇；手写这张表会被 `doctor` 拦下。
-> 头部写法与服役三态见 `_rigcheck/docs_meta.py`，判据与代价见 `docs/decisions/ADR-006`。
+> 头部写法与服役三态见 `_rigcheck/infrastructure/docs/docs_meta.py`，判据与代价见 `docs/decisions/ADR-006`。
 
 <!-- auto:docs-index -->
 | 文档 | 主张 | 服役 | 证据 | 状态 |
@@ -43,7 +43,7 @@
 | [`2026-12-19-evidence_model_uv_split.md`](../2026-12-19-evidence_model_uv_split.md) | 白模体检、拆件、壳与 UV 岛、贴图与 hair 证据合卷 | 证据 | 见文末「原件清单」；每行保留原文档头的一句话/摘要，正文只留主题主线结论。 | 2026-12-19 由 20 篇证据合卷；原件已归档 |
 | [`2026-12-19-evidence_tooling_governance.md`](../2026-12-19-evidence_tooling_governance.md) | 工具链、判据选择、测试口径、文档治理与仓库工程审计证据合卷（含 019–024、920 转证据） | 证据 | 见文末「原件清单」；每行保留原文档头的一句话/摘要，正文只留主题主线结论。 | 2026-12-19 由 31 篇证据合卷；原件已归档 |
 | [`2026-12-19-evidence_viewer_runtime.md`](../2026-12-19-evidence_viewer_runtime.md) | 查看器接口、渲染与截图、无头路由、运行时暗失败与跨平台契约证据合卷 | 证据 | 见文末「原件清单」；每行保留原文档头的一句话/摘要，正文只留主题主线结论。 | 2026-12-19 由 18 篇证据合卷；原件已归档 |
-| [`2026-12-19-texgen-hub.md`](../2026-12-19-texgen-hub.md) | 给「贴图生成」立一个统筹文件夹 `_rigcheck/texgen/`：读模型 → 选路线 A–E → 列门禁/产出/验收；新增外部 AI 上色路线 E（先分析确认再上色，默认 7.5 成、2K）。 | 现役 | `_rigcheck/texgen/texgen_plan.py`、`texgen_brief.py`、`texgen_check.py`、`texgen_routes.py` 与 `tests/test_texgen.py`。 | 生效（texgen=1）。 |
+| [`2026-12-19-texgen-hub.md`](../2026-12-19-texgen-hub.md) | 给「贴图生成」立一个统筹文件夹 `_rigcheck/texgen/`：读模型 → 选路线 A–E → 列门禁/产出/验收；新增外部 AI 上色路线 E（先分析确认再上色，默认 7.5 成、2K）；并按 2026-12-19 联网调研吸收了本地生成端路线与多项工作流约束。 | 证据 | `_rigcheck/texgen/texgen_plan.py`、`texgen_brief.py`、`texgen_check.py`、`texgen_routes.py` 与 `tests/test_texgen.py`。 | 生效（texgen=1）。 |
 | [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](../2026-12-19-tutorial_huanmao_openagi_toolchain.md) | 外部产线教程的 5 篇合卷入口——把「AI 爬虫 / 节点工作站 / 全流程生成 / 表情与动画 / 纹理坐标与性能 / 多角度投射与 UE 拆件绑定」收成可检索的五段，判据不从这里取，只从 `tutorial-map` 指回本仓证据。 | 现役 | 原件 5 篇均已移入 `docs/_archive/`（保持编号/文件名不变），逐句原话与 BV 表按原入口 010–014 回查。 | 2026-12-19 由 010–014 五篇合卷；原件已归档 |
 | [`2026-12-19-uv-auto-plan.md`](../2026-12-19-uv-auto-plan.md) | 雪菜两版零 UV 白模复现三份历史发片，自动首选两份，整模均未过闸。G1 后 UV 研究，独立发壳，米制 Y 向上、+X 正面。 | 证据 | `_rigcheck/uv/uv_auto_plan.py` 与 `_rigcheck/reports/uv/ys_auto_plan_01/`。 | 实验，未替换基准版。 |
 | **合计** | 31 篇 | 现役 22 · 证据 9 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
