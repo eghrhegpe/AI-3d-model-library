@@ -210,3 +210,11 @@
 - **v4 真实模型**：输入 FAIL 3 缺陷（zero_area 6、flip 13、self_overlap 1542.15px@2K）→ `minimal_repair` 仍剩 self_overlap 1115.44px 被拒 → `minimal_repair+relax` 接受：WARN、0 FAIL、self_overlap 0.1558px、charts 573→589（+2.79%）、VT 位移>0.01px 361 个（max 12px）、受影响面 490（1.723%）、geometry unchanged；4K basecolor 受影响面重采样 MAE 1.5159/255、p99 23.0153、受影响 3D 面积 1.701%。与 P0 `v4_relax_pass2`（0.042px、max 17.81px）为不同松弛结果，均 WARN/0 FAIL。证据：`uv_tuning/p1_auto_route_report.md`、`auto_route_v4_plan.json`、`auto_route_v4_ledger.json/md`、`v4_auto_route.obj`。
 - **Alpha / mipmap / 引擎边界**：资产库 1,607 图 / 484 非不透明 RGBA，但生产贴图语义级 alpha 0 张；31 GLB/GLTF 非 OPAQUE 材质 0 个 → 真实透明 Alpha 不可测，不伪造。v4 2K `mip_bleed_stats` 焊接 573 charts：原 UV r=8/16 79,963/585,697 对，自动候选 79,935/585,066 对，基本持平；r=1/2 由 0 新增 180/226 对微小邻域接触（chart 邻接代理，非像素颜色采样）。VM 无 GPU/引擎，真实 draw call/显存/帧时间仍未测（`alpha_mip_experiment.json`）。
 - **测试/状态**：`tests/test_texgen.py` 新增 6 项 → 26/26；`testrun` 20 文件 PASS=20；`uv_terms --check` 86/16/0。P1 剩余：真实 alpha/引擎实验仍受样本与硬件限制；P2（质量驱动 Atlas 预算/区域重参数化/语义分组/目录归位）未开始。
+
+## 十五、P2 试验：质量驱动 Atlas 预算与区域重参数化（2026-12-20）
+
+- **计划器最小契约**：`texgen_atlas.plan_atlas_groups` 新增可选 `quality_weights` / `min_res_by_name`（部件内联 `quality_weight` / `min_res` 同样生效）；`weight=priority×area3×quality_weight`，`min_res_by_name` 为 DP 硬约束（不可行/非法抛 `ValueError`），默认配置分配不变；`tests/test_texgen_atlas.py` 7/7；未新增独立 CLI、未改默认生产路线。
+- **v4 真实模型同预算枚举**（`v4_auto_route.obj`，4K basecolor→单图集 2K，5 槽）：4K 预算默认计划（part00/part01/part02=2048，small=1024；14,680,064 texels）MAE 0.2747/RMSE 1.9309/p95 0.9481/p99 3.1576，在 10 种同预算分配中已最优；2K 预算默认计划 MAE 0.9288/RMSE 4.1019 非最优，最优为 small_lower 1024、part02_body 512（0.9107/4.0591，−1.95%/−1.04%），`quality_weights={"small_lower":3.2}` 可由计划器自动得到（同 5 槽同 3,670,016 texels），作为接受候选记录。
+- **瓶颈与区域重参数化**：4K 默认计划 basecolor 误差 85.8% 来自 `part00_body`（60.9% 像素，MAE 0.3869）；按 UV chart 连通分量把 body（part00+part02）重分 2 个 2048 组（同 5 槽/14,680,064 texels、无新增内部缝）MAE 0.2184（−20.50%）、p95 0.6578、p99 2.4069、max 252.5 不变，但 RMSE 2.0672（+7.06%）退化 → 按无退化硬约束暂停，需逐像素大误差归因；split part00+merge small 的 RMSE +20.35% 被拒；split part00+part01 降 1024 的 6 槽候选 RMSE +12% 且 +1 槽/15.73M texels，被支配。
+- **未测/未完成**：仅测 basecolor；normal/roughness/metallic/alpha、真实引擎、大误差归因、非 2 的幂布局、跨模型泛化未测（未测≠通过）。P2 语义分组生产接入、目录归位（`uv/`、`texgen/` 仍未声明层）未开始。证据：`uv_tuning/p2_atlas_budget_report.md`、`p2_atlas_budget_ledger.json/md` 及 4 份实验 JSON。
+
