@@ -180,3 +180,9 @@
 - **等预算 PBR A/B**：`uv_swap_core.bake_tangent_normal_by_faces`（切线基底世界空间变换，测试含 90° 旋转）+ `run_pbr_ab.py` 四通道矩阵（695s）。公平对照 F（单4K→2K）vs G（多4K→2K）：F 全胜——basecolor MAE 0.038 vs 0.279、normal 平均角 0.405° vs 0.459°（p95 1.26 vs 2.103）、roughness 0.019 vs 0.149、metallic 0.015 vs 0.155。多图集 4K 单通道 mip 74.67 MiB vs 单 4K 85.33 MiB（−12.5%），4 通道约 298.67 vs 341.33 MiB，draw call 1→5。结论：当前 Atlas Group 省资源但不赢画质。v4 源图无 alpha，透明边缘未实测；法线存在少量 90–126° 离群像素待定位。
 - **骨骼语义探针 & 源码审计**：月鸢 PMX 534 骨→face_head 6270 / arm_hand 3868 / hair 4787 / skirt 2955 / torso 1996 / leg_foot 1620 / other 953，clothes 横跨 7 类；仅探针未接入生产（v4 OBJ 无骨骼）。uv+texgen 63 文件 19,460 行，重复重点 `load_obj`×4、`measure`×3、`read_obj`×2、`boundary_loops`×2；单源锁定覆盖率/重叠检测/Atlas 预算/法线重烘。
 - **测试与状态**：`testrun.py` 12 文件 PASS，`test_uv_swap.py` 11/11；工具仓与文档仓改动待本地提交（未 push）。未解决：Atlas 预算目标函数未升级为可见质量收益、透明 alpha 未测、法线离群像素、骨骼先验未接入、PMX 阈值舍入敏感、R3 不可用。
+
+### 生产默认与实验功能标注（阶段基线）
+
+- **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 微岛吸收（`uv_legalize.py` → `uv_micro_absorb.py`）。
+- **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen_atlas_pipeline.py`、`texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
+- **画质默认结论**：单 4K → 回烘 2K（F）在 basecolor/normal/roughness/metallic 全通道优于多图集 4K → 回烘 2K（G）；Atlas Group 当前只作为可选部署/显存实验路线，不在 `texgen_plan` 中默认启用。
