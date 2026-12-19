@@ -203,3 +203,10 @@
 - **采样收敛**：`uv_swap_core._rasterize_uv_tri` / `_bilinear_uv` / `_barycentric_sample` 单源，`bake_by_faces`、`bake_tangent_normal_by_faces` 与 `seam_step` 共用；合成场景 9 组输出哈希收敛前后逐字节一致。
 - **差分与测试**：`uv_seam_metrics` 四数组与 measure 读数零漂移；`uv_regen` 读数零漂移；新增 `tests/test_uv_parser_convergence.py` 6 项；`testrun` 20 文件 PASS=20，`uv_terms --check` 86/16/0。源码规模 19,460 → 19,416 行（−44）。
 - **残留**：`load_obj ×4` / `read_obj ×2` 现为薄包装（非重复算法）；`measure ×3` 属不同测量面不强行合并；`uv_from_2kpbr` 未跑 Blender 端到端；`uv_tex_check.sample` 图像行原点约定未统一；`uv_swap_blend` 的 Blender 多边形匹配需单独验证。
+
+## 十四、P1 续：`texgen_plan` 自动路线最小闭环与 Alpha/mipmap 边界（2026-12-20）
+
+- **自动路线闭环**：`texgen_plan.py` 新增 `decide_auto_route()`，经 `--auto-route/--auto-out` 接入（无独立 CLI）。OBJ 输入无 FAIL→`retain`（不写文件）；有 FAIL→`minimal_repair`，仅剩 `self_overlap` 硬缺陷时再尝试 `minimal_repair+relax`。候选须满足硬约束（0 FAIL）+ 零面积/翻面/越界不退化 + 岛数涨幅≤10%；拒绝回滚（不覆盖已有输出/原输入），接受后临时文件原子写出，后续命令指向候选。输出 `texgen_auto_route/1` 含 quality_before/after、delta、change_cost（VT 位移/受影响面/VT 增量/岛数）、attempts、budget、unmeasured。
+- **v4 真实模型**：输入 FAIL 3 缺陷（zero_area 6、flip 13、self_overlap 1542.15px@2K）→ `minimal_repair` 仍剩 self_overlap 1115.44px 被拒 → `minimal_repair+relax` 接受：WARN、0 FAIL、self_overlap 0.1558px、charts 573→589（+2.79%）、VT 位移>0.01px 361 个（max 12px）、受影响面 490（1.723%）、geometry unchanged；4K basecolor 受影响面重采样 MAE 1.5159/255、p99 23.0153、受影响 3D 面积 1.701%。与 P0 `v4_relax_pass2`（0.042px、max 17.81px）为不同松弛结果，均 WARN/0 FAIL。证据：`uv_tuning/p1_auto_route_report.md`、`auto_route_v4_plan.json`、`auto_route_v4_ledger.json/md`、`v4_auto_route.obj`。
+- **Alpha / mipmap / 引擎边界**：资产库 1,607 图 / 484 非不透明 RGBA，但生产贴图语义级 alpha 0 张；31 GLB/GLTF 非 OPAQUE 材质 0 个 → 真实透明 Alpha 不可测，不伪造。v4 2K `mip_bleed_stats` 焊接 573 charts：原 UV r=8/16 79,963/585,697 对，自动候选 79,935/585,066 对，基本持平；r=1/2 由 0 新增 180/226 对微小邻域接触（chart 邻接代理，非像素颜色采样）。VM 无 GPU/引擎，真实 draw call/显存/帧时间仍未测（`alpha_mip_experiment.json`）。
+- **测试/状态**：`tests/test_texgen.py` 新增 6 项 → 26/26；`testrun` 20 文件 PASS=20；`uv_terms --check` 86/16/0。P1 剩余：真实 alpha/引擎实验仍受样本与硬件限制；P2（质量驱动 Atlas 预算/区域重参数化/语义分组/目录归位）未开始。
