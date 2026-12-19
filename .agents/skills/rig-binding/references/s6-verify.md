@@ -3,7 +3,7 @@
 ## 两段验收
 
 1. **机器**：`status` 的 verdict 不是 `PASS` 就不算过；`PASS` 也分三种（见下）。
-2. **人眼**：`shots` 出图，按 [docs/791](../../../../docs/2026-12-05-bind_diagnostics_and_walk_cycle.md) 六项逐条看。
+2. **人眼**：`shots` 出图，按 [docs/791](../../../../docs/_archive/2026-12-05-bind_diagnostics_and_walk_cycle.md) 六项逐条看。
 
 ## verdict 对照
 

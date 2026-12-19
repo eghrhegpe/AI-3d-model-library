@@ -115,19 +115,19 @@ python3 -c "import sys; sys.path.insert(0,'_rigcheck'); import blender_path; pri
 
 - **四边面蝶形/折叠** — 134 件源件全部带蝶形（中位 37.5 个、92% 是宽 <3mm 的针），能定位到面号、能自动删 29 面 → [844](docs/_archive/844-quad_bowtie_state_2026-12-13.md)
 - **拓扑安全守卫** — 检出精度推不出删除安全：全库 3395 个待删面里 98.6% 可删、1.4% 会劈开壳必须拒，未判定面单列不吞，三态覆盖 100% → [845](docs/_archive/845-action_safety_gate_2026-12-13.md)
-- **rest 面-面自交** — 一件试点即出 7,367 对严格穿透（≥10mm 506 对），故只出读数、不定阈值 → [719](docs/719-selfintersection_rest_census_2026-12-02.md)
+- **rest 面-面自交** — 一件试点即出 7,367 对严格穿透（≥10mm 506 对），故只出读数、不定阈值 → [719](docs/_archive/719-selfintersection_rest_census_2026-12-02.md)
 - **碎片泡沫 vs 连续壳** — 混元直出「读数好看」是因为面被切成 1,437–4,190 个壳，不是几何更干净；两个指标测的不是一回事 → [1191](docs/_archive/1191-fragmentation_vs_continuous_shell_2026-12-08.md)
 
 **测量与参照**
 
-- **没骨架时抓网格立骨 + PMX 参照骨架** — `rig_stub` 五个坑（飞点/轴序/开壳热权/裙摆/转轴）；PMX 只可当躯干+腿模板、同角色同姿月鸢 0.72%H 最稳 → [1200–1202 合卷](docs/_archive/2026-12-10-reference_skeleton_and_pmx.md)、[1085](docs/1085-pmx_baseline_band_2026-12-08.md)
-- **腿比例对账** — 七款 MMD 成品同尺对照，koharu 腿根错位是大腿段短 50mm，不是整条腿短 → [019](docs/019-leg_proportions_mmd_2026-12-12.md)
-- **读数干扰项** — 16 条骗到过我们的坑（读错对象 / 读到旧状态），逐条对齐自动防护 → [843](docs/843-measurement_confounders_2026-12-09.md)
+- **没骨架时抓网格立骨 + PMX 参照骨架** — `rig_stub` 五个坑（飞点/轴序/开壳热权/裙摆/转轴）；PMX 只可当躯干+腿模板、同角色同姿月鸢 0.72%H 最稳 → [1200–1202 合卷](docs/_archive/2026-12-10-reference_skeleton_and_pmx.md)、[1085](docs/_archive/1085-pmx_baseline_band_2026-12-08.md)
+- **腿比例对账** — 七款 MMD 成品同尺对照，koharu 腿根错位是大腿段短 50mm，不是整条腿短 → [019](docs/_archive/019-leg_proportions_mmd_2026-12-12.md)
+- **读数干扰项** — 16 条骗到过我们的坑（读错对象 / 读到旧状态），逐条对齐自动防护 → [843](docs/_archive/843-measurement_confounders_2026-12-09.md)
 
 **绑定与形变**
 
-- **绑定六阶段与判据选择** — 60+ 命令收成一张表，同一问题几把尺子时先查表 → [792](docs/792-bind_pipeline_sop_2026-12-06.md)、[1031](docs/1031-判据选择表_2026-12-06.md)
-- **形变口径的盲区** — 现闸门只有「边长」一条腿；判「通过」的姿态里 4/26 有 >90° 硬折、16/26 面积塌到 <50% → [718](docs/718-deform_metric_blindspot_bend_collision_2026-12-02.md)
+- **绑定六阶段与判据选择** — 60+ 命令收成一张表，同一问题几把尺子时先查表 → [792](docs/_archive/792-bind_pipeline_sop_2026-12-06.md)、[1031](docs/1031-判据选择表_2026-12-06.md)
+- **形变口径的盲区** — 现闸门只有「边长」一条腿；判「通过」的姿态里 4/26 有 >90° 硬折、16/26 面积塌到 <50% → [718](docs/_archive/718-deform_metric_blindspot_bend_collision_2026-12-02.md)
 - **形变契约闸** — 用「预测位移 vs 实测位移」一个量替掉逐层巡检（网格/骨骼/组名/摆骨/权重和） → [1173](docs/_archive/1173-bind_contract_gate_2026-12-08.md)
 - **裙骨绑定** — 级联探针 → route 诊断 → 按信号选路线，正文只留操作口径 → [2026-12-12-裙骨绑定SOP](docs/2026-12-12-裙骨绑定SOP.md)
 

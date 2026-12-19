@@ -23,7 +23,7 @@ G1 出口体检过的白模（本地 g1gate 过闸 + 同件归档 + 局部重试
 UV Retry 窗口已关、积分已烧。
 
 **为什么 B 里有一支直接贴图**：2026-12-02 实测的形态是「**一个模型内部装多个 part**」——
-这种整体点 Smart UV 时入口不可用/易灰（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)）。
+这种整体点 Smart UV 时入口不可用/易灰（[docs/730](../../../../docs/_archive/2026-12-07-hair_uv_and_springbone.md)）。
 这类件走贴图模块：莲 103 件实测，贴图件 **103/103 件带 UV**、6,569 个 UV 岛、103 张图（[docs/700](../../../../docs/_archive/700-lian_triangle_pipeline_review_2026-11-28.md)）——
 UV 由贴图模块逐件生成，接缝质量按单件计。
 
@@ -71,7 +71,7 @@ UV 由贴图模块逐件生成，接缝质量按单件计。
 | 下载归档命名闸门 | [export-naming](export-naming.md) |
 | 局部重试窗口与四次实验 | 证据下沉 [docs/729](../../../../docs/_archive/729-local_retry_evidence_2026-12-02.md)；操作决定在 [g1-white-model-check](g1-white-model-check.md) |
 | 分辨率决策 / Remove Lighting / 成本 / 官方来源 | [g2-texture-first](g2-texture-first.md) |
-| 拆分件与 UV 的关系 | [docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md) + [g2-cloud-split](g2-cloud-split.md) |
+| 拆分件与 UV 的关系 | [docs/730](../../../../docs/_archive/2026-12-07-hair_uv_and_springbone.md) + [g2-cloud-split](g2-cloud-split.md) |
 
 ## 编号说明
 

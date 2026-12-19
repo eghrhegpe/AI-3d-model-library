@@ -8,14 +8,14 @@
 > ④ **实测「眼睛才是硬瓶颈」**：4K 图集里虹膜只有 **55×36 px**（脸却够看）→ 要够画瞳孔/高光/睫毛线
 > 需 **面积 ×9–25** ⇒ 该拆的是**「发 vs 脸」**（脸占该件面积 0.85%→19.6%，**×23**），
 > 且发/脸**分组出图**顺带**切断「头发染色到脸/脖子」的串色通道**。
-> 详见 [docs/2026-12-09-uv_skeleton_script_and_weight_zone.md](../../../../docs/2026-12-09-uv_skeleton_script_and_weight_zone.md)、
+> 详见 [docs/2026-12-09-uv_skeleton_script_and_weight_zone.md](../../../../docs/_archive/2026-12-09-uv_skeleton_script_and_weight_zone.md)、
 > [docs/732](../../../../docs/_archive/732-head_part_texture_pilot_2026-12-02.md) §七/§八/§九。
 
 > 词汇：本卡「壳」= 0.1mm 焊后 3D 连通块（`weld_shells`），与 UV 岛是两个量纲，别互译；「抽卡」= 重出同一件结果随机、不可复现。
 
 ## 这张卡解决什么
 
-AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目已实测出三条叠加原因（证据见 [docs/727](../../../../docs/2026-12-07-hair_uv_and_springbone.md) 与 [docs/721](../../../../docs/721-face_crosstalk_shell_fragmentation_2026-12-02.md)）：
+AI 生成端的贴图，**脸常常糊、脸常常左右不一致**。本项目已实测出三条叠加原因（证据见 [docs/727](../../../../docs/_archive/2026-12-07-hair_uv_and_springbone.md) 与 [docs/721](../../../../docs/_archive/721-face_crosstalk_shell_fragmentation_2026-12-02.md)）：
 
 1. **碎壳脸**：脸在几何上是几十个三角碎壳（茉子休闲服 v3 = 19 个上部碎壳 / 61+ 个 UV 岛）；
 2. **面积等比布局**：Tripo Smart UV 按 3D 面积等比分配像素——全件 42 壳的 texel density 相对中位**全部 0.98–1.00**，没有按重要度加权；
@@ -97,12 +97,12 @@ python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] -
    - **本地脚本切**（无专用头身分离软件时的替代）：Blender `bisect` + 按连通域/高度取头侧 → 导出 head 件；
    - **切完必须补切口**，否则头件是开壳（[g2-cloud-split](g2-cloud-split.md) §Fill Parts）。
 2. **头件单独送 Smart UV**：**必须把头件当独立文件单独上传**——网页版 Smart UV 面向单网格，
-   拆成多部件后 UV 入口不可用（[docs/730](../../../../docs/2026-12-07-hair_uv_and_springbone.md)）；
+   拆成多部件后 UV 入口不可用（[docs/730](../../../../docs/_archive/2026-12-07-hair_uv_and_springbone.md)）；
    Save 后导出 UV-only 件（未 Save 导出会拿到旧 UV，见 [g2-smart-uv](g2-smart-uv.md) §陷阱）。
 3. **读数**：`uv_peek.py`（UV 岛数/退化）+ `uv_area_budget.py`（头件的 density、碎壳、渲染图）。
 4. **判**：串白/串色减少了吗？像素预算涨了几倍？碎壳还剩几片？→ 写 docs 结论（正反都写）。
 5. **合回整模**：头件贴图与身体贴图如何共存（多材质 / UDIM / 分 tile）——**这一步是独立课题**，
-   先量 draw call 与显存代价（[docs/1003](../../../../docs/1003-part_split_bind_guide_2026-12-02.md) 的账），别默认合并。
+   先量 draw call 与显存代价（[docs/1003](../../../../docs/_archive/1003-part_split_bind_guide_2026-12-02.md) 的账），别默认合并。
 
 ## 边界与坑
 
@@ -111,7 +111,7 @@ python _rigcheck\run.py raw head_split_scan -- <白模.obj> [<白模.obj> ...] -
   所以"不可分"里混着"其实可分但需要按语义挑壳"的件；
 - **头带是高度启发式**（0.85H），不判"这是不是头"；面朝判据用 `run.py objface`，本卡不看朝向；
 - **换 UV 会丢贴图**：头件重展 UV 后已有贴图作废，顺序仍是 UV → 贴图；
-- **多材质代价**：头件单独贴图 = 多一套材质/多 draw call，交付前要量（[docs/1003](../../../../docs/1003-part_split_bind_guide_2026-12-02.md)）；
+- **多材质代价**：头件单独贴图 = 多一套材质/多 draw call，交付前要量（[docs/1003](../../../../docs/_archive/1003-part_split_bind_guide_2026-12-02.md)）；
 - **分件提示词不是写给 Tripo 文本框的**：主流项目（PartCrafter/MultiCube/PartSLIP）都不做「一句话分件」，
   商用工具也无部件级提示词接口；可迁移的是**部位级参考图 + 分段分次上传**（`docs/734`）。
 - **先研究件验证，再动交付版本**：这条路要在研究件上跑通。
