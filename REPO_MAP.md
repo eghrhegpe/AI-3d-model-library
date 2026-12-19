@@ -35,6 +35,12 @@
 
 逐落点实测（`git check-ignore`）：主仓 `新模型.blend`/`新模型.glb`/`docs/新模型.glb` 全部忽略；资源区 `<资产>/生成源/x.obj` 放行、`<资产>/绑定成品/x.blend` 忽略；成品区 `x.blend` 放行、`x.glb` 忽略。
 
+### 表外例外（2026-12-19 收口）
+
+- **主仓 `bind-studio/` 绑定工作室**：只跟踪 `README.md` 与 `SOURCES.json`（`studio_ledger.py` 生成，已进 `.gitignore` 白名单）；工作 `.blend` 是 WIP，不进任何仓。唯一 T-pose 种子参考件已迁至 `rigcheck-dist/_seed/congyu_tpose_p2_bind.blend`，避免落在主仓忽略区丢失；旧 `bind-studio/_seed/` 不再保留副本。
+- **成品区 `rigcheck-dist/fetch.py`、`pack_stage.py`**：发布通道脚本，故意留在 dist 仓根（README 直接 `python3 fetch.py` / `pack_stage.py`，`layout_scan.py` 也用 `pack_stage.py` 识别 dist 根）；不迁工具仓。
+- **账仓 `_rigcheck/reports` 的分析脚本**：`analysis/`、`uf_scan_*` 等随读数保留的复现脚本（22 个 `.py`）作为「读数出处」例外，不算通用工具代码；通用工具一律进 `_rigcheck`。
+
 ## 三、云端 AI 提交前自检（三问）
 
 1. **我手里的是什么？** 未绑生成源 → 资源区；绑定工程 → 成品区 blend；派生产物 glb → 不提交。
