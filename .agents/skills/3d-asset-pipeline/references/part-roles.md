@@ -17,6 +17,7 @@
 
 | 内容 | 位置 | 改动规矩 |
 |---|---|---|
+| role 名集合、role→类、stem→role | `_rigcheck/core/part_vocab.py` | 词表下沉到 core：闸门分类（core）与角色白名单（part/）都从它取 |
 | 机器 role 名集合（13 个） | `_rigcheck/part/part_roles.py::_ROLE_FAMILIES` | 改 role 集合先改这里 |
 | role → 骨族（zone 归属） | 同文件 `zone_for()` / `_BOTH_TAGS` | 与权重判据同源 |
 | 件名前缀提示 | 同文件 `_NAME_HINTS` | 名称只当提示，命中后仍走几何校验 |
@@ -25,6 +26,7 @@
 | 几何 zone 判据 | 同文件 `_ZONE_RULES` / `_ZONE_PRIORITY`，`zone_of()` / `zones_for()` | 文档 zone 表的 token 与代码逐字对齐 |
 | 硬边规则 | 同文件 `_SEAM_RULES`，`required_seams()` / `seam_tokens()` | 文档硬边表的 token 与代码逐字对齐 |
 | 件名 stem 规范 | 同文件 `_STEM_TO_ROLE`，`stem_of()` / `check_names()` / `suggest_names()` | 文档 stem 表逐行对齐；改 stem 表要同步改拆分侧 |
+| role → 形变桶 | `core/part_vocab.py::ROLE_CLASS`（闸门分类 `core/partclass.py` 与 `klass_for()` 共用） | 文档 class 表逐行对齐 |
 
 核对当前集合（机器读数）：
 
@@ -128,12 +130,35 @@ python -c "import sys,json;sys.path.insert(0,'_rigcheck');from part.part_roles i
 
 两套混用会让 `part_map.py check` 判 `MAP_ROLE_BAD`；映射表只填 role 名，不填 zone 前缀。
 
+### role → 形变桶（`_ROLE_CLASS`，机器可校对）
+
+闸门按类取阈值（G6/G6t 的 p99.9 上限、尖刺上限、`bind_audit` 拉伸阈值），类判错阈值就错。
+
+| role | 桶 |
+|---|---|
+| `skin_shell` / `skin_head` / `skin_arm` / `skin_leg` | `skin` |
+| `hair` | `hair` |
+| `cloth_upper` / `cloth_coat` / `cloth_skirt` / `accessory_waist` / `accessory_sleeve` / `shoe` | `cloth` |
+| `control` | `control` |
+| `unknown` | `cloth`（与旧名表兜底一致：按类取阈值要有定义） |
+
+`core/partclass.py::classify(name)` 先走这张表（件名 → stem → role → 桶），认不出的名字再落旧名表
+覆盖层（`face` / `brow` / `lash` / `iris` / `glint` / `WGT-*` 这类没有 role 的名字）；
+两套口径的差异用 `core.partclass.diff(names)` 查。
+
+切换到词表口径后有 **3 处旧名表的判定被修正**（其余件名两套口径完全一致）：
+`hair_01` 由 cloth 改 hair、`hip_01` 与 `neck_body_01` 由 cloth 改 skin——
+旧名表没有这些前缀，胯部与发被当布料取阈值。这三处差异被测试钉成「已知修正集」，
+再多一处差异即判红（漂移检测）。
+
 ### 件名 stem 规范表（`_STEM_TO_ROLE`，机器可校对）
 
 | stem | role | 说明 |
 |---|---|---|
 | `hair` | `hair` | 发 |
 | `hair_long` | `hair` | 长发、双马尾 |
+| `hair_tail` | `hair` | 发尾 |
+| `hair_bun` | `hair` | 发髻 |
 | `hair_cap` | `hair` | 头顶发帽 |
 | `head` | `skin_head` | 头面 |
 | `eye` | `skin_head` | 眼件（左右各一件） |
