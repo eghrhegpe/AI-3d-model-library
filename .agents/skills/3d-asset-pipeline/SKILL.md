@@ -48,6 +48,8 @@ agent_created: true
 | FBX/OBJ/GLB 格式选型、入库用哪种 | G1 白模·格式 | [g1-format-selection](references/g1-format-selection.md) |
 | 多版里推荐哪版、结论怎么表述 | G1 出口体检·选版 | [g1-variant-selection](references/g1-variant-selection.md) |
 | 基准版有跨件穿模、进 UV 前要不要先做 clearance、怎么切批（**对数不等于工作量，壳数才是**） | **G1 出口体检·跨件 clearance** | [g1-clearance](references/g1-clearance.md) |
+| **G2 开工拿不准走整模 UV 还是拆分**（填三行：交付目的 / 消费端 role / 件形态；拆不拆、拆成什么件由 role 词表反推） | **G2 路线决策** | [g2-split-decision](references/g2-split-decision.md) |
+| **件叫什么、角色怎么判、分件边界在哪**（role 名、zone 区间、件名规范、硬边规则的单一真源） | 横切（件角色） | [part-roles](references/part-roles.md) |
 | 白模基准版在手、**单网格**要展 UV（先落盘跑 `uv_peek`） | **G2 贴图·网页 UV** | [g2-smart-uv](references/g2-smart-uv.md) |
 | **已有 UV/候选图集 UV 翻面、重叠、UV 岛碎裂、需合法化/合并**（本地语义 UV 线：精确单射审计 → 合法化 → 保单射合并；不改几何不删面） | **G2 贴图·本地语义 UV 合法化** | [g2-smart-uv](references/g2-smart-uv.md)（§不走本卡入口第 4 条；工具 `_rigcheck/uv/uv_injectivity.py` / `uv_legalize.py` / `uv_chart_merge.py` / `uv_semantic_*.py`） |
 | 整模 UV 已过闸，或**单文件多 part 的拆件**（这类才跳过 UV；N 个独立单网格件按 G2 网页 UV 逐件走），要出首版贴图 / PBR | **G2 贴图·网页贴图** | [g2-texture-first](references/g2-texture-first.md) |
@@ -67,7 +69,7 @@ agent_created: true
 | 不知某词含义、工具用哪个、文档去哪找 | 横切 | [doc-map](references/doc-map.md) |
 
 > **阶段口径**（ADR-007，`docs/017` §一）：指代阶段一律写 **G-编号**——G0 参考图 / G1 白模 / G2 贴图 / G3 焊死·结构定稿 / G4 选版入库；绑定侧叫 **S4–S6**。本技能参考卡与工具名已统一为 G-前缀（`g0-intake`…`g4-delivery`、`g1gate` / `g1_pick`），不再使用旧 S-卡号。
-> **卡号编制**：阶段用 G0–G4；G2 下并列 `g2-smart-uv`（整模 UV）与 `g2-cloud-split`（拆件→补全），贴图 `g2-texture-first`，修补 `g2-texture-patch`；U 车道是 `U1 拆件/对位`、绑骨与权重 `U2`、动作 `U3/U4`；横切卡不带号（`export-naming`）。历史文档保留旧编号作档案。
+> **卡号编制**：阶段用 G0–G4；G2 下并列 `g2-split-decision`（路线决策，先于下面三张）、`g2-smart-uv`（整模 UV）与 `g2-cloud-split`（拆件→补全），贴图 `g2-texture-first`，修补 `g2-texture-patch`；U 车道是 `U1 拆件/对位`、绑骨与权重 `U2`、动作 `U3/U4`；横切卡不带号（`export-naming`、`part-roles` 件角色真源）。历史文档保留旧编号作档案。
 > **静态件**：百万面展示件、雕像、道具不进绑定流——`run.py deliver --bind-intent static` 跳过绑定、形变、动作三步，asset.json 写 `bind:"na"`（结构闸门照判）。`na` 表示「从未绑过」，不是「绑定通过」。
 > **交付现状图**：`run.py deliver --shots auto` 在固化前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）。新件默认开，老件默认关（30–50 秒量级）；失败只写 error.log，不拦交付。正面轴判反的件要显式加 `--shots-front-axis`；体检用 `deliver_shots_audit.py --root rigcheck-dist`。图回答「谁在前、哪一层」，毫米读数仍归 metrics。
 

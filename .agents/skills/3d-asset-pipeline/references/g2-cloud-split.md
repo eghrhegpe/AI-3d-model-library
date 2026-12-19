@@ -23,6 +23,9 @@
 
 ## 分支选择（从 G1 出口体检出来先二选一）
 
+> 选之前先过一遍 [g2-split-decision](g2-split-decision.md)：填三行（交付目的 / 消费端 role / 件形态）再对判定表，
+> 免得把「换装」当成分件级需求——整模替换的服装没有拆分收益。
+
 | 分支 | 技能卡 | 产物 | 典型用途 |
 |---|---|---|---|
 | A · 整模 UV→贴图 | [g2-smart-uv](g2-smart-uv.md) → [g2-texture-first](g2-texture-first.md)（G2 网页 UV→G2 网页贴图） | 整模 UV + 首版贴图/PBR | 单网格、要整模图集 |
@@ -153,9 +156,9 @@ join 成一个 → Edit 模式 select_all → mesh.separate(type='LOOSE') → �
 - `bindgate G7` 找不到 `hair` 类件 → 直接 `SKIP`（「无 hair 类件，判据无处落」），等于不做穿模判；
 - `response` 的 `CLASS_HINT` 也全哑。
 
-规矩：分离后立刻按几何 zone 打名（`hair_long_*`（z 0.50–0.99、薄壳）、`cloth_top_*`（0.60–0.85）、`skirt`（0.45–0.60）、
-`arm_L/R`（|y|>0.30、0.65<z<0.80）、`foot_L/R`（z<0.15）、`head_*`），再做 `bindchain`/`bindgate`。
-`eye_L/eye_R` 另按眼区圈定后固定命名（`0.82<z<0.91`、`0.008<|y|<0.070`、`x>0.04`），这是 G4「眼件左右齐」的入口。
+规矩：分离后立刻按几何 zone 打名——zone 区间、件名规范与 role 名统一看 [part-roles](part-roles.md)，
+那里是单一真源；建议名由 `part_roles.suggest_names()` 出、人工审定，过 `part_roles.check_names()`
+（stem 在规范表内、侧别大写）再做 `bindchain`/`bindgate`。
 
 ## 对用户怎么说（口径句）
 
