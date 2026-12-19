@@ -12,7 +12,7 @@
 1. **[`../ACTIVE.md`](../ACTIVE.md)** — **活性层唯一入口**：现在在哪（1 条在途指针）+ 阶段判据表 + 12 篇必读
 2. **`.agents/skills/3d-asset-pipeline/SKILL.md`** — 项目级 skill，唯一操作事实源：判阶段、给命令、按一层 references 直达证据（住隐藏目录，直接 Read）
 3. `../AGENTS.md` — 只剩 10 条红线与路由（196 行旧版已归档 `docs/1019`）
-4. 本文 = **证据层门厅**（进步顺序、按用途读与收录规则）；**全量表**在 [`_archive/INDEX.md`](_archive/INDEX.md)，按需查；**两代试错记录共 101 篇**已迁 [`_archive/gen-1/README.md`](_archive/gen-1/README.md)（32 篇）与 [`_archive/gen-2/README.md`](_archive/gen-2/README.md)（69 篇），编号→文件回查表在那，`docs/<编号>` 原路径已失效
+4. 本文 = **证据层门厅**（进步顺序、按用途读与收录规则）；**根层全量表**在 [`_archive/INDEX.md`](_archive/INDEX.md)，按需查；合并后的 **5 卷证据合卷 + 教程合卷**各自带原件清单，**归档原件**按编号进 `docs/_archive/`；**两代试错记录共 101 篇**已迁 [`_archive/gen-1/README.md`](_archive/gen-1/README.md)（32 篇）与 [`_archive/gen-2/README.md`](_archive/gen-2/README.md)（69 篇），编号→文件回查表在那，`docs/<编号>` 原路径已失效
 5. [`900-pipeline_overview_2026-11-29.md`](900-pipeline_overview_2026-11-29.md) — **全树总览（30 秒版）**：S0–S6 状态机 + 同构件快车道、什么定死了/什么故意留口、12 资产现状表
 6. 按下面「按用途读」跳，不要顺着目录瞎翻
 
@@ -90,7 +90,7 @@
 
 **产线替代方案 / 教程调研**
 - 体素 Q 版、存量减面、布线选型 → `108`、`109`、`009`；Tripo 返工账与 UV 岛选块 → `403`
-- 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ `010`–`014`（B 站字幕整理，逐句原话 + ASR 勘误）
+- 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](2026-12-19-tutorial_huanmao_openagi_toolchain.md)（5 篇合卷；逐句原话与 ASR 勘误按 `010`–`014` 原件回查）
 - 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`；VRChat 小克那篇能抄多少 → `015`
 - 插件能不能钉版本 → `144`；概念台账 → `145`；库存动画 → `_animlib/catalog.md`（用法 `131`，`clips/` 与 `src/` 不可再生）
 
