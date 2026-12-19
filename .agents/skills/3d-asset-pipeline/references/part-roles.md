@@ -86,7 +86,8 @@ python -c "import sys;sys.path.insert(0,'_rigcheck');from part.part_roles import
 
 - role 集合、骨族归属、名称提示以代码为准，本卡与 `part_roles.py` 冲突时以代码为准，随后回改本卡；
 - 其它卡（`g2-split-decision.md`、`g2-cloud-split.md`、绑骨侧 `u2-weights.md`）只引用本卡，不重复抄表；
-- 改 role 集合后跑 `_rigcheck` 的 part 相关测试，确认 `part_map.ALLOWED_ROLES` 与真源仍相等。
+- 本卡与代码的一致性由 `_rigcheck/tests/test_part_roles.py` 第 5 节校验（文档角色表 = 真源集合 = `part_map.ALLOWED_ROLES`，
+  文档删一行即判红）；改 role 集合后跑该测试与 part 相关测试即可。
 
 ## 相关卡
 
