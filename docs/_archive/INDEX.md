@@ -157,8 +157,12 @@
 | [`2026-12-17-split_gate_use_tier_fixed_outfit.md`](../2026-12-17-split_gate_use_tier_fixed_outfit.md) | 拆件形态闸按用途分档**——`use_tier=fixed_outfit` 下 G1/G2/G3/G4/G6 只记录不拦（判词 `SPLIT_NA_TIER`），G5 与 G9–G11 仍硬；默认 `full_swap` 判据不变。 | 现役 | 用户 2026-12-17 拍板；莲 v24 `deliver` 实测（1/5 闸被 `SPLIT_FAIL_REGEN` 拒：G1 件数 1<8、单图集 UV 跨件）；`_rigcheck/tests/test_split_tier.py` 负控。 | 2026-12-17 落地（`split_gate` rev3→rev4）。 |
 | [`2026-12-17-use_tier_and_region_semantic_proposals.md`](../2026-12-17-use_tier_and_region_semantic_proposals.md) | 12-17 两份拟议合一：结构完整按固定服装/完整人体/静态展示三档验收，H1/H3 conditional 须四类动态证据否则回退 BLOCKED；连通壳只是拓扑单位，共享绑定升级为壳内区域语义 + 区域候选骨，不改切割也能约束权重。 | 证据 | H1/H3 conditional 需遮挡/权重/动态接缝/动态穿插四类证据；莲 v2/v3 第四轮数据与区域候选骨实验。 | 拟议，评审中；2026-12-17 两卷合一。 |
 | [`2026-12-18-G1可靠性口径加固.md`](../2026-12-18-G1可靠性口径加固.md) | 琴濑 G1 体检数据可靠性复核后的判据口径加固——深穿改有符号 pen、位点分簇、WELD_STUCK 距离焊预览、身体件定义与低置信朝向回退。 | 现役 | 2026-12-18 用户授权「完善脚本逻辑」（承接同日《琴濑-G1数据可靠性分析.md》九项实测） | 已落实到 `_rigcheck`（si_split REV=2 / g1gate / g1_pick / view_compare / mesh_topology），回归与 rulebench 通过 |
-| **合计** | 144 篇 | 现役 30 · 证据 114 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=144 -->
+| [`2026-12-19-hair-root-tip.md`](../2026-12-19-hair-root-tip.md) | 雪菜马尾用莲 v24 的刚体对齐思路，局部平均方向误差降到 14.93°，接缝仍长于 Tripo。 | 证据 | G2 长发 UV 方向实验，输入已有 UV 的 Y 向上、+X 正面、米制三角 OBJ；莲说明 v24、_rigcheck/uv/uv_semantic_hair.py、_rigcheck/reports/uv/pmx_reference_ys/ys_hair_*.json | 仅研究候选，两版 uv_verdict 均 FAIL_GEOM，未修改基准资产 |
+| [`2026-12-19-pmx-uv-references.md`](../2026-12-19-pmx-uv-references.md) | 换机只需准备五个原始模型目录，即可对照雪菜的衣袖、裙片和装饰分件。 | 证据 | G2 UV 局部实验与参考样本准备；本机泳装夏装 PMX 合集、雪菜休闲裙 v2 Tripo UV、_rigcheck/reports/uv/pmx_reference_ys/ | 探索性对照，未变更验收条件，未回写模型 |
+| [`2026-12-19-semantic-panels.md`](../2026-12-19-semantic-panels.md) | 雪菜休闲裙 v2 零 UV 展开，16 轮加袖底试展得 978 UV 岛，正面可见缝 9.08 m，未胜 Tripo。 | 证据 | G2 本地实验，Y 向上、+X 正面、Z 横臂的米制 T 姿势 OBJ；_rigcheck/uv/uv_semantic_panels.py、_rigcheck/reports/uv/pmx_reference_ys/ys_panel_*16.json 和 ys_zero_verdict.json | 实验基准版 ys_panel_sem16，FAIL_GEOM，未更改验收规则、正式资产或台账 |
+| [`2026-12-19-strand-cut.md`](../2026-12-19-strand-cut.md) | 雪菜马尾白模从零规划纵缝，二次展开基准版真实 UV 跳缝 4958.9 mm，单件 OK，整模 FAIL_GEOM。 | 证据 | G2 实验，Y 向上、+X 为正面、米制 T 姿势正索引 OBJ，独立长发壳；_rigcheck/uv/uv_strand_cut.py，_rigcheck/reports/uv/pmx_reference_ys/ys_long*.json、ys_hair_score.json、ys_hair_tripo_join_score.json | 雪菜休闲裙 v2 腰身带重试 v1 单样本调参，未替换资产或修改验收 |
+| **合计** | 148 篇 | 现役 30 · 证据 118 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=148 -->
 <!-- /auto -->
 
 
