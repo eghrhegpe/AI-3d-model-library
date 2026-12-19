@@ -195,3 +195,11 @@
 - **TBN 合成测试与法线溯源**：`tests/test_uv_swap.py` 增至 15/15（平面旋转/镜像、极小/退化 UV、硬边隔离、跨岛边界无污染）；`bake_tangent_normal_by_faces(return_diag=True)` 新增 face/bary/src_xy/TBN/handedness/uv_area 诊断。F 路线 >30° 167 像素全在 core 且全部距边界≤1px（133 近边、21 零法线，max 90°）；G 路线 >30° 1865 像素（core 1852、边界≤1px 1828、近边 1633、负手性 77、UV 面积<1px² 165；max 126.24° 在 part00_body 0.49px² 小面边界）。离群主因是边界/极小面采样与中性零法线，不是均匀的 TBN 数学错误。
 - **统一四层质量报告与变更成本**（`quality_report.py` + `quality_report.json/md`）：7 条路线输出 L0/L1/L2/L3 + change_cost；4 项操作收益账本；显式标注未测量项（透明 alpha、引擎实测、Atlas H1–H5 消融、骨骼语义生产接入等）；未测量不按通过处理。
 - **阶段状态**：P0 五项完成；P1（重复实现收敛 / 真实 alpha 与引擎实测 / `texgen_plan` 自动选路最小闭环）与 P2（质量驱动 Atlas 预算、区域重参数化、语义分组、目录归位）仍待做。
+
+## 十三、收敛试验 P1-S2/S3：OBJ UV 解析与纹理采样单源化（2026-12-20，工具仓 `91f75bfa`）
+
+- **解析收敛**：`core.mesh_io.load_obj_uv_tri` 成为唯一 UV 三角化解析入口（扇三角化、负索引按读取行计数归一、缺 vt 记 None）；`uv_regen.read_obj` / `uv_swap_core.read_obj` / `uv_seam_metrics.load_obj` / `uv_chart_shape.load_obj` 变为薄兼容包装。`uv_from_2kpbr.load_obj` 按 Blender 多边形匹配需保留角序，改走 `core.mesh_io.load_obj_vt` 不三角化。
+- **修复静默漏面**：v4 原 OBJ 上 `uv_swap_core.read_obj` / `uv_chart_shape.load_obj` 旧版仅收 6,597 个三角面（丢四边形），收敛后为 50,269 面，与 `uv_seam_metrics` / `uv_regen` 一致；V/VT 哈希不变。`uv_chart_shape.measure` 改为 0.1mm 焊接顶点视图 + `uv_peek` 唯一岛口径，v4 全量焊后 568 charts（573 减 5 个零面积跳过；未焊原始 2,550），旧 `chart_shape_v4.json` 1,998 charts 属 6,597 面子集读数需重算。
+- **采样收敛**：`uv_swap_core._rasterize_uv_tri` / `_bilinear_uv` / `_barycentric_sample` 单源，`bake_by_faces`、`bake_tangent_normal_by_faces` 与 `seam_step` 共用；合成场景 9 组输出哈希收敛前后逐字节一致。
+- **差分与测试**：`uv_seam_metrics` 四数组与 measure 读数零漂移；`uv_regen` 读数零漂移；新增 `tests/test_uv_parser_convergence.py` 6 项；`testrun` 20 文件 PASS=20，`uv_terms --check` 86/16/0。源码规模 19,460 → 19,416 行（−44）。
+- **残留**：`load_obj ×4` / `read_obj ×2` 现为薄包装（非重复算法）；`measure ×3` 属不同测量面不强行合并；`uv_from_2kpbr` 未跑 Blender 端到端；`uv_tex_check.sample` 图像行原点约定未统一；`uv_swap_blend` 的 Blender 多边形匹配需单独验证。
