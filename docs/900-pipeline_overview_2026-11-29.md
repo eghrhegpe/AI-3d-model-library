@@ -107,7 +107,7 @@
 > 手写等于维护副本，R7-F24 说的就是它。
 
 **两列别混**（2026-11-29 修正）：`asset_id` 是 `asset.json` 里的逻辑名（芳乃/小春两件历史上直接用了中文目录名），
-**不是**交付文件名；「输出」列才是 `status.json` 里 `files.glb.raw` 指向的当前指针件。旧版本链里
+**不是**交付文件名；「输出」列才是 `status.json` 里 `files.glb.raw` 指向的当前交付指针。旧版本链里
 `*_tripo_animated` 之后又翻了 `*_sym_animated`（103 侧偏修复）。
 核对命令：`python _rigcheck\run.py status .`
 
