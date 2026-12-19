@@ -11,7 +11,7 @@
 ## 主线结论
 
 - 白模进门用 obj_facing + joint_loops；朝向以几何为准，facing.py 的 canonical_facing 认 +Y（172/184）；back-IoU 只做同批辅助比值，不进闸（223）。
-- 资产契约五项（变换/枢轴/零面积面/缺材质/微小孤岛）单 bpy 进程按位退出码，孤岛线 1.0mm²/1.0mm（1137）。
+- 资产契约五项（变换/枢轴/零面积面/缺材质/微小几何壳——旧称孤岛）单 bpy 进程按位退出码，几何壳硬线 1.0mm²/1.0mm（1137）。
 - 拆件正当理由只有材质分区/遮盖、长壳自建骨链两路（1003）；壳用稳定键不用 Sxx（1120）；multipart 直读 GLB/OBJ 清点逐件 UV 岛/贴图/draw call（751）。
 - UV/贴图：脸串色根因是生成端碎壳多 UV 岛（721）；组件按语义组和组件级 UV 读数选法（1112）；睑卡件用 eye diagnostic 量内外/挂骨/行程（842）。
 - hair 线：48 块/3,020 面与 4K 48/48（2026-12-07-hair_uv_and_springbone）；Hair_Long 7,484 面守恒、4K UV 装不下（2026-12-08-hair_extract_uv_and_g1gate）；雪菜马尾/裙片试展均未胜 Tripo，整模 FAIL_GEOM（2026-12-19-*）。
@@ -37,7 +37,7 @@
 | 2026-12-07-intake_visual_and_skin_baseline | 12-07 三卷合一：社区成品过不了裸蒙皮闸（82 姿态 63 超、p99 4.1mm）；入库默认值/体检/G4 眼件与肢端越区纠偏；截图链单帧 1024²、剥三处假读数并加 view_selfcheck 六条。 | `2026-12-07-intake_visual_and_skin_baseline.md` |
 | 2026-12-08-hair_extract_uv_and_g1gate | 12-08 hair 线合卷：贴图语义纠偏仅 9.9% 皮肤错配，NPR/程序化底图与 CPU 遮瑕落地；长发按几何连通分量切 `Hair_Long`（7,484 面守恒），4K UV 装不下，g1gate 分位输出冻结。 | `2026-12-08-hair_extract_uv_and_g1gate.md` |
 | 2026-12-17-use_tier_and_region_semantic_proposals | 12-17 两份拟议合一：结构完整按固定服装/完整人体/静态展示三档验收，H1/H3 conditional 须四类动态证据否则回退 BLOCKED；连通壳只是拓扑单位，共享绑定升级为壳内区域语义 + 区域候选骨，不改切割也能约束权重。 | `2026-12-17-use_tier_and_region_semantic_proposals.md` |
-| 2026-12-19-hair-root-tip | 雪菜马尾用莲 v24 的刚体对齐思路，局部平均方向误差降到 14.93°，接缝仍长于 Tripo。 | `2026-12-19-hair-root-tip.md` |
+| 2026-12-19-hair-root-tip | 雪菜马尾用莲 v24 的刚体对齐思路，局部平均方向误差降到 14.93°，UV 接缝仍长于 Tripo。 | `2026-12-19-hair-root-tip.md` |
 | 2026-12-19-pmx-uv-references | 换机只需准备五个原始模型目录，即可对照雪菜的衣袖、裙片和装饰分件。 | `2026-12-19-pmx-uv-references.md` |
 | 2026-12-19-semantic-panels | 雪菜休闲裙 v2 零 UV 展开，16 轮加袖底试展得 978 UV 岛，正面可见缝 9.08 m，未胜 Tripo。 | `2026-12-19-semantic-panels.md` |
 | 2026-12-19-strand-cut | 雪菜马尾白模从零规划纵缝，二次展开基准版真实 UV 跳缝 4958.9 mm，单件 OK，整模 FAIL_GEOM。 | `2026-12-19-strand-cut.md` |

@@ -114,7 +114,7 @@ blender -b --factory-startup -P _rigcheck\long_shell_chain.py -- \
 | 二级链骨在 GLB 里断成根关节 | `rig_fixup.py` 四件套 | docs/601 |
 | 部分顶点拿不到权重 | 最近骨补权（已内联资产 .work/） | docs/201 |
 | GLB 看着没事但 .blend 判 BLOCKED | 信 .blend，GLB 会骗人 | docs/201 |
-| .L 标签非 canonical | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
+| .L 左右标注非「canonical」 | 只保证链内自洽、不跨中线；全库 7/8 件同例 | 芳乃 known_limits |
 | 长壳手术 0 候选 | z 窗口切掉了高位长壳 → `--list-candidates` 看全表 | 本卡 §长壳手术 |
 | 链骨在 GLB 里没权重 | 骨名缺 `DEF-` 前缀 → `rig_fixup.py:42` 漏掉 | 本卡 §长壳手术 |
 | 头发转头时跟躯干转 / 抬肩被带走 | 链骨挂点写死 `DEF-spine` → `--anchor DEF-spine.006` | 本卡 §长壳手术 |
