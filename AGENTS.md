@@ -12,6 +12,7 @@
 ## 六仓与资产红线
 - 主仓以 Markdown 为主；模型字节只进资源区或成品区。生成源与参考图归 `rigcheck-assets`；绑定工程 `.blend`、权威 `asset.json` 与绑定侧日记（U1–U5 + S6；旧件 S4–S6）归 `rigcheck-dist`；交付派生 GLB 从工程重建，留在版本库之外。
 - 代码归 `_rigcheck`，机读产物归独立的 `_rigcheck/reports`，绑定实验归 `rigcheck-binding`。操作以 skill 为准，经验与决策进 `docs/`，每类信息只维护一个真源。
+- `_rigcheck/` 应是工具仓的正常 Git 工作树（`.git` 可为 worktree 指针；bare 对象库放在 `_rigcheck` 外，本机 `/home/user/dev/rigcheck-tools.git`，`_rigcheck/` 用 worktree/clone 注册）；更新只在 `_rigcheck/` 内 `git pull --ff-only` 或提交；主仓 hook 会自检并拒绝非工作树形态。
 - 底模缺陷走局部重绘，修复后再绑定。已绑权重则冻结拓扑，只改骨与权重。开绑前按 `rigcheck_util.BUDGET_TIERS` 验预算；白模过闸后先选整模 UV 或拆分贴图。
 - 绑定件和成品均过 `run.py splitgate`。交付数值以 `blender -b` 的导出件和 `glb_probe --out` 为准；GLB 是中间件，VRM 是交付格式（[ADR-010](docs/decisions/ADR-010-交付物定为VRM.md)）。
 - 选版称「基准版」，附读数、复跑命令与局部重绘出口。
@@ -25,6 +26,7 @@
 - 查看器沿用 `_rigcheck/defect_viewer/viewer.css` 的 `:root` design tokens，保留键盘焦点与减少动效支持。改组件使用既有 tokens；改 token 属于设计变更。
 
 ## 落盘与文档
+- **归属迁移在 master 工作树按批次批量做**：开工确认 `git branch --show-current` 输出 `master`，先 `git fetch` 排除上游已迁目录，再选定本批多个可迁族一次性改完引用/台账/基线，统一过门禁后按路径暂存为一个提交推送；推送前再 `git fetch`，遇上游已迁本批个别族则采纳远端结果、其余族随本批推送，减少按族轮询与碎片提交。
 - 只暂存和提交本次认领路径：`git add -- <本次路径>`、`git commit -- <本次路径>`。保留并行改动和校验闸门。
 - 新文档保留「一句话 / 服役 / 来源 / 状态」四行头部；现行决策走 ADR 或 `ACTIVE.md`，证据按 `YYYY-MM-DD-<topic>.md` 入 `docs/`，历史编号段保持冻结。索引由 `run.py table --write` 生成。
 - `ACTIVE.md`、`docs/003`、`docs/002`、`REPO_MAP.md` 与本文同一时刻由一路会话写入。改共享入口后跑 `python _rigcheck/run.py entrycheck`。
