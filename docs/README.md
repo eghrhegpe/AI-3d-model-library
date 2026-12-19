@@ -80,6 +80,7 @@
 - 只查一件事时直达：六阶段与「不许」→ `792`；量什么先选尺子 → `1031`；形变超线归因 → `103`
 
 **贴图与 UV** → 先进 [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §二
+- 贴图生成统筹（先选路线再动手）→ [`2026-12-19-texgen-hub.md`](2026-12-19-texgen-hub.md)（A–E 路线 / AI 上色四阶段任务书 / 上色后机器验收闸）
 - 验收判据（mip4 gutter / 2K 结构 / 黑块）→ [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §五
 
 **渲染 / 查看器 / 前端** → 先进 [`2026-12-08-pipeline_hubs.md`](2026-12-08-pipeline_hubs.md) §八
