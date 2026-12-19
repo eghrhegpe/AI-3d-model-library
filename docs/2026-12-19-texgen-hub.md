@@ -186,3 +186,12 @@
 - **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 微岛吸收（`uv_legalize.py` → `uv_micro_absorb.py`）。
 - **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen_atlas_pipeline.py`、`texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
 - **画质默认结论**：单 4K → 回烘 2K（F）在 basecolor/normal/roughness/metallic 全通道优于多图集 4K → 回烘 2K（G）；Atlas Group 当前只作为可选部署/显存实验路线，不在 `texgen_plan` 中默认启用。
+
+## 十二、下一阶段 P0：基线冻结、微岛全量审计、UV 保真、法线溯源与四层质量账本（2026-12-20）
+
+- **基线冻结**：会话 `uv_tuning/baseline_manifest.json` 记录 tools `00496edd` / docs `cdf1105a` 与 15 个关键输入/产物 SHA256；本地 tag `baseline/2026-12-19-texgen-master`。
+- **微岛吸收全量审计**（`micro_full_audit.py/json`）：统一焊接口径 1947→1307 charts（−640，−32.87%；吸收日志 1953→1312、吸收 641）；微岛 752→96；覆盖率 0.5734→0.5733；面积加权密度 1.2146→1.2144 px/mm；但片内畸变 p99 2.271→2.758、最大 3114.99（3 个 3D 面积 ~7e-10 极小面）；semantic_audit PASS、needle>100 0→5（>1000=0）、dormant=0。结论：无基础合法性回退，但需把畸变尾部与极小面带入渲染对照。
+- **原 UV 修复纹理保真**（`uv_fidelity_audit.py/json`）：v4 原 OBJ vs `v4_relax_pass2` 28,433 面全匹配；仅 861 个角点位移 >0.01px（最大 17.8125px@2K）；受影响 469 面、1.701% 3D 面积；受影响面 4K basecolor 重采样 MAE 1.53/255、p99 23.24、max 127.23；其余 98.3% 面积零位移。
+- **TBN 合成测试与法线溯源**：`tests/test_uv_swap.py` 增至 15/15（平面旋转/镜像、极小/退化 UV、硬边隔离、跨岛边界无污染）；`bake_tangent_normal_by_faces(return_diag=True)` 新增 face/bary/src_xy/TBN/handedness/uv_area 诊断。F 路线 >30° 167 像素全在 core 且全部距边界≤1px（133 近边、21 零法线，max 90°）；G 路线 >30° 1865 像素（core 1852、边界≤1px 1828、近边 1633、负手性 77、UV 面积<1px² 165；max 126.24° 在 part00_body 0.49px² 小面边界）。离群主因是边界/极小面采样与中性零法线，不是均匀的 TBN 数学错误。
+- **统一四层质量报告与变更成本**（`quality_report.py` + `quality_report.json/md`）：7 条路线输出 L0/L1/L2/L3 + change_cost；4 项操作收益账本；显式标注未测量项（透明 alpha、引擎实测、Atlas H1–H5 消融、骨骼语义生产接入等）；未测量不按通过处理。
+- **阶段状态**：P0 五项完成；P1（重复实现收敛 / 真实 alpha 与引擎实测 / `texgen_plan` 自动选路最小闭环）与 P2（质量驱动 Atlas 预算、区域重参数化、语义分组、目录归位）仍待做。
