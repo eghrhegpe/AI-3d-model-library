@@ -186,8 +186,20 @@ blender -b x.blend -P _rigcheck/bind/bind_audit.py -- --roles
 | `arp73/src_sym.blend` | `Body` | skin | skin | 无变化 |
 
 阈值差是实质性的：skin 2.0、cloth 3.0（`rig/rig_profile.py`）——落错桶等于宽 1.5 倍，
-2.0–3.0 之间的皮肤形变按 cloth 判会放过。带资产前缀的整身壳是当前唯一的错判来源，
-所以 `--roles` 的价值集中在这类件上；已按规范命名的资产两套口径一致。
+2.0–3.0 之间的皮肤形变按 cloth 判会放过。带资产前缀的整身壳是当时的唯一错判来源。
+
+**收口（词表方向）**：前缀整身壳的错判已由 `core/part_vocab.py::stem_of()` 的**资产名前缀
+容忍**修掉——`Fangnai_Sym_Body` / `Matsuri_Body` / `congyu_body` 的 stem 都规范化成 `body`，
+按名这条路本身就落 skin 桶，与 `--roles` 一致。规范化后三个真资产上「按名」与「按 role」
+两套口径**读数与判词完全一致**（`fangnai_afraid` 两侧都是 `STRETCH_SKIN` 59.29×，
+证据 `_rigcheck/reports/gate-klass/ab_real_assets_after_vocab_fix.json`）。
+
+前缀容忍的两条边界（钉在测试里）：
+
+- 丢前缀时，**丢掉的段落本身不是规范 stem**——`Body_hair` 是语义拼接件（body+hair），
+  不是「带前缀的 body」，保持整串，仍按 skin 判；
+- 认不出的名字保留整串（小写化），交旧名表覆盖层判（`lid_L` 仍是 cloth，
+  只有 `--roles` 能把它判成 skin——这类碎片件留给几何口径）。
 
 代码：`part_roles.classify_parts()` / `classify_diff()` / `role_of_feature()`；
 bpy 侧装配在 `part_features.role_classes()`。
@@ -221,7 +233,10 @@ bpy 侧装配在 `part_features.role_classes()`。
 
 - `suggest_names(features)`：按 zone + 侧 + 序号出建议件名（分件后重命名的建议来源，最终人工审定）；
 - `check_names(names)`：件名表合规闸——stem 在表内、stem 对得到 role、侧别写大写 L/R/M，返回问题清单；
-- `stem_of(name)` / `stem_role(stem)`：拆名与查 role。
+- `stem_of(name)` / `stem_role(stem)`：拆名与查 role。`stem_of` 带**资产名前缀容忍**：
+  `Fangnai_Sym_Body` → `body`（逐段丢前缀，取第一个命中规范表的后缀）；
+  丢掉的段落本身是规范 stem 时（`Body_hair`）保留整串；
+- `asset_prefix_of(name)`：报告件名被丢了哪段前缀（`fangnai_sym`），让读数可追溯。
 
 > **同名不同义**：拆分工具 `part_split.py` 里也有一个 `zone_of()`，那是「骨名 + 高度带 → 部位名」；
 > 本卡的 `zone_of()` 是「bbox/zspan → 几何 zone」。两个函数都叫 `zone_of`，读代码时看模块前缀。
