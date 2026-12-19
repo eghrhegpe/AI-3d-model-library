@@ -180,8 +180,8 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 5. 「纹素预算 −19%」→ 面积 −19%、线性 −10%（k=0.90），别说成一个数。
 6. 「零缩放排料」→ 须写「相对标定后图集的零缩放」；相对原始资产是 k=0.90。
 
-单源与机检：`uv/uv_terms.py` 登记 38 个指标 + 12 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
-自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 6 个
+单源与机检：`uv/uv_terms.py` 登记 53 个指标 + 16 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
+自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 10 个
 公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
 另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖率实现（禁止再写第二套 `_coverage`）。
 
@@ -238,6 +238,14 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `effective_uv_area_pad` | 有效 UV 面积 | 比值 0–1 | post_pack | interior_px / res²（按 pad 分别给键） | `uv/uv_texel_metrics.py::atlas_texel_stats → effective_uv_area_padN` |  |
 | `fraction_rho_min_below` | 纹素密度不足三角占比（未加权） | 比值 0–1 | any | rho_min < 阈值（0.5 / 1.0 px/mm）的三角数 / 全部三角数（np.mean，未加权） | `uv/uv_texel_metrics.py::atlas_texel_stats → fraction_rho_min_below_0_5 / _1` | 三角数占比，不是 3D 面积加权；与 rho_min 分位（3D 面积加权）不是同一口径 |
 | `utilization` | xatlas 自报利用率 | 比值 0–1 | pack | xatlas 内部口径（排料后 chart 面积/画布） | `uv/uv_legalize.py::xatlas_pack_existing → meta.utilization` | 外部算法口径，禁与 covered_frac / occupancy_dilated 并列比较 |
+| `needle_faces` | 针状面数（按 aspect 分级） | 面 | any | 逐面 aspect = 最长 UV 边² / \|UV 面积²\|（面积²=2·面积）；键后缀 _gt_<L> 为 aspect>L 的面数（默认 100/1000/10000），退化面另计 collapsed_faces | `uv/uv_semantic_check.py::needle_stats` | 上游 xatlas repack 退化三角债：蛋糕输入 616 个>10000 → 链条 225 个；春琉/道具 0 个，莲 1 个(4px) |
+| `needle_max_aspect` | 最大面长宽比 | 比值（无量纲） | any | max over 面 (最长 UV 边² / \|UV 面积²\|) | `uv/uv_semantic_check.py::needle_stats` |  |
+| `needle_max_edge_px` | 最长 UV 边 | px（图集边长 res） | any | max over 面 max_edge_uv × res | `uv/uv_semantic_check.py::needle_stats` | 蛋糕 guard4 1060px（上游 1419px）；跨整张画布=1060+ |
+| `needle_uv_area_frac` | 针状面 UV 面积占比 | 比值 0–1 | any | aspect>最小阈值(默认100)的面 UV 面积 / 全部面 UV 面积（解析，重叠累加） | `uv/uv_semantic_check.py::needle_stats` | 蛋糕上游 7.2e-2 → 链条 5.4e-3；面积占比小但会拖出休眠重叠 |
+| `collapsed_faces` | 零面积 UV 面数 | 面 | any | \|UV 面积²\| <= 0 的面数 | `uv/uv_semantic_check.py::needle_stats` | 不计入 aspect 分级 |
+| `rescalable_max_scale` | 翻线倍率 | 倍 | any | sqrt(area_tol / 最大休眠重叠面积) = sqrt(1 / dormant_max_frac)；无休眠重叠为 null | `uv/uv_semantic_check.py::semantic_audit` | chart 均匀放大到该倍率即越过 area_tol（蛋糕 1.010，chart 2715）；<1.25 禁止再变换 |
+| `out_of_canvas_faces` | UV 越界面数 | 面 | any | 任一 UV 角点 < -eps 或 > 1+eps 的面数（eps 默认 1e-12） | `uv/uv_semantic_check.py::semantic_audit` | 不是合法性问题，但贴图/采样直接不成立 → FAIL |
+| `semantic_verdict` | 语义档位 | 枚举 PASS/WARN/FAIL | any | FAIL=硬非法\|回读不稳\|越界；WARN=休眠重叠>0\|枚举截断\|aspect>1000 针状面>0；否则 PASS | `uv/uv_semantic_check.py::semantic_audit` | audit_legal=True 不等于 PASS；交付请报 semantic_verdict + reasons |
 
 **禁用/易混别名**
 
@@ -257,5 +265,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | padding | `padding` | 与 margin 不同：padding=chart 间距，margin=画布边缘 |
 | 灰区重叠 | `dormant_pairs` | 被 area_tol 放行的 (0,tol] 正重叠；须与 whole_pairs 分开写 |
 | 休眠重叠 | `dormant_pairs` | 同「灰区重叠」 |
+| 针状面 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
+| 针状三角 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
 <!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->
