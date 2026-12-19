@@ -7,8 +7,14 @@ root=$(git rev-parse --show-toplevel) || exit 0
 check_tool_worktree() {
   # 六仓纪律：_rigcheck 必须是工具仓的正常 Git 工作树；bare 快照/手工拷贝会悄悄跑旧门禁。
   rc_dir="$root/_rigcheck"
-  [ -d "$rc_dir" ] || return 0
-  rc_abs=$(cd "$rc_dir" 2>/dev/null && pwd -P) || return 0
+  if [ ! -d "$rc_dir" ]; then
+    echo "pre-push: 缺少 _rigcheck/ 工具仓工作树；先按 README 克隆 rigcheck-tools 到 _rigcheck（或注册 worktree）再提交。" >&2
+    exit 2
+  fi
+  rc_abs=$(cd "$rc_dir" 2>/dev/null && pwd -P) || {
+    echo "pre-push: 无法进入 _rigcheck/，请检查目录权限与挂载。" >&2
+    exit 2
+  }
   top=$(git -C "$rc_abs" rev-parse --show-toplevel 2>/dev/null || true)
   [ -n "$top" ] && top=$(cd "$top" 2>/dev/null && pwd -P)
   if [ "$top" != "$rc_abs" ]; then
@@ -29,20 +35,26 @@ if [ "${SKIP_PREPUSH:-0}" = "1" ]; then
   [ -f "$bl" ] && python3 "$bl" prepush --root "$root" --log "$root/precommit_skips.log" >/dev/null 2>&1
   exit 0
 fi
-tl="$root/_rigcheck/term_lint.py"
-if [ -f "$tl" ]; then
-  if ! python3 "$tl" "$root" >/tmp/_main_prepush.log 2>&1; then
-    tail -12 /tmp/_main_prepush.log >&2
-    echo "pre-push：术语歧义闸未过（term_lint 全量）。修掉再推；确需放行用 SKIP_PREPUSH=1（留痕）。" >&2
-    exit 1
-  fi
+tl="$root/_rigcheck/infrastructure/lint/term_lint.py"
+[ -f "$tl" ] || tl="$root/_rigcheck/term_lint.py"
+if [ ! -f "$tl" ]; then
+  echo "pre-push: 找不到 term_lint.py（检查 _rigcheck 是否完整、是否遗漏布局迁移）。" >&2
+  exit 2
 fi
-ds="$root/_rigcheck/doc_scale.py"
-if [ -f "$ds" ]; then
-  if ! python3 "$ds" "$root" --check >/tmp/_main_prepush.log 2>&1; then
-    tail -12 /tmp/_main_prepush.log >&2
-    echo "pre-push：现役文档行数超预算（doc_scale）。把证据篇标成「服役：证据」或删减；总行数增长只提示不拦。" >&2
-    exit 1
-  fi
+if ! python3 "$tl" "$root" >/tmp/_main_prepush.log 2>&1; then
+  tail -12 /tmp/_main_prepush.log >&2
+  echo "pre-push：术语歧义闸未过（term_lint 全量）。修掉再推；确需放行用 SKIP_PREPUSH=1（留痕）。" >&2
+  exit 1
+fi
+ds="$root/_rigcheck/infrastructure/docs/doc_scale.py"
+[ -f "$ds" ] || ds="$root/_rigcheck/doc_scale.py"
+if [ ! -f "$ds" ]; then
+  echo "pre-push: 找不到 doc_scale.py（检查 _rigcheck 是否完整、是否遗漏布局迁移）。" >&2
+  exit 2
+fi
+if ! python3 "$ds" "$root" --check >/tmp/_main_prepush.log 2>&1; then
+  tail -12 /tmp/_main_prepush.log >&2
+  echo "pre-push：现役文档行数超预算（doc_scale）。把证据篇标成「服役：证据」或删减；总行数增长只提示不拦。" >&2
+  exit 1
 fi
 exit 0

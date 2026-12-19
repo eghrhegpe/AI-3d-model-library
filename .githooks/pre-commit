@@ -6,8 +6,14 @@ root=$(git rev-parse --show-toplevel) || exit 0
 check_tool_worktree() {
   # 六仓纪律：_rigcheck 必须是工具仓的正常 Git 工作树；bare 快照/手工拷贝会悄悄跑旧门禁。
   rc_dir="$root/_rigcheck"
-  [ -d "$rc_dir" ] || return 0
-  rc_abs=$(cd "$rc_dir" 2>/dev/null && pwd -P) || return 0
+  if [ ! -d "$rc_dir" ]; then
+    echo "pre-commit: 缺少 _rigcheck/ 工具仓工作树；先按 README 克隆 rigcheck-tools 到 _rigcheck（或注册 worktree）再提交。" >&2
+    exit 2
+  fi
+  rc_abs=$(cd "$rc_dir" 2>/dev/null && pwd -P) || {
+    echo "pre-commit: 无法进入 _rigcheck/，请检查目录权限与挂载。" >&2
+    exit 2
+  }
   top=$(git -C "$rc_abs" rev-parse --show-toplevel 2>/dev/null || true)
   [ -n "$top" ] && top=$(cd "$top" 2>/dev/null && pwd -P)
   if [ "$top" != "$rc_abs" ]; then
@@ -25,5 +31,6 @@ check_tool_worktree
 for src in "$root/_rigcheck/hooks/pre-commit" "$root/hooks/pre-commit"; do
     [ -f "$src" ] && exec sh "$src"
 done
-echo "pre-commit: 找不到实现（_rigcheck/hooks/pre-commit），本次跳过" >&2
-exit 0
+echo "pre-commit: 找不到实现（_rigcheck/hooks/pre-commit）；拒绝在门禁缺失状态下提交。" >&2
+echo "修法：确认 _rigcheck 为完整工具仓工作树（git -C _rigcheck pull --ff-only），再重试。" >&2
+exit 2
