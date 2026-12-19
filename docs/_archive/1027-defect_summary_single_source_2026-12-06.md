@@ -35,7 +35,7 @@
 
 - 单测 18 条（新）：全量/零值/样本/无样本四种分叉、`over` 缺失不抛、计数口径、身高回落顺序（本读数 → 指针件 → `?`）。
 - `stats_rows.test.mjs` 26 条继续全过（它现在透过 `defect_summary` 取值，断言没改）。
-- 真浏览器 `viewer_contract_check.py --fixture` 全通过（24 项页面断言 + 412 行锐评）。
+- 真浏览器 `viewer/viewer_contract_check.py --fixture` 全通过（24 项页面断言 + 412 行锐评）。
 
 ## 五、一处说明：vMode 重构随本提交落地
 

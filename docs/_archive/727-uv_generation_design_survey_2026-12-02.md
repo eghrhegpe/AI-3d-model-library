@@ -214,4 +214,4 @@ UV 面积决定的只是**画出来的脸有多少像素**（≈260×260 的方�
 
 **读数落位**：`_rigcheck/reports/uv/千恋万花-常陆茉子/`（`uv_peek_A_tex.json` / `uv_peek_B_tex.json` /
 `face_budget_{A,B}_tex.json`）；渲染图与一次性探针留在
-`千恋万花-常陆茉子/.work/uv_conncomp_20261202/`（`tex_render_blender.py`、`face_crop.py`、各 `blender_*/`）。
+`千恋万花-常陆茉子/.work/uv_conncomp_20261202/`（`tex/tex_render_blender.py`、`face_crop.py`、各 `blender_*/`）。

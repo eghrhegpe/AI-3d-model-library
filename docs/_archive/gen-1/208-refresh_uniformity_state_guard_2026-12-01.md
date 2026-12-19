@@ -73,7 +73,7 @@
 
 ### 6.1 后端缓存与依赖源不同步（服务端版 `critData`）
 
-`viewer_serve.py` 的 `_DIRS_CACHE`（60s TTL）与 `_INTAKE_CACHE`（按 txt 的 mtime+size）都是
+`viewer/viewer_serve.py` 的 `_DIRS_CACHE`（60s TTL）与 `_INTAKE_CACHE`（按 txt 的 mtime+size）都是
 `status.json` 的**派生缓存**：前者给 `/api/datasources` 判读数归属，后者的 `asset` 字段也靠
 目录表。但两处重写 `status.json` 的出口（`/api/status?force=1`、`/api/new-asset`）都只重跑
 `run.py status`，没清派生表——新建资产后最多 60 秒归属判成 `None`（前端「归属未知」），
@@ -102,7 +102,7 @@ S1/S2/S3.5/S4/S4、UV 前移。用户点开这段说明看到的是过期顺序�
 
 ### 6.4 闸门覆盖核对
 
-`viewer_contract_check.py` 遍历 `snapshot_fields`，新增的 `outfit`/`gen` 自动纳入校验；
+`viewer/viewer_contract_check.py` 遍历 `snapshot_fields`，新增的 `outfit`/`gen` 自动纳入校验；
 `run.py viewer_a11y_contract` 遍历 `a11y.js_patterns`，本轮新增两组静态证据逐条 grep 确认存在。
 
 ## 七、边界

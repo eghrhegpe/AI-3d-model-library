@@ -552,10 +552,10 @@ Tripo 单骨架件（79 骨、无 `IK_FK` 控制层）与 MMD 人工作者参照
   （甜品店 L 31.4mm / R 28.4mm，小春私服 28.7/28.6）。这一层动的是 stretch 参数与骨架比例，不是权重。
 - 两侧符号不一致仍是最高频坑：脚本已内建「按最差边自身 x 符号开带 + 降幅不足翻号重试」。
 
-## 单角色防御性体检 `asset_perf.py`（多尺度 × 多维度）
+## 单角色防御性体检 `asset/asset_perf.py`（多尺度 × 多维度）
 
 `--survey` 只回答「40mm 那一下最差多少」，一个数字过线就判 ok，会把三件事盖住：小尺度下
-峰值是否按比例下降、峰值是否被补权重后搬到别处、跟手不满到底是权重还是骨架。`asset_perf.py`
+峰值是否按比例下降、峰值是否被补权重后搬到别处、跟手不满到底是权重还是骨架。`asset/asset_perf.py`
 把 5 次探针 + 峰值分箱压成**六档 Verdict + 退出码**：
 
 | 档 | 退出码 | 含义 |
@@ -1235,7 +1235,7 @@ L 持平、R 明显变差 → **芦花对剖面注入免疫不是"打错段"，�
 
 ## 40. CHAIN 门禁落地 + 芦花胯部因果实验（三次自我修正）
 
-**① 门禁接入 `asset_perf.py`**：探针循环之前先子进程跑 `chain/chain_scan.py` 解析 `CHAINSCAN ` 行，命中即写 `PERF` 并退出，
+**① 门禁接入 `asset/asset_perf.py`**：探针循环之前先子进程跑 `chain/chain_scan.py` 解析 `CHAINSCAN ` 行，命中即写 `PERF` 并退出，
 不进 5 探针。退出码 `6 = REJECT_CHAIN`、`7 = REJECT_UNBALANCED`，开关 `--allow-unbalanced`。
 实测：`luhua` → `REJECT_UNBALANCED`(7，shin L 2.41:1 / R 2.17:1)、`koharu_sym` → `REJECT_CHAIN`(6，`DEF-shin.*.001` 权重 0)、
 `fangnai_sym` → `PASS_STRICT`(0)。
@@ -1440,7 +1440,7 @@ over5 533→466。左腿那颗峰两端是 `thigh.L/pelvis.L`、位于髋下 79m
 已备份 → 覆盖主干 blend（`f4f8e756ae` → `32696bb1e8`）→ 复测与实验版逐位一致。
 
 **新门 · `HAND_ON_SKIRT`**：`handskirt.py` 量「裙区 z380–520 内手掌/手指骨权重顶点数」，
-`asset_perf.py` 采集并出 `HAND_ON_SKIRT:n>50` 警告。备份件 n=1,521（5.89%）、落盘件 n=0。
+`asset/asset_perf.py` 采集并出 `HAND_ON_SKIRT:n>50` 警告。备份件 n=1,521（5.89%）、落盘件 n=0。
 必要性来自实测：同一对件的 perf seam 逐位相同（seam25 8.9/2.47、seam30 10.47/3.41、seam40 13.39/5.34），
 因为探针只读脚部顶点位移，裙区权重改动不在其采样面 —— **只跑 perf 会看不见 33.48→28.46 这类改善**。
 实现坑：该脚本经 `sh()` 以 `-- <blend>` 传件，须自己 `open_mainfile`，否则不报错、`n=None`、门静默失效。
@@ -1614,7 +1614,7 @@ L 53.67 / 49.63 / 45.61，R 51.99 / 52.50 / 54.00，全部劣于基线 30.79 / 2
 
 ## §50 拓扑闸接闸（四档落地 + 件指纹 + 口径收敛）
 
-**闸门位置**：`asset_perf.py` 判定链 `NO_SWITCH → FAIL_STRUCT → REJECT_TOPO(8) → FAIL_SEAM → CONDITIONAL_REACH → PASS`。
+**闸门位置**：`asset/asset_perf.py` 判定链 `NO_SWITCH → FAIL_STRUCT → REJECT_TOPO(8) → FAIL_SEAM → CONDITIONAL_REACH → PASS`。
 拓扑由 `topo_gate.py` 以独立 blender 子进程算（`TOPOGATE {json}`），`asset_perf` 侧只读 JSON，
 闸坏掉不拖垮性能读数（返回 `{"err": ...}` 而非抛异常）。
 

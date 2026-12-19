@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；回归 4 条（后端 3 + 前端轮询守卫 1）+ 契约 28/28 + 无 GL 17+3 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py` 的 `/api/status`、`_rigcheck/defect_viewer/app.js`
+范围：`_rigcheck/viewer/viewer_serve.py` 的 `/api/status`、`_rigcheck/defect_viewer/app.js`
 
 ## 症状
 
@@ -38,7 +38,7 @@
   - 首屏 `#astatus` 出现“后台刷新中”；
   - 7s 后同页“后台刷新中”消失，资产表已更新。
 - 回归：`TestStatusRefreshSWR` **4/4**（过期判定、8 并发只刷一次、失败冷却、前端轮询源码守卫）。
-- `viewer_contract_check.py --fixture`：**28/28**。
+- `viewer/viewer_contract_check.py --fixture`：**28/28**。
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
 
 ## 边界

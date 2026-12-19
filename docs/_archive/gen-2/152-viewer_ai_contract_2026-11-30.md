@@ -107,7 +107,7 @@ window.__viewerReady    // 首屏就绪信号（脚本等它，不 sleep 猜）
 | 闸门 | 判什么 | 挂哪 |
 |---|---|---|
 | `doctor/viewer_ai_contract`（`run.py`） | 静态：清单里的 testid 在 index.html **恰好一次**，或（0 次时）在 app.js 的 spec 数组里以 `testid: 'x'` 字面量声明**恰好一次**（生成式静态，重复声明也红）；动态：在 app.js 有生成点；**漂移**：页面出现但清单外的 testid 判红（`${...}` 模板占位符除外，其具体值由 spec 字面量登记）；URL 参数双向对齐 | `run.py doctor` |
-| `viewer_contract_check.py`（新工具） | 运行时：真浏览器（headless Edge + CDP）里 8 项——静态 testid 全在活 DOM、快照可读、`?pose=` 落位、`?off=` 还原、读数已加载、读数表有文本、折叠态也读得到、表行可寻址、`setPose()` 写回 URL。**R160 加 3 项**：`__V` 成员可调用、快照字段齐全、全局量存在（12 项，见 `docs/160`）；**163 加 1 项**：形变页 tab 声明与 DOM 一致（读 `window.__dTabAudit`，缺按钮 / testid 改名 / `aria-controls` 指错 / 缺 `role=tabpanel` / 多出未登记按钮都红）→ 现 13 项 | 命令行，退出码 1 = 不通过 |
+| `viewer/viewer_contract_check.py`（新工具） | 运行时：真浏览器（headless Edge + CDP）里 8 项——静态 testid 全在活 DOM、快照可读、`?pose=` 落位、`?off=` 还原、读数已加载、读数表有文本、折叠态也读得到、表行可寻址、`setPose()` 写回 URL。**R160 加 3 项**：`__V` 成员可调用、快照字段齐全、全局量存在（12 项，见 `docs/160`）；**163 加 1 项**：形变页 tab 声明与 DOM 一致（读 `window.__dTabAudit`，缺按钮 / testid 改名 / `aria-controls` 指错 / 缺 `role=tabpanel` / 多出未登记按钮都红）→ 现 13 项 | 命令行，退出码 1 = 不通过 |
 
 `doctor/viewer_ai_contract` 判红而不是告警：契约的意义就是「脚本敢照着写」，漂了就等于契约失效。
 
@@ -154,10 +154,10 @@ const gateAsset = () => curAsset || _urlAsset;
 
 ## 四、证据
 
-- 运行时验证（`python _rigcheck/viewer_contract_check.py`，headless Edge + CDP）**8/8 全绿**：
+- 运行时验证（`python _rigcheck/viewer/viewer_contract_check.py`，headless Edge + CDP）**8/8 全绿**：
   静态 84 个 testid 在活 DOM 里一个不少；`?pose=3` → `sel_pose == 3`；`?off=tHeat` → `layers.tHeat == false`
   且 `layers.tDef == true`；读数表 29912 字符可读；`vw-edge-row` 400 行；`__V.setPose(0)` 后 URL 出现 `pose=0`。
-  报告落 `_rigcheck/reports/viewer_contract_check.json`（该机读读数按 `docs/219` 已出库、料不进库——可重跑 `python _rigcheck/viewer_contract_check.py --json out.json` 复核）。
+  报告落 `_rigcheck/reports/viewer_contract_check.json`（该机读读数按 `docs/219` 已出库、料不进库——可重跑 `python _rigcheck/viewer/viewer_contract_check.py --json out.json` 复核）。
 - 静态闸门：`run.py doctor` 的 `viewer_ai_contract` 绿（清单 84/7/5 对齐）。
 - 观感：`_rigcheck/reports/home_shot_congyu_defect.png`（已出库，按 docs/219 料不进库；缺陷页，3D 出模型 + 橙色超线边叠加 +
   展开的读数表 + 右侧检查器读数），全幅调试件 `_rigcheck/reports/dbg_defect_panel.png` 已随 `docs/219` 出库、不再在库（它仅由手动 CDP 会话截图产出、无脚本可重跑，「同页全幅」观感以该存活件为参照）。

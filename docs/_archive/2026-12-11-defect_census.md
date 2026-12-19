@@ -127,7 +127,7 @@
 |---|---|---|---|
 | `tests/test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
 | `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
-| `pmx/pmx_band_run.py` | 2 | `asset_perf.py` / `postbuild_gate.py` / `probes/probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
+| `pmx/pmx_band_run.py` | 2 | `asset/asset_perf.py` / `postbuild_gate.py` / `probes/probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
 
 **为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
 它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
@@ -1089,7 +1089,7 @@ def verify(uv_layers=0, manifold=False):
 
 ### 24.2 摸牌摸到自己
 
-- 45 条静默吞异常 = **42 条活代码 + 3 个测试件**；最大单件 `viewer_serve.py` 11 条（HTTP 请求边界，
+- 45 条静默吞异常 = **42 条活代码 + 3 个测试件**；最大单件 `viewer/viewer_serve.py` 11 条（HTTP 请求边界，
   属"边界合法但应当留日志"那一档，不是 bug）。
 - `dup-dict-key` 唯一命中是 `rulebench.py` 自己：`hardcoded-asset-name` 写了两遍，后值静默覆盖前值。
   已删。这条恰好证明该形状在本仓真实存在——不是教科书例子。
@@ -1196,7 +1196,7 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 ```
 
 全树（含 `archive/`、`.work/`）407 处；根级口径 318 处，落在 200 个文件里——
-最多的单件是 `viewer_serve.py` 与若干一次性探针。
+最多的单件是 `viewer/viewer_serve.py` 与若干一次性探针。
 
 ### 25.3 挂载点
 
@@ -1230,7 +1230,7 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 - 挂全量 + `run_fast` 钩子一行；`rulebench` 负控 + 债务表；
 - 读数：`toollint/json-atomic：新增 0 / 存量 122（105 个文件）`。
 
-**上线即生效的证据**：同一跑次里 `open-ww` 报 `cloth_bake_ssd.py:415` 新增 1——并发会话刚加的件，第一条规则就咬住了。规则是活的。
+**上线即生效的证据**：同一跑次里 `open-ww` 报 `cloth/cloth_bake_ssd.py:415` 新增 1——并发会话刚加的件，第一条规则就咬住了。规则是活的。
 
 **顺带说清楚`write_json` 该怎么用**：`rigcheck_util.write_json(p, obj)` 默认 `atomic=True`；读回时 `json.load` 半截会炸——这正是期望行为，比拿到半份读数继续算账要好。
 
@@ -2330,7 +2330,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 `shot.py` 745 行、26 个公开函数，是截图栈的 CLI 本体。**5 处 `import shot as _S`**：
 
 - `run.py:2185/2200` → `cmd_shots` 的 `resolve_outdir` / `primary_spec` / `record_hit`
-- `deliver_shots.py:43`
+- `deliver/deliver_shots.py:43`
 - `batch_shots_backfill.py:103` → 被 `except Exception` 吞掉，只打 `SPEC_HIT_SKIP`，**记账静默失效**
 - `hits_audit.py:136`
 - `tests/test_shot_contract.py`（13/186/332）→ 37 errors
@@ -2419,7 +2419,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 上线过程本身就是自证：
 
 - 第一版报 **19 处**，15 处假阳（中文说明、HTML 产物、docs 指针夹具），同时暴露我自己的 bug——`root` 语义是 `_rigcheck` 自身，却算成了 `root/"_rigcheck"`，`exists()` 全部失效。
-- 修 bug + 边界约束（前界 `^ / 引号 空格`、后界 `空白 引号 括号`）+ 排除产物文本与 `test_docs_*` 后，剩 **4 处全真**：`foot_roll_probe.py` 硬编码本机绝对路径指向已搬走的 `anim/anim_clip_suite.py`；`toollint.py` 生成的 contract 头部、`tripo_stageb.py` 的报错提示、`tests/test_anim_side.py` 的提示命令都指向旧路径。全修，断链 0。
+- 修 bug + 边界约束（前界 `^ / 引号 空格`、后界 `空白 引号 括号`）+ 排除产物文本与 `test_docs_*` 后，剩 **4 处全真**：`foot_roll_probe.py` 硬编码本机绝对路径指向已搬走的 `anim/anim_clip_suite.py`；`toollint.py` 生成的 contract 头部、`tripo/tripo_stageb.py` 的报错提示、`tests/test_anim_side.py` 的提示命令都指向旧路径。全修，断链 0。
 - 反证：`cf8507a^` 版 `tests/test_gate_regression.py` 喂进去，精确命中 40/47/189/228——正是当年靠 `FileNotFoundError` 才暴露的四处。
 - 自指假阳：`tests/test_link_check.py` 必须含示例断链，`scan()` 早有豁免，新函数漏了，补上。
 
@@ -2842,7 +2842,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 | 尺寸比例/朝向 | `obj_facing.py`（镜像拟合定左右轴）、`axis_guard.py`、`rigfit` 高度带 |
 | 逐件/碎件 | `part/part_peek.py`（suspect）、`part/part_join_audit.py` |
 | UV 质量 | `glb/glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
-| 多视角截图 | `deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
+| 多视角截图 | `deliver/deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
 | 一条命令出总判定 | `g1gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
 
 `g1gate` 的设计比规划的 `PASS/WARNING/FAIL` 更细：它把「未焊件」「碎件 suspect」明确判为处理步骤而非缺陷（`PASS_WITH_LIMITS`），且坚持「零新判据、规则引用既有单源」。

@@ -39,8 +39,8 @@
 
 回归：
 
-- `viewer_contract_check.py --fixture`：28/28 通过。
-- `viewer_contract_check.py --boot-only`：4/4 通过。
+- `viewer/viewer_contract_check.py --fixture`：28/28 通过。
+- `viewer/viewer_contract_check.py --boot-only`：4/4 通过。
 - `test_regression.TestViewerSwitchRaceGuard`：2 条通过（新增页面级源码守卫）。
 - 无 WebGL：主舞台 + UV 页的既有检查仍通过。
 

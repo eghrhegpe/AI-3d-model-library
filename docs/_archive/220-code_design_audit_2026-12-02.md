@@ -29,7 +29,7 @@
 | 测试件 | 9 件 / 2,749 行 / **执行入口 0 个** | 无 CI、无 pytest、无 `requirements.txt`；全仓只在注释里提到它们 |
 
 **已经守住的单源（别只报坏消息）**：
-`toollint/blender-path` 旁路 0——`run.py:310`、`ref_overlay.py:41`、`viewer_serve.py:98` 三处同名
+`toollint/blender-path` 旁路 0——`run.py:310`、`ref_overlay.py:41`、`viewer/viewer_serve.py:98` 三处同名
 `find_blender()` 全是委托 `blender_path` 的 shim，不是分叉；`uv-mirror` 12 值、`flag-spec-mirror` 5 类、
 `uv-code-tables` 18 码、`readout-abs-path` 0 份、`unbound-name` 0、`reports-root-frozen` 新增 0——全绿。
 
@@ -83,7 +83,7 @@
 
 判红只看**整条 finding 只剩料**（换机即无从复核），一次报全。修完暴露 3 条欠账，全部用
 `critique_log.py --edit-finding` 补账指针（原证据保留）：`R26-F3`/`R27-F1` 补 `docs/703` §八/§九，
-`R14-F18` 补 `docs/193` + `util.js` + `viewer_serve.py`。另把剥 `:行号` 的写法收进
+`R14-F18` 补 `docs/193` + `util.js` + `viewer/viewer_serve.py`。另把剥 `:行号` 的写法收进
 `critique_log.evidence_path` 单源——此前 `check` 与 `add_finding` 各写一份，其中一份漏了反斜杠归一。
 
 **R31-F10 一条 ignore 规则杀光了上面的例外**（已落地判据，死条款待清）

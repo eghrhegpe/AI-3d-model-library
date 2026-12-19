@@ -95,7 +95,7 @@ _rigcheck/reports/part/<资产>/_selection.json
 作权威口径」），允许落后于判据重跑——`docs/709` 明定 `vol_na` 不进 suspect，旧 three.json 仍会带旧
 负体积标记。3D 分色/点选走 three.json 的几何同源数组，宏观计数必须回读 parts.json。
 
-- 旧缓存键只看源 OBJ mtime + `facing`（`viewer_serve.py` 旧 876-881）：判据重跑、OBJ 未动 →
+- 旧缓存键只看源 OBJ mtime + `facing`（`viewer/viewer_serve.py` 旧 876-881）：判据重跑、OBJ 未动 →
   three.json 继续端着旧 suspect。实测 24 组活跃变体中 12 组 suspect 数不等（百可花 v3 23 vs 67、
   静羽 v2 8 vs 29、丛雨 v1 12 vs 16），parts.json 新 4~12h。
 - **修法**：缓存键并入对应 parts.json 的 mtime；指导栏宏观计数改读 partmap → parts.json；

@@ -15,7 +15,7 @@
 | 层 | 是否判服装 | 说明 |
 |---|---|---|
 | 渲染器 `mesh/mesh_render.py` / `part/part_color.py` / `obj_three.py` | **否** | 只接显式 obj/tag，无 outfit 字面量；`obj_three` 仅从路径取资产目录名，不判服装 |
-| 后端 `viewer_serve.py` | 是 | 权威层读 `refs.outfits`；推测层用目录名 + 文件名关键词猜归属 |
+| 后端 `viewer/viewer_serve.py` | 是 | 权威层读 `refs.outfits`；推测层用目录名 + 文件名关键词猜归属 |
 | `rigcheck_util.implicit_main_outfit` | 是 | **主服装靠 `refs.character_art` 路径首段猜** |
 | `status_scan._dimensions_for` | 是 | 从 refs 派生 outfits；单服装硬造「默认」；调用 implicit 猜主服装 |
 | 前端 `app.js` | 是 | status 的 `a.outfits` + URL 参数；封面图在 role=cover 缺失时靠 token 模糊匹配 |
@@ -59,7 +59,7 @@
 
 ## 四、剩余边界（没接，故意留着）
 
-- `viewer_serve.py:386-393` 的**未登记图**仍用目录名猜归属——这是推测层兜底，
+- `viewer/viewer_serve.py:386-393` 的**未登记图**仍用目录名猜归属——这是推测层兜底，
   界面已明示「权威/推测」分层，接死反而会丢图（docs/138/716）。
 - `app.js` 封面图在 `role=cover` 缺失时仍用 token 模糊匹配 `shots_dirs`；
   主链已走 `renderOf(a, RENDER_ROLE.cover)` 单一源，属降级分支，优先级低。

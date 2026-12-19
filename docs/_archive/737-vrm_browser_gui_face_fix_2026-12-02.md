@@ -1,6 +1,6 @@
 # 737 · VRM 浏览器 GUI 端实渲 + 朝向修复 + R33-F3 五态状态语义
 
-> 一句话：拿真实浏览器（three-vrm 渲染栈）加载莲 VRM 件，抓到无头引擎检查结构性抓不到的朝向缺陷（1.0 约定 +Z、本仓交付件朝 −Z → 默认机位看到后脑勺），`vrm_inject.py` 补根节点 180° 刚性旋转修复；顺带把 R33-F3 的 `status_class` 五态派生落进 `status_scan.py`（显示层派生，不写回 `asset.json`）。
+> 一句话：拿真实浏览器（three-vrm 渲染栈）加载莲 VRM 件，抓到无头引擎检查结构性抓不到的朝向缺陷（1.0 约定 +Z、本仓交付件朝 −Z → 默认机位看到后脑勺），`vrm/vrm_inject.py` 补根节点 180° 刚性旋转修复；顺带把 R33-F3 的 `status_class` 五态派生落进 `status_scan.py`（显示层派生，不写回 `asset.json`）。
 > 服役：证据
 > 来源：本机实跑（`.work/vrm_browser_gui/` 浏览器通道 + `blender -b` 探针复核 + `run.py status` 全树分类）
 > 状态：已收口（工具已改、件已重生成、test 已钉；台账 R33-F3 销项）
@@ -29,10 +29,10 @@
 
 **缺陷**：莲 VRM 件（`lian_tri_atlas_vrm.glb`）在 three-vrm 默认机位下**显示后脑勺**。
 根因：VRM 1.0 spec 约定模型面朝 +Z（three-vrm 默认机位在 +Z 方向看正面）；本仓交付件按 `docs/172`
-拍板朝 −Z（= Blender +Y，VRM 0.x 口径）。`vrm_inject.py` 注入的是 `VRMC_vrm` 1.0 扩展，
+拍板朝 −Z（= Blender +Y，VRM 0.x 口径）。`vrm/vrm_inject.py` 注入的是 `VRMC_vrm` 1.0 扩展，
 three-vrm 的 `rotateVRM0()` **只对 `metaVersion=="0"` 生效**，救不了 1.0 件。
 
-**修复**（`_rigcheck/vrm_inject.py`，`inject()` 新参数 `no_face_z`）：给场景根节点加
+**修复**（`_rigcheck/vrm/vrm_inject.py`，`inject()` 新参数 `no_face_z`）：给场景根节点加
 `rotation=[0,1,0,0]`（绕 Y 180° 四元数）。这是**刚性旋转**——不改任何边长/权重/动画，
 所以 `glb/glb_probe.py --poses` 的形变与动作读数必须与修复前逐毫一致（实测一致，见 §五）。
 默认开启；`--no-face-z` 留给「交付件本身已朝 +Z」的场合（将来若有）。

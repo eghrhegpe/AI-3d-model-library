@@ -43,7 +43,7 @@ S1–S6 这种进度也不应该与概览混一起」。本文记录审计结论
 ## 三、证据
 
 - `node --check app.js` / `js/ui.js` 通过；`run.py doctor .` 全绿（viewer 契约 / a11y / table / layout）。
-- `viewer_a11y_check.py` 运行时 17 项全通过：inert 收起、Escape 焦点交还 `btnDrawer`、aria-expanded 同步、Tab 圈在抽屉内、阶段轴方向键——删 tab 未破坏无障碍。
+- `viewer/viewer_a11y_check.py` 运行时 17 项全通过：inert 收起、Escape 焦点交还 `btnDrawer`、aria-expanded 同步、Tab 圈在抽屉内、阶段轴方向键——删 tab 未破坏无障碍。
 - 真浏览器（1600×900，芳乃 S4）：`#inspector` / `#tabInspector` / `.panel-tabs` / `.stage-road` 四个 DOM 探针全 False；
   顶栏 S0–S6 与左栏阶段轴仍在；抽屉打开后只有资产库列表；vlog 无错误、JS 异常 0。
   截图 `_rigcheck/reports/verify_no_inspector_{overview,drawer}.png`。

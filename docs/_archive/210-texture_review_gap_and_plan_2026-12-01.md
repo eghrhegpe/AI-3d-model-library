@@ -95,11 +95,11 @@ UV 页是唯一「纯读数表格 + 无 3D 依赖」的面板，整页照抄。�
 | 3 | `app.js` | `TABFN.texture = () => renderTexturePane()`；写 `renderTexturePane()` | `renderUVPane()` |
 | 4 | `app.js` | `applyGating` 加 `texture_reports===0` 置灰分支 | `uv_reports` 那条 |
 | 5 | `viewer.css` | `.tex-*` 区块 | `.uv-q/.uv-verdict/.uv-tbl` |
-| 6 | `viewer_serve.py` | `_texreports(adir)` + `do_GET` 加 `if p == "/api/texture":` | `_uvreports` + `/api/uv` |
+| 6 | `viewer/viewer_serve.py` | `_texreports(adir)` + `do_GET` 加 `if p == "/api/texture":` | `_uvreports` + `/api/uv` |
 | 7 | 取数脚本 | `glb/glb_texture_peek.py`；阈值进 `rigcheck_util` 后 `toollint --write-viewer-contract` | `glb_uv_peek` 的 REV+三问 |
 | 8 | `status_scan.py` | `rec["texture_reports"]` 计数 | `:734` uv_reports |
 | 9 | **`contract.json`**（最易漏） | static/dynamic testid、url_params（双向闸）、a11y.required_attrs | UV 的 12 条 + `vw-uvcv` |
-| 10 | `viewer_contract_check.py` | 生成式 DOM 加进 `deferred`，加 `?tab=texture` 导航校验 | UV 第 6 条 |
+| 10 | `viewer/viewer_contract_check.py` | 生成式 DOM 加进 `deferred`，加 `?tab=texture` 导航校验 | UV 第 6 条 |
 | 11 | `docs/210` 本篇 + `docs/README.md` | 必须收录，否则 `docslint` 红 | — |
 
 ### 最容易漏的自检同步点（按踩坑频率）

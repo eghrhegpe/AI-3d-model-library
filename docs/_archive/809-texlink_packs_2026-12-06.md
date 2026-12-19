@@ -52,7 +52,7 @@ run.py texlink --blend <blend>                      # 只报：选哪包、四�
 run.py texlink --blend <blend> --apply --out /tmp/x.blend   # 真接，另存，不动原 blend
 ```
 
-接法（`_rigcheck/tex_link.py`）：
+接法（`_rigcheck/tex/tex_link.py`）：
 
 - `basecolor` → Principled 的 `Base Color`（已有 TEX_IMAGE 就换图，不新建）
 - `normal` → `Normal Map` 节点 → `Normal`（colorspace `Non-Color`）

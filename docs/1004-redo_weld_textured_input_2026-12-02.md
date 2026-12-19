@@ -14,7 +14,7 @@
 - [redo_weld.py](../_rigcheck/redo_weld.py) 的 `material_slot_remove_unused()` 语义 = **只删没被任何面引用的空槽**；
   散件版注释原话「材质清理: 只留用到的」（`永不枯萎的世界与终焉之花-莲/.work/bind_tripo/weld_clean.py:27-28`）。
 - `117` §按部件权重审计已反向锁死口径：**「材质槽=部件身份，焊接不丢」**——部件审计正依赖槽身份。
-- 链上真正整槽清空的是**交付尾步** [tripo_finale.py:75-76](../_rigcheck/tripo_finale.py)
+- 链上真正整槽清空的是**交付尾步** [tripo/tripo_finale.py:75-76](../_rigcheck/tripo/tripo_finale.py)
   （`materials.clear()` → 单材质 `tripo_final` 接图集），属 `120` 链第 6 步「贴图回接」的设计分工。
 - **与性能的关系**：heat 的速度/正确性与材质无关（只吃拓扑+骨点距），无文档以性能为由剥材质——
   65 行是毫秒级卫生清理。但 finale 的「多碎材质→单图集」确有性能动机，那是**引擎运行侧**

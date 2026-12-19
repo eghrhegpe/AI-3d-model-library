@@ -5,14 +5,14 @@
 | 状态 | **已定（2026-12-10，用户定调）**：「记录交付物为 vrm」——对外交付件统一为 `.vrm`，方向按 VRChat 链（Tripo 绑骨 → 人形骨架 → 权重转移 → 骨链 → VRM → 引擎）走 |
 | 影响 | 交付腿扩展名（`.glb` → `.vrm`）、`vrm_inject`（由「可选加扩展」升为交付必经步）、`rig_names`（补 VRM 族与手指/spine/chest/neck/shoulder）、台账与指针的扩展名统计、`docs/002` §九 格式三腿 |
 | 类别 | 交付格式决策（出去的文件长什么样），不是生成侧质量 |
-| 出处 | `ADR-001`（S6 走 VRM 1.0，深度=中）；`ADR-009`（骨架来源）；`_rigcheck/vrm_inject.py`（已落库，`run.py vrm`）；教程《从角色设定图到 VRChat 游戏模型②》（yuuki64，2026-12-09） |
+| 出处 | `ADR-001`（S6 走 VRM 1.0，深度=中）；`ADR-009`（骨架来源）；`_rigcheck/vrm/vrm_inject.py`（已落库，`run.py vrm`）；教程《从角色设定图到 VRChat 游戏模型②》（yuuki64，2026-12-09） |
 
 ## 一、背景：这条线其实已经走了一半，卡在「名字」不在「容器」
 
 | 事实 | 读数 / 出处 |
 |---|---|
 | 终产物格式早在 2026-12-02 就定成 VRM 1.0 | `ADR-001`：骨名映射 + 基础 morph，深度=中 |
-| 注入工具已落库并带退出码闸门 | `vrm_inject.py`：15 必需骨全覆盖才写文件，缺骨退 1、不写半成品 |
+| 注入工具已落库并带退出码闸门 | `vrm/vrm_inject.py`：15 必需骨全覆盖才写文件，缺骨退 1、不写半成品 |
 | 但它输出的是 `--out x.glb`，交付件扩展名仍 `.glb` | 用法行；`docs/016` 索引里 `vrm_inject` 归在「GLB → VRM 注入」，不是交付腿 |
 | 规范细节已核对过 | VRM 1.0 扩展名是 `VRMC_vrm`（非 `VRMC_humanoid`）；必需 15 骨 = hips/spine/head + 每侧 upperArm/lowerArm/hand/upperLeg/lowerLeg/foot；chest/neck/手指/twist 在 1.0 可选、0.x 必需 |
 | 骨名侧只认两套族 | `rig/rig_names.py`：9 个语义族 × {Rigify `DEF-*`, mixamo `mixamorig:*`}；VRM 的 `J_Bip_*` 族、手指、`spine/chest/neck/shoulder` 均未进 |

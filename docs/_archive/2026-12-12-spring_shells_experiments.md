@@ -94,7 +94,7 @@
 Blender 的 Cloth 有真网格碰撞，可以先回答几何可行性——这条跑通了，剩下的就是平台选型问题。
 
 ```
-blender -b --factory-startup -P _rigcheck/cloth_sim.py -- <blend> <outdir> ang=45 mode=animate frames=140 render=1
+blender -b --factory-startup -P _rigcheck/cloth/cloth_sim.py -- <blend> <outdir> ang=45 mode=animate frames=140 render=1
 ```
 
 做法（只读交付件，产物在 outdir）：外裙 `part_7` 复制→应用形变→焊点（UV 缝重复点会让布在缝上裂开）
@@ -143,7 +143,7 @@ blender -b --factory-startup -P _rigcheck/cloth_sim.py -- <blend> <outdir> ang=4
 ### 第三条路：布料解算烘回裙骨——在 3 节/链上等于白做（2026-12-12 实测）
 
 思路：布料当求解器算一遍，把每帧裙面用 Kabsch 旋转拟合回 `SKIRT-*-0/1/2`，产物是普通骨骼动画，
-VRM / Unity / MMD 都能直接播，不依赖运行时物理。工具 `cloth_bake.py`。
+VRM / Unity / MMD 都能直接播，不依赖运行时物理。工具 `cloth/cloth_bake.py`。
 
 | 45° 稳定段 | 陷腿顶点数 | 深度 p95 | 深度 max |
 |---|---|---|---|
@@ -173,7 +173,7 @@ VRM / Unity / MMD 都能直接播，不依赖运行时物理。工具 `cloth_bak
 
 ### SSD 联合求解：我的实现不达标（2026-12-12 负向记录）
 
-按 BoneBake 的思路（Le & Deng 的块坐标下降：交替解「每顶点权重」与「每骨每帧旋转+平移」）写了 `cloth_bake_ssd.py`，
+按 BoneBake 的思路（Le & Deng 的块坐标下降：交替解「每顶点权重」与「每骨每帧旋转+平移」）写了 `cloth/cloth_bake_ssd.py`，
 结果比逐骨旋转拟合**更差**：45° 稳定段单帧重建误差 f=30 211mm / f=60 189mm / f=90 220mm（逐骨旋转是 19mm）。
 
 单位测试定位到原因：加权 Kabsch 面对「一个顶点被多根骨混合」的样本时解不出唯一变换，
@@ -188,7 +188,7 @@ VRM / Unity / MMD 都能直接播，不依赖运行时物理。工具 `cloth_bak
    读出来是垃圾——聚类版在 f=1（布面位移 0.0mm、网格零形变）报出 **462mm** 的 gap。
    修法：先 `.copy()` 成独立坐标再清网格。**此前所有 gap 数字都要重测**（含 6 节/链那批 12–19mm）。
 2. **聚类版这一版的布料解算自己炸了**：布面位移 f=22 391mm / f=45 514mm / f=90 580mm（正常量级应 ~10mm），
-   同几何、同参数在 `cloth_bake.py` 里是稳定的，差异指向碰撞响应（腿面与布初始间隙只有 8mm，叠 6mm 厚度后贴边）。
+   同几何、同参数在 `cloth/cloth_bake.py` 里是稳定的，差异指向碰撞响应（腿面与布初始间隙只有 8mm，叠 6mm 厚度后贴边）。
    这一版的陷腿数（11–27）因此**不可引用**——布根本不在原位。
 
 **复测结果（同日）**：6 节/链那版用修好的度量重跑，f=1 gap 0.0mm、f=51 mean 18.9mm / p95 40.5mm，

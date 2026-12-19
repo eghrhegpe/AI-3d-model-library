@@ -17,8 +17,8 @@
 |---|---|---|
 | ① `http_json` timeout | 2s（home_shot 旧件）vs 3s（其余） | `http_json(url, timeout=3)` |
 | ② 窗口 | a11y 实测 `1500,1000`，其余 `1500,1150` | `cdp_session(window=...)` + `cdp.emulate(w,h)` |
-| ③ 起不起临时 serve | 9 份自起 `viewer_serve.py`，4 份（parts/uvhot/vmode/vtabs）指现成端口 | `with_serve=False` |
-| ④ serve 命令与 cwd | `tab_insights` 走 `run.py serve`（cwd=HERE），其余 `viewer_serve.py`（cwd=REPO） | `serve_cmd=` / `serve_cwd=` |
+| ③ 起不起临时 serve | 9 份自起 `viewer/viewer_serve.py`，4 份（parts/uvhot/vmode/vtabs）指现成端口 | `with_serve=False` |
+| ④ serve 命令与 cwd | `tab_insights` 走 `run.py serve`（cwd=HERE），其余 `viewer/viewer_serve.py`（cwd=REPO） | `serve_cmd=` / `serve_cwd=` |
 | ⑤ `ev` 错误语义 | `value`（多数，awaitPromise=True）/ `dict` `{"__error__":[:300]}`（a11y、contract，awaitPromise=False）/ `raise`（vtabs `err_max=300`、variant_selection `err_max=1200`） | `cdp.ev(expr, await_promise=, on_error=, err_max=)` |
 
 第⑤轴是抽片时新暴露的：三族语义各自的判据写法不同（raise 族靠异常即失败），

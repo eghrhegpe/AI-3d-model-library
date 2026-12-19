@@ -11,7 +11,7 @@
 
 `--boot-only` 四项：无未捕获 JS 错、`__viewerReady`、`__V` 可调、页面有可见文本。
 
-而 `viewer_contract_check.py` 的正文（`--boot-only` 之外）验的是这些：
+而 `viewer/viewer_contract_check.py` 的正文（`--boot-only` 之外）验的是这些：
 
 | 页 | 断言 |
 |---|---|
@@ -32,8 +32,8 @@ _rigcheck/testdata/viewer_fixture/
 
 三处挂钩，全部是「env 不存在时零影响」：
 
-1. `viewer_serve.py`：`RIGCHECK_FIXTURE_DATASOURCES=<夹具根>` → `/api/datasources` 与 `/api/uv` 在真实条目**之后**追加夹具条目（`fixture: true` 标记）。真读数在盘时两条路并存，夹具排在最后。
-2. `viewer_contract_check.py --fixture`：设上述 env、按夹具目录名选资产、跑完整四页。
+1. `viewer/viewer_serve.py`：`RIGCHECK_FIXTURE_DATASOURCES=<夹具根>` → `/api/datasources` 与 `/api/uv` 在真实条目**之后**追加夹具条目（`fixture: true` 标记）。真读数在盘时两条路并存，夹具排在最后。
+2. `viewer/viewer_contract_check.py --fixture`：设上述 env、按夹具目录名选资产、跑完整四页。
 3. CI：`--boot-only`（快，4 项）+ `--fixture`（全，24 项）两步都跑。
 
 夹具读数刻意**不引用真 GLB**（`glb` 字段写指针件路径只为让前端认成「精确匹配」），所以夹具不随资产仓变化漂移。

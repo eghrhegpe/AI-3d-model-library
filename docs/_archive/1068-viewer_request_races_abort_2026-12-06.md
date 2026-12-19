@@ -68,7 +68,7 @@ Node mock 一个永不 resolve 的 `fetch`，30ms 后 abort 外部 signal：
 - `TestStatusRefreshSWR` **4/4**
 - `TestViewerSwitchRaceGuard` **4/4**（含新增 abort 探针）
 - 定向合计 **18/18**
-- `viewer_contract_check.py --fixture` **28/28**
+- `viewer/viewer_contract_check.py --fixture` **28/28**
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
 - `tests/test_comment_budget.py`：PASS 11 项
 

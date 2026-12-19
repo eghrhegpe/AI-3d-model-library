@@ -410,4 +410,4 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 工作树提醒
 
-`_rigcheck` 当前有 8 个未提交改动（`asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。
+`_rigcheck` 当前有 8 个未提交改动（`asset/asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。

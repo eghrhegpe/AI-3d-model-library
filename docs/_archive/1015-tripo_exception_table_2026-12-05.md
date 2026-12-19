@@ -25,7 +25,7 @@
             "rig_match": "Congyu_Rig"}}}}
 ```
 
-`tripo_pipeline.py` 只做三件事：`load()` / `section(leg)`（只要带这一腿的件）/ `cfg(asset, leg)`（不认识就报错并**列出可用件**）。两条腿各自独立——`anim` 5 件、`sym` 4 件（茉子没跑这一腿），段缺 = 没跑，不是错，所以测试里专门钉了「两腿键集**不相等**」这一条，防止以后有人「顺手对齐」。
+`tripo/tripo_pipeline.py` 只做三件事：`load()` / `section(leg)`（只要带这一腿的件）/ `cfg(asset, leg)`（不认识就报错并**列出可用件**）。两条腿各自独立——`anim` 5 件、`sym` 4 件（茉子没跑这一腿），段缺 = 没跑，不是错，所以测试里专门钉了「两腿键集**不相等**」这一条，防止以后有人「顺手对齐」。
 
 脚本侧只剩一行：
 
@@ -56,6 +56,6 @@ cfg = _cfg(a.asset, "anim")     # 不认识的资产在数据层就报错
 ## 五、验收
 
 - `toollint/hardcoded-asset-name：新增 0 / 存量 59`（77 → 59；Tripo 两文件清零）
-- `toollint/index：253 个脚本 / 未挂 0`（新增 `tripo_pipeline.py` 已挂 `016`）
+- `toollint/index：253 个脚本 / 未挂 0`（新增 `tripo/tripo_pipeline.py` 已挂 `016`）
 - 回归 215 → **221**（新增 `TestTripoPipelineConfig` 6 条）
 - `table --check` 0 块 / `docs_lint` 0 问题

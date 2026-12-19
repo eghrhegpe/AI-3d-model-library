@@ -10,7 +10,7 @@
 | 层 | 来源 | 证据 |
 |---|---|---|
 | 形变骨 73 根 | Rigify，由 `_rigcheck/smart_metarig.py` 摆的 metarig 生成 | `stageA.blend` 的 `Metarig` 159 骨，含 `spine.006`，**无 `head`/`neck`** |
-| 权重 | Blender `ARMATURE_AUTO`（bone heat） | `tripo_stageb.py:104` |
+| 权重 | Blender `ARMATURE_AUTO`（bone heat） | `tripo/tripo_stageb.py:104` |
 | `head`/`neck` | **Rigify 控骨** | 从 stageA metarig 重新 generate 同样生成；parent `MCH-ROT-head/neck`，`use_deform=False` |
 
 Rigify 的头本来就是 `DEF-spine.006`，`head` 只是控制骨（驱动 `ORG-spine.006`）。控制骨合法，**但把权重写在它身上就错了**——那 1,551 个顶点因此不跟任何形变骨。

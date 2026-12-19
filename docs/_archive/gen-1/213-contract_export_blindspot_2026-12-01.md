@@ -55,7 +55,7 @@
   现由 `_uv_mirror_items()` 的长度算出，比对清单与打印数量同源。
 - `toollint/js-syntax`：7 个 JS 源、ESM check 失败 0（`node --check` 按 CommonJS 解析抓不到 ESM 重复绑定，
   故走 `run.py` 的 `viewer_js_syntax`，见 `docs/147` §五 B12）。
-- **真浏览器**（`viewer_contract_check.py`，8123 在版服务）：defect 页 testid 齐全、
+- **真浏览器**（`viewer/viewer_contract_check.py`，8123 在版服务）：defect 页 testid 齐全、
   UV 页 **238 个 testid 缺 []**、岛分色图 `naturalWidth>0`、点表行切换选中读数——
   证明 import 链在运行时真链接成功（ESM 少一个导出 = 整模块中断且无报错，静态查不出）。
 - 残留红项：贴图页 `vw-tex-*` 缺 5 个 testid + 0 行。属**数据性缺失**，非本轮改动——

@@ -1,9 +1,9 @@
-# 728 · VRM 1.0 骨名映射注入器（vrm_inject.py）与 spec 核对
+# 728 · VRM 1.0 骨名映射注入器（vrm/vrm_inject.py）与 spec 核对
 
 > 摘要：给已导出的 rigged GLB 纯 Python 注入 `VRMC_vrm` 扩展（52 骨语义映射），不动几何/权重/动画，探针数字逐毫一致。
 > 服役：证据
 > 来源：ADR-001 定调（2026-12-02）S6 垂直样板莲 + 中深度
-> 状态：已收口（工具落 `_rigcheck/vrm_inject.py`，莲样板验证通过）
+> 状态：已收口（工具落 `_rigcheck/vrm/vrm_inject.py`，莲样板验证通过）
 
 ## 一、工具入口
 
@@ -11,7 +11,7 @@
 python _rigcheck/run.py vrm <in.glb> --out <vrm.glb> --name 莲 [--author X] [-v]
 ```
 
-已挂进 `run.py` 命令表（AGENTS：`run.py` 的命令表是唯一入口清单），也可直调 `python _rigcheck/vrm_inject.py`。
+已挂进 `run.py` 命令表（AGENTS：`run.py` 的命令表是唯一入口清单），也可直调 `python _rigcheck/vrm/vrm_inject.py`。
 纯 Python，不开 Blender。退出码：0 = 注入成功且 15 必需骨全覆盖；1 = 必需骨缺失（拒绝写文件）；2 = 输入/解析错。
 
 ## 二、VRM 1.0 spec 核对（纠正 docs/002 §十 旧写法）
@@ -84,5 +84,5 @@ python _rigcheck/run.py vrm <in.glb> --out <vrm.glb> --name 莲 [--author X] [-v
 ## 六、相关
 
 - ADR-001（S6 终产物定调）、ADR-002（莲图集翻指针）
-- `_rigcheck/vrm_inject.py`（工具源码）
+- `_rigcheck/vrm/vrm_inject.py`（工具源码）
 - `docs/002` §十（缺口清单，`VRMC_humanoid` 旧写法待修正）

@@ -38,7 +38,7 @@
 | `defect_viewer/js/util.js` | `TOGGLE_IDS` 缩员去掉 `tHeat/tComp/tSus`（剩 7 个真复选框）；新增 `D_MODES` 着色值全集（纯数据无状态，与 TOGGLE_IDS 同址） |
 | `defect_viewer/app.js` | ① import `D_MODES`；② 新增 `dmode` 状态 + `setDMode()`（单源 setter，radio 同步 + `applySurface` + `renderDefLegend` + `syncUrl`）+ `effDMode()`（回落逻辑）；③ `applySurface` 形变页分支改按 `effDMode()` 分发 attr/material；④ 旧 `$('tHeat')/$('tComp')/$('tSus')` 的 `onchange` 与两处 `.disabled` 换成 `input[name="dmode"]` radio；⑤ 新增 `renderDefLegend()`（动态图例：着色行随 eff、`#bar` 仅 heat 显、叠层行随 `tDef/tSeam/tPosed`、回落态注「已回落」）；⑥ 图例挂钩：`setDMode` / `applyToggles` 尾 / `tDef·tSeam·tPosed` 的 `onchange`；⑦ `STAGE_LAYERS.variant` 预设去掉 `tComp/tSus`（着色改走 vMode/dmode，预设只管 `tMesh`）；⑧ URL 写 `?dmode=`（默认 `clay` 不写省一截）+ `restoreUrlState` 读回；⑨ 快照加 `dmode` 字段（含回落态，脚本能区分「真热力」与「comp 无数据被迫回落」） |
 | `defect_viewer/contract.json` | 删 `vw-layer-heat/comp/suspect` 三 testid；加 `vw-dmode-group/clay/heat/comp/sus` + `vw-defect-legend`；`url_params` 加 `dmode`、改 `off` 描述（只剩 7 复选框）；`js_api.snapshot_fields` 加 `dmode` |
-| `viewer_contract_check.py` | `?off=` 深链由 `off=tHeat` 改 `off=tWire`；断言 `layers.tHeat` 改 `layers.tWire`（`tHeat` 已退出 layers 字典） |
+| `viewer/viewer_contract_check.py` | `?off=` 深链由 `off=tHeat` 改 `off=tWire`；断言 `layers.tHeat` 改 `layers.tWire`（`tHeat` 已退出 layers 字典） |
 
 ## 四、语义保持
 

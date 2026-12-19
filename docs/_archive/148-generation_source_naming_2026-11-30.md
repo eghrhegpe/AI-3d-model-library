@@ -99,7 +99,7 @@ obj↔glb↔fbx 只要**拓扑没变**就是同一份的导出，并排躺同一
 **教训**：文件名关键词是「图散在旧三视图夹」时代的补丁；迁移后路径已规范，
 **目录名才是可靠信号**（`原始立绘/`→art、`手办图/`→figma、`views/`→front/back…）。
 
-**改动**（`viewer_serve.py:_refimgs`）：guess 层角色判定**目录名优先、文件名兜底**——
+**改动**（`viewer/viewer_serve.py:_refimgs`）：guess 层角色判定**目录名优先、文件名兜底**——
 `_dir_role()` 先按 `参考图/<子槽位>` 定位；`views/` 内再按文件名细分 front/back，判不出归 other（不误判 art）；
 非槽位目录才退回文件名关键词。`os.walk` 触发条件同步去 `立绘/三视图`、留 `参考图`。
 

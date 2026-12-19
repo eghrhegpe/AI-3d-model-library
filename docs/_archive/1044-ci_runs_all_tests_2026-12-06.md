@@ -54,4 +54,4 @@
 ## 六、还没做的
 
 - 这 82 个文件里有没有**互相重复**的用例（同一判据两套断言）没查——`toollint` 只报「疑似重复脚本」3 个（`test_archive` 等），不涉及用例级重复。真要做，得先给每个文件建「判据 → 用例」映射，成本高于本轮收益。
-- 未覆盖的仍是「discover 之外」的：`viewer_contract_check.py` 与 js 单测已在 CI 里各占一步，`doctor` 仍不在 CI（设计如此，见 `docs/1034 §五`）。
+- 未覆盖的仍是「discover 之外」的：`viewer/viewer_contract_check.py` 与 js 单测已在 CI 里各占一步，`doctor` 仍不在 CI（设计如此，见 `docs/1034 §五`）。

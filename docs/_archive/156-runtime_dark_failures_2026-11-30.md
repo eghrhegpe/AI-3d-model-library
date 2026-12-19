@@ -5,7 +5,7 @@
 > 来源：本机实跑（重启 serve 三类请求日志齐全）
 > 状态：11-30
 
-> 主问题：**运行时（前端 `app.js` + 后端 `viewer_serve.py`）还有哪些「失败无感知」路径；后端需要不需要实时操作日记。**
+> 主问题：**运行时（前端 `app.js` + 后端 `viewer/viewer_serve.py`）还有哪些「失败无感知」路径；后端需要不需要实时操作日记。**
 > 方法：三个子代理并行分片（前端 / 后端 / 日志实测取证），主代理逐条复核——子代理 2 条误报被剔除
 > （`btnRefArt` 其实有 try/catch 只是没进 `__vlog`；取证代理把旧进程日志当成了当前实例的）。
 
@@ -15,7 +15,7 @@
 
 | # | 位置 | 失败场景 | 修法 |
 |---|---|---|---|
-| B1 | `viewer_serve.py` render-variant | `_run` 不看 returncode + `glob` 抓持久目录旧 PNG → blender 崩了仍回 `ok:True, total_parts=旧图数`，用户看到上一版分色图 | rc≠0 → 500 + log tail；**跑前删本次 tag 旧 PNG** |
+| B1 | `viewer/viewer_serve.py` render-variant | `_run` 不看 returncode + `glob` 抓持久目录旧 PNG → blender 崩了仍回 `ok:True, total_parts=旧图数`，用户看到上一版分色图 | rc≠0 → 500 + log tail；**跑前删本次 tag 旧 PNG** |
 | B2 | defect / animdefect | 同款：重跑命中同一文件名，exporter 不清旧件，blender 崩在写盘前 → 旧读数判成功（「半截防误判」只防半截不防整份旧文件） | `_clear_stale_out(out)` 跑前删；rc≠0 → 500 |
 | B3 | `/api/status` 刷新 | `run.py status` rc 不查、超时 `pass` → 顶栏转完圈回旧读数 200，看着像刚刷过 | 回读数带 `status_stale:true` + stderr 一行 |
 | B4 | `_whitelist_obj` | `md["dir"]` 硬索引（全文唯一不用 `.get` 处）：status.json 缺键 → KeyError → 请求无 HTTP 响应被砍、前端按钮永久卡 busy | 全 `.get`，缺键跳过 |
@@ -65,7 +65,7 @@
 
 ## 三、验证
 
-- `viewer_serve.py` / `run.py` ast 语法通过；`app.js` node --check 通过。
+- `viewer/viewer_serve.py` / `run.py` ast 语法通过；`app.js` node --check 通过。
 - 重启 serve 实测：200/404/400 三类请求，serve.log 三层日记齐全（见上）。
 - doctor 的 table/toollint/contract 红项为**并行会话半成品**（它加 `variant_redesign_check.py` 未登记、
   改 testid 未同步契约），本轮回填对齐一次；若再红以它最终提交为准（拉锯无益，等它收口）。

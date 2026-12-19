@@ -38,7 +38,7 @@
 2. **`obj_three.py`（新，纯 Python）**：`.obj` → 与 defect 读数**同 schema** 的 JSON
    （`positions`/`triangles`/`edges`/`components`/`suspect` + 空 `severity`/`poses`/`uvs`），
    直接喂现成渲染器（`app.js applyData` 实锤零 GLB/OBJLoader 依赖）。缓存判据同 `_want`（mtime）。
-3. **`viewer_serve.py` `/api/obj-three`**：白名单 = 该资产 `model_dirs` 登记清单，
+3. **`viewer/viewer_serve.py` `/api/obj-three`**：白名单 = 该资产 `model_dirs` 登记清单，
    与 `render-variant` 共用 `_whitelist_obj`（单一实现，AGENTS 规矩）；无缓存现生成（秒级）。
 4. **`app.js`**：
    - 变体卡「🧊 3D」按钮 → `switchData('/api/obj-three?...', {tab:'defect'})`；

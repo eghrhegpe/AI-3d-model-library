@@ -48,7 +48,7 @@ def arg(name, default):
 | 未动原因 | 个数 | 文件 |
 |---|---|---|
 | 无 `sys.path.insert`，不保证能 import core | 10 | `cloth_bake`、`skirt_cloth_ref`、`skirt_phys_probe`、`skirt_pose_shot`、`skirt_push_panel`、`skirt_shape_probe`、`skirt_spring_probe`、`skirt_waist_profile`、`vrt_calib`、`cloth_bake_ssd`（未入库） |
-| 混着兄弟会话的在改内容 | 1 | `cloth_sim.py`（layer2/selfcol 42 行） |
+| 混着兄弟会话的在改内容 | 1 | `cloth/cloth_sim.py`（layer2/selfcol 42 行） |
 
 等价性：15 个文件 `py_compile` 全过；`opt(eq=True)` 对 `TAG`/`DEG`/`RL`/缺省键四种输入抽查与旧版一致。
 

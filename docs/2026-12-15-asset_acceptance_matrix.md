@@ -44,7 +44,7 @@
 | L0-05 | L0 | P1 | 非流形 / 边界边 / 重合顶点（焊接三数） | `run.py g1gate`（含 `WELD_*` 行） | JSON | 硬（三项全 0 或说明豁免） | S3 |
 | L0-06 | L0 | P1 | **非流形顶点**（真 bowtie vertex：两个面扇只共用一个顶点，link 断裂） | `nonmanifold_vertex.py`（判据 `core.topo.vertex_link_stats`：link 连通 + 邻居 degree≤2）；边诱发的分叉**去重**归 L0-05 | JSON（断扇点数 + 异常点坐标 + `src_sha16`） | 硬（**阈值待批**：0 容忍会让四版 4/4 全挂，见 §四） | S3 |
 | L1-01 | L1 | **P0** | 部件齐全（头/躯干/四肢/手/脚/耳/发饰/服饰） | 无机器判据：`viewcompare` 灰模三视角 + 参考图逐件对照 | 对照图 + 人工三态 | 硬（人工） | S3 |
-| L1-02 | L1 | **P0** | **手指数**（每手 4 指 + 拇指） | 白模 `SKIP`（无 `DEF-hand.*` 权重）；证据走 `_rigcheck/hand_closeup.py`；结论等 `raw finger_count` | 手部特写图 + JSON 清单；U2 后为读数 | 硬 | S3 证据 / U2 结论 |
+| L1-02 | L1 | **P0** | **手指数**（每手 4 指 + 拇指） | 白模 `SKIP`（无 `DEF-hand.*` 权重）；证据走 `_rigcheck/hand/hand_closeup.py`；结论等 `raw finger_count` | 手部特写图 + JSON 清单；U2 后为读数 | 硬 | S3 证据 / U2 结论 |
 | L1-03 | L1 | **P0** | **指间分离**（指缝是否真开） | 白模仅旁证（截面连通块 / 掌背特写）；机器判据待 L4 | `hand_closeup` 掌/背/侧三视角 | 硬 | S3（旁证）/ U2（判据） |
 | L1-04 | L1 | **P0** | 脚趾结构与鞋履边界 | 目检 + `foot_roll_probe`（L4 才有意义） | 特写图 | 硬（人工） | S3 |
 | L1-05 | L1 | **P0** | 五官/耳/发型/发饰是否存在且不粘连 | 目检 + `head_split`、`eye_ruler` | 特写图 + 读数 | 硬（人工） | S3 |
@@ -150,7 +150,7 @@
 > [`docs/_archive/2026-12-15-asset_acceptance_matrix-s5审计附卷.md`](_archive/2026-12-15-asset_acceptance_matrix-s5审计附卷.md)（子节号不变，按 `5.1`–`5.11` 可检索）。
 > 本页 §五 只留 g1gate 三行追加与三种严格度；§一–§四 主表与 §六–§八 边界不动。
 
-## 六、`hand_closeup.py` 的职责边界（证据生成器，不是验收器）
+## 六、`hand/hand_closeup.py` 的职责边界（证据生成器，不是验收器）
 
 正式保留在 `_rigcheck/`，理由不是它能判手，而是它填上了一个长期的证据缺口：让白模阶段能稳定产出足以**人工**判手部结构的标准化图。
 

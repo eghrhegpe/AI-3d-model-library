@@ -12,7 +12,7 @@
 3. 于是 `work/` 进了 `assets[]`：没有 `asset.json` → `asset_id` 退回 `'-'`、`status` 为 `null`。
 4. 连锁两处红：
    - **schema 快照**：`TestStatusSchema` 两条（drift / fully-conforms）都报「assets[0].status 期望 str 实得 null」。
-   - **规则 25**：名字表从 `status.json` 派生，`dir` 末段 `work` 成了「资产短名」；`joints_symcheck.py` 的 `*/.work/*/joints.json`、`tripo_anim_apply.py` 的 `.work` 路径字面量**一行没改**被判成硬编码资产名。
+   - **规则 25**：名字表从 `status.json` 派生，`dir` 末段 `work` 成了「资产短名」；`joints_symcheck.py` 的 `*/.work/*/joints.json`、`tripo/tripo_anim_apply.py` 的 `.work` 路径字面量**一行没改**被判成硬编码资产名。
 
 ## 二、处置
 

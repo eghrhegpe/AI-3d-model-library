@@ -144,7 +144,7 @@ python -I _rigcheck\fix_joints_sym.py <asset>\joints.json --obj <mesh.obj> --fix
 工具不碰——真要治走分件或改权重（丛雨死路表：改权重无效）。
 
 **踩坑**：小春脸朝 ±X（芳乃 ±Y），渲染用 `anim/anim_render.py --axis X`；`--face` 的正/背要配合轴选。
-tripo_stageb.py 原硬编码找 `Metarig`，已改为自动识别 ARMATURE 对象。
+tripo/tripo_stageb.py 原硬编码找 `Metarig`，已改为自动识别 ARMATURE 对象。
 
 ### 四件 OBJ 帧朝向实测（2026-11-29，证明"不能硬编码左右轴"）
 

@@ -11,7 +11,7 @@
 再规划界面。查证发现根子不在封面选型，而在**落点没有统一骨架**：
 
 - 产出散三处：资产目录 `refs/` + `基准立绘/`、`reports/shots_*`、`reports/<资产>_parts/`；
-  `obj_three.py`/`part/part_peek.py` 只出 JSON 不出图（`viewer_serve.py:550-561`、`run.py:642`）。
+  `obj_three.py`/`part/part_peek.py` 只出 JSON 不出图（`viewer/viewer_serve.py:550-561`、`run.py:642`）。
 - 消费分三套：封面取 `a.art` 回退三视图 grid（`app.js:198-204`）、分色取 `pngs[0]`、
   参考图取 `it.url`；无统一路径函数，全靠硬编码。
 - 文档只约定三处：封面显设计意图（`140:161-168`）、形变读数目录（`105:32-36`）、
@@ -39,7 +39,7 @@
 
 `status_scan._renders_for()`（`_rigcheck/status_scan.py:216` 起）按上表扫磁盘，
 在 `scan_asset()` 的 `rec` 里生成 `renders` 数组，随 `run.py status` 落进
-`reports/status.json`，再经 `/api/status` 原样下发（`viewer_serve.py` 不额外注入该字段）。
+`reports/status.json`，再经 `/api/status` 原样下发（`viewer/viewer_serve.py` 不额外注入该字段）。
 
 每项 schema：`{stage, role, label, path, url, available, note}`
 - `path` = 仓库根相对正斜杠；`url` = `/` 前缀供浏览器直取；两者皆空 = 无资源，附 `note` 说明。

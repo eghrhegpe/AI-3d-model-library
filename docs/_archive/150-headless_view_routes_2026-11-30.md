@@ -39,7 +39,7 @@
 （= fetch 回 + 深链选中 + renderHome 跑完三条件一次验齐）再 `Page.captureScreenshot`。
 丛雨/莲两件实测通过。依赖 `websockets`（本机 13.1 已装）；未装则脚本自报缺依赖退出。
 
-**顺带修掉的真 bug**（`viewer_serve.py` 537）：`/` 的 302 写死 Location 丢 query →
+**顺带修掉的真 bug**（`viewer/viewer_serve.py` 537）：`/` 的 302 写死 Location 丢 query →
 `/?asset=X` 深链落到无参 index.html → `preDir=null` 退空态。人分享深链同样栽。
 已改为保留 query；curl + home_shot 双验证。
 
@@ -73,5 +73,5 @@ R13-F6"viewer 不再二次注入"针对的是**数值字段**（deform_summary/v
 
 ## 六、产物清单
 
-- 工具仓：`home_shot.py`（新）、`viewer_serve.py` 302 修复（commit `e52d50a`）
+- 工具仓：`home_shot.py`（新）、`viewer/viewer_serve.py` 302 修复（commit `e52d50a`）
 - 本文 + AGENTS 一行触发器 + docs/README 索引行

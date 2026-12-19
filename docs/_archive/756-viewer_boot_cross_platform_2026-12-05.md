@@ -19,7 +19,7 @@ EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Applicatio
 - 想换浏览器只能靠 `EDGE=` 环境变量——变量名还叫 EDGE，装的是 chromium 也得写 `EDGE=...`，语义错位；
 - 报错只是 `FileNotFound`，新人第一反应是「仓库坏了」而不是「装个浏览器」。
 
-**这不属于「前端没有测试」**：`viewer_contract_check.py` / `viewer_a11y_check.py` / `run.py doctor` 六个前端闸都在，缺陷是**可移植性**。
+**这不属于「前端没有测试」**：`viewer/viewer_contract_check.py` / `viewer/viewer_a11y_check.py` / `run.py doctor` 六个前端闸都在，缺陷是**可移植性**。
 
 ## 二、修法：`find_browser()` 四源，返回 `None` 而不是抛异常
 
@@ -39,7 +39,7 @@ EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Applicatio
 两条口径落地：
 
 - `requirements-ci.txt`（仓里此前**没有任何依赖声明**，而 `cdp_harness` 在 import 阶段就 `sys.exit("需要 websockets")`）——只锁 `websockets>=12,<16`；
-- `viewer_contract_check.py --boot-only` 在 vendor 缺失时打 `[SKIP] dependency-missing` + 装法，**退出 0**。理由：与「本机无 node → SKIP」同口径——环境缺件不判红，但也不假装绿。
+- `viewer/viewer_contract_check.py --boot-only` 在 vendor 缺失时打 `[SKIP] dependency-missing` + 装法，**退出 0**。理由：与「本机无 node → SKIP」同口径——环境缺件不判红，但也不假装绿。
 
 ## 四、连带发现 B：无 GPU 时 WebGL 起不来（静默失败）
 
@@ -63,7 +63,7 @@ root 下再补 `--no-sandbox --disable-dev-shm-usage`。加完后本机实测四
 | 步骤 | 内容 | 判红条件 |
 |---|---|---|
 | 前端依赖 | `npm pack three@0.187.0` → 拷 `three.module.js` + `three.core.js` + `OrbitControls.js` 到 vendor/ | 解包缺件 |
-| 真浏览器冒烟 | `pip install -r requirements-ci.txt` + `viewer_contract_check.py --boot-only` | 四项任一红（runner 自带 chrome，候选表命中） |
+| 真浏览器冒烟 | `pip install -r requirements-ci.txt` + `viewer/viewer_contract_check.py --boot-only` | 四项任一红（runner 自带 chrome，候选表命中） |
 | JS 单测 | `for f in defect_viewer/js/*.test.mjs; do node "$f"; done` | 任一测试件非 0 |
 
 r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增），漏拷的表现是**静默无 window error**——这是本机踩过的第一个坑，写进 CI 注释。
@@ -85,6 +85,6 @@ r187 的 `three.module.js` 依赖同目录 `three.core.js`（拆包后新增）�
 
 ## 六、留白（明确没做）
 
-- **完整 contract 已补上（`757`），a11y 仍缺**：contract 用合成夹具读数在 CI 跑 24 项；`viewer_a11y_check.py` 还需要真读数的 DOM 规模，未接。
+- **完整 contract 已补上（`757`），a11y 仍缺**：contract 用合成夹具读数在 CI 跑 24 项；`viewer/viewer_a11y_check.py` 还需要真读数的 DOM 规模，未接。
 - **`pack_textures.py`** 是当前 toollint 唯一红项（根级新增未收编），非本条范围，未动。
 - 浏览器发现只覆盖「找一个能用的」，**不校验版本能力**（`--enable-unsafe-swiftshader` 需要 Chrome 128+）。runner 镜像满足；老浏览器会在 boot 项红，届时按报错升级或显式指定 `RIGCHECK_BROWSER`。

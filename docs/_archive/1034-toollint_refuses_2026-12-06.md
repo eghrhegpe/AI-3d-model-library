@@ -44,5 +44,5 @@ P4 要收的不是「抛异常」，而是**异常被吞掉之后语义反转**�
 ## 六、下一批候选
 
 - `toollint` 其余 `res["error"]` 分支（规则 18 的 `icov["error"]` 已升 2；`scripts-increment` 的 import 失败还没处理）。
-- `viewer_serve.py` 41 处 `except Exception`：多为请求级降级（单请求 500 可接受），但要把「启动期失败」与「请求期失败」分开，前者必须拒绝启动。
+- `viewer/viewer_serve.py` 41 处 `except Exception`：多为请求级降级（单请求 500 可接受），但要把「启动期失败」与「请求期失败」分开，前者必须拒绝启动。
 - `status_scan.py` 14 处：快照生成的兜底，需逐个判「降级是否改变了判词」。

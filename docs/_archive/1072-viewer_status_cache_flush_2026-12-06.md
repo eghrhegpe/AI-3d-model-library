@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；失败保留 sentinel、成功清空 sentinel 两条行为测试；`TestStatusRefreshSWR` 9/9、定向 23/23、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/tests/test_regression.py`
+范围：`_rigcheck/viewer/viewer_serve.py`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 
@@ -45,7 +45,7 @@ _invalidate_status_derived()   # _DIRS_CACHE[:] = []; _INTAKE_CACHE.clear()
 
 - `TestStatusRefreshSWR` **9/9**
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard`：**23/23**
-- `viewer_contract_check.py --fixture`：**28/28**
+- `viewer/viewer_contract_check.py --fixture`：**28/28**
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
 - `tests/test_comment_budget.py`：PASS 11 项
 

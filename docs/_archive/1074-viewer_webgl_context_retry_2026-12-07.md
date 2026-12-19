@@ -71,7 +71,7 @@ CDP 真实 Chrome 页面，主舞台 canvas：
   - 静态：丢失/恢复文案、`preventDefault`、捕获扩展、`stage3d`/`uv3d` 接入、`contextWatch.dispose()`；
   - Node 行为探针：丢失事件 → overlay 显示；点重试 → 已捕获扩展的 `restoreContext()` 被调用 1 次；恢复事件 → “3D 已恢复”。
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard + TestViewerWebGLContextUi`：**27/27**
-- `viewer_contract_check.py --fixture`：**28/28**
+- `viewer/viewer_contract_check.py --fixture`：**28/28**
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
 - `tests/test_comment_budget.py`：PASS 11 项（注释 309 行 / 9508 字 / 编号 0）
 

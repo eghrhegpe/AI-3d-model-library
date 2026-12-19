@@ -115,7 +115,7 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
 1. **symcheck 修后基线重跑 A/B（水分证伪）**：`fix_joints_sym.py <joints> --obj <mesh> --fix` 三件逐键
    diff 为空——三件 ARP 基线在 ±3cm 容差下本就 PASS（docs/103 中招名单的「崩」是 z 崩到底级，本文三件
    未达病情级）。原「基线带病」的限制不成立，45–62mm 读数是干净的。
-2. **形变 A/B（茉子，stageB→GLB→`glb_probe --poses`）**：两版 stageA 各走 `tripo_stageb.py`（同 410 骨 /
+2. **形变 A/B（茉子，stageB→GLB→`glb_probe --poses`）**：两版 stageA 各走 `tripo/tripo_stageb.py`（同 410 骨 /
    73 deform / 56 岛 heat 全过）出 GLB，438 个逐骨探针：PASS **370（ARP）vs 372（骨架）**；verdict 翻转
    9 坏 / 11 好相互抵消；逐探针 |Δ|max 中位 1.82mm、均值 4.89mm；整体口径同判（failed_poses 68 vs 66，
    failed_p99 4 vs 2，gate 9.0mm 两边同）。最坏差在 `DEF-thigh/shin` 的 ±45°（Δ45–88mm）**但两版同 FAIL**

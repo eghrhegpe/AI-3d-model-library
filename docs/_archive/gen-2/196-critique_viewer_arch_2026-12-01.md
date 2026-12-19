@@ -75,7 +75,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 `api_view` 新增：`open_by_age[]`（销账队列数据源，按挂起天数排序）、`assets[]`、
 `status_history[]`、`metrics`、`has_history`（区分「有留痕」与「迁移补的」）。
 `is_open` 判定口径不改；`age_days` 由 `status_history` 推导，不新增状态语义。
-`viewer_serve.py` 顶部 API 清单同步（AGENTS 要求）。
+`viewer/viewer_serve.py` 顶部 API 清单同步（AGENTS 要求）。
 
 ## 五、界面：销账队列视图
 
@@ -100,9 +100,9 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 
 - `contract.json`：新增 `vw-crit-*` testid（静态+动态两处）、`url_params` 加 `cview`、
   `js_api.snapshot_fields` 的 `crit` 加 `view`/`shown`；a11y 段加 tablist/tab 属性。
-- `viewer_contract_check.py` +3 项：① 每行 11 格（防 `<td>` 嵌套错位静默坏法，`docs/194` §七 截图抓过）
+- `viewer/viewer_contract_check.py` +3 项：① 每行 11 格（防 `<td>` 嵌套错位静默坏法，`docs/194` §七 截图抓过）
   ② 行数 == 快照 `shown`（排序源一致）③ 销账命令含 `--set-status <id>`（可复制 CLI、界面不写台账）。
-- `viewer_a11y_check.py`：锐评页覆盖从 0 → 一类（销账队列就绪 / tablist 方向键漫游 /
+- `viewer/viewer_a11y_check.py`：锐评页覆盖从 0 → 一类（销账队列就绪 / tablist 方向键漫游 /
   筛选控件可达名 / 销账按钮可达名 / 置灰面板理由条）。
 - `doctor` 的 viewer 四闸（js_syntax / ai_contract / a11y_contract + 运行时）全绿。
 
@@ -110,9 +110,9 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 
 - `run.py critique .`：0 问题（迁移后全量复核）。
 - `tests/test_ledger_metrics.py`：39/39 全绿。
-- `viewer_contract_check.py`：3 项新断言全过；唯一红项「UV 表行切换」为存量
+- `viewer/viewer_contract_check.py`：3 项新断言全过；唯一红项「UV 表行切换」为存量
   （commit `70e69b8`，`docs/192`），与本轮无关。
-- `viewer_a11y_check.py`：全绿（exit 0）。
+- `viewer/viewer_a11y_check.py`：全绿（exit 0）。
 - 浏览器实测：`home_shot.py --tab ledger --q "tab=ledger&sec=crit"` 截图存证
   `_rigcheck/reports/critique_queue_2026-12-01.png`（已出库，按 docs/219 料不进库）——队列、筛选、11 列、销账按钮渲染确认。
 
@@ -146,5 +146,5 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
   并暴露机读 `round_id_collisions[]`：按前缀取轮前先精确命中、再按 date 消歧。
 - `add_round` 拒绝复用既有 `R<n>` 前缀的新轮（新轮必须带日期后缀），从写侧止住冲突增长。
 - 回归：`tests/test_ledger_metrics.py` 补 7 条（显式/推断、date 排序、冲突清单、check 告警、
-  `add_finding` 写侧、`add_round` 护栏、`--note` 留痕）+ `viewer_contract_check.py` 补
+  `add_finding` 写侧、`add_round` 护栏、`--note` 留痕）+ `viewer/viewer_contract_check.py` 补
   资产筛选与轮次点筛两条**活路径**断言。

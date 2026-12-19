@@ -2,7 +2,7 @@
 
 > 一句话：`docs/1044` 的 CI 跑红在一条真断言上——UV 页重做后，`r.uvmap` 为空时整块 `pic` 直接渲染成空字符串，页面既不显示图也不说明「怎么出图」，与「密度读数一切正常」同形。契约项 `岛分色图缺失时页面给出处置文案` 抓到了它。
 > 服役：证据
-> 来源：本机实测（`viewer_contract_check.py --fixture` 红 → 补文案 → 全通过）
+> 来源：本机实测（`viewer/viewer_contract_check.py --fixture` 红 → 补文案 → 全通过）
 > 状态：已落地
 
 ## 一、为什么这条必须修
@@ -15,7 +15,7 @@ PNG 不进库（`2026-11-30` 证据图瘦身），新 clone / 换机器 / 只 pu
 | 图不在盘 | `uv-map-missing` 可见 + `--uvmap` 命令 | **什么都不渲染** | 一条可见提示：不是没有密度读数，要目检就重跑带 `--uvmap` 的命令 |
 | 有图但碎（naturalWidth=0） | `uv-map-missing` 翻可见 | 保留（hidden 的提示仍在 `<img>` 之后） | 不变 |
 
-中间那一格是典型的「兜底把不知道画成没事」：用户看到的是干净的「② 清晰度 · 通过」，没有任何一处提示「图没生成」。契约项比人先发现——这正是 `viewer_contract_check.py` 存在的理由。
+中间那一格是典型的「兜底把不知道画成没事」：用户看到的是干净的「② 清晰度 · 通过」，没有任何一处提示「图没生成」。契约项比人先发现——这正是 `viewer/viewer_contract_check.py` 存在的理由。
 
 ## 二、改法
 
@@ -31,7 +31,7 @@ PNG 不进库（`2026-11-30` 证据图瘦身），新 clone / 换机器 / 只 pu
 
 ## 三、验收
 
-`python _rigcheck/viewer_contract_check.py --fixture` → 24 项全通过，红项转绿：
+`python _rigcheck/viewer/viewer_contract_check.py --fixture` → 24 项全通过，红项转绿：
 
 ```
 ✅ 岛分色图缺失时页面给出处置文案 — '② 清晰度 · … 通过 …'

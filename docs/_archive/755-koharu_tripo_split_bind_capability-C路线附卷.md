@@ -78,7 +78,7 @@
 
 ### 7.6.1 纯 humanoid VRM（一次过）
 
-`vrm_inject.py` 给 `koharu_tripo_refit_final_anim.glb` 注入 `VRMC_vrm` 扩展 → `koharu_tripo_refit_final_anim.vrm.glb`：
+`vrm/vrm_inject.py` 给 `koharu_tripo_refit_final_anim.glb` 注入 `VRMC_vrm` 扩展 → `koharu_tripo_refit_final_anim.vrm.glb`：
 - **22 根 VRM 骨映射、15 必需骨全覆盖**（DEF 骨名跟莲同款 Rigify，spine.006=head 分档适用）。
 - **probe 数字逐毫一致**（worst[0] DEF-spine 115.0mm = 基线）——映射不改权重，验证通过。
 - **three-vrm 无头引擎 E1-E7 全过**（复用莲的 engine_check.mjs，`docs/733` 口径）：E1 解析 OK、E2 必需骨 18/18、E3 update OK、**E4 retarget 17/17 通道活**（每骨跟随 28.6° 设定角）、E5 meta「鞍马小春」、E6 idle/walk_cycle 动画在（105 tracks）、E7 OK。
@@ -115,7 +115,7 @@ A/B 两组参数对比（同件 8 链，前 4 链 A 软 / 后 4 链 B 硬），a
 
 **spring 物理是活的**——两组参数产生分异动态行为，正是 spring bone 设计意图：A 软适合长裙/厚重面料（惯性大、不易回正），B 硬适合短裙/轻薄面料（跟随快、回正快）。max 140/170° 是四元数点积转角（突变脉冲 + spring 过冲），真实步态平滑时数值小得多；关键看**两组行为分异**=参数在真实驱动。
 
-**新坑（VRM 注入侧）**：`vrm_inject.py` 的 humanoid 映射**不保留非 humanoid 骨**——root 控制骨被合并/移除，裙骨直接挂 armature 根（`skirt_010` parent chain = `Koharu_Tripo_Refit_Rig → Scene`）。这反而简化了驱动（根骨旋转 = 裙骨父骨旋转，转身即跟随），但 spring 测试驱动父骨要转 armature 根不是 root。
+**新坑（VRM 注入侧）**：`vrm/vrm_inject.py` 的 humanoid 映射**不保留非 humanoid 骨**——root 控制骨被合并/移除，裙骨直接挂 armature 根（`skirt_010` parent chain = `Koharu_Tripo_Refit_Rig → Scene`）。这反而简化了驱动（根骨旋转 = 裙骨父骨旋转，转身即跟随），但 spring 测试驱动父骨要转 armature 根不是 root。
 
 **留档**：`koharu_skirt_spring2_vrm.glb`（A/B 参数对比版，物理实测有效）。
 
@@ -197,7 +197,7 @@ if (distance < 0) { target.multiplyScalar(1/length); if (inside) target.negate()
 
 ### 7.6.8 VRM 登记 + 三参联调 v2 + 重力方向翻案（12-05 续）
 
-**VRM 登记**（跟莲先例）：`vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/私服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：`vrm`（路径）/ `vrm_mb`（38.0）/ `vrm_sha`（`0dd2133c25873589e…`）。**登记口径澄清**：成品区仓 `.gitignore` 排除 `*.glb`（12-04 拍板：glb 是 blend 派生物不入库防双源），莲的 vrm 同样未入库——所以是「台账记路径+指纹、文件按需重产」口径，`vrm_inject.py` 一条命令可重跑。spring bone 版暂不登记（配置待定稿），纯 humanoid 版先转正。
+**VRM 登记**（跟莲先例）：`vrm/vrm_inject.py` 产出的纯 humanoid VRM（`koharu_tripo_refit_final_anim.vrm.glb`，E1-E7 全过、probe 数字一致）已复制进成品区 `rigcheck-dist/千恋万花-鞍马小春/私服/绑定工作区（tripo-p2.0）/`，`asset.json` 的 `files` 块新增三键：`vrm`（路径）/ `vrm_mb`（38.0）/ `vrm_sha`（`0dd2133c25873589e…`）。**登记口径澄清**：成品区仓 `.gitignore` 排除 `*.glb`（12-04 拍板：glb 是 blend 派生物不入库防双源），莲的 vrm 同样未入库——所以是「台账记路径+指纹、文件按需重产」口径，`vrm/vrm_inject.py` 一条命令可重跑。spring bone 版暂不登记（配置待定稿），纯 humanoid 版先转正。
 
 **三参联调 v2**（正确测试法，外部-only collider）：按 §7.6.7 翻案结论用三测法（滞后/过冲/重力下垂），stiffness×dragForce 12 组（gravity 固定 1.5）：
 - **滞后（lag）**：0.1°-7.8°（stiffness 越大滞后越大）——惯性响应正常。

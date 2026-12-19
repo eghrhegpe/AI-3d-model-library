@@ -31,11 +31,11 @@
 
 | 级 | 发现 | 证据 |
 |---|---|---|
-| P1 | 目录名黑名单**4 份逐字拷贝**（`_partmap`/`_uvreports`/`obj-three`/`render-variant`）+ 与 `_path_component_ok` 白名单两套判据并存——160 P8 报过后回潮，行号还漂了（954→962） | `viewer_serve.py:513,572,735,962 vs 111-122` |
-| P2 | `viewer_a11y_check.py` 全文不读 `contract.json`，硬编码 6 个裸 DOM id（`c`/`drawer`/`rail` 等）——契约之外第二个真源，app.js 换 testid 风格即静默测错；160 P9 报 8 处现状仍全在（a11y_check 6 + contract_check `edgePanel` + home_shot `gasset`） | `viewer_a11y_check.py:200/210/213/226/244/254/260/279`、`viewer_contract_check.py:194`、`home_shot.py:98-99` |
+| P1 | 目录名黑名单**4 份逐字拷贝**（`_partmap`/`_uvreports`/`obj-three`/`render-variant`）+ 与 `_path_component_ok` 白名单两套判据并存——160 P8 报过后回潮，行号还漂了（954→962） | `viewer/viewer_serve.py:513,572,735,962 vs 111-122` |
+| P2 | `viewer/viewer_a11y_check.py` 全文不读 `contract.json`，硬编码 6 个裸 DOM id（`c`/`drawer`/`rail` 等）——契约之外第二个真源，app.js 换 testid 风格即静默测错；160 P9 报 8 处现状仍全在（a11y_check 6 + contract_check `edgePanel` + home_shot `gasset`） | `viewer/viewer_a11y_check.py:200/210/213/226/244/254/260/279`、`viewer/viewer_contract_check.py:194`、`home_shot.py:98-99` |
 | P2 | `status_scan` 每资产 `.obj` 整树 walk 两遍（`_has_mesh_dirs` + `_mesh_files`）+ `.glb` 第三遍——`_has_mesh_dirs` 可复用已收的 `objs`；`/api/status` 每 60s 触发一次 | `status_scan.py:493-494,505,178-199` |
-| P2 | `/api/partmap` 全 reports glob + 逐份 `json.load` 后按 adir 过滤；`_status_asset` 每次调用重读整份 status.json（无 60s 缓存对照） | `viewer_serve.py:553-566,396-401` |
-| P3 | `/api/defect` 产物 JSON 损坏/缺失仍回 200+`ok:false`（HTTP 契约 200=成功，前端不查 ok 即漏）；160 P10 复核：animdefect 30 分钟 `_run(cmd,1800)` 同步阻塞仍无进度心跳，**未修** | `viewer_serve.py:1042,1077,1028,55-71` |
+| P2 | `/api/partmap` 全 reports glob + 逐份 `json.load` 后按 adir 过滤；`_status_asset` 每次调用重读整份 status.json（无 60s 缓存对照） | `viewer/viewer_serve.py:553-566,396-401` |
+| P3 | `/api/defect` 产物 JSON 损坏/缺失仍回 200+`ok:false`（HTTP 契约 200=成功，前端不查 ok 即漏）；160 P10 复核：animdefect 30 分钟 `_run(cmd,1800)` 同步阻塞仍无进度心跳，**未修** | `viewer/viewer_serve.py:1042,1077,1028,55-71` |
 
 ### 片③ 探针链
 
@@ -87,7 +87,7 @@
 | A2 anim_rot_probe 换 riglib | `1c5cd50` | 丛雨 animated：idle 峰值 24.9° / walk 33.0°（非零），slot 归属生效；调用口径改自传 `<blend> <out.json>`（run.py 无编排调用方，attribute_deform 只吃 JSON schema 未变） |
 | A3 cmd_gate 护栏 | `f1505fa` | 正常路径 8 FAIL rc=1 不变；不可写 `--out` 实测 rc=2 不 traceback、旧 gate.json 先删 |
 | A4 manifest checks 保全 | `ea7f8c4` | 旧 asset.json 只传 `--gate` 固化：deform_probe/anim_probe 段留存、glb_gate 段刷新 |
-| A5 目录名校验单源 | （viewer_serve.py，与 A3 同批工作区） | 4 处黑名单拷贝清零；`_asset_dir_ok` 7 边界单测全绿（空/分隔符/`..`/保留前缀/通配符）；py_compile 过 |
+| A5 目录名校验单源 | （viewer/viewer_serve.py，与 A3 同批工作区） | 4 处黑名单拷贝清零；`_asset_dir_ok` 7 边界单测全绿（空/分隔符/`..`/保留前缀/通配符）；py_compile 过 |
 
 **doctor 红项（均为既有，非本轮引入）**：toollint 未收编 5 工具（dimension_check/parts_tab_check/uv_hot_check/vmode_check/vtabs_config_check——兄弟会话 viewer 线产物）；本轮 5 文件全部已挂 016。
 
@@ -198,6 +198,6 @@
   `critique_log.py:267` 是**防伪守卫**（专门拦「把计划当完成」），删了等于拆自己的防线；
   `clear_pose` 的**默认值不改**（合成姿态探针靠它，改默认 = 全表读数归 0），
   但 probe_deform 那份副本已由 B10 删除、存盘方改显式 `keep_mode=True` 并上 toollint 规则 8 硬检；
-  另两条曾被误判：`defect_export`/`anim_defect_export` **不是孤儿**（`viewer_serve.py:1006/1041` 就是
+  另两条曾被误判：`defect_export`/`anim_defect_export` **不是孤儿**（`viewer/viewer_serve.py:1006/1041` 就是
   `/api/defect` 的起进程处）；`bandLabel`(.20/.45/.70/.85) 与旧 `floor(y*5)` 两种刻度并存**已由 B11 归一**
   （改的是两处异类，`y_band` 数值与判据未动）；`paintStamp` 的 `slice(5,19)` 吃 ISO 串而 `when()` 吃 epoch 秒，不是同语义重复。

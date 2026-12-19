@@ -2,7 +2,7 @@
 
 > 一句话：`renderStats` 的 12 行里有 5 个判据（结构模式后缀 / gate 口径差 0.05 / 接缝最坏「全量 vs 仅样本」/ 清单有却 0 跑成 / `posed_positions` 计数）夹在 innerHTML 模板里，只能开浏览器比对；行表外移到 `js/stats_rows.js` 后由 node 单测钉住，DOM 片段仍由同一个模板函数拼。
 > 服役：证据
-> 来源：本机实测（`stats_rows.test.mjs` 26 条 + `viewer_contract_check.py --fixture` 全通过）
+> 来源：本机实测（`stats_rows.test.mjs` 26 条 + `viewer/viewer_contract_check.py --fixture` 全通过）
 > 状态：已落地
 
 ## 一、抽了什么
@@ -34,7 +34,7 @@
 ## 四、等价性锁
 
 1. **单测 26 条**：五条判据逐条断言 + 一行 HTML 逐字符等价 + 每行恰好一个 `.row`。
-2. **真浏览器契约**：`viewer_contract_check.py --fixture` 全通过（含 24 项页面断言与 412 行锐评）。
+2. **真浏览器契约**：`viewer/viewer_contract_check.py --fixture` 全通过（含 24 项页面断言与 412 行锐评）。
 3. **模板同源**：行片段只由 `statsRowHtml` 产出，`app.js` 不再有第二份 `<div class="row">` 模板。
 
 ## 五、下一步与余量

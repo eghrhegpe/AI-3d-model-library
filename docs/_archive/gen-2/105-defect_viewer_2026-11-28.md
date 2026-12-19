@@ -120,7 +120,7 @@ python _rigcheck\run.py serve              # 默认 127.0.0.1:8123
 python _rigcheck\run.py serve --port 9000   # 换端口
 ```
 
-裸跑 `python _rigcheck\viewer_serve.py` 仍等价，但 `run.py serve` 是唯一正式入口：
+裸跑 `python _rigcheck\viewer/viewer_serve.py` 仍等价，但 `run.py serve` 是唯一正式入口：
 命令表、版本指纹与前后端契约检查都从这里挂。服务只绑定本机回环，静态根目录锁在仓库根内。
 
 API（AI 友好调用，curl/fetch 直用）：
@@ -156,14 +156,14 @@ API（AI 友好调用，curl/fetch 直用）：
 - **gate 单源**：3D 色阶、动作倍数与资产卡优先用当前资产指针件的 `gate_mm`；
   当前 JSON 的 gate 只作对照，差异会在 stats 明示。
 - **status 字段单一真源**：`known_limits/deform_summary/anim_summary/reasons/versions` 由
-  `status_scan.py` 直接写进 `status.json`；`viewer_serve.py` 只补界面专属的立绘与 shots 目录。
+  `status_scan.py` 直接写进 `status.json`；`viewer/viewer_serve.py` 只补界面专属的立绘与 shots 目录。
   资产卡同时显示最坏 mm 与超线边数，遵守「成对读」口径。
 - **刷新与缓存**：`stat/metas` 可重算，⟳ 会重取状态/数据源/进门报告并清前端缓存；
   参考图、变体、分件、UV 页头显示拉取时刻。立绘登记后卡片就地重渲染。
 - **探针失败可见**：导出响应回 `probe/probe_how/poses/poses_selected/skips`；
   「姿态清单非空但零姿态跑成」会明确提示骨架不匹配，空读数不再等于无超线。
 - **机器闸**：`run.py doctor` 增加 viewer 契约检查，前端 fetch 的 `/api/*` 必须是后端已实现端点；
-  服务启动时把 `viewer_serve.py` 的 sha 与启动时间写进 `/api/status`，便于识别旧进程。
+  服务启动时把 `viewer/viewer_serve.py` 的 sha 与启动时间写进 `/api/status`，便于识别旧进程。
 
 剩余边界：defect/animdefect 文件仍平铺在 `reports/`，同 basename 跨资产仍有覆盖风险；
 切换 defect 数据源仍会整页重载，`DATA/gate` 尚未改为完全可变状态；部分面板仍用 `innerHTML`，
@@ -223,7 +223,7 @@ C_canvas_dock，全部真调 API），浏览器逐版截图实测后定案 **A+B
 
 ## 后端审计 + 管线数据缺口接入（2026-11-29 第二轮子代理协作）
 
-**后端（viewer_serve.py 重写落地，Explore 审计 10 条采纳 8 条）**：
+**后端（viewer/viewer_serve.py 重写落地，Explore 审计 10 条采纳 8 条）**：
 ThreadingHTTPServer（深检期间整站冻结复现路径消除）、同端点 threading.Lock、
 subprocess 超时 504 JSON、defect 出文件 json.load 校验防半截误判成功、
 status 60s 缓存+?force=1、defect_meta 按 mtime 进程内缓存、stdio utf-8+replace、

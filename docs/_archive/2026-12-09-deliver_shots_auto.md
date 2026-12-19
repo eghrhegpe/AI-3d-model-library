@@ -3,7 +3,7 @@
 > 一句话：**把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）；默认关，失败只落 error.log 不拦交付。
 > 服役：证据
 > 来源：用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」
-> 状态：现役；落点 run.py deliver --shots / deliver_shots.py / manifest.py --shots / deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
+> 状态：现役；落点 run.py deliver --shots / deliver/deliver_shots.py / manifest.py --shots / deliver/deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
 
 ## 一、为什么现在是这一环
 
@@ -26,7 +26,7 @@
 | 端到端（obj8k 静态件，split PASS → gate PASS → shots → manifest） | 全程约 1 分钟，asset.json 写出 `checks.shots.ok=true` |
 | source sha 与 asset.json `files.glb_sha` | 逐位一致（`8f95c9c7…` / `8ba8cc77…`），血缘可对 |
 | 生产账本 `shot_spec_hits.jsonl` | 渲染前后行数不变（28 行），临时账本已删 |
-| 12 件交付件快照（`deliver_snapshot.py --check`） | `SNAPSHOT_IDENTICAL`，默认路径零漂移 |
+| 12 件交付件快照（`deliver/deliver_snapshot.py --check`） | `SNAPSHOT_IDENTICAL`，默认路径零漂移 |
 
 ## 四、用法与代价
 
@@ -42,11 +42,11 @@ python _rigcheck/run.py deliver ... --shots auto --shots-front-axis=-Y   # 方�
 
 ## 五、改 deliver 之前的现状快照
 
-`_rigcheck/deliver_snapshot.py` 把 12 件 asset.json + `reports/legacy` 全部交付读数按 sha 钉住：
+`_rigcheck/deliver/deliver_snapshot.py` 把 12 件 asset.json + `reports/legacy` 全部交付读数按 sha 钉住：
 
 ```
-python _rigcheck/deliver_snapshot.py --out _rigcheck/baselines/deliver_snapshot_2026-12-09.json
-python _rigcheck/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapshot_2026-12-09.json
+python _rigcheck/deliver/deliver_snapshot.py --out _rigcheck/baselines/deliver_snapshot_2026-12-09.json
+python _rigcheck/deliver/deliver_snapshot.py --check _rigcheck/baselines/deliver_snapshot_2026-12-09.json
 ```
 
 - 退出码 0 = 零漂移；1 = 逐条点名（asset 的 status/bind 变化单独标，因为可能是别路在交付）。
@@ -82,7 +82,7 @@ python _rigcheck/sheet_usage.py --json out.json
 - **体检入口**：图落在 `<件目录>/体检图/交付现状/`，`shot_audit --root reports/shots` 扫不到，所以单列一支：
 
 ```
-python _rigcheck/deliver_shots_audit.py --root rigcheck-dist --json out.json
+python _rigcheck/deliver/deliver_shots_audit.py --root rigcheck-dist --json out.json
 ```
 
 三问：`contact_sheet.png` 与 `deliver_shots.json` 在不在；contact 的 sha256 与账是否一致（防手改）；账里的 `source_sha256` 是否等于同件 `asset.json` 的 `files.glb_sha`、`checks.shots.contact_sha256` 是否与盘上一致。
@@ -113,7 +113,7 @@ python _rigcheck/run.py deliver --asset e2e_new \
 
 ## 十、分母的答案：12 件老件今天全部补不了图（2026-12-09 追加）
 
-现状图覆盖 0/12，不是「忘了跑」，是这 12 件在当前闸下都不合格。用 `deliver_whitelist.py` 实测（GLB 走 `probe_glb` 3–4s/件，源 blend 走 `run.py splitgate` 7–8s/件，不估）：
+现状图覆盖 0/12，不是「忘了跑」，是这 12 件在当前闸下都不合格。用 `deliver/deliver_whitelist.py` 实测（GLB 走 `probe_glb` 3–4s/件，源 blend 走 `run.py splitgate` 7–8s/件，不估）：
 
 | 档 | 件数 | 含义 |
 |---|---|---|
@@ -132,13 +132,13 @@ python _rigcheck/run.py deliver --asset e2e_new \
 拍板：不再追 12 件老件的现状图，全部标「历史件」，从体检分母里摘出去。台账是 `_rigcheck/baselines/deliver_historical.json`，由白名单一次生成：
 
 ```
-python _rigcheck/deliver_whitelist.py --root rigcheck-dist --mark _rigcheck/baselines/deliver_historical.json
+python _rigcheck/deliver/deliver_whitelist.py --root rigcheck-dist --mark _rigcheck/baselines/deliver_historical.json
 ```
 
 台账每行 `dir/asset/level/why`，理由保留判档依据（6 件 HISTORICAL 是文件丢失/无 files 字段，5 件 REGEN 是整模，1 件 REWORK 是 105 件未绑碎件）。体检默认读它：
 
 ```
-python _rigcheck/deliver_shots_audit.py --root rigcheck-dist
+python _rigcheck/deliver/deliver_shots_audit.py --root rigcheck-dist
 # 交付件覆盖：有图 0 / 标历史 12 / 待补 0（共 12）
 ```
 

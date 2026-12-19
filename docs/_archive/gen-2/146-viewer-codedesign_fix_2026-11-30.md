@@ -7,7 +7,7 @@
 
 > **哈希失效注（2026-12-02 实测）**：本文引用的工具仓提交 `ac938b8` 经 `git -C _rigcheck cat-file -t` 全部不可解析（2026-11-30 那次工具仓历史重写所致，处置同 `docs/151` 对 `197ceac` 的说明）。改动**内容仍在 HEAD 可验**——按文件名/函数名 grep 现版源码即可；哈希只记当时顺序，别当可追的出处。
 
-> 对象：`_rigcheck/viewer_serve.py`（后端 10 端点）+ `defect_viewer/app.js`（前端 1,100+ 行）+ `index.html`。
+> 对象：`_rigcheck/viewer/viewer_serve.py`（后端 10 端点）+ `defect_viewer/app.js`（前端 1,100+ 行）+ `index.html`。
 > 起因：锐评 R13 轮（`docs/critiques/README.md` 台账 R13）指出「前三轮修的都是症状，这轮修结构根因」。本轮动的是工具与界面，**不碰任何交付件与 asset.json**。
 > 数值全部来自探针产物与真机起服务的读数，非手抄。
 
@@ -22,7 +22,7 @@
 
 | R13 | 根因 | 落点 |
 |---|---|---|
-| F1 | 头注宣称 status 端点加锁，实际 `_STATUS_LOCK` 全文件 0 引用；`run.py status` 直接覆写 status.json | `viewer_serve.py` force 分支包进锁并锁内复检；`run.py cmd_status` 改临时文件 + `os.replace` 原子写；头注与代码对齐 |
+| F1 | 头注宣称 status 端点加锁，实际 `_STATUS_LOCK` 全文件 0 引用；`run.py status` 直接覆写 status.json | `viewer/viewer_serve.py` force 分支包进锁并锁内复检；`run.py cmd_status` 改临时文件 + `os.replace` 原子写；头注与代码对齐 |
 | F2 | defect 读数平铺且无资产归属（与 part/uv 的分目录契约并存） | `defect_meta` 带出 `glb/source/mode/probe_ref/poses_selected/skips`；`/api/datasources` 每条加 `asset`（按路径**段**命中资产目录）+ `src_name` + `probe_name` |
 | F3 | `matchAssetDefect` 把 asset_id 词元喂进「精确」档 | 两级判据重写：**先按资产归属过滤，再只认完整指针 GLB stem**；同资产无精确件 → 退最新一版并标 `older`；连同资产都没有 → 落空态给补跑命令。标签从三态扩到六态（`MATCH_NOTE`） |
 | F4 | 同屏两个 gate 真值源（`D.gate_mm` 上色 vs `a.gate_mm` 卡片） | gate 单源 = 当前资产指针件（status_scan 带出）；json 自带 gate 只作对照，不一致时 stats 里显式打「口径差」行 |
@@ -88,7 +88,7 @@
 
 - **F2 的读盘布局 —— 已收尾（2026-11-30 同日下一提交）**：defect/animdefect 读数迁到
   `reports/defect/<资产目录名>/`，与 `reports/part/<资产>/`、`reports/uv/<资产>/` 的 E2 契约同构。
-  - 写入侧：`viewer_serve.py` 新增 `defect_out_path(src, prefix, stem)`（归属认 `_asset_of`，
+  - 写入侧：`viewer/viewer_serve.py` 新增 `defect_out_path(src, prefix, stem)`（归属认 `_asset_of`，
     认不到落 `_unsorted/`）+ `reports_url(fp)`（URL 保留子目录，平铺时代 `reports/`+basename 的写法在这会断链）；
     `/api/defect` 两个模式（deform / anim）都改走它。
   - 读取侧：`/api/datasources` 的 patterns 加 `defect/*/defect_*.json`、`defect/*/animdefect_*.json`，

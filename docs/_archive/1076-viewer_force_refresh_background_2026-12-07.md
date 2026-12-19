@@ -6,7 +6,7 @@
 > 状态：2026-12-07 落地；锁空闲 force 真实 HTTP 23.8/2.6/2.2ms；`TestStatusRefreshSWR` 12/12、定向 28/28、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-07
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/tests/test_regression.py`
+范围：`_rigcheck/viewer/viewer_serve.py`、`_rigcheck/defect_viewer/app.js`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 
@@ -57,7 +57,7 @@ docs/1084 只解决了「后台刷新持 `_STATUS_LOCK` 时，`force=1` 不要�
   - 新增锁空闲 force 真实 HTTP：<1s 返回旧 payload + refreshing；后台写新后下一次请求看到 new；
   - 保留锁忙 force 真实 HTTP、并发只启动一次、失败冷却、失败不白清缓存等。
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard + TestViewerWebGLContextUi`：**28/28**
-- `viewer_contract_check.py --fixture`：**28/28**
+- `viewer/viewer_contract_check.py --fixture`：**28/28**
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
 - `tests/test_comment_budget.py`：PASS 11 项（注释 313 行 / 9686 字 / 编号 0）
 

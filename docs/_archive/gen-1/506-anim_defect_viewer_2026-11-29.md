@@ -69,7 +69,7 @@ edges:[[顶点A,顶点B,mm,骨A,骨B]], bones:[{bone,acc_mm,edges,bbox}]}`；
 错误基线会同时**制造假超线**（idle/walk）和**抹掉真超线**（afraid），
 两边都骗人。修法：先静音全部 NLA + `clear_pose` + `frame_set(1)` 再取基线。
 
-## 三、查看器接线（`viewer_serve.py` + `defect_viewer/`）
+## 三、查看器接线（`viewer/viewer_serve.py` + `defect_viewer/`）
 
 1. `POST /api/defect` 增加 `{"mode":"anim"}` → 跑 `anim/anim_defect_export.py`，
    出 `reports/defect/<资产目录名>/animdefect_<名>.json`（超时上限 1800 s，动作比形变慢；

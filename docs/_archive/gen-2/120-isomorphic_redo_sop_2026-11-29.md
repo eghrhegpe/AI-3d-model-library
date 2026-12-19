@@ -11,7 +11,7 @@
 
 > **2026-11-29 晚补**：本文点名的那 5 份 `anim_*_tripo.py`（只差 6 行常量）与 4 份
 > `move_anim_to_sym.py`（只差配置行）**已收敛成两个公共脚本**：
-> `_rigcheck/tripo_anim_apply.py` 与 `_rigcheck/tripo_move_to_sym.py`，
+> `_rigcheck/tripo/tripo_anim_apply.py` 与 `_rigcheck/tripo/tripo_move_to_sym.py`，
 > **等价性用 sha256 逐字节验过（9/9 一致）**，原件归档各资产 `.work/tripo_redo/_orig/`，
 > 原地留薄壳（旧调用路径不变）。详见 `136-tripo_anim_public_scripts_2026-11-29.md`。
 > **下一个同构件（蕾娜/静羽/所长/百可花）直接调公共脚本，不要再抄。**
@@ -21,9 +21,9 @@
 | 脚本 | 收敛了什么 | 常量入口 |
 |---|---|---|
 | `redo_weld.py` | 各资产 `weld_clean.py` 的 join+删零面+0.1mm 焊接+法线（碎件进门第一步，117 类 103 件先归并） | `<in.obj\|glb\|blend> <outdir> --name X --blend-out x.blend` |
-| `tripo_stageb.py`（122 收拢版，`redo_stageB.py` 的超集） | stageB 全管线：face 删除→退化/非流形清理→拆岛逐岛 heat→join（含最大岛）+单网格断言→吸附兜底→≤4→deform GLB | `--blend stageA.blend --glb out.glb --save out.blend [--rig-name X_Rig] [--mesh-name Body]` |
+| `tripo/tripo_stageb.py`（122 收拢版，`redo_stageB.py` 的超集） | stageB 全管线：face 删除→退化/非流形清理→拆岛逐岛 heat→join（含最大岛）+单网格断言→吸附兜底→≤4→deform GLB | `--blend stageA.blend --glb out.glb --save out.blend [--rig-name X_Rig] [--mesh-name Body]` |
 | `redo_idlewalk.py` | 5 份 `anim_*_tripo.py`（IK_FK=1.0→idle 120 帧/walk 60 帧→NLA 叠放→导出；122 的 finale 没有这步，链第 7 步用它） | `<stageB件.blend> <out_glb> <out_blend> --arm X_Rig --mesh Body [--clean-fbx]` |
-| `tripo_finale.py`（122，`rtt_tripo.py` 超集） | 重定向 + 贴图回接（单/双张）+ 清源 action + 先存 blend 再导 GLB（ACTIONS） | `--fbx <动作> --blend <stageB件> --out-blend X.glb 侧 --out-glb X.glb [--tex 4K.png] [--map map.json]` |
+| `tripo/tripo_finale.py`（122，`rtt_tripo.py` 超集） | 重定向 + 贴图回接（单/双张）+ 清源 action + 先存 blend 再导 GLB（ACTIONS） | `--fbx <动作> --blend <stageB件> --out-blend X.glb 侧 --out-glb X.glb [--tex 4K.png] [--map map.json]` |
 | `rtt_tripo.py`（115） | 纯重定向（不需要贴图回接/清场时用它，轻） | `<fbx> <out_blend> <map.json>` |
 | `smart_render/smart_joints/smart_metarig`（103） | ARP 摆位出 stageA | 见 `103` |
 
@@ -42,8 +42,8 @@
  2. rigfit 预检   python _rigcheck/run.py rigfit x.glb   BLOCKED 就停(AGENTS 预检三行)
  3. 焊接          blender -b --factory-startup --python _rigcheck/redo_weld.py -- x.glb .work/redo --name X
  4. 摆位出 stageA (103 三命令: smart_render → smart_joints → smart_metarig)
- 5. 绑骨          blender -b --factory-startup --python _rigcheck/tripo_stageb.py -- --blend stageA.blend --glb X_rigged.glb --save X_rigged.blend --rig-name X_Rig
- 6. 重定向(可选)  blender -b --factory-startup --python _rigcheck/tripo_finale.py -- --fbx 库存.fbx --blend X_rigged.blend --out-blend X_anim_src.blend --out-glb X_anim_src.glb [--tex 贴图.png]
+ 5. 绑骨          blender -b --factory-startup --python _rigcheck/tripo/tripo_stageb.py -- --blend stageA.blend --glb X_rigged.glb --save X_rigged.blend --rig-name X_Rig
+ 6. 重定向(可选)  blender -b --factory-startup --python _rigcheck/tripo/tripo_finale.py -- --fbx 库存.fbx --blend X_rigged.blend --out-blend X_anim_src.blend --out-glb X_anim_src.glb [--tex 贴图.png]
                    （无贴图回接需求时轻量替代：rtt_tripo.py）
  7. idle/walk     blender -b --factory-startup --python _rigcheck/redo_idlewalk.py -- X_anim_src.blend X_animated.glb X_animated.blend --arm X_Rig --clean-fbx
  8. 出库          python _rigcheck/run.py deliver --asset X --blend X_animated.blend --glb X_animated.glb --out 资产目录/asset.json --poses
@@ -81,6 +81,6 @@
 ## 复现
 
 ```powershell
-blender -b --factory-startup --python _rigcheck\tripo_stageb.py -- --blend .work\redo\stageA.blend --glb .work\redo\X_rigged.glb --save .work\redo\X_rigged.blend --rig-name X_Rig
+blender -b --factory-startup --python _rigcheck\tripo/tripo_stageb.py -- --blend .work\redo\stageA.blend --glb .work\redo\X_rigged.glb --save .work\redo\X_rigged.blend --rig-name X_Rig
 ```
 （`redo_weld` / `tripo_finale` / `redo_idlewalk` / `rtt_tripo` 同构，头部注释有各自 CLI。）

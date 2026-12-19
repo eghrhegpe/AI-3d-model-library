@@ -32,7 +32,7 @@
 - **参考图页**：权威+推测共 10 张原图 5.93MB → `/api/thumb`（Pillow、`exif_transpose`、480px WebP q82、LRU 128）+ `<img loading="lazy" decoding="async">`，失败 `onerror` 退回原图一次；总计 96KB。
 - **`/api/uvmesh`**：按 `(adir, stem, compact)` 做字节缓存（`glb_sig`/`pbr_sig` 失效，上限 24 件，缺失 GLB 只缓存 15s）；冷并发 single-flight `_UV_MESH_INFLIGHT`（键带 GLB 指纹，waiter 18s 上限）；`?compact=1` 用 f32/u32+base64，4.13MB→1.76MB，旧客户端不传仍拿数组。
 - **渲染**：主舞台 DPR 封顶 2，四象限 scissor 按 `getPixelRatio()` 换算；UV 3D 隐藏不画、`controls.update()` 无变化且不脏不画（dirty 由换几何/标记/选中/贴图到达/resize 置位）。
-- **注释预算**（1053）：`comment_prune.py` 只删/换注释，保留每文件一句开场、每分节一句导读与硬约束；`comment_audit.py` 可复算，`test_comment_budget` 卡总量与形状。后端 `viewer_serve.py` 的 docstring 压到 9.8%，接口清单搬去 `1056`。
+- **注释预算**（1053）：`comment_prune.py` 只删/换注释，保留每文件一句开场、每分节一句导读与硬约束；`comment_audit.py` 可复算，`test_comment_budget` 卡总量与形状。后端 `viewer/viewer_serve.py` 的 docstring 压到 9.8%，接口清单搬去 `1056`。
 
 ## 三、请求层与页面竞态
 
@@ -52,7 +52,7 @@
 ## 五、验证总账
 
 - 定向回归四类：`TestViewerPayloadPerf` 10 条、`TestStatusRefreshSWR` 12 条、`TestViewerSwitchRaceGuard` 4 条、`TestViewerWebGLContextUi` 2 条，合计 **28/28**。
-- 活页契约：`viewer_contract_check.py --fixture` **28/28**，`--boot-only` 4/4；无 GL `tests/test_viewer_nogl.py` 静态 17 + 端到端 3；注释预算 `test_comment_budget` 11 项。
+- 活页契约：`viewer/viewer_contract_check.py --fixture` **28/28**，`--boot-only` 4/4；无 GL `tests/test_viewer_nogl.py` 静态 17 + 端到端 3；注释预算 `test_comment_budget` 11 项。
 - 关键实测：参考图 96KB、compact 1.76MB、uvmesh single-flight 0.470s、SWR 首包 0.25–0.29s、force 锁空闲 23.8ms / 锁忙 21.3ms、首次 boot 20.6ms、WebGL 丢失→点重试 1.2s 后「3D 已恢复」、无 GL 截图 393,686B 完整页且 `选中生效=True`。
 
 ## 六、边界与遗留

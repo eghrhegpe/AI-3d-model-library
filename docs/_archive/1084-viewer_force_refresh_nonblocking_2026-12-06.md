@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；持锁真实 HTTP 5 次 21.3/2.1/1.0/0.8/0.9ms；`TestStatusRefreshSWR` 7/7、定向 21/21、契约 28/28、无 GL 17+3、注释预算 11 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py`、`_rigcheck/tests/test_regression.py`
+范围：`_rigcheck/viewer/viewer_serve.py`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 
@@ -55,7 +55,7 @@ with _STATUS_LOCK:
 
 - `TestStatusRefreshSWR` **7/7**（新增 `test_force_refresh_does_not_wait_for_background_lock`、`test_force_refresh_runs_when_lock_free`、真实 HTTP `test_force_http_returns_stale_while_lock_busy`）
 - 定向 `TestViewerPayloadPerf + TestStatusRefreshSWR + TestViewerSwitchRaceGuard`：**21/21**
-- `viewer_contract_check.py --fixture`：**28/28**
+- `viewer/viewer_contract_check.py --fixture`：**28/28**
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**
 - `tests/test_comment_budget.py`：PASS 11 项
 

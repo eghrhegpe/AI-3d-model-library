@@ -38,7 +38,7 @@
   - C：面板 4 开关、摘要「件 42 · 可疑 16」、形变页 `#panel` 仍在 `pane-defect`；
   - A：四象限 4 个标签（和服1–4 件/可疑/顶点逐版列出）、退出后 `quad-on` 移除；
   - `window.__vlog` 无新增错误。截图 `reports/variant_redesign_{matrix,single_panel,quad}.png`。
-- 契约闸：`run._run_viewer_contract()` 0（端点对齐）；`viewer_a11y_check.py` 13/13 全绿（末轮）。
+- 契约闸：`run._run_viewer_contract()` 0（端点对齐）；`viewer/viewer_a11y_check.py` 13/13 全绿（末轮）。
 - `node --check app.js` 通过。旧验证脚本 `v3d_check.py` 保留（C 前的单版就地 3D 回归）。
 
 ### 追加：S1 顶部行高收紧（同日 18:44）

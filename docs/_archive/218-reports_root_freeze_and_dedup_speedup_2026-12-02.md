@@ -33,7 +33,7 @@ cProfile 全量剖析 `file_dedup.scan`：200.7s 里 **198.6s 是 `collect_refs`
 ## 二、reports 根级冻结（规则 14）
 
 先纠一条上一轮的错判：`reports/<资产>_parts/` **不是布局违规**，是 S1 分色渲染的既定约定——
-[viewer_serve.py:1208] 写、[status_scan.py:289-306] 严格按 `<adir>_parts/` 读并登记封面；
+[viewer/viewer_serve.py:1208] 写、[status_scan.py:289-306] 严格按 `<adir>_parts/` 读并登记封面；
 `part/` 与 `defect/` 也都已按资产分目录。真正的欠账只有一个：**根级平铺散件 328 个**
 （11-27~12-01 各轮一次性 survey/trial/调试件，autorig_*、_vN_deform.json、零散 PNG…），
 `214`/`216` 两轮清的是体积，没堵「继续新增」的口子——AGENTS 旧规只覆盖了 defect/animdefect。

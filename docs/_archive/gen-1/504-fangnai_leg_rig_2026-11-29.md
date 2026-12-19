@@ -69,7 +69,7 @@
 |---|---|---|
 | 1 | `measure_leg_paths.py` | 只测不改：网格两条腿分簇 + 逐高度带质心 → `_rigcheck/reports/fangnai_leg_paths.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——指针件在盘，复核可重跑 `blender -b --python 千恋万花-朝武芳乃/.work/measure_leg_paths.py -- 千恋万花-朝武芳乃/绑定成品/fangnai_sym_animated.blend r.json`） |（dangling-ok：绑定成品已清理）
 | 2 | `fix_fangnai_legs.py` | **改 metarig**（不是改 DEF 骨——DEF 带 COPY_TRANSFORMS，改了会被覆盖）：把 thigh/shin/foot/toe/heel.02 按量到的路径重摆，保持链条首尾相连 → `stageA_sym_legs.blend`；默认 dry-run，`--apply` 才落盘 |
-| 3 | `_rigcheck/tripo_stageb.py` | 公共 stageB：清场 → `rigify_generate()` → 逐岛 heat → 合并 → ≤4 影响 → 只导形变骨 |
+| 3 | `_rigcheck/tripo/tripo_stageb.py` | 公共 stageB：清场 → `rigify_generate()` → 逐岛 heat → 合并 → ≤4 影响 → 只导形变骨 |
 | 4 | `_rigcheck/fix_anim_modes.py` | 新骨的旋转模式是 Euler，而搬过来的动作是四元数键 → **Euler 骨上的四元数键被静默吞掉**，动作整段变恒定。统一成 QUATERNION |
 | 5 | `port_anim_legs.py` | 从旧交付 blend append 5 段动作（`idle/walk_cycle/afraid/agree/angry_retarget`）→ 挂 NLA track → 导 GLB |
 | 6 | `promote_legfix.py` | 备份旧件到 `.work/backup_pre_legfix_20261129/` → 改名回交付口径（`RIG-Fangnai_Sym_Rig` / `Fangnai_Sym_Body`）→ 存 blend + 导 GLB |

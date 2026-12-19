@@ -103,7 +103,7 @@ UV 页从「9 列一行表 + 一句固定判词」改成：**顶部主判词条�
   运行时检查两分支都验过（图在盘 `naturalWidth>0` / 图不在盘必须给命令，把 PNG 临时改名实测走第二分支后还原）。
 - 契约：`vw-uv-verdict`/`vw-uv-map`/`vw-uv-table`/`vw-uv-row` 登记为动态，三块 `vw-uv-q-*` 走
   「生成式静态」（字面量在 `UV_Q` spec，与 `V_TAB_SPECS` 同机制）。
-- 运行时：`viewer_contract_check.py` 新增第 6 条——导航到 `?tab=uv` 查三块在 DOM、岛图 `naturalWidth>0`
+- 运行时：`viewer/viewer_contract_check.py` 新增第 6 条——导航到 `?tab=uv` 查三块在 DOM、岛图 `naturalWidth>0`
   （图真取得到）、点行真换读数。三块是进页才渲染的生成式 DOM，所以从 defect 页的静态并集里摘出单独查，
   不算缺失也不放过。
 - `uv/uv_hot_check.py` 的 C 项关键词跟着处置文案改（判据不变：必须同时给部位与处置）。

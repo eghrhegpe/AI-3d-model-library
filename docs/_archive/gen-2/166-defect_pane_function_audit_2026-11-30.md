@@ -85,7 +85,7 @@ json        Σover 21292 · seam_pairs_total 30225
 
 ## 七、验证
 
-- `node --check app.js` 过；`viewer_a11y_check.py` 13/13；`viewer_contract_check.py` 13/13（新增的 `__dTabAudit` 项也绿）；`docslint` 0。
+- `node --check app.js` 过；`viewer/viewer_a11y_check.py` 13/13；`viewer/viewer_contract_check.py` 13/13（新增的 `__dTabAudit` 项也绿）；`docslint` 0。
 - 两处修复用 `probe_defect_func.py` 在两种读数上各验一遍（上文「实测前后」）。
 
 ## 八、拍板结果与落地（2026-11-30 定，四项全按推荐案）
@@ -146,7 +146,7 @@ json        Σover 21292 · seam_pairs_total 30225
 
 ### 验证（本轮）
 
-`node --check` 过；`viewer_contract_check.py` 13/13、`viewer_a11y_check.py` 14/14；
+`node --check` 过；`viewer/viewer_contract_check.py` 13/13、`viewer/viewer_a11y_check.py` 14/14；
 `probe_defect_func.py` **12/12**（两种读数各跑：gate 归属 ×2、tAll ×3、披露 ×3、筛选 ×3、bones 回归 ×1）；
 `run.py doctor` 仅 `toollint` 红——5 个既有检查脚本没挂进 `docs/016`，与本轮改动无关。
 

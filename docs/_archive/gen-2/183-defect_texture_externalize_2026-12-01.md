@@ -27,7 +27,7 @@
 ## 三 · 改了什么（工具仓三处 + 一条 ignore）
 
 - `defect_export.py`：贴图不再内联，改成把像素写到**读数同目录**的边文件，JSON 只留 `name/w/h/img`（`img` = 兄弟文件名）。原来的 ≤8MB 上限作废——外置后像素对 JSON 体积无贡献。
-- `viewer_serve.py`：`tex_dims` 原先从 base64 头解 PNG IHDR / JPEG SOF，现直接取 JSON 里的 `w/h` 判 2 的幂；`_tex_dims()` 随之删除。顺带治了一个老毛病：`碧蓝航线-独角兽` 两份读数 `b64` 本就是空串（`140` §记录为「正确跳过」），因此从来拿不到 `tex_dims`，现在能拿到了。
+- `viewer/viewer_serve.py`：`tex_dims` 原先从 base64 头解 PNG IHDR / JPEG SOF，现直接取 JSON 里的 `w/h` 判 2 的幂；`_tex_dims()` 随之删除。顺带治了一个老毛病：`碧蓝航线-独角兽` 两份读数 `b64` 本就是空串（`140` §记录为「正确跳过」），因此从来拿不到 `tex_dims`，现在能拿到了。
 - `defect_viewer/app.js` `drawUV()`：按 `DATA` 自身 URL 解兄弟路径取图（`DATA.replace(/[^/]*$/,'') + encodeURIComponent(tex.img)`），不再拼 data URL。键名用 `img` 而非 `file`，避免和 `/api/datasources` 里那个 URL 字段的 `file` 撞语义。
 - 工具仓 `.gitignore`：新增 `reports/**/*.jpg`（放行 `reports/unicompare/*.jpg` 两件门面图），与 2026-11-30 踢掉 346 张 PNG 同一条规矩——**证据进库，像素本地留**。
 
@@ -36,8 +36,8 @@
 ## 四 · 验证
 
 - 静态：`py_compile` 两脚本 + `node --check app.js` 过；`git check-ignore` 确认边文件被挡；JPEG magic 校验解出来的像素是真图。
-- 运行时契约闸 `viewer_contract_check.py --asset 战舰少女-独角兽`：**13 项全绿**（含 `?pose=` 深链、超线边表 400 行可寻址、`__V.setPose()` 写回 URL）。
-- 无障碍闸 `viewer_a11y_check.py` 指同一份读数：12 绿 **2 红**（「姿态列表 listbox opts=0」「接缝形状冗余 0 条」）。**用备份还原法把 `app.js`/`viewer_serve.py`/两份读数退回 HEAD 再跑，同样 2 红** → 该读数在这两项上是既有状态，与本次无关（同资产换默认丛雨跑：14/14 全绿）。
+- 运行时契约闸 `viewer/viewer_contract_check.py --asset 战舰少女-独角兽`：**13 项全绿**（含 `?pose=` 深链、超线边表 400 行可寻址、`__V.setPose()` 写回 URL）。
+- 无障碍闸 `viewer/viewer_a11y_check.py` 指同一份读数：12 绿 **2 红**（「姿态列表 listbox opts=0」「接缝形状冗余 0 条」）。**用备份还原法把 `app.js`/`viewer/viewer_serve.py`/两份读数退回 HEAD 再跑，同样 2 红** → 该读数在这两项上是既有状态，与本次无关（同资产换默认丛雨跑：14/14 全绿）。
 - 真实浏览器（CDP，无头 Edge）开 `?tab=uv&data=…/defect_unicorn_tripo.json`：`performance` 资源表里 `tripo_rgb_99898d26-….jpg` **HTTP 200 / 3,352,768 B**，`#uvtex` 文案出「贴图 4096×4096（2 的幂 ✓）」。
 - 服务侧 `/api/datasources`：两件 unicorn 读数 `textures=1`、`tex_dims={4096,4096,pow2:true}`。
 

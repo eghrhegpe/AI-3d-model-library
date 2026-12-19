@@ -22,7 +22,7 @@
 | `/api/status?force=1` | **918 ms → ~870 ms** | 大头是 `run.py status` 子进程（解释器启动 + scan_tree） |
 
 **结论**：报告里逐条点的 handler 项合计 ~3ms，属于「顺手改清楚」；真正能感知的只有 force 那条链。
-同理 `/api/defect` 的「每次重跑 Blender」是**设计不是缺陷**（`viewer_serve.py:103` 同机 `blender -b` 并发抢 GPU/内存 +
+同理 `/api/defect` 的「每次重跑 Blender」是**设计不是缺陷**（`viewer/viewer_serve.py:103` 同机 `blender -b` 并发抢 GPU/内存 +
 `_clear_stale_out` 故意不做新鲜度短路，docs/151 §一、docs/155），报告建议的「按资产粒度并行 defect 锁」不予采纳。
 
 ## 二、做完的三件（都带前后数与「读数不变」证据）

@@ -49,7 +49,7 @@
 |---|---|
 | `manifest.py:517`（`--gate` 记录按路径匹配当前 `--glb`） | 旧写法 `os.path.abspath(r["file"])` 用 CWD 解析：在 `_rigcheck/` 下跑 deliver 就匹配不上 → 触发「gate 里没有该记录」硬拒，geometry/rig 整段进不了 asset.json |
 | `variant_scan.py:101`（指针 GLB 的 UV 读数重跑） | `Path(glb["path"])` 直接喂 `glb_uv_peek`，相对写法在子目录 CWD 下会说不存在 |
-| `viewer_serve.py` `/api/analyze`、`/api/defect` | 前端回传的正是 status 里的 `files.glb.path`（`data-p` → `#anapath` → POST），不改则 `isfile` 直接 400 |
+| `viewer/viewer_serve.py` `/api/analyze`、`/api/defect` | 前端回传的正是 status 里的 `files.glb.path`（`data-p` → `#anapath` → POST），不改则 `isfile` 直接 400 |
 
 只取 basename / 只按路径**段**归属的地方不用动，已逐个确认：`viewer_serve._asset_of()`（按段匹配资产目录名）、
 `os.path.basename(meta["probe_ref"])`、`run.py summarise_gate` 的 `Path(r['file']).name`、

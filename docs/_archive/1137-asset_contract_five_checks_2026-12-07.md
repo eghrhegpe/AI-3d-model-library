@@ -1,4 +1,4 @@
-# 1137 · 资产卫生契约五项：`asset_contract.py` 与配套修复（2026-12-07）
+# 1137 · 资产卫生契约五项：`asset/asset_contract.py` 与配套修复（2026-12-07）
 
 > 摘要：资产契约五项（变换/枢轴/零面积面/缺材质/微小孤岛）做成单 bpy 进程、按位退出码门禁；孤岛线 1.0mm²/1.0mm，已接 postbind_suite，DeepSeek_Reset 20→0。
 > 服役：证据
@@ -70,7 +70,7 @@
 
 位置：`partgap` 之后、出图之前。参数在 suite 侧固化，不吃脚本默认值：
 
-    blender --python-exit-code 2 -b x.blend -P asset_contract.py -- \
+    blender --python-exit-code 2 -b x.blend -P asset/asset_contract.py -- \
         --tiny-mode strict --tiny-scope delivery --tiny-area 1 --tiny-diag 1 \
         --skip-transforms --rc-mode mask --json <out>/contract.json
 
@@ -181,7 +181,7 @@ DeepSeek_Reset 实跑（开全部开关）：
 
 三步，互不越界：
 
-1. **探测（只读）**：`asset_contract.py --tiny-mode info --rc-mode mask --json <out>/contract_probe.json`，只出数不判红。
+1. **探测（只读）**：`asset/asset_contract.py --tiny-mode info --rc-mode mask --json <out>/contract_probe.json`，只出数不判红。
 2. **清洗（显式）**：探针 JSON 命中单面碎屑壳 / 零面积面 / 游离边时，显式调 `fix_tiny_islands.py --out <件>_fixed.blend`
    （游离顶点是否连带清由流水线策略决定，底层默认关）。
 3. **交付**：`_fixed` 件接 Rigify 与 `postbind_suite`。门禁链里只留 `asset_contract`，不含任何修复调用。

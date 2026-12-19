@@ -18,8 +18,8 @@ toollint/hardcoded-asset-name：新增 0 / 存量 77
 | 文件 | 处 | 长什么样 |
 |---|---|---|
 | `batch_shots_backfill.py` | 16 | 一串「朝武芳乃-居家服-v4_4K」这类历史产物名 |
-| `tripo_anim_apply.py` | 11 | 配置表：每件资产的源 blend 名 / `prefix` / `relink` |
-| `tripo_move_to_sym.py` | 6 | 同上，每件的旧件落点与 `rig_match` |
+| `tripo/tripo_anim_apply.py` | 11 | 配置表：每件资产的源 blend 名 / `prefix` / `relink` |
+| `tripo/tripo_move_to_sym.py` | 6 | 同上，每件的旧件落点与 `rig_match` |
 | `joints_symcheck.py` | 5 | 写死的 `.work/tripo_redo/joints.json` 路径 |
 | `vtabs_config_check.py` | 5 | 断言里点名具体资产 |
 

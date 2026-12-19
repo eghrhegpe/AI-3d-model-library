@@ -154,7 +154,7 @@ metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/�
 - 活页面（`.work/probe_home_over.py`，台账卡按 `data-dir` 锁卡）：**5/5**——
   首页两件给全量真值（`6,247` / `53,281`）、台账卡两件均无「未固化」标注、动作 spark 标 `22采样帧`；
   降级分支改为直接对 `deformOver({over:null,over_worst5:5934})` 做单测（8 件都有真值后，页面上已无降级件）。
-- 回归：`.work/probe_defect_func.py` 14/14、`viewer_contract_check.py` 13/13、`viewer_a11y_check.py` 14/14、`node --check` 过。
+- 回归：`.work/probe_defect_func.py` 14/14、`viewer/viewer_contract_check.py` 13/13、`viewer/viewer_a11y_check.py` 14/14、`node --check` 过。
 - `run.py status` 重跑，`reports/status.json` 已带三字段。
 - `run.py doctor` 剩两项红，都与并行会话共享：`table`（工具计数 122→123，本探针 + 并行线的新脚本）、
   `toollint`（6 个 `.work` 检查脚本未挂 `docs/016`）。生成块已 `table --write` 刷过，未随本提交入库。

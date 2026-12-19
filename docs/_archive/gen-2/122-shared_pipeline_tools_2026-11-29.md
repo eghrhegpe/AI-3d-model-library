@@ -21,16 +21,16 @@
 | 工具 | 覆盖 | 与散落版的等价性验证 |
 |---|---|---|
 | `_rigcheck/rtt_tripo.py` | 重定向（map.json 可换映射表, 115） | 芦花/芳乃/小春/莲已实战 |
-| `_rigcheck/tripo_stageb.py` | stageB 全管线：face 删除→退化清理→非流形删面→拆岛逐岛 heat→join（含最大岛）→单网格断言→吸附兜底→≤4→deform GLB | 战舰少女复跑: worst 93.8mm 与散落版逐毫一致, 超线 276→277（拆岛随机噪声） |
-| `_rigcheck/tripo_finale.py` | finale 全管线：按顶点数选网格→贴图回接（单/双张）→FBX 动作重定向（22 对缺省 MAP, --map 可换）→清源 action→**先存 blend 再导 GLB**→ACTIONS 导出 | 战舰少女复跑: 22 对全中, blend/GLB 双侧无源 action 残留 |
+| `_rigcheck/tripo/tripo_stageb.py` | stageB 全管线：face 删除→退化清理→非流形删面→拆岛逐岛 heat→join（含最大岛）→单网格断言→吸附兜底→≤4→deform GLB | 战舰少女复跑: worst 93.8mm 与散落版逐毫一致, 超线 276→277（拆岛随机噪声） |
+| `_rigcheck/tripo/tripo_finale.py` | finale 全管线：按顶点数选网格→贴图回接（单/双张）→FBX 动作重定向（22 对缺省 MAP, --map 可换）→清源 action→**先存 blend 再导 GLB**→ACTIONS 导出 | 战舰少女复跑: 22 对全中, blend/GLB 双侧无源 action 残留 |
 | `_rigcheck/smart_render/joints/metarig.py` | stageA ARP 三连（103） | 已通用 |
 
 **新链配方**（下一件 Tripo 件的完整入口）：
 ```powershell
 # 1. rest: 导入 FBX/GLB → 清姿态 → apply 骨架修改器 → 出 OBJ (资产 .work 里 10 行, 或手写)
 # 2. stageA: blender -b -P _rigcheck\smart_render.py -- --in x.obj --outdir <abs> ; smart_joints ; smart_metarig
-# 3. stageB: blender -b -P _rigcheck\tripo_stageb.py -- --blend stageA.blend --glb sb.glb --save sb.blend --rig-name X_Rig
-# 4. finale: blender -b -P _rigcheck\tripo_finale.py -- --fbx 动作.fbx --blend sb.blend --out-blend f.blend --out-glb f.glb --tex 贴图.jpg
+# 3. stageB: blender -b -P _rigcheck\tripo/tripo_stageb.py -- --blend stageA.blend --glb sb.glb --save sb.blend --rig-name X_Rig
+# 4. finale: blender -b -P _rigcheck\tripo/tripo_finale.py -- --fbx 动作.fbx --blend sb.blend --out-blend f.blend --out-glb f.glb --tex 贴图.jpg
 # 5. 验收: glb_probe --poses + anim_probe(blend) + glb_gate + manifest --note + run.py shots
 ```
 

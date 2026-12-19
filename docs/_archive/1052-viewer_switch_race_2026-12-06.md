@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；契约 28/28、定向回归 12 条
 
 日期：2026-12-06
-范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/viewer_contract_check.py`、`_rigcheck/tests/test_regression.py`
+范围：`_rigcheck/defect_viewer/app.js`、`_rigcheck/viewer/viewer_contract_check.py`、`_rigcheck/tests/test_regression.py`
 
 ## 症状
 
@@ -30,10 +30,10 @@
 契约新增活页检查：页面内把 `fetch` 换成可控延迟，慢 A 延迟 800ms、快 B 立即返回，间隔 50ms 连续调用 `switchData`。期望最终 `data=/fake/fast`、`verts=222`，且快照 `data` 也是 fast。
 
 - 同一探针在 `66056be` 旧 `app.js` 上实测：`data=/fake/fast` 但 `verts=111`、`gate=1.11`，即 B 的资产名下面铺着 A 的读数；修复后为 `verts=222`、`gate=2.22`。
-- `viewer_contract_check.py --fixture`：**28/28 通过**，其中新增项
+- `viewer/viewer_contract_check.py --fixture`：**28/28 通过**，其中新增项
   `慢 A 晚到不覆盖快 B（switchData 代次）` 为
   `data=/fake/fast verts=222 snap=/fake/fast`。
-- `viewer_contract_check.py --boot-only`：4/4 通过。
+- `viewer/viewer_contract_check.py --boot-only`：4/4 通过。
 - `tests/test_viewer_nogl.py`：静态 17 项、端到端 3 项通过。
 - `test_regression` 定向：`TestViewerContractFixture`、`TestViewerSwitchRaceGuard`、`TestViewerPayloadPerf` 共 11 条通过。
 - 新增源码守卫 `TestViewerSwitchRaceGuard.test_switch_data_commits_only_after_current_load`，防止退回「先写 DATA 再 await」的旧写法。

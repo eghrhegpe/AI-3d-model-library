@@ -7,7 +7,7 @@
 
 ## L0 五项契约：分级与四件标定（2026-12-07）
 
-`_rigcheck/asset_contract.py` 已落工具，五项一次全出、一个退出码。按"先标定再锁级"的口径，先以只报告模式跑四件（丛雨私服 / 茉子私服2 / 芳乃私服 / 小春私服 refit），拿到原始数字后再定级。
+`_rigcheck/asset/asset_contract.py` 已落工具，五项一次全出、一个退出码。按"先标定再锁级"的口径，先以只报告模式跑四件（丛雨私服 / 茉子私服2 / 芳乃私服 / 小春私服 refit），拿到原始数字后再定级。
 
 ### 四件读数（`--report-only`）
 
@@ -40,7 +40,7 @@
 - **调用侧必须带 `--python-exit-code 1`，且必须排在 `-P` 之前**：实测 `blender -b x.blend -P s.py --python-exit-code 1`（flag 在后）抛异常仍 rc=0，把 flag 挪到 `-P` 前面才 rc=1。Blender 按命令行顺序解析，写在 `-P` 后等于没写。
 - 实测：丛雨（zero_area + strict 岛）→ **exit 1**；芳乃 → **exit 0**。
 
-    blender -b x.blend --python-exit-code 1 -P _rigcheck/asset_contract.py -- --json r.json
+    blender -b x.blend --python-exit-code 1 -P _rigcheck/asset/asset_contract.py -- --json r.json
 
 ### 待办
 
@@ -51,7 +51,7 @@
 
 按"挂载优先、查证并行"执行：契约已挂到 `bind_flow` 的**拆件出口**（`01_parts.blend` 产出后、绑定前），以 `--report-only` 跑，不阻断。
 
-**挂载点**：`_rigcheck/bind/bind_flow.py` 段 1.2 `_run_split_contract()` → 调 `_rigcheck/split/split_contract.py`（五项复用 `asset_contract.py`，多两条诊断），产物 `01_parts_contract.json`，manifest 记 `split_contract` 阶段。实测回传 `{'rc':0,'verdict':'FAIL zero_area（只报告）','critical':['zero_area']}`。
+**挂载点**：`_rigcheck/bind/bind_flow.py` 段 1.2 `_run_split_contract()` → 调 `_rigcheck/split/split_contract.py`（五项复用 `asset/asset_contract.py`，多两条诊断），产物 `01_parts_contract.json`，manifest 记 `split_contract` 阶段。实测回传 `{'rc':0,'verdict':'FAIL zero_area（只报告）','critical':['zero_area']}`。
 
 **D1 零面积面来源（丛雨 · 拆件态 46 件，件名 other_04/05/10）**
 
@@ -246,7 +246,7 @@ for pb in arm.pose.bones:
 | 文件 | 处数 | 用途 |
 |---|---|---|
 | `postbind_suite.py` | 4（绑后出图/剪影回归/逐件隔离/优先级） | 绑后全量跑图评分 |
-| `viewer_serve.py` | 4（part_color/mesh_render/anim_defect_export/defect_export） | 网页预览与缺陷导出 |
+| `viewer/viewer_serve.py` | 4（part_color/mesh_render/anim_defect_export/defect_export） | 网页预览与缺陷导出 |
 | `e1_gate.py` | 1（part_color 全模型正面图） | E1 手部主判据 |
 | `batch_shots_backfill.py` | 1（shot_turnaround） | 六视图补渲 |
 | `hy31_bind_lab.py` | 1（glb_probe --poses） | Hy3D 实验 |

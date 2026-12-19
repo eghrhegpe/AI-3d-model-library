@@ -34,7 +34,7 @@ def preflight(here=None) -> (missing, warn)
 1. 只有 `app.js` → `missing == ["index.html"]`，vendor 缺进 `warn` 不混进 `missing`；
 2. 壳齐 + vendor 齐 → `([], [])`；
 3. vendor 缺 → `missing == []` 且 `warn` 提到 `three.module.js`；
-4. 端到端：测试里占一个端口，`subprocess` 跑 `python viewer_serve.py --port <占用的>`，断言 **退出码 2** 且 stdout 含 `rc=2`（拆前这条是 0）。
+4. 端到端：测试里占一个端口，`subprocess` 跑 `python viewer/viewer_serve.py --port <占用的>`，断言 **退出码 2** 且 stdout 含 `rc=2`（拆前这条是 0）。
 
 ## 四、没动的
 

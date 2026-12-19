@@ -35,7 +35,7 @@
 `deliver --shots auto` 在固化 `asset.json` 前渲四视图（后扩为 5 视图）contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）。默认关；`asset.json` 不存在的新件自动按 auto；渲染失败只落 `deliver_shots_error.log` 不拦交付；用临时 `RIGCHECK_SPEC_HITS` 不污染生产账本。
 
 - 实测：四视图 512 单次 30.8–47.4s；obj8k 新件端到端 1m38s（现状图 53.5s、`deliver_shots_audit` PASS、source sha 与 `files.glb_sha` 一致）；5 视图（+q34 3/4 视图，45° 平分向）69.2s，版式 3+2 单页。
-- 体检：`deliver_shots_audit.py` 三问（账/图在不在、contact sha 一致、血缘相符），PASS / WARN（有账无图或老件未冻结）/ FAIL；覆盖分母显式报「有图 / 标历史 / 待补」。12 件老件 0 可补图（6 HISTORICAL / 5 REGEN / 1 REWORK，莲 105 件未绑碎件），已拍板全部标历史，重出后再删台账行。
+- 体检：`deliver/deliver_shots_audit.py` 三问（账/图在不在、contact sha 一致、血缘相符），PASS / WARN（有账无图或老件未冻结）/ FAIL；覆盖分母显式报「有图 / 标历史 / 待补」。12 件老件 0 可补图（6 HISTORICAL / 5 REGEN / 1 REWORK，莲 105 件未绑碎件），已拍板全部标历史，重出后再删台账行。
 - 界面与台账：`sheet.py` 是「网格 + 右栏信息卡」唯一落点；`sheet_usage.jsonl` 按 caller 记账；`shot_meta` 统一图抬头（资产·判词·关键数·sha 前 8·rev·时间，缺项跳过）；contact 信息卡加 RIG/骨骼块（armatures/bones/DEF/meshes/带权重，obj8k 73 骨/59 网格/58 带权重）。
 - `shots_compare`：默认 `--chain-mute 1`（静音子孙链约束，修「单骨 45° 假弯」：甜品店服 20/44/38.3mm → 真弯 181/495/69.5mm，改三节各 5° 后 0/4/15.8mm）；新增 `--shade clay|bones|wire`、`--hide` 隔离件、`--preview-smooth`；`POSE_NO_EFFECT`（位移 <0.1mm，除 `--allow-static`）与 `PREVIEW_NO_EFFECT` 防假对照图；三个通用修法 `--heal-smooth`/`--heal-loops`/`--skirt-grad` 在真弯下更差，只留诊断默认关。
 

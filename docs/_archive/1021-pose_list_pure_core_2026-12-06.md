@@ -2,7 +2,7 @@
 
 > 一句话：`renderPoseList` 里「排序 / 分档 / 行字段」是纯算术，却混在 innerHTML 与事件绑定之间——改一个阈值就得开浏览器肉眼对齐；把这三件事外移到 `js/pose_rows.js`，阈值边界由 node 单测钉住，DOM 装配原地不动。
 > 服役：证据
-> 来源：本机实测（`pose_rows.test.mjs` 16 条 + `viewer_contract_check.py --fixture` 全通过）
+> 来源：本机实测（`pose_rows.test.mjs` 16 条 + `viewer/viewer_contract_check.py --fixture` 全通过）
 > 状态：已落地
 
 ## 一、为什么是它（P3 的第一刀）
@@ -26,7 +26,7 @@
 ## 三、等价性怎么证明（三道锁）
 
 1. **单测 16 条**（`js/pose_rows.test.mjs`，`node` 直跑）：降序 + 原始下标 + 同值稳定（`2,0,1`）；边界逐格 `1.99→0 / 2→1 / 3.99→1 / 4→2 / 7.99→2 / 8→3`；正好 `1.0×` 落第 0 档（与三元链 `< 2` 同义）；缺 `seam`/`bones` 给空值而不是 `undefined` 串进文案。
-2. **真浏览器契约**：`python3 _rigcheck/viewer_contract_check.py --fixture` → 全通过（含 24 项页面断言、UV 页 286 个 testid、锐评 412 行）。姿态列表在缺陷页，`vw-pose-item` 与「姿态」相关断言 8 处都在这一跑里。
+2. **真浏览器契约**：`python3 _rigcheck/viewer/viewer_contract_check.py --fixture` → 全通过（含 24 项页面断言、UV 页 286 个 testid、锐评 412 行）。姿态列表在缺陷页，`vw-pose-item` 与「姿态」相关断言 8 处都在这一跑里。
 3. **文案逐字对照**：模板改为 `${row.ratioText}×`、`${row.over} 边`、`${row.seamN}`、`esc(topBone)` 后，输出字符串与改前逐字符一致（`esc(\` · 主骨 …\`)` 的前缀拼接顺序保持原样）。
 
 ## 四、下一步与余量

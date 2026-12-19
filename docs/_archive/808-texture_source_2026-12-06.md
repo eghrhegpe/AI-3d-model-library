@@ -43,7 +43,7 @@
 
 ## 三、落地：重导前先问「图在不在」
 
-新增 `_rigcheck/tex_probe.py` + `run.py texprobe <blend>`：
+新增 `_rigcheck/tex/tex_probe.py` + `run.py texprobe <blend>`：
 
 - 判据（故意松）：`packed_file` 或 `size[0]>0` 算在，否则 `MISSING`。
 - 退出码：全在 0 / 有 MISSING 2。

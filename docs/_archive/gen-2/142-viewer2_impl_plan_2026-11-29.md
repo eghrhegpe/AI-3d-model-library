@@ -15,7 +15,7 @@
 
 **① 布局**：Tripo/Meshy/混元三家参考工作台全部是「打开即单资产」——窄左 rail（阶段轴）+ 中央画布恒在 + 右栏缩略网格（全库唯一合法残留位）+ 底栏命令条。`variants/` 下 A/B/C 三份草稿均为「全库台账优先」时代产物，不作主方案，C 的画布恒在/Ctrl+K 留作日后沉浸模式基底。变体切换交互照抄 Meshy「我的生成」缩略点选 + Tripo「生成数量 1/2/4」徽章。「无 UV」正确呈现参考 = Tripo UV 页的**黄条引导**（说明+下一步链接），非红灯。
 
-**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `tests/test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
+**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer/viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `tests/test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
 
 **③ 供给（最扎手）**：
 
@@ -77,7 +77,7 @@
 **注**：`119` §五要求搬 `obj原始模型/v1..v4`/`.work/variants/` ——**本期不搬文件**（现实目录平铺也能扫），登记数据先落盘优先；搬目录另立 ADR。
 **验收**：全树跑通、芳乃 4 版 12 份 Δ+4 份 parts JSON 在盘、`doctor` 不新增红。
 
-### E3 · 后端接线（viewer_serve.py，只读 GET ×2，样板照 `/api/refimgs`）
+### E3 · 后端接线（viewer/viewer_serve.py，只读 GET ×2，样板照 `/api/refimgs`）
 
 | 端点 | 返回 | 消费 |
 |---|---|---|

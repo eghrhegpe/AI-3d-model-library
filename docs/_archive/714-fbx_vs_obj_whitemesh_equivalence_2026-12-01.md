@@ -25,7 +25,7 @@
 | `status_scan._mesh_files` | ❌ | 只按 `ext` 收集 `.obj`；生成源 obj_count 不计 FBX |
 | `part_peek.load_mesh` | ❌ | 按扩展名分派，只 `.glb` 走专用 loader，其余一律当 OBJ 文本读 → FBX 会 `errors=ignore` 读出垃圾 |
 | `obj_peek` / `variant_scan` / 变体页 | ❌ | 全部建在 OBJ/GLB 契约上 |
-| Blender `bpy.ops.import_scene.fbx` | ✅ | 项目 `rtt_tripo.py`/`tripo_finale.py`/`mesh/mesh_render.py` 已在用（S4 绑定链） |
+| Blender `bpy.ops.import_scene.fbx` | ✅ | 项目 `rtt_tripo.py`/`tripo/tripo_finale.py`/`mesh/mesh_render.py` 已在用（S4 绑定链） |
 
 FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `trimesh`/`fbx`/`pyassimp`。
 **解析路径**：Blender 5.2 headless（机器上有，`blender_path.find()` 可定位）——本轮实测 4 版全部导入导出成功，

@@ -1,6 +1,6 @@
 # 733 · VRM 引擎实测：严格引擎拒收旧 licenseUrl + retarget 通道 17/17 活
 
-> 一句话：拿 three-vrm（严格 VRM 1.0 引擎实现）无头加载莲 VRM 样板件——旧 `licenseUrl`（0.x 地址）被引擎**抛错拒载**而我们自己的 JSON 自查全绿；改 `vrm_inject.py` 重生成后 E1–E7 全过，humanoid retarget 通道逐骨实测 17/17 跟随。
+> 一句话：拿 three-vrm（严格 VRM 1.0 引擎实现）无头加载莲 VRM 样板件——旧 `licenseUrl`（0.x 地址）被引擎**抛错拒载**而我们自己的 JSON 自查全绿；改 `vrm/vrm_inject.py` 重生成后 E1–E7 全过，humanoid retarget 通道逐骨实测 17/17 跟随。
 > 服役：证据
 > 来源：本机实跑（`.work/vrm_engine_test/engine_check.mjs`，three-vrm 3.6.1 + three 0.187.0 / Node 24 无头）+ `blender -b` 探针复核
 > 状态：已收口（工具已修、件已重生成、指纹已重固化；R33-F3 状态语义仍待用户拍板，本文只给证据）
@@ -10,7 +10,7 @@
 1. **工具前提**：three-vrm 是 VRM 1.0 spec 的严格实现（Unity 之外最严的公开校验器），
    `VRMLoaderPlugin` 加载即跑 meta 许可白名单 + humanoid 骨名解析 + 管线 update。
    本机无 VRChat/VSeeFace（要 GUI），three-vrm 无头跑 Node 是可行替代。
-2. **莲差在哪**：交付件是 `vrm_inject.py` 纯 JSON 块注入的 VRM 1.0；无 expressions（`docs/731` 判负）、
+2. **莲差在哪**：交付件是 `vrm/vrm_inject.py` 纯 JSON 块注入的 VRM 1.0；无 expressions（`docs/731` 判负）、
    raw 骨架平铺（`docs/728` §五定案）。两者都预期引擎侧「合法但空」。
 3. **验证口径**：E1 解析不抛 / E2 引擎侧 `getBoneNode` 命中数 / E3 `update()` 管线 /
    E4 逐骨 `setNormalizedPose` 后 raw 骨跟随角 / E5 meta+expressions 在引擎侧的样子 / E6 动画 clip 完整。
@@ -23,12 +23,12 @@
 VRMMetaLoaderPlugin: The license url "https://vrm.dev/en/vrm/license/" is not accepted
 ```
 
-- `vrm_inject.py` 原写的 `https://vrm.dev/en/vrm/license/` 是 **0.x 时代地址**；
+- `vrm/vrm_inject.py` 原写的 `https://vrm.dev/en/vrm/license/` 是 **0.x 时代地址**；
   three-vrm 默认 `acceptLicenseUrls` 只收 `https://vrm.dev/licenses/1.0/`
   （见 `@pixiv/three-vrm` 的 `VRMMetaLoaderPlugin._v1Import`），其它值 = 抛错拒载整个文件。
 - **我们自己的验证链抓不到它**：JSON 块自查（spec 字段齐不齐）全绿、Blender 导入全绿
   （Blender 不读 VRMC_vrm 内容）、探针全绿——只有严格引擎会在加载第一行就死。
-- 已修：`_rigcheck/vrm_inject.py` 改写 1.0 正式地址（带注释指本文），重生成
+- 已修：`_rigcheck/vrm/vrm_inject.py` 改写 1.0 正式地址（带注释指本文），重生成
   `lian_tri_atlas_vrm.glb`（7,050,124 → 7,050,120 字节，**只动 JSON 块**）。
 
 ## 三、修复后 E1–E7 实测（全绿）

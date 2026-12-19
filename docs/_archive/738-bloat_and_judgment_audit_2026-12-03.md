@@ -104,7 +104,7 @@ E 层 35 件是**逻辑退役**（在盘、进索引、但结论已死）——*
 > 写成**同构链的 5 步标准作业**，每步都给了具体 `blender -b --python _rigcheck/<脚本名>.py` 命令；
 > `AGENTS.md:129` 点名 `rtt_tripo.py` 是**交付链的现役步骤**，
 > `AGENTS.md:353` 点名 `smart_render → smart_joints → smart_metarig` 是**推荐摆位流程**。
-> 且 `docs/215` §四 记着一次**同类误判**：上一轮把 `tripo_move_to_sym.py` 判成「6 条路径全死→退役候选」，
+> 且 `docs/215` §四 记着一次**同类误判**：上一轮把 `tripo/tripo_move_to_sym.py` 判成「6 条路径全死→退役候选」，
 > 实测 8 条前置件全在盘，真病只是 `160f1a9` 收敛删了 `fr` 赋值而 `print` 仍读——
 > 教训原文明写「**如果照上一轮的结论退役，会删掉一个仍在用的公共脚本**」。
 > ⇒ **E 层不能按「层」退役，只能按「件」退役**（见方案 C 的 E-活/E-死/E-疑 三分）。
@@ -365,10 +365,10 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 > 整层退役会砍掉 AGENTS 自己写的流程：
 > - `smart_render` → `smart_joints` → `smart_metarig`（`AGENTS.md:353`，Rigify metarig 摆位链）；
 > - `rtt_tripo.py`（`AGENTS.md:129`，动画重定向**交付**步）；
-> - `tripo_move_to_sym.py`（`AGENTS.md:261`，Tripo 朝 +X 的导入步）；
+> - `tripo/tripo_move_to_sym.py`（`AGENTS.md:261`，Tripo 朝 +X 的导入步）；
 > - `bl_bridge.py`（`AGENTS.md:319`，GUI 看视口入口）。
 >
-> 且 `AGENTS.md:261` 已经记着一次**同类误判**：扫描器把 `tripo_move_to_sym.py` 判成「6 条路径全死→退役」，
+> 且 `AGENTS.md:261` 已经记着一次**同类误判**：扫描器把 `tripo/tripo_move_to_sym.py` 判成「6 条路径全死→退役」，
 > 实测 8 条前置件全在盘，真病是 R16 收敛删了 `fr` 赋值而 `print` 仍读。
 > ⇒ **E 层不能按「层」退役，只能按「件」退役**，退役判据必须先过「AGENTS/现行文档是否仍引用」。
 >
@@ -501,7 +501,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 | **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`tests/test_magnitude.py` 10 项全过 |
 | **C** 只拦增量 | `scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
 | **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`tests/test_glb_cloud.py` 24 项全过 |
-| **F** 产物目录分层 | 规约 = `绑定成品/<服装>/<生成线>/`；`status` 出 `LAYOUT_FLAT` **黄旗**（指针仍平铺时）；`deliver_layout.py` 算落点（**只算不搬**）；`deliver` 在平铺时只提醒不拦 | ✅ 落地（立规约 + 新件走新路）；**老件指针逐位未动** |
+| **F** 产物目录分层 | 规约 = `绑定成品/<服装>/<生成线>/`；`status` 出 `LAYOUT_FLAT` **黄旗**（指针仍平铺时）；`deliver/deliver_layout.py` 算落点（**只算不搬**）；`deliver` 在平铺时只提醒不拦 | ✅ 落地（立规约 + 新件走新路）；**老件指针逐位未动** |
 | **E** 治理层瘦身 | 不做 | 按 §四 E 的结论 |
 
 **落地轮的实测数字**：8 件 `over_total/千面` = **121.9 – 2,119.3**（极差 17×，中位 638.4）⇒

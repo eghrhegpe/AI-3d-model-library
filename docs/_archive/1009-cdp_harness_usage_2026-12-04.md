@@ -47,7 +47,7 @@ result = asyncio.run(run())
 |---|---|---|
 | `serve_port` / `cdp_port` | HTTP serve 与 CDP 调试端口 | 每份脚本占固定端口，并行跑要错开 |
 | `with_serve` | `False` = 指到已在跑的端口，不起临时 serve | 4 份脚本用（parts/uv_hot/vmode/vtabs） |
-| `serve_cmd` / `serve_cwd` | 换 serve 启动命令与工作目录 | `tab_insights` 走 `run.py serve`（cwd=HERE），其余 `viewer_serve.py`（cwd=REPO） |
+| `serve_cmd` / `serve_cwd` | 换 serve 启动命令与工作目录 | `tab_insights` 走 `run.py serve`（cwd=HERE），其余 `viewer/viewer_serve.py`（cwd=REPO） |
 | `window` | `--window-size` 字符串 | a11y 用 `1500,1000`，其余 `1500,1150`；**会被 Edge 偶发忽略，别拿它当视口依据** |
 | `prefix` | 临时 user-data-dir 前缀 | 便于并行时区分进程 |
 | `viewport` | `(w,h)`，进入时调 `emulate` 显式锁视口 | 给了就锁；不给则脚本自己调 `emulate()`（见 §四） |

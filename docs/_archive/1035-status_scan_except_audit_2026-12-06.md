@@ -42,7 +42,7 @@
 
 - `_split_summary` 的 `None` 一码双义（没测 / 读坏）：要区分得让它返回 `("bad", err)`，牵动 `_verdict` 与前端两处；当前落在 `SPLIT_UNKNOWN` 是安全方向，先记。
 - `scan_md_pointers` 单文件读失败 `continue` 属 fail-open（少报悬空）。触发条件是权限/编码异常，概率低；若要收，改成「读失败的 md 计入一条 `[SKIP]` 并在 `dead-evidence` 输出里显形」。
-- 其余 40 余处分布在 `viewer_serve.py`（请求期降级，需与启动期失败分开）与 `toollint.py`（已在 docs/1034 处理两处主路径）。
+- 其余 40 余处分布在 `viewer/viewer_serve.py`（请求期降级，需与启动期失败分开）与 `toollint.py`（已在 docs/1034 处理两处主路径）。
 
 ## 五、方法沉淀
 

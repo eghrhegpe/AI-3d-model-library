@@ -39,7 +39,7 @@
   - 连续两次 `cachedJson` 都真的发请求（`calls=2`），第二次没有命中错误缓存；
   - `cacheGet('probe','real')` 仍为 `undefined`。
 - `python3 -m unittest test_regression.TestViewerPayloadPerf test_regression.TestStatusRefreshSWR test_regression.TestViewerSwitchRaceGuard`：**16/16**。
-- `CDP_GL=1 python3 viewer_contract_check.py --fixture --serve-port 8099 --cdp-port 9223`：**28/28**，页面启动无未捕获 JS 错误。
+- `CDP_GL=1 python3 viewer/viewer_contract_check.py --fixture --serve-port 8099 --cdp-port 9223`：**28/28**，页面启动无未捕获 JS 错误。
 - `RIGCHECK_LIVE=1 python3 tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
 
 ## 边界

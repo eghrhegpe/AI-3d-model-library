@@ -52,7 +52,7 @@
 
 改动全在 `_rigcheck/defect_viewer/`（app.js / js/util.js / contract.json / viewer.css），工具仓单独提交。
 回归三条：`run.py doctor` 的 viewer_js_syntax（ESM）+ viewer_ai_contract（testid 清单）全绿；
-`viewer_contract_check.py` 13 项、`viewer_a11y_check.py` 14 项运行时全绿；浏览器实测跨资产冲突态
+`viewer/viewer_contract_check.py` 13 项、`viewer/viewer_a11y_check.py` 14 项运行时全绿；浏览器实测跨资产冲突态
 （茉子/丛雨）警告常亮、一键切回生效。
 第二轮（F14/F15）再补：白模路径（`?tab=variant&vtab=3d` 深链直达 obj-three）`warnHidden=true`、
 无「归属未知」黄条；doctor viewer 三项契约复查全绿。
@@ -66,9 +66,9 @@
 |---|---|---|
 | R14-F16 诊断/验收口径缺口 | 形变页数字是 `defect_export` 对 GLB 重跑姿态的**诊断读数**，交付判词认 `asset.json` 的 `known_limits`/`over_total` 与 `glb_probe`，两者可分叉（`docs/176` 4 骨裁剪/纯 FK 复核）；页面无措辞说明，新用户可能把 3D 红线 / 读数表的 mm 直接当交付结论 | 概览加**第 4 步警示行**（`dstep-note`，黄边，testid `vw-defect-caliber`）+ 读数表 `enote` 尾部补「本表是诊断读数，交付判词认 `known_limits`/`over_total` 与 `glb_probe`——两者可分叉」 |
 | R14-F17 机读缺主骨字段 | `snapshot().poses[]` 只带 `{i,label,max_mm,over}`，脚本/AI 答「哪根骨撕裂」得再去解析 `#edgeTable` 文本，机读与人工口径不一致 | `snapshot()` 的 `poses[]` 补 `bone`（`boneName(p.bones[0])`，`app.js:3366`），`contract.json` 的 `js_api.snapshot_fields.poses` 描述同步；实测 `snapshot().poses[0].bone='DEF-spine'` |
-| R14-F18 老读数缺 `mode` 字段 | 存量 `defect_congyu_textured.json` 无 `mode`（None），数据源页该行显「—」；与同目录 `defect_congyu_quad`（`mode=structure`）并排缺「结构/形变」区分 | 前后端**两侧同口径兜底**：`util.js` `normalizeD`（`d.mode==null` 时按 `poses.length` 判 `deform/structure`）+ `viewer_serve.py` `defect_meta`（`"mode": d.get("mode") or ("deform" if poses else "structure")`，重启实测 `congyu_textured` `None→deform`） |
+| R14-F18 老读数缺 `mode` 字段 | 存量 `defect_congyu_textured.json` 无 `mode`（None），数据源页该行显「—」；与同目录 `defect_congyu_quad`（`mode=structure`）并排缺「结构/形变」区分 | 前后端**两侧同口径兜底**：`util.js` `normalizeD`（`d.mode==null` 时按 `poses.length` 判 `deform/structure`）+ `viewer/viewer_serve.py` `defect_meta`（`"mode": d.get("mode") or ("deform" if poses else "structure")`，重启实测 `congyu_textured` `None→deform`） |
 
 **回归**：`run.py doctor` viewer 三项契约（js_syntax / ai_contract / a11y）全绿；`run.py critique .` 0 问题；
 浏览器实测——概览第 4 步警示行渲染、数据源页 `congyu_textured` mode 由「—」变「deform」、
 `snapshot().poses[0].bone` 出数。改动落在 `app.js`/`js/util.js`/`viewer.css`/`contract.json`（前端）+
-`viewer_serve.py`（后端），工具仓单独提交；AGENTS.md 已加一行触发器（「形变页数字是诊断读数」）指回本文件 §五。
+`viewer/viewer_serve.py`（后端），工具仓单独提交；AGENTS.md 已加一行触发器（「形变页数字是诊断读数」）指回本文件 §五。

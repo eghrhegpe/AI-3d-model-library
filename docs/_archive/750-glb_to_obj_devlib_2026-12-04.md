@@ -26,7 +26,7 @@ blender -b --factory-startup -P _rigcheck\glb/glb_to_obj.py -- <in.glb> [out.obj
 
 - 不给 `out.obj` → 输出到 `<in.glb>` 同目录同 stem 的 `.obj`。
 - 重复调用同内容 no-op：先写 `.tmp<pid>` 再比对，内容一致就删临时文件、不碰目标 mtime
-  （`viewer_serve.py` 的 `obj_three` 按 mtime 缓存，避免误触发重生成）；内容不同则原子替换。
+  （`viewer/viewer_serve.py` 的 `obj_three` 按 mtime 缓存，避免误触发重生成）；内容不同则原子替换。
 - 失败不留半个 OBJ。
 
 轴口径 `forward_axis=NEGATIVE_Z` / `up_axis=Y`，与 `fbx_to_obj.py` 一致、与 Tripo 原始 OBJ 同系；

@@ -58,7 +58,7 @@ UV 判读页同件 2K 私服：
 
 - `TestViewerPayloadPerf`：UV 字节缓存命中/失效、缩略图 WebP + 缓存、参考图缩略图与懒加载静态契约、DPR 封顶、UV 隐藏门控，共 5 条。
 - `TestUvPbrCompanion`：3 条既有 PBR 测试全过；`_uv_mesh` 返回 dict 的脚本直调路径不变。
-- `viewer_serve.py` `py_compile`、`app.js`/`stage3d.js`/`uv3d.js` `node --check` 通过；临时服务 8199 实测 `/api/thumb` 200 `image/webp`、`/api/uvmesh` 两次 4,132,163 bytes 全同。
+- `viewer/viewer_serve.py` `py_compile`、`app.js`/`stage3d.js`/`uv3d.js` `node --check` 通过；临时服务 8199 实测 `/api/thumb` 200 `image/webp`、`/api/uvmesh` 两次 4,132,163 bytes 全同。
 - 边界：缩略图首次仍需 Pillow 解码/编码（单张约 0.15s，10 张并发由线程分担）；无 Pillow 时 `/api/thumb` 回 500，前端退回原图；GLB 同路径覆盖能立即失效；「同 stem 新增另一个更优 GLB、旧路径仍在」不会自动切换（需重启/清缓存），也不做目录级全树指纹。
 
 ## 五、续刀：compact 几何与 UV 静止停帧（12-06 晚）

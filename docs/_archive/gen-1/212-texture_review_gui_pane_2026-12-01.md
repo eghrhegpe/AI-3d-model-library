@@ -27,7 +27,7 @@
 | `js/configs.js` | `STAGE_MIN.texture=3.5` / `STAGE_CMD.texture` / `PANESET` 插 `texture`（uv 后）/ `PAGE_META.texture`；新增 `TEX_Q`（两问：①槽位 ②成本）+ `TEX_DISPOSE` + `TEX_CODE_CLASS` |
 | `index.html` | rail 加「贴图材质」按钮 `vw-tab-texture`；`pane-texture` 容器（`texAsset` stamp + `texBody`） |
 | `app.js` | `TABFN.texture` + `renderTexturePane()`（缓存→空态→选读数→innerHTML→绑事件）；`applyGating` 加 `texture_reports===0` 置灰分支；`TEX_REV_EXPECT='2026-12-01a'` + `_texSel/_texManual` 状态 |
-| `viewer_serve.py` | `_texreports(adir)`（照 `_uvreports`）+ `do_GET` 加 `if p == "/api/texture":` |
+| `viewer/viewer_serve.py` | `_texreports(adir)`（照 `_uvreports`）+ `do_GET` 加 `if p == "/api/texture":` |
 | `status_scan.py` | `rec["texture_reports"]` 计数（读 `reports/texture/<资产>/*.json`），供门禁 |
 | `viewer.css` | `.tex-mat` / `.tex-slot`（槽位 chip，on=绿/off=灰）——其余复用 `.uv-q/.uv-verdict/.uv-chip/.uv-tbl` |
 | `contract.json` | static 加 `vw-pane-texture/vw-tab-texture/vw-tex-body/vw-tex-asset/vw-tex-q-slots/vw-tex-q-cost`；dynamic 加 `vw-tex-verdict/vw-tex-table/vw-tex-row`；`url_params.tab` 枚举加 `texture` |
@@ -38,7 +38,7 @@
    （`data-testid="${q.testid}"`），我起初登记进 `dynamic` → `viewer_ai_contract` 红
    「app.js 里没有生成点」。正确是登记进 `static`（同 `vw-uv-q-*`）——「生成式静态」：
    字面量在 configs.js spec 里恰好一次，运行时由 JS 注入。
-2. **`viewer_contract_check.py` 的 `deferred` 漏加**：贴图两问块进页才渲染，静态清单在
+2. **`viewer/viewer_contract_check.py` 的 `deferred` 漏加**：贴图两问块进页才渲染，静态清单在
    defect 页查不到 → 必须加进 `deferred` 集合，并照 UV 段补一段 `?tab=texture` 导航校验。
    漏了就是「DOM 缺 2」假红。
 3. **环境教训复现（`195`§六）**：8123 上跑的是旧后端，`/api/texture` 返 404。
@@ -48,9 +48,9 @@
 ## 四、验证
 
 - `run.py doctor` 全绿（`viewer_js_syntax` / `viewer_ai_contract` / `viewer_a11y_contract`）。
-- `viewer_contract_check.py --asset 千恋万花-鞍马小春 --serve-port 8125`：**17 项全绿**——
+- `viewer/viewer_contract_check.py --asset 千恋万花-鞍马小春 --serve-port 8125`：**17 项全绿**——
   贴图页两问块与对照表在活 DOM（227 个 testid）、点行切换两问块 `data-i=1`。
-- `viewer_a11y_check.py`：全绿。
+- `viewer/viewer_a11y_check.py`：全绿。
 - 数据链：小春 `texture_reports=2`（灰模 sym = `NO_IMAGE`、PBR 件 = `OK`），
   页面按指针 GLB 同名优先选件，指针件无贴图时自动退到带读数件并披露。
 

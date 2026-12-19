@@ -6,7 +6,7 @@
 > 状态：2026-12-06 落地；`TestViewerPayloadPerf` 8/8、契约 28/28、无 GL 17+3 通过
 
 日期：2026-12-06
-范围：`_rigcheck/viewer_serve.py` 的 `_uv_mesh_body`、`_UV_MESH_INFLIGHT`
+范围：`_rigcheck/viewer/viewer_serve.py` 的 `_uv_mesh_body`、`_UV_MESH_INFLIGHT`
 
 ## 症状
 
@@ -35,7 +35,7 @@
   - 8 线程不合并：**8 次解析、3.508s**；
   - 合并后：**1 次解析、0.470s**，body 2,156,861 bytes，8 个结果一致。
 - `TestViewerPayloadPerf`：**8/8**。
-- `viewer_contract_check.py --fixture`：**28/28**。
+- `viewer/viewer_contract_check.py --fixture`：**28/28**。
 - `tests/test_viewer_nogl.py`：静态 **17** + 端到端 **3**。
 
 ## 边界

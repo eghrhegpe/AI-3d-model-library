@@ -19,7 +19,7 @@
 
 | # | 失效 | 证据（改前） |
 |---|---|---|
-| 1 | 多服装封面恒显第一套 | `_art_for()` 取 `next(o.character_art for o in outfits.values())`（viewer_serve.py:212）；status_scan.py:242 同款 |
+| 1 | 多服装封面恒显第一套 | `_art_for()` 取 `next(o.character_art for o in outfits.values())`（viewer/viewer_serve.py:212）；status_scan.py:242 同款 |
 | 2 | 推测图串进所有服装 tab | `app.js` 过滤 `!it.outfit \|\| it.outfit === active`——归属未判出的图在每套服装页重复出现 |
 | 3 | 多源共用素材、无法区分 | 生成源只活在目录名；`asset.json.generation.vendor/model` 全空、`generation.variants` 从未用过；封面兜底还用 `asset_id.split('_')[0]` 模糊匹配截图（`unicorn`/`unicorn_ijn` 串图） |
 

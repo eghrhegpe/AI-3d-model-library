@@ -1,6 +1,6 @@
 # 129 — 骨架与网格的「相对帧」体检（rig_mesh_frame，2026-11-29）
 
-> 一句话：骨架与网格「相对帧」体检（骨架能自洽地胡说），工具 `asset_rig_frame.py`
+> 一句话：骨架与网格「相对帧」体检（骨架能自洽地胡说），工具 `asset/asset_rig_frame.py`
 > 服役：证据
 > 来源：本机实跑（无头 ×5）
 > 状态：11-29
@@ -33,10 +33,10 @@ J1/J2/J4 任一不过 = 网格与骨架差了一个变换（旋转或反射）�
 
 ## 三、工具
 
-`_rigcheck/asset_rig_frame.py`（J1 + 骨架侧坐标，纯 Blender，一次进程批量）：
+`_rigcheck/asset/asset_rig_frame.py`（J1 + 骨架侧坐标，纯 Blender，一次进程批量）：
 
 ```powershell
-blender --factory-startup -b --python _rigcheck\asset_rig_frame.py -- <仓库根> <glb 相对路径> [<glb> ...]
+blender --factory-startup -b --python _rigcheck\asset/asset_rig_frame.py -- <仓库根> <glb 相对路径> [<glb> ...]
 ```
 
 输出每件：网格 bbox / 网格臂轴 / 骨架臂轴 / 手骨 \|x\|,\|y\| / 脚趾方向 / `same_axis`。
@@ -53,7 +53,7 @@ J4 的网格侧用 `_rigcheck/archive/dead_tools/2026-12-08/asset_facing_sheets.
 | 芦花 `luhua_sym_animated` | Y | Y | ✓ | 20.1 | +Y vs +Y ✓ |
 | 茉子 `matsuri_tripo_animated` | Y | Y | ✓ | 59.8 | +Y vs +Y ✓ |
 
-**修复后复核**（`asset_rig_frame.py` 跑新指针件）：
+**修复后复核**（`asset/asset_rig_frame.py` 跑新指针件）：
 `mesh_arm_axis=X`、`rig_arm_axis=X`、`same_axis=true`、脚趾 `(0, 0.069, −0.058)` = +Y ✓，
 手骨 |x| 0.4385 / |y| 0.1071（落在网格横向范围内）。
 即**小春这一件现已通过 J1/J4**，其余四件本来就过 → 全树指针件 J1–J4 现全过。

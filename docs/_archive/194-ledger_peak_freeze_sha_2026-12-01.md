@@ -103,7 +103,7 @@ python _rigcheck\run.py status .   # 台账字段：deform_summary.peak_mm / ove
 - 全套 `python -m unittest discover -s _rigcheck` 42 项：仅 `test_regression/test_ledger_evidence_is_shippable`
   1 红，**存量红**（工具仓 `941a53a` 全局忽略 `*.png` 后，台账里 PNG 证据必然判红，与本轮无关）。
 - viewer：`viewer_js_syntax`（6 JS ESM check 0 失败）、`viewer_ai_contract`（静态 146 + 动态 23 testid 对齐）、
-  `viewer_a11y_contract` 全绿；运行时 `viewer_contract_check.py` 19/19、`viewer_a11y_check.py` 13/13 通过
+  `viewer_a11y_contract` 全绿；运行时 `viewer/viewer_contract_check.py` 19/19、`viewer/viewer_a11y_check.py` 13/13 通过
   （`AGENTS.md` 写的「a11y 14 项」是连「全通过」汇总行一起数的行数，项数认这里的 13）。
 - 界面实测：台账卡显示「峰值 DEF-upper_arm.L 95.35mm · 撕边最多 DEF-upper_arm.L 85.98mm ·
   超线边 53,281 · 超线姿态 268/438（61%） / gate 9.11mm（⌈10.5× gate）」+ 两条 `STAMPED_BASELINE` 黄条。
@@ -136,7 +136,7 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
   与本轮的 `worst[0]` 峰值口径是两码事：前者是 defect 读数数组的首条，后者是探针 `worst` 列表首条。
 
 另外坐实一条命名陷阱（报告 A）：控制台里的「台账」页 = **资产与读数台账**，
-锐评台账只在 `docs/critiques/README.md`（`viewer_serve.py` 无 `/api/critique`，前端零引用）。
+锐评台账只在 `docs/critiques/README.md`（`viewer/viewer_serve.py` 无 `/api/critique`，前端零引用）。
 本轮不改这个分工（要不要在控制台开锐评页是产品决定），先在「口径速查」加一条
 「本页台账是哪一个」把两者分开，防止新手在资产台账里找锐评发现。
 
@@ -150,13 +150,13 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
 
 - **后端**：`critique_log.api_view(root)` 出聚合（轮次 / 发现全量 / 分类覆盖 / 统计 / 台账 `sha12`），
   走 `load(strict=False)`——坏 JSON 回 `error` 字段而不是把请求打崩（§六 同族）。
-  路由 `GET /api/critique`，`viewer_serve.py` 顶部清单同步。
+  路由 `GET /api/critique`，`viewer/viewer_serve.py` 顶部清单同步。
 - **前端**：台账第五子页「锐评台账」（`?tab=ledger&sec=crit` 深链直达，`sec` 已登记进契约的 URL 参数），
   筛选 = 主题域 / 档位 / 状态 / 关键词（150ms 防抖，R14 同款）/ 只看未结清；
   **证据列变成可点链接**（服务根就是仓库根，`docs/505-….md` 直接 200 `text/markdown`），
   报告 A 说的「证据是纯文本要自己复制去文件系统找」在这页不再成立。
   `window.__V.snapshot().crit` 给脚本读数（loaded/error/sha12/rounds/findings/open/shown/filters）。
-- **闸门**：`viewer_contract_check.py` 新增 3 项——真取到数、**每行恰好 7 格**、筛选行数 == 快照 `open`。
+- **闸门**：`viewer/viewer_contract_check.py` 新增 3 项——真取到数、**每行恰好 7 格**、筛选行数 == 快照 `open`。
   第三条不是装饰：首版把状态格写成 `<td>${cell(x.status)}</td>`，而 `cell()` 自带 `<td>` →
   HTML 解析器就地拆行、整行列位左移，界面上「结论」列显示的是「采纳」——**截图抓出来的，静态检查看不见**。
   端点契约的盲区也顺手补了：`_RE_JS_FETCH` 只认 `fetch(`，而 `cachedJson('表','键','/api/x')` 与模板串

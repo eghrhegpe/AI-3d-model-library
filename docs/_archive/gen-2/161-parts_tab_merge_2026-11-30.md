@@ -38,8 +38,8 @@
   - 逐件表 42 行 / 4 个版本 chip、切 tab 时视口借还正常（`v3dHost` ⇄ `pane-defect`）
   - 旧深链 `?tab=part` 落到 `tab=variant&vtab=parts` 且逐件表渲染
   - 截图：`_rigcheck/reports/parts_tab_parts.png`（已出库，按 docs/219 料不进库）、`parts_tab_legacy.png`（已出库，按 docs/219 料不进库）
-- 回归全绿：`viewer_contract_check.py`（99 testid / 17 快照字段）、`variant_redesign_check.py`、
-  `v3d_check.py`、`viewer_a11y_check.py`、`dimension_check.py`、`render_registry_check.py`
+- 回归全绿：`viewer/viewer_contract_check.py`（99 testid / 17 快照字段）、`variant_redesign_check.py`、
+  `v3d_check.py`、`viewer/viewer_a11y_check.py`、`dimension_check.py`、`render_registry_check.py`
 - 顺手对齐两个验证脚本里早已失效的 `.btn3d` 选择器（现为点卡进 3D）。
 
 ## 边界

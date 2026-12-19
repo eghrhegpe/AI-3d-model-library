@@ -64,7 +64,7 @@ asset.json.files.primary_outfit          ← 唯一事实源（12-01 已给 7 �
 |---|---|---|
 | `asset.json` | 主服装、参考图权威登记、交付指针、生成源归属 | 不存派生读数 |
 | `status_scan.py` | 阶段证据、outfits 列表、gate、flags、从 asset.json 派生归属 | 不改 asset.json |
-| `viewer_serve.py` | 读盘取数、按 mtime 自失效缓存、`_art_for`/`_refimgs` 派生展示用图 | 不覆盖事实源字段 |
+| `viewer/viewer_serve.py` | 读盘取数、按 mtime 自失效缓存、`_art_for`/`_refimgs` 派生展示用图 | 不覆盖事实源字段 |
 | `app.js` | 显示、当前上下文（curOutfit/curGen）、手动选择态 | 不二次推导归属，不重算判据阈值 |
 | skill 决策表 | 阶段 S0–S6/S3.5 权威 | 不是 `docs/018`，也不由前端常量定义 |
 
@@ -83,7 +83,7 @@ asset.json.files.primary_outfit          ← 唯一事实源（12-01 已给 7 �
 
 ## 六、验证
 
-- `python -m py_compile viewer_serve.py toollint.py` → 通过；`node --check app.js` → 通过。
+- `python -m py_compile viewer/viewer_serve.py toollint.py` → 通过；`node --check app.js` → 通过。
 - `python toollint.py` → `toollint/outfit-source：primary_outfit 三处同口径`，rc=0。
 - 直接调用 `_refimgs()` 与 `status.json` 对拍 8 个资产 → mismatch 0（修复前 5）。
 - 未改任何读数、判据数值或阶段编号；存量未声明 `primary_outfit` 的资产行为不变。

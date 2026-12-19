@@ -48,12 +48,12 @@ blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
   --out .work\rebind_p2\stageA.blend --drop-face
 
 # 3) stageB：删 face/非流形、拆壳逐壳 heat、≤4 影响、deform-only GLB
-blender -b --factory-startup -P _rigcheck\tripo_stageb.py -- ^
+blender -b --factory-startup -P _rigcheck\tripo/tripo_stageb.py -- ^
   --blend .work\rebind_p2\stageA.blend --glb .work\rebind_p2\stageB.glb ^
   --save .work\rebind_p2\stageB.blend --rig-name Unicorn_Rig
 
 # 4) finale：angry_01 重定向 + 4K 贴图回接 + 清源 action + GLB
-blender -b --factory-startup -P _rigcheck\tripo_finale.py -- ^
+blender -b --factory-startup -P _rigcheck\tripo/tripo_finale.py -- ^
   --fbx "生成源（tripo3d-p2）\智能网格\独角兽-带动作贴图.fbx" ^
   --blend .work\rebind_p2\stageB.blend --out-blend .work\rebind_p2\unicorn_tripo_animated.blend ^
   --out-glb .work\rebind_p2\unicorn_tripo_animated.glb ^

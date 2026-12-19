@@ -68,8 +68,8 @@
 - `uv/uv_hot_check.py --asset 千恋万花-朝武芳乃 --serve-port 8123`：**6/6 PASS**（芳乃指针 S4，
   正是旧规则会锁掉的件；E 项走「两份读数切换」真分支）。
   注：默认参数不启服务，`--serve-port` 要指到在跑的 8123，否则以「pts=0」假失败（`192` §四已记）。
-- `viewer_contract_check.py --asset 千恋万花-丛雨`：**16/16 PASS**（含 UV 三块在活 DOM、岛图 1024px 真取得到、点行换读数）。
-- `viewer_a11y_check.py`：**13/13 PASS**。
+- `viewer/viewer_contract_check.py --asset 千恋万花-丛雨`：**16/16 PASS**（含 UV 三块在活 DOM、岛图 1024px 真取得到、点行换读数）。
+- `viewer/viewer_a11y_check.py`：**13/13 PASS**。
 - 本轮新写的运行时探针 `_rigcheck/.work/uv_page_fix_probe.py`（临时件，不进 016 索引）：**12/12 PASS**，
   覆盖门禁四件（莲/芳乃/小春开、蕾娜锁 + 给命令）、小春自动退档与披露条、①轨 `info` 类、
   茉子热区隐藏、芳乃实心/空心点数与 src 的 k/n 一致、跨资产 defect 报警。截图 `.work/uv_page_fix_probe.png`。

@@ -35,7 +35,7 @@
 - Node 单元探针：100ms 超时在 **118ms** 内抛 `请求超时（100ms）`；HTTP 500 抛 `HTTP 500`；正常 JSON 返回 `{ok:true}`。
 - 启动挂死探针：CDP `Fetch` 把 `/api/status` 永久停在 Request 阶段，页面在 **12.5s** 后 `__viewerReady=true`，`#pageTitle=当前资产`、`#gasset` 有选项；旧代码会无限等待。
 - 冷/热接口实测：`/api/status` 冷约 **5.3s**、热约 **0.13s**；`/api/datasources` 约 **0.08s**。并行后 datasources 不再追加在 status 的 5s 之后。
-- `viewer_contract_check.py --fixture`：**28/28 通过**。
+- `viewer/viewer_contract_check.py --fixture`：**28/28 通过**。
 - `tests/test_viewer_nogl.py`：静态 17 项 + 端到端 3 项通过。
 - 定向回归：`TestViewerSwitchRaceGuard`（含启动并行/超时源码守卫）与 `TestViewerPayloadPerf` 共 **10 条**通过。
 

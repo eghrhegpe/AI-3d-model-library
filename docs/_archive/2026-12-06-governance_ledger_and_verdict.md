@@ -186,7 +186,7 @@
 2. 全量回归逐批 245 → 286 → 290 条全过（约 35s）。
 3. js 12 件单测全过。
 4. 四闸：`table --check` 0 过期、`docs_lint` 0 问题、`toollint` rc=0、`test_regression` 绿。
-5. 真浏览器契约 `viewer_contract_check.py --fixture` 全通过。
+5. 真浏览器契约 `viewer/viewer_contract_check.py --fixture` 全通过。
 6. 两仓提交 + 推送 + CI 绿（CI 只在工具仓 push 时触发）。
 
 ### 五、记债（未修，明码，原 1042 §六）
@@ -203,7 +203,7 @@
 
 ### 六、教训（写给下一个改 `except` 的人）
 
-1. **`viewer_serve.py` 里同形状的 `except: pass` 有十几处，别拿它当补丁锚点**——第一版补丁误匹配 `_partmap` 的同形块，把贴图判断插进部件页函数（1038 §四）；改用函数内独有字符串定位。
+1. **`viewer/viewer_serve.py` 里同形状的 `except: pass` 有十几处，别拿它当补丁锚点**——第一版补丁误匹配 `_partmap` 的同形块，把贴图判断插进部件页函数（1038 §四）；改用函数内独有字符串定位。
 2. **索引生成必须在工具仓干净时跑**：`table --write` 数工作树、CI 数已提交树，并行会话留未跟踪 `.py` 时本地绿、CI 红（1034 §五）。
 3. **账仓的料要跟着文档一起推**：本机 `docs_lint` 绿、CI 红是「没 push」这一层的常见来源（1042 §五）。
 4. **测试必须继承 `unittest.TestCase`**：裸 `def test_*` 被 `unittest discover` 静默跳过，收集到 0 条也不报错（1043 §三）。

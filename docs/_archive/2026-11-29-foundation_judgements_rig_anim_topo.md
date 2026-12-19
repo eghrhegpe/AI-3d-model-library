@@ -25,7 +25,7 @@
 
 ## 三、验证与遗留
 
-- 验证：`e1_synthetic_test.py` 合成 6 案例（含 two_loops）；933 件重跑 + 4 件渲图；`asset_rig_frame.py` 五件当前交付件 J1–J4；`glb_gate` 全树 62 GLB（36/18/8）；`anim_probe` 与 GLB 帧数对账 8 件；`facing.py` 八件复跑无漂移。
+- 验证：`e1_synthetic_test.py` 合成 6 案例（含 two_loops）；933 件重跑 + 4 件渲图；`asset/asset_rig_frame.py` 五件当前交付件 J1–J4；`glb_gate` 全树 62 GLB（36/18/8）；`anim_probe` 与 GLB 帧数对账 8 件；`facing.py` 八件复跑无漂移。
 - 遗留：七骨链头颈映射差一档；`MAIN_EMPTY` 撤掉后无更细判据；全树 18 条 WARN 未清算；小春前臂/手空链由重绑/重投影解决；133 的 4 件死动画当时未改指针未重导；χ 在非流形件上不满足 2−b−χ 偶性、`disc` 401 件仍可能混真缺陷；`ref_overlay` 无跨资产绝对合格线；J3 复现脚本与部分旧 `.work` 已随工作区清理，命令仅存历史。
 
 ## 四、原件索引（`_archive/`，保号留档）

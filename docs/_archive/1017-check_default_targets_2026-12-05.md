@@ -51,14 +51,14 @@ SystemExit: status.json 里没有满足「…」的资产——请显式指定 -
 
 ```
 # 终端 1：起查看器（不带 --open，别抢浏览器）
-python _rigcheck/viewer_serve.py
+python _rigcheck/viewer/viewer_serve.py
 
 # 终端 2：逐件跑
 python _rigcheck/parts_tab_check.py            # 期望默认 朝武芳乃
 python _rigcheck/v3d_check.py                  # 期望默认 朝武芳乃
 python _rigcheck/dimension_check.py            # 期望 丛雨 + 小春
 python _rigcheck/vmode_check.py                # 期望默认 丛雨
-python _rigcheck/viewer_a11y_check.py          # 期望默认 丛雨
+python _rigcheck/viewer/viewer_a11y_check.py          # 期望默认 丛雨
 ```
 
 每个检查件自己会打印 `asset=…`；对不上就是派生选错了，不用看后面的判词。截图会落 `_rigcheck/reports/`。
