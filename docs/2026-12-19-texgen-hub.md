@@ -91,24 +91,24 @@
 |---|---|
 | 路线分布 | `D_ZERO_UV_BAKE` 145 · `A_TRIPO_PBR` 74 · `PATCH_EXISTING` 16 · `E_AI_TEXTURE` 11（全是未实测 UV 的 `.blend`）· `NEEDS_INPUT` 2 |
 | UV 现状 | 有 UV 90（OBJ 44 / GLB 46）· 零 UV 145（137 OBJ + 8 空 GLB）· `.blend` 未测 13 |
-| UV 岛 | 焊后岛 p50=753、p90=6613、max=10010；≤200 仅 4 个（全是 1 岛小补丁 GLB）；**67 个有贴图模型最少 236 岛，无一件过 200 岛闸门** |
+| UV 岛 | 焊后 UV 岛 p50=753、p90=6613、max=10010；≤200 仅 4 个（全是 1 UV 岛小补丁 GLB）；**67 个有贴图模型最少 236 UV 岛，无一件过 200 UV 岛闸门** |
 | 精确 UV 重叠（44 OBJ + 36 GLB；10 个 GLB 超 `uv_overlap` 上限判 TOO_BIG） | 面积重叠 p50=0.02%（OBJ）/0.11%（GLB），max=3.08%（OBJ）/1.88%（GLB）；**>50% 为 0，>10% 为 0，>5% 为 0** |
 | 贴图验收（67 个已有贴图） | pass 32 · conditional pass 28（4K/8K 与 2K 档位差）· fail 7（莲 103 材质绑链 6 件 + 1 件 split 缺 BaseColor） |
 
-**发现并修复：`uv_peek.uv_overlap` 在高密网格上假阳性**——它是 64×64 栅格重心采样「命中 >1 次的格子比例」，2.8 万面网格几乎每格多次命中，丛雨-校服-v4 读 0.9995，而精确 SAT 面积重叠仅 **0.000495**；全库 44 个有 UV 的 OBJ 100% 读成 0.99~1.0、全部被重叠门禁误杀。已在 `texgen_plan.inspect_model` 的 OBJ 分支改用 `uv_injectivity.audit_faces` 精确面积重叠（旧采样值保留为 `uv_overlap_sampled`），新增 16×16 密集不重叠网格回归测试（采样 >0.5、精确 <0.01）。修后重叠闸门在现库 0 件真失败；但**路线不变**：岛数闸门（≤200）才是卡死 B/C/E_AI_TEXTURE 的约束。
+**发现并修复：`uv_peek.uv_overlap` 在高密网格上假阳性**——它是 64×64 栅格重心采样「命中 >1 次的格子比例」，2.8 万面网格几乎每格多次命中，丛雨-校服-v4 读 0.9995，而精确 SAT 面积重叠仅 **0.000495**；全库 44 个有 UV 的 OBJ 100% 读成 0.99~1.0、全部被重叠门禁误杀。已在 `texgen_plan.inspect_model` 的 OBJ 分支改用 `uv_injectivity.audit_faces` 精确面积重叠（旧采样值保留为 `uv_overlap_sampled`），新增 16×16 密集不重叠网格回归测试（采样 >0.5、精确 <0.01）。修后重叠闸门在现库 0 件真失败；但**路线不变**：UV 岛数闸门（≤200）才是卡死 B/C/E_AI_TEXTURE 的约束。
 
 **UV 影响受控实验（丛雨-校服-v4，几何/源 4K basecolor 不变，只改 UV；2K 单底色重采样，`uv/uv_swap.py --res 2048` + `uv/uv_tex_check.py`）**：
 
-| UV 方案 | 岛数 | 缝密度 | 2K 烘焙覆盖率 | 逐面 Δ p50 | p95 | >0.10 面 | >0.25 面 | >0.50 面 |
+| UV 方案 | UV 岛数 | 缝密度 | 2K 烘焙覆盖率 | 逐面 Δ p50 | p95 | >0.10 面 | >0.25 面 | >0.50 面 |
 |---|---|---|---|---|---|---|---|---|
 | 原 Tripo UV（恒等对照） | 573 | 24.13 | 93.6% | 0.0022 | 0.0170 | 0.52% | 0.15% | 0.02% |
 | xatlas 重展 | 4673 | 109.97 | 58.2% | 0.0213 | 0.2626 | 17.52% | 5.55% | 1.66% |
 | xatlas 重展 @4K 对照 | 4673 | 109.97 | 58.6% | 0.0160 | 0.2002 | 13.88% | 2.77% | 0.48% |
 | Blender Smart UV（66°） | 6738 | 127.59 | 54.2% | 0.0298 | 0.5199 | 26.39% | 12.59% | 5.31% |
 
-- 几何不变、源贴图不变，仅 UV 重排就让 p95 面误差放大 **12–30 倍**、>0.10 坏面从 0.5% 升到 17.5–26.4%；把重展结果提到 4K 也只能收回到 p95 0.20 / >0.10 13.9%，仍远差于原 UV 的 2K（0.017 / 0.52%）——岛越碎、打包效率越低，分辨率补不回来。
-- 渲染层面（同为 2K 单底色、768px 三视角）差异比逐面温和：前景 MAE 0.4–0.9%、p95 1.6–3.1%、Δ>0.1 像素仅 0.06–0.34%；逐面重灾区集中在发丝/鞋带/裙边等高频小岛，全身缩放后被平均，验收需加特写。
-- 对 AI 上色的含义：**UV 影响分路线**——视角投影/程序化上色（E_AI_PROCEDURAL、StableGen 类投影烘焙）基本不吃岛数，UV 只决定烘焙/接缝质量；**UV 空间生成/采样（E_AI_TEXTURE、B/C、UltraTex 类）被 200 岛闸门卡死，且盲目重展（xatlas/Smart）会把保真拉低一个量级**。现状库没有一件有贴图模型能过 200 岛闸门，需在「放宽/重定岛数闸门口径」与「改用投影/程序化路线」之间做产品决策。
+- 几何不变、源贴图不变，仅 UV 重排就让 p95 面误差放大 **12–30 倍**、>0.10 坏面从 0.5% 升到 17.5–26.4%；把重展结果提到 4K 也只能收回到 p95 0.20 / >0.10 13.9%，仍远差于原 UV 的 2K（0.017 / 0.52%）——UV 岛越碎、打包效率越低，分辨率补不回来。
+- 渲染层面（同为 2K 单底色、768px 三视角）差异比逐面温和：前景 MAE 0.4–0.9%、p95 1.6–3.1%、Δ>0.1 像素仅 0.06–0.34%；逐面重灾区集中在发丝/鞋带/裙边等高频小 UV 岛，全身缩放后被平均，验收需加特写。
+- 对 AI 上色的含义：**UV 影响分路线**——视角投影/程序化上色（E_AI_PROCEDURAL、StableGen 类投影烘焙）基本不吃 UV 岛数，UV 只决定烘焙/接缝质量；**UV 空间生成/采样（E_AI_TEXTURE、B/C、UltraTex 类）被 200 UV 岛闸门卡死，且盲目重展（xatlas/Smart）会把保真拉低一个量级**。现状库没有一件有贴图模型能过 200 UV 岛闸门，需在「放宽/重定 UV 岛数闸门口径」与「改用投影/程序化路线」之间做产品决策。
 
 ## 六、UV 展后调优补查（2026-12-19 云主机，证据）
 
@@ -116,48 +116,48 @@
 
 | 类别 | 代表工具 | 实测/定位 |
 |---|---|---|
-| 减岛/合并 chart | `uv_chart_merge`、`uv_merge_engine`、`uv_island_coarsen`、`uv_island_retry` | v4 原始 40,569 顶点、36.5% 同坐标重复，未焊时 1,947 charts 且 0 候选对；0.1mm 焊后 573 charts/558 对共享边，`merge_atlas_charts` 默认门 2,249 次尝试接受 10 次（573→563，163s），拒绝主因 local_audit 2,472 / scale_gate 1,156 / quality_dist 388；雪菜发壳历史 16 轮 1,012→788 仍 `FAIL_GEOM`。**减岛工具救不到 200** |
-| 岛数结构 | `uv_island_size`、`uv_chart_shape` | v4 573 岛中 152 个 1–2 面微岛（26.5% 数量 / 0.27% 面积）；xatlas 1,358 岛中 267 微岛；Smart 2,716 岛中 1,310 微岛（48.2% / 1.16% 面积）→ 闸门建议补「微岛占比/大岛面积份额」口径 |
-| 合法化/回正 | `uv_legalize`、`uv_injectivity`、`uv_semantic_check` | **新发现：xatlas 重展镜像 649/1,358 chart（翻面 23,255 面）；只 `canonicalize_whole_negative_charts` 翻面→0 但产生 1,849 对跨岛重叠（bad_charts 12/whole_pairs 1,890）；再 `relocate_cross_uv_overlaps`（1024/1，10 轮，56 次修复，19.7s）后翻面 0、跨岛重叠 0、whole_pairs 回到 41、岛数/缝/畸变不变，剩 12 坏 chart/41 同 chart 重叠/1 针状面**。零 UV 自动重展应走 canonicalize+relocate（或 `legalize_atlas_pipeline`）；Smart 0 翻面但 84 坏 chart/5,063 对重叠 |
-| 重排/密度 | `uv_global_pack`、`uv_pack_groups`、`uv_weld_pack`、`uv_area_budget`、`uv_texel_metrics`、`uv_verdict` | 零缩放刚体重排（平移/90°旋转）只换摆放不增 UV 面积、不降岛数：xatlas 1,358 岛重排 27s，覆盖率 31.98%→31.93%（无收益），翻面/重叠读数不变；`uv_area_budget`：v4 4K 中位 17.53 px/cm vs xatlas 12.61（0.72×，各壳仍均匀）；`uv_verdict`：v4 573 岛/p95 1.599/p99 3.072/翻面 38（semantic_check 焊后 86 坏 chart/512 对微小重叠，精确面积约 0.05%） |
-| 语义缝/方向 | `uv_semantic_*`、`uv_strand_cut`、`uv_auto_plan`、`uv_disk_param` | 纵切发片、方向场 LSCM、缝压折边/可见性；优化缝位置与可见性，不把岛数压到 200 |
+| 减 UV 岛/合并 chart | `uv_chart_merge`、`uv_merge_engine`、`uv_island_coarsen`、`uv_island_retry` | v4 原始 40,569 顶点、36.5% 同坐标重复，未焊时 1,947 charts 且 0 候选对；0.1mm 焊后 573 charts/558 对共享边，`merge_atlas_charts` 默认门 2,249 次尝试接受 10 次（573→563，163s），拒绝主因 local_audit 2,472 / scale_gate 1,156 / quality_dist 388；雪菜发壳历史 16 轮 1,012→788 仍 `FAIL_GEOM`。**减 UV 岛工具救不到 200** |
+| UV 岛数结构 | `uv_island_size`、`uv_chart_shape` | v4 573 UV 岛中 152 个 1–2 面小型 UV 岛（26.5% 数量 / 0.27% 面积）；xatlas 1,358 UV 岛中 267 小型 UV 岛；Smart 2,716 UV 岛中 1,310 小型 UV 岛（48.2% / 1.16% 面积）→ 闸门建议补「小型 UV 岛占比/大 UV 岛面积份额」口径 |
+| 合法化/回正 | `uv_legalize`、`uv_injectivity`、`uv_semantic_check` | **新发现：xatlas 重展镜像 649/1,358 chart（翻面 23,255 面）；只 `canonicalize_whole_negative_charts` 翻面→0 但产生 1,849 对跨 UV 岛重叠（bad_charts 12/whole_pairs 1,890）；再 `relocate_cross_uv_overlaps`（1024/1，10 轮，56 次修复，19.7s）后翻面 0、跨 UV 岛重叠 0、whole_pairs 回到 41、UV 岛数/缝/畸变不变，剩 12 坏 chart/41 同 chart 重叠/1 针状面**。零 UV 自动重展应走 canonicalize+relocate（或 `legalize_atlas_pipeline`）；Smart 0 翻面但 84 坏 chart/5,063 对重叠 |
+| 重排/密度 | `uv_global_pack`、`uv_pack_groups`、`uv_weld_pack`、`uv_area_budget`、`uv_texel_metrics`、`uv_verdict` | 零缩放刚体重排（平移/90°旋转）只换摆放不增 UV 面积、不降 UV 岛数：xatlas 1,358 UV 岛重排 27s，覆盖率 31.98%→31.93%（无收益），翻面/重叠读数不变；`uv_area_budget`：v4 4K 中位 17.53 px/cm vs xatlas 12.61（0.72×，各壳仍均匀）；`uv_verdict`：v4 573 UV 岛/p95 1.599/p99 3.072/翻面 38（semantic_check 焊后 86 坏 chart/512 对微小重叠，精确面积约 0.05%） |
+| 语义缝/方向 | `uv_semantic_*`、`uv_strand_cut`、`uv_auto_plan`、`uv_disk_param` | 纵切发片、方向场 LSCM、缝压折边/可见性；优化缝位置与可见性，不把 UV 岛数压到 200 |
 
-**继续：完整 `legalize_atlas_pipeline` 实测（顺序敏感）**：直接喂原始 xatlas 输出 → 23,255 个镜像单面被逐个单面修复，1,358→24,272 charts（焊后 17,354 岛，1–2 面微岛 16,659=96% 数量/41.5% 面积，seam/sqrtA 209.57），不能直接用；**先 canonicalize + relocate 再走流水线**（12s）→ `uv_semantic_check` **PASS**（bad/whole/flip/dormant/needle/越界全 0），焊后岛 1,951（微岛 754=38.6% 数量/0.40% 面积），UV 面积占比 30.55%→**57.34%**（1024 栅格 0.5735、overlap 0），4K 中位密度 12.61→**16.70 px/cm**（v4 17.53 的 0.95×），p95 1.245/p99 2.271、seam/sqrtA 74.53、visible 7.91；`uv_verdict` 仅剩 1,951>200 的 `FAIL_GEOM`。这修正了「零 UV 自动重展覆盖率/密度损失不可救」：**按正确顺序可追回覆盖率与密度且语义合法，但岛数闸门仍过不了**。
+**继续：完整 `legalize_atlas_pipeline` 实测（顺序敏感）**：直接喂原始 xatlas 输出 → 23,255 个镜像单面被逐个单面修复，1,358→24,272 charts（焊后 17,354 UV 岛，1–2 面小型 UV 岛 16,659=96% 数量/41.5% 面积，seam/sqrtA 209.57），不能直接用；**先 canonicalize + relocate 再走流水线**（12s）→ `uv_semantic_check` **PASS**（bad/whole/flip/dormant/needle/越界全 0），焊后 UV 岛 1,951（小型 UV 岛 754=38.6% 数量/0.40% 面积），UV 面积占比 30.55%→**57.34%**（1024 栅格 0.5735、overlap 0），4K 中位密度 12.61→**16.70 px/cm**（v4 17.53 的 0.95×），p95 1.245/p99 2.271、seam/sqrtA 74.53、visible 7.91；`uv_verdict` 仅剩 1,951>200 的 `FAIL_GEOM`。这修正了「零 UV 自动重展覆盖率/密度损失不可救」：**按正确顺序可追回覆盖率与密度且语义合法，但 UV 岛数闸门仍过不了**。
 
-**结论修正**：①「200 岛闸门卡死全库」补充为「现有调优工具也到不了 200，且岛数被微岛撑高」；②零 UV 纯脚本上色结论不变（`tex_transfer` 仅粗迁移，7.5 成不成立），xatlas 流程应固定走 **canonicalize + relocate + legalize_atlas_pipeline**（顺序不能反；只 canonicalize 会造 1,849 对跨岛重叠；裸 xatlas 直喂流水线会 24k 碎岛）；③调优工具定位是合法化/回正/重排保覆盖/密度预算/缝位置，不替代「保留原 UV」或「改投影路线」决策；原 v4 UV 也在 semantic_check 下非零缺陷（86 坏 chart/512 对微小同 chart 重叠）。证据：`uv_tuning/report.md`（会话目录，含 JSON/OBJ 产物）。
+**结论修正**：①「200 UV 岛闸门卡死全库」补充为「现有调优工具也到不了 200，且 UV 岛数被小型 UV 岛撑高」；②零 UV 纯脚本上色结论不变（`tex_transfer` 仅粗迁移，7.5 成不成立），xatlas 流程应固定走 **canonicalize + relocate + legalize_atlas_pipeline**（顺序不能反；只 canonicalize 会造 1,849 对跨 UV 岛重叠；裸 xatlas 直喂流水线会 24k 碎 UV 岛）；③调优工具定位是合法化/回正/重排保覆盖/密度预算/缝位置，不替代「保留原 UV」或「改投影路线」决策；原 v4 UV 也在 semantic_check 下非零缺陷（86 坏 chart/512 对微小同 chart 重叠）。证据：`uv_tuning/report.md`（会话目录，含 JSON/OBJ 产物）。
 
 ## 七、联网原理对照（2026-12-19）
 
-检索 xatlas/参数化/UV 合并/纹素密度/微岛处理资料，对前面实验做交叉判断：
+检索 xatlas/参数化/UV 合并/纹素密度/小型 UV 岛处理资料，对前面实验做交叉判断：
 
-- **xatlas 岛多是算法本性**：PartUV（SIGGRAPH Asia 2025）在 Trellis AI 网格上 xatlas 平均 1,541.6 / 中位 895 charts（Blender 平均 3,352.9 / 中位 1,957，PartUV 538.8 / 221.5）；Common Shapes xatlas 中位 301；Objaverse Tiny 中位 491.5。本库 v4 原 Tripo 573、xatlas 1,358（焊后）、Smart 2,716 属 xatlas 正常区间；200 岛闸门低于 xatlas 常规输出，更接近语义/人工级（MeshQuery 50 形状：人工参考 19.5、PartUV 56.8、Blender Smart 162.6）。靠展后合并压 7× 不现实，需部件级重分片或改闸门口径。
-- **合并原理**：Texture Defragmentation / Unity Island Merging 都是「小片刚体对齐→缝合边界→重展→畸变/重叠门回滚」，与 `uv_merge_engine` 一致，激进合并会提高畸变（Unity 文档明确警告）。Houdini `Labs Merge Small Islands` 专门做「微岛迭代并回最近大邻岛」；本库微岛占数量 20%–48%、面积 0.3%–1.2%，下一步减岛应优先微岛吸收而非全局两两合并。
+- **xatlas UV 岛多是算法本性**：PartUV（SIGGRAPH Asia 2025）在 Trellis AI 网格上 xatlas 平均 1,541.6 / 中位 895 charts（Blender 平均 3,352.9 / 中位 1,957，PartUV 538.8 / 221.5）；Common Shapes xatlas 中位 301；Objaverse Tiny 中位 491.5。本库 v4 原 Tripo 573、xatlas 1,358（焊后）、Smart 2,716 属 xatlas 正常区间；200 UV 岛闸门低于 xatlas 常规输出，更接近语义/人工级（MeshQuery 50 形状：人工参考 19.5、PartUV 56.8、Blender Smart 162.6）。靠展后合并压 7× 不现实，需部件级重分片或改闸门口径。
+- **合并原理**：Texture Defragmentation / Unity Island Merging 都是「小片刚体对齐→缝合边界→重展→畸变/重叠门回滚」，与 `uv_merge_engine` 一致，激进合并会提高畸变（Unity 文档明确警告）。Houdini `Labs Merge Small Islands` 专门做「小型 UV 岛迭代并回最近大邻岛」；本库小型 UV 岛占数量 20%–48%、面积 0.3%–1.2%，下一步减 UV 岛应优先小型 UV 岛吸收而非全局两两合并。
 - **纹素密度公式**：`density = resolution × sqrt(UV_area / 3D_area)`；覆盖率 30.55%→57.34% 理论密度 ×1.37，实测 12.61→16.70（×1.32）吻合。xatlas `PackOptions` 有 `texels_per_unit/resolution/padding`，`uv_regen` 末尾额外跑 Blender `pack_islands(margin=0.002)` 后覆盖率仅 32%，而 `xatlas_pack_existing` 用 xatlas 原生 packer 重定密度并重排→57.34%，解释了「零缩放重排无效 vs xatlas 重排能涨回 95% 密度」。
-- **重复顶点/口径**：Unity 文档指出硬边/导入复制顶点会产生假岛、且不共享顶点的边无法 stitch；v4 有 36.5% 重复顶点（40,569→25,748），未焊数出 1,947 charts 且合并引擎 0 候选对。岛数闸门/统计必须先 0.1mm 焊（`uv_peek`/`uv_island_size`/`uv_verdict` 已焊，`uv_semantic_check`/`uv_chart_shape` 未焊，需注意口径）。
-- **判断**：200 岛不是行业通用合格线，建议分路线设闸门——投影/程序化上色不吃岛数，主看重叠/翻面/覆盖率/密度/可见缝；UV 空间生成/按岛操作需低岛数，但应分档（≤200 语义/人工级、≤1,000 xatlas 自动级）并补微岛面积占比/大岛面积份额；必须过 200 则需 PartUV 类部件级分片或人工重切。
+- **重复顶点/口径**：Unity 文档指出硬边/导入复制顶点会产生假 UV 岛、且不共享顶点的边无法 stitch；v4 有 36.5% 重复顶点（40,569→25,748），未焊数出 1,947 charts 且合并引擎 0 候选对。UV 岛数闸门/统计必须先 0.1mm 焊（`uv_peek`/`uv_island_size`/`uv_verdict` 已焊，`uv_semantic_check`/`uv_chart_shape` 未焊，需注意口径）。
+- **判断**：200 UV 岛不是行业通用合格线，建议分路线设闸门——投影/程序化上色不吃 UV 岛数，主看重叠/翻面/覆盖率/密度/可见缝；UV 空间生成/按 UV 岛操作需低 UV 岛数，但应分档（≤200 语义/人工级、≤1,000 xatlas 自动级）并补小型 UV 岛面积占比/大 UV 岛面积份额；必须过 200 则需 PartUV 类部件级分片或人工重切。
 
 ## 八、PMX 人工基线、入口契约修复与原 UV 修复实验（2026-12-19 续）
 
 **PMX 人工参考**（`_cleanup_archive_2026-12-17/main-work/pmx_ref_2026-12-11/`，纯 Python 解析，完整报告 `uv_tuning/pmx_reference.md`）：
 
-- 7 份 PMX 的 UV 岛 201–578（中位 526）：芭芭拉 30 材质/15 贴图 → **207 岛**（面/岛中位 56，1–2 面微岛仅 4 个）；丛雨 RiceTan 25 材质/24 贴图 → **201 岛**（33 个微岛主要来自 Expression 表情卡 39 岛/81 面）；丛雨 月鸢 5 材质/4 张 2K 贴图 → **247 岛**（clothes 151 岛、平均 132 面/岛）；空/凌波/大肥鱼 526–578 岛。人工低岛数靠**多材质/按部件独立贴图**，不是单图集。
+- 7 份 PMX 的 UV 岛 201–578（中位 526）：芭芭拉 30 材质/15 贴图 → **207 UV 岛**（面/UV 岛中位 56，1–2 面小型 UV 岛仅 4 个）；丛雨 RiceTan 25 材质/24 贴图 → **201 UV 岛**（33 个小型 UV 岛主要来自 Expression 表情卡 39 UV 岛/81 面）；丛雨 月鸢 5 材质/4 张 2K 贴图 → **247 UV 岛**（clothes 151 UV 岛、平均 132 面/UV 岛）；空/凌波/大肥鱼 526–578 UV 岛。人工低 UV 岛数靠**多材质/按部件独立贴图**，不是单图集。
 - 默认 2K 分件贴图的衣服/发/体原图密度 13–31 px/cm（月鸢 clothes 13.6 / hair 16.7 / face 58.8；芭芭拉 body 4K 27.6、发 2K ~31、上衣 17.9；RiceTan 体 16.1 / 后发 18.0、裙 4K 39.6），高于当前单图集 4K 17.53 / 2K 8.77。
-- 人工 UV 有意镜像/堆叠：月鸢 clothes UV 面积和 1.139、覆盖 0.79、重叠 0.34、max stack 8；hair 重叠 0.13；芭芭拉头发重叠 0.19。**零重叠不是通用闸门**：投影/烘焙记录 stack policy 即可，UV 空间生成才要求独占纹素；`audit_legal`/`semantic_check` 需区分「有意整岛镜像堆叠」与「事故性跨岛重叠」。
-- 200 岛只能作语义级/分体量目标：高模 PMX 526–534 岛；单图集全角色 200 岛比多材质人工架构更难。P1 微岛吸收应跳过表情/眼高光/透明片等设计内碎片，优先主表面微岛→共享拓扑边大邻岛；P2 应把「部件/材质级 atlas group + 2K per-part」作为主线候选。
+- 人工 UV 有意镜像/堆叠：月鸢 clothes UV 面积和 1.139、覆盖 0.79、重叠 0.34、max stack 8；hair 重叠 0.13；芭芭拉头发重叠 0.19。**零重叠不是通用闸门**：投影/烘焙记录 stack policy 即可，UV 空间生成才要求独占纹素；`audit_legal`/`semantic_check` 需区分「有意整 UV 岛镜像堆叠」与「事故性跨 UV 岛重叠」。
+- 200 UV 岛只能作语义级/分体量目标：高模 PMX 526–534 UV 岛；单图集全角色 200 UV 岛比多材质人工架构更难。P1 小型 UV 岛吸收应跳过表情/眼高光/透明片等设计内碎片，优先主表面小型 UV 岛→共享拓扑边大邻接 UV 岛；P2 应把「部件/材质级 atlas group + 2K per-part」作为主线候选。
 
-**P0 入口契约修复**（commit `23939b32`）：`legalize_atlas_pipeline` 在 repair 前自动跑 `canonicalize_whole_negative_charts`，日志新增 `pre_canonicalize.mirrored_charts`；`tests/test_uv_legalize.py` 新增 3 项回归（整岛镜像不逐面拆、局部混合翻面仍修复、回正引入跨岛重叠由 pack/relocate 清除且重复执行不膨胀），40 项 + `test_uv_merge_engine` 全过。真实裸 xatlas（1,358 charts / 649 整岛镜像 / 23,255 翻面）单次调用 12.2s：`pre_canonicalize=649`、`repair.bad_in=12`、`fixed_single_faces=0`（旧入口 23,255）、最终 charts **1,953** / 焊后岛 **1,947**、微岛 752（38.6% / 0.40% 面积）、`uv_semantic_check PASS`、覆盖 57.34%、4K 密度 16.70 px/cm——不再依赖调用方先 canon+reloc。
+**P0 入口契约修复**（commit `23939b32`）：`legalize_atlas_pipeline` 在 repair 前自动跑 `canonicalize_whole_negative_charts`，日志新增 `pre_canonicalize.mirrored_charts`；`tests/test_uv_legalize.py` 新增 3 项回归（整 UV 岛镜像不逐面拆、局部混合翻面仍修复、回正引入跨 UV 岛重叠由 pack/relocate 清除且重复执行不膨胀），40 项 + `test_uv_merge_engine` 全过。真实裸 xatlas（1,358 charts / 649 整 UV 岛镜像 / 23,255 翻面）单次调用 12.2s：`pre_canonicalize=649`、`repair.bad_in=12`、`fixed_single_faces=0`（旧入口 23,255）、最终 charts **1,953** / 焊后 UV 岛 **1,947**、小型 UV 岛 752（38.6% / 0.40% 面积）、`uv_semantic_check PASS`、覆盖 57.34%、4K 密度 16.70 px/cm——不再依赖调用方先 canon+reloc。
 
-**原 UV 完整修复实验**：对 `v4_welded_tri.obj`（50,269 tris，573 charts）直接跑完整流水线，严格审计仅因 0.05% 微小重叠判 86 坏 chart，却触发 520 子 chart 拆分：最终 charts **2,048** / 焊后岛 1,699、1–2 面微岛 **1,037（61.0% / 0.53% 面积）**、覆盖 0.7425→**0.6479**、4K 密度 17.53→**16.91 px/cm**，`audit_legal=True` 但 `semantic_check WARN`（1 对休眠重叠 0.125×tol）。结论：高覆盖原 UV 不能零容忍整图重跑；P0 剩余应先做容差分级 + 局部修坏面并保留原打包，再评估是否重排。证据：`uv_tuning/report.md` 第 10 节、`uv_tuning/pmx_reference.md`、`uv_tuning/v4_welded_legalized.obj/json` 等。
+**原 UV 完整修复实验**：对 `v4_welded_tri.obj`（50,269 tris，573 charts）直接跑完整流水线，严格审计仅因 0.05% 微小重叠判 86 坏 chart，却触发 520 子 chart 拆分：最终 charts **2,048** / 焊后 UV 岛 1,699、1–2 面小型 UV 岛 **1,037（61.0% / 0.53% 面积）**、覆盖 0.7425→**0.6479**、4K 密度 17.53→**16.91 px/cm**，`audit_legal=True` 但 `semantic_check WARN`（1 对休眠重叠 0.125×tol）。结论：高覆盖原 UV 不能零容忍整图重跑；P0 剩余应先做容差分级 + 局部修坏面并保留原打包，再评估是否重排。证据：`uv_tuning/report.md` 第 10 节、`uv_tuning/pmx_reference.md`、`uv_tuning/v4_welded_legalized.obj/json` 等。
 
 ## 九、Atlas Group / 等纹素预算 / 三层 UV 契约 / 最小干预修复（2026-12-19 续 2）
 
 - **统一焊接拓扑视图** `uv/uv_weld_view.py`：焊接三维坐标（0.1mm）+ 共享网格边 + 两端 UV 连续，与 `uv_peek` rev5 同口径；返回 `Vw/Fw/FT_orig/groups/n_charts/dup_vert_pct`，审计只用原始精度 `VT` 与 `FT_orig`（仅虚拟焊三维顶点，不合并 UV 角点）。v4 原始 OBJ：40,569→25,748 顶点（重复 36.5%），**573 charts**，与 `uv_peek` 一致。
-- **三层 UV 契约** `uv/uv_policy.py`：`measure_uv_facts → classify_uv_relations → evaluate_uv_policy`，三套策略 `bake_projection`（允许已验证镜像/重复堆叠，未知重叠容差 4px/对、64px 总，自交 16px）、`uv_space_generation`（要求独占纹素、堆叠 FAIL，预算 0.25/8/4px）、`existing_uv_repair`（允许堆叠，未知 16/256px，自交 64px）。关系分类按三维点集 Chamfer+bbox（tol_frac 0.02）识别平移重复/轴向镜像并检查材质兼容；只支持平移/镜像，旋转与多层同 UV 复用暂归 unknown。8 项单测全过（clean PASS、未知重叠 FAIL conflict、镜像堆叠 bake PASS / generation FAIL、重复件识别、分辨率缩放容差、局部翻面/零面积、整岛负向+越界、焊接视图统一）。PMX 月鸢 OBJ 初测：247 charts、934 flips、90 neg charts、70 mirror_stack、2 duplicate、801 unknown（需校准 PMX 导出绕序与旋转堆叠）。
-- **原 UV 最小干预修复** `uv/uv_minimal_repair.py`：整岛负向由 `canonicalize_whole_negative_charts` 处理，局部翻面/零面积坏面脱离为独立 chart 回正（支持三角/多边形；凹多边形循环旋转扇区起点并同步旋转 F/FT，保持 V→UV 对应），不整图重排、不拆合法 chart、重叠保留为风险区域。v4 原 UV（`existing_uv_repair` + self 预算 2000px）：charts **573→589**（完整合法化是 2,048）、flips 13→**0**、zero 6→**0**、neg charts 18→**0**、栅格覆盖 **0.7425→0.7424**、4K 密度 **17.53 不变**；残余 self overlap 1115px（WARN within 2000）+ 1 对未知跨岛 24.66px（FAIL 风险）。5 项单测全过。
+- **三层 UV 契约** `uv/uv_policy.py`：`measure_uv_facts → classify_uv_relations → evaluate_uv_policy`，三套策略 `bake_projection`（允许已验证镜像/重复堆叠，未知重叠容差 4px/对、64px 总，自交 16px）、`uv_space_generation`（要求独占纹素、堆叠 FAIL，预算 0.25/8/4px）、`existing_uv_repair`（允许堆叠，未知 16/256px，自交 64px）。关系分类按三维点集 Chamfer+bbox（tol_frac 0.02）识别平移重复/轴向镜像并检查材质兼容；只支持平移/镜像，旋转与多层同 UV 复用暂归 unknown。8 项单测全过（clean PASS、未知重叠 FAIL conflict、镜像堆叠 bake PASS / generation FAIL、重复件识别、分辨率缩放容差、局部翻面/零面积、整 UV 岛负向+越界、焊接视图统一）。PMX 月鸢 OBJ 初测：247 charts、934 flips、90 neg charts、70 mirror_stack、2 duplicate、801 unknown（需校准 PMX 导出绕序与旋转堆叠）。
+- **原 UV 最小干预修复** `uv/uv_minimal_repair.py`：整 UV 岛负向由 `canonicalize_whole_negative_charts` 处理，局部翻面/零面积坏面脱离为独立 chart 回正（支持三角/多边形；凹多边形循环旋转扇区起点并同步旋转 F/FT，保持 V→UV 对应），不整图重排、不拆合法 chart、重叠保留为风险区域。v4 原 UV（`existing_uv_repair` + self 预算 2000px）：charts **573→589**（完整合法化是 2,048）、flips 13→**0**、zero 6→**0**、neg charts 18→**0**、栅格覆盖 **0.7425→0.7424**、4K 密度 **17.53 不变**；残余 self overlap 1115px（WARN within 2000）+ 1 对未知跨 UV 岛 24.66px（FAIL 风险）。5 项单测全过。
 - **Atlas Group 规划与等纹素预算** `texgen/texgen_atlas.py`：`simulate_budget` 验证 3×2K+4×1K = 16,777,216 texels、base 64.0 MiB、mipmap 85.33 MiB；`plan_atlas_groups` 用精确 DP 在固定总纹素预算下按 `area3×priority×log2(res/min_res)` 分配分辨率（512/1024/2048/4096）。5 部件示例（脸5/发20/衣40/体30/配饰10）→ 1024/2048/2048/2048/1024，用 87.5% 预算；`infer_kind` 支持中英文并让 accessories 优先（避免“神之眼”误判 face_features）。5 项单测全过。
-- 本轮 `infrastructure/ci/testrun.py`：`tests/test_uv_policy.py` + `tests/test_uv_minimal_repair.py` + `tests/test_texgen_atlas.py` + `tests/test_uv_legalize.py` + `tests/test_uv_merge_engine.py` PASS=5。未完成：Atlas Group 接入 `texgen/texgen_plan.py` / 实际按部件网格分组与多图集回烘 A/B、P1 微岛吸收、P2 部件级方向场分片、PMX 绕序校准、`uv_policy` 新键登记入 `uv_terms`。证据：`uv_tuning/report.md` 第 11 节、`v4_minrepair.obj/json`、`area_budget_v4_minrepair.json`。
+- 本轮 `infrastructure/ci/testrun.py`：`tests/test_uv_policy.py` + `tests/test_uv_minimal_repair.py` + `tests/test_texgen_atlas.py` + `tests/test_uv_legalize.py` + `tests/test_uv_merge_engine.py` PASS=5。未完成：Atlas Group 接入 `texgen/texgen_plan.py` / 实际按部件网格分组与多图集回烘 A/B、P1 小型 UV 岛吸收、P2 部件级方向场分片、PMX 绕序校准、`uv_policy` 新键登记入 `uv_terms`。证据：`uv_tuning/report.md` 第 11 节、`v4_minrepair.obj/json`、`area_budget_v4_minrepair.json`。
 
-## 十、最小干预第二阶段 / Atlas Group 真实闭环 / 等价组 / 绕序 / 微岛吸收（2026-12-19 续 3）
+## 十、最小干预第二阶段 / Atlas Group 真实闭环 / 等价组 / 绕序 / 小型 UV 岛吸收（2026-12-19 续 3）
 
 - **最小干预第二阶段** `uv/uv_minimal_repair.py`：新增 `fix_cross_overlaps=True`（默认）+ `max_nudge_px=16`。只挑 `unknown_overlap + resolve_conflict` 的 chart 对，先无损像素平移（bbox 限制 [0,1]、SAT 避碰全图），再局部微缩；v4 原 UV 唯一超容差对 19↔118 由 chart 118 左移 3px 解决，`overlap_fixes=1, unresolved=0`；charts 仍 589、flips/zero/neg=0；残余 self 1115.44px（WARN within 2000）、cross 7.48px（容差内），最终 verdict **WARN**（严格 64px 预算仍 FAIL）。单测 6 项全过。
 - **Atlas Group 真实生产闭环** 新增 `texgen/texgen_atlas_pipeline.py`（纯 Python）：OBJ → UV 路线（min_repair/preserve/xatlas）→ 部件分组（多材质按材质+infer_kind；单材质回退 0.1mm 3D 连通壳，小壳按高度 small_lower/small_upper）→ 等纹素 DP → xatlas_pack_existing 组内重排独立图集 → 单图集 basecolor 烘各组贴图 → 导出 multi_atlas.obj/mtl + textures → 回烘单图集对比。v4 真实结果：
@@ -167,22 +167,22 @@
 - **三拓扑视图** `uv/uv_weld_view.py:topology_views`：原始索引拓扑 / 几何焊接拓扑 / 语义约束拓扑（材质边界+可选法线角屏障）同时输出 charts 计数；统计可焊接口径，但修改几何必须走语义视图。2 项单测全过。
 - **对应关系升级** `uv/uv_policy.py`：`_geometry_relation` 增 PCA 帧+轴置换/符号枚举旋转/反射+尺度相似；新增 `build_equivalence_groups` 输出 instances/max_stack_depth/shared_uv_area/relation_counts。月鸢 PMX 初测 72 mirror+4 duplicate+797 unknown，等价组 71、最大深度 4（charts [25,26,30,31]）。单测 9 项全过。
 - **PMX 绕序校准** 新增 `uv/uv_winding.py`：Newell 几何法线、与存储法线一致性、逐面同步反转 F/FT。月鸢 PMX 数组 230 面反向，局部翻面 2019→1393、whole_negative 83→84、overlap_pairs 不变；与导出 OBJ 读数 934/90/247 来源差异未解释，剩余负面积可能含有意镜像子区域。1 项单测通过。
-- **微岛吸收原型** 新增 `uv/uv_micro_absorb.py`：保护表情/眼高光/透明/特殊材质，在焊接邻接上对 ≤max_faces 的小 chart 调 `uv_merge_engine.evaluate_pair`。合成单测 1 项通过；真实 v1 合法化 1953 charts（max_faces=2, max_merges=30）仅吸收 **4** 个（1953→1949），拒绝 no_shared_edges 1316 / all_failed 3 / scale_gate 2 / local_audit 3 / quality_dist 1，说明严格门+现 stitch_pair 成功率低，应先查 stitch_pair 失败原因与源头分片，而非放宽合法性门。
-- **状态**：本轮新模块/补丁本地提交（工具仓与文档仓均未 push）；`uv_tuning/report.md` 第 12 节记录数值与复现命令；未解决：v4 残余自交 1115px、PMX 绕序/坐标系口径、797 unknown、语义部件分组、回烘法线/渲染/显存实测、微岛吸收、`uv_terms` 新键登记。
+- **小型 UV 岛吸收原型** 新增 `uv/uv_micro_absorb.py`：保护表情/眼高光/透明/特殊材质，在焊接邻接上对 ≤max_faces 的小 chart 调 `uv_merge_engine.evaluate_pair`。合成单测 1 项通过；真实 v1 合法化 1953 charts（max_faces=2, max_merges=30）仅吸收 **4** 个（1953→1949），拒绝 no_shared_edges 1316 / all_failed 3 / scale_gate 2 / local_audit 3 / quality_dist 1，说明严格门+现 stitch_pair 成功率低，应先查 stitch_pair 失败原因与源头分片，而非放宽合法性门。
+- **状态**：本轮新模块/补丁本地提交（工具仓与文档仓均未 push）；`uv_tuning/report.md` 第 12 节记录数值与复现命令；未解决：v4 残余自交 1115px、PMX 绕序/坐标系口径、797 unknown、语义部件分组、回烘法线/渲染/显存实测、小型 UV 岛吸收、`uv_terms` 新键登记。
 
 ## 十一、契约收敛 / 失败归因 / 真实 PBR A/B（2026-12-19 续 4）
 
-- **stitch_pair 失败归因 + 微岛吸收修正**：`uv_chart_merge.stitch_pair_diag` 把候选生成退出路径拆成 8 类源码真实原因并带边/分量计数；`uv_merge_engine.evaluate_pair` 失败返回 `stitch_failed/stage=candidate_generation` 或 `all_failed/stage=gate + attempts[]`。修掉 `uv_micro_absorb` 合并后旧索引缓存 bug（按面集合 key 重建邻接）后，v1 完整合法化模型 1953→**1312 charts、吸收 641**；初始微岛漏斗 752（几何邻接 752 / 更大邻岛 720 / 语义允许 720 / semantic_blocked 32），过程 850 对、stitch 失败 0、gate 拒绝 209（scale_gate 158、local_audit 178、quality_dist 45、uvarea 11、canvas_bounds 4、cross_overlap 22）、吸收 641；`uv_policy` PASS。上一轮“只吸收 4 个”结论作废。
+- **stitch_pair 失败归因 + 小型 UV 岛吸收修正**：`uv_chart_merge.stitch_pair_diag` 把候选生成退出路径拆成 8 类源码真实原因并带边/分量计数；`uv_merge_engine.evaluate_pair` 失败返回 `stitch_failed/stage=candidate_generation` 或 `all_failed/stage=gate + attempts[]`。修掉 `uv_micro_absorb` 合并后旧索引缓存 bug（按面集合 key 重建邻接）后，v1 完整合法化模型 1953→**1312 charts、吸收 641**；初始小型 UV 岛漏斗 752（几何邻接 752 / 更大邻接 UV 岛 720 / 语义允许 720 / semantic_blocked 32），过程 850 对、stitch 失败 0、gate 拒绝 209（scale_gate 158、local_audit 178、quality_dist 45、uvarea 11、canvas_bounds 4、cross_overlap 22）、吸收 641；`uv_policy` PASS。上一轮“只吸收 4 个”结论作废。
 - **`uv_terms` 契约**：指标 53→86 条，新增重叠 px/位移/缝合/漏斗字段与单位；新增 `DIAGNOSTIC_KEYS`（8 组）锁定新结构化输出形状；修掉 `max_move_px` 顶层预算 vs chart 实际位移同名异义（改为 `max_move_px_budget` / `max_displacement_px`）；`auto:uv-terms` 表重生成；`tests/test_uv_metric_terms.py` 全过。
-- **PMX 往返校准**：`uv_winding.roundtrip_compare_meshes` + `pmx_roundtrip_audit.py`；月鸢 PMX vs OBJ 22449/31682/5 材质逐面一致，V/UV 最大差 5e-7、有向 UV 面积差 3.86e-8、材质段一致、法线一致 31629/相反 53。`uv_policy` 整岛负向加 `1e-9*abs_area` 容差后 direct float32/round6/OBJ 三份均 247 charts / flips 2019 / neg 83；overlap_pairs 158733 vs 158420（313 对为 1e-12 阈值附近 6 位舍入噪声）。
+- **PMX 往返校准**：`uv_winding.roundtrip_compare_meshes` + `pmx_roundtrip_audit.py`；月鸢 PMX vs OBJ 22449/31682/5 材质逐面一致，V/UV 最大差 5e-7、有向 UV 面积差 3.86e-8、材质段一致、法线一致 31629/相反 53。`uv_policy` 整 UV 岛负向加 `1e-9*abs_area` 容差后 direct float32/round6/OBJ 三份均 247 charts / flips 2019 / neg 83；overlap_pairs 158733 vs 158420（313 对为 1e-12 阈值附近 6 位舍入噪声）。
 - **v4 局部自交松弛**：`relax_self_overlaps` ring 0/1/2/3 结果 204.73/204.56/204.56/1113.46 px（R3 边界全锁导致 35/37 chart 回滚）；R1 16px/32 sweeps + 严格 64px 预算 → 0.156 px，再跑一遍 → **0.042 px（4K 折算 0.17 px）**，charts 589 不变，99.99% 消除；verdict WARN（非零自交记风险，无 FAIL），产物 `v4_relax_pass2.obj/json`。
-- **Atlas Group 接入 `texgen_plan`**：`build_atlas_plan` 真实读取 OBJ 分组面映射并调等纹素 DP；plan JSON/渲染/next_commands 均带 Atlas 组；v4 `--res 2048` 5 组 1024×3+512×2 利用率 0.875；CLI `--no-atlas/--atlas-budget-res/--atlas-max-groups`；单测覆盖双材质分组与面数。
+- **Atlas Group 接入 `texgen_plan`**：`build_atlas_plan` 真实读取 OBJ 分组面映射并调等纹素 DP；plan JSON/渲染/next_commands 均带 Atlas 组；v4 `--res 2048` 5 组 1024×3+512×2 图集利用率 0.875；CLI `--no-atlas/--atlas-budget-res/--atlas-max-groups`；单测覆盖双材质分组与面数。
 - **等预算 PBR A/B**：`uv_swap_core.bake_tangent_normal_by_faces`（切线基底世界空间变换，测试含 90° 旋转）+ `run_pbr_ab.py` 四通道矩阵（695s）。公平对照 F（单4K→2K）vs G（多4K→2K）：F 全胜——basecolor MAE 0.038 vs 0.279、normal 平均角 0.405° vs 0.459°（p95 1.26 vs 2.103）、roughness 0.019 vs 0.149、metallic 0.015 vs 0.155。多图集 4K 单通道 mip 74.67 MiB vs 单 4K 85.33 MiB（−12.5%），4 通道约 298.67 vs 341.33 MiB，draw call 1→5。结论：当前 Atlas Group 省资源但不赢画质。v4 源图无 alpha，透明边缘未实测；法线存在少量 90–126° 离群像素待定位。
 - **骨骼语义探针 & 源码审计**：月鸢 PMX 534 骨→face_head 6270 / arm_hand 3868 / hair 4787 / skirt 2955 / torso 1996 / leg_foot 1620 / other 953，clothes 横跨 7 类；仅探针未接入生产（v4 OBJ 无骨骼）。uv+texgen 63 文件 19,460 行，重复重点 `load_obj`×4、`measure`×3、`read_obj`×2、`boundary_loops`×2；单源锁定覆盖率/重叠检测/Atlas 预算/法线重烘。
 - **测试与状态**：`infrastructure/ci/testrun.py` 12 文件 PASS，`tests/test_uv_swap.py` 11/11；工具仓与文档仓改动待本地提交（未 push）。未解决：Atlas 预算目标函数未升级为可见质量收益、透明 alpha 未测、法线离群像素、骨骼先验未接入、PMX 阈值舍入敏感、R3 不可用。
 
 ### 生产默认与实验功能标注（阶段基线）
 
-- **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv/uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 微岛吸收（`uv/uv_legalize.py` → `uv/uv_micro_absorb.py`）。
+- **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv/uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 小型 UV 岛吸收（`uv/uv_legalize.py` → `uv/uv_micro_absorb.py`）。
 - **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen/texgen_atlas_pipeline.py`、`texgen/texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
 - **画质默认结论**：单 4K → 回烘 2K（F）在 basecolor/normal/roughness/metallic 全通道优于多图集 4K → 回烘 2K（G）；Atlas Group 当前只作为可选部署/显存实验路线，不在 `texgen_plan` 中默认启用。

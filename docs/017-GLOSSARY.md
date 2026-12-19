@@ -1,44 +1,12 @@
 # 017 — 术语表（全仓唯一规范词表，2026-12-01 建）
 
-> 摘要：**术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右标注——规范词 + 别名映射（附各词全仓实测次数与复算命令）
+> 摘要：**术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右标注——规范词 + 别名映射（实测与复算另见取证记录）
 > 服役：现役
 > 来源：本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧）
 > 状态：12-01 建 / 12-02 补 §七 / 12-16 补 §十一（机检） / 12-18 补 §一 G/S 旧别名映射 / 12-19 补 §十三（翻面/接缝/块/指纹）、§十四（1069 合卷）
 > 读旧文档时的白话版速查见 [`_archive/HOW_TO_READ_OLD_DOCS.md`](_archive/HOW_TO_READ_OLD_DOCS.md)；本表是唯一规范词源。
 
-**为什么要这张表**：锐评台账里挂着两条同因未结清项——R7-F17「全仓无术语表」、R21-F7
-「同一概念四种叫法」。实测口径（`agents.md` + `README.md` + `docs/*.md` 共 138 份规则文档，
-含各资产 `说明.md` 则 150 份）：
-
-| 现象 | 计数 |
-|---|---|
-| 「指针」全部出现 | 205 |
-| ├─ 指**交付文件**的叫法：指针件 / 当前指针 / 交付指针 / 主指针 | 69 / 15 / 7 / 4 |
-| └─ 指**阶段**的叫法：阶段指针 | 18 |
-| 「闸门」/ `gate` | 312 / 220 |
-| 「台账」（两种东西同名） | 138 |
-
-复算命令（改表后请重跑对账）：
-
-```powershell
-python - <<'PY'
-import re, glob, io, os
-files = ['agents.md', 'README.md'] + glob.glob(os.path.join('docs', '*.md'))
-whole = files + glob.glob(os.path.join('*', '说明.md'))
-T = {}
-for f in set(files + whole):
-    try: T[f] = io.open(f, encoding='utf-8', errors='replace').read()
-    except OSError: pass
-sel = lambda pat, scope: sum(len(re.findall(pat, T.get(f, ''))) for f in scope)
-for w in ['指针件', '当前指针', '交付指针', '主指针', '阶段指针', '闸门', r'\bgate\b', '台账']:
-    print(w, sel(w, files), sel(w, whole))
-PY
-```
-
-**用法**：本表只定**新写的东西该用哪个词**；历史文档里的别名不改（它们是当时的事实快照，
-改写等于毁证据）。读到旧别名时按本表映射到规范词，别按字面另立概念。
-
----
+**用法**：本表约束新写的术语；历史别名按本表解释，不改事实快照。建表实测、复算命令与歧义案例见[术语表取证记录](2026-12-20-glossary-evidence.md)。
 
 ## 一、指针族：**两个概念，四种叫法**（最容易出事的一处）
 
@@ -262,7 +230,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `moved_nodes` | 实际移动的 UV 节点数 | 个 | repair | 最终位移 > 1e-15 的可动节点数 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
 | `charts_attempted` | 尝试松弛的 chart 数 | 个 | repair | 含自交重叠的 chart 数（有重叠才会进入松弛） | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
 | `charts_accepted` | 松弛被接受的 chart 数 | 个 | repair | 严格重叠下降且无翻面/无退化、位移在预算与 bbox 内 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
-| `charts_rejected` | 松弛被回滚的 chart 数 | 个 | repair | charts_attempted − charts_accepted | `uv/uv_minimal_repair.py::relax_self_overlaps` | 失败自动回滚原 chart，不改变岛数 |
+| `charts_rejected` | 松弛被回滚的 chart 数 | 个 | repair | charts_attempted − charts_accepted | `uv/uv_minimal_repair.py::relax_self_overlaps` | 失败自动回滚原 chart，不改变 UV 岛数 |
 | `shared_edges` | 共享网格边数 | 条 | repair | 两个 chart 面集合间共享的无向 3D 边数（按顶点索引对） | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
 | `chain_edges` | 边界链边数 | 条 | repair | 最大共享边连通分量内、角点收集后进入链的边数 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
 | `same_direction_edges` | 共享边同向数 | 条 | repair | 共享边在两 chart 面绕序中遍历方向相同的条数 | `uv/uv_chart_merge.py::stitch_pair_diag` | 镜像/翻面对称的早期信号，暂不设门 |
@@ -270,20 +238,20 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `components_dropped` | 未纳入主链的共享边数 | 条 | repair | shared_edges − chain_edges（只取最大分量） | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
 | `skipped_corner_missing` | 缺角点而跳过的链边数 | 条 | repair | 共享边端点不在对应面角点表里的条数 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
 | `skipped_corner_inconsistent` | 角点不一致而跳过的链边数 | 条 | repair | 同一 3D 顶点在 A/B 边界链内对应多个不同 VT 角点 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
-| `before_charts` | 输入 chart 数（微岛吸收） | 个 | repair | 吸收前按 UV 连通域计的 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 charts_in |
-| `after_charts` | 输出 chart 数（微岛吸收） | 个 | repair | 吸收后 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 actual_charts |
-| `absorbed` | 吸收微岛数 | 个 chart | repair | 成功并入邻岛并计入 log.accepted 的合并次数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | log.accepted 为前 50 条明细，长度为 absorbed 但截断存储 |
-| `micro_charts_total` | 初始微岛 chart 总数 | 个 | repair | 初始 groups 中面数 ≤ max_faces 的 chart 数（固定漏斗分母） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
-| `with_geometric_adjacency` | 有几何邻接的初始微岛数 | 个 | repair | 初始拓扑上存在共享焊接 3D 边的邻 chart 的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 在初始拓扑一次性分类 |
-| `with_larger_neighbor` | 有更大邻岛的初始微岛数 | 个 | repair | 初始邻岛中面数严格大于自身的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
-| `semantic_allowed` | 语义/材质允许的初始微岛数 | 个 | repair | 未被保护规则命中、且存在非保护且材质一致的更大邻岛的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
-| `semantic_blocked` | 语义/材质被拒的初始微岛数 | 个 | repair | 无更大邻岛，或目标/全部更大邻岛被保护规则或材质不一致拦下 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
-| `evaluated_pairs` | 进入 merge_engine 的候选对数 | 次/对 | repair | 实际调用 evaluate_pair 的 (微岛, 邻岛) 对次数（过程计数） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 可与固定分母微岛数不同 |
+| `before_charts` | 输入 chart 数（小型 UV 岛吸收） | 个 | repair | 吸收前按 UV 连通域计的 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 charts_in |
+| `after_charts` | 输出 chart 数（小型 UV 岛吸收） | 个 | repair | 吸收后 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 actual_charts |
+| `absorbed` | 吸收小型 UV 岛数 | 个 chart | repair | 成功并入邻接 UV 岛并计入 log.accepted 的合并次数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | log.accepted 为前 50 条明细，长度为 absorbed 但截断存储 |
+| `micro_charts_total` | 初始小型 UV 岛 chart 总数 | 个 | repair | 初始 groups 中面数 ≤ max_faces 的 chart 数（固定漏斗分母） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `with_geometric_adjacency` | 有几何邻接的初始小型 UV 岛数 | 个 | repair | 初始拓扑上存在共享焊接 3D 边的邻 chart 的小型 UV 岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 在初始拓扑一次性分类 |
+| `with_larger_neighbor` | 有更大邻接 UV 岛的初始小型 UV 岛数 | 个 | repair | 初始邻接 UV 岛中面数严格大于自身的小型 UV 岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `semantic_allowed` | 语义/材质允许的初始小型 UV 岛数 | 个 | repair | 未被保护规则命中、且存在非保护且材质一致的更大邻接 UV 岛的小型 UV 岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `semantic_blocked` | 语义/材质被拒的初始小型 UV 岛数 | 个 | repair | 无更大邻接 UV 岛，或目标/全部更大邻接 UV 岛被保护规则或材质不一致拦下 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `evaluated_pairs` | 进入 merge_engine 的候选对数 | 次/对 | repair | 实际调用 evaluate_pair 的 (小型 UV 岛, 邻接 UV 岛) 对次数（过程计数） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 可与固定分母小型 UV 岛数不同 |
 | `stitch_candidates` | 通过缝合生成进入 gate 的候选数 | 次 | repair | absorbed + gate_failed（stitch_failed 不计入） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
 | `stitch_failed` | 候选生成失败次数 | 次 | repair | evaluate_pair 返回 reason=stitch_failed 的评估次数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 按原因拆到 stitch_causes |
 | `gate_failed` | 质量门拒绝次数 | 次 | repair | 候选生成成功但全部被 gate 拒绝（reason=all_failed）的评估次数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 按原因拆到 gate_causes |
-| `skipped_protected` | 保护规则跳过次数 | 次 | repair | 目标或邻 island 命中保护正则（表情/眼高光/透明/特殊材质）而跳过的计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按邻岛候选尝试计次，不是去重 chart 数 |
-| `skipped_material` | 材质不一致跳过次数 | 次 | repair | 候选邻岛材质集合与目标不一致的跳过计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按候选对计次 |
+| `skipped_protected` | 保护规则跳过次数 | 次 | repair | 目标或邻 island 命中保护正则（表情/眼高光/透明/特殊材质）而跳过的计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按邻接 UV 岛候选尝试计次，不是去重 chart 数 |
+| `skipped_material` | 材质不一致跳过次数 | 次 | repair | 候选邻接 UV 岛材质集合与目标不一致的跳过计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按候选对计次 |
 
 **禁用/易混别名**
 
@@ -305,6 +273,7 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | 「休眠重叠」 | `dormant_pairs` | 同「灰区重叠」 |
 | 「针状面」 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
 | 「针状三角」 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
+<!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->
 
 ## 十三、2026-12-19 补登记的同名异义对象（翻面 / 接缝 / 块 / 指纹 / 孤岛）
@@ -334,7 +303,5 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | 非流形边 | 被 >2 个面使用的边 | `shell_stats`（`edge_count>2`） | 当切坏判据 → 1112 已定口径：只判「增量是否只出现在切口带」 |
 | 质心 | 焊后代表顶点坐标的**算术平均**，cm，**1 位小数** | `shell_stats` `cx/cy/cz` | 面积加权或留 2 位 → 稳定键对不上，按序号切片必切错 |
 | 稳定键 | `面数\|质心X\|质心Y\|质心Z`（1 位 cm） | `shell_slice.fp` | 只用面数 → 并列时不可引用（芳乃 22/65，独角兽 297/355） |
-
-**三处歧义实例（均可复现）**：① 同一列三种名——`1112` §十三 基线表列头写「壳 | 岛」、§十四 写「UV 岛」、飞书壳清单写「UV岛」，三处数值都是 390；② 壳定义漏掉「顶点连通、不要求共享边」，按边连通同网格算 426 壳 vs 项目口径 355，差 71；③ 质心漏「算术平均、1 位 cm」，面积加权 + 2 位重算后稳定键与清单对不上。
 
 **写作规则**：几何单位只写「壳」，UV 单位只写「UV 岛」，不复用单字旧称或 `UV 块`；提到壳须带「顶点连通」，提到质心须带「算术平均、1 位 cm」；面数并列引用壳一律用稳定键，不只用 Sxx；`hair` 是多 UV 岛集合，引用写「N UV 岛 / M 面」。可检索符号：`weld_key`、`component_labels`、`shell_stats`、`uv_island_labels`、`shell_slice.fp`、`稳定键`。
