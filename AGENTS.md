@@ -25,7 +25,7 @@
 - 查看器沿用 `_rigcheck/defect_viewer/viewer.css` 的 `:root` design tokens，保留键盘焦点与减少动效支持。改组件使用既有 tokens；改 token 属于设计变更。
 
 ## 落盘与文档
-- **归属迁移直接在 master 工作树做**：开工先确认 `git branch --show-current` 输出 `master`，再 `git fetch` 查 `git log --oneline origin/master -- <目标目录或脚本>`；未迁才动手，一次只迁一个族、当前工作树小步改并按路径 `git add -- <路径>` 提交推送；`origin/master` 已建同名族或已迁同名脚本时以远端为准收口。
+- **归属迁移在 master 工作树按批次批量做**：开工确认 `git branch --show-current` 输出 `master`，先 `git fetch` 排除上游已迁目录，再选定本批多个可迁族一次性改完引用/台账/基线，统一过门禁后按路径暂存为一个提交推送；推送前再 `git fetch`，遇上游已迁本批个别族则采纳远端结果、其余族随本批推送，减少按族轮询与碎片提交。
 - 只暂存和提交本次认领路径：`git add -- <本次路径>`、`git commit -- <本次路径>`。保留并行改动和校验闸门。
 - 新文档保留「一句话 / 服役 / 来源 / 状态」四行头部；现行决策走 ADR 或 `ACTIVE.md`，证据按 `YYYY-MM-DD-<topic>.md` 入 `docs/`，历史编号段保持冻结。索引由 `run.py table --write` 生成。
 - `ACTIVE.md`、`docs/003`、`docs/002`、`REPO_MAP.md` 与本文同一时刻由一路会话写入。改共享入口后跑 `python _rigcheck/run.py entrycheck`。
