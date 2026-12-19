@@ -187,8 +187,9 @@ blender -b <blend> --python /tmp/bandsmooth.py -- --z0 0.42 --z1 0.62 --iters 6 
 松件分离保住了眼睛，但会把权重链的每一步都暴露一遍。按下面顺序走，一次能拿到 `bindgate verdict OK`（只剩 G5 长骨 WARN）：
 
 1. `separate(type='LOOSE')` → 碎片筛选：`<40v` 但**眼区**（区间见 [part-roles](../../3d-asset-pipeline/references/part-roles.md)）的保留并命名 `eye_L/eye_R`，其余 join 到最近大件（本轮 294 → 148 件）。
-2. **zone 重命名**（zone 区间与件名规范见 [part-roles](../../3d-asset-pipeline/references/part-roles.md)，那里是单一真源），
-   并输出 `Mapping_Report.csv`（旧名 / 新名 / 命中规则 / 顶点数）。
+2. **zone 重命名**（zone 区间与件名规范见 [part-roles](../../3d-asset-pipeline/references/part-roles.md)，那里是单一真源）：
+   建议件名由 `part_roles.suggest_names()` 出（zone 前缀 + 侧 + 序号），人工审定后过
+   `part_roles.check_names()` 合规闸（stem 在规范表内、侧别写大写 L/R/M），并输出 `Mapping_Report.csv`（旧名 / 新名 / 命中规则 / 顶点数）。
    丢了名字的代价实测：`bindgate G7` 直接 `SKIP`（「无 hair 类件」）、`bindchain` 白名单空跑。
 3. 嫁接 + 逐件 `ARMATURE_AUTO` 热权重（148 件 `HEAT ok 148`）。
 4. `bindchain`（weights / skirt / torso 三段）。

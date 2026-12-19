@@ -24,6 +24,7 @@
 | 角色判定（几何 + 权重） | 同文件 `propose()` | 输出 role + conf + why |
 | 几何 zone 判据 | 同文件 `_ZONE_RULES` / `_ZONE_PRIORITY`，`zone_of()` / `zones_for()` | 文档 zone 表的 token 与代码逐字对齐 |
 | 硬边规则 | 同文件 `_SEAM_RULES`，`required_seams()` / `seam_tokens()` | 文档硬边表的 token 与代码逐字对齐 |
+| 件名 stem 规范 | 同文件 `_STEM_TO_ROLE`，`stem_of()` / `check_names()` / `suggest_names()` | 文档 stem 表逐行对齐；改 stem 表要同步改拆分侧 |
 
 核对当前集合（机器读数）：
 
@@ -126,6 +127,38 @@ python -c "import sys,json;sys.path.insert(0,'_rigcheck');from part.part_roles i
 | 交付映射表 `part_map.json` 的 `roles` 字段 | 机器 role 名 | `{"role": "cloth_skirt", "side": "M", "conf": "high"}` |
 
 两套混用会让 `part_map.py check` 判 `MAP_ROLE_BAD`；映射表只填 role 名，不填 zone 前缀。
+
+### 件名 stem 规范表（`_STEM_TO_ROLE`，机器可校对）
+
+| stem | role | 说明 |
+|---|---|---|
+| `hair` | `hair` | 发 |
+| `hair_long` | `hair` | 长发、双马尾 |
+| `hair_cap` | `hair` | 头顶发帽 |
+| `head` | `skin_head` | 头面 |
+| `eye` | `skin_head` | 眼件（左右各一件） |
+| `cloth_top` | `cloth_upper` | 上衣 |
+| `coat` | `cloth_coat` | 长外套 |
+| `cloth_long` | `cloth_skirt` | 裙、长衣 |
+| `skirt` | `cloth_skirt` | 裙 |
+| `body` | `skin_shell` | 身体壳 |
+| `hip` | `skin_shell` | 胯 |
+| `neck_body` | `skin_shell` | 颈身一体件 |
+| `arm` | `skin_arm` | 臂 |
+| `hand` | `skin_arm` | 手 |
+| `leg` | `skin_leg` | 腿 |
+| `foot` | `skin_leg` | 脚 |
+| `shoe` | `shoe` | 鞋 |
+| `other` | 判不出 | 兜底名，语义留给人工 |
+
+工具：
+
+- `suggest_names(features)`：按 zone + 侧 + 序号出建议件名（分件后重命名的建议来源，最终人工审定）；
+- `check_names(names)`：件名表合规闸——stem 在表内、stem 对得到 role、侧别写大写 L/R/M，返回问题清单；
+- `stem_of(name)` / `stem_role(stem)`：拆名与查 role。
+
+> **同名不同义**：拆分工具 `part_split.py` 里也有一个 `zone_of()`，那是「骨名 + 高度带 → 部位名」；
+> 本卡的 `zone_of()` 是「bbox/zspan → 几何 zone」。两个函数都叫 `zone_of`，读代码时看模块前缀。
 
 ## 维护规矩
 

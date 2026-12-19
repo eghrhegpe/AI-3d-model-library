@@ -157,7 +157,8 @@ join 成一个 → Edit 模式 select_all → mesh.separate(type='LOOSE') → �
 - `response` 的 `CLASS_HINT` 也全哑。
 
 规矩：分离后立刻按几何 zone 打名——zone 区间、件名规范与 role 名统一看 [part-roles](part-roles.md)，
-那里是单一真源；打完名再做 `bindchain`/`bindgate`。
+那里是单一真源；建议名由 `part_roles.suggest_names()` 出、人工审定，过 `part_roles.check_names()`
+（stem 在规范表内、侧别大写）再做 `bindchain`/`bindgate`。
 
 ## 对用户怎么说（口径句）
 
