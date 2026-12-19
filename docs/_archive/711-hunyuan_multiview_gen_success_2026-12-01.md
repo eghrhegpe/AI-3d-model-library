@@ -31,7 +31,7 @@
 2. 直链**必须带 sharecode**：`https://<prefix>.app.workbuddy.host/front.png?sharecode=XXXX`。
    发布后逐张 `curl -o /dev/null -w "%{http_code} %{content_type}"` 验证 200 + `image/png`——
    本次三张全部 200，字节数与本地一致。
-3. `gen3d_drive.py --ref-url <front 直链> --multi-view '[{"ViewType":"right",...},{"ViewType":"back",...}]'`：
+3. `tools/rig/gen3d_drive.py --ref-url <front 直链> --multi-view '[{"ViewType":"right",...},{"ViewType":"back",...}]'`：
    **`ViewType` 白名单没有 `front`**（正面走主图），`right`/`back` 合法。
 4. Prompt 与图片互斥（`docs/004`），本次未给 prompt，全靠三视图参考图。
 5. token 有效期约 15 分钟（docs/004），本次轮询 150s 内完成，未触发过期。

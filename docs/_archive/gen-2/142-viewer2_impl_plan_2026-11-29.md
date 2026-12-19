@@ -15,17 +15,17 @@
 
 **① 布局**：Tripo/Meshy/混元三家参考工作台全部是「打开即单资产」——窄左 rail（阶段轴）+ 中央画布恒在 + 右栏缩略网格（全库唯一合法残留位）+ 底栏命令条。`variants/` 下 A/B/C 三份草稿均为「全库台账优先」时代产物，不作主方案，C 的画布恒在/Ctrl+K 留作日后沉浸模式基底。变体切换交互照抄 Meshy「我的生成」缩略点选 + Tripo「生成数量 1/2/4」徽章。「无 UV」正确呈现参考 = Tripo UV 页的**黄条引导**（说明+下一步链接），非红灯。
 
-**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer/viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `tests/test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
+**② 接线**：六件事中 rail 重排/台账合并/UV 页独立/阶段置灰均**纯前端**；置灰用 `/api/status` 已有的 `a.pointer`（语义=已达 S 阶段，`infrastructure/registry/status_scan.py:303-308`），零新接口。唯一后端增量 = 只读 GET 端点，样板照抄 `/api/refimgs`（`viewer/viewer_serve.py:367-369`）。前端零构建、全逻辑在 `app.js`（140 事故后已无内联 module），**改完必过 `node --check`**；回归网 `tests/test_regression.py` 只测后端，前端靠 node 自检 + 人工走查。
 
 **③ 供给（最扎手）**：
 
 | 读数 | 工具 | 盘上现状 |
 |---|---|---|
 | 逐件体检 | `part/part_peek.py`（有 `--json` 旗） | **0 份 JSON**，从未跑过落盘 |
-| 两版 Δ | `obj_diff.py`（run.py `objdiff`，纯文本无 JSON） | **0 份** |
+| 两版 Δ | `tools/geometry/obj_diff.py`（run.py `objdiff`，纯文本无 JSON） | **0 份** |
 | UV 读数 | `glb/glb_uv_peek.py`/`uv/uv_peek.py`（仅 stdout 无 `--json`） | **0 份** |
 | 逐件渲染 | `part/part_color.py`（PNG×13 原在 `reports/honami_parts/`、`koharu_tripo_parts/`，均已出库，按 docs/219） | 有图**无 meta JSON** |
-| 阶段链 | `status.json`（12 资产，含 pointer/files/versions） | **`refs` 恒 null**（`status_scan.py` 全文不读 refs——一行缺口）；白模目录只有计数 `obj_count` 无路径 |
+| 阶段链 | `status.json`（12 资产，含 pointer/files/versions） | **`refs` 恒 null**（`infrastructure/registry/status_scan.py` 全文不读 refs——一行缺口）；白模目录只有计数 `obj_count` 无路径 |
 | 变体登记 | `119` §五规范 | **零资产执行**；芳乃 4 版平铺 `obj智能拓扑模型（tripo3d-p2）/`，非规范目录 |
 
 → 结论：**先补供给（E1/E2），再谈界面**。界面本身接的全是只读 JSON。
@@ -57,18 +57,18 @@
 
 | # | 改动 | 位置 | 量 |
 |---|---|---|---|
-| E1a | `rec["refs"] = (data or {}).get("refs")` 一行，status.json 带出 refs | `status_scan.py`（scan_asset 读 asset.json 后） | 1 行 |
-| E1b | 白模目录路径登记：`_has_mesh_dirs` 结果记 `rec["model_dirs"]=[{dir,objs[]}]` | `status_scan.py` ~L272-278 | ~5 行 |
+| E1a | `rec["refs"] = (data or {}).get("refs")` 一行，status.json 带出 refs | `infrastructure/registry/status_scan.py`（scan_asset 读 asset.json 后） | 1 行 |
+| E1b | 白模目录路径登记：`_has_mesh_dirs` 结果记 `rec["model_dirs"]=[{dir,objs[]}]` | `infrastructure/registry/status_scan.py` ~L272-278 | ~5 行 |
 | E1c | `glb/glb_uv_peek.py`/`uv/uv_peek.py` 加 `--json out.json`（字段名=现有变量名，含岛级密度 worst5 世界坐标） | 两脚本 main | 各 ~10 行 |
-| E1d | `obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `obj_diff.py`+`run.py` | ~15 行 |
+| E1d | `tools/geometry/obj_diff.py` 加 `--json`（序列化 `_METRICS` 差值 `[{key,label,a,b,delta,dir}]`），run.py `objdiff` 透传 | `tools/geometry/obj_diff.py`+`run.py` | ~15 行 |
 | E1e | `part/part_color.py` 加 `--meta`：`{tag,total_parts,part_sizes,views,outdir}` 落 `<outdir>/<tag>_meta.json` | ~L190 | ~5 行 |
-| E1f | `intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S4a 网页 Smart UV（Save 后导出，skill `g2-smart-uv`） | ~L55-67 | ~8 行 |
+| E1f | `tools/asset/intake_watch.py` 把「⚠ 无 UV」从 flags 挪到独立 **neutral 行**「✓ 白模形态（无 UV，贴图由生成端给，602）」；探针自身「禁止进贴图阶段」措辞**不动**（那是 uv_peek 的闸门语义，控制台只消费 intake 分类）。**2026-12-04 口径**：该 neutral 行记录 2026-11-29 的控制台文案；零 UV 单网格现行走 S4a 网页 Smart UV（Save 后导出，skill `g2-smart-uv`） | ~L55-67 | ~8 行 |
 
 **验收**：`python _rigcheck/tests/test_regression.py -v`（13/13）+ 单文件冒烟（各脚本 `--json` 出一条可读 JSON）+ `run.py status` 重跑后 status.json 出现 refs/model_dirs。
 
 ### E2 · 批量登记执行（新脚本 + 首跑）
 
-新脚本 `variant_scan.py`（~50 行，纯 Python 复用 part_peek/obj_diff 函数；或挂 `run.py variants` 子命令）：
+新脚本 `variant/variant_scan.py`（~50 行，纯 Python 复用 part_peek/obj_diff 函数；或挂 `run.py variants` 子命令）：
 - 遍历 `status.json` 的 `model_dirs` → 每 OBJ 跑 `part_peek --json` → 落 `reports/part/<asset>/<stem>_parts.json`；
 - 同目录 ≥2 版 → 两两 objdiff JSON → `reports/part/<asset>/_diff_<A>_<B>.json`；
 - 每资产指针 GLB → `glb_uv_peek --json` → `reports/uv/<asset>/<stem>_uv.json`。
@@ -106,7 +106,7 @@
 
 ### E6 · 一键建资产（F10，出生权）
 
-- 新脚本 `new_asset.py`（放 `_rigcheck` 工具仓；纯 Python，~60 行）：`run.py` 无此子命令，直跑 `new_asset.py 千恋万花-蕾娜 [--series 千恋万花] [--outfit 和服]`
+- 新脚本 `tools/asset/new_asset.py`（放 `_rigcheck` 工具仓；纯 Python，~60 行）：`run.py` 无此子命令，直跑 `tools/asset/new_asset.py 千恋万花-蕾娜 [--series 千恋万花] [--outfit 和服]`
   - 落点=**仓库根**（位置定案见 §四 D6），校验目录名格式 `<系列>-<角色>`，已存在则拒绝不覆盖；
   - **12-04 口径更新**：默认落点已改资源区仓 `rigcheck-assets`（`default_asset_root()` 自动探测嵌套 B / 平级 A，不用手传 `--root`），`run.py` 已挂 `new-asset` 子命令；「仓库根」为历史定案，当前权威见 `docs/740` / `REPO_MAP`。
   - 骨架=138 槽位目录（`参考图/{原始立绘,views/{front,left,right,back,tpose},手办图}/`，`--outfit` 走服装层）+ `obj原始模型（待命名-按124）/` + `绑定成品/` + `.work/`；
@@ -124,7 +124,7 @@
 | D3 | 分件页**不自动出绑定路线判词** | 页面只呈现 suspect 标记 + 119 §四规则原文 + 可复制任务卡；「件→骨域」判定留给脚本与人工（红线① viewer 不算指标） |
 | D4 | 置灰只认 `a.pointer`（不引入新 stage 字段） | status_scan 的 pointer 解析已区分「已达/下一个」，够用 |
 | D5 | 变体九宫格缩略图缺件时**不自动开 Blender 渲** | 显示复制命令，按需渲（上荧幕原则 + 秒级打开体验不被 2min 渲染拖死） |
-| D6 | **资产库位置**（2026-11-29 用户拍板「暂时按你的改」）：查看器获得**出生权**（E6 脚手架）而非搬家；`new_asset.py` 放工具仓 `_rigcheck/`，产物进主仓库根——两仓分治不破 | 参考项目「资产塞进 app 目录」是 App 独占资产形态；本仓指挥链=路径参数+`directory=ROOT`，嵌套零收益。红线④同步精确化为「结构可写、测量不可写」（见 141）。**12-04 更新**：D6 落点已被六仓口径覆盖（产物进资源区 `rigcheck-assets`），见 `docs/740` / `REPO_MAP`；原决策留痕不改 |
+| D6 | **资产库位置**（2026-11-29 用户拍板「暂时按你的改」）：查看器获得**出生权**（E6 脚手架）而非搬家；`tools/asset/new_asset.py` 放工具仓 `_rigcheck/`，产物进主仓库根——两仓分治不破 | 参考项目「资产塞进 app 目录」是 App 独占资产形态；本仓指挥链=路径参数+`directory=ROOT`，嵌套零收益。红线④同步精确化为「结构可写、测量不可写」（见 141）。**12-04 更新**：D6 落点已被六仓口径覆盖（产物进资源区 `rigcheck-assets`），见 `docs/740` / `REPO_MAP`；原决策留痕不改 |
 
 ## 五、风险登记
 
@@ -136,12 +136,12 @@
 ## 六、施工记录（随进度回填）
 
 - [x] **E1 供给补丁**（2026-11-30，工具仓 `51d0ca7`）：六处全落。实测——py_compile ×7、test_regression 13/13、芳乃 v1 零UV OBJ `uv_peek --json` 出中性判词 JSON、v1↔v2 `objdiff --json` 12 指标、`fangnai_sym_animated.glb` 岛级密度 JSON（4295 岛+worst5 世界坐标）、intake 零UV 件报「0 风险 + · 白模形态正常」；`run.py status` 重跑后 **refs 非 null 8/12 资产、model_dirs 非空 11/12**。
-  - 插曲①：docslint 拦住 142 里对未建脚本 `new_asset.py` 的路径式引用（lint 按设计工作，措辞改裸名，E6 建文件后自然解禁）。
-  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`critique_log.py`/`normalize_asset_paths.py` 修改 + `reports/_before/` 快照（该快照按 `docs/219` 已清理，料不进库）+ `reports/_verify.py`，非本线产物，特此留痕）。
+  - 插曲①：docslint 拦住 142 里对未建脚本 `tools/asset/new_asset.py` 的路径式引用（lint 按设计工作，措辞改裸名，E6 建文件后自然解禁）。
+  - 插曲②：本次工具仓提交按「全量交」纪律**顺带装进了并行会话的改动**（`check_bind.py`/`infrastructure/reports/critique_log.py`/`normalize/normalize_asset_paths.py` 修改 + `reports/_before/` 快照（该快照按 `docs/219` 已清理，料不进库）+ `reports/_verify.py`，非本线产物，特此留痕）。
   - 遗留小项：`part/part_color.py:3` docstring 反斜杠转义 SyntaxWarning（旧病，与本次无关，E6 时顺手修）。
-- [x] **E2 批量登记**（2026-11-30，工具仓 `9179474`）：`variant_scan.py` 全树首跑 parts=26/diffs=31/uv=7，12 资产无 error；幂等验证（芳乃二次跑 skip=12）。落盘契约 `reports/part|uv/<资产>/` 已生效。
+- [x] **E2 批量登记**（2026-11-30，工具仓 `9179474`）：`variant/variant_scan.py` 全树首跑 parts=26/diffs=31/uv=7，12 资产无 error；幂等验证（芳乃二次跑 skip=12）。落盘契约 `reports/part|uv/<资产>/` 已生效。
 - [x] **E3 后端接线**（2026-11-30，工具仓 `5faf82e`）：`/api/partmap`（芳乃 5 变体全 registered、6 diffs、旧图无 meta 不关联）、`/api/uv`（4295 岛+worst5）、`/api/intake` 结构化（读时现算 risk_lines——历史 ⚠无UV 报告归 0、岛数超标真风险保留、asset 归属 3/13）。非法 dir 回 error 不 500；status/refimgs 回归无恙。踩坑记录：Windows 同端口多实例并存截胡请求（须 netstat 找全 PID 杀干净再测）；curl --data-urlencode 在 Git Bash 按 GBK 编码中文（改 urllib 直测）。
-- [x] **E6 出生权**（2026-11-30，工具仓 `f7f058b`）：`new_asset.py` 脚手架（138 槽位+服装层+124 占位名+说明.md S0 模板，不建 asset.json）+ `POST /api/new-asset`。实测：新建→status force 立见 pointer=S0→layout 0 硬违规→docslint 绿→删除还原；非法名/重复名回 400 透传拒因。
+- [x] **E6 出生权**（2026-11-30，工具仓 `f7f058b`）：`tools/asset/new_asset.py` 脚手架（138 槽位+服装层+124 占位名+说明.md S0 模板，不建 asset.json）+ `POST /api/new-asset`。实测：新建→status force 立见 pointer=S0→layout 0 硬违规→docslint 绿→删除还原；非法名/重复名回 400 透传拒因。
 - [x] **E4 前端重排**（2026-11-30，工具仓 `8965771`）：`index.html`+`app.js` 一次到位。rail=阶段轴 7 键（素材▣/变体▤/分件▥/形变◇/动作▶/贴图UV◈/台账≡）＋顶栏 S0–S6 步进器＋抽屉「＋新建」F10 表单。
   - 治 P1：首屏默认素材页（`?tab=` 深链恢复，缺省 refimg）。
   - 治 P2：置灰只认 `a.pointer`＋`files.glb.exists`（`STAGE_MIN={variant:1,part:1,defect:2,anim:4,uv:5}`），灰页 tooltip 给「为什么+下一步命令」不报错（红线⑤）；实测 S4 芳乃 → uv 页灰＋黄条原因。
@@ -163,7 +163,7 @@ E1–E5 解决的是「页面有没有、按钮能不能点」；R13 审的是�
 - 资产归属：由 defect JSON 的 `glb/source/blend` 路径段判资产；前端只在同资产内按完整指针 GLB stem 精确匹配。
 - 探针匹配：由公共前缀启发式改为 GLB skin ↔ probe armature 精确/近似；全零分不再入选。
 - gate：资产指针件 `status.json.gate_mm` 优先，JSON gate 仅对照，来源与差异显式显示。
-- status：`known_limits/reasons/versions/deform_summary/anim_summary` 下沉给 `status_scan.py`，服务端不重复测量。
+- status：`known_limits/reasons/versions/deform_summary/anim_summary` 下沉给 `infrastructure/registry/status_scan.py`，服务端不重复测量。
 - 刷新/缓存：状态与数据源可就地刷新，⟳ 清缓存；各 B 层页面显示读数拉取时刻。
 - 残余：defect/animdefect 平铺覆盖、defect 数据源切换整页重载、部分 `innerHTML` 与 `.onclick` 未收敛。
 

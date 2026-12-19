@@ -9,7 +9,7 @@
 
 | 场景 | 拆前行为 | 为什么危险 |
 |---|---|---|
-| `AUTHORITY` 指向的脚本被删/改名（今天真实发生过：`legacy/bone_dump.py`、`arp_headless_patch.py`、`crop_turnaround.py` 被挪进 `legacy/`） | `collect()` 记 `exists=False`，`--check` 分支完全不看这个字段，rc 仍 0 | 「阈值口径没被复述」这个结论建立在**读不到任何阈值**之上——等于公证人没到场就盖章 |
+| `AUTHORITY` 指向的脚本被删/改名（今天真实发生过：`legacy/bone_dump.py`、`workflows/binding/arp_headless_patch.py`、`tools/part/crop_turnaround.py` 被挪进 `legacy/`） | `collect()` 记 `exists=False`，`--check` 分支完全不看这个字段，rc 仍 0 | 「阈值口径没被复述」这个结论建立在**读不到任何阈值**之上——等于公证人没到场就盖章 |
 | 判据脚本语法坏 | `_consts()` 里 `except SyntaxError: return {}` → 该工具一张常数都读不出 → 循环 `if not vals: continue` 跳过 | 脚本坏得越彻底，检查越「干净」：这是最坏的一种假绿 |
 
 这是 P4 的典型形态：不是异常被抛出，而是异常被吞掉之后**语义反转**。
@@ -48,4 +48,4 @@ def verdict(rows, issues) -> (rc, missing, broken, strict, weak)
 
 - `toollint.py` 两处 `except Exception` 兜底：`_buckets()` 里 `tools = set()`（分类会全错但不报）、bpy 声明检查 `return [], [], 0`（规则假通过）。要给 toollint 引入 rc=2 得先让 `run()` 的聚合支持 2，改动比 spec 大。
 - `toollint.py` 其余 7 处多数会把错误写进 `res["error"]` 并在结论里出现，属于「有痕迹的降级」，优先级低于上面两条。
-- `docs_lint.py` 唯一一处吞异常只影响一条「体检项」info（异常类型已被打印进 info），不构成红项假绿。
+- `infrastructure/docs/docs_lint.py` 唯一一处吞异常只影响一条「体检项」info（异常类型已被打印进 info），不构成红项假绿。

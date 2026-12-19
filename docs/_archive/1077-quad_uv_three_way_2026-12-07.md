@@ -3,10 +3,10 @@
 > 一句话：**同一张四边面网格（芳乃私服 v4，29,807 面 / 82.7% 四边面）上，Tripo 自带 Smart UV atlas 占用 80.0%、p99 1.88；我们的"可见性缝 + 逐岛圆盘补缝"到 76.3%、p99 2.69 且留 17% 未解面；xatlas 畸变最低（p99 1.38）但只占 56.7%。四边面阶段的正解是保留 Tripo atlas 只重绘贴图。**
 > 服役：证据
 > 来源：用户要求「换四边面模型看 UV 重展效果」；接 docs/730（拆分件口径）、docs/700（莲 103 件）
-> 状态：2026-12-07 归档；脚本入仓 `_rigcheck/quad_seam.py`、`_rigcheck/xatlas_quad.py`
+> 状态：2026-12-07 归档；脚本入仓 `_rigcheck/quad_seam.py`、`_rigcheck/tools/uv/xatlas_quad.py`
 
 日期：2026-12-07
-范围：`_rigcheck/quad_seam.py`、`_rigcheck/xatlas_quad.py`、`rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）`
+范围：`_rigcheck/quad_seam.py`、`_rigcheck/tools/uv/xatlas_quad.py`、`rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）`
 
 ## 一、先纠正一个旧判断
 
@@ -51,5 +51,5 @@
 ## 六、来源
 
 - Tripo 智能UV 原件：`rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能UV/朝武芳乃-私服-v4-uv.obj`
-- 脚本：`_rigcheck/quad_seam.py`（圆盘补缝 + SLIM + 打包）、`_rigcheck/xatlas_quad.py`（xatlas 对照；需系统 python3.12）
+- 脚本：`_rigcheck/quad_seam.py`（圆盘补缝 + SLIM + 打包）、`_rigcheck/tools/uv/xatlas_quad.py`（xatlas 对照；需系统 python3.12）
 - 相关：docs/730（单文件多 part 口径）、docs/700（莲 103 件：拆分 0 UV → 贴图后 103/103 带 UV、6,569 岛）、docs/726（连通块 = 原 UV 岛）

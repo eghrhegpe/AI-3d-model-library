@@ -3,7 +3,7 @@
 > **定位**：锐评（审计 / 质疑 / 取证）的结论**唯一存放处**。机读真源 =
 > `_rigcheck/reports/critique/ledger.json`（工具仓），本文件是它的人读索引 + 规矩。
 > 校验：`python _rigcheck\run.py critique .`（已挂进 `doctor`）。
-> 建台账：`python _rigcheck\critique_log.py --init .`；统计：`... --stats .`。
+> 建台账：`python _rigcheck\infrastructure/reports/critique_log.py --init .`；统计：`... --stats .`。
 >
 > **为什么有它**（2026-11-29 实测触发）：
 > 仓库跑过 5 轮锐评（`105` 两篇 + `125`/`503`），但**只有「采纳/未采纳」两栏进了文档，
@@ -12,7 +12,7 @@
 > 也没法证明哪条结论被证伪、依据是什么。
 > 另有一次**成文规矩缺失**：AGENTS 与 docs 里没有一条点名子代理输出怎么采信。
 
-## 一、四条规矩（`critique_log.py` 机器强制）
+## 一、四条规矩（`infrastructure/reports/critique_log.py` 机器强制）
 
 1. **预先分类**：主题域八个（结构/绑定/形变/动作/贴图/文档/工具/流程）在**开评前定死**。
    一轮锐评必须先声明覆盖哪几个域（`declared_categories`），

@@ -67,7 +67,7 @@
 
 - `viewer/viewer_serve.py` / `run.py` ast 语法通过；`app.js` node --check 通过。
 - 重启 serve 实测：200/404/400 三类请求，serve.log 三层日记齐全（见上）。
-- doctor 的 table/toollint/contract 红项为**并行会话半成品**（它加 `variant_redesign_check.py` 未登记、
+- doctor 的 table/toollint/contract 红项为**并行会话半成品**（它加 `variant/variant_redesign_check.py` 未登记、
   改 testid 未同步契约），本轮回填对齐一次；若再红以它最终提交为准（拉锯无益，等它收口）。
 
 ## 四、边界与下一轮

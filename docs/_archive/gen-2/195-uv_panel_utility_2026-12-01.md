@@ -46,13 +46,13 @@
    是 `docs/193` 已定性的跨资产误读窗口，形变页有警告条，UV 页这块没有。
 
 另记一条**内部矛盾**（本轮不动，见 §五）：岛数 200 在 `192` 被宣布「不是质量分」，
-但 `e1_gate.py:116` 仍把 `uv_islands < 200 且材质 ≤20` 当 pass/fail——对存量 Tripo 件恒为 ❌。
+但 `tools/gate/e1_gate.py:116` 仍把 `uv_islands < 200 且材质 ≤20` 当 pass/fail——对存量 Tripo 件恒为 ❌。
 
 ## 三、四项修正（工具仓 `_rigcheck`，页面侧为主，零新指标）
 
 | 改动 | 落点 | 判据 |
 |---|---|---|
-| UV 页门禁改认「有没有读数」 | `status_scan.py` 记 `rec["uv_reports"]`；`app.js/applyGating` + 概览「阶段检查」同口径 | `uv_reports === 0` 才置灰（给补跑命令）；字段缺失（旧 status.json）**不锁**，让页内空态去说话 |
+| UV 页门禁改认「有没有读数」 | `infrastructure/registry/status_scan.py` 记 `rec["uv_reports"]`；`app.js/applyGating` + 概览「阶段检查」同口径 | `uv_reports === 0` 才置灰（给补跑命令）；字段缺失（旧 status.json）**不锁**，让页内空态去说话 |
 | 指针件无贴图时自动退档 + 披露 | `app.js/renderUVPane` 选行逻辑 | 指针件 `total_texels` 为 0 且同资产有带贴图读数 → 选后者，并出 `vw-uv-ptrnote` 写明切了什么；手动点行仍可回灰模件 |
 | 热区：显隐认会糊岛、配色认绝对阈值 | `app.js/renderUVHot` + `js/configs.js` 的 `UV_BLUR_PX_PER_M`/`UV_AMPLE_PX_PER_M`/`UV_HOT_COLORS`/`UV_HOT_LEGEND` | 面板只在 `island_density.blurred_lt500 > 0` 时出现；档位与 `glb_uv_peek --uvmap` 的 band 同档同色；会糊点实心、其余空心虚线（形状冗余，154 口径）；标题改「会糊岛 k/n（<500px/m，全件共 m 个）」，会糊线值优先读读数里的 `blur_px_per_m` |
 | ①方法轨降级 + 大预览归属条 | `app.js`（`UV_DISPOSE_METHOD_MUTED`、`vw-uv-srcnote`）、`index.html` 画布标签、`viewer.css` | `SAMPLE_FORBIDDEN` 走中性 `info` 样式 + 「存量件恒定」标记，只有 `NO_UV` 保留告警色；归属条认 defect 读数的 `asset` 归属，跨资产时报警并说「换资产不会自动换 defect」 |
@@ -88,7 +88,7 @@
 - ~~**③成本轨的数只活在页面上**~~ → **不落 `asset.json`/台账**（2026-12-01 拍板，理由见 §七）：
   读数唯一归口 `reports/uv/*.json`，跨件汇总已有 `docgen` 的 `uv-census`；唯一有行动的莲已由
   **ADR-002**（图集版 draw call 103→1 实测）覆盖，翻不翻指针在那边拍。
-- ~~`e1_gate.py` 的岛数 pass/fail 与 `192` 矛盾~~ → **已改为相对基线**（§七）。
+- ~~`tools/gate/e1_gate.py` 的岛数 pass/fail 与 `192` 矛盾~~ → **已改为相对基线**（§七）。
 - ~~热区阈值双源镜像~~ → **已根治**：分档边随读数落 JSON + `toollint/uv-mirror` 硬检（§七）。
 - 芦花 6 份读数里 v3–v7 五份数字完全相同（岛数/median/低密度岛数一致，`vt` 差 15），逐件表因此有 5 行同数。
   表按件不按版去重是既定口径（认 `files.glb` 与版本链），没改；要收敛应在变体登记侧合并同读数版本。
@@ -129,7 +129,7 @@ docslint/table 的红项来自并行会话的 `docs/017` 未挂索引与锐评�
 唯一有行动的莲，答案已在 **ADR-002**（图集版已落地、draw call 103→1、几何骨骼逐毫相同）——翻指针
 则 `DRAWCALL_BAD` 自动消失，不翻就写一条 `known_limits` 指向读数路径，数字不进文档。
 
-**② `e1_gate.py` 改「相对基线不恶化」**（改的是 E1 执行卡口径，`603` 已同步）：
+**② `tools/gate/e1_gate.py` 改「相对基线不恶化」**（改的是 E1 执行卡口径，`603` 已同步）：
 
 - 新参数 `--baseline <上一版.glb|上一版.obj|上一份UV读数.json>`；`.json` 直读、`.glb`/`.obj` 现跑探针。
 - 判定：岛数 ≤ 基线×1.05（向上取整 +1）且材质数不增；基线零 UV 视为「从无到有」PASS；

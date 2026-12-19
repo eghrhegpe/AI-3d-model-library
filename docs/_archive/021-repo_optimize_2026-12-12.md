@@ -27,7 +27,7 @@
 
 ## 二、删 `_b4old_script_snapshot.py`（178 行）
 
-它是 `script_snapshot.py` 的 v0 备份：docstring 逐字相同，只少一个 `_parse_all`，`readout_snapshot` 40 行是两份完全重复中最大的一组。文件本身在 `.gitignore` 里、从未入库，所以只需从 `open_ww_baseline.FROZEN` 摘掉为它留的训练位。
+它是 `infrastructure/inventory/script_snapshot.py` 的 v0 备份：docstring 逐字相同，只少一个 `_parse_all`，`readout_snapshot` 40 行是两份完全重复中最大的一组。文件本身在 `.gitignore` 里、从未入库，所以只需从 `open_ww_baseline.FROZEN` 摘掉为它留的训练位。
 
 ## 三、`arg()` 副本收敛到 `core.cli.opt`
 

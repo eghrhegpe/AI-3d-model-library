@@ -41,8 +41,8 @@ shots render → view_selfcheck(outdir) → 写 <outdir>/selfcheck.json + 打印
 
 ## 三、asset.json：两个版本号分开管
 
-- `ASSET_SCHEMA`：asset.json 整体结构，**1 → 2**（新增顶层 `selfcheck`），常量在 `manifest.py`。
-- `SELFCHECK_SCHEMA`：自洽块内部结构，**独立常量 = 1**（在 `view_selfcheck.py`），与 ASSET_SCHEMA 不同步、各自校验。
+- `ASSET_SCHEMA`：asset.json 整体结构，**1 → 2**（新增顶层 `selfcheck`），常量在 `tools/asset/manifest.py`。
+- `SELFCHECK_SCHEMA`：自洽块内部结构，**独立常量 = 1**（在 `view/view_selfcheck.py`），与 ASSET_SCHEMA 不同步、各自校验。
 
 ```json
 "selfcheck": {
@@ -100,12 +100,12 @@ check 就记多行；同一资产重跑算新一轮：
 容差）与**判据语义**（判据对该类资产不适用，如发丝触发镜像——改判据或加豁免），两者修法不同。
 
 跑表前置与现场口径（三条，都是操作纪律，不是判据）：
-- **前置门禁**：`python3 _rigcheck/preflight.py`（默认五项，不带 `--full`）全绿才开跑（含 `TestManifestBuildGolden`）：
+- **前置门禁**：`python3 _rigcheck/tools/viewer/preflight.py`（默认五项，不带 `--full`）全绿才开跑（含 `TestManifestBuildGolden`）：
   五项是「一绿或一红」，不许挑着跑、不许带已知红进表。分层纪律：默认五项每次开跑只跑一次，中途因小修需要复确认时
-  只复跑对应那一项、不重跑全量；preflight 与 `baseline_readings.py` 运行期间不提交、不改配置（冻结窗口），跑完再提交，
+  只复跑对应那一项、不重跑全量；preflight 与 `diagnostics/experiment/baseline_readings.py` 运行期间不提交、不改配置（冻结窗口），跑完再提交，
   避免 hook 在门禁中途触发产生嵌套状态。金样必须常跑——
   12-07 它红了三周没人发现，`--outfit` 的 NameError 一直带病；挂了入口才算「可跑表」。
-- **同批读数**：健康基线 4 目录与待验证资产用同一次 `baseline_readings.py --out baseline_readings.json` 落盘，
+- **同批读数**：健康基线 4 目录与待验证资产用同一次 `diagnostics/experiment/baseline_readings.py --out baseline_readings.json` 落盘，
   一份 `generated`、同一轮 `run_dir`。不许拿上一轮的健康读数对照这一轮的资产读数（双写期读数随环境微抖）。
 - **误报类型怎么判**：看 `values` 离阈值多远——C5 `|IoU−0.97| < 0.02`、C6 `|Jaccard−0.45| < 0.03`，
   归「阈值边界」；否则归「判据语义」。C4 的 values 原只有 `counts/far_px/far_big`，量不出边界（阈值不落盘），
@@ -134,7 +134,7 @@ C4 改代码的最小方案 backlog：`far_big` 加连通性排除（穿戴件�
 `--strict` 的实测语义（跑表前必读）：strict 只把可升级的 warn 翻成 `rc=1`，**不改 `checks[].level`、不改
 `verdict`、不改 `digest`**（实测 `shots_制服`：rc 0→1，level 仍 warn，digest 不变）。因此 strict 轮的「硬拦」
 只能按 `rc_strict` 记，不能看 `overall/gate`；`run.py shots` 没有 `--strict` 参数，strict 样本用
-`view_selfcheck.py --shots <dir> --strict` 单独跑。**gate 与 rc 在 strict 下分裂是设计如此，不是 bug**：`gate` 是报告内
+`view/view_selfcheck.py --shots <dir> --strict` 单独跑。**gate 与 rc 在 strict 下分裂是设计如此，不是 bug**：`gate` 是报告内
 字段、按 `n_fail` 算，strict 下仍 `pass`；`rc` 是进程退出码、strict 下会翻。下游若用 `gate` 判「该不该停」，会漏掉
 strict 的拦截；要按 `rc` 判。backlog：将来给 `run.py shots` 加 `--strict` 时，约束是**只影响退出码，不动 level/
 overall/gate/digest**，否则 digest 语义被破坏。
@@ -167,7 +167,7 @@ CLI 的 `--strict` 只翻该字段为 True 的 warn。C6 色域 warn 永远不�
 与「报告不存在 = not_run」区分）；`digest` = checks 的 `id/level/values` 规范化后 sha256 前 16 位，
 `values` 的 float 统一 round4、容器递归排序。**幂等比较只比 digest**，不比 msg/时间戳/tool_rev。
 
-**迁移路径（已落代码，`manifest.py`）**：`_MIGRATIONS[0]=盖章、[1]=补 selfcheck`，读侧 `migrate_doc()` 逐版本推进，
+**迁移路径（已落代码，`tools/asset/manifest.py`）**：`_MIGRATIONS[0]=盖章、[1]=补 selfcheck`，读侧 `migrate_doc()` 逐版本推进，
 缺函数即硬失败（不静默半迁移）。真账里 schema 键缺失=0（R43 前），故链路是 0→1→2。迁移块只写
 `status=not_run + tag=migrated_not_run + migrated_from=<原版本>`，不伪造任何 pass；整份重建时按旧 schema 判 tag
 （`native_not_run` / `migrated_not_run`），外科补写（`_rewrite_preserving`）**不迁 schema**，保持最小 diff。
@@ -230,7 +230,7 @@ digest 本身不改写。chronic 的清零由 level 驱动（warn→非 warn 才
 
 ## 十一、复审四：拍板与实测（2026-12-07 晚）
 
-**① chronic_stale 不并入本轮。** `status_scan.py` 全文件搜 `selfcheck` 0 命中——它目前根本不读自洽块，谈不上「移出 active」；
+**① chronic_stale 不并入本轮。** `infrastructure/registry/status_scan.py` 全文件搜 `selfcheck` 0 命中——它目前根本不读自洽块，谈不上「移出 active」；
 且现有台账仍是 schema 0/1、没有 selfcheck 块，chronic 数据一件都不存在。更关键的是分母结构：硬拦只算 C1–C5 的 fail，
 C6（含 chronic）天然进不了硬拦误报率的分子，跑表期间不会污染计数。移出 active 等 `status_scan` 接 selfcheck 时一起做，
 届时用 `selfcheck.overall == chronic_stale && stale_since` 做过滤条件。
@@ -242,7 +242,7 @@ C6（含 chronic）天然进不了硬拦误报率的分子，跑表期间不会�
 
 **③ 「触发 <8 只复查不停手」已接受并写进 §五 表头**，不再是口头约定。
 
-**pre-commit 旁路提醒已落代码（路径级）**：`_rigcheck/precommit_paths.py` 读仓库根 `.session_paths`（一行一个路径，
+**pre-commit 旁路提醒已落代码（路径级）**：`_rigcheck/infrastructure/ci/precommit_paths.py` 读仓库根 `.session_paths`（一行一个路径，
 `*` 结尾按目录前缀），与 `git diff --cached --name-only` 比对；越界时打印每一条具体路径，`SKIP_PRECOMMIT=1` 放行并
 回显放过了哪几条；无清单文件时直接 rc=0（不启用，避免新克隆被拦）。7 项回归在 `tests/test_precommit_paths.py`。
 登记粒度只到路径、不到 hunk：hunk 级需要会话侧先登记 staged blob sha，维护成本高，等并行冲突真的高频再上。
@@ -261,7 +261,7 @@ validator 只收 `dict` 或 `null`，填字符串直接报错——占位字段�
 内容已核对在 HEAD，但 bisect/回滚时它会和并行改动一起进退；后续涉及本文件的独立提交请带 `Refs: 1693811`。
 提交纪律一句：提交只走 `git add <具体文件>` 或 `--cacheinfo`，不跑 `commit -a`/`add -A`；hook 的告警当
 「已 staged 越界」的信号看，不当拦截看。提交期防护已从「可以跑」变成「已挂」：`_rigcheck/hooks/install.sh` 装 `.git/hooks/pre-commit`，入口是
-`precommit_paths.py`（清单 `.session_paths`，`SKIP_PRECOMMIT=1` 放行）；但对方若用 `git commit -a`，hook 只能事后告警，
+`infrastructure/ci/precommit_paths.py`（清单 `.session_paths`，`SKIP_PRECOMMIT=1` 放行）；但对方若用 `git commit -a`，hook 只能事后告警，
 挡不住已进索引的内容——所以精确暂存仍是第一道。
 
 ## 十三、正样本注入与 C4 负担分档（2026-12-07 晚）
@@ -289,7 +289,7 @@ digest 与真资产 digest 建立在不同输入上，**不可比、不可用于
 只有 C1 因 bbox 顶差 5px 报 fail）；整体偏移由 C1 负责，C2 不重复管。PIL 读出的 ndarray 只读，改前 `np.array(...)` 拷贝。
 
 **环境备注**：`which blender` 不在 PATH 不等于没装；实际 `/home/user/opt/blender-5.2.5-linux-x64/blender`（另有
-`~/bin/blender` shim），`blender_path.py` 本来就认 `~/opt`，芳乃重渲 1024²/48 秒即此路径。
+`~/bin/blender` shim），`infrastructure/registry/blender_path.py` 本来就认 `~/opt`，芳乃重渲 1024²/48 秒即此路径。
 
 ### 13.1 边界注入（灵敏度标定，2026-12-07 晚）
 
@@ -346,9 +346,9 @@ C5 注：`MAD=6.0` 是「平均每通道差 6」，对应单通道 +18；+3 的 
 
 ### 13.3 C6 切 ΔE 已实施（2026-12-08）：只修假红，召回力仍不可证
 
-代码：`view_selfcheck.py` 的 C6 level 改为由 `deltae_max` 驱动，`jaccard` 保留在 `values` 只作历史对照；
+代码：`view/view_selfcheck.py` 的 C6 level 改为由 `deltae_max` 驱动，`jaccard` 保留在 `values` 只作历史对照；
 阈值做成 CLI 配置项 `--c6-de-warn`（默认 3.0）/ `--c6-de-fail`（默认 6.0），调阈值不改判据代码。
-`values` 新增 `deltae_warn/deltae_fail` 记录当轮阈值。`manifest.py` 的 `_sc_transition` 文案改成
+`values` 新增 `deltae_warn/deltae_fail` 记录当轮阈值。`tools/asset/manifest.py` 的 `_sc_transition` 文案改成
 「C6 level driven by deltae_max (2026-12-08); jaccard retained; C1–C5 unchanged」；`core_digest` 继续排除 C6，
 切换轮自动归因 `metric_switched`，chronic 计数按既有规则保留一轮。回归：`test_view_selfcheck 45/45`、
 `test_shot_base 25/25`、`test_manifest_selfcheck 31/31`、`TestManifestBuildGolden 3/3`、`preflight` 五项全绿。
@@ -649,7 +649,7 @@ VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位�
   肩 5% 7px / 11 行，肩 10% 15px / 14 行。**腰 5% 与肩 5% 均能越线，健康权重变体全绿**。
 - `corr` 只记录不判级；C2 阈值 0.90 仍不动。姿势与相机、seed 一起冻结进环境指纹。
 
-**四宫格 VRT。** 新增 `_rigcheck/vrt_report.py`：基线 / 当前 / 差异热力图 / 指标与判级；
+**四宫格 VRT。** 新增 `_rigcheck/tools/viewer/vrt_report.py`：基线 / 当前 / 差异热力图 / 指标与判级；
 指标含 corr、max、p95、over-floor 占比、连续超差行数与 verdict，落 `reports/vrt/<run_id>/`（`*_panel.png` + `metrics.json`）。
 自检 `--selfcheck`（自比对必须 0/PASS），单测 `tests/test_vrt_report.py` 4/4。
 
@@ -663,7 +663,7 @@ VRT（visual regression）仍按 §13.8 的建议：固定资产 + 固定机位�
 
 ### 13.13 同帧左右边缘差：用全分辨率替换 128 段行宽（2026-12-08）
 
-新增 `_rigcheck/edge_diff.py`：不做 bbox 高度重采样，直接在同分辨率画布上逐行取 `x_left(y)`、`x_right(y)`，
+新增 `_rigcheck/tools/viewer/edge_diff.py`：不做 bbox 高度重采样，直接在同分辨率画布上逐行取 `x_left(y)`、`x_right(y)`，
 比较两条边缘。画布不一致直接拒绝（要求重建基线），连续超差按图像像素行计（`run_min = max(3, H/256)`，
 1024 图 = 4 行），并记录质心平移、收缩/扩张面积。
 
@@ -729,7 +729,7 @@ C2 暂时仍 record-only；下一步把 `edge_diff` 的 `max_edge_dev_px / max_r
 
 姿势不变、只改权重/材质不会伪造环境变化；姿势一变 hash 必变，基线必须重建。
 
-**baseline_edges.json。** 新增 `_rigcheck/baseline_store.py`：
+**baseline_edges.json。** 新增 `_rigcheck/infrastructure/reports/baseline_store.py`：
 
 ```
 assets[asset][view][env_hash] = {
@@ -745,9 +745,9 @@ assets[asset][view][env_hash] = {
 用法：
 
 ```
-python3 baseline_store.py env --width 1024 --height 1024 --seed 1 \
+python3 infrastructure/reports/baseline_store.py env --width 1024 --height 1024 --seed 1 \
     --pose-hash bc2bf44e2dfff55e --blender 5.2.5
-python3 baseline_store.py record --store baseline_edges.json --shots DIR \
+python3 infrastructure/reports/baseline_store.py record --store baseline_edges.json --shots DIR \
     --env-hash ... --pose-hash ... --approved-by user --views front,back,right
 python3 run.py viewselfcheck --shots DIR --baseline-store baseline_edges.json \
     --asset-id pose_std_base --env-hash 2dd8d7f86067ed9b
@@ -1099,7 +1099,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.26 输出层契约收敛：view_contract + contact_sheet 单源（2026-12-08）
 
-- 新增 `_rigcheck/view_contract.py` 作为视图命名唯一真相源：
+- 新增 `_rigcheck/view/view_contract.py` 作为视图命名唯一真相源：
   `CANONICAL=(front,left,right,back,q34)`；别名 `side→right`、`side_left→left`、
   `side_right→right`、`persp/perspective→q34`。`normalize_views()` 撞名直接报错；
   `order()` 统一排序；`require_pair()` 给 C3 这类成对检查显式报缺。
@@ -1147,18 +1147,18 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   缺 manifest 列表、兼容软链数量与坏链、顶层 VRT fixture、基线旧路径与测试旧引用。
   实测 144 目录：`verified 6 / partial 114 / missing 24`；119 个 `visual_proof` 软链
   目标全部有效；顶层 VRT 14 个真实 fixture + 3 个迁移软链；错误 0。
-- `prune_compat_links.py`：默认 dry-run。只有目标存在且在 `reports/shots` 内、且
+- `infrastructure/ci/prune_compat_links.py`：默认 dry-run。只有目标存在且在 `reports/shots` 内、且
   基线 JSON/测试源码无旧路径引用时才删；实测 115 个可清、7 个仍被引用跳过。
 - 这两步把“删软链”从手工操作变成可审计的前置闸：先体检，再 dry-run；有引用就不删。
 - 归档：`<work>/layout_audit_2026-12-08.json`。
 
 ### 13.29 基线路径改写 + 安全软链清理落地（2026-12-08）
 
-- `rewrite_stored_paths.py`：只改 `baseline_edges.json` 的 `shots_dir`，目标必须存在；
+- `rewrite/rewrite_stored_paths.py`：只改 `baseline_edges.json` 的 `shots_dir`，目标必须存在；
   dry-run 18/18，apply 18 条，`visual_proof` → `reports/shots`。不改任何测量字段。
-- `rewrite_manifest_paths.py`：修 `shot_manifest` 内旧 `visual_proof` 路径；
+- `rewrite/rewrite_manifest_paths.py`：修 `shot_manifest` 内旧 `visual_proof` 路径；
   实测 8 份、0 missing，覆盖 `viewcompare_* / manifest_test`。
-- `prune_compat_links.py --apply`：在基线路径改写后执行，删除 120 个无引用兼容软链，
+- `infrastructure/ci/prune_compat_links.py --apply`：在基线路径改写后执行，删除 120 个无引用兼容软链，
   保留 2 个（`pose_std_left1024`、`gray_制服`，测试仍引用）；顶层 VRT 迁移软链全删。
 - 清理后 `audit_shots_layout.py`：144 目录、errors 0；顶层 VRT 14 个 fixture、
   2 个 `visual_proof` 软链、6 个测试源码旧引用（仅测试 fixture，非运行路径）。
@@ -1182,7 +1182,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   vrt_fixture_root` 唯一解析；`compat_visual_proof_root / compat_vrt_root` 只给迁移/体检用。
 - `audit_shots_layout / backfill / migrate / prune / rewrite_* / vrt_report / run.py` 与
   `test_vrt_report / test_baseline_store` 改用解析函数；测试不再直接拼资产根。
-- `check_path_literals.py`：源码出现 `reports/shots`、`reports/visual_proof`、`reports/vrt`
+- `tools/gate/check_path_literals.py`：源码出现 `reports/shots`、`reports/visual_proof`、`reports/vrt`
   即告警（`paths.py` 为唯一白名单）；当前 39 处，主要是迁移脚本、历史 fixture 和文档字符串。
 - `classify_shots.py` dry-run：144 目录 → `asset 8 / fixture 59 / analysis 16 / legacy 61`。
   这个结果说明 `asset` 仍混有 `contact_right / manifest_test` 等测试稿，必须先人工过边界，
@@ -1391,7 +1391,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.45 三视图族表：15 家族一行一变体（2026-08）
 
-- 模块合并：原 `contact_sheet.py` 已并入 `sheet.py --mode index`；族表复用同一个
+- 模块合并：原 `contact_sheet.py` 已并入 `tools/viewer/sheet.py --mode index`；族表复用同一个
   `draw_info()` / `draw_guides()` 与 `diagnostic_order()`，不再新起渲染器。
 - 新增 `vrt_report.make_family_sheet()`：按 15 个测试家族归组，**一行一个变体、三列
   front/right/back**；右栏信息卡在原有 VIEW GEOMETRY / Y-PROFILE / CHECK DIGEST /
@@ -1414,7 +1414,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   单页尺寸上限回到 **1570×2558**，不再出现 4618px 的巨图。
 - 信息卡解耦：族表右栏只保留 VIEW GEOMETRY / Y-PROFILE / CHECK DIGEST / ANCHOR 和
   每格 `variant · view｜verdict`；不再把全量成员表塞进每页信息卡。
-- 独立族索引页：`reports/fixtures/families/family_index.png`，用 `sheet.py --mode panels`
+- 独立族索引页：`reports/fixtures/families/family_index.png`，用 `tools/viewer/sheet.py --mode panels`
   的 text card 生成 15 张家族卡，列全量成员与 verdict；新增 `card_w` / `card_h`
   spec 字段，索引页 2810×2030，4 列×4 行卡片（card_h 420）。
 - 覆盖：15 家族、73 变体、18 页族表；`family.json` 记录每族成员与 pages，
@@ -1509,7 +1509,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 
 ### 13.52 Schema Registry、双写验证与消费者切换清单（2026-08）
 
-- 版本常量集中到 `_rigcheck/schema_constants.py`，各序列化对象独立演进：
+- 版本常量集中到 `_rigcheck/tools/viewer/schema_constants.py`，各序列化对象独立演进：
   `view_evidence/v1`、`shot_manifest/v1`、`contact_index/v1`、`family/v1`、
   `selfcheck=1`、`vrt_index=1`、`render_manifest schema_rev=1`。加法字段不升版；
   只有语义破坏才升，不能因为改版式误 bump 证据信封版本。
@@ -1520,13 +1520,13 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 - 兼容读取：`shot_manifest.evidence_views(doc)` 优先读 `view_evidence`；
   旧 manifest 自动回退到 `views + selfcheck.checks + selfcheck.views`，
   新消费者不必自己写两套解析。
-- 双写并行验证脚本 `_rigcheck/dual_evidence_audit.py`：对 3 个活跃 fixture
+- 双写并行验证脚本 `_rigcheck/tools/gate/dual_evidence_audit.py`：对 3 个活跃 fixture
   （`pose_std_base` / `bound_c4_1024px` / `bound_c5_p1`）同时跑旧读法和新读法，
   比较 view 集合、路径、checks、verdict、view_order、edge_verdict。当前
   `PASS/PASS`、`PASS/PASS`、`FAIL/FAIL`，计数与判词完全一致。
 - 新增 schema 头的下游宽容性：已核 `contact_index` / `family.json` /
-  `vrt_index` 的现有消费者（`sheet.py`、`vrt_report.py`、`audit_shots_layout.py`、
-  `rewrite_manifest_paths.py`）均按具体键读取或 `.get()`，没有严格键集合校验；
+  `vrt_index` 的现有消费者（`tools/viewer/sheet.py`、`tools/viewer/vrt_report.py`、`audit_shots_layout.py`、
+  `rewrite/rewrite_manifest_paths.py`）均按具体键读取或 `.get()`，没有严格键集合校验；
   新增头不会触发硬失败。
 - 消费者切换清单（收割期按此放行）：
   - `shot_manifest.build`：已双写；唯一写入器，无需切换。
@@ -1534,10 +1534,10 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   - `backfill_shot_manifest.py`：已通过同一 builder 获得 `view_evidence`。
   - `audit_shots_layout.py`：当前读 `views/status`；目标读 `evidence_views`，
     切换条件为 3 资产双写验证 + 报告路径检查仍全绿。
-  - `manifest.py`：当前读 `selfcheck`；目标读 `evidence_views` + `check_meta`。
-  - `status_scan.py`：当前读 `shot_manifest.status/generated`；保持旧读，待
+  - `tools/asset/manifest.py`：当前读 `selfcheck`；目标读 `evidence_views` + `check_meta`。
+  - `infrastructure/registry/status_scan.py`：当前读 `shot_manifest.status/generated`；保持旧读，待
     `view_evidence` 稳定后再切。
-  - `dual_evidence_audit.py`：已按新读法；作为 contract 放行依据。
+  - `tools/gate/dual_evidence_audit.py`：已按新读法；作为 contract 放行依据。
 - 纪律：旧 470 份不批量重写；`views` 在 contract 前仍是双写字段。只有所有活跃
   消费者确认迁移、双写验证连续全绿后，才允许把 `view_evidence` 设为唯一入口。
 
@@ -1553,7 +1553,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
   （四视图 `edge_max_px=0`），VRT 生成 4 张 panel + 4 张 zoom + `vrt_index.json`。
   `enrich_shot_manifest.py --apply` 给旧 manifest 加法补了 `view_evidence`（4/4）、
   `check_meta`、`check_verdict`，原 `status/source/views` 保留。
-- 双读回归：`dual_evidence_audit.py congyu_jindoufu_v4 --root reports/shots` 旧/新
+- 双读回归：`tools/gate/dual_evidence_audit.py congyu_jindoufu_v4 --root reports/shots` 旧/新
   两侧均 PASS；再把 12 个真实资产全量跑一遍，12/12 PASS，说明旧读法在四视图上
   不会因多出 left 错位。
 - 真实缺口已缩小到基线覆盖：当时 congyu 已有四视图基线，其余 11 个资产尚未建
@@ -1568,7 +1568,7 @@ manifest 37/37、shot_base 25/25、precommit 通过；manifest 金样 3/3；pref
 和 `VIEW GEOMETRY / ANCHOR` 的数字叠在一起，视觉上“零散、没有整体感”。
 
 **落点**：
-- `sheet.py` 新增 `VISUAL_ORDER=("front","left","back","right")`；
+- `tools/viewer/sheet.py` 新增 `VISUAL_ORDER=("front","left","back","right")`；
   `diagnostic_order()` 对四视图返回该顺序，2×2 行优先即
   `front / left` 上排、`back / right` 下排（方案 A，Z 字阅读）。
 - 证据索引不跟视觉顺序绑定：`vrt_index` 与 `shot_manifest` 仍是 canonical
@@ -1592,13 +1592,13 @@ VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
 
 ### 13.55 12 资产四视图基线闭环与 C2 语义修复（2026-12-08）
 
-**结果**：当前工作树 12 个真实资产全部完成 `baseline_store.py record` 四视图登记，
+**结果**：当前工作树 12 个真实资产全部完成 `infrastructure/reports/baseline_store.py record` 四视图登记，
 并用 `run.py shots --baseline-store` 重跑；12/12 `selfcheck=PASS`、
 `shot_manifest.status=verified`、`C2 edge_views=4`、`edge_max_px=0`、
 `edge_verdict=PASS`。VRT 12 个资产各 4 panel + 4 zoom + 4 `metrics_<view>.json`
 + `vrt_index.json`；contact sheet 12 个全部按 front-first 重生成（1518×1178）。
 
-**C2 语义 bug**：`view_selfcheck.py` 原先在 `add("C2", ...)` 里写死
+**C2 语义 bug**：`view/view_selfcheck.py` 原先在 `add("C2", ...)` 里写死
 `edge_record_only=True`，即使 `baseline_edges` 已命中，JSON 仍显示 record-only。
 修复为 `edge_record_only=not bool(edge_detail)`，并且只在 `worst is None` 时把
 `（record-only）` 拼进消息。重跑 12 个后 `edge_record_only` 全为 false，C2 才真正
@@ -1632,7 +1632,7 @@ VRT 各有 4 panel + 4 zoom + `vrt_index`（详见 13.55）。
 - `--pose-mode rest` 暂只支持 legacy `shot_turnaround`；若资产有 spec 路由，
   `run.py` 显式拒绝，不静默忽略。
 - rest 会改变 `pose_hash` → `env_hash`；旧基线不可复用，必须重新
-  `baseline_store.py record` 并重跑。
+  `infrastructure/reports/baseline_store.py record` 并重跑。
 
 **koharu 探针**：
 `walk_cycle@frame1`：`pose_hash=dce6464916a9bf21`，C3 `0.9948`、C5 `0.4423`

@@ -1,6 +1,6 @@
 # 124 · 生成件命名规范（按生成端 + 版本落目录名）
 
-> 一句话：生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `gen3d_drive.py`
+> 一句话：生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `tools/rig/gen3d_drive.py`
 > 服役：证据
 > 来源：本机实跑（蕾娜/所长混元首版）
 > 状态：11-29
@@ -60,7 +60,7 @@
 **不要自创**一个事后没人能解释的号。
 
 **目录名是活的，别把词表写死进脚本。** 上面这一列已经换过四茬（`obj原始模型` → `obj原始模型（混元3d-3.6）`
-→ `obj智能拓扑模型（tripo3d-p2）` → `glb高精度模型（tripo3d-h3.1）`）。所以 `status_scan.py` / `run.py` 的
+→ `obj智能拓扑模型（tripo3d-p2）` → `glb高精度模型（tripo3d-h3.1）`）。所以 `infrastructure/registry/status_scan.py` / `run.py` 的
 判定改成两条不吃名字的规则：
 
 - **输入侧**判「子目录里有没有 `.obj`」，不判目录叫什么（`_has_mesh_dirs`）
@@ -109,11 +109,11 @@
 
 ```powershell
 $env:WB_TOKEN="<客户端短期密钥>"   # 只走环境变量，不进命令行历史、不进文档
-python _rigcheck\gen3d_drive.py --ref "<单角色单视角图>" `
+python _rigcheck\tools/rig/gen3d_drive.py --ref "<单角色单视角图>" `
     --model 3.0 --face-count 60000 --pbr --out-json "reports/gen/<角色>_v1.json"
 ```
 
-`gen3d_drive.py` 存在的理由：`--image-base64` 走命令行会超长（`004` 实测），
+`tools/rig/gen3d_drive.py` 存在的理由：`--image-base64` 走命令行会超长（`004` 实测），
 官方 CLI 收不下本地图，只能进程内注入 `sys.argv`。它把 `--status <job_id>` 也包了，
 超时后查原任务不需要再拼一遍参数。
 
@@ -154,10 +154,10 @@ python _rigcheck\gen3d_drive.py --ref "<单角色单视角图>" `
 | `generation` | 输入侧：`vendor` / `model` / `topology` / `job` / `ref` / `cost` / `variants[]` |
 | `files` + `checks` | 交付侧：`.blend`/`.glb` 实测、闸门与探针结论 |
 
-用法（`manifest.py` 与 `run.py deliver` 都透传）：
+用法（`tools/asset/manifest.py` 与 `run.py deliver` 都透传）：
 
 ```text
-python _rigcheck\manifest.py --asset ch_leina --kind character --source "混元3d-3.0 单图" ^
+python _rigcheck\tools/asset/manifest.py --asset ch_leina --kind character --source "混元3d-3.0 单图" ^
     --blend ... --glb ... --gate ... --probe ... --bind ok --out 千恋万花-蕾娜\asset.json ^
     --gen vendor=hunyuan --gen model=3.0 --gen topology=triangle --gen job=<job_id> ^
     --gen "ref=千恋万花-蕾娜/和服-三视图/蕾娜-T姿态.png" --gen cost=40 --gen pbr=true ^
@@ -175,11 +175,11 @@ python _rigcheck\manifest.py --asset ch_leina --kind character --source "混元3
 ### 5.1.1 存量 8 件没有 `generation` 节——是决定，不是遗漏（2026-11-29 补记）
 
 截至 2026-11-29，全树 8 件已交付件的 `asset.json` **没有 `generation` 节**，`source` 字段也全是空字符串
-（`manifest.py --source` 当时没传）。来源信息因此**只存在于目录名**（`obj原始模型（混元3d-3.0）` 这类）。
+（`tools/asset/manifest.py --source` 当时没传）。来源信息因此**只存在于目录名**（`obj原始模型（混元3d-3.0）` 这类）。
 
 **这是有意的**（本文上方「存量不追认」），理由有两条，都不是「懒」：
 
-1. **回填会改已交付件的台账**。`manifest.py` 是**整份重写** `asset.json` 的——
+1. **回填会改已交付件的台账**。`tools/asset/manifest.py` 是**整份重写** `asset.json` 的——
    重跑一次不传对的 `--gate`，`geometry`/`rig`/`glb_gate` 三段会**静默消失**（AGENTS 出库路径节的坑）。
    为补一个输入侧字段而冒这个险，收益不抵。
 2. **有些件的来源本来就不确定**。芳乃/小春的底模经过多轮换源（三视图 → 手办图 → Tripo 重做），
@@ -192,7 +192,7 @@ python _rigcheck\manifest.py --asset ch_leina --kind character --source "混元3
 
 **若将来真要回填存量**，正确做法是**原地给 `asset.json` 打一个 `generation` 键**
 （不重跑 manifest、不动 `known_limits`/`refs`/`geometry`），且只写能从磁盘事实确证的部分
-（vendor/model 取自源目录名、topology 取自实测面数形态）。**不许**用 `manifest.py` 重跑来回填。
+（vendor/model 取自源目录名、topology 取自实测面数形态）。**不许**用 `tools/asset/manifest.py` 重跑来回填。
 
 ### 5.2 候选台账不判中间件
 

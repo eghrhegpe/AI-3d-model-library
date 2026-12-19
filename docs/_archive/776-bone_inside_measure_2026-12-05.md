@@ -80,7 +80,7 @@ python3 _rigcheck/tests/test_bone_inside.py
    现在改**两趟渲染再合成**：趟 1 灰模（透明底）、趟 2 骨管（透明底），numpy 里骨管压灰模；
    `--shot-xray` 的含义随之变成「灰模残留不透明度」（默认 0.45，chain/status 0.35，0=只看骨）。
 2. **front 硬编码 +Y**：脸朝 ±X 的件（DeepSeek 实测）拍出来是侧视。改走 `facing.resolve_front`；
-   同时给 `facing.py` 补了 Mixamo 的 `LeftToeBase/LeftFoot` 模式，现在打印 `rig(+X via ...)`。
+   同时给 `tools/geometry/facing.py` 补了 Mixamo 的 `LeftToeBase/LeftFoot` 模式，现在打印 `rig(+X via ...)`。
 3. **单色红**：链、左右、逐骨判词都看不出。新增 `--shot-color red|chain|status`；
    `chain` 按脊柱/左臂/右臂/左腿/右腿着色，`status` 按 `BARE/SKIN/OK` 着色；默认 `red` 不变。
    另加 `--shot-all`（画全部 deform 骨，不只看 `--bones` 链）、`--shot-joints`（关节球）、

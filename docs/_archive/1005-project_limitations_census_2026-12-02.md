@@ -9,7 +9,7 @@
 > **覆盖范围**：12 个资产目录 + 8 份 `asset.json` + 8 个交付 GLB + `docs/` 已有结论（不复述 AGENTS 死路表）。
 > **不碰**：`_rigcheck/` 代码内部设计（R8 已挂 51 条台账）、`reports/` 逐件读数明细。
 > **性质**：交付件与 `asset.json` 全程未动、未跑 `table --write`。§一~§五 只读普查；
-> §七 是普查暴露的信息差，已在 `_rigcheck/status_scan.py` 落机读判据（工具仓单独提交）。
+> §七 是普查暴露的信息差，已在 `_rigcheck/infrastructure/registry/status_scan.py` 落机读判据（工具仓单独提交）。
 > **口径**：本文所有机器数字都能用下面列的命令重算；与 `docs/` 已有结论冲突时以带读数的原文为准。
 
 ## 复现命令（本文数字的来源）
@@ -162,7 +162,7 @@ python _rigcheck\run.py brief . --asset <资产>                   # 单资产�
 PBR 权威源 12-02 已入库、取舍挂在 ADR-002 待拍板。**错不是抄错，是台账读不到**——同一族错误在
 `R7` 台账里已被记过一批（手抄数字漂移、文档说「已修复」而正文挂着未修复）。
 
-**歧义有三层，机读层只暴露第一层**（`status_scan.py` 全文只 `d / "asset.json"`，
+**歧义有三层，机读层只暴露第一层**（`infrastructure/registry/status_scan.py` 全文只 `d / "asset.json"`，
 `grep -rn decisions _rigcheck/*.py` 只命中两处注释）：
 
 | 层 | 事实在哪 | 改前谁能看见 |
@@ -211,9 +211,9 @@ PBR 权威源 12-02 已入库、取舍挂在 ADR-002 待拍板。**错不是抄�
 | `run.py` `STAGE_DOCS` 的 S3/S4/S6 值漏尾逗号 → 值是字符串 | `brief` 打出 `该读: 1 0 2 ( I K _ F K = 1 . 0 …` 逐字符碎片，影响 7/8 已出库资产的进门第一眼 | 补尾逗号 + 取数走 `_stage_reads()`（对退化值兜底成单元素列表）；形状由 `tests/test_brief_reads.py` 钉死，不再靠眼睛 |
 | `brief` 的 `.work` 只扫顶层 | 莲 `.work` 顶层 0 / 递归 46（6 个私有子目录）→ 报「0 个可复用」，新人于是重写脚本（705 冷启动卡点①同族） | `_work_items()` 限深 2 层 + 另列「含脚本的私有子目录」，实测莲现在报 47 件 + 4 子目录 |
 | `_next_step_text` 命中正文任意一句「…下一步入口…」再取下一行 | 莲打印 `> （docs/116-tripo_mesh_redo_line…` 半截引用，被当成当前落点 | 改判据：**只认「下一步」在行首**（标题/粗体段首/列表项），取冒号后或紧随的首个正文行；抓不到返回空——宁缺不假 |
-| 锐评台账 25 条死证据（16 条发现） | 全部指向 `_rigcheck/reports/` 的探针 dump（`defect_*.json` 等），而 `docs/219` 账/料判据规定 dump 不进任何库 → **判据与台账写法互斥**，红灯长挂就把真漂移淹了（`reports/defect/` 实测只剩 4 个资产目录，R14-F18 拿目录当证据必然红） | `critique_log.py` 加 `--prune-evidence/--reason`：只准退役指向 `reports/` 的死路径（指代码/docs 的死链仍算真漂移），退役项进 `evidence_retired[]` 带 path/reason/date 留痕；退役后必须仍留 ≥1 条活证据，否则拒写并要求降档。16 条已处理，`run.py critique .` **25 → 0**；决策记进台账 R32-F1 |
+| 锐评台账 25 条死证据（16 条发现） | 全部指向 `_rigcheck/reports/` 的探针 dump（`defect_*.json` 等），而 `docs/219` 账/料判据规定 dump 不进任何库 → **判据与台账写法互斥**，红灯长挂就把真漂移淹了（`reports/defect/` 实测只剩 4 个资产目录，R14-F18 拿目录当证据必然红） | `infrastructure/reports/critique_log.py` 加 `--prune-evidence/--reason`：只准退役指向 `reports/` 的死路径（指代码/docs 的死链仍算真漂移），退役项进 `evidence_retired[]` 带 path/reason/date 留痕；退役后必须仍留 ≥1 条活证据，否则拒写并要求降档。16 条已处理，`run.py critique .` **25 → 0**；决策记进台账 R32-F1 |
 | `docgen.SOURCES["anim-summary"]` 声明 `*/*/*/asset.json` 为真源 | 全仓 **0 命中**且渲染器根本不读它（走 `status.json` 顶层 `files.glb`）；AGENTS 还写「子目录 `asset.json` 一律删掉」、`1001` 把服装层读数放 `files.outfits` → 声明的源在骗 `block_guard` 的命中数 | 声明改成 `_rigcheck/reports/status.json` + `*/asset.json`（与实现对齐）；`table --write` 已把 `docs/003` 块尾 `<!-- src: … -->` 刷成 `_rigcheck/reports/status.json=1 */asset.json=8` |
-| `docs/README.md` 的 172 索引行写「与 002 冲突，口径待拍板」 | `172` §七 明记 2026-11-30 用户拍板 A（改判据不改件）、`002` 第 23 行已划掉旧 +Z、`facing.py` `canonical_facing` 认 `+Y` | 索引行改为**已定稿 −Z** 并点名三处落点；状态列改「11-30 定稿」 |
+| `docs/README.md` 的 172 索引行写「与 002 冲突，口径待拍板」 | `172` §七 明记 2026-11-30 用户拍板 A（改判据不改件）、`002` 第 23 行已划掉旧 +Z、`tools/geometry/facing.py` `canonical_facing` 认 `+Y` | 索引行改为**已定稿 −Z** 并点名三处落点；状态列改「11-30 定稿」 |
 | 生成块手抄数 | `tool-count` 写 144、实际 146；`critique-rounds` 34 → 35 行（R32 入库） | `run.py table --write` 回填 5 份文档，复检 **0 个过期块** |
 
 ### 七之三 · 两条口径当场拍板并落地（同日第三批）
@@ -221,7 +221,7 @@ PBR 权威源 12-02 已入库、取舍挂在 ADR-002 待拍板。**错不是抄�
 普查暴露的两处「不是 bug、是口径冲突」，用户选定：**服装层台账沿用 `1001` 的 `files.outfits`**、
 **阶段指针降到服装层**。落地内容：
 
-- `manifest.py` 新增 `--stage S4 [--outfit 服装]`（metadata-only，与 `--primary-outfit` 同纪律：
+- `tools/asset/manifest.py` 新增 `--stage S4 [--outfit 服装]`（metadata-only，与 `--primary-outfit` 同纪律：
   带交付参数拒、块不存在拒）；写 `files.stage` / `files.outfits.<服装>.stage`。
   `_file_block` 的保全键集加 `stage` → **重跑 deliver 不再洗掉阶段**（与 `gen_*`、冻结指纹同律）。
 - `status_scan` 新增 `stage_ledger` / `outfit_stages` 两个读数与两个黄码：

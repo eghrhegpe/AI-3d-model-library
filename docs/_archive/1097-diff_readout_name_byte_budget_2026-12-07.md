@@ -34,7 +34,7 @@ _rigcheck/reports/part/千恋万花-鞍马小春/_diff_<…>__<…>.json
 | 超预算 | 每条 stem 截成 `头24B~尾40B~sha1(全串)[:8]`，两侧都截，保证：前缀相同的两条不撞名、a/b 方向不丢、同一输入幂等 |
 | 作用范围 | 只在**拼对之后**；`variant_readout_stem` 本身不动 |
 
-实现：`rigcheck_util.pair_readout_name(sa, sb, budget=200)`；`variant_scan.py` 落盘点改调它。
+实现：`rigcheck_util.pair_readout_name(sa, sb, budget=200)`；`variant/variant_scan.py` 落盘点改调它。
 `_cut_bytes` 按 UTF-8 字节切、不切坏多字节字符（文件名预算按字节，不按字数）。
 
 ## 三、读数

@@ -1306,7 +1306,7 @@ skin 1.00× 是「整件跟躯干走」量出来的安静，不是扛得住动�
 1. `--color auto`：按**顶点数降序**排件，色相用 **van der Corput 序列**（0, 1/2, 1/4, 3/4…）
    铺开，饱和/明度交替。为什么不是均分：均分时最大的两件（头发、躯干）色相只差 1/50，
    视觉上仍是同色系；VDC 前几项就把最大的几件撒到红/青/黄绿/蓝紫。
-   纯算术落在新件 `palette_util.py`（无 bpy），`tests/test_palette_util.py` 12 项钉住：
+   纯算术落在新件 `tools/part/palette_util.py`（无 bpy），`tests/test_palette_util.py` 12 项钉住：
    50 件 8bit 互异、色相无撞、最大两件色相差 >0.30、重算稳定、图例网格。
 2. 图例改 `legend_render.py`（PIL + Noto CJK）：色块 + 件名 + 顶点数。**（2026-12-08 已退役：零调用方，见收敛方案 §12）**
    bpy 文字版（`_render_legend`）受 Workbench 工作室光影响，白字打灰底几乎看不见，
@@ -1455,7 +1455,7 @@ pose_render / mesh_render / hilite_render / crop_turnaround…）是专用镜头
 拆件 FAIL 直接打印 codes 并 `return 1`，**拒绝出库**——这条是关键：
 此前同一步只是「顺手跑一下」，FAIL 也能走到 `asset.json`，等于判词没接线。
 
-**③（`checks.split` 无生产者）**：`manifest.py` 加 `--split` + `split_block()`，
+**③（`checks.split` 无生产者）**：`tools/asset/manifest.py` 加 `--split` + `split_block()`，
 只保留非 PASS 的 codes（避免把 20 条 PASS 抄进 manifest）、记 `tool_rev` 与只留 basename，
 并把 `--split` 加进 `_REQUIRED` 护栏（漏传就报错，而不是静默丢块）。
 
@@ -1546,7 +1546,7 @@ python _rigcheck\part/part_peek.py x.obj --json out.json        # 逐件读数�
 python _rigcheck\run.py rigfit x.obj                      # 进门八项预检（含朝向与关节带）
 python _rigcheck\run.py objface x.obj --render <dir>      # 朝向符号待定件看双候选
 blender -b --factory-startup -P _rigcheck\part/part_color.py -- --in x.obj --outdir <绝对路径> --tag vN
-python _rigcheck\obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
+python _rigcheck\tools/geometry/obj_diff.py a.obj b.obj                 # 变体间件清单 Δ（缺件检测出口）
 blender -b x.blend -P _rigcheck\head/head_follow.py -- --set 1.0 --out fixed.blend   # 头跟不跟颈
 blender -b x.blend -P _rigcheck\weight/weight_rebind.py -- --reheat --out x.reheat.blend
 blender -b x.blend -P _rigcheck\bone/bone_inside.py -- --bones DEF-shoulder.R,DEF-forearm.R --shot <dir>/armfit.png --views front,side   # 骨架合身度（rc=3=OUTSIDE）  # 位移热力 占位

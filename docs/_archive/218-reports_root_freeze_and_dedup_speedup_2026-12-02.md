@@ -33,13 +33,13 @@ cProfile 全量剖析 `file_dedup.scan`：200.7s 里 **198.6s 是 `collect_refs`
 ## 二、reports 根级冻结（规则 14）
 
 先纠一条上一轮的错判：`reports/<资产>_parts/` **不是布局违规**，是 S1 分色渲染的既定约定——
-[viewer/viewer_serve.py:1208] 写、[status_scan.py:289-306] 严格按 `<adir>_parts/` 读并登记封面；
+[viewer/viewer_serve.py:1208] 写、[infrastructure/registry/status_scan.py:289-306] 严格按 `<adir>_parts/` 读并登记封面；
 `part/` 与 `defect/` 也都已按资产分目录。真正的欠账只有一个：**根级平铺散件 328 个**
 （11-27~12-01 各轮一次性 survey/trial/调试件，autorig_*、_vN_deform.json、零散 PNG…），
 `214`/`216` 两轮清的是体积，没堵「继续新增」的口子——AGENTS 旧规只覆盖了 defect/animdefect。
 
 落地（工具仓）：
-- `reports_root_baseline.py`：328 个根级文件名的冻结名单（本轮生成）；
+- `infrastructure/ci/reports_root_baseline.py`：328 个根级文件名的冻结名单（本轮生成）；
 - `toollint` 规则 14：根级出现名单外文件 → **硬红**；名单缺项（散件归档了）→ 提示随行，基线随删随更；
 - AGENTS「目录约定」加一条：新读数只进 `defect/<资产>/ · part/<资产>/ · <资产>_parts/`，
   跨资产一次性件进 `legacy/`，**根级只减不增**。

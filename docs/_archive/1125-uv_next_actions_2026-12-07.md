@@ -137,7 +137,7 @@
 
 结论：B1 的 14 壳底料可用，但**必须换掉 518 岛那版**；30 岛/48.6% 才是可投影的图集。
 
-**已补到 1024² 验收（2026-12-07 22:25）**：12 个语义件的 source 框已标（`b1_parts12.json`），剔除胸针/碎片后 460 面；`piece_texture.py bake` 出 `b1_atlas.png` + `b1_features.obj`（12 cell / 31.7% 占用），`render` 出 `b1_on_skin_1024.png`。读数：
+**已补到 1024² 验收（2026-12-07 22:25）**：12 个语义件的 source 框已标（`b1_parts12.json`），剔除胸针/碎片后 460 面；`tools/part/piece_texture.py bake` 出 `b1_atlas.png` + `b1_features.obj`（12 cell / 31.7% 占用），`render` 出 `b1_on_skin_1024.png`。读数：
 - 眼**纯 iris** 宽 **32 px**（图像左）/ **39 px**（图像右）；61/66 那版是蓝发条带污染，已作废；壳中心高差 **0.1 px**（虹膜纹理质心差 2.6 px）；眼部梯度均值 **8.65 / 7.37**。**注：后来发现这组 L/R 源框互换，见下方 v3 修正；此段仅留 v1 历史。**
 - 眉/嘴/眼睑/睫毛的 12 壳全部落位；**鼻没有独立壳**（鼻梁在脸皮上，只能走脸皮底色/B2）；`3:55` 是领口胸针、`13:1` 是碎片，已从 B1 排除；
 - 嘴可见但极细——参考图本身只有约 2 px 线，不能按“清晰”扣分。
@@ -223,7 +223,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 
 **107 的分母与落点**：107 个 zero_uv 三角对应 **102 个源面**（5 个同面扇三角）。按三角算 **0.196%**（107/54,465），按源面算 **0.342%**（102/29,807），两者都远低于 5%；以后引用必须写清是三角还是源面。按 3D 连通壳分组，107 落在 62 个壳：最大单壳 12（头/发壳 1,292 面）、五官小壳 **12**（右上睑 2、嘴角/小件 8、feature 8 小件 2）、其余 83 在躯干/腿/脚/鞋。**不能假设全在隐藏身体**；但 zero 是 xatlas 参数化前的 ignore 属性，局部关 axis 不会把这 12 个从 zero 变成非 zero，只会改可见 chart 的方向。局部关 axis 的理由是方向语义，不是救 zero。
 
-**工具封装**：`_rigcheck/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`tests/test_xatlas_pack.py` 5/5。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
+**工具封装**：`_rigcheck/tools/uv/xatlas_pack.py` 的 `atlas_generate()` 显式构造 `PackOptions`；`bruteForce` 默认在 ≤80k 三角时开、超过回退，`rotate_charts_to_axis` / `rotate_charts` 显式传入，未知字段直接报错。`tests/test_xatlas_pack.py` 5/5。以后需要 packing 参数的对照不再用 `xatlas.parametrize`。
 
 **5 个 overlap 的壳归属**：default 4 个 = 3 个在 body/merged 壳（19,705 面）+ 1 个在嘴壳（272 面，bbox 与 feature 0 嘴一致）；brute 5 个 = 同样 3 body + 1 嘴 + **新增 1 个在 skirt 壳（1,856 面，bbox 与 skirt 组一致）**。新增的第 5 个不在眼/嘴，brute 的 cover 收益不是用新五官接缝换的。
 
@@ -290,7 +290,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 ## 七、工程债与收编期限
 
 - `part/part_gap.py`、`shell/shell_method_assign.py` 已在 `docs/016` 有索引（第 553、610 行）；`toollint/scripts-increment` 现为「新增未收编 0 / 名单缺项 0」，这两件不再是红点。
-- `piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
+- `tools/part/piece_texture.py:167` 的两处空值兜底已改成 `(d.get(k) or {}).get(x)` / `(d.get(k) or {}).get(x) or {}`，22:12 `toollint --no-cache` 曾回到 **OK**。
 - 但 22:25 并行会话又新增 `_rigcheck/hair/hair_attr.py`（根级未收编）与 `bind/bind_flow.py:61/71`（两处静默吞异常），toollint 再次 **FAIL**。这两个不是本轮工具，文件仍在写，不抢改；SLO 分别保留 **2026-12-08 18:00**。
 - `hair/hair_attr.py`：22:25 并行会话新增的根级脚本；owner 需在 **2026-12-08 18:00** 前给出书面结论——要么登记 `docs/016`，要么标“临时文件/不入增量基线”，不能留“下次再看”。
 - `bind/bind_flow.py:61/71`：两处 `except Exception` 后仅 pass/continue，属静默吞未知异常；owner 同期限 **2026-12-08 18:00** 修掉或登记基线。
@@ -320,7 +320,7 @@ B1 执行完成度按 **100%**（12 框 + 1024 图 + 读数齐）；但**质量�
 - W2 overlap 壳归属：`_rigcheck/.work/trials/t3_quad_hardweld/overlap_shell_groups.json`（读数已转述；`.work` 是临时区，按 docs/219 料不进库）
 - W2 嘴壳调参：`_rigcheck/.work/trials/t3_quad_hardweld/xatlas_chart_sweep.json` （临时材料，料不进库。公开检出中无法直接复核原件。）
 - W0 贴错壳检查：`_rigcheck/shell/shell_bbox_match.py`、`_rigcheck/tests/test_shell_bbox_match.py`（1/1）
-- W2 工具封装：`_rigcheck/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
+- W2 工具封装：`_rigcheck/tools/uv/xatlas_pack.py`、`_rigcheck/tests/test_xatlas_pack.py`（4/4）
 - 对照实验包：`<work>/T3_UV_compare/`（README 协议 + `scores.csv` 双路 + `scores_3way.csv` 三路；`blind/` 图像槽等 Tripo 2K 出图）
 
 ## 九、v3-tex-1.6x：UV 重排与纹理闭环（2026-12-08）

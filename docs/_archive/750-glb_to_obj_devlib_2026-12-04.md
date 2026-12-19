@@ -13,9 +13,9 @@
 |---|---|
 | 库无消费者 | 全仓搜 `objlib` 只命中本文旧稿，没有任何代码读它 |
 | 转换成本可忽略 | 单件 31,920 顶点，Blender 冷启动 + 导入 + 导出共 2 秒 |
-| 库会与权威源分叉 | `genintake.py:275` 早有「避免权威 FBX + 手改 OBJ 两套事实」；GLB 更新后库里的 OBJ 不会自动跟上 |
+| 库会与权威源分叉 | `tools/asset/genintake.py:275` 早有「避免权威 FBX + 手改 OBJ 两套事实」；GLB 更新后库里的 OBJ 不会自动跟上 |
 
-`_rigcheck/glb/glb_to_obj.py` 与 `fbx_to_obj.py` 同级，是**按需转档工具**，不是建库脚本。
+`_rigcheck/glb/glb_to_obj.py` 与 `tools/part/fbx_to_obj.py` 同级，是**按需转档工具**，不是建库脚本。
 `genintake` 对 GLB 有意不转（GLB 属交付腿，`analyze_one` 走 gate / `glb_uv_peek`），本轮不改入库链。
 
 # 用法
@@ -29,7 +29,7 @@ blender -b --factory-startup -P _rigcheck\glb/glb_to_obj.py -- <in.glb> [out.obj
   （`viewer/viewer_serve.py` 的 `obj_three` 按 mtime 缓存，避免误触发重生成）；内容不同则原子替换。
 - 失败不留半个 OBJ。
 
-轴口径 `forward_axis=NEGATIVE_Z` / `up_axis=Y`，与 `fbx_to_obj.py` 一致、与 Tripo 原始 OBJ 同系；
+轴口径 `forward_axis=NEGATIVE_Z` / `up_axis=Y`，与 `tools/part/fbx_to_obj.py` 一致、与 Tripo 原始 OBJ 同系；
 导出保留 UV + 法线、不写 mtl，`apply_modifiers=True` 把骨架静态姿势烘进几何。
 OBJ 不存骨架 / 动画 / 内嵌贴图——动作与贴图仍以原 GLB 为准，不拿 OBJ 冒充交付件。
 
@@ -43,7 +43,7 @@ OBJ 不存骨架 / 动画 / 内嵌贴图——动作与贴图仍以原 GLB 为�
 | koharu_sym_animated | 179,874 | 43,137 | 59,968 | 179,874 / 59,968 | OK |
 | luhua_sym_animated | 35,114 | 35,062 | 52,158 | 35,114 / 52,158 | OK |
 
-- `obj_peek` 逐件可读，`obj_three.py` 逐件产出 `uvs` 与 `uv_density` 逐顶点数组（长度 = v），
+- `obj_peek` 逐件可读，`tools/part/obj_three.py` 逐件产出 `uvs` 与 `uv_density` 逐顶点数组（长度 = v），
   schema 与 defect 读数一致、前端零改动。
 - 这 5 件来自 35 条三问读数里「有同源 GLB 缺 OBJ」的 6 条（5 唯一 GLB，matsuri 占两条读数）；
   另有 6 条已有同 stem OBJ，23 条是历史输入名（盘上无源，得回生成端或 `.blend` 重导）。

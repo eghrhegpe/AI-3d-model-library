@@ -21,7 +21,7 @@
 
 `AGENTS.md` 路由表写「绑骨、形变、绑定侧闸门 → `rig-binding/SKILL.md` + `references/gates.md`」，而 `rig-binding/references/` 下 8 份文件里没有 `gates.md`。闸门其实在 `SKILL.md` 的「八条硬闸」节。
 
-为什么一直没被拦住：`entry_check.py` 的 E3 只遍历 `SKILL.md` 里的链接，**AGENTS 自己不在检查范围**——每轮都读的那份文件，反而是唯一没人查指针的。
+为什么一直没被拦住：`infrastructure/docs/entry_check.py` 的 E3 只遍历 `SKILL.md` 里的链接，**AGENTS 自己不在检查范围**——每轮都读的那份文件，反而是唯一没人查指针的。
 
 修法：E3 扩到 AGENTS 的 ``` `.../....md` ``` 指针（跳过 http 与含 `*` 的族指针）；路由改成指向真实节名。
 
@@ -47,7 +47,7 @@
 
 同一句口语症状挂两张卡 = 路由二义（问「走路像僵尸」该进哪张？）。E9 取两卡 description 里 `「…」` 的短语做交集，非空即红。
 
-`python _rigcheck/entry_check.py --selftest` 已覆盖：合规描述零红、堆词描述 E5–E8 齐红、同一句口语挂两卡 E9 单独红。
+`python _rigcheck/infrastructure/docs/entry_check.py --selftest` 已覆盖：合规描述零红、堆词描述 E5–E8 齐红、同一句口语挂两卡 E9 单独红。
 
 改后：`entrycheck` 13/13 绿（rev 3）。
 

@@ -95,7 +95,7 @@
 ```powershell
 # 1) 原始/焊后基础读数（纯 Python）
 python _rigcheck\uv/uv_peek.py x.obj --json x_uv.json
-python _rigcheck\obj_peek.py x.obj --json x_obj.json
+python _rigcheck\diagnostics/probes/obj_peek.py x.obj --json x_obj.json
 
 # 2) 逐壳 unwrap（Blender 5.2，输入建议是焊后 OBJ）
 blender -b --python _rigcheck\uv/uv_conncomp_probe.py -- `

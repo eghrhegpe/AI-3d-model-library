@@ -14,7 +14,7 @@
 |---|---|---|
 | 删 `reports/_graft_lian.blend1` | 162 MB | Blender 崩溃自动备份，全仓 grep 零引用；`.gitignore` 早有 `*.blend1` |
 | 删 `reports/anim_video/`（已出库，按 docs/219 料不进库） 5 组帧序列 | 200.8 MB | 逐组校验**同名 `.gif` 与 `.mp4` 都在盘**才删；247 MB → 54 MB |
-| 迁 4 个 ARP/graft 大件 → `legacy/lian_graft/` | 417 MB 移出 reports | 有工具链依赖（`graft_summary.py` 的 `glb_skin()` 真读 GLB 容器），不能删只能迁 |
+| 迁 4 个 ARP/graft 大件 → `legacy/lian_graft/` | 417 MB 移出 reports | 有工具链依赖（`workflows/binding/graft_summary.py` 的 `glb_skin()` 真读 GLB 容器），不能删只能迁 |
 
 **为什么是 5 组而不是 14 组**：见 §三。留下的 11 组（`fangnai_legs_walk_frames` 41png、
 `*_v2/v3/v4_frames`、`koharu_sym_*`）**没有合成件**，帧序列是唯一视觉证据，一律不动。
@@ -24,10 +24,10 @@
 `legacy/` 是本仓既有归档惯例（`legacy/congyu` 里就是旧脚本 + 旧 glb，整目录不进库），
 所以落点不新造。改到的引用：
 
-- **活读取方**：`graft_summary.py` 的 `CASES` 原按 `REP / glb` 解析，两个条目改成带 base 的
+- **活读取方**：`workflows/binding/graft_summary.py` 的 `CASES` 原按 `REP / glb` 解析，两个条目改成带 base 的
   `GRAFT / "_arp_lian.glb"`，`glb_skin()` 调用相应改直传 Path。重跑验证
   `arp=339 joint / graft=24 joint` 与迁移前一致——**这才算迁移成功**，不是文件到位就算。
-- **用法示例**：`arp_graft.py` / `arp_trial.py` 顶部 docstring 的命令行。
+- **用法示例**：`arp_graft.py` / `workflows/binding/arp_trial.py` 顶部 docstring 的命令行。
 - **文档指针**：`docs/001` §P1 产物位置、`docs/132` 大二进制表、`docs/100` 两段「复现」命令块。
   `docs/100` 是当轮实录，只在命令块前补一行迁移说明，**不改写历史命令本身**。
 
@@ -42,14 +42,14 @@
 | 「`layout_final.json` 与 `layout_now.json` md5 相同」 | **两文件已不存在**，盘上只剩 `layout_20261128.json` | 该项作废；并行会话在这一小时内自己动过 |
 | 「`_graft_lian.blend1` 162 MB 零引用」 | 属实（169,428,810 B，grep 零命中） | 已删 |
 
-另有一条来自文档层分片，同样证伪：「`docgen.py:503` 注释写 9 份资产 `说明.md` ≠ 现 12 份」——
+另有一条来自文档层分片，同样证伪：「`infrastructure/docs/docgen.py:503` 注释写 9 份资产 `说明.md` ≠ 现 12 份」——
 那行是 2026-11-29 那次 **CRLF 实测的历史快照**（"实测 21 个含生成块的文档里 13 个是 CRLF，
 含 9 份资产说明.md"），不是对现况的断言。**把历史证据读成过期镜像**是审查类子代理的常见误判，
 下结论前得先看那句话的时态和上下文。
 
 ## 四、顺带查出的证据链断裂（已修，见 §六）
 
-重跑 `graft_summary.py` 时发现 `own24` 行 `joints` 由 24 变 `null`：
+重跑 `workflows/binding/graft_summary.py` 时发现 `own24` 行 `joints` 由 24 变 `null`：
 `CASES` 里 `../../永不枯萎的世界与终焉之花-莲/生成基础建模/莲-50k-最终绑定.glb` **整个目录已不在盘** <!--dangling-ok-->
 （该资产现有 `常服/`、`生成源（tripo3d-p2）/`、`绑定成品/`，无 `生成基础建模/`）。
 即 HEAD 版本早就是死路径，只是 `reports/autorig_graft_summary.json`（该机读读数已按 219 清理、不再在库）冻结着迁移前的读数没暴露。
@@ -67,7 +67,7 @@
 2. **`joints` 本就不必依赖那个二进制**：探针报告自己记了 `bones_deform`
    （own24=24 / rigify=31 / arp=339 / graft=24），旧实现却去 419MB 的 GLB 现读 skin——基件一丢整列变 null。
 
-落地（`graft_summary.py`）：
+落地（`workflows/binding/graft_summary.py`）：
 
 - `joints` ← 报告的 `bones_deform`，GLB 在盘时只作交叉核对（不等则打印告警）；JSON 另存 `joints_glb`。
   **四行历史数逐列不变**（92.70/1,674/479 等全部复核一致），Rigify 行由 `—` 补成 **31**。

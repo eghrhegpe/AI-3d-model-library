@@ -20,7 +20,7 @@
 | 单次成本 | **40 信用点**（`FaceCount` 10 + `GenerateType-Normal` 20 + `Pbr` 10） |
 | 单次耗时 | 2m17s / 2m59s / 3m22s / 2m51s（均值 ≈2m52s） |
 | 输入 | 单张正视图 1024×1536 / 1024×1536 / 1536×1536 / 772×1112 |
-| 驱动 | `_rigcheck/gen3d_drive.py`（进程内注入 base64）+ `gen3d_fetch.py`（落件规范化） |
+| 驱动 | `_rigcheck/tools/rig/gen3d_drive.py`（进程内注入 base64）+ `tools/rig/gen3d_fetch.py`（落件规范化） |
 
 ## 结果对照
 

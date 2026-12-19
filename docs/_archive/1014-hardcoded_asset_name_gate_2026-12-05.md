@@ -20,8 +20,8 @@ toollint/hardcoded-asset-name：新增 0 / 存量 77
 | `batch_shots_backfill.py` | 16 | 一串「朝武芳乃-居家服-v4_4K」这类历史产物名 |
 | `tripo/tripo_anim_apply.py` | 11 | 配置表：每件资产的源 blend 名 / `prefix` / `relink` |
 | `tripo/tripo_move_to_sym.py` | 6 | 同上，每件的旧件落点与 `rig_match` |
-| `joints_symcheck.py` | 5 | 写死的 `.work/tripo_redo/joints.json` 路径 |
-| `vtabs_config_check.py` | 5 | 断言里点名具体资产 |
+| `joints/joints_symcheck.py` | 5 | 写死的 `.work/tripo_redo/joints.json` 路径 |
+| `tools/gate/vtabs_config_check.py` | 5 | 断言里点名具体资产 |
 
 全部 77 处里，**没有一处是「随手写个名字」**。它们几乎都是「某件资产的例外」：源文件叫 `matsuri_tripo_afraid.blend`、Rig 前缀是 `Matsuri`、旧件落在 `绑定成品/` 而不是 `.work/`。也就是说，这 77 处其实是**一张还没搬家的资产例外表**——`docs/773` 想说的正是它。
 
@@ -33,7 +33,7 @@ toollint/hardcoded-asset-name：新增 0 / 存量 77
 ## 二、规则本身：三条边界，缺一条就变成噪音源
 
 - **不算**：文档字符串、`help=` / `description=` / `epilog=` / `metavar=` / `usage=` / `title=` / `caption=`。`--asset` 的帮助里举「如 千恋万花-丛雨」是给人看的例子；判它只会逼人把说明改成空洞的话。
-- **豁免文件**：`test_*.py`（夹具就得写真名，否则测试测不到真形状）、`readout_fp_baseline.py` 与 `reports_root_baseline.py`（冻结基线——它们的存在意义就是「某时刻的名字快照」）。
+- **豁免文件**：`test_*.py`（夹具就得写真名，否则测试测不到真形状）、`readout/readout_fp_baseline.py` 与 `infrastructure/ci/reports_root_baseline.py`（冻结基线——它们的存在意义就是「某时刻的名字快照」）。
 - **豁免行**：行尾 `# name-ok: 理由`。留给「这个字面量就是冻结的旧件路径，且没有别的表达方式」的个别情况；有理由才允许，扫一遍 `name-ok` 就知道借口的全貌。
 
 ## 三、只罚增量：按文件计数冻结
@@ -44,7 +44,7 @@ toollint/hardcoded-asset-name：新增 0 / 存量 77
 
 ```
 × 脚本代码字面量里写死资产名/服装名（该从 status 派生，改名会静默失效；docs/773 轴 2）：新增 1 处（存量 77 处已冻结）：
-   - obj_facing.py:672  千恋万花-丛雨
+   - tools/geometry/obj_facing.py:672  千恋万花-丛雨
 （toollint rc=1 → 撤回 → rc=0）
 ```
 

@@ -85,9 +85,9 @@ python _rigcheck\run.py budget .          # --tier quest / vrchat-pc / mobile / 
 # 开 GUI + 载入资产；插件自启后 9876 开始监听（blender -b 下插件拒绝启动 server）
 Start-Process "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -ArgumentList "资产.blend"
 
-python _rigcheck\bl_bridge.py info                                    # 读场景
-python _rigcheck\bl_bridge.py exec --code "print(len(bpy.data.objects))"
-python _rigcheck\bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视口（offscreen，不要求窗口在前台）
+python _rigcheck\tools/rig/bl_bridge.py info                                    # 读场景
+python _rigcheck\tools/rig/bl_bridge.py exec --code "print(len(bpy.data.objects))"
+python _rigcheck\tools/rig/bl_bridge.py shot --out _rigcheck\reports\view.png   # 抓视口（offscreen，不要求窗口在前台）
 ```
 
 这层就是 MCP 底下那层 socket（`{"type":...,"params":{...}}` 裸 JSON，一请求一响应），
@@ -243,31 +243,31 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 | `probe_deform.py` | Blender | 每根骨单轴转动时，哪些边被拉爆、多少毫米（`--bones` 可锁语义关节） | 715k 顶点 37 s |
 | `glb/glb_probe.py` | Blender（先导入 GLB） | 量**交付物**：GLB 导回来用纯 FK 重跑 `probe_deform` | 150k 顶点 8 s |
 | `anim/anim_probe.py` | Blender | 文件自带动作逐帧，边被拉爆多少毫米 | 715k 顶点 44 帧 35 s |
-| `manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导；`--check` 只读审计字段契约（12-05） | <1 s |
+| `tools/asset/manifest.py` | 裸 Python | 结果固化成 `asset.json`，status 由事实推导；`--check` 只读审计字段契约（12-05） | <1 s |
 | `weight/weight_audit.py` | Blender | 硬分段还是平滑：影响骨数直方图、单骨 100% 占比、包围盒/单位 | 5 s |
 | `misbind_audit.py` | Blender | 顶点离其主导骨线段多远（>tol 记为可疑） | 5 s |
 | `worst_edges.py` | Blender | 指定骨/轴/角度下最坏的 N 条边、两端各绑什么骨 | 40 s |
 | `frame_worst.py` | Blender | 指定动作帧最坏的边 + 该帧哪些骨有非单位变换 | 10 s |
 | `pose/pose_check.py` | Blender | 指定帧各骨的世界位置（判断姿态是否离谱） | 8 s |
-| `action_probe.py` | Blender | 每个动作的 slot 名、曲线数、改了哪些骨 | 3 s |
+| `diagnostics/probes/action_probe.py` | Blender | 每个动作的 slot 名、曲线数、改了哪些骨 | 3 s |
 | `glb/glb_anim_peek.py` | 裸 Python | 不开 Blender 直接读 GLB 动画通道（确认导出没丢动作） | <1 s |
-| `bl_bridge.py` | 裸 Python | 直连 GUI 里插件的 9876：`ping/info/exec/shot`，不依赖 MCP | <1 s |
+| `tools/rig/bl_bridge.py` | 裸 Python | 直连 GUI 里插件的 9876：`ping/info/exec/shot`，不依赖 MCP | <1 s |
 | `bone/bone_extent.py` | Blender | 每根骨实际占了哪块空间（顶点数 / 离骨轴距离 / 包围盒） | 8 s |
 | `binding_sanity.py` | Blender | 现有权重是不是「就近分骨」：主导骨 vs 空间最近骨 | 9 s |
-| `component_audit.py` | Blender | 连通块拆分：错绑的点是成片的还是散点 | 12 s |
-| `paint_by_bone.py` | Blender | 按主导骨上色，正交渲染四视图（看领地要看图） | 6 s |
+| `tools/part/component_audit.py` | Blender | 连通块拆分：错绑的点是成片的还是散点 | 12 s |
+| `tools/rig/paint_by_bone.py` | Blender | 按主导骨上色，正交渲染四视图（看领地要看图） | 6 s |
 | `geodesic_bind.py` | Blender | 测地线分骨 + 几何壳（旧称孤岛）归属 + 装配接缝平滑，改权重（试验中） | 全景 40 s |
 | `pmx/pmx_peek.py` | 裸 Python | 不开 Blender 读 PMX（MMD）：面/骨/表情/物理/权重类型分布 | 197 个 14 s，184 个读通 |
 | `pmx/pmx_roundtrip.py` | Blender + mmd_tools | PMX 导入 → GLB 导出，量往返丢了什么 | 26k 面 10 s，303k 面 2 min |
-| `arp_trial.py` | Blender + Auto-Rig Pro | 把 ARP 整套人形骨架套到已交付网格上：摆参考骨 → `match_to_rig` → `bind_to_rig` → GLB | 75k 顶点 21 s |
+| `workflows/binding/arp_trial.py` | Blender + Auto-Rig Pro | 把 ARP 整套人形骨架套到已交付网格上：摆参考骨 → `match_to_rig` → `bind_to_rig` → GLB | 75k 顶点 21 s |
 | `arp_graft.py` | Blender + Auto-Rig Pro | 把 ARP 算好的权重**接回自建 24 骨**（骨段采样投票映射，不换骨架），导出 24 joint 的 GLB | 75k 顶点 5 s |
-| `graft_summary.py` | 裸 Python | 把自建 / Rigify / ARP / graft 四个版本按同一口径并成一张表 | <1 s |
-| `arp_headless_patch.py` | 裸 Python | 给 ARP 打两处只影响 `-b` 的补丁（import 期 RestrictedContext、append 期没有 space_data） | <1 s |
+| `workflows/binding/graft_summary.py` | 裸 Python | 把自建 / Rigify / ARP / graft 四个版本按同一口径并成一张表 | <1 s |
+| `workflows/binding/arp_headless_patch.py` | 裸 Python | 给 ARP 打两处只影响 `-b` 的补丁（import 期 RestrictedContext、append 期没有 space_data） | <1 s |
 | `seam/seam_slip.py` | Blender | **第五条**：摆骨后装配接缝两侧的位移差（边长增量测不到的硬分段滑移） | 100k 顶点 12 姿态 40 s |
 | `pose/pose_edge_by_obj.py` | Blender | 摆一根骨，按物体拆最坏边长增量 + 装配接缝错位，定位到具体网格 | 40 网格 15 s |
 | `pose/pose_render.py` | Blender | 按动作帧正交渲前/后/右三视图（形变前后对比用） | 2 s/张 |
 | `legacy/expr_render.py` | Blender | 拨资产自带的控制器属性渲图，`--face` 出头部特写 | 5 s/张 |
-| `obj_peek.py` | 裸 Python | 不开 Blender 读 OBJ：四边面占比/连通块/边界边/非流形/UV/重合顶点，并模拟焊 0.1 mm 后的结果 | 35k 顶点 3 s |
+| `diagnostics/probes/obj_peek.py` | 裸 Python | 不开 Blender 读 OBJ：四边面占比/连通块/边界边/非流形/UV/重合顶点，并模拟焊 0.1 mm 后的结果 | 35k 顶点 3 s |
 | `mesh/mesh_render.py` | Blender | 导入 OBJ/GLB 正交渲多视角（workbench + cavity），`--weld` 焊前焊后对比、`--box` 局部取景 | 4 views 8 s |
 
 ## 智能网格 OBJ 体检（2026-11-28）
@@ -275,7 +275,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
 智能网格（quad remesh）输出进来时先跑这两个，不要直接开 Blender 手动看：
 
 ```powershell
-python _rigcheck\obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v1.obj --json _rigcheck\reports\ch_honami_obj_peek.json
+python _rigcheck\diagnostics/probes/obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v1.obj --json _rigcheck\reports\ch_honami_obj_peek.json
 blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\honami --tag v1 --views front,q34
 ```
@@ -293,12 +293,12 @@ blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万�
 `_rigcheck/`（脚本）与 `_rigcheck/reports/`（`*.json|png` 读数）各自独立仓；主仓只收 `*.md`。
 生成源与参考图字节在资源区仓（clone 即得），交付成品字节挂成品区 GitHub Release（`docs/740`）。
 只有 `.blend` 与石山大字节不进任何 git（全量快照会爆，且本地仓库不构成备份），
-靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（清单口径 `.blend/.glb/.fbx/.npz`，既覆盖资源区在库生成源、也覆盖不在任何库的石山/成品大字节；2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
+靠备份盘 + `_rigcheck/reports/backup_manifest.sha256`（清单口径 `.blend/.glb/.fbx/.npz`，既覆盖资源区在库生成源、也覆盖不在任何库的石山/成品大字节；2026-11-28 实测 85 个文件 / 4.3 GB，跳过 `.blend1`、`node_modules`；旧文档写 135 个 / 8.4 GB 是 legacy 清理前的数；2026-11-30 起跳过迁移快照夹——它整夹已退出版本控制，不进清单，`infrastructure/reports/backup_manifest.py`/pwsh 双口径一致，常量单一来源 `rigcheck_util.SNAPSHOT_BACKUP_DIR`）。
 
 ```powershell
 $root='D:\GameDev\assets-3d-model'
 # 重跑清单（约 1 分钟；改了 .blend/.glb 之后跑）
-# 推荐直接跑 `python _rigcheck\backup_manifest.py`（同口径、无编码/转义坑，2026-11-28 固）。
+# 推荐直接跑 `python _rigcheck\infrastructure/reports/backup_manifest.py`（同口径、无编码/转义坑，2026-11-28 固）。
 # ⚠️ 必须用 pwsh（PowerShell 7）：Windows 默认 powershell 5.1 不认 -Encoding utf8NoBOM，
 #    报 ParameterBindingException 且 Set-Content 已把旧清单截断过一次（2026-11-28 实测）。
 Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.blend','.glb','.fbx','.npz' -and $_.FullName -notmatch 'node_modules' -and $_.FullName -notmatch '资产工作台改造第二环，重构资产区结构设计，模型备份' } |

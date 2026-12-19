@@ -13,9 +13,9 @@
 
 | 步 | 用户动作 | 实际发生 | 判定 |
 |---|---|---|---|
-| 1 | 建账（首页「＋新建」） | `new_asset.py` 按 v3 建目录、status 见新件 | ✅ 通（本轮刚加的 CTA） |
+| 1 | 建账（首页「＋新建」） | `tools/asset/new_asset.py` 按 v3 建目录、status 见新件 | ✅ 通（本轮刚加的 CTA） |
 | 2 | 4 版 obj 扔进 `生成源（tripo3d-p2）/智能网格/` | 文件就位 | ✅ |
-| 3 | 跑 `variant_scan.py --asset X` 登记 | **`FileNotFoundError`，parts=0 diffs=0** | ❌ 断 |
+| 3 | 跑 `variant/variant_scan.py --asset X` 登记 | **`FileNotFoundError`，parts=0 diffs=0** | ❌ 断 |
 | 4 | 打开变体页 | 只有迁移前的陈旧数字（件/焊后块/v/f），无图 | ❌ 用户说的"抽象数值" |
 
 第 3 步一断，第 4 步看到的就全是**旧数据**——真丛雨重跑登记同样炸（`skip=11` 是旧读数 mtime 新于源、合理跳过，但数据本身是 v3 迁移前算的）。

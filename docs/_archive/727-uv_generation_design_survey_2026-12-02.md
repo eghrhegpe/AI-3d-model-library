@@ -149,7 +149,7 @@ B 反而更少；覆盖率、大岛数、最大岛占比全同）。B 的原始�
 用户在 Tripo 上把 A、B 两版各出了一次贴图，导出包 = OBJ + MTL + **单张 2048×2048 basecolor.jpg**
 （**无 normal / roughness / metallic**，不是 PBR 套）。读数与目视结论：
 
-**读数（`uv_peek` / 一次性探针 `face_crop.py`）**
+**读数（`uv_peek` / 一次性探针 `tools/uv/face_crop.py`）**
 
 | | A 干净连通 | B 原始索引 |
 |---|---:|---:|
@@ -214,4 +214,4 @@ UV 面积决定的只是**画出来的脸有多少像素**（≈260×260 的方�
 
 **读数落位**：`_rigcheck/reports/uv/千恋万花-常陆茉子/`（`uv_peek_A_tex.json` / `uv_peek_B_tex.json` /
 `face_budget_{A,B}_tex.json`）；渲染图与一次性探针留在
-`千恋万花-常陆茉子/.work/uv_conncomp_20261202/`（`tex/tex_render_blender.py`、`face_crop.py`、各 `blender_*/`）。
+`千恋万花-常陆茉子/.work/uv_conncomp_20261202/`（`tex/tex_render_blender.py`、`tools/uv/face_crop.py`、各 `blender_*/`）。

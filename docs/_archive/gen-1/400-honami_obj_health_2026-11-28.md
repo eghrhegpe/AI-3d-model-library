@@ -11,7 +11,7 @@
 结论先行：**几何本体可用（PC 档预算内、轮廓成型），但它现在是一堆没焊的补丁，必须先焊再绑；
 另外它是裸几何——无骨架、无 UV、无贴图、材质文件也不在，脸部（眼睛）需要重做。**
 
-## 一、数字（纯 Python 读，`obj_peek.py`）
+## 一、数字（纯 Python 读，`diagnostics/probes/obj_peek.py`）
 
 | 版本 | 顶点 | 面 | 四边面% | 三角等价 | 焊前块 | 焊后块 | 边界边 焊前→焊后 | 非流形 焊后 | 绕向冲突边 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@
 ## 复现
 
 ```powershell
-python _rigcheck\obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v*.obj --json _rigcheck\reports\ch_honami_obj_peek.json
+python _rigcheck\diagnostics/probes/obj_peek.py 千恋万花-朝武芳乃\朝武芳乃-v*.obj --json _rigcheck\reports\ch_honami_obj_peek.json
 
 blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-朝武芳乃\朝武芳乃-v1.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\honami --tag v1 --views front,q34

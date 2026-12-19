@@ -2,7 +2,7 @@
 
 > 摘要：白模进门两件判据：obj_facing（无骨架件朝向）+ joint_loops（圈数可测化）。三条反直觉：轴向按生成线成族、Tripo 实为四边面为主、圈数量不出来
 > 服役：证据
-> 来源：本机实跑（七件 OBJ 读数 + `--render` 两候选图逐张目检定真值 + `mesh_render` 四视图交叉；读数落 `reports/joint_loops_2026-12-01/`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——探针可重跑 `python _rigcheck/joint_loops.py <资产>/绑定成品/<指针>.obj --json r.json`）
+> 来源：本机实跑（七件 OBJ 读数 + `--render` 两候选图逐张目检定真值 + `mesh_render` 四视图交叉；读数落 `reports/joint_loops_2026-12-01/`，该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读——探针可重跑 `python _rigcheck/joint/joint_loops.py <资产>/绑定成品/<指针>.obj --json r.json`）
 > 状态：12-01
 > 退役：文中引用的 `.work/*.py` 已随工作区清仓（2026-12-06 登记），路径仅存历史，命令不可再执行。
 
@@ -12,9 +12,9 @@
 
 | 缺口 | 复核时状态 | 本轮 |
 |---|---|---|
-| 白模 OBJ 朝向无判据 | `facing.py` 用法行写了 `<glb|blend|obj>`，但 `analyze_scene()` 第一行就要 ARMATURE → 零骨架件传进去只会「判不出」；`mesh/mesh_render.py` 里「正面朝 +X（实测）」是假定 | 新增 `obj_facing.py` |
-| 关节 ≥3 圈循环边无命令 | `002` §三 的硬要求，全仓 `.py` 零命中，要到形变闸门才暴露 | 新增 `joint_loops.py` |
-| 缺件发现 | `e1_gate.py` 自己写着「脚本测不出『缺件』」 | **不动工具**，维持多变体 `objdiff` + 目检 |
+| 白模 OBJ 朝向无判据 | `tools/geometry/facing.py` 用法行写了 `<glb|blend|obj>`，但 `analyze_scene()` 第一行就要 ARMATURE → 零骨架件传进去只会「判不出」；`mesh/mesh_render.py` 里「正面朝 +X（实测）」是假定 | 新增 `tools/geometry/obj_facing.py` |
+| 关节 ≥3 圈循环边无命令 | `002` §三 的硬要求，全仓 `.py` 零命中，要到形变闸门才暴露 | 新增 `joint/joint_loops.py` |
+| 缺件发现 | `tools/gate/e1_gate.py` 自己写着「脚本测不出『缺件』」 | **不动工具**，维持多变体 `objdiff` + 目检 |
 
 ## 预检三行（AGENTS「试验前预检」）
 
@@ -26,7 +26,7 @@
 
 ---
 
-## 一 `obj_facing.py` — 无骨架白模的几何朝向判据
+## 一 `tools/geometry/obj_facing.py` — 无骨架白模的几何朝向判据
 
 ### 判据
 
@@ -85,7 +85,7 @@
 
 ---
 
-## 二 `joint_loops.py` — 关节带布线体检
+## 二 `joint/joint_loops.py` — 关节带布线体检
 
 ### 口径：原指标量不了，就分开报「能量的」和「不能冒充的」
 
@@ -97,7 +97,7 @@
 - **判据 B（quad 占比 <50%，纯三角件）**：明说「原口径不适用」，代之以**关节带顶点密度**
   （点/%H 带宽）≥40 → `OK*`。**星号不等于 PASS**，`002` §三 在这类件上没有可判形式。
 
-### 实测表（七件，L 侧；`--json` 读数落 `_rigcheck/reports/joint_loops_2026-12-01/`，该机读读数按 `docs/219` 已出库、料不进库——探针可重跑 `python _rigcheck/joint_loops.py <资产>/生成源（tripo3d-p2）/智能网格/<件>.obj --json r.json` 复核）
+### 实测表（七件，L 侧；`--json` 读数落 `_rigcheck/reports/joint_loops_2026-12-01/`，该机读读数按 `docs/219` 已出库、料不进库——探针可重跑 `python _rigcheck/joint/joint_loops.py <资产>/生成源（tripo3d-p2）/智能网格/<件>.obj --json r.json` 复核）
 
 | 件 | 全局四边面 | 膝 quad / 贯通 / 密度 | 肘 | 肩 | 走哪条判据 |
 |---|---|---|---|---|---|
@@ -145,9 +145,9 @@ python _rigcheck\run.py objface x.obj --render _rigcheck\reports\objface_check  
 python _rigcheck\run.py loops   x.obj --json _rigcheck\reports\joint_loops\x.json
 ```
 
-- `obj_facing.py` 与 `joint_loops.py` 共用同一套取点/轴向口径（后者 import 前者），不各量一遍。
+- `tools/geometry/obj_facing.py` 与 `joint/joint_loops.py` 共用同一套取点/轴向口径（后者 import 前者），不各量一遍。
 - `--in-blender` 给「导入变换之后」的 Blender 场景口径；两口径投票相反 = 该件在噪声区。
-- **边界**：白模朝向判据不替代 `facing.py`（绑骨后仍要跑骨架读数）；`joint_loops` 不进 pass/fail 闸门，
+- **边界**：白模朝向判据不替代 `tools/geometry/facing.py`（绑骨后仍要跑骨架读数）；`joint_loops` 不进 pass/fail 闸门，
   它是白模阶段的**预警尺**，最终形变仍只认 GLB 探针。
 
 ## 余项（下一轮）

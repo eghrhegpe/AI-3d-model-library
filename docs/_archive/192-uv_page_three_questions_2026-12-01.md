@@ -85,7 +85,7 @@ v4 仍留，是因为 overlap 0.994 最低、degenerate 0、几何选版已定�
   16 件合计 0.59 MB）；读数带 `rev` + `glb_sha256` 指纹。
 - `rigcheck_util.py`：`UV_BLUR_PX_PER_M` / `UV_AMPLE_PX_PER_M` / `UV_MAJOR_ISLAND_AREA_PCT` /
   `UV_SPREAD_X_WARN` / `UV_DRAWCALL_WARN|BAD` 单源，锚点推导写在注释里（屏幕像素需求，不是贴图分辨率）。
-- `docgen.py`：新增 `uv-census` 生成块 → 139 的普查表不再手抄，`rev` 不符自动标 ⚠。
+- `infrastructure/docs/docgen.py`：新增 `uv-census` 生成块 → 139 的普查表不再手抄，`rev` 不符自动标 ⚠。
 - 回归：`tests/test_image_size.py`（11 合成 + 小春真件）、`tests/test_uv_verdict.py`（8 用例含合成 BLUR_MAJOR）。
 
 ## 四、页面侧落点

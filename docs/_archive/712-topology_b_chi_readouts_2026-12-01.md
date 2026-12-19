@@ -26,7 +26,7 @@
 
 ## 合成案例（先加案例再改代码）
 
-`e1_synthetic_test.py` 新增 `Mesh.tube()` + `case_two_loops`（方管，两端开口）：
+`tools/rig/e1_synthetic_test.py` 新增 `Mesh.tube()` + `case_two_loops`（方管，两端开口）：
 
 | 案例 | 结构 | b | χ | 判读 |
 |---|---|---|---|---|
@@ -97,12 +97,12 @@ b=0、非流形边 0，但 χ 极负的件（皆混元大网格）：
 ## 复现
 
 ```powershell
-python _rigcheck\e1_synthetic_test.py            # 合成案例（含 two_loops / multi_open）
+python _rigcheck\tools/rig/e1_synthetic_test.py            # 合成案例（含 two_loops / multi_open）
 python _rigcheck\part/part_peek.py x.obj --json out.json   # 单件读数（含 topo / boundary_loops / chi）
 ```
 
 落地三的 `nm_verts_raw` 是一次性对照，**未进版**（结论为负）。落地四的壳口径**已收编进 `part_peek`**
-（`shells` / `shell_merges` / `shell_merged_parts`），正样本走 `e1_synthetic_test.py` 的 `case_welded_shells`。
+（`shells` / `shell_merges` / `shell_merged_parts`），正样本走 `tools/rig/e1_synthetic_test.py` 的 `case_welded_shells`。
 复刻要点三条：①`load_mesh` → `weld_remap` 得焊后面表，**同一份面表再留一份未映射的原始索引**；
 ②并查集**两遍**——先全量 union 再取 root 分组；③零容差壳按「坐标代表号串面连通」算，
 不是按顶点代表号。跑完必须用在版读数对件数（330 / 1,612），对不上就是分组错了。

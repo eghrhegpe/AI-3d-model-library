@@ -1,6 +1,6 @@
 # 153 — 白模建议引擎 + 变体页 three 抢先显示（2026-11-30）
 
-> 一句话：**白模建议引擎 + 变体页 3D**：`part_peek` suspect/y_band 组装「送生成端局部重建」建议（119 口径；「四边面→UV拓展」旧分流作废）；`obj_three.py` 纯 Python 出同 schema JSON → 缺陷页渲染器直接渲连通件/可疑件；Δ 件级差值（逐顶点否决）
+> 一句话：**白模建议引擎 + 变体页 3D**：`part_peek` suspect/y_band 组装「送生成端局部重建」建议（119 口径；「四边面→UV拓展」旧分流作废）；`tools/part/obj_three.py` 纯 Python 出同 schema JSON → 缺陷页渲染器直接渲连通件/可疑件；Δ 件级差值（逐顶点否决）
 > 服役：证据
 > 来源：本机实跑（顶点覆盖对账 + API 四例 + CDP 全动线三截图）
 > 状态：11-30
@@ -35,7 +35,7 @@
    「原始顶点（0-based）→ 件下标」映射。映射必须走焊后代表点：`find(remap.get(v+1, v+1))`，
    否则焊接掉的重复点返回 -1（本轮实测 6,743 个漏覆盖，正是重合顶点数）。
    `parts[i].verts` 是**焊后代表数**，`components` 覆盖**原始顶点**（渲染需要），两者差值 = 重合顶点数。
-2. **`obj_three.py`（新，纯 Python）**：`.obj` → 与 defect 读数**同 schema** 的 JSON
+2. **`tools/part/obj_three.py`（新，纯 Python）**：`.obj` → 与 defect 读数**同 schema** 的 JSON
    （`positions`/`triangles`/`edges`/`components`/`suspect` + 空 `severity`/`poses`/`uvs`），
    直接喂现成渲染器（`app.js applyData` 实锤零 GLB/OBJLoader 依赖）。缓存判据同 `_want`（mtime）。
 3. **`viewer/viewer_serve.py` `/api/obj-three`**：白名单 = 该资产 `model_dirs` 登记清单，
@@ -61,7 +61,7 @@
 
 ## 四、验证（本机实跑）
 
-- `obj_three.py` 对「丛雨-和服1」：32,132 顶点 / 27,400 面，`components` 覆盖 100%，
+- `tools/part/obj_three.py` 对「丛雨-和服1」：32,132 顶点 / 27,400 面，`components` 覆盖 100%，
   与 `parts.json` 对账通过（逐件差 = 焊后重合顶点 6,743，口径已知且内部一致）。
 - `/api/obj-three` 四例：正常出数 / 二次命中缓存 / 未登记资产拒 / 越权路径拒（全 404 或 400）。
 - CDP 全动线（`headless Edge`）：

@@ -22,7 +22,7 @@ python _rigcheck\run.py brief . --asset 芦花          # 单资产详情（子�
 - **阶段指针**：说明.md 的「当前 S 几 + 下一步」（阶段指针是 AI 绑完不停机的落点）；
 - **版本链**：`绑定成品/` 逐版本一行（rigged/animated/tex/textured 分类），标出 asset.json 指向谁；
 - **known_limits 全文**：交付时承诺过的边界（截断 150 字会提醒「重跑 deliver 用 --note 带回」——
-  `manifest.py` 的 `known_limits = args.note` 会洗掉旧条目，见 AGENTS 出库路径坑 2）；
+  `tools/asset/manifest.py` 的 `known_limits = args.note` 会洗掉旧条目，见 AGENTS 出库路径坑 2）；
 - **该读哪些 docs**：按当前阶段分发（004/011/014 → 103/300/201/500/601 → 601§3 → 102 → 104/105/602/405 → 002§十），
   再加该资产百位段全部文档（如芦花 600–603）——分发规则唯一来源在 `run.py` 的 `STAGE_DOCS`，别处别复制；
 - **`.work/` 盘点**：已有哪些脚本/报告可复用（防自建平行目录，AGENTS 沙盒纪律）；

@@ -28,7 +28,7 @@
 | 214 | [`214-reports_disk_cleanup_2026-12-02.md`](214-reports_disk_cleanup_2026-12-02.md) | **reports/ 盘上清理账（1.44GB→604MB）**：删零引用 `.blend1` 162MB、删**已合成**的 5 组帧序列 200.8MB、ARP/graft 四个大件 417MB 迁 `legacy/ |
 | 216 | [`216-reports_residual_png_cleanup_2026-12-02.md`](216-reports_residual_png_cleanup_2026-12-02.md) | **214 的续片：残余散图清理（604→599 MB）**。删根级 11-29 试验日调试 PNG ×24（15.2 MB，逐张查未跟踪+manifest 零命中+全仓零引用）；**「零引用≠可删」两条实证**——`s |
 | 217 | [`217-readout_path_relative_2026-12-02.md`](217-readout_path_relative_2026-12-02.md) | **读数路径口径切换**：writer 全量改 `repo_rel`（含 `seam_slip` 漏掉的 else 分支、Blender 侧 `bpy.data.filepath`、`_resolve_ptr` 连预哈希 |
-| 221 | [`221-cdp_harness_extraction_2026-12-02.md`](221-cdp_harness_extraction_2026-12-02.md) | **213 §六 欠片落地：13 份 CDP 样板抽 `_rigcheck/cdp_harness.py`**（2,861→1,924 行，净 −765）。**「同构度已实测：差异只有 timeout/window」被证 |
+| 221 | [`221-cdp_harness_extraction_2026-12-02.md`](221-cdp_harness_extraction_2026-12-02.md) | **213 §六 欠片落地：13 份 CDP 样板抽 `_rigcheck/tools/viewer/cdp_harness.py`**（2,861→1,924 行，净 −765）。**「同构度已实测：差异只有 timeout/window」被证 |
 | 222 | [`222-g1_inspection_bottleneck_and_g1gate_2026-12-02.md`](222-g1_inspection_bottleneck_and_g1gate_2026-12-02.md) | 白模检测链三路证据盘点（工具/台账/实测）定六瓶颈落三条：P0 并内核（并查集/OBJ 解析/量化键收单源，两件真树位级回归）、P2 判据单源（`S3_*` 常量进 rigcheck_util，数值逐字不变）、P1 新增 |
 | 224 | [`224-official_outfit_naming_2026-12-02.md`](224-official_outfit_naming_2026-12-02.md) | 联网核官方服饰名 + 逐套看仓库立绘，丛雨四套里**三套对上官方**（神刀服/校服/居家服≈睡衣），唯独主指针「和服」对不上官方任何名字（官方列表无「和服」词）；且上轮「常服=和服旧名」的定案**存疑**——官方「常服」 |
 | 300 | [`300-matsuri_rigify_trial_2026-11-27.md`](300-matsuri_rigify_trial_2026-11-27.md) | 茉子 Rigify 绑骨三版摆位对照（T-pose / 整转 / 逐骨摆位） |

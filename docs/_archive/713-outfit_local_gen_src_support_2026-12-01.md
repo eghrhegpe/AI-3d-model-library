@@ -34,7 +34,7 @@
 
 ## 三、实现（4 处）
 
-**后端 `status_scan.py`**
+**后端 `infrastructure/registry/status_scan.py`**
 1. `_mesh_files`：服装层不再整棵跳过——进入其中名为 `生成源*`（或裸 `生成源`）的子树收集模型件；
    参考图/绑定成品/服装层根散落分件仍排除。`_split/` 排除口径不变。
 2. `_has_mesh_dirs`：归组键 = 路径中**最后一级** `生成源*` 目录。存量生成源在根下一 → 与旧 `parts[0]` 完全等价；
@@ -58,7 +58,7 @@
   （`_rigcheck/reports/koharu_chirality_4view/front_posY.png` 落在 .gitignore 内，另一会话产物），与本次无关。
 - **dimension_check 端口**：默认 8211/9231 有 TIME_WAIT 残留时会报"页面未就绪"（静态 200 但 Edge 取不到）。
   换 `--serve-port 8241 --cdp-port 9241` 后 9 项断言全 PASS。
-- **`manifest.py --ref-view` 洗交付件**已在 `9cebfbc` 修复（改 metadata-only + 闸门），本轮不必再手工规避登记。
+- **`tools/asset/manifest.py --ref-view` 洗交付件**已在 `9cebfbc` 修复（改 metadata-only + 闸门），本轮不必再手工规避登记。
 
 ## 五、验证
 
@@ -69,7 +69,7 @@
 | `tests/test_layout_names.py` | 25/25 PASS |
 | `tests/test_variant_scan.py` | S4 策略 6/6 PASS（口径未动） |
 | `toollint.py` | 本次相关项全绿；2 项存量告警（docs-work-refs / stdio-guard）与本次无关 |
-| `dimension_check.py --serve-port 8241 --cdp-port 9241` | VERDICT PASS，9 项断言全 true |
+| `tools/gate/dimension_check.py --serve-port 8241 --cdp-port 9241` | VERDICT PASS，9 项断言全 true |
 | `status.json` 回归 | 12 资产 obj_count/dir/name 一字未变，仅新增 `outfit: null` 字段 |
 | `py_compile` + `node --check` | 通过 |
 
@@ -91,7 +91,7 @@
 - 服装层内生成源目录名仍用规范名 `生成源（…）`（148），不加服装后缀（那是 A 方案）；
   区分靠路径层级 + `outfit` 字段，将来若改 B→物理迁移，目录名不用再动。
 - 切服装/切源只改归属上下文 + 变体过滤，不改读数、不碰交付件。
-- `_rigcheck/` 独立仓提交 `f8d8216`；每次跑 `dimension_check.py` 会在端口留 TIME_WAIT，
+- `_rigcheck/` 独立仓提交 `f8d8216`；每次跑 `tools/gate/dimension_check.py` 会在端口留 TIME_WAIT，
   连续跑要换端口（`--serve-port/--cdp-port`），否则误报"页面未就绪"。
 
 ## 七、双目录形状对照（2026-12-01 深夜补：第二例实测出的歧义）

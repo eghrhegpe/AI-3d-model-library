@@ -7,7 +7,7 @@
 
 ## 1 盘面
 `_rigcheck` 里渲染/视图相关脚本 **65 个**，分四层：
-- 基础设施：`render_common.py`（渲染口径单源：Workbench/EEVEE、`create_ortho_cam`、像素读取）、`shot/shot_base.py`（截图基线 accept/check）
+- 基础设施：`tools/viewer/render_common.py`（渲染口径单源：Workbench/EEVEE、`create_ortho_cam`、像素读取）、`shot/shot_base.py`（截图基线 accept/check）
 - 出图：`mesh_render` / `pose_render` / `anim_render` / `bind_views` / `preview_*` / `ref_overlay_render`（`legend_render` 已于同日退役）
 - 对比与审计：`shot_diff` / `shot_audit` / `shot_track` / `render_registry_check`
 - 布局规范：`normalize_views` / `migrate_shots_layout` / `audit_shots_layout`
@@ -107,7 +107,7 @@ render_common.render_to(scene, path, guard=None, min_fill=0.02)
 
 ## 9 第四步：接两张「成品图」脚本，一次抓到三个旧缺陷
 
-接 `archive/dead_tools/2026-12-08/asset_facing_sheets.py`（朝向四联，进归档）与 `ref_overlay_render.py`（轮廓蒙版，透明背景）到
+接 `archive/dead_tools/2026-12-08/asset_facing_sheets.py`（朝向四联，进归档）与 `ref/ref_overlay_render.py`（轮廓蒙版，透明背景）到
 `render_to`。守门一开，`asset_facing_sheets` 连续三次抛错，每个都是真缺陷：
 
 | # | 报错 | 根因 | 修法 |

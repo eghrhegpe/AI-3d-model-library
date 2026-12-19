@@ -24,7 +24,7 @@
 ## 二、拆件操作：Blender 的 L+P 有纯 Python 等价物
 
 Blender 里是「Ctrl+A 焊 → L 选连通块 → P 按松散部件分离」。等价脚本口径（不开 Blender）：
-`obj_peek.py`（进门三数）+ `part/part_peek.py`（逐件读数）+ `part/part_color.py`（逐件纯色渲染）+
+`diagnostics/probes/obj_peek.py`（进门三数）+ `part/part_peek.py`（逐件读数）+ `part/part_color.py`（逐件纯色渲染）+
 `objdiff.py`（变体间 Δ）。
 
 ### 进门先焊（注意读法）

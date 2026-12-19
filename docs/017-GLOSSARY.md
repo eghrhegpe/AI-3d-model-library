@@ -69,7 +69,7 @@ PY
 | ↳ 别名 | **「状态台账」**（`AGENTS.md` 用） | 指同一东西 | 说「状态台账」= 本行「资产与读数台账」，别另造 |
 | **锐评结论台账** | `_rigcheck/reports/critique/ledger.json` | `docs/critiques/README.md`（`auto:critique-*`） | 控制台「台账 → 锐评台账」（**只读**，`/api/critique`） |
 
-写路径只有 `critique_log.py --add-round/--add-finding/--set-status`；界面与脚本一律不许写台账。
+写路径只有 `infrastructure/reports/critique_log.py --add-round/--add-finding/--set-status`；界面与脚本一律不许写台账。
 
 ## 四、形变读数：**四个数别互相冒充**
 
@@ -94,7 +94,7 @@ PY
 
 | 规范词 | 判据 | 坑 |
 |---|---|---|
-| **连通壳** | 顶点连通分量（`obj_peek.py` / `part/part_peek.py`） | 「孤岛」指壳，不指 UV 岛；英文代码 `island` 两义（见 §十三） |
+| **连通壳** | 顶点连通分量（`diagnostics/probes/obj_peek.py` / `part/part_peek.py`） | 「孤岛」指壳，不指 UV 岛；英文代码 `island` 两义（见 §十三） |
 | **UV 岛** | UV 展开连通块（`uv/uv_peek.py` / `glb/glb_uv_peek.py`） | UV 岛数 >200 只卡**采样型取色**，不卡结构型分色 |
 | **分件** | 交付层面的部件拆分（裙摆/袖子/发束） | 与壳、UV 岛都不是一回事，数量互不相等 |
 | **变体** | 同一次生成的多个候选（Tripo 一次 4 版） | 全保留全登记，别挑一版走人 |
@@ -104,8 +104,8 @@ PY
 
 | 规范词 | 指什么 | 机读字段 | 坑 |
 |---|---|---|---|
-| **朝向轴合规** | 角色面朝方向对不对（本仓基准：Blender +Y = 引擎 −Z = VRM 0.x） | `facing.py` 的 `facing_spec_ok`（旧名 `canonical_facing`，保留为别名） | 朝向错 = 偏航问题，转 90°/180° 能修 |
-| **左右标注 canonical** | `.L` 骨是否落在解剖左手侧（`L = up × f`） | `facing.py` 的 `l_side` | **左右标签错 ≠ 角色被镜像**；修法是对调骨名 + 镜像权重，转朝向没用 |
+| **朝向轴合规** | 角色面朝方向对不对（本仓基准：Blender +Y = 引擎 −Z = VRM 0.x） | `tools/geometry/facing.py` 的 `facing_spec_ok`（旧名 `canonical_facing`，保留为别名） | 朝向错 = 偏航问题，转 90°/180° 能修 |
+| **左右标注 canonical** | `.L` 骨是否落在解剖左手侧（`L = up × f`） | `tools/geometry/facing.py` 的 `l_side` | **左右标签错 ≠ 角色被镜像**；修法是对调骨名 + 镜像权重，转朝向没用 |
 | **绕序归一（winding）** | 只出现在 UV 指标层：对 3D 绕序相对邻面反置的面（`winding_reversed`）把 UV 有向面积取负号，再计翻面 | `uv/uv_injectivity.py` 的 `canonical_flipped_faces` / `canonical_mixed_sign_faces` 等，见 §十二 `uv_terms` ⚠ 同名异义 | **不是朝向、也不是左右**；写文档一律写「绕序归一」，别写裸 `canonical`（`term_lint` 对该前缀的标识符豁免，管不到） |
 
 > **为什么单开一节**：前两个量过去都叫 `canonical`，于是同一批 8 件交付件在 `docs/125`（左右标注）
@@ -113,7 +113,7 @@ PY
 > **两处都不算错，但同读会读到两个相反答案**。同理「非 canonical = 绕 Y 差 90°」是误读：
 > 90° 偏航是**轴向成族**那件事（Tripo ±X / 混元 ±Z，`docs/184`），与左右标签无关。
 >
-> 复算：`python _rigcheck/facing.py <指针件>.glb --json` → 看 `facing_spec_ok` 与 `l_side` 两字段。
+> 复算：`python _rigcheck/tools/geometry/facing.py <指针件>.glb --json` → 看 `facing_spec_ok` 与 `l_side` 两字段。
 > **第三义**（2026-12-19）：`_rigcheck/uv/uv_terms.py` 里 `canonical_flipped_faces` 等一族的 `canonical` 前缀指「3D 绕序归一」，与上面两个量都无关；它藏在代码标识符里、`term_lint` 对标识符豁免，只能在 §十二 指标表靠 ⚠ 同名异义注记拦。**改名前写文档一律写「绕序归一」。**
 
 ## 八、锐评台账内部：**三档四态八域**
@@ -138,7 +138,7 @@ PY
 
 ## 十一、术语歧义机检（2026-12-16 加）
 
-本表与 §十四 的写作规则过去只能靠人记；`_rigcheck/term_lint.py` 把其中
+本表与 §十四 的写作规则过去只能靠人记；`_rigcheck/infrastructure/lint/term_lint.py` 把其中
 **五条能用上下文判定的高危规则**做成了机检（不改历史，只拦新增）：
 
 | 规则 | 命中 | 应写 |
@@ -152,9 +152,9 @@ PY
 口径与 §十四 一致：围栏代码块、行内反引号、引号内引用不判（引用旧词不是复用旧词）；`--staged` 已接进 pre-commit（只判新增行，`TERM_GATE=off` 可整体关）。**没做成词形机检的三个**是 `覆盖率`、`密度`、`合法`：2026-12-19 实测它们跨义项太散（现役 51 / 69 / 61 处，分布 37 / 30 / 26 个文件：测试覆盖率、索引覆盖率、骨密度、信息密度、URL 合法……），限定词是开放集合，词形规则会变误报机；UV 指标语境下的口径仍由 §十二 `uv_terms` 别名表约束（覆盖率→`covered_frac`、密度→`density_area`、合法→`audit_legal`）。同理 `块`、`翻面`、`接缝`、`指纹` 也不做整词机检（跨义项或开放搭配：可疑块/色块/代码块、网格翻面/形变翻面、UV 接缝/装配缝、文件指纹/缓存指纹），只拦 `UV 块` 这个高置信短语，其余按 §十三 限定写法。
 
 ```bash
-python _rigcheck/term_lint.py . --staged        # 提交前：只判本次 + 行，有命中 rc=1
-python _rigcheck/term_lint.py .                 # 全量：按「文件×规则」对比 termlint_baseline.json，只拦新增
-python _rigcheck/term_lint.py . --write-baseline # 清理后重新冻结（基线只应随清理变小）
+python _rigcheck/infrastructure/lint/term_lint.py . --staged        # 提交前：只判本次 + 行，有命中 rc=1
+python _rigcheck/infrastructure/lint/term_lint.py .                 # 全量：按「文件×规则」对比 termlint_baseline.json，只拦新增
+python _rigcheck/infrastructure/lint/term_lint.py . --write-baseline # 清理后重新冻结（基线只应随清理变小）
 ```
 
 存量（2026-12-16 冻结、12-19 重冻，数字以 `_rigcheck/termlint_baseline.json` 为准）按项目既有棘轮口径冻结——

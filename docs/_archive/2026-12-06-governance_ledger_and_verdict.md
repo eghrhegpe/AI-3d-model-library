@@ -220,7 +220,7 @@
 | 编号 | 主题 | 关键结论 / 结果 |
 |---|---|---|
 | 1027 | 形变摘要单源 | 「最坏形变/超线边/接缝最坏」在 loadData、概览四卡、读数面板三处各算一份且三种措辞；收进 `js/defect_summary.js`（`seamSummary/poseSummary/gateSummary`）阈值文案只活一处；顺修老读数缺 `over` 时概览 `TypeError` 整块崩（给 `—` 不装 0） |
-| 1046 | 首屏判定出口体检 | `verdict_audit.py` 用真读数 + 320 格形状网格扫 `_verdict` 9 条 return：无死出口，12 件真资产只走 3 条（SPLIT_BLOCKED 4 / DEFORM_FAIL_KNOWN 4 / PASS_NO_DEFORM 4），`PASS` 从未出现；抓出 4 件 `pointer=None` 被 `ptr is not None` 跳过 S3 分支误判 `PASS_NO_DEFORM` |
+| 1046 | 首屏判定出口体检 | `tools/gate/verdict_audit.py` 用真读数 + 320 格形状网格扫 `_verdict` 9 条 return：无死出口，12 件真资产只走 3 条（SPLIT_BLOCKED 4 / DEFORM_FAIL_KNOWN 4 / PASS_NO_DEFORM 4），`PASS` 从未出现；抓出 4 件 `pointer=None` 被 `ptr is not None` 跳过 S3 分支误判 `PASS_NO_DEFORM` |
 | 1065 | 阶段未知出口 | 采方案 A：`_verdict` 新增 `STAGE_UNKNOWN`，排在 `PASS_NO_DEFORM` 前；形变已有硬伤仍报 `DEFORM_FAIL_KNOWN`；12 件读数 PASS_NO_DEFORM 4→0、STAGE_UNKNOWN 0→4；`brief` 同时显示「阶段指针空」与「账本 PASS」 |
 | 1047 | Δ 表对照类型 | 151 份 `obj_diff` 对照 151/151 是变体间（同源自比 0、跨版本回归 0），「平均 3.87 项恶化」是把设计差异当退化（相对幅度中位 37.9%，非噪声；自比 12 项 delta 全 0）；`cross_rev=0` 说明 `obj_diff` 从未做过真回归门禁；`discrim_power` 加对照类型分类 |
 | 1048 | 判据方向标定 | 用合成网格做 7 个已知语义扰动：6/7 方向一致，`boundary_edges` 阶梯单调（挖 1×1/2×2/3×3 → Δ+4/+8/+12）；抓出 `sheet_comps` 两洞（开口薄片 Δ=0、平移改判）——根因是签名体积对世界原点求；12-12 结清：改 PCA 最小主轴厚度 `thin_m()`，与原点/朝向无关，测试翻正向断言 |

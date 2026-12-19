@@ -10,8 +10,8 @@
 
 ## 1 四个模块，各管一件事（别再造第五份）
 ```
-pixlib.py        像素基础：bbox / components / seam_candidates
-shotlib.py       构图与剪影：frame_span / fix / place / edge_touch / geom_diff / overlay_diff
+tools/part/pixlib.py        像素基础：bbox / components / seam_candidates
+tools/viewer/shotlib.py       构图与剪影：frame_span / fix / place / edge_touch / geom_diff / overlay_diff
 render_common    外观与引擎：引擎预设 / 材质 / 世界 / create_ortho_cam / render_to（唯一出图出口）
 shot_util.py     资产整身出图薄封装：ortho_setup（委托上面两家）+ framed/assert_framed
 ```

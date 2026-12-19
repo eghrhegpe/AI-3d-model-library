@@ -133,12 +133,12 @@ GLB/OBJ/.blend**。角色 = 四闸门质检的定位层，与 shots（观感层�
 ## 变形态可视化：数据合同扩展落地（2026-11-29 同一缺口收尾）
 
 局限性清单里排第二的缺口「变形态可视化缺失」——超线读数画在 rest 静止网格上，看不到旋转/形变后的
-真实形态。解决路径经论证**不读 Blender 源码、不引入 GLB 加载器**：`defect_export.py` 的形变姿态循环里
+真实形态。解决路径经论证**不读 Blender 源码、不引入 GLB 加载器**：`defect/defect_export.py` 的形变姿态循环里
 `posed = evaluate_positions(meshes, dg)` 早已算出蒙皮形变后的世界坐标（只是只用了边长增量就丢弃）。
 
 **改动（导出端 + viewer 端，零新依赖）：**
 
-1. **`defect_export.py`**：新增 `--posed-poses N`（默认 3，0=不带）。姿态循环里把每个导出姿态的
+1. **`defect/defect_export.py`**：新增 `--posed-poses N`（默认 3，0=不带）。姿态循环里把每个导出姿态的
    `posed` 位置做与 rest **同一套** Z-up→Y-up 转换、按同一顶点偏移 `voff` 拼好，挂到该姿态记录的
    `posed_positions`；排序后剥掉前 N 之外的快照控制体积。33k 顶点 × 3 ≈ 比原文件多 ~2.3 MB。
 2. **`index.html`**：新增「变形形态」开关（无快照资产自动禁用）+ 半透明青色线框层（复用同一套
@@ -174,6 +174,6 @@ viewer 纯渲染不算指标。
 
 **快速登记入口（/api/ref-art）**：进门分析页粘立绘绝对路径 + 点「登记基准立绘」→ 拷入
 `资产目录/基准立绘/` + **外科手术式**更新 `asset.json.refs.character_art`（只动 refs 键，
-不走 manifest.py 整体重生成——manifest 会重建 doc，单传 --ref-art 会洗掉 files/checks 段）。
-无 asset.json 的资产只拷图并返回 manifest.py 登记命令。注意：POST body 必须 UTF-8
+不走 tools/asset/manifest.py 整体重生成——manifest 会重建 doc，单传 --ref-art 会洗掉 files/checks 段）。
+无 asset.json 的资产只拷图并返回 tools/asset/manifest.py 登记命令。注意：POST body 必须 UTF-8
 （GBK 控制台 curl 直接 -d 中文路径会 bad json，用 python urllib 或 body 文件）。

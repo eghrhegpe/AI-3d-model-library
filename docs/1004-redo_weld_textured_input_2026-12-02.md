@@ -11,7 +11,7 @@
 
 ## 一、前提澄清：65 行不背「全白」的锅
 
-- [redo_weld.py](../_rigcheck/redo_weld.py) 的 `material_slot_remove_unused()` 语义 = **只删没被任何面引用的空槽**；
+- 旧版 `redo_weld.py`（现入口：[mesh/mesh_redo_weld.py](../_rigcheck/mesh/mesh_redo_weld.py)）中的 `material_slot_remove_unused()` 语义 = **只删没被任何面引用的空槽**；
   散件版注释原话「材质清理: 只留用到的」（`永不枯萎的世界与终焉之花-莲/.work/bind_tripo/weld_clean.py:27-28`）。
 - `117` §按部件权重审计已反向锁死口径：**「材质槽=部件身份，焊接不丢」**——部件审计正依赖槽身份。
 - 链上真正整槽清空的是**交付尾步** [tripo/tripo_finale.py:75-76](../_rigcheck/tripo/tripo_finale.py)
@@ -56,8 +56,8 @@ join 只警告不合并、65 行 poll 上下文不合格直接中断。**「按�
 复现命令：
 
 ```powershell
-blender -b --factory-startup --python _rigcheck\redo_weld.py -- 千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb <outdir> --name kprobe
-blender -b --factory-startup --python _rigcheck\redo_weld.py -- 千恋万花-丛雨\和服\生成源（tripo3d-p2）\智能网格\丛雨-和服1.obj <outdir> --name cyk1
+blender -b --factory-startup --python _rigcheck\mesh\mesh/mesh_redo_weld.py -- 千恋万花-鞍马小春\生成源（tripo3d-p2）\智能网格\鞍马小春-带贴图.glb <outdir> --name kprobe
+blender -b --factory-startup --python _rigcheck\mesh\mesh/mesh_redo_weld.py -- 千恋万花-丛雨\和服\生成源（tripo3d-p2）\智能网格\丛雨-和服1.obj <outdir> --name cyk1
 ```
 
 产物落 `千恋万花-鞍马小春/.work/weld_mat_probe_20261202/`、`千恋万花-丛雨/.work/weld_mat_probe_20261202/`

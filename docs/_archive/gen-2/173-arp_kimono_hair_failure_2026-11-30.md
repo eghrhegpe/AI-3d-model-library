@@ -74,9 +74,9 @@ ARP 的 `Bind` 走的是**骨骼热扩散（heat map）**：假设网格是**连
 
 ## 五、顺带两个发现
 
-1. **这件朝向是 −Y**（`facing.py`：`facing=-Y`、`canonical_facing=false`），与刚定的基准（+Y / 引擎 −Z）相反，
+1. **这件朝向是 −Y**（`tools/geometry/facing.py`：`facing=-Y`、`canonical_facing=false`），与刚定的基准（+Y / 引擎 −Z）相反，
    交付前要偏航 180°，否则与存量 8 件反向（`172`）。
-2. **工具缺口已修**：`facing.py` 原来只认 `DEF-toe.*` / `toe.l`，遇到 ARP 的 `toes_01.l` 直接判「找不到脚趾骨」。
+2. **工具缺口已修**：`tools/geometry/facing.py` 原来只认 `DEF-toe.*` / `toe.l`，遇到 ARP 的 `toes_01.l` 直接判「找不到脚趾骨」。
    已补 `toes_01` / `toe_01` 两种模式（不能用裸 `toe`，会吃到 `toe_fk` / `toe_pole` 一堆）。
 
 ## 六、复现
@@ -89,5 +89,5 @@ blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work
 # 对照渲图
 blender -b 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --python .work/arp73/arp_pose_shot.py  # dangling-ok：绑定成品已清理，读数留档
 # 朝向
-python _rigcheck/facing.py 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --json  # dangling-ok：绑定成品已清理，读数留档
+python _rigcheck/tools/geometry/facing.py 千恋万花-丛雨/绑定成品/ARP绑骨成品.blend --json  # dangling-ok：绑定成品已清理，读数留档
 ```

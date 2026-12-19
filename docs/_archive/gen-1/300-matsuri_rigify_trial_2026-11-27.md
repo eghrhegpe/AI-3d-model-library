@@ -69,7 +69,7 @@ Rigify 的 `DEF-*` 在 `.blend` 里带 `COPY_TRANSFORMS`，旋转被约束当场
 
 修法（`_rigcheck/run.py` `cmd_deliver`）：形变步跑完后读报告，若 `named_poses.skipped > 0` 或 `poses_blocked > 0`，
 用 `find_blender() -b --python glb/glb_probe.py -- --glb <glb> --out <report> --deg <deg> --poses` 补跑并覆盖报告。
-`glb_probe` 与 `probe_deform` 报告格式一致，`manifest.py` 无需改动；无约束资产不受影响（不会触发补跑）。
+`glb_probe` 与 `probe_deform` 报告格式一致，`tools/asset/manifest.py` 无需改动；无约束资产不受影响（不会触发补跑）。
 
 验证：`matsuri_rigged_v3` 重跑 `deliver` 后，形变报告从 `29/266 blocked=694` 变成
 **`114/960`、复合 `29/48`、`blocked=0`**，与单独跑 `glb_probe` 完全一致。

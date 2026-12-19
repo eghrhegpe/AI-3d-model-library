@@ -33,7 +33,7 @@
 ## 三、结论：两层命名
 
 1. **交付层 = VRM 1.0 槽名**（`hips`、`spine`、`chest`、`neck`、`head`、`leftShoulder`、`leftUpperArm`、`leftLowerArm`、`leftHand`、`leftUpperLeg`、`leftLowerLeg`、`leftFoot`、`leftToes`）。理由：它是唯一同时定义必填槽、且被 Unity Humanoid / UniVRM / VRChat 工程直接消费的规范；全小写、无前缀、侧别在词首，跨引擎不歧义。
-2. **编辑层保留 `DEF-xxx.L/.R`**。Blender 的镜像、对称、顶点组名、我们现有工具（`rig/rig_names.py`、`shots_compare.py`）都吃后缀 `.L/.R`；改成交付名反而要每次解析前缀。
+2. **编辑层保留 `DEF-xxx.L/.R`**。Blender 的镜像、对称、顶点组名、我们现有工具（`rig/rig_names.py`、`tools/viewer/shots_compare.py`）都吃后缀 `.L/.R`；改成交付名反而要每次解析前缀。
 
 中间加一层别名（`_rigcheck/rig/rig_name_map.py`，20 个槽位 × 六族正则），只做名到槽的映射，不改骨、不改权重。
 
@@ -92,7 +92,7 @@ python _rigcheck/rig/rig_name_map.py --glb x.glb --json out.json
 
 ```
 blender -b -P _rigcheck/pose/pose_probe.py -- --glb <x.glb> --slots leftUpperLeg,hips --render out/
-blender -b -P _rigcheck/rename_apply.py -- --glb <x.glb> --family vrm1|mmd --out y.glb
+blender -b -P _rigcheck/tools/weight/rename_apply.py -- --glb <x.glb> --family vrm1|mmd --out y.glb
 ```
 
 图：`交付现状样张/抬腿实战/抬腿实战_四格式.png`（四格式抬腿前后）、`转根实测_层级差异.png`（Tripo vs Mixamo 转根）。
@@ -173,8 +173,8 @@ DEF-breast.L/.R   → DEF-spine.004 (chest)
 
 ```
 blender -b -P _rigcheck/skeleton_link.py -- --glb x.glb --out y.glb [--groups legs|arms]
-blender -b -P _rigcheck/batch_link_probe.py -- --outdir /tmp/linked --json /tmp/blp.json
-blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zero --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
+blender -b -P _rigcheck/diagnostics/probes/batch_link_probe.py -- --outdir /tmp/linked --json /tmp/blp.json
+blender -b -P _rigcheck/tools/viewer/shots_compare.py -- --glb y.glb --no-shot --baseline zero --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
 ```
 
 ### 8.6 夹具说明（这到底在测什么）
@@ -220,7 +220,7 @@ blender -b -P _rigcheck/shots_compare.py -- --glb y.glb --no-shot --baseline zer
 两个坑（已修）：① 密度图的点必须先乘网格尺寸再取整，否则全部落在 (0,0) 格，只剩左上角一团；② `world_to_camera_view` 之前必须 `view_layer.update()`，否则相机矩阵还是上一次位姿，热区整体偏移。
 
 ```
-blender -b -P _rigcheck/shots_compare.py -- --glb x.glb --alpha 1 --floor 0 --outdir /tmp/r \
+blender -b -P _rigcheck/tools/viewer/shots_compare.py -- --glb x.glb --alpha 1 --floor 0 --outdir /tmp/r \
   --view side --gate 8.92 --pose "DEF-spine.001:x:15;DEF-spine.002:x:15;DEF-spine.003:x:15"
 python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
   --labels "静息|15°|45°" --metrics "- a_metrics.json b_metrics.json" \
@@ -359,7 +359,7 @@ python _rigcheck/shot/shot_report.py --frames a.png b.png c.png \
 
 其余 8 件 0 违规。规律很明确：**手垂在身侧时，裙摆外圈离手骨比离骨盆近，Tripo 就近绑到手骨**。这不是某件死活问题，是管线通病。
 
-工具：`_rigcheck/semantic_bind_audit.py`（岛级，一次扫全库）。
+工具：`_rigcheck/tools/gate/semantic_bind_audit.py`（岛级，一次扫全库）。
 
 ### 11.4 结论
 
@@ -738,7 +738,7 @@ BLEND 在芳乃/芦花上把 60° 绝对穿模压到「静息本底 +2%~+4%」�
 
 ## 11.17 交付件落地：芳乃私服 BLEND 版出件并独立复检（芦花降级为未完成）
 
-**出口固化：** `skirt/skirt_ring_bind.py` 新增 `MODE=<SPLIT|BLEND|PELVIS|GRAD>` 强制指定 + `EXPORT=<path>` 静息导出；新增 `_rigcheck/verify_delivery.py`，**另起进程重新载入导出的 GLB**，走一遍 glTF 往返再测——专门抓「导出丢权重 / 骨名被改 / 拓扑被改」。
+**出口固化：** `skirt/skirt_ring_bind.py` 新增 `MODE=<SPLIT|BLEND|PELVIS|GRAD>` 强制指定 + `EXPORT=<path>` 静息导出；新增 `_rigcheck/tools/gate/verify_delivery.py`，**另起进程重新载入导出的 GLB**，走一遍 glTF 往返再测——专门抓「导出丢权重 / 骨名被改 / 拓扑被改」。
 
 **交付件：** `交付件_裙摆混合修正/fangnai_casual_blend.glb`（6.7 MB）。
 
@@ -1017,7 +1017,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 这解释了 §11.27 之后第一轮 60° 侧视为什么像「裙被大腿整片拖走」。
 
 - 修法：`skirt/skirt_rig_min.py` 自己量肩高带水平包围盒（0.72H 以上），更长者为左右轴，`LRC()` 取该轴坐标再分左右；腿筒分左右同样改用该轴。
-- 同一处 `vrt_calib.py` 的 front/side 相机分支也写反了（`d = (0,1,0) if LR=="X" else (1,0,0)` 应为反），导致两列拍成同一视角、PNG 字节数完全相同（597 741 = 597 741）。已修。
+- 同一处 `tools/viewer/vrt_calib.py` 的 front/side 相机分支也写反了（`d = (0,1,0) if LR=="X" else (1,0,0)` 应为反），导致两列拍成同一视角、PNG 字节数完全相同（597 741 = 597 741）。已修。
 - 修后同参数（WPZ 0.06）60°：**623 顶点 / 83.6mm → 925 顶点 / 41.6mm**（深度砍半、命中变多＝从「整片飞走」变成「贴身跟随」）。
 
 ## 11.29 裙骨 k× 扫掠：v8 这条裙子根本不该跟腿
@@ -1046,7 +1046,7 @@ BLEND 交付版在同一新口径下：rest 731 / pose 614（对少 −117），
 | 身体筒 | 1 | 1 338 | 岛#37，rmax 0.095、z 0.44–0.63（不是裙，`rmax≥0.12` 才排掉） |
 | 碎面 | 20 | 362 | 7 片 40–99 顶点（rmax 0.139–0.144）＋ 13 片 <40 顶点 |
 
-命中目标归因（`_rigcheck/v8_hit_target_probe.py`，注意它量的是「最近非裙面距离」，不是穿透深度）：最近非裙面里，碎面 4 片共贡献 1 405 次近邻、身体筒 #37 贡献 300 次，两者半径与主裙几乎重合。
+命中目标归因（`_rigcheck/diagnostics/probes/v8_hit_target_probe.py`，注意它量的是「最近非裙面距离」，不是穿透深度）：最近非裙面里，碎面 4 片共贡献 1 405 次近邻、身体筒 #37 贡献 300 次，两者半径与主裙几乎重合。
 
 真实穿透仍以 `skirt_hit_log` 的 BVH 口径为准：**525 个命中、最深 20.8mm**，簇心 z 0.545（裙面中上段），前后两大对称簇 199＋196 顶点。
 
@@ -1476,7 +1476,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 - 股骨头 +28mm 让 reach 变 380mm，旧动作参数（stride 210 / 抬脚 110）在新腿上比原来"松"，压髋更少；跑姿观感略高，不再蹲。
 - **仍开**：膝屈 ~90°+ 时靴筒膝口张开成洞（L7 记的），这次没动。
 
-## 11.47 腰围 / 臀围 / 腿长：先画光环再谈选值（`proportion_rings.py`）
+## 11.47 腰围 / 臀围 / 腿长：先画光环再谈选值（`tools/body/proportion_rings.py`）
 
 用户："还是很奇怪，得想办法选择腰围、臀围与腿长，想办法用光环标记这些部位。"
 做法是把「量的是哪一圈」变成看得见的光环，量点固定成参数，选值后立刻复量。
@@ -1506,7 +1506,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 **用法**
 
-    $RIGCHECK_BLENDER -b -P proportion_rings.py -- <model.glb> [--out DIR] [--render DIR] \
+    $RIGCHECK_BLENDER -b -P tools/body/proportion_rings.py -- <model.glb> [--out DIR] [--render DIR] \
         [--apply waist=440,hip=780] [--waist-z 0.545] [--hip-z 0.470]
 
 光环：红=腰、蓝=臀、绿=裆/踝（左右各一）；`--render` 同时给"穿衣"与"剥衣"两组同机位图，因为裙一定挡住腰臀线。图：`rings/ring_front.png`、`rings/ring_body_front.png`、`v8_三围光环_现状vs目标.png`。
@@ -1515,7 +1515,7 @@ walk 里 bob 8mm、摆臂 18°、抬腿 25° 混在一起，任何一条读数�
 
 用户要求"修骨架生成器或者调整器"。做法不是给骨头加坐标旋钮，而是把**比例**变成输入，让骨架自己重新落到新锚点：网格先按目标比例变形 → 髋先验交给生成器 → 重新绑 → 动作层全部复算。
 
-### 一、先修量具：`proportion_rings.py` 的周长口径本身是坏的
+### 一、先修量具：`tools/body/proportion_rings.py` 的周长口径本身是坏的
 
 旧口径 `2π·max(r)` 在**多壳**资产上不稳。同一件、同一帧，沿 z 每 10mm 打一条读数：
 
@@ -1689,5 +1689,5 @@ base7 验收：`LEAK_TOTAL 0`；walk **PASS**（单支撑 0.2、双支撑 5.1、
 - 腰围仍不可测（§11.49，那圈是衬衫下摆）；这里量的"腰口"是 0.64H 的可测周长，只用来做**比值**，不当解剖腰围。
 - 裙×躯干 21 比 69 少 = 裙腰不再咬进躯干。若将来要保留咬合遮缝，得在推裙之后单独补一圈腰口压边（未做）。
 
-产物：`body_adjust.resolve_skirt()`、`ref_proportions.py`（同类源件比例表）；
+产物：`body_adjust.resolve_skirt()`、`tools/body/ref_proportions.py`（同类源件比例表）；
 图 `v8_腰臀_三态特写_比例对照.png`；交付 `v8_腿50_补臀638_推裙_绑定T姿_待复核.glb`、`v8_腿50_补臀638_推裙_walk+idle_待复核.glb`。

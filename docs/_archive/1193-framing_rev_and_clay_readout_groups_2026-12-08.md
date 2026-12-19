@@ -16,7 +16,7 @@
 
 ## 二、framing_rev 单源
 
-新增 `_rigcheck/framing_rev.py`：
+新增 `_rigcheck/tools/viewer/framing_rev.py`：
 
 ```
 FRAMING_REV = "v1-ortho-1.15"

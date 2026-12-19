@@ -17,7 +17,7 @@ GLB 侧已有纯 Python 容器/accessor 单源 `glbchunk`（R9-F5/R16-F7），�
 ```powershell
 python _rigcheck\run.py multipart x.glb --out _rigcheck\reports\part\<资产>\<件>_multipart.json
 python _rigcheck\run.py multipart x.obj --out _rigcheck\reports\part\<资产>\<件>_obj_multipart.json
-python _rigcheck\multipart_audit.py x.glb|x.obj --json 读数.json   # 探针直接入口
+python _rigcheck\tools/geometry/multipart_audit.py x.glb|x.obj --json 读数.json   # 探针直接入口
 python _rigcheck\run.py selftest --only multipart             # 回归 12 项
 ```
 

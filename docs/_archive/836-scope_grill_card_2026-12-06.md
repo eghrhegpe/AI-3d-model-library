@@ -52,4 +52,4 @@
 
 ## 六、验收
 
-`python3 _rigcheck/run.py entrycheck` → `ENTRY_OK`（26 行判据）；`entry_check.py --selftest` → `16 例 / 18/18 码有红例`。
+`python3 _rigcheck/run.py entrycheck` → `ENTRY_OK`（26 行判据）；`infrastructure/docs/entry_check.py --selftest` → `16 例 / 18/18 码有红例`。

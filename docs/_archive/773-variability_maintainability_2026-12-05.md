@@ -10,7 +10,7 @@
 | 维度 | 实测 | 出处 |
 |---|---|---|
 | 工具仓脚本 | 240 个 `.py`，19059 行（8 个主件） | `wc -l` |
-| 主件规模 | `run.py` 2811 / `viewer/viewer_serve.py` 2373 / `status_scan.py` 2354 / `manifest.py` 1383 / `app.js` 4008 | 同上 |
+| 主件规模 | `run.py` 2811 / `viewer/viewer_serve.py` 2373 / `infrastructure/registry/status_scan.py` 2354 / `tools/asset/manifest.py` 1383 / `app.js` 4008 | 同上 |
 | 函数长度 | 2267 个函数，≥150 行 35 个，≥300 行 10 个；最长 `run.py:main` 416 行 | AST 扫描 |
 | 测试点名率 | 239 个脚本里被 `tests/test_regression.py` 点名 74 个 = **30%** | 文本匹配 |
 | 硬编码资产名 | 非测试脚本 **498 处** / 测试件 164 处；涉及 126 个文件 | 名字命中统计 |
@@ -36,7 +36,7 @@
 
 - ✅ 两条浏览器检查已改为从 `status` 派生（`docs/772`），并加了「字符串字面量里不得出现四个旧名」的测试。
 - ❌ 66 个读数档案（`reports/part/*/<旧名>_parts.json`）仍是旧名，变体页照旧显示「鞍马小春-和服」。
-- ❌ `readout_fp_baseline.py` 里有 146 处名字——那是**冻结基线**，属合理例外，但没有机制把它和「不该写名字的脚本」区分开，所以规则没法一刀切。
+- ❌ `readout/readout_fp_baseline.py` 里有 146 处名字——那是**冻结基线**，属合理例外，但没有机制把它和「不该写名字的脚本」区分开，所以规则没法一刀切。
 
 结论：命名轴缺的不是「派生」这件手艺（已经会了），是**一条能自动判「这个文件该不该出现具体名字」的规则**。
 
@@ -78,7 +78,7 @@ S1→S6、gate、`rule_deps.rig_families`、`tool_rev`——判据改了，旧�
 
 | 优先级 | 事 | 为什么是它 | 成本 | 第一步 |
 |---|---|---|---|---|
-| **P0** | `status` schema + 校验 | 56 键 × 68 消费者，六条轴的共同出口，零守卫 | 中 | **已落地（docs/775）**：`status_schema.py` + doctor 步骤 + 写盘自检 + 8 条测试 |
+| **P0** | `status` schema + 校验 | 56 键 × 68 消费者，六条轴的共同出口，零守卫 | 中 | **已落地（docs/775）**：`infrastructure/registry/status_schema.py` + doctor 步骤 + 写盘自检 + 8 条测试 |
 | **P1** | 生成物冲突治理 | 并行会话每次撞，撞了就要人工重生成 | 小 | `table --write` 加 `--check`（只比对不写）与冲突后一键重生成；索引按编号区间分片（`docs/index/` 下 0xx、3xx 各一片） |
 | **P2** | 命名规则机械化 | 498 处硬编码里，该参数化的和该冻结的要分开 | 中 | **已落地（docs/1014）**：规则 25 `hardcoded-asset-name`（判据从 status 派生、只罚增量、存量 77 处 / 26 文件冻结）：非白名单脚本的字符串字面量里不得出现资产名/服装名；白名单给 `readout_fp_baseline`（冻结基线）与 `test_*`（夹具） |
 | **P3** | 前端按 tab 拆 + js 测试 | churn 第一名（9404 行 / 60 天），测试 31 条断言 | 大 | 先给 `app.js` 里每个 tab 渲染函数建「输入 status → 输出 DOM 片段」的纯函数边界，抽一个 tab 试点 |
@@ -88,7 +88,7 @@ S1→S6、gate、`rule_deps.rig_families`、`tool_rev`——判据改了，旧�
 ## 四、抗变更的四个不变量（建议写进 AGENTS 级规则）
 
 1. **改名可跑**：任何数据侧的改名，不许让检查变红。判据只能来自数据（`status`/`asset.json`），不能来自脚本里的字面量。
-2. **schema 可校验**：`status.json` 的每个键都要在 `status_schema.py` 里有类型与必填性；生产端加键必须同步改 schema，否则 doctor 红。
+2. **schema 可校验**：`status.json` 的每个键都要在 `infrastructure/registry/status_schema.py` 里有类型与必填性；生产端加键必须同步改 schema，否则 doctor 红。
 3. **生成物可重算**：所有 `auto:` 生成块必须能由一条命令从零重建，且 `--check` 能在 CI 里断言「仓库里的就是重建结果」。
 4. **新资产零改动可入**：新增一件资产只动数据（目录 + `asset.json` + `说明.md`），不动脚本；如果必须动脚本，那就是脚本欠参数化。
 

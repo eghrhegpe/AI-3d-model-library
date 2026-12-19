@@ -49,7 +49,7 @@
 | `.work` 临时读数死指针 | 10 | 逐行自陈（`读数已转述；.work 是临时区，按 docs/219 料不进库`）——原文读数已随 `.work` 清理，无法改指活件 |
 | `reports/mouth_chart_diag.json` | 1 | 该行另有一枚 reports 指针，改用**点名式集合自陈**（两枚都点名） |
 
-- **验证**：`python3 _rigcheck/docs_lint.py .` → `docs-lint：0 个问题 / 3 条提醒`，`rc=0`。
+- **验证**：`python3 _rigcheck/infrastructure/docs/docs_lint.py .` → `docs-lint：0 个问题 / 3 条提醒`，`rc=0`。
 
 > 改号不是「改个数字」：`docs/1072`、`1073`、`1076` 里 5 处 `docs/1071` 指的是 **viewer** 那篇，不同步就会静默指到骨骼那篇——**撞号的红，靠是把引用一起改掉才消，光改名会把它变成不报错的错**。
 
@@ -64,7 +64,7 @@
 两份都错得不一样。实测代价：`rebuild-lian`、`coverage-lian` 是**真子命令**，前者被 toollint 当成不存在，后者连名字都查不到。
 
 **修法（三层）**：
-1. 新 `subcommands.py`：读 `run.py` 的 **AST**（不是文本正则）建表——`x = *.add_parser("名")` 绑变量、`x.set_defaults(func=cmd_y)` 绑处理函数，逐函数按 `(lineno, col_offset)` 走（第一版用全局表，`g`/`s`/`b` 这些变量名复用把 98 个子命令撞成 86 个）。手写分派的 `raw` 显式补进 `SPAWN`。
+1. 新 `infrastructure/registry/subcommands.py`：读 `run.py` 的 **AST**（不是文本正则）建表——`x = *.add_parser("名")` 绑变量、`x.set_defaults(func=cmd_y)` 绑处理函数，逐函数按 `(lineno, col_offset)` 走（第一版用全局表，`g`/`s`/`b` 这些变量名复用把 98 个子命令撞成 86 个）。手写分派的 `raw` 显式补进 `SPAWN`。
 2. 两个消费方改同一实现：`toollint.check_tools_registry()` 与 `run.py` skillxref 都调 `subcommands.names()` / `check()`。`check()` 只认三种值：**专用子命令名 / `raw` / `None`**（`raw` = 无专用子命令但 `run.py raw <键>` 能直跑；`None` = run.py 不直接调）。
 3. **写入端**：`tests/test_subcommands.py` 把「台账 400 条 entry 全部通过 `check()`」和「`raw` 只挂在 python/blender_* 的 runner 上」写成断言。手改 `rigcheck_tools.py` 写个 `"main"`，跑一次 `selftest --only subcommands` 就红，不用等 toollint 那 40 秒。
 
@@ -91,7 +91,7 @@
 我先前记的 D-14 是：`cmd_coverage_lian` 用 `sys.executable` 起一个 `import bpy` 的脚本，所以「当下必
 `ModuleNotFoundError`」。**这个判断是错的**，错在我只 grep 到 `import bpy` 就推行为。
 
-真实现场：`coverage_lian.py` 是**双模**——
+真实现场：`tools/geometry/coverage_lian.py` 是**双模**——
 - 外层（普通 python）：读 `asset.json`、起子进程、出表；
 - 内层（`blender -b --factory-startup -P <本文件> -- <blend> --facts`）：`main()` 在 argparse **之前**
   拦 `--facts`，只有这条分支才 `import bpy`。
@@ -126,8 +126,8 @@
 | 文件 | 点数 | 文件 | 点数 |
 |---|---|---|---|
 | `tests/test_pose_negative.py` | 4 | `run.py`（引擎自己） | 2 |
-| `arm_sweep.py` | 2 | `coverage_lian.py` | 2 |
-| `pmx/pmx_band_run.py` | 2 | `asset/asset_perf.py` / `postbuild_gate.py` / `probes/probe_batch10_equiv.py` / `seam/seam_relax.py` / `smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
+| `arm_sweep.py` | 2 | `tools/geometry/coverage_lian.py` | 2 |
+| `pmx/pmx_band_run.py` | 2 | `asset/asset_perf.py` / `tools/gate/postbuild_gate.py` / `probes/probe_batch10_equiv.py` / `seam/seam_relax.py` / `infrastructure/ci/smoke_start.py` / `tests/test_pose_canonical.py` / `uv/uv_regen.py` / `uv/uv_swap.py` | 各 1 |
 
 **为什么没有当场扫掉**：补这个 flag 会让一批**现在报绿的产物开始报红**（这正说明它们一直是红的）。
 它改的是全仓退出码语义，而这两个文件（`run.py` / `uv_*.py`）此刻有另一个进程在写。
@@ -149,7 +149,7 @@
 
 ```sh
 python3 _rigcheck/toollint.py; echo $?          # 期望：判词 rc=1（有红）或 rc=2（拒判），不许 traceback
-python3 _rigcheck/docs_lint.py .; echo $?       # 期望：0 个问题 rc=0
+python3 _rigcheck/infrastructure/docs/docs_lint.py .; echo $?       # 期望：0 个问题 rc=0
 python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 ```
 
@@ -165,9 +165,9 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 |---|---|---|
 | toollint | `python3 _rigcheck/toollint.py` | **rc=1，末行 `toollint：FAIL`，12 条红，无 traceback**（D-01/D-02/D-04/D-14′ 消除：`坏entry 0`、`宿主声明分叉 0`） |
 | 台账/盘上 | 同上 `tools-registry` 段 | 台账 **403** / 盘上 **1141** / 缺文件 0 / 未收编 **427**（约 37%）/ 疑似重复 33 |
-| docs_lint | `python3 _rigcheck/docs_lint.py .` | **rc=0，`0 个问题 / 3 条提醒`** |
+| docs_lint | `python3 _rigcheck/infrastructure/docs/docs_lint.py .` | **rc=0，`0 个问题 / 3 条提醒`** |
 | 生成块 | `python3 _rigcheck/run.py table --check --no-cache` | **0 个过期** |
-| 建立新表 | `python3 _rigcheck/subcommands.py` | **100 条子命令 + `raw`**（16:22 是 97，17:29 是 98，现在满 100），`bad_entry` 36 → 0 |
+| 建立新表 | `python3 _rigcheck/infrastructure/registry/subcommands.py` | **100 条子命令 + `raw`**（16:22 是 97，17:29 是 98，现在满 100），`bad_entry` 36 → 0 |
 | 定向回归 | `test_subcommands`(18) / `test_toollint_dual_host`(6) / `test_tool_registry` / `test_tools_api`(8) / `test_code_index` / `test_refgraph_liveness` / `test_toollint_*` / `test_docs_lint_*` | 全部 rc=0 |
 | 新入口（D-07） | `python3 _rigcheck/run.py selftest --only gate_regression` | **接进来即红**：`4/5 PASS（1 SKIP：缺 fixture 源，已按 docs/219 清理）+ 1 FAIL = D-15** |
 
@@ -175,7 +175,7 @@ python3 _rigcheck/run.py selftest --only toollint   # 台账相关定向回归
 第一条红（宿主分叉）看着像真缺陷，追下去是**判据自己太粗**（详见 D-14′），于是下一轮修的是判据。
 **红项从「假数据」到「真缺陷」到「判据误报」，三级都走一遍，才算把一条闸门调通。**
 
-**提交本身也撞了三次。** 两仓 pre-commit 各拦一次（工具仓：`subcommands.py` 直跑打印缺
+**提交本身也撞了三次。** 两仓 pre-commit 各拦一次（工具仓：`infrastructure/registry/subcommands.py` 直跑打印缺
 `ensure_utf8_stdio`，自测 18/18 通过也照拦，因为那是「跑起来对不对」、这是「Windows 控制台会不会炸」；
 主仓：生成块计数随工具仓 HEAD 变，必须先 `table --write` 再 `add`），
 另有两次 `cannot lock ref 'HEAD'` —— 另一个进程在同一秒提交。**这就是并发仓库里「改完」和「入库」是两件事。**
@@ -242,7 +242,7 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 |---|---|---|
 | 新增未收编的根级脚本 | 113 | 登记债（本会话新增件为主） |
 | `reports/` 根级新增散件 | 96 | 卫生（应进 `defect/part/<资产>/`） |
-| Blender 路径旁路（唯一实现 `blender_path.py`） | 10 | 复制口径 |
+| Blender 路径旁路（唯一实现 `infrastructure/registry/blender_path.py`） | 10 | 复制口径 |
 | 代码字面量写死资产名/服装名 | 10 | 改名即静默失效 |
 | 读数含仓内绝对路径 | 17 | 换机即废 |
 | ~~脚本读到从未绑定的名字~~ **已修 `b068e58`**：批23 重构把 `mm`/`MIN_EDGE` 搬进 `core.metrics`、`SWEEP_REV` 直接丢了，而 8 处仍在读旧名 → 这条工具「存在且不可用」 | 8 → 0 | **跑到即 NameError** |
@@ -264,7 +264,7 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 | 提交 | **277 次**（约 14.6 次/小时） |
 | 新增 `.py` | **243 个** |
 | 新增/删除行 | **+42,148 / −8,061**（净 +34k） |
-| 被改 ≥3 次的文件（返工热点） | `rigcheck_tools.py` **50** / `run.py` 19 / `testrun.py` 18 / `riglib.py` 16 |
+| 被改 ≥3 次的文件（返工热点） | `rigcheck_tools.py` **50** / `run.py` 19 / `infrastructure/ci/testrun.py` 18 / `riglib.py` 16 |
 | 提交者身份 | 4 个（`doubao-agent` 208 / `x` 50 / `eghrhegpe` 10 / `rig` 9），无 `.mailmap` |
 
 ### 10.2 现在的存量
@@ -367,7 +367,7 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 | | 之前 | 之后 |
 |---|---|---|
 | `rigcheck_tools.py` | 1,818 行 | **1,193 行** |
-| 追加区（`TOOLS["x"] = {...}`） | 混在同一文件末尾 578 行 | `ledger_appended.py` 的 `apply(T)` |
+| 追加区（`TOOLS["x"] = {...}`） | 混在同一文件末尾 578 行 | `infrastructure/registry/ledger_appended.py` 的 `apply(T)` |
 | 台账条数 | 552 | 554（等价搬迁 + 收编 `deform_ledger`） |
 | 缺 `purpose` 的条目 | 44 | **0** |
 | 能直跑却登记成「纯库」 | 4 | **0** |
@@ -381,14 +381,14 @@ anim_rot_probe / add_island_bones / edge_weights / fix_weights…）全在这条
 
 ### 十二之一、D-19：我给这个仓加了一个同名遮蔽（自己造的，当场抓到）
 
-第一版把追加区放进 `ledger/` 包。可本仓早就有 `ledger.py`——**包目录会把同名模块整个盖住**，
+第一版把追加区放进 `ledger/` 包。可本仓早就有 `infrastructure/reports/ledger.py`——**包目录会把同名模块整个盖住**，
 `import ledger` 拿到的是包，`ledger.scan()` 当场 `AttributeError`，`test_ledger` / `test_ledger_growth` 变红。
 
 - 报红的位置**不在我改的代码上**，读起来像「那两个测试坏了」——这就是遮蔽类缺陷的典型脸；
 - 我的等价校验只比了 `TOOLS`，没比模块级导出，所以第一次搬还把 `DELIVER_CHAIN` 埋进了函数，
   `run.py` 的 `from rigcheck_tools import DELIVER_CHAIN` 直接 `ImportError`（自测第一条就炸）。
 
-修法：改成**单模块 `ledger_appended.py`**（不与任何现有模块重名），模块级保留
+修法：改成**单模块 `infrastructure/registry/ledger_appended.py`**（不与任何现有模块重名），模块级保留
 `DELIVER_CHAIN` / `_BUCKET_CLI_12_05` / `_B_PROBES`，`apply(T)` 只做写入。
 **教训写进判据**：`tests/test_ledger_split.py` 里有两条结构护栏——
 
@@ -426,8 +426,8 @@ error: Error building trees
 
 | 项 | 数 | 性质 |
 |---|---|---|
-| Blender 路径旁路 | 15 | 存量，唯一实现是 `blender_path.py`，要逐处换调用 |
-| 读数里含仓内绝对路径 | 17 份 | 存量，写侧已收口，读侧要 `relocate_paths.py --write` |
+| Blender 路径旁路 | 15 | 存量，唯一实现是 `infrastructure/registry/blender_path.py`，要逐处换调用 |
+| 读数里含仓内绝对路径 | 17 份 | 存量，写侧已收口，读侧要 `tools/rig/relocate_paths.py --write` |
 | `reports/` 根级散件 | 96 | 根级冻结中，新件进 `defect/part/<资产>/` |
 | `test_shell_key` | 1 例 | 依赖 `.work/trials/.../b1_v2_features.obj`（未入库的临时件） |
 | `test_shot_contract` | 1 例 | 依赖 `configs/shot_cluster.json`（仓里没有） |
@@ -474,10 +474,10 @@ rc=1，正是这个脸）。现在 `CheckUnavailable` 与任何未捕获异常�
 
 `main_rc` 只包住了 `toollint`。其余入口仍是"内部异常 = rc 1"：
 
-- `docs_lint.py`、`script_inventory.py`、`run.py` 各子命令：异常即 traceback 退出；
+- `infrastructure/docs/docs_lint.py`、`infrastructure/inventory/script_inventory.py`、`run.py` 各子命令：异常即 traceback 退出；
 - `run.py selftest`：单文件 subprocess 汇总，靠 `--known-fails` 兜，缺依赖与真红混在同一栏。
 
-统一到同一个 `0/1/2` 表的做法是先把 `main_rc` 抽成 `gate_rc.py` 的公共函数，再逐个入口换掉。
+统一到同一个 `0/1/2` 表的做法是先把 `main_rc` 抽成 `tools/gate/gate_rc.py` 的公共函数，再逐个入口换掉。
 现在没做，是因为**要先确认每个入口的调用方怎么读 rc**（hook 里 `-ne 0` 的写法会把 2 当红，
 换完得同步改 hook，否则"拒判"会被读成"提交被拒"）。
 
@@ -489,7 +489,7 @@ rc=1，正是这个脸）。现在 `CheckUnavailable` 与任何未捕获异常�
 
 ### 14.1 先纠一个我自己的判断：不该新建 `gate_rc`
 
-动笔时我准备新建一个 `gate_rc.py` 放常量表——**本仓早就有 `gate_rc.py`**，而且它就是「rc → 标签」
+动笔时我准备新建一个 `tools/gate/gate_rc.py` 放常量表——**本仓早就有 `tools/gate/gate_rc.py`**，而且它就是「rc → 标签」
 的唯一事实源（0 ok / 1 asset_fail / 2 usage、infra / 97、124、137…）。再建一份就是我在 §12 里
 刚记过的 D 类缺陷（同一个判据两处实现）。最终改法：**往既有的 `gate_rc` 里补"门禁工具"这一层**，
 不新增模块。
@@ -549,7 +549,7 @@ print(f"selftest：{ran - len(bad)}/{ran} 通过")
 ```
 
 **9 个测试一行没执行，汇总印的是「324/330 通过」**——分母里没有它们，读数看不出缺口。
-（`testrun.py` 的 SKIP(needs bpy) 同理：只要没有 FAIL 就 `return 0`。）
+（`infrastructure/ci/testrun.py` 的 SKIP(needs bpy) 同理：只要没有 FAIL 就 `return 0`。）
 
 改成三桶：`判了 328/330，通过 328/328`，分母永远是全部测试件；`rc` 按缺的东西分两种：
 
@@ -638,9 +638,9 @@ check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
 
 ### 16.3 「临时脚本」判的是名字，不是文件
 
-`_bpy_piece.py` 被规则当一次性补丁点名，但它其实是 **`piece_texture.py` 依赖的 Blender 侧内核**
+`_bpy_piece.py` 被规则当一次性补丁点名，但它其实是 **`tools/part/piece_texture.py` 依赖的 Blender 侧内核**
 （`probe` / `pack` / `render` 三子命令）——临时的是名字不是文件。
-改名 `bpy_piece.py` + 补台账（`blender_script` / `entry None` / `digest BPYPIECE`）+ 同步两处测试路径。
+改名 `tools/part/bpy_piece.py` + 补台账（`blender_script` / `entry None` / `digest BPYPIECE`）+ 同步两处测试路径。
 现在「临时 0」。
 
 这条的教训值得单列：**一条按命名约定判的规则，会在"名字起错了但东西是真的"时逼人去删真件**。
@@ -659,7 +659,7 @@ check_readout_abs_paths(<绝对仓根>)    # → 3 份    （lint 走这条）
 
 ### 16.5 写侧单源在 passthrough 处断了一次
 
-`manifest.py` 固化探针结果时，`deform_probe.armature` / `.blend` 是**原样透传**，没过 `_norm`
+`tools/asset/manifest.py` 固化探针结果时，`deform_probe.armature` / `.blend` 是**原样透传**，没过 `_norm`
 ⇒ `asset.json` 里只有这一段锁死本机绝对路径（全仓唯一命中件：`千恋万花-鞍马小春`）。
 改 `_norm(probe.get("blend"))`；既有读数同步归一（JSON 往返除该字段外逐字不变）。
 
@@ -748,7 +748,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 ### 18.3 基线自剪：第一次跑就抓到自己「静默 no-op」
 
 `--prune` 第一版按「一行一条」扫基线，而 `name_lint_baseline` 里既有
-`"repack_scale_probe.py": {"莲·常服": 1},` 这种**单行内联块**，也有「块里只剩一项、前后都没逗号」的形态。
+`"diagnostics/probes/repack_scale_probe.py": {"莲·常服": 1},` 这种**单行内联块**，也有「块里只剩一项、前后都没逗号」的形态。
 结果：**计划剪 6 条、实际一条没落地**，人眼看 lint 读数才发现。
 
 修复不是"多写个分支"就完事，而是把「没剪到」变成可观测的失败：
@@ -831,7 +831,7 @@ A 档能说明「做法与业界一致」，不能说明「本项目落地正确
 判据写错、永远不再命中，读数照样是绿的——**绿得没有可证伪性**。这类绿比红更贵：
 它把"没测"记成了"测过"。
 
-于是做了两把尺子（`rulebench.py`，工具仓 `f817d56`）：
+于是做了两把尺子（`infrastructure/ci/rulebench.py`，工具仓 `f817d56`）：
 
 ### 20.1 覆盖尺：28 条规则里 7 条有负控，21 条登记为"无尺"
 
@@ -1058,7 +1058,7 @@ polygon-fan / atomic-tmp / import-order / silent-broad-except / asset-name / ban
 | **assert 当运行时校验** | **48** | 60 |
 | shell=True | 0 | 0 |
 | eval / exec | 0 | 20（全在等价性探针，有意 exec 老实现） |
-| 字典字面量重复键 | 0 | 1（我自己的 `rulebench.py`，已删） |
+| 字典字面量重复键 | 0 | 1（我自己的 `infrastructure/ci/rulebench.py`，已删） |
 
 零的那几行不是"他们更干净"，是**这批形状在他们那套写法里不出现**（他们不用 shell=True、
 不手写 eval）。分布不同，尺子就得换。
@@ -1091,7 +1091,7 @@ def verify(uv_layers=0, manifold=False):
 
 - 45 条静默吞异常 = **42 条活代码 + 3 个测试件**；最大单件 `viewer/viewer_serve.py` 11 条（HTTP 请求边界，
   属"边界合法但应当留日志"那一档，不是 bug）。
-- `dup-dict-key` 唯一命中是 `rulebench.py` 自己：`hardcoded-asset-name` 写了两遍，后值静默覆盖前值。
+- `dup-dict-key` 唯一命中是 `infrastructure/ci/rulebench.py` 自己：`hardcoded-asset-name` 写了两遍，后值静默覆盖前值。
   已删。这条恰好证明该形状在本仓真实存在——不是教科书例子。
 - 20 条 `exec` 全在 `probe_*_equiv.py` 一类"拿老实现对新实现"的对拍夹具里（`exec(老源码, ns)`），
   2 条已带 `noqa: S102`，属有意用法，不修。
@@ -1226,7 +1226,7 @@ toollint/open-ww：新增 0 / 存量 318（200 个文件）/ 待收紧 0
 
 **落地**：
 - `toollint_rules.inline_json_dump / check_inline_json_dump`（按文件冻结，只拦增量）；
-- `_rigcheck/json_atomic_baseline.py` 冻结 105 文件 / 122 处；`tests/test_json_inline_dump.py` 4 例；
+- `_rigcheck/infrastructure/lint/json_atomic_baseline.py` 冻结 105 文件 / 122 处；`tests/test_json_inline_dump.py` 4 例；
 - 挂全量 + `run_fast` 钩子一行；`rulebench` 负控 + 债务表；
 - 读数：`toollint/json-atomic：新增 0 / 存量 122（105 个文件）`。
 
@@ -1391,7 +1391,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 ### 27.3 判据失明点一：`LOCAL_MODS` 是硬编码的
 
-`import-order` 判据只认 `{"riglib","rigcheck_util","testkit","core","pose_sweep","pose_util"}` 六个名字。仓里**真有** `limits.py`，十几个 Blender 脚本 `import limits`——规则对它们完全失明。
+`import-order` 判据只认 `{"riglib","rigcheck_util","testkit","core","pose_sweep","pose_util"}` 六个名字。仓里**真有** `infrastructure/registry/limits.py`，十几个 Blender 脚本 `import limits`——规则对它们完全失明。
 
 怎么发现的：pre-commit 冒烟跑 `mesh/mesh_health.py` / `part/part_join.py`，报 `ModuleNotFoundError: No module named 'limits'`。**是冒烟先抓到，规则后知后觉。**
 
@@ -1407,7 +1407,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 ### 27.5 规则 28 抓到我自己
 
-改 `local_mods` 时写了 `try: … except OSError: pass`，下一个跑次 `toollint/except-pass：新增 1`，指向 `toollint_rules.py:760`——**上午刚立的规则，下午抓住了写规则的我自己**。改成 `is_dir()` 先判，不需要 try。
+改 `local_mods` 时写了 `try: … except OSError: pass`，下一个跑次 `toollint/except-pass：新增 1`，指向 `infrastructure/lint/toollint_rules.py:760`——**上午刚立的规则，下午抓住了写规则的我自己**。改成 `is_dir()` 先判，不需要 try。
 
 这是本轮最有说服力的一条：判据不看作者是谁。规则若只对别人生效、对写规则的人无效，那它就是个装饰品。
 
@@ -1432,8 +1432,8 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 | 文件 | 处数 |
 |---|---|
-| `cdp_harness.py` | 7 |
-| `new_asset.py` | 3 |
+| `tools/viewer/cdp_harness.py` | 7 |
+| `tools/asset/new_asset.py` | 3 |
 | `rig/rig_build_tpose.py` | 2 |
 
 性质：同一句 `sys.exit(2)`，当脚本跑是契约；被 import 成库之后，一次参数错误就把调用方进程杀掉；`input()` 更直接——无人值守管线永远挂在那儿。修法是抛异常，由入口统一转退出码。
@@ -1465,7 +1465,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 ### 28.4 一次提交纪律事故（记下来）
 
-这轮收尾用 `git add -u` 想少打点路径，结果把并发会话正在改的 4 个文件（`dead_evidence_report.py` / `docs_lint.py` / `rigcheck_tools.py` / `run.py`）一起带进了我的提交 `5930673`。没丢东西（都在历史里），但**这违反了自己定的「只按显式路径提交」**。
+这轮收尾用 `git add -u` 想少打点路径，结果把并发会话正在改的 4 个文件（`infrastructure/reports/dead_evidence_report.py` / `infrastructure/docs/docs_lint.py` / `rigcheck_tools.py` / `run.py`）一起带进了我的提交 `5930673`。没丢东西（都在历史里），但**这违反了自己定的「只按显式路径提交」**。
 
 不打算改写历史（并发会话还在提交，rebase 风险远大于收益）。规矩补一条：**`git add -u` 在这个仓等于放弃边界**，只用显式路径列表。
 
@@ -1489,10 +1489,10 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 
 | 探针 | 本仓 | 说明 |
 |---|---|---|
-| ts-in-readout | **8 处 / 3 文件** | `vrt_report.py` 5 处、`add_island_bones.py`、`tool_registry.py` |
+| ts-in-readout | **8 处 / 3 文件** | `tools/viewer/vrt_report.py` 5 处、`add_island_bones.py`、`infrastructure/registry/tool_registry.py` |
 | id-hash-in-readout | 0 | — |
 | abs-path-in-readout | 2 处 / 1 文件 | 仅 `tests/test_deliver_rc.py`（测试里可接受） |
-| set-order-out | 3 处 / 3 文件 | `archive.py` / `entry_check.py` / `script_inventory.py` |
+| set-order-out | 3 处 / 3 文件 | `infrastructure/registry/archive.py` / `infrastructure/docs/entry_check.py` / `infrastructure/inventory/script_inventory.py` |
 
 ### 29.2 实测：`set-order-out` 三处全是**良性**
 
@@ -1501,7 +1501,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 实测办法：同一脚本、三种哈希种子，比输出字节。
 
 ```
-PYTHONHASHSEED=1 → script_inventory.py --json /tmp/si_1.json
+PYTHONHASHSEED=1 → infrastructure/inventory/script_inventory.py --json /tmp/si_1.json
 PYTHONHASHSEED=2 → /tmp/si_2.json
 PYTHONHASHSEED=3 → /tmp/si_3.json
 
@@ -1512,7 +1512,7 @@ md5 = 7d76508e643042b583f4b1998c1e207f  （三份完全相同）
 
 ### 29.3 `ts-in-readout` 是真噪声，但性质取决于读侧
 
-`vrt_report.py:265` 往 `contact_index.json` 写 `"generated": datetime.now()`。这个文件是接触表索引，**每次重生成都字节不同**——如果谁拿它做「这次和上次一样吗」的比较，永远不等。
+`tools/viewer/vrt_report.py:265` 往 `contact_index.json` 写 `"generated": datetime.now()`。这个文件是接触表索引，**每次重生成都字节不同**——如果谁拿它做「这次和上次一样吗」的比较，永远不等。
 
 但时间戳本身是**溯源信息**，不是缺陷。正确处置有两条路，都得人决定：
 1. 比较时剥掉 `generated` 字段（读侧归一化）；
@@ -1568,11 +1568,11 @@ check_dead_fallback: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in
 
 `toollint` 读到这种文件直接抛，进程 rc=2。而**rc=2 在钩子语义里是「没判」**，不是「有违规」——比判红更危险：闸门看起来跑了，实际什么都没判。
 
-修法：`toollint_rules.py` 里 5 处 `read_text(encoding="utf-8")` 补 `errors="replace"`。同时确认：1MB 文件里埋的违规**仍能被看见**（不能因为大就跳过）。
+修法：`infrastructure/lint/toollint_rules.py` 里 5 处 `read_text(encoding="utf-8")` 补 `errors="replace"`。同时确认：1MB 文件里埋的违规**仍能被看见**（不能因为大就跳过）。
 
 ### 30.4 真缺陷三（量化）：22/167 个 CLI 在坏参数下抛 traceback
 
-`fuzz_census.py` 给 167 个「非 bpy + argparse」脚本喂一个不存在的路径 `@@@`：
+`diagnostics/probes/fuzz_census.py` 给 167 个「非 bpy + argparse」脚本喂一个不存在的路径 `@@@`：
 
 ```
 fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
@@ -1580,7 +1580,7 @@ fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
 
 典型输出：`FileNotFoundError: [Errno 2] No such file or directory: '@@@'` 加一整屏栈。正确行为是 `× 输入不存在：@@@` + rc=2。
 
-冻结进 `fuzz_baseline.FROZEN`（22 个），`fuzz_census.py --check` 只拦新增。**这是本仓第一条动态判据**——它不看代码，只看行为。
+冻结进 `fuzz_baseline.FROZEN`（22 个），`diagnostics/probes/fuzz_census.py --check` 只拦新增。**这是本仓第一条动态判据**——它不看代码，只看行为。
 
 | 项 | 值 |
 |---|---|
@@ -1620,7 +1620,7 @@ fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
 
 ### 30.7 一个空目录卡 21 秒：两处成本模型错
 
-`critique_log.py <空目录>` 原本 >25s 不退出。两处独立错误：
+`infrastructure/reports/critique_log.py <空目录>` 原本 >25s 不退出。两处独立错误：
 
 1. **每个缺失 token 各 `rglob` 一次**：成本 = 缺失数 × 全仓文件数（实测 318 次调用里 13,642 次 `rglob`）。改成 `_name_index`：一个根只 `os.walk` 一遍、边遍历边剪掉 `.git/.work/upstream/legacy`，`lru_cache` 缓存，之后是集合查表。
 2. **根不像仓库时回落到本仓**：`effective_tool_root` 找不到 `_rigcheck/reports` 就返回 `REPO_ROOT`——用户指一个空目录，脚本沉默地去扫**我自己的仓**（4,104 个目录、10s 纯 CPU）。这不是慢，是答非所问。改成：根下没有 `_rigcheck/` 就只在根里找。
@@ -1629,7 +1629,7 @@ fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
 
 ### 30.8 三轴判据与负控
 
-`fuzz_census.py --axis {all,missing,dir,empty}`，基线键从 `file` 改成 `file:axis`（一条脚本可能只坏一个轴）。
+`diagnostics/probes/fuzz_census.py --axis {all,missing,dir,empty}`，基线键从 `file` 改成 `file:axis`（一条脚本可能只坏一个轴）。
 
 | 项 | 值 |
 |---|---|
@@ -1643,7 +1643,7 @@ fuzz：扫 167 个脚本，带 traceback/超时/坏退出码 22 个   →  13.1%
 
 前三十节量的都是"会不会错"。这节量"读起来、改起来有多贵"——同一个变化要改几处、一个文件里塞了多少不相干的东西。
 
-尺子：`_rigcheck/style_census.py`（只读，`--tree` 可量外来仓；已登记 TOOLS）。它**故意不进钩子**：这些指标全都能刷分（把函数拆碎、把注释灌满），一进门禁就会有人为了绿去刷。
+尺子：`_rigcheck/infrastructure/lint/style_census.py`（只读，`--tree` 可量外来仓；已登记 TOOLS）。它**故意不进钩子**：这些指标全都能刷分（把函数拆碎、把注释灌满），一进门禁就会有人为了绿去刷。
 
 ### 31.1 两仓对照
 
@@ -1717,7 +1717,7 @@ python3 glb/glb_ruler.py -- --out          # → IndexError（16 份全中）
 | `part/part_color.py` | 28 | 4 | 同上 |
 | `group_color.py` | 26 | 4 | 严格但 `stderr + rc=2`（文案不同） |
 | `sleeve_isolate.py` | 13 | 4 | 宽松，返回元组 |
-| `arm_mirror_fix.py` | 11 | 4 | 宽松，`--dry-run` 开关 |
+| `tools/rig/arm_mirror_fix.py` | 11 | 4 | 宽松，`--dry-run` 开关 |
 | `bone/bone_align_audit.py` | 9 | 4 | 宽松 |
 | `bone/bone_geom_audit.py` | 9 | 4 | 宽松 |
 
@@ -2011,7 +2011,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 扫描 744 根级脚本 + 94 子目录脚本，`"x.py"` 字面量命中"已搬走"的 94 处；按 `subprocess/os.system/sys.executable` 上下文筛，**4 处会真跑挂**：
 
 - `run.py:936` 发件权重场（`hair/hair_weight_field.py`）——**子命令直接崩**
-- `e1_gate.py` / `e1_synthetic_test.py`（`part/part_peek.py`）
+- `tools/gate/e1_gate.py` / `tools/rig/e1_synthetic_test.py`（`part/part_peek.py`）
 - `tests/test_part_sheet.py`（`part/part_sheet.py`）
 
 修法不是逐个硬编码 `part/`，而是新增 `registry.find_script(here, name)`：根 → legacy → 各族目录，一处口径。**12 处全部改用它**，新增 5 例测试钉住。
@@ -2051,7 +2051,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 并发会话正在做第二轮大分层（13 个族目录：`anim bone glb hair hand head part pmx pose seam shot uv weight`），
 工作区一度有 60 个 rename 未提交。这轮不碰承重墙，只做两件不会撞的事：把扫描器固化成工具、把 `cx` 的修复验证到可落盘。
 
-#### 一、`link_check.py`：三次假阳教出来的判据
+#### 一、`tools/gate/link_check.py`：三次假阳教出来的判据
 
 三轮手工扫描（4 + 8 + 6 处）后固化成工具。判据演进本身就是记录：
 
@@ -2092,7 +2092,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 `b2fac36`（cx 探针）、`6f91ab9`（link_check + 5 例测试）、`46338e6`（4 处读源码型断链 + 判据补 read_text）。
 
 余 8 处断链位于并发会话正在修改的文件里（`probe_b17_dead`、`test_anim_*`、`test_bone_*`、`test_hair_cut`），
-搬迁提交后 `python3 _rigcheck/link_check.py` 一键可见。
+搬迁提交后 `python3 _rigcheck/tools/gate/link_check.py` 一键可见。
 
 ---
 
@@ -2133,7 +2133,7 @@ ref = max(ref, float(np.median(ws[ws > 0])))
 
 `78c60a6`（跨族 import 两处 + stale_copies + test_cross_family_import）、本次（stale 可删判定）。
 
-### 三十一.14 同名遮蔽根治：`b1probe/metrics.py` → `image_metrics.py`
+### 三十一.14 同名遮蔽根治：`b1probe/metrics.py` → `tools/gate/image_metrics.py`
 
 #### 改哪一侧：选引用少且不在并发里的那侧
 
@@ -2268,7 +2268,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 六、断链 13 → 11
 
 并发会话新建 `rig/`、`mesh/` 族后又多了 5 处。修了 `arm_sweep.py` 两处（`registry.find_script`），
-余 11 处里 3 处会真崩：`run.py:926`（mesh_hygiene）、`coverage_lian.py:550`、`tests/test_regression.py:2040`——都在并发会话正在改的文件里。
+余 11 处里 3 处会真崩：`run.py:926`（mesh_hygiene）、`tools/geometry/coverage_lian.py:550`、`tests/test_regression.py:2040`——都在并发会话正在改的文件里。
 
 #### 提交
 
@@ -2284,7 +2284,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 二、修法：拿扫描器的结论当替换源
 
-不手改。直接 `link_check --json` 取 `moved_to`，逐行把 `"<裸名>"` 换成 `"<族/裸名>"`，覆盖三种写法：双引号、单引号（`flowcheck.py` 那处）、条件表达式（`e1_gate.py` 的 `"glb/glb_uv_peek.py" if ext == ".glb" else "uv/uv_peek.py"`，只改 else 支）。18 处一轮清完 → 0。
+不手改。直接 `link_check --json` 取 `moved_to`，逐行把 `"<裸名>"` 换成 `"<族/裸名>"`，覆盖三种写法：双引号、单引号（`tools/gate/flowcheck.py` 那处）、条件表达式（`tools/gate/e1_gate.py` 的 `"glb/glb_uv_peek.py" if ext == ".glb" else "uv/uv_peek.py"`，只改 else 支）。18 处一轮清完 → 0。
 
 #### 三、三个不是纯路径的缺陷
 
@@ -2320,8 +2320,8 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 | 名字 | 有 __init__.py | 实际 import 到 | 后果 |
 |---|---|---|---|
-| `archive` | 否 | `archive.py` | 无 |
-| `criteria` | 否 | `criteria.py` | 无 |
+| `archive` | 否 | `infrastructure/registry/archive.py` | 无 |
+| `criteria` | 否 | `infrastructure/registry/criteria.py` | 无 |
 | `chain` | 是 | `chain/__init__.py` | `CH.resolve` AttributeError |
 | `shot` | 是 | `shot/__init__.py` | `_S.record_hit` 等 26 个函数全丢 |
 
@@ -2332,7 +2332,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 - `run.py:2185/2200` → `cmd_shots` 的 `resolve_outdir` / `primary_spec` / `record_hit`
 - `deliver/deliver_shots.py:43`
 - `batch_shots_backfill.py:103` → 被 `except Exception` 吞掉，只打 `SPEC_HIT_SKIP`，**记账静默失效**
-- `hits_audit.py:136`
+- `tools/gate/hits_audit.py:136`
 - `tests/test_shot_contract.py`（13/186/332）→ 37 errors
 
 还有一条独立的断链被这次翻出来：`shot_root.ENGINE = HERE / "shot/shot_engine.py"` 而引擎早在 `shot/` 里——**render 路径本来就走不通**，只是没有测试跑到。
@@ -2340,14 +2340,14 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 #### 三、修法
 
 - `chain.py` → `chain/chain_resolve.py`，`__init__.py` 显式再导出 7 个名字。`import chain as CH; CH.resolve` 语义不变。
-- `shot.py` → `shot_root.py`（不改 `HERE = _rigcheck` 的语义，20 处路径用法一行不动），`shot/__init__.py` 用 `__all__` 整套再导出；私有名与常量（`CURRENT_EPOCH`、`_spec_outdir`、`ROOT`、`HERE`）单独显式导出供契约测试用。
+- `shot.py` → `tools/viewer/shot_root.py`（不改 `HERE = _rigcheck` 的语义，20 处路径用法一行不动），`shot/__init__.py` 用 `__all__` 整套再导出；私有名与常量（`CURRENT_EPOCH`、`_spec_outdir`、`ROOT`、`HERE`）单独显式导出供契约测试用。
 - `ENGINE` 改 `HERE / "shot" / "shot/shot_engine.py"`。
 - `tests/test_shot_contract.py` 的 3 处 `import shot` 改 `import shot_root`：monkey-patch `S.CURRENT_EPOCH = "e2"` 必须打在**实现模块**上，打在包上不会传播（模块级 `__setattr__` 不存在，无法代理）。
-- `hits_audit.py` 的 `shot_py` 与 `_ALLOW_HIT_FILE`、`except_pass_baseline.py` 的条目同步改名。
+- `tools/gate/hits_audit.py` 的 `shot_py` 与 `_ALLOW_HIT_FILE`、`infrastructure/ci/except_pass_baseline.py` 的条目同步改名。
 
 #### 四、验证
 
-`test_chain` 6 PASS；`test_shot_contract` 39 tests OK（原 1 failure + 37 errors）；`import shot` 导出 26+ 名齐全；`shot_root.py --help` rc=0；`link_check` 0 处断链。
+`test_chain` 6 PASS；`test_shot_contract` 39 tests OK（原 1 failure + 37 errors）；`import shot` 导出 26+ 名齐全；`tools/viewer/shot_root.py --help` rc=0；`link_check` 0 处断链。
 
 #### 五、教训
 
@@ -2429,7 +2429,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 #### 四、`ledger_split`
 
-- `PUBLIC_LAYER`（规则 36 的 18 条登记）搬进 `ledger_appended.py`，主文件只留再导出（-30 行）。
+- `PUBLIC_LAYER`（规则 36 的 18 条登记）搬进 `infrastructure/registry/ledger_appended.py`，主文件只留再导出（-30 行）。
 - `skirt_panel_split` / `skirt_texshot`（`7969d3c` 时塞进字面量区）送回 `apply()`（-12 行）。
 - 判据改量 **`TOOLS = {}` 这一段**，不量整文件：1350 是给字面量区定的，整文件现在含头部逻辑 + 再导出 97 行（每增一条台账再导出就占一行），量整文件会把再导出误算成追加。阈值仍是 1350。
 - 实测字面量区 1266（余 84）/ 整文件 1363。反证：塞 90 条假条目 → 1356 > 1350 红。
@@ -2462,7 +2462,7 @@ v3 为什么对：肩线的参照系是"**头有多宽**"，头发是头的一�
 
 结论：**刻意的降级**（存量太多，判红等于拦所有人），不是误删。处置两条：
 
-1. `lint_staged` docstring 注明"死证据归 `dead_evidence_report.py`，430c577 回收"；
+1. `lint_staged` docstring 注明"死证据归 `infrastructure/reports/dead_evidence_report.py`，430c577 回收"；
 2. 测试改 `assertNotIn("nope.json")` 并写依据——把这个决定**锁住**，防止后人"顺手加回判红"。
 
 复验 `tests/test_docs_lint_staged.py`：OK。
@@ -2560,7 +2560,7 @@ T._TREES.clear()                          ; T.except_pass(d)  # 2
 
 **影响面**：生产上 `toollint` 单进程只读一次文件，无影响；但**任何"先扫后改再扫"的测试都可能假绿**——这两条恰好断言"应该变红"，才把它暴露出来。属于"尺子自己会撒谎"那一类，比判据错更危险。
 
-**处置**：`toollint_rules.py` 当时是并发会话的未提交半成品（`M`，10:07），不在别人的工作区上动刀。修法写在这里：`key = (str(p), p.stat().st_mtime_ns, p.stat().st_size)`，或在测试里显式 `T._TREES.clear()`（后者只治测试，不治根）。
+**处置**：`infrastructure/lint/toollint_rules.py` 当时是并发会话的未提交半成品（`M`，10:07），不在别人的工作区上动刀。修法写在这里：`key = (str(p), p.stat().st_mtime_ns, p.stat().st_size)`，或在测试里显式 `T._TREES.clear()`（后者只治测试，不治根）。
 
 **当前 selftest 读数**：232 ✓ / 2 ✗，两条红均来自此项。
 
@@ -2611,7 +2611,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 | `tests/test_ik_dual_side.py:30` | `.work/...` 靠 cwd；且 `print+return` 在报告里算"通过" | `parents[1]` + 改 `skipTest` |
 | `tests/test_vrm_humanoid.py:25` | `rigcheck-binding/...` 靠 cwd（该目录在主仓根） | `parents[2]` |
 | `tests/test_regression.py:1397/1988` | 假路径（`C:/`、`X:/`） | 无害 |
-| `seam/seam_relax.py` / `animlib_extract.py` / `entry_check.py` | CLI 默认输出目录，相对 cwd 合理 | 无害 |
+| `seam/seam_relax.py` / `animlib_extract.py` / `infrastructure/docs/entry_check.py` | CLI 默认输出目录，相对 cwd 合理 | 无害 |
 
 **关键区分**：`print + return` ≠ `skipTest`。前者在 unittest 报告里是"通过"——一个永远绿的装饰；后者显形为 skip。`test_ik_dual_side` 就是前者，资产清掉后一年没人发现它没跑。
 
@@ -2649,7 +2649,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 #### P1：skip 不是通过，永久 skip 是债
 
-`skip_audit.py` 把 51 处 skip 归四类：
+`tools/gate/skip_audit.py` 把 51 处 skip 归四类：
 
 | 类 | 数量 | 处置 |
 |---|---|---|
@@ -2758,7 +2758,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 #### 根因：计时器只包了一个模块
 
-`_prof_wrap` 遍历 `toollint` 模块的 globals，给 `check_*` 包一层计时。但规则 18–30 的实现体在 `toollint_rules.py`，`run` 里通过 `_trules.check_xxx()` 调用——`Attribute` 形态，不在 `toollint` 的 globals 里。
+`_prof_wrap` 遍历 `toollint` 模块的 globals，给 `check_*` 包一层计时。但规则 18–30 的实现体在 `infrastructure/lint/toollint_rules.py`，`run` 里通过 `_trules.check_xxx()` 调用——`Attribute` 形态，不在 `toollint` 的 globals 里。
 
 于是这 11 条规则**照跑、照打印结果，但从不进耗时账单**。
 
@@ -2839,11 +2839,11 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 | 拓扑：非流形边 | `mesh/mesh_struct.py` / `mesh/mesh_view.py`（边界边与非流形边**分开计数**，丛雨实测 5349 / 195） |
 | 水密判定 | `core/actiongate.py:42`「水密 = 无边界边 且 无非流形边」；且非流形边分全局/局部两档（比规划细） |
 | 连通组件 | `mesh/mesh_topology.py` 并查集、`uv/uv_conncomp_probe.py` |
-| 尺寸比例/朝向 | `obj_facing.py`（镜像拟合定左右轴）、`axis_guard.py`、`rigfit` 高度带 |
+| 尺寸比例/朝向 | `tools/geometry/obj_facing.py`（镜像拟合定左右轴）、`tools/gate/axis_guard.py`、`rigfit` 高度带 |
 | 逐件/碎件 | `part/part_peek.py`（suspect）、`part/part_join_audit.py` |
 | UV 质量 | `glb/glb_uv_peek.py`（岛数 / texel 密度 / 材质数分档） |
 | 多视角截图 | `deliver/deliver_shots.py`、`group_color.py`、`shot_manifest` 回填链（比规划的「六方向截图」成熟） |
-| 一条命令出总判定 | `g1gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
+| 一条命令出总判定 | `tools/gate/g1gate.py`（PASS / PASS_WITH_LIMITS / BLOCKED + 机读 JSON + 退出码映射 + known_limits） |
 
 `g1gate` 的设计比规划的 `PASS/WARNING/FAIL` 更细：它把「未焊件」「碎件 suspect」明确判为处理步骤而非缺陷（`PASS_WITH_LIMITS`），且坚持「零新判据、规则引用既有单源」。
 
@@ -2851,7 +2851,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 1. **通用 mesh 自交**（triangle-triangle intersection）。仓库只有领域特化版（`hair/hair_cross.py` 头发穿插、`armpit_constraint_probe.py` 腋下），没有「这件网格自己跟自己相交」的通用判据。规划特意提醒 `is_watertight` ≠ 自交，这一条是对的。
 2. **按模型类型分规则**。全库没有 `model_type` 概念，人物/动物/产品共用 S3 一套标准。
-3. **缺陷证据页**。有 `reportlib.py` / `vrt_report.py`，但没有「缺陷位置 + 区域截图 + 修复建议」的 HTML 聚合页。
+3. **缺陷证据页**。有 `infrastructure/reports/reportlib.py` / `tools/viewer/vrt_report.py`，但没有「缺陷位置 + 区域截图 + 修复建议」的 HTML 聚合页。
 
 #### 不该照做 3 点
 
@@ -2865,7 +2865,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 ### §三十一.32 通用自交检测：三次「判据自己错了」，一次「反证自己撒谎」
 
-`self_intersect.py` + 接入 `g1gate`。这是外部规划里唯一值得立刻做的缺口。
+`tools/geometry/self_intersect.py` + 接入 `g1gate`。这是外部规划里唯一值得立刻做的缺口。
 
 #### 为什么 `is_watertight` 不算数
 
@@ -2927,7 +2927,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 #### P0：反证必须证明自己真的发生过
 
-`mutation.py` 把上一轮的事故固化成一个守卫。五步，缺一步就抛 `MutationError`：
+`tools/geometry/mutation.py` 把上一轮的事故固化成一个守卫。五步，缺一步就抛 `MutationError`：
 
 | 步 | 断言 | 挡住什么 |
 |---|---|---|
@@ -2940,7 +2940,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 用上一轮那个真实案例验证：把已经重构掉的 `if max(_bary_min(...)) > BARY_INSIDE:` 注入进去，守卫**当场拦下**并给出提示——
 
 ```
-× 反证无效：注入目标不存在于 self_intersect.py
+× 反证无效：注入目标不存在于 tools/geometry/self_intersect.py
   → 这是**反证写错了**，不是代码变了。
 ```
 
@@ -3046,7 +3046,7 @@ selftest 用 `cwd=主仓根`，本文件因此红：`FileNotFoundError: configs/
 
 ```
 ! SELF_INTERSECT  未判：同桶候选 3642399 对超预算（预算 10000）
-   -> 全量复判：python3 self_intersect.py <path> --max-candidates=0
+   -> 全量复判：python3 tools/geometry/self_intersect.py <path> --max-candidates=0
 ```
 
 `PASS_WITH_LIMITS` 保证它可见，但不给任何穿模数字。
@@ -3075,7 +3075,7 @@ bash -c 'python3 tests/... | grep -c "^FAIL\|^ERROR"; exit $?'
 
 形式不同，根因相同：**用一个间接信号冒充直接事实**。第一次是「字符串替换没匹配」，这次是「退出码语义用反」。
 
-现在这条规则要扩展：**反证里任何管道/包装都可能翻转语义，最终必须直接看被测进程的退出码或断言结果**。`mutation.py` 的 `verify()` 只接受被测进程的 rc，不接受管道。
+现在这条规则要扩展：**反证里任何管道/包装都可能翻转语义，最终必须直接看被测进程的退出码或断言结果**。`tools/geometry/mutation.py` 的 `verify()` 只接受被测进程的 rc，不接受管道。
 
 #### 边界
 
@@ -3213,7 +3213,7 @@ bash -c 'python3 tests/... | grep -c "^FAIL\|^ERROR"; exit $?'
 
 #### 四、目录：用数据反驳「一堆垃圾」
 
-`dir_hygiene.py` 把「失控」变成可复核读数，不动任何文件。
+`infrastructure/ci/dir_hygiene.py` 把「失控」变成可复核读数，不动任何文件。
 
 第一次跑出「311 个根脚本无引用」——全是误报。原因：本仓 blender_script 不靠 import，全在 `rigcheck_tools.py` 台账里以 `{"file": "add_toe_bones.py"}` 注册。
 
@@ -3343,7 +3343,7 @@ cap=20  trans= 2  unprocessed=298  x 范围 -2.5~-2.5
 
 另两例钉住：裸跑不许出现 `required: cmd`；`-h` 仍要给全表（引导是分流，不是替代）。
 
-顺带清掉 `gate_mutation_probe.py` 自带的两处门禁红：时间戳解析失败从 `except Exception: pass` 改成精确捕获并显式落 `age = None`（门禁抓的是 `pass`，写注释没用）；夹具里故意写死的资产名加 `# name-ok:` 说明——那三处是**测规则本身**的样本，不是违规。
+顺带清掉 `tools/gate/gate_mutation_probe.py` 自带的两处门禁红：时间戳解析失败从 `except Exception: pass` 改成精确捕获并显式落 `age = None`（门禁抓的是 `pass`，写注释没用）；夹具里故意写死的资产名加 `# name-ok:` 说明——那三处是**测规则本身**的样本，不是违规。
 
 #### 边界
 

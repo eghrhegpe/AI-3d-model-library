@@ -19,7 +19,7 @@
 | 单骨形变最坏 mm / 超线姿态数 / 最坏骨名 | ✅ 资产卡 `deform_summary` | ✅ |
 | 每段动作最坏 mm + 最坏帧（afraid 19.4 / agree 19.8 / angry 20.7） | ✅ 资产卡 `anim_summary` 柱状图 | ✅ |
 | 交付件状态 / 版本链 / 文件 stale 标记 | ✅ `/api/status` | ✅ |
-| **单骨 ±45° 的超线边在模型上的位置** | ✅ defect 模式（`defect_export.py`） | ✅ |
+| **单骨 ±45° 的超线边在模型上的位置** | ✅ defect 模式（`defect/defect_export.py`） | ✅ |
 | **动作逐帧的超线边（哪条边在哪）** | ❌ | ✅ **本轮新增** |
 | **超线边的骨归因（哪根骨拖出来的）** | ❌ | ✅ **本轮新增** |
 | overlay IoU / 分带读数（docs/127） | ❌ 只在 `docs/` 与 `ref_overlay_*.json` | ❌ 仍未接（下一轮） |
@@ -29,7 +29,7 @@
 
 ## 二、新工具 `_rigcheck/anim/anim_defect_export.py`
 
-把「动作逐帧超线边」导出成 `defect_export.py` **同 schema** 的 JSON，
+把「动作逐帧超线边」导出成 `defect/defect_export.py` **同 schema** 的 JSON，
 所以 defect_viewer 一行都不用改就能渲染（位置/线框/热力/拾取全部复用）。
 
 ```

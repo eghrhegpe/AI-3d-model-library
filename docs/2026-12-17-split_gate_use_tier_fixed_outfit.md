@@ -31,9 +31,9 @@
 | 位置 | 改动 |
 |---|---|
 | `_rigcheck/split/split_gate.py` | `SPLIT_GATE_REV` 3→4；`judge(..., use_tier=)`；`probe_blend/probe_glb(..., use_tier=)`；`--use-tier` CLI；`stats.use_tier / stats.tier_waived` |
-| `_rigcheck/manifest.py` | `files.use_tier`（`_FILE_STR` 契约）；`--use-tier` 单键写；随重建写入并保全（`_kept_files`、`_file_block`） |
+| `_rigcheck/tools/asset/manifest.py` | `files.use_tier`（`_FILE_STR` 契约）；`--use-tier` 单键写；随重建写入并保全（`_kept_files`、`_file_block`） |
 | `_rigcheck/run.py` | `splitgate --use-tier`；`deliver --use-tier`（缺省沿用台账 `files.use_tier`，再缺省 `full_swap`），透传给 `split_gate` |
-| `_rigcheck/status_scan.py` | `_verdict`：`SPLIT_NA_TIER` → `PASS_TIER_NA`（绑定/形变绿但拆件形态本档不适用），不再落 `SPLIT_BLOCKED`；形变红仍优先报 `DEFORM_FAIL_KNOWN` |
+| `_rigcheck/infrastructure/registry/status_scan.py` | `_verdict`：`SPLIT_NA_TIER` → `PASS_TIER_NA`（绑定/形变绿但拆件形态本档不适用），不再落 `SPLIT_BLOCKED`；形变红仍优先报 `DEFORM_FAIL_KNOWN` |
 | `.agents/skills/*` | 硬闸条目加「档位」一句，指向本文 |
 
 ## 负控（`tests/test_split_tier.py`）
@@ -66,13 +66,13 @@
   3. GLB 实际 ID 集 == `declared_ids`（`IDS_UNKNOWN / IDS_MISSING`），不是“查不到就跳过”；
   4. `role` 名只认 `part_roles._ROLE_FAMILIES` 单一真源（测试钉住两表相等），未知 ID / 非法 role / side / conf 均失败（`MAP_ROLE_*`）；
   5. PASS 同时输出 `mapped_parts / mapped_vertices / coverage`；部分映射合法但覆盖率可计数。
-- 台账接入：`files.part_map` 指针（`manifest.py` `_FILE_STR` 契约 + `_kept_files` 保全，deliver 重建不洗掉）与 `checks.part_map`（`verdict/tool_rev/map_rev/src_sha256/total_parts/mapped_parts/mapped_vertices/coverage`）。
+- 台账接入：`files.part_map` 指针（`tools/asset/manifest.py` `_FILE_STR` 契约 + `_kept_files` 保全，deliver 重建不洗掉）与 `checks.part_map`（`verdict/tool_rev/map_rev/src_sha256/total_parts/mapped_parts/mapped_vertices/coverage`）。
 - 负控：`_rigcheck/tests/test_part_map.py` 10 例（通过+覆盖、sha 漂移、缺属性、非整数/负值、未知/缺失 ID、非法 role/id、side/conf、POSITION 计数不一致、角色表单一真源、CLI 0/1 退出码）；`tests/test_manifest_preserve_fields.py` 追加 `files.part_map` 重建保全断言。
 - VRM 派生同步（2026-12-17 实测）：用带 `_PART` 的 `v24.glb` 重建 `v24.vrm.glb`（10,326,844 B，sha `900a1714…`）与 `v24.spring.vrm.glb`（10,338,424 B，sha `80fb0c38…`），节点列表 112 个与旧版逐名相同，`VRMC_vrm.humanoid`（21 骨）/ meta（`莲-常服`）/ `VRMC_springBone`（37 链 88 节 2 碰撞体）原样保留（扩展按节点索引引用，未手改）；两个 VRM 均带 78,549 点 `_PART`（103 值）。台账 `files.vrm_sha / vrm_mb` 与 `outfits.常服.vrm_sha / spring_sha` 已同步，`run.py status` 无 STALE 旗（仅剩既存 `S35_CHECK_ABSENT`、`POINTER_MISSING`）。
 - 消费侧：`part/part_map.py select <glb> <partmap.json> [--role a,b] [--part 7,4] [--json out]` 按角色/原始 ID 输出每个 primitive 的选中顶点/三角计数与半开区间 runs（不改 GLB）。莲 v24 实测：`--role cloth_skirt,shoe` → parts `[7,8,9,23,24]`，16,025 顶点 / 19,746 三角；`--role hair` → parts `[0,17,18,19,20,22,27]`，14,414 顶点 / 12,146 三角（GLB 顶点因 UV/法线缝拆分略多于 blend：如 part7 12,443→12,491）。
-- 交付硬门禁：`manifest.py` 重建顶层台账时若 `files.part_map` 已声明，现验 `part_map.check(args.glb, map)`；失败（`GLB_SHA_MISMATCH`/ID 集不等/角色非法等）直接 rc=2、不覆盖旧 `asset.json`；PASS 结果写 `checks.part_map`。负控见 `tests/test_manifest_preserve_fields.py::test_stale_part_map_blocks_manifest_write`。
+- 交付硬门禁：`tools/asset/manifest.py` 重建顶层台账时若 `files.part_map` 已声明，现验 `part_map.check(args.glb, map)`；失败（`GLB_SHA_MISMATCH`/ID 集不等/角色非法等）直接 rc=2、不覆盖旧 `asset.json`；PASS 结果写 `checks.part_map`。负控见 `tests/test_manifest_preserve_fields.py::test_stale_part_map_blocks_manifest_write`。
 - 顺带修 `part/part_audit.py` 单材质网格读取 `material_index` 的 KeyError（改走 `me.polygons.foreach_get("material_index", mi)`；莲 v24 实测 `part_groups=103`、`mat_groups=1` 正常产出）。
-- 状态面新鲜度（2026-12-17 续）：`status_scan` 增 `PART_MAP_MISSING`（`files.part_map` 指针悬空）/ `PART_MAP_STALE`（映射校验不 PASS，msg 带具体 code 如 `GLB_SHA_MISMATCH`）/ `PART_MAP_LEDGER_STALE`（读盘校验 PASS 但台账 `checks.part_map` 的 `map_rev/mapped_parts/coverage` 等与现验不一致，提示重跑 deliver）黄旗；判据版本入 `RULE_SOURCES["part_map"] = ("part/part_map.py", "PART_MAP_REV")`（`PART_MAP_REV = 1` 同时供 `manifest.py` 写 `checks.part_map.tool_rev`，不得再硬编码），旧 `tool_rev` 会被既有 `RULE_REV_OLD` 抓到。负控 `tests/test_part_map_status.py` 6 例（新鲜不报 / sha 漂移 / 缺映射文件 / tool_rev 漂移 / blend sha 漂移 / 台账 map_rev+计数陈旧）；莲 map_rev=2 台账已同步，现状跑 `run.py status` 无 `PART_*` 旗。
+- 状态面新鲜度（2026-12-17 续）：`status_scan` 增 `PART_MAP_MISSING`（`files.part_map` 指针悬空）/ `PART_MAP_STALE`（映射校验不 PASS，msg 带具体 code 如 `GLB_SHA_MISMATCH`）/ `PART_MAP_LEDGER_STALE`（读盘校验 PASS 但台账 `checks.part_map` 的 `map_rev/mapped_parts/coverage` 等与现验不一致，提示重跑 deliver）黄旗；判据版本入 `RULE_SOURCES["part_map"] = ("part/part_map.py", "PART_MAP_REV")`（`PART_MAP_REV = 1` 同时供 `tools/asset/manifest.py` 写 `checks.part_map.tool_rev`，不得再硬编码），旧 `tool_rev` 会被既有 `RULE_REV_OLD` 抓到。负控 `tests/test_part_map_status.py` 6 例（新鲜不报 / sha 漂移 / 缺映射文件 / tool_rev 漂移 / blend sha 漂移 / 台账 map_rev+计数陈旧）；莲 map_rev=2 台账已同步，现状跑 `run.py status` 无 `PART_*` 旗。
 ## 五、Blender 落点：不拆件把选择写成顶点组（2026-12-17 续）
 
 Q: `select` 只给区间/计数，怎么真的在 Blender 里“选中这些部件继续处理”？新增 `_rigcheck/part/part_select_apply.py`（Blender 无头脚本，读源 `.blend` 的 `part` POINT 属性，不依赖 GLB 顶点序/拆点）：

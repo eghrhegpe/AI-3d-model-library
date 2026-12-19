@@ -14,7 +14,7 @@
 ## 零、我用的生成参数（用户第一问）
 
 ```
-gen3d_drive.py --model 3.1 --pbr --face-count 60000
+tools/rig/gen3d_drive.py --model 3.1 --pbr --face-count 60000
   --ref-url <front 公网直链 + sharecode>
   --multi-view '[{"ViewType":"right",...},{"ViewType":"back",...}]'
 ```
@@ -88,7 +88,7 @@ UV 总和 50,263 = 原整件 50,263（零丢失）。**技术上拆得干净，�
 ```bash
 cd /d/GameDev/assets-3d-model
 # 兄弟AI的连通块拆分（只读，不碰它的产物）
-python _rigcheck/obj_peek.py "战舰少女-独角兽/.work/hy31_components/component_0"{1,2,3,4,5}".obj"
+python _rigcheck/diagnostics/probes/obj_peek.py "战舰少女-独角兽/.work/hy31_components/component_0"{1,2,3,4,5}".obj"
 
 # 本地 quad remesh 探针
 "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup \

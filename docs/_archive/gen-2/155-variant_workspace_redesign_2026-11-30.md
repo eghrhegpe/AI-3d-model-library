@@ -33,13 +33,13 @@
 
 ## 三、验证（本机实跑）
 
-- `python _rigcheck/variant_redesign_check.py`（CDP + headless Edge，资产=丛雨）：
+- `python _rigcheck/variant/variant_redesign_check.py`（CDP + headless Edge，资产=丛雨）：
   - B：勾选框 0 个、矩阵 5 行 × 4 变体 = 20 格且有分色、建议面板在；
   - C：面板 4 开关、摘要「件 42 · 可疑 16」、形变页 `#panel` 仍在 `pane-defect`；
   - A：四象限 4 个标签（和服1–4 件/可疑/顶点逐版列出）、退出后 `quad-on` 移除；
   - `window.__vlog` 无新增错误。截图 `reports/variant_redesign_{matrix,single_panel,quad}.png`。
 - 契约闸：`run._run_viewer_contract()` 0（端点对齐）；`viewer/viewer_a11y_check.py` 13/13 全绿（末轮）。
-- `node --check app.js` 通过。旧验证脚本 `v3d_check.py` 保留（C 前的单版就地 3D 回归）。
+- `node --check app.js` 通过。旧验证脚本 `tools/gate/v3d_check.py` 保留（C 前的单版就地 3D 回归）。
 
 ### 追加：S1 顶部行高收紧（同日 18:44）
 
@@ -56,8 +56,8 @@
 
 **实测**（同窗口）：页头 121→51px、网格 329→55px、视口起点 **626→262px**、
 视口高 458px 完整可见（262+458=720 < 814 可用底）；矩阵下移到视口下方，滚动即看。
-截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新；该机读截图已随 `docs/219` 出库、不再在库——同轮存活件为 `reports/variant_redesign_matrix.png`、`reports/variant_redesign_single_panel.png`，可重跑 `python _rigcheck/variant_redesign_check.py` 复核）。
-回归：`variant_redesign_check.py` `VERDICT: PASS`（B/C/A 三项全绿，`__vlog` 无错误）、
+截图见 `reports/variant_redesign_quad.png`（回归脚本已按新布局刷新；该机读截图已随 `docs/219` 出库、不再在库——同轮存活件为 `reports/variant_redesign_matrix.png`、`reports/variant_redesign_single_panel.png`，可重跑 `python _rigcheck/variant/variant_redesign_check.py` 复核）。
+回归：`variant/variant_redesign_check.py` `VERDICT: PASS`（B/C/A 三项全绿，`__vlog` 无错误）、
 契约闸 0、`node --check` 通过。
 
 ### 追加 2：全局页头瘦身 + 砍掉冗余页动作按钮（同日 18:56）

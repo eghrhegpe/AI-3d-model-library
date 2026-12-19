@@ -12,7 +12,7 @@
 | 新件该落到哪个目录、叫什么名 | `148`（`生成源（端-版本）/选项/变体` 三层 + 两条归类规则） | `1079` §一 #3（多服饰必须 `<服装>/生成源…`） |
 | 成品与日记放哪、资源区放哪 | `740`（dist = 成品区：绑定成品字节、权威 `asset.json`、S4–S6 日记同址） | `219`（什么进 git、什么出库） |
 | 一条命令收一批生成件 | `705`（`run.py genintake`） | `1079` §一（FBX 保 UV / 变体读数落工具仓 / 落点闸） |
-| 入库后体检目录结构 | `1079` §三 P0-2（建议升级为 `layout_audit.audit_asset`） | `layout_audit.py ../rigcheck-dist`（硬 14 条） |
+| 入库后体检目录结构 | `1079` §三 P0-2（建议升级为 `layout_audit.audit_asset`） | `tools/gate/layout_audit.py ../rigcheck-dist`（硬 14 条） |
 | 账上写着 GLB、盘上没有 | `810`（`texlink → texprobe → glb_export` 串成一条，12/12 重建） | `815`（`deliverable_lost` 别把来源也判成缺） |
 | 交付件真丢了要重出 | `1012`（p2 重绑重出 runbook：素材齐、45.8k 底模与 `121` 逐项对上） | `740`（重出后落 dist 哪一层） |
 | 要给 rigged GLB 注入 VRM 元数据 | `728`（纯 Python 注入 `VRMC_vrm`，52 骨语义，不动几何/权重/动画） | `1148`（VRM 1.0 导出侧读数） |

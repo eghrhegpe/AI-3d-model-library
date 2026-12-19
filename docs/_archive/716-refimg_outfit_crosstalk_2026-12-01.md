@@ -67,7 +67,7 @@
 - **无归属的根级杂图**：多服装模式下同样不显示；要显示必须落进某个服装层。
 - **顶层直接指 `参考图/...` 的单服装存量**：`implicit_main_outfit` 返回空，行为不变。
 - **补记（2026-12-01 晚）**：用户确认 `居家服/` **不是旧命名残留，而是真正的第三套服饰**。
-  已用 `manifest.py --ref-view` 登记 `refs.outfits.居家服`（`character_art` + `front/right/back/tpose/sheet`）；
+  已用 `tools/asset/manifest.py --ref-view` 登记 `refs.outfits.居家服`（`character_art` + `front/right/back/tpose/sheet`）；
   同时把 `校服` 也补登为完整套（`character_art` + `front/right/back/sheet`；校服没有独立 tpose 单图，
   该槽保留缺失，不拿 front 重复充数）。实跑 `/api/refimgs` 得 `auth=['校服','私服','居家服']`、
   `UNOWNED=[]`。因此原先「残留目录不显示」只是**登记前**的临时状态，不是最终处置。

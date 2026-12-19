@@ -32,8 +32,8 @@
 | 级 | 发现 | 证据 |
 |---|---|---|
 | P1 | 目录名黑名单**4 份逐字拷贝**（`_partmap`/`_uvreports`/`obj-three`/`render-variant`）+ 与 `_path_component_ok` 白名单两套判据并存——160 P8 报过后回潮，行号还漂了（954→962） | `viewer/viewer_serve.py:513,572,735,962 vs 111-122` |
-| P2 | `viewer/viewer_a11y_check.py` 全文不读 `contract.json`，硬编码 6 个裸 DOM id（`c`/`drawer`/`rail` 等）——契约之外第二个真源，app.js 换 testid 风格即静默测错；160 P9 报 8 处现状仍全在（a11y_check 6 + contract_check `edgePanel` + home_shot `gasset`） | `viewer/viewer_a11y_check.py:200/210/213/226/244/254/260/279`、`viewer/viewer_contract_check.py:194`、`home_shot.py:98-99` |
-| P2 | `status_scan` 每资产 `.obj` 整树 walk 两遍（`_has_mesh_dirs` + `_mesh_files`）+ `.glb` 第三遍——`_has_mesh_dirs` 可复用已收的 `objs`；`/api/status` 每 60s 触发一次 | `status_scan.py:493-494,505,178-199` |
+| P2 | `viewer/viewer_a11y_check.py` 全文不读 `contract.json`，硬编码 6 个裸 DOM id（`c`/`drawer`/`rail` 等）——契约之外第二个真源，app.js 换 testid 风格即静默测错；160 P9 报 8 处现状仍全在（a11y_check 6 + contract_check `edgePanel` + home_shot `gasset`） | `viewer/viewer_a11y_check.py:200/210/213/226/244/254/260/279`、`viewer/viewer_contract_check.py:194`、`tools/viewer/home_shot.py:98-99` |
+| P2 | `status_scan` 每资产 `.obj` 整树 walk 两遍（`_has_mesh_dirs` + `_mesh_files`）+ `.glb` 第三遍——`_has_mesh_dirs` 可复用已收的 `objs`；`/api/status` 每 60s 触发一次 | `infrastructure/registry/status_scan.py:493-494,505,178-199` |
 | P2 | `/api/partmap` 全 reports glob + 逐份 `json.load` 后按 adir 过滤；`_status_asset` 每次调用重读整份 status.json（无 60s 缓存对照） | `viewer/viewer_serve.py:553-566,396-401` |
 | P3 | `/api/defect` 产物 JSON 损坏/缺失仍回 200+`ok:false`（HTTP 契约 200=成功，前端不查 ok 即漏）；160 P10 复核：animdefect 30 分钟 `_run(cmd,1800)` 同步阻塞仍无进度心跳，**未修** | `viewer/viewer_serve.py:1042,1077,1028,55-71` |
 
@@ -43,19 +43,19 @@
 |---|---|---|
 | P1 | `worst_edges.py` **绕开 riglib**：`next()` 自挑骨架/网格、不中和双重形变、阈值硬编码 9mm（真 gate = 身高×0.9%，1.6m 角色 ≈14.4mm，旧 9mm 连量级都不对）、只量单个 >1000 顶点网格。仍被 `run.py audit` 调用 = 活跃工具，口径偏差污染审计数字 | `worst_edges.py:25-26,68,76` vs `probe_deform.py:271-294`、`riglib.py:13-36` |
 | P1 | `anim/anim_rot_probe.py` 裸挂 `animation_data.action = act` 不绑 slot（Blender 4.4+ 分 slot，`riglib.bind_action` 注释明言裸挂 = 「换了动作、画面没换」）+ 自挑骨架（Metarig 过滤）+ 模块级执行无 `main()`；它是 `attribute_deform` 的数据源，错会传导 | `anim/anim_rot_probe.py:16-17,36-39`、`riglib.py:123-130`、`attribute_deform.py:10` |
-| P2 | `edge_lengths`/`clear_pose` 在 riglib 与 probe_deform 各一份（riglib docstring 自述「5 处已收敛」但 probe_deform 留逐字副本），`defect_export` 系从 probe_deform import——单一样板二次分流。**已收口（2026-12-01 B9+B10）**：顶点采样/`edge_lengths`/`clear_pose` 三者唯一实现落 riglib，两份 exporter 不再经 probe_deform 转用；`clear_pose` 的**默认值保留**（合成姿态探针要靠它），改的是存盘方一律显式 `keep_mode=True`，并由 toollint 规则 8 硬检 | `riglib.py:91-99,54`；`probe_deform.py:170-172,94-97`；`defect_export.py:38`、`anim/anim_defect_export.py:37` |
+| P2 | `edge_lengths`/`clear_pose` 在 riglib 与 probe_deform 各一份（riglib docstring 自述「5 处已收敛」但 probe_deform 留逐字副本），`defect_export` 系从 probe_deform import——单一样板二次分流。**已收口（2026-12-01 B9+B10）**：顶点采样/`edge_lengths`/`clear_pose` 三者唯一实现落 riglib，两份 exporter 不再经 probe_deform 转用；`clear_pose` 的**默认值保留**（合成姿态探针要靠它），改的是存盘方一律显式 `keep_mode=True`，并由 toollint 规则 8 硬检 | `riglib.py:91-99,54`；`probe_deform.py:170-172,94-97`；`defect/defect_export.py:38`、`anim/anim_defect_export.py:37` |
 | P2 | 「NLA 按 track 名静音 + 挂动作」~20 行在 anim_probe/bone_dump/anim_rot_probe 三处逐字复写（track 名不存对象的教训曾致全静音假 0.00mm，任何口径改动要三处同步） | `anim/anim_probe.py:64-86`；`legacy/bone_dump.py:84-101`；`anim/anim_rot_probe.py:28-40` |
-| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb/glb_gate.py:50`；`probe_deform.py:187`、`anim/anim_probe.py:108`、`worst_edges.py:65`、`defect_export.py:219`、`anim/anim_defect_export.py:169`、`frame_worst.py:50` |
+| P3 | mm 换算 `*1000.0`（Blender 单位=米假设）散落 ≥7 处；`glb_gate.gate(edge_mm=0.0)` 是死参数（声明不生效，留「可传阈值」假象） | `glb/glb_gate.py:50`；`probe_deform.py:187`、`anim/anim_probe.py:108`、`worst_edges.py:65`、`defect/defect_export.py:219`、`anim/anim_defect_export.py:169`、`frame_worst.py:50` |
 
 ### 片④ 台账文档链
 
 | 级 | 发现 | 证据 |
 |---|---|---|
-| P1 | `manifest.py` 重跑**只保全 refs/known_limits，不保全 checks**：`doc` 每次全新重建，checks 仅从本次传入的 flag 组装——AGENTS 推荐的事后「`--gate` 单独固化」若只传一个 flag，其余探测段**静默消失**且无必需字段护栏、`status_scan` 不红。known_limits 坑已由 `merge_limits` 修好，checks 没有同等级守卫 | `manifest.py:210-216,237,275,282,326` |
-| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv/uv_peek.py:24,116`；`flowcheck.py:48,57`；`glb/glb_uv_peek.py:36` |
-| P2 | 锐评台账写入非原子 + 读-改-写竞态：`save()` 整体覆写无 tmp+rename 无锁，`add_round/add_finding` 全走 load→改→save；doctor 校验与并发 `--add-finding` 交叉可写坏 JSON（唯一存放处 + 机器强制的定位撑不住） | `critique_log.py:138-141,356,408` |
-| P3 | 台账写路径弱于查路径：`add_finding` 不验证据存在性（只对「已复核」强制非空），非法条目可入库、只等下次 `check` 才红——违背 R8-F4「枚举校验在写之前」 | `critique_log.py:237-240,381-382` |
-| P3 | 工具计数「`_` 开头=临时」切分在 docgen 与 toollint 各写一遍、016 计数块与 toollint 清单无交叉校验；docs↔脚本引用由 docs_lint 与 toollint 双向扫——同一契约三个扫描器，改口径要同步三处 | `docgen.py:166-167`；`toollint.py:56,118`；`docs_lint.py:22,97` |
+| P1 | `tools/asset/manifest.py` 重跑**只保全 refs/known_limits，不保全 checks**：`doc` 每次全新重建，checks 仅从本次传入的 flag 组装——AGENTS 推荐的事后「`--gate` 单独固化」若只传一个 flag，其余探测段**静默消失**且无必需字段护栏、`status_scan` 不红。known_limits 坑已由 `merge_limits` 修好，checks 没有同等级守卫 | `tools/asset/manifest.py:210-216,237,275,282,326` |
+| P2 | UV 岛数三套实现（`uv_peek` round4 纯 Python / `flowcheck` round4 走 Blender / `glb_uv_peek` round5+世界坐标），「口径对齐」只有口头约定；`uv_coverage` 同名不同义——`flowcheck` 定义「带 vt 面占比」、`uv_peek` 定义「UV bbox 面积」，跨工具对不上 | `uv/uv_peek.py:24,116`；`tools/gate/flowcheck.py:48,57`；`glb/glb_uv_peek.py:36` |
+| P2 | 锐评台账写入非原子 + 读-改-写竞态：`save()` 整体覆写无 tmp+rename 无锁，`add_round/add_finding` 全走 load→改→save；doctor 校验与并发 `--add-finding` 交叉可写坏 JSON（唯一存放处 + 机器强制的定位撑不住） | `infrastructure/reports/critique_log.py:138-141,356,408` |
+| P3 | 台账写路径弱于查路径：`add_finding` 不验证据存在性（只对「已复核」强制非空），非法条目可入库、只等下次 `check` 才红——违背 R8-F4「枚举校验在写之前」 | `infrastructure/reports/critique_log.py:237-240,381-382` |
+| P3 | 工具计数「`_` 开头=临时」切分在 docgen 与 toollint 各写一遍、016 计数块与 toollint 清单无交叉校验；docs↔脚本引用由 docs_lint 与 toollint 双向扫——同一契约三个扫描器，改口径要同步三处 | `infrastructure/docs/docgen.py:166-167`；`toollint.py:56,118`；`infrastructure/docs/docs_lint.py:22,97` |
 
 ## 二、优化项排序（跨片合并，下一轮按级挑）
 
@@ -64,7 +64,7 @@
 1. `worst_edges` 改走 `riglib.pick_armature`/`mesh_children` + `rigcheck_util.gate_mm`（片③F1）——回归：任一资产 `run.py audit` 前后对比 gate_mm 与超线边数
 2. `anim_rot_probe` 换 `riglib.pick_armature` + `bind_action`、补 `main()` 入口（片③F2）——回归：任一资产四元数峰值读数改前改后对照
 3. `cmd_gate` 接 R21-F4 护栏（删旧报告 + rc≥2/缺失 → return 2）（片①F1）——回归：删 gate.json 后跑 `gate` 应退出码 2 而非 traceback
-4. `manifest.py` checks 节保全：old_doc 合并 `checks`（或至少 `--gate` 单传不洗 probe/anim 段），与 known_limits 同等级守卫（片④F1）——回归：`manifest.py --gate` 单跑一次，checks.deform_probe/anim_probe 须留存
+4. `tools/asset/manifest.py` checks 节保全：old_doc 合并 `checks`（或至少 `--gate` 单传不洗 probe/anim 段），与 known_limits 同等级守卫（片④F1）——回归：`tools/asset/manifest.py --gate` 单跑一次，checks.deform_probe/anim_probe 须留存
 5. 目录名黑名单 4 拷贝收敛到 `_path_component_ok` 单源，非法目录改回 400（片②F1）——回归：serve 冒烟 + 非法 adir 实测 400
 
 **B 档（P2 去重/性能，一轮一项）**：抽公共执行器 `run_py`/`run_blender`/`_crash`（片①F4，连带消片①F2）> NLA 编排提进 riglib（片③F4）> a11y_check 读 contract.json a11y 段消第二真源（片②F2）> `status_scan._has_mesh_dirs` 复用 objs（片②F3）> UV 岛数收敛 `uv_peek` + 统一 `uv_coverage` 语义（片④F2）> doctor 捕 `Exception` + audit/where rc 传播（片①F3/F2）> critique 台账原子写（片④F3）> `edge_lengths`/`clear_pose` 收敛 riglib、defect_export 改 import 源（片③F3）> partmap 收窄 + status.json 缓存（片②F4）。
@@ -148,7 +148,7 @@
 - **B11 分带刻度归一（工具仓 `5829be8`，2026-12-01）**：viewer 里并存两套身高带刻度，先量影响面再决定——
   盘上 37 份 parts 读数共 2,780 件，`floor(y*5)` 均分与 `.20/.45/.70/.85` 非均分对 **726 件（26.1%）**给出不同带名，
   其中 49 件还是「跨带长壳」预警件。哪把尺是正解看数据产出方：`part_peek.band_label`（非均分）、
-  `obj_three.py:90` 逐件带索引（决定分色着色，同口径）、`BAND_EDGES`/`bandSpan` 判据（同口径）、
+  `tools/part/obj_three.py:90` 逐件带索引（决定分色着色，同口径）、`BAND_EDGES`/`bandSpan` 判据（同口径）、
   分件表 `bandLabel`（同口径）——五处对一处，只有 app.js 拾取提示与 UV 热点两处用均分。
   故归一方向是**改两处异类**（含 `MX_BANDS` 由 `BAND_EDGES+BAND5` 派生，消掉第四份手抄表），
   不是重定义口径：`y_band` 数值与 167-2 判据计数一字未动。
@@ -195,7 +195,7 @@
   性能类对照的最低标准定为：**整入口 + 每次新进程 + 双向排程交替 + HEAD 源码 exec 当基线**（全程不动工作区）。
 - **不修清单（2026-12-01 复核补，归 §三）**：`anim_probe_glb` 只剩 `glb/glb_probe.py:8-11` 与 `toollint.py` 的
   溯源注释（能力已并入 `glb_probe --probe anim`），不是悬挂引用；`status_consistency.py` 在
-  `critique_log.py:267` 是**防伪守卫**（专门拦「把计划当完成」），删了等于拆自己的防线；
+  `infrastructure/reports/critique_log.py:267` 是**防伪守卫**（专门拦「把计划当完成」），删了等于拆自己的防线；
   `clear_pose` 的**默认值不改**（合成姿态探针靠它，改默认 = 全表读数归 0），
   但 probe_deform 那份副本已由 B10 删除、存盘方改显式 `keep_mode=True` 并上 toollint 规则 8 硬检；
   另两条曾被误判：`defect_export`/`anim_defect_export` **不是孤儿**（`viewer/viewer_serve.py:1006/1041` 就是

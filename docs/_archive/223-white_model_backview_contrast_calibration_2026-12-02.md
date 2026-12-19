@@ -2,7 +2,7 @@
 
 > 摘要：白模 back 视图标定证伪预设：整体 back-IoU 对桥无判别力（0.757 vs 0.768–0.790），判别器是躯干带宽度误差；只做同批横向比值、不进闸。
 > 服役：证据
-> 来源：`ref_overlay.py`/`ref_overlay_render.py` 白模接入改造 + 茉子 v1–v4 × {front,back} 八连跑（`.work/backview_cal_20261202/`）+ 零回归对照（茉子交付 GLB 正面改前后判定数字位级同）+ `selftest` 16/16
+> 来源：`ref/ref_overlay.py`/`ref/ref_overlay_render.py` 白模接入改造 + 茉子 v1–v4 × {front,back} 八连跑（`.work/backview_cal_20261202/`）+ 零回归对照（茉子交付 GLB 正面改前后判定数字位级同）+ `selftest` 16/16
 > 状态：12-02 建 · 12-02 四轮补 §七（跨资产复现：对照带极差 ≤0.016 稳、浮出=0 与历史目检相符、绝对地板被姿势差证伪→判据形态=同批横向比值）· 五轮补 §八（全树对账、manifest ref-view bug 修、丛雨常服死键清理·无头截图纠正初判）· 六轮补 §8.2/8.4（守卫拒真病因=refine_mask 满幅条带伪影·非素材，已修工具守卫拒面 7/44→0）· 判别器口径仍待带**正标签**（已知桥）的第二样本
 
 > **哈希失效注（2026-12-03 实测）**：本文引用的工具仓提交 `402068a` / `92b17da` 经 `git -C _rigcheck cat-file -t` 全部不可解析（2026-12-03 那次工具仓历史重写所致，处置同 `docs/151` 对 `197ceac` 的说明）。改动**内容仍在 HEAD 可验**——按文件名/函数名 grep 现版源码即可；哈希只记当时顺序，别当可追的出处。
@@ -15,11 +15,11 @@
 
 | 绑定点 | 改法 | 为什么 |
 |---|---|---|
-| `ref_overlay_render.py` 导入 | `bpy.ops.import_scene.gltf` → `riglib.import_model`（按扩展名分发，OBJ 可喂） | 2026-12-02 import_model 已收口（`402068a`），白模进门不必再手写两件套 |
+| `ref/ref_overlay_render.py` 导入 | `bpy.ops.import_scene.gltf` → `riglib.import_model`（按扩展名分发，OBJ 可喂） | 2026-12-02 import_model 已收口（`402068a`），白模进门不必再手写两件套 |
 | 正面轴判定 | 有骨架 → `facing.detect_facing`（脚趾骨，逐字不动）；无骨架 → `obj_facing.facing_from_scene`（几何镜像拟合+平侧投票）；**判不出/低置信即 `FACING_FAIL` 退出** | AGENTS「别硬编码朝向」：静默回退 `[0,-1]` 会让 front/back 整体互换而 IoU 照样出数——正是「骨架能自洽地胡说」的镜像版 |
 | 视角参数位 | params 加 `view: front\|back`，back = 相机换到正面轴反侧（`fd = -f`），屏幕右向随之翻（`right = up × fd`） | 背板对照需要相机在背面侧；不是新判据，只是视角 |
 
-编排层 `ref_overlay.py` 透传 `--model/--view/--front`，读数新增 `view`/`front_axis` 两键；`run.py overlay --view back --front +X` 正门可跑。既有消费键（`iou`/`glb_sha256`/`tool_version`）不动，`--check`/`--all` 兼容（front 默认时输出文件名不变）。
+编排层 `ref/ref_overlay.py` 透传 `--model/--view/--front`，读数新增 `view`/`front_axis` 两键；`run.py overlay --view back --front +X` 正门可跑。既有消费键（`iou`/`glb_sha256`/`tool_version`）不动，`--check`/`--all` 兼容（front 默认时输出文件名不变）。
 
 **几何判据对生成件白模常低置信**：茉子 v4 实测 `axis_confidence=HIGH`（±X 轴可信）但 `sign_confidence=LOW`（S1 三带投票 0+/3-，矢状面平侧判据在 T-pose 宽袖件上分不清前后）→ 正门拒出数。标定入口走 `--front +X` 手工登记（同属 tripo3d-p2 线，Tripo 源面朝 +X，`docs/184` 轴向按生成线成族）。
 

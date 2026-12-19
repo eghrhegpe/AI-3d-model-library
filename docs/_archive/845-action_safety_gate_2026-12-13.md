@@ -231,10 +231,10 @@ snapshot_fingerprint / consumed`。规则版本一变，旧票据自动作废。
 
 ```bash
 # 清单级：给 bowtie_repair.json 的每条动作加「许可」三列
-python3 _rigcheck/action_gate.py --plan bowtie_repair.json --tree . --json actiongate_result.json
+python3 _rigcheck/tools/gate/action_gate.py --plan bowtie_repair.json --tree . --json actiongate_result.json
 
 # 单件拓扑快照
-python3 _rigcheck/action_gate.py <src.obj>
+python3 _rigcheck/tools/gate/action_gate.py <src.obj>
 ```
 
 ## 7. 已知缺口

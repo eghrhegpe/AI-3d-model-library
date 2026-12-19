@@ -19,8 +19,8 @@
 
 ```
 probe_deform.py:389   worst = sorted(all_poses, key=gt_edge)[:15]     ← 砍 15
-manifest.py:300       "worst": probe["worst"][:5]                     ← 再砍 5
-status_scan.py:578    over = Σ worst[].gt_edge                        ← 拿砍完的求和
+tools/asset/manifest.py:300       "worst": probe["worst"][:5]                     ← 再砍 5
+infrastructure/registry/status_scan.py:578    over = Σ worst[].gt_edge                        ← 拿砍完的求和
 app.js:1258/1812      「超线边 N」                                     ← 首页大数 + 台账卡
 ```
 
@@ -48,11 +48,11 @@ app.js:1258/1812      「超线边 N」                                     ← 
 
 ## 三、修法（三层各管一段，界面不许冒充）
 
-1. **manifest.py**：`deform_probe` 新增 `over_total`（`Σ all_poses[].gt_edge`，全量真值）+
+1. **tools/asset/manifest.py**：`deform_probe` 新增 `over_total`（`Σ all_poses[].gt_edge`，全量真值）+
    `over_poses_listed` + **出处两键**（`src_report`/`probe_generated`，backfill 侧叫
    `over_src_probe`/`over_src_generated`）——数是谁跑的要能反查。deliver 链以后自动带；
    存量走 `--backfill-over` 外科补写，护栏三层：`armature` + `failed_poses` + `worst[:3]` 轮次指纹。
-2. **status_scan.py**：`deform_summary` 三字段并存——`over`（= `over_total`，缺则 None）、
+2. **infrastructure/registry/status_scan.py**：`deform_summary` 三字段并存——`over`（= `over_total`，缺则 None）、
    `over_worst5`（旧口径，仍在）、`over_src`（标明给的哪一种）+ `failed_poses`。
 3. **viewer**（`js/util.js:deformOver` + 首页/台账两处）：有真值直接给数；
    没有则显示「超线边 最坏5姿态 5,934」/「（最坏5姿态合计·未固化真值）」——**降级可见，不静默冒充总数**。
@@ -103,7 +103,7 @@ app.js:1258/1812      「超线边 N」                                     ← 
 **④ 指针件 mtime 晚于固化 ≠ 重导失配——而且这条机器早就在报，是我没读到。**
 三件的 `*.glb` mtime 都比 `asset.generated` 晚 1~6 小时，我先判成「`status` 的 stale 不覆盖这层」，
 **这是错的**：我读的是资产层的 `a["stale"]`（不存在），真字段在 `a["files"]["glb"]["stale"]`。
-按对字段重读，`status_scan.py:406-442` 那套 mtime + sha256 双判据给出的正是本轮事实：
+按对字段重读，`infrastructure/registry/status_scan.py:406-442` 那套 mtime + sha256 双判据给出的正是本轮事实：
 
 ```
 碧蓝航线-独角兽  files.glb.stale=copy_only   mtime 18:55  gen 09:47   sha ↔ backup_manifest 一致
@@ -119,7 +119,7 @@ app.js:1258/1812      「超线边 N」                                     ← 
 单跑：
 
 ```
-python _rigcheck\manifest.py --asset X --ref-view 居家服.tpose=... --out X\asset.json
+python _rigcheck\tools/asset/manifest.py --asset X --ref-view 居家服.tpose=... --out X\asset.json
 ```
 
 跑完 `bind: ok→-`、`files.blend/glb` 指针变 `null`、`geometry/rig/checks` 整段消失。
@@ -128,7 +128,7 @@ python _rigcheck\manifest.py --asset X --ref-view 居家服.tpose=... --out X\as
 `docs/138` 把它写成「外科手术式写 refs」，实现却只做了**合并**、没做**跳过重建**——这正是
 「看似只登记」的入口最危险的地方。`--ref-art` 同族（`docs/140` 早记过它单跑会洗 files/checks）。
 
-修法（`manifest.py`）：`_apply_ref_edits()` 成为 refs 唯一写入点；`--ref-view/--ref-art` 走
+修法（`tools/asset/manifest.py`）：`_apply_ref_edits()` 成为 refs 唯一写入点；`--ref-view/--ref-art` 走
 metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/行尾）；要求 `--out` 已存在；
 与任何重建参数（`--blend/--glb/--gate/--probe/--anim/--gen/--note/--bind ...`）同用直接拒绝；
 无任何输入的裸重建也拒绝。回归实测：修复后非 refs 段逐键不变（`RefMetadataSurgical` 5/5）。
@@ -138,7 +138,7 @@ metadata-only 分支，用 `_rewrite_preserving` 只改 `refs`（保留缩进/�
 ## 五、顺手修的 P1：动作侧真值没固化 + 采样帧冒充全帧
 
 - `anim/anim_probe.py:118-124` 早就算了**逐边跨帧最坏** `edges_over_gate`（docs/123 的动作侧主判据），
-  `manifest.py` 的 `by_action` 只留 `max_mm/frames/worst_frame`，真值算完就丢。现已固化。
+  `tools/asset/manifest.py` 的 `by_action` 只留 `max_mm/frames/worst_frame`，真值算完就丢。现已固化。
 - `by_action[k].frames` 是**采样到的帧数**（`deliver --step` 默认 4，即 25% 采样），原先界面直接标
   「N 帧」。新增同值键 `frames_sampled`，界面（spark title + 检查器动作段）改标「N 采样帧」。
   旧键 `frames` 保留，存量 asset.json 与旧读法不断。

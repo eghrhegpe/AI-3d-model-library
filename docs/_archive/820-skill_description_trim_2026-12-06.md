@@ -41,12 +41,12 @@
 | E7 | 描述里无禁令词（禁止/不要/不许/别读/不含） | 0 |
 | E8 | 顿号+分号项数（同义词堆叠代理量） | ≤ 14 |
 
-`python _rigcheck/entry_check.py --selftest` 证明四条真能红：合规描述零红、`禁止+20 个顿号+250 字` 的描述 E5–E8 齐红。改前跑真实树是 6 条红（E5×2、E6、E7×2、E8），改后 12/12 绿。
+`python _rigcheck/infrastructure/docs/entry_check.py --selftest` 证明四条真能红：合规描述零红、`禁止+20 个顿号+250 字` 的描述 E5–E8 齐红。改前跑真实树是 6 条红（E5×2、E6、E7×2、E8），改后 12/12 绿。
 
 ## 四、顺手修掉两个假红
 
 - **E3 链接闭合**：`rig-binding/SKILL.md` 指向 `docs/791` 的链接多退了一级（`../../../../` → `../../../`），文件一直在盘上，守卫却长期报缺。
-- **`skill_cmd_check.py` 正则不吃下划线**：`run.py glb_export` 被截成 `glb`，于是长期报「子命令不存在」。两处正则（用法扫描 + `add_parser` 清单）补 `_` 后，子命令数 68 → 69，判词 `SKILLCMDS_OK`。
+- **`tools/gate/skill_cmd_check.py` 正则不吃下划线**：`run.py glb_export` 被截成 `glb`，于是长期报「子命令不存在」。两处正则（用法扫描 + `add_parser` 清单）补 `_` 后，子命令数 68 → 69，判词 `SKILLCMDS_OK`。
 
 这两条都属于「检查器本身在骗人」：前者假红，后者假红也顺带掩盖了真口径。
 

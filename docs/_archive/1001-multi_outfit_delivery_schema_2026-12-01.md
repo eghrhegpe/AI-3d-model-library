@@ -5,7 +5,7 @@
 > 来源：本机实跑（58 项台账测试 + deliver 崩溃契约 + status 全树）
 > 状态：12-01 建
 
-日期：2026-12-01　范围：`_rigcheck/manifest.py` / `run.py` / `status_scan.py` / `normalize_asset_paths.py` + 本文档
+日期：2026-12-01　范围：`_rigcheck/tools/asset/manifest.py` / `run.py` / `infrastructure/registry/status_scan.py` / `normalize/normalize_asset_paths.py` + 本文档
 前置：`715` §四（D1–D3 待决策）、`716`（参考图串台修复）
 
 ## 一、定案
@@ -65,7 +65,7 @@ python _rigcheck\run.py deliver --asset 角色 --outfit 校服 `
 ```
 
 - `run.py` 的 gate/deform/anim 报告文件名自动加 `_<服装>` 后缀，第二套不会覆盖第一套的读数；
-- `manifest.py --outfit` **外科式只改 `files.outfits.<服装>` + 顶层 `status`**，顶层 `files.blend/glb`、
+- `tools/asset/manifest.py --outfit` **外科式只改 `files.outfits.<服装>` + 顶层 `status`**，顶层 `files.blend/glb`、
   `checks`、`known_limits`、`geometry`、`rig` 一字不动；
 - 只补文件、不重跑探针时，旧块的 `checks/status/geometry/rig/known_limits` 会保留（与顶层
   `_kept_checks` 同一保全策略）；`--note` 为空也保留旧 limits；
@@ -74,7 +74,7 @@ python _rigcheck\run.py deliver --asset 角色 --outfit 校服 `
 ### 2. 只声明顶层属于哪套
 
 ```powershell
-python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --primary-outfit 私服
+python _rigcheck\tools/asset/manifest.py --asset 角色 --out "角色\asset.json" --primary-outfit 私服
 ```
 
 metadata-only：只写 `files.primary_outfit`，不动交付段。带 `--outfit` 或任何重建参数会拒绝。
@@ -82,7 +82,7 @@ metadata-only：只写 `files.primary_outfit`，不动交付段。带 `--outfit`
 ### 3. 补指纹
 
 ```powershell
-python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stamp-sha --outfit 校服
+python _rigcheck\tools/asset/manifest.py --asset 角色 --out "角色\asset.json" --stamp-sha --outfit 校服
 ```
 
 只往 `files.outfits.校服` 的 `blend_sha/glb_sha` 写，标 `sha_src=stamped`；顶层主服装指纹不动。
@@ -90,8 +90,8 @@ python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stamp-sh
 ### 4. 固化阶段指针（按服装层）
 
 ```powershell
-python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --stage S4
-python _rigcheck\manifest.py --asset 角色 --out "角色\asset.json" --outfit 校服 --stage G2
+python _rigcheck\tools/asset/manifest.py --asset 角色 --out "角色\asset.json" --stage S4
+python _rigcheck\tools/asset/manifest.py --asset 角色 --out "角色\asset.json" --outfit 校服 --stage G2
 ```
 
 metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如 `S4`/`G2`（`S` 可省）。
@@ -129,7 +129,7 @@ metadata-only：只写 `files.stage` 或 `files.outfits.<服装>.stage`，形如
   按服装切换的详情页是后续 UI 工作（本 schema 先把事实落对）。
 - `files.outfits` 的键必须与 `refs.outfits` 同名，否则 overlay/参考图选不到该套；没有 refs 的纯交付块可存，但不可视。
 - 存量资产不自动迁移；首次 `deliver --outfit` 或 `--primary-outfit` 时才补 `primary_outfit`。
-- `normalize_asset_paths.py` 已同步递归 `files.outfits.*` 的 `blend/glb`。
+- `normalize/normalize_asset_paths.py` 已同步递归 `files.outfits.*` 的 `blend/glb`。
 - `docs/715` 的 B4（同源不同子目录同名件）已修：`duplicate_variant_scope` 区分跨源重名与源内子目录重名，
   前者继续走 `<源 slug>__<件名>`（存量文件名不变），后者把相对子目录写进 stem（`<源 slug>__<子目录>__<件名>`）；
   `variant_scan` / `viewer_serve` / `variant_select` 三处读写同规则。

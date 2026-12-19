@@ -14,10 +14,10 @@
 
 | 断言 | 判 | 证据 |
 |---|---|---|
-| 工具仓存在未跟踪测试文件 | **假** | `git -C _rigcheck ls-files --others` 为空；实际是 `M pmx/pmx_peek.py`/`M variant_scan.py` 两处未提交**修改**（锐评者把 modified 读成 untracked） |
+| 工具仓存在未跟踪测试文件 | **假** | `git -C _rigcheck ls-files --others` 为空；实际是 `M pmx/pmx_peek.py`/`M variant/variant_scan.py` 两处未提交**修改**（锐评者把 modified 读成 untracked） |
 | reports 仓领先远端且有修改 | 真 | `@{u}..` 有 ≥10 提交；`M status.json` |
 | status 用文件名猜阶段（「S5 成品命名可能不含 tex…改名后重跑」） | 真 | status 输出对茉子原样打出；`congyu_rigged_v2/v3` 这类名也被算进 ≥S5 证据链 |
-| 行动项重复（所长素材提示出现两次） | 真 | 修复前 status 输出实测两行相同；根因 `status_scan.py` 943 段与 1188 段条件重叠（后者未排除 `not bound.is_dir()` 场景） |
+| 行动项重复（所长素材提示出现两次） | 真 | 修复前 status 输出实测两行相同；根因 `infrastructure/registry/status_scan.py` 943 段与 1188 段条件重叠（后者未排除 `not bound.is_dir()` 场景） |
 | 5 份待拍板 ADR / 莲图集、小春 PBR 停在候选 | 真 | status「待拍板 ADR 共 5 份：点名到件 3 + 全树级 2」；ADR-002/003/004/001/005 |
 | S6=0、新资产卡 S1 | 真 | status 尾部「已交付（PASS*）资产的下一步 = S6 终产物：等定调」；所长/百可花/静羽无 asset.json |
 | 交付件 73 骨 / morph 0 | 真 | 莲/独角兽证据行 `tri 48,248 / joints 73 / morph 0` |

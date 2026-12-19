@@ -70,7 +70,7 @@ AST 数完：375 行里 8 个 `if p == '/api/...'`，每个都是「读 req → 
 
 ### `/api/defect`：成功路径不行，但**失败契约**全部可测
 
-它要 Blender 跑 `defect_export.py`，而 CI 里没有 Blender——这在线上是**常态**，不是异常。所以这批测的不是「导出对不对」，是「坏了怎么说话」：
+它要 Blender 跑 `defect/defect_export.py`，而 CI 里没有 Blender——这在线上是**常态**，不是异常。所以这批测的不是「导出对不对」，是「坏了怎么说话」：
 
 - **没配 Blender → 500 + 可执行提示**（`RIGCHECK_BLENDER`）。只说「失败」用户只能猜。
 - **Blender 跑挂 → 500 + rc + 末 12 行日志**。同时断言**跑之前必须清掉旧件**：`_clear_stale_out` 是防「上一轮读数冒充这一轮成功」的唯一一道闸，它一旦失效，崩了也会显示成功。

@@ -10,7 +10,7 @@
 
 ## 主线结论
 
-- 白模进门用 obj_facing + joint_loops；朝向以几何为准，facing.py 的 canonical_facing 认 +Y（172/184）；back-IoU 只做同批辅助比值，不进闸（223）。
+- 白模进门用 obj_facing + joint_loops；朝向以几何为准，tools/geometry/facing.py 的 canonical_facing 认 +Y（172/184）；back-IoU 只做同批辅助比值，不进闸（223）。
 - 资产契约五项（变换/枢轴/零面积面/缺材质/微小几何壳——旧称孤岛）单 bpy 进程按位退出码，几何壳硬线 1.0mm²/1.0mm（1137）。
 - 拆件正当理由只有材质分区/遮盖、长壳自建骨链两路（1003）；壳用稳定键不用 Sxx（1120）；multipart 直读 GLB/OBJ 清点逐件 UV 岛/贴图/draw call（751）。
 - UV/贴图：脸串色根因是生成端碎壳多 UV 岛（721）；组件按语义组和组件级 UV 读数选法（1112）；睑卡件用 eye diagnostic 量内外/挂骨/行程（842）。
@@ -21,7 +21,7 @@
 
 | 编号 | 原摘要 | 原件 |
 |---|---|---|
-| 172-facing_axis_audit_2026-11-30 | 朝向轴审计：Tripo 源本身朝 +X，8/8 交付件实测朝 +Y（=引擎 −Z）；§七 拍板选 A——改判据不改件，facing.py 的 canonical_facing 认 +Y | `172-facing_axis_audit_2026-11-30.md` |
+| 172-facing_axis_audit_2026-11-30 | 朝向轴审计：Tripo 源本身朝 +X，8/8 交付件实测朝 +Y（=引擎 −Z）；§七 拍板选 A——改判据不改件，tools/geometry/facing.py 的 canonical_facing 认 +Y | `172-facing_axis_audit_2026-11-30.md` |
 | 184-white_model_intake_checks_2026-12-01 | 白模进门两件判据：obj_facing（无骨架件朝向）+ joint_loops（圈数可测化）。三条反直觉：轴向按生成线成族、Tripo 实为四边面为主、圈数量不出来 | `184-white_model_intake_checks_2026-12-01.md` |
 | 210-texture_review_gap_and_plan_2026-12-01 | 贴图审核现状盘点与路线：判据已写全但缺收编——PBR 槽位、外链贴图、散图尺寸无脚本，全压 `G2贴图观感.json` 手填；给判据×脚本矩阵与 11 步落点。 | `210-texture_review_gap_and_plan_2026-12-01.md` |
 | 223-white_model_backview_contrast_calibration_2026-12-02 | 白模 back 视图标定证伪预设：整体 back-IoU 对桥无判别力（0.757 vs 0.768–0.790），判别器是躯干带宽度误差；只做同批横向比值、不进闸。 | `223-white_model_backview_contrast_calibration_2026-12-02.md` |

@@ -20,7 +20,7 @@
 | 姿态行 | 3,262 边 · 缝**200** | `over`（真）+ 接缝样本数（假） | 每姿态接缝真值未导出 |
 | 3D 叠加层 | 5,200 条线 | 每姿态 **TOP-400** | 21,292（**24%**） |
 
-**根因**：`defect_export.py --top-edges 400 --top-seam 200` 是**按 mm 降序取前 N**（`docs/105` 口径），最大值可信、条数不可信；`over` / `seam_pairs_total` 才是真值。UI 三处把「样本数」当「总数」读，还对同一个名词给了两个值。
+**根因**：`defect/defect_export.py --top-edges 400 --top-seam 200` 是**按 mm 降序取前 N**（`docs/105` 口径），最大值可信、条数不可信；`over` / `seam_pairs_total` 才是真值。UI 三处把「样本数」当「总数」读，还对同一个名词给了两个值。
 
 **实测**（`__V.counts()` + 概览卡文本）：
 
@@ -107,7 +107,7 @@ json        Σover 21292 · seam_pairs_total 30225
 提示行固定一句：**「最大值可信、条数不可信」**。概览「超线边」卡副标题同步给合计，
 姿态排行表头改「超线边（真值）／接缝样本」，3D 左栏 `缝N` 改 `缝样N`。
 
-**截断规则登记进读数**：`defect_export.py` 写 `top_edges`/`top_seam`，`anim/anim_defect_export.py` 写
+**截断规则登记进读数**：`defect/defect_export.py` 写 `top_edges`/`top_seam`，`anim/anim_defect_export.py` 写
 `top_edges`/`top_frames`——文案从读数里取，不硬编码；旧读数缺字段时退化为「本读数未记录上限」。
 
 > **本轮新发现（第二类截断）**：动作读数除了每帧前 N 条边，**帧本身也只导「有超线」的前 60 帧**

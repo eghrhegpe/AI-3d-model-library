@@ -27,7 +27,7 @@ $ python3 -c "import blender_path;print(try_find())"
   → /home/user/opt/blender-5.2.5-linux-x64/blender
 ```
 
-`blender_path.py` 从 2026-12-06 起就专门加了 `~/opt` 探测（注释原文：本机明明有 `/home/user/opt/blender-5.2.5-linux-x64/blender`，却被报「找不到 blender」）。也就是说**能力早就修好了，结论没跟着改**：docs/1003、1193、1195 连续写"本机无 Blender / 跑不起来 / 等出图机"，五轮把这个错判当事实继承。
+`infrastructure/registry/blender_path.py` 从 2026-12-06 起就专门加了 `~/opt` 探测（注释原文：本机明明有 `/home/user/opt/blender-5.2.5-linux-x64/blender`，却被报「找不到 blender」）。也就是说**能力早就修好了，结论没跟着改**：docs/1003、1193、1195 连续写"本机无 Blender / 跑不起来 / 等出图机"，五轮把这个错判当事实继承。
 
 现在 `run.py status` 会打一行：
 
@@ -84,7 +84,7 @@ CLAY 四个数与 1195 的离线回填**一字不差**（87.0 / 14 / 0.64 / 19 /
 
 - 物理移动：`~/opt/blender-5.2.5-linux-x64` → `~/dev/_tools/blender-5.2.5-linux-x64`（同盘 rename，秒级，不占额外空间）。
 - 兼容：`~/opt/blender-5.2.5-linux-x64` 留软链指向新目录，旧文档/旧脚本路径仍然有效。
-- 探测：`blender_path.py` 增 `~/dev/_tools/blender*/blender`、`~/dev/blender*/blender`，且**排在 `~/opt` 之前**——显眼位置即当前版本。
+- 探测：`infrastructure/registry/blender_path.py` 增 `~/dev/_tools/blender*/blender`、`~/dev/blender*/blender`，且**排在 `~/opt` 之前**——显眼位置即当前版本。
 - 自解释：`~/dev/_tools/README.md` 写明版本、为什么在这、旧软链、别复制第二份、怎么确认。
 - 入口：`AGENTS.md` 路由表加一行「Blender 可执行文件在哪」（54→56 行，仍在 70 行闸内）；`run.py status` 打实际路径。
 - 验证：`try_find()` 与 `run.py status` 都返回新路径；`blender -b --version` → 5.2.5 LTS；`shots --fast` 用新路径跑通（见下）。

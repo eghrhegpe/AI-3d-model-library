@@ -107,14 +107,14 @@ the skirt` + `distinct fabric boundaries at shoulder and armpit`。
 - 固定槽位（`docs/138` v2）：`居家服/参考图/views/{front,right,back,tpose}.png`；
   `sheet.png`（3072×1024，三视图拼图）**只作存档比对，禁止喂单图接口**（`docs/004`：拼图=三个小人）。
 - `asset.json` 精确 merge `refs.outfits.居家服.views` 五个槽位；
-  **当时不能用 `manifest.py --ref-view`** —— 本轮实测它会洗掉 `bind`/`files`/`rig`/`checks`
+  **当时不能用 `tools/asset/manifest.py --ref-view`** —— 本轮实测它会洗掉 `bind`/`files`/`rig`/`checks`
   （见本资产 `.work/asset.json.bak_before_居家服_ref` 对照）；**2026-12-01 已修**：现在该入口走
   refs-only 分支、只改 refs（修复与 `toollint/manifest-ref-safety` 闸见 `docs/181` §四⑤）。
 - 语义 diff 确认只新增 refs 段，交付事实零改动；`run.py layout .` 芳乃 0 硬违规 PASS。
 
 ## 五、下一步（未拍板不动）
 
-参考图已就绪，可喂生成端（`gen3d_drive.py --ref front.png`，`--model 3.0 --face-count 60000`，
+参考图已就绪，可喂生成端（`tools/rig/gen3d_drive.py --ref front.png`，`--model 3.0 --face-count 60000`，
 或加多视图需先发布带 sharecode 的公网直链，见 `docs/004` §2）。
 **生成网格会改拓扑 → 后续不能套旧权重，须重走绑骨链**（`docs/603`）。
 

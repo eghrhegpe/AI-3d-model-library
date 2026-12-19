@@ -36,7 +36,7 @@
 
 **方法学**（延续 189）：探针改动一律 `git show HEAD:` 取基线、同输入双跑、输出 JSON 深比——
 「读数等价」是承诺不是直觉；Blender 串行跑（GPU 既定）。doctor 的 table/toollint 两处红是并行会话
-`hy31_bind_lab.py`（未入库脚本顶了工具计数），与本提交无关。
+`diagnostics/experiment/hy31_bind_lab.py`（未入库脚本顶了工具计数），与本提交无关。
 
 ## 不做清单
 - B 类进程合并（三探针各开 Blender 导同一 GLB / 开同一 .blend）：权威测量链，按 188 口径需拍板 + deliver 全链复测。

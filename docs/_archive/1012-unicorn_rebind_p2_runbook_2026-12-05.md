@@ -18,8 +18,8 @@
 | 步骤 | 结果 |
 |---|---|
 | 认源 | `生成源（tripo3d-p2）/智能网格/独角兽-带动作贴图.fbx`：**27,957 verts / 45,824 tris / 41 骨 / 动作 angry_01**，与 `docs/121` 的 45.8k 底模逐项一致 |
-| `fbx_to_obj.py` | `rest.obj` 同面数（45,824 polys / 27,957 verts），1.69 MB |
-| `smart_render.py` | front/side/top 三张 256² + `bbox.json`：高 **0.9995 m**、`larger_dim=0.9995`、yaw 180 时正面朝相机（三视图人工核对通过） |
+| `tools/part/fbx_to_obj.py` | `rest.obj` 同面数（45,824 polys / 27,957 verts），1.69 MB |
+| `tools/viewer/smart_render.py` | front/side/top 三张 256² + `bbox.json`：高 **0.9995 m**、`larger_dim=0.9995`、yaw 180 时正面朝相机（三视图人工核对通过） |
 | **卡点** | `smart_joints.py` 要调 AutoRigPro 的 AI 推理 exe（Windows `%USERPROFILE%\Documents\AutoRigPro\AI`），仓里没有、本机也没有 → **metarig 关节摆位必须回装 ARP 的机器做** |
 
 结论：p2 线的前段（认源、清姿态、三视图、bbox）已在云主机跑通；后段依赖 ARP，需在你 Windows 机器上继续。
@@ -33,14 +33,14 @@
 
 ```powershell
 # 0) 认源（先看面数，别又拿 1.43M 高模）
-python _rigcheck\obj_peek.py "<...>\生成源（tripo3d-p2）\智能网格\独角兽-带动作贴图.fbx"  # 或先 fbx_to_obj 再 peek
+python _rigcheck\diagnostics/probes/obj_peek.py "<...>\生成源（tripo3d-p2）\智能网格\独角兽-带动作贴图.fbx"  # 或先 fbx_to_obj 再 peek
 
 # 1) FBX → rest OBJ（45.8k）
-blender -b --factory-startup -P _rigcheck\fbx_to_obj.py -- ^
+blender -b --factory-startup -P _rigcheck\tools/part/fbx_to_obj.py -- ^
   "生成源（tripo3d-p2）\智能网格\独角兽-带动作贴图.fbx" ".work\rebind_p2\rest.obj"
 
 # 2) ARP smart 三连（stageA）
-blender -b --factory-startup -P _rigcheck\smart_render.py -- ^
+blender -b --factory-startup -P _rigcheck\tools/viewer/smart_render.py -- ^
   --in .work\rebind_p2\rest.obj --outdir .work\rebind_p2\views --yaw 180
 python _rigcheck\smart_joints.py --views .work\rebind_p2\views --out .work\rebind_p2\joints.json
 blender -b --factory-startup -P _rigcheck\smart_metarig.py -- ^
@@ -90,7 +90,7 @@ blender -b --factory-startup -P _rigcheck\tripo/tripo_finale.py -- ^
 ## 七、云主机环境备注（bpy 模块模式）
 
 - 跑法：`python -c "exec(open('_rigcheck/<脚本>.py').read())" -- <args>`；直接 `python xxx.py` 会触发 Blender 的 glog 双初始化崩溃（`InitGoogleLogging() twice`）。
-- 别把 `addon_enable('io_scene_fbx')` 和 `wm.read_factory_settings` 混用（同样会炸）；`fbx_to_obj.py` 自带 factory-reset + 直接 import 是安全组合。
+- 别把 `addon_enable('io_scene_fbx')` 和 `wm.read_factory_settings` 混用（同样会炸）；`tools/part/fbx_to_obj.py` 自带 factory-reset + 直接 import 是安全组合。
 - 无 GPU 时渲染走 CPU，日志里 `Unable to initialize a Vulkan 1.1 instance` 可忽略，三视图正常出图。
 - 该机内存 4GB / 2 核。**2026-12-06 实测**（`/proc/self/status` 的 VmHWM，`ulimit -v 2.8G` 兜住）：
 

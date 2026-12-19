@@ -146,7 +146,7 @@ o.data.flip_normals()                        # 反射会翻法线，必须翻回
    - `anim_probe --step 2` → `_rigcheck/reports/ch_koharu_anim.json`（该机读读数按 `docs/219` 已出库（料不进库）、结论按已转述读；复核可重跑 `blender -b --python _rigcheck/anim/anim_probe.py -- --glb 千恋万花-鞍马小春/绑定成品/koharu_sym_animated.glb --out r.json --step 2`）（dangling-ok：绑定成品已清理）
      （idle 0.96 mm / walk 3.85 mm / afraid 0.0 mm，**全 0 超线**）
    - `check_bind` → `OK:73/73 groups→bones`
-4. `manifest.py` 重出 `asset.json`（**`--note` 把三条 known_limits 一起带上**，
+4. `tools/asset/manifest.py` 重出 `asset.json`（**`--note` 把三条 known_limits 一起带上**，
    否则按 AGENTS 规矩会被洗空）：状态 `PASS_WITH_LIMITS`；
 5. 重渲 `shots_koharu_sym_animated/`：正视图现在是**正脸**（此前是侧面）；
 6. 重跑 `docs/127` 的 overlay（小春 IoU 0.6015 → **0.6889**，

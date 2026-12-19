@@ -19,7 +19,7 @@
 
 | # | 失效 | 证据（改前） |
 |---|---|---|
-| 1 | 多服装封面恒显第一套 | `_art_for()` 取 `next(o.character_art for o in outfits.values())`（viewer/viewer_serve.py:212）；status_scan.py:242 同款 |
+| 1 | 多服装封面恒显第一套 | `_art_for()` 取 `next(o.character_art for o in outfits.values())`（viewer/viewer_serve.py:212）；infrastructure/registry/status_scan.py:242 同款 |
 | 2 | 推测图串进所有服装 tab | `app.js` 过滤 `!it.outfit \|\| it.outfit === active`——归属未判出的图在每套服装页重复出现 |
 | 3 | 多源共用素材、无法区分 | 生成源只活在目录名；`asset.json.generation.vendor/model` 全空、`generation.variants` 从未用过；封面兜底还用 `asset_id.split('_')[0]` 模糊匹配截图（`unicorn`/`unicorn_ijn` 串图） |
 
@@ -41,7 +41,7 @@
 
 ## 三、实现
 
-**后端**（`status_scan.py`）
+**后端**（`infrastructure/registry/status_scan.py`）
 - 新增 `_dimensions_for(d, data, rec)`，在 `scan_asset` 的 `return rec` 前挂 `rec["outfits"]` / `rec["generations"]`。
 - 每项只带身份 + 现成引用（`{name, art, url, has_art}` / `{name, dir, obj_count}`），不重算探针、不写回 asset.json。
 - `outfits.url` 用仓库相对原始路径（与 158 的 `renders.url` 同口径），编码交给前端统一 `encodeURI`。
@@ -62,13 +62,13 @@
 
 ## 四、验证
 
-`dimension_check.py`（CDP 端到端）**VERDICT: PASS**，八项断言：
+`tools/gate/dimension_check.py`（CDP 端到端）**VERDICT: PASS**，八项断言：
 多服装选择器出现且选项匹配 / 单源自动隐藏 / 切服装角标与 URL 联动 /
 参考图不串台 / `?outfit=和服` 深链复现 / 台账仍 12 项 / 真实双源资产（小春）选择器与切换 /
 变体页按源过滤（混元 1 件、p2 源正确提示无 .obj）/ 页内服装 tab 行已移除且参考图仍随全局选择器切换。
 截图 `reports/dimension_{outfit_switch,multi_gen,variant_filtered,refimg_clean}.png`。
 
-回归：前后端契约 0、AI 操作契约 0、`variant_redesign_check.py` PASS、`render_registry_check.py` PASS、
+回归：前后端契约 0、AI 操作契约 0、`variant/variant_redesign_check.py` PASS、`tools/viewer/render_registry_check.py` PASS、
 `node --check` / `py_compile` 通过。a11y 12/13，唯一失败仍是既有 skip link `offscreen` flaky（本轮未碰）。
 
 ## 五、红线与边界

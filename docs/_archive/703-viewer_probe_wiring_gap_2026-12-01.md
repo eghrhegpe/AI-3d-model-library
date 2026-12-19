@@ -27,8 +27,8 @@
 |---|---|---|---|
 | 1 `glb_probe`→`probe_deform` | **已接（主力）** | 概览「最坏形变/超线边」+ 姿态表 `max_mm/over/×gate` + 台账侧 `peak_*/over_total/超线姿态 N/M` | 复核通过 |
 | 2 `defect_export` | **已接（页面数据源本身）** | 3D 线框/热力 + 姿态行「接缝样本」列 + 读数表逐边 | 复核通过 |
-| 3 `seam_slip` | **半接**：借了它的**配对逻辑**（`defect_export.py:40 import seam_slip as SS`，KD 树近邻 + 主导骨不同 = 接缝对），但**汇总字段一条没进 defect schema** | 已接：同壳线/跨件点/筛选器；未接：`p95_mm`/`in_mm`/`cross_mm`/`in_over`/`cross_over`/`over_gate`（`defect_export.py` 全域 0 命中） | **复核通过** |
-| 4 `asset_rig_frame`(J1–J4 骨在肢体里) | **未接** | 无任何卡/表。`defect_viewer/` 全域 grep `same_axis/mesh_arm_axis/rig_arm_axis/bone_axis_outside` **0 命中** | **复核通过，且修正 A 一处**：`bone_axis_outside` **已固化**进 8 件 `asset.json`（`manifest.py:486`，8/8 grep 命中）——缺口精确表述是「**固化了但页面没接**」，不是「没固化」 |
+| 3 `seam_slip` | **半接**：借了它的**配对逻辑**（`defect/defect_export.py:40 import seam_slip as SS`，KD 树近邻 + 主导骨不同 = 接缝对），但**汇总字段一条没进 defect schema** | 已接：同壳线/跨件点/筛选器；未接：`p95_mm`/`in_mm`/`cross_mm`/`in_over`/`cross_over`/`over_gate`（`defect/defect_export.py` 全域 0 命中） | **复核通过** |
+| 4 `asset_rig_frame`(J1–J4 骨在肢体里) | **未接** | 无任何卡/表。`defect_viewer/` 全域 grep `same_axis/mesh_arm_axis/rig_arm_axis/bone_axis_outside` **0 命中** | **复核通过，且修正 A 一处**：`bone_axis_outside` **已固化**进 8 件 `asset.json`（`tools/asset/manifest.py:486`，8/8 grep 命中）——缺口精确表述是「**固化了但页面没接**」，不是「没固化」 |
 | 5 `glb_gate` | **未接（只接住 status 三态字母）** | 页面只见 `●通过/▲超标/■阻断`；findings 明细（`RIG_NO_SKIN/UNWEIGHTED_VERTS/WEIGHT_SUM/TWIST_FED`）丢弃 | **复核通过**：`reports/status.json` 资产条目顶层 36 键**无 `glb_gate`/`checks`**（实测键表），`status_scan` 只搬 `status` 字符串 |
 
 **既成定案不许推翻**（`docs/149` §一）：`seam_slip`（#5）与 `asset_rig_frame`（#10）都是
@@ -64,12 +64,12 @@
 ## 六、落地（R24-F1~F4，同日）
 
 四件挂起项全部落地，台账转「采纳」（`run.py critique .` 0 问题）。**锐评只读红线守住**：
-只动「只读搬运层」——`status_scan.py` 把已固化/已存在的读数搬进 `status.json` + 形变页加
+只动「只读搬运层」——`infrastructure/registry/status_scan.py` 把已固化/已存在的读数搬进 `status.json` + 形变页加
 **报告卡**，**不改任何交付件 / `asset.json` 内容、不把报告项升级成闸门**（`docs/149` 定案）。
 
 | 台账 | 落地修法 | 浏览器实测（决定性证据） |
 |---|---|---|
-| R24-F1 骨位 J2 未接 | `status_scan` 把 `asset.json` 已固化的 `checks.deform_probe.bone_axis_outside`（`manifest.py:486`）搬进 `status.json.bone_axis`；形变页概览加「骨位体检（J2·报告项）」卡（`util.js boneAxisHtml` 纯函数 + `app.js renderAssetLevel`，testid `vw-rigframe`） | 丛雨 **6 根越轴**（`DEF-shoulder.R` 491.03mm 最远）、莲 `DEF-breast.L` 300.03mm 出数；空态显「无越轴骨」不静默成绿 |
+| R24-F1 骨位 J2 未接 | `status_scan` 把 `asset.json` 已固化的 `checks.deform_probe.bone_axis_outside`（`tools/asset/manifest.py:486`）搬进 `status.json.bone_axis`；形变页概览加「骨位体检（J2·报告项）」卡（`util.js boneAxisHtml` 纯函数 + `app.js renderAssetLevel`，testid `vw-rigframe`） | 丛雨 **6 根越轴**（`DEF-shoulder.R` 491.03mm 最远）、莲 `DEF-breast.L` 300.03mm 出数；空态显「无越轴骨」不静默成绿 |
 | R24-F2 seam_slip 汇总未接 | `status_scan` 扫 `reports/*_seam*.json`，**归属只认 `source` 绝对路径的资产目录段**（不猜文件名，`ch_`/裸名两套兼容）；指针匹配优先 + 组内 mtime 最新；形变页加「接缝错位（seam_slip·报告项）」卡成对读 峰值+p95+超线对数+超线姿态/总数，非指针件打「旧线≠指针件」徽章（testid `vw-seam-slip`） | 莲 `lian_seam_slip.json`（指针件）272.08mm/p95 266.17/28,383 对出数、`ch_lian` 旧线 68.74mm 不再盖它；碧蓝独角兽显「无归属读数」空态 + 补跑命令（**没**给它编个假数） |
 | R24-F3 glb_gate 明细未上页 | `status_scan` 把 `checks.glb_gate` 摘成 `glb_gate_brief{verdict,findings[]}` 搬进 `status.json`；形变页加「结构闸门（glb_gate）」卡显 FAIL/WARN 明细（testid `vw-glbgate`） | 8 件 `verdict=PASS` 无 findings，卡片显「无 FAIL/WARN」 |
 | R24-F4 结构模式无警示 | `renderAssetLevel` 在已加载 `DATA mode==='structure'` 时渲染黄边警示行（testid `vw-defect-structnote`，复用 193 第 4 步 `dstep-note` 范式，独立于操作指引） | 丛雨 `defect_congyu_quad.json`（结构模式）深链直达该警示行显形 |
@@ -83,7 +83,7 @@
 `status.json` 透出、没进 3D 叠加层）；`anim_defect_export` 补接缝池（F2 提到的「动作通道接缝池恒空」）。
 > 收口指针（同日）：两条 plan 均在 **§七** 落地，台账销账为 R25-F1/F2。
 
-**回归口径**：改动落 `status_scan.py`（新字段）+ `defect_viewer/{index.html,app.js,js/util.js,viewer.css,
+**回归口径**：改动落 `infrastructure/registry/status_scan.py`（新字段）+ `defect_viewer/{index.html,app.js,js/util.js,viewer.css,
 contract.json}`（报告卡 + snapshot + 契约登记）。`run.py doctor` viewer_js_syntax（ESM）+ viewer_ai_contract
 + viewer_a11y_contract 全绿；`run.py status .` 重算 `status.json`（新三字段在位）；浏览器三件实测（丛雨/莲/
 碧蓝）+ 结构模式深链全过；`run.py critique .` 0 问题。**AGENTS 触发器改口**：从「未接」改「已补报告卡，
@@ -96,7 +96,7 @@ contract.json}`（报告卡 + snapshot + 契约登记）。`run.py doctor` viewe
 
 | 台账 | 修法 | `blender -b` 复算坐实（新读数） |
 |---|---|---|
-| R25-F1 seam 全量真值进 defect schema | `defect_export.py` 每姿态补 `seam_over`（全量超线接缝对数）+ `seam_p95_mm`，顶层 `seam_over_total`/`seam_worst_mm`；前端 `seamWorst` 改「全量真值优先、老读数仅样本降级」两态，姿态表加「接缝超线（真值）」列，`snapshot().seam_truth` + `poses[].seam_over` 机读，`contract.json` 登记 | 丛雨 `defect_congyu_sym_seamverify.json`（12 姿态）：顶层 `seam_over_total=46060`、`seam_worst_mm=245.5`；姿态 0 `seam_over=1956`/`seam_p95_mm=58.7`、`seam` 样本 200 条全落 JSON |
+| R25-F1 seam 全量真值进 defect schema | `defect/defect_export.py` 每姿态补 `seam_over`（全量超线接缝对数）+ `seam_p95_mm`，顶层 `seam_over_total`/`seam_worst_mm`；前端 `seamWorst` 改「全量真值优先、老读数仅样本降级」两态，姿态表加「接缝超线（真值）」列，`snapshot().seam_truth` + `poses[].seam_over` 机读，`contract.json` 登记 | 丛雨 `defect_congyu_sym_seamverify.json`（12 姿态）：顶层 `seam_over_total=46060`、`seam_worst_mm=245.5`；姿态 0 `seam_over=1956`/`seam_p95_mm=58.7`、`seam` 样本 200 条全落 JSON |
 | R25-F2 动作通道接缝池 | `anim/anim_defect_export.py` 补 `seam_slip.build_pairs` 接缝池（tol 0.006 同 defect 口径）+ 每帧 `seam_over`/`seam_p95_mm`/`seam[]`；**保留条件 `over` → `over∪seam_over`**（「边干净、缝错开」帧不再静默丢）；顶层 `seam_over_total`/`seam_worst_mm` + `--top-seam` 参数 | 芳乃 `animdefect_fangnai_seamverify.json`（5 动作 step2，123 帧）：顶层 `seam_pairs_total=56880`（**旧版硬写 0**）、`seam_over_total=982704`、`seam_worst_mm=34.0`；`angry_01 f53` 帧 `seam` 非空（12,093 对超线，`seam[0]`=DEF-shoulder.R↔DEF-spine.001 34.0mm 同壳）——§三「85 帧 seam 非空=0」的恒空坐实消掉 |
 
 **口径分叉提醒**（写进读数 docstring + 前端标注）：新字段 `seam_worst_mm` 取的是「已导姿态/帧样本里的
@@ -135,7 +135,7 @@ inspector/概览卡显「仅导出样本最大（老读数；重出 defect 出�
 卡空态显「无归属读数」而非绿「无病」。R26-F1 的假干净是**唯一一处**真静默（字段在场但恒 0），已由
 `REFUSED_EMPTY_DEFORM` 守卫堵死。
 
-**回归口径**：改动落 `defect_export.py`（`REFUSED_EMPTY_DEFORM` 守卫）+ 两份新指针线读数
+**回归口径**：改动落 `defect/defect_export.py`（`REFUSED_EMPTY_DEFORM` 守卫）+ 两份新指针线读数
 （`defect_lian_tri.json` / `defect_fangnai_sym.json`，**只读数、非交付件**）。`doctor` viewer 三契约全绿；
 `critique .` 0 问题（R26-F1/F3 采纳、F2 挂起）；`blender -b` 串行 3 次（莲旧骨架重放→拒、莲指针线→出、
 芳乃指针线→出）。**AGENTS 触发器再改口**：「接缝全量真值只对新读数成立——存量 8 件全 sample-only、指针件

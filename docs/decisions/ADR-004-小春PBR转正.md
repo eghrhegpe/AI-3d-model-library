@@ -36,7 +36,7 @@
 2. `python _rigcheck\glb/glb_probe.py --glb 绑定成品/koharu_textured_pbr.glb --out ... --poses`
    —— 形变数字应与 `koharu_sym_animated` 一致（只换贴图，不动骨与权重）
 3. `python _rigcheck\run.py shots --glb 绑定成品/koharu_textured_pbr.glb` —— 目检贴图随蒙皮无撕裂
-4. `manifest.py --gate/--probe/--anim --note ...` 固化（`--gate` **必须指向新文件的读数**，
+4. `tools/asset/manifest.py --gate/--probe/--anim --note ...` 固化（`--gate` **必须指向新文件的读数**，
    否则 geometry/rig/glb_gate 三段会静默消失，AGENTS 出库路径节）
 
 ## 待决

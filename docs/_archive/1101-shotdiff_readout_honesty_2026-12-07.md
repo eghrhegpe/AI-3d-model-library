@@ -17,7 +17,7 @@
 
 ## 二、改了什么（全部已实现并跑过）
 
-1. **`pixlib.py`（新，纯 numpy）**：掩膜判据单源。
+1. **`tools/part/pixlib.py`（新，纯 numpy）**：掩膜判据单源。
    - `iou_geom`：几何互比，空并集 = 0.0（`shotlib.iou` 转调它，`mirror_iou`/`geom_diff` 口径不变）；
    - `iou_fg`：前景可信度，任一为空 = **None**；
    - `bbox` / `bbox_delta` / `components`（px、bbox、w、h、fill、长宽比）/ `seam_candidates`；
@@ -31,7 +31,7 @@
 3. **`shot/shot_track.py`**：
    - 标签 `OK` → **`可比`**；`NO_SUBJECT` 单列计数并跳过热图（整幅空图没有可看的东西）；
    - 配对改为「文件名优先 + 清单 `(view, pose, 机位)` 兜底」，**键在两侧都唯一才配**——改导出名（`v3.glb`→`v3_fix.glb`）不再整批归零退 4。
-4. **`shotlib.py`**：`iou` / `_mask_bbox` / `_mask_components` 全部转调 `pixlib`，删掉第二份连通块实现。
+4. **`tools/viewer/shotlib.py`**：`iou` / `_mask_bbox` / `_mask_components` 全部转调 `pixlib`，删掉第二份连通块实现。
 5. **测试**：`tests/test_pixlib.py`（新，16 项）、`tests/test_shot_diff.py`（+同图有主体 iou=1.0、退化 iou=None、近底色 `NO_SUBJECT`、裂缝候选只挑细长条）、`tests/test_shot_track.py`（+改导出名按清单配对、键不唯一不猜）。
 6. **`shot/shot_audit.py`**（试跑中发现）：`compare` 增加前置校验「盘上字节 vs 清单 sha」→ 不符归 `stale`、不进 `same`、计入退 1；补 `tests/test_shot_audit.py`（8 项）。
 

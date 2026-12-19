@@ -87,10 +87,10 @@ Prompt和ImageBase64、ImageUrl不能同时存在。   （job a59fec45，提交�
 **发布后必须验一张图**：`curl -o /dev/null -w "%{http_code} %{content_type}"`，确认 200 + `image/png`。
 只看「发布成功」的提示不算数——服务端抓不到图，多视图会退化成单图或直接失败。
 
-调用形态（`_rigcheck/gen3d_drive.py` 已封装 `--ref-url` / `--multi-view`）：
+调用形态（`_rigcheck/tools/rig/gen3d_drive.py` 已封装 `--ref-url` / `--multi-view`）：
 
 ```
-python _rigcheck\gen3d_drive.py --ref-url "https://.../front.png?sharecode=XXXX"
+python _rigcheck\tools/rig/gen3d_drive.py --ref-url "https://.../front.png?sharecode=XXXX"
     --multi-view '[{"ViewType":"right","ViewImageUrl":"https://.../side.png?sharecode=XXXX"},
                    {"ViewType":"back","ViewImageUrl":"https://.../back.png?sharecode=XXXX"}]'
     --model 3.0 --face-count 60000 --pbr --out-json reports/gen/x_v2_mv.json

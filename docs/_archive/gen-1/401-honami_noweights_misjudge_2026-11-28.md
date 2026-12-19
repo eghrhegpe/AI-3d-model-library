@@ -28,12 +28,12 @@
    `DEF-thigh.*` 412 mm。
 6. **重跑 `run.py deliver` → PASS_WITH_LIMITS**，交付件进 `绑定成品/fangnai_rigged_fixed.*`。
 
-## 判词链的根因（改在 `manifest.py`）
+## 判词链的根因（改在 `tools/asset/manifest.py`）
 
 ```
 check_bind.py 输出   weighted=26399 < verts=27091
 → parse_bind()       weighted < verts ⇒ verdict="no-weights"
-→ manifest.py        args.bind=="no-weights" ⇒ 硬编码文案「没有任何顶点带权重」
+→ tools/asset/manifest.py        args.bind=="no-weights" ⇒ 硬编码文案「没有任何顶点带权重」
 ```
 
 `parse_bind` 的归档粒度没问题（部分无权重确实该修），坏在**文案把「部分」写成「全部」**。

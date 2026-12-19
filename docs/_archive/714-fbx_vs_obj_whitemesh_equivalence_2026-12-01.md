@@ -12,9 +12,9 @@
 
 ## 一、实测方法（本机，2026-12-01）
 
-1. **OBJ 体检**：`obj_peek.py` + `part/part_peek.py --json` 扫四版归档 OBJ（焊 0.1mm 逐件）。
+1. **OBJ 体检**：`diagnostics/probes/obj_peek.py` + `part/part_peek.py --json` 扫四版归档 OBJ（焊 0.1mm 逐件）。
 2. **FBX 解析**：Blender 5.2.3 headless `bpy.ops.import_scene.fbx` → `bpy.ops.wm.obj_export`
-   （`export_triangulated_mesh=False` 保四边面、**保留 UV**、关法线/材质；12-07 前误关 UV，已改为 `export_uv=True`），落 `fbx_to_obj.py` 到临时 `.work/toposcan/`。
+   （`export_triangulated_mesh=False` 保四边面、**保留 UV**、关法线/材质；12-07 前误关 UV，已改为 `export_uv=True`），落 `tools/part/fbx_to_obj.py` 到临时 `.work/toposcan/`。
 3. **等价对照**：把 FBX 转出的 OBJ 与原 OBJ 用**同一把** `obj_peek` 量，比顶点/面型/尺寸/焊后拓扑。
 4. **目视复核**：`mesh/mesh_render.py --flat` 渲 v2（读数最差）/ v4（读数最好）正侧背灰模。
 
@@ -73,7 +73,7 @@ FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `tr
 
 1. **归档**：每版 `v1..v4/` 内 FBX 保留为权威几何源（四边面默认导出，不手工切 OBJ）；
    OBJ 是工具链消费的**派生物**，从 FBX 生成，不手改。
-2. **预处理**：入库时跑 `_rigcheck/fbx_to_obj.py`（Blender 5.2 headless，1–3 秒/版），
+2. **预处理**：入库时跑 `_rigcheck/tools/part/fbx_to_obj.py`（Blender 5.2 headless，1–3 秒/版），
    产出**焊后** OBJ 落同目录，让 `status_scan`/`part_peek`/变体页照常吃 OBJ，**不改下游代码**。
 3. **防呆点**：
    - 防「忘切 OBJ」：FBX 是默认导出，入库自动转，人手不碰；
@@ -87,10 +87,10 @@ FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `tr
 
 | 项 | 状态 | 位置 / 动作 |
 |---|---|---|
-| 转换工具正式收编 | ✅ 已备 | `_rigcheck/fbx_to_obj.py`（从临时 `.work/toposcan/` 收编，四版实跑通过） |
+| 转换工具正式收编 | ✅ 已备 | `_rigcheck/tools/part/fbx_to_obj.py`（从临时 `.work/toposcan/` 收编，四版实跑通过） |
 | 四版拓扑读数 + 目视 | ✅ 已备 | `part_v{1..4}.json` / `render_v{2,4}/`（临时 `.work/toposcan/`） |
 | 选版建议 | ✅ 已备 | **v4 为本批基准版**（docs/717）：可疑件18 / 非流形622 / 绕向28 / b119 全最低，目视无破面；非「最优」，可替换，留局部重绘出口 |
-| 入库自动转换接线 | ✅ 已落地 | `genintake.py`：`--zip` 认 `.fbx` → 原样归档 → 调 `fbx_to_obj.py` 产焊后 OBJ；同 stem 的原始 OBJ 不入库 |
+| 入库自动转换接线 | ✅ 已落地 | `tools/asset/genintake.py`：`--zip` 认 `.fbx` → 原样归档 → 调 `tools/part/fbx_to_obj.py` 产焊后 OBJ；同 stem 的原始 OBJ 不入库 |
 | `part_peek` 遇 FBX 显式报错 | ✅ 已落地 | `load_mesh` 加 `.fbx` 分支 raise（带 Blender 转换命令）；CLI 非 0 退出无 traceback；回归测试 4 条 |
 | `asset.json.files` 指针 | ✅ 已落地 | 芳乃 `files.gen_fbx/gen_obj/gen_outfit/gen_version` 指向 v4；`status_scan` 验存在、`manifest` 重建保留 |
 
@@ -99,11 +99,11 @@ FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `tr
 
 ## 六、落地接线（2026-12-01，用户拍板后）
 
-### 6.1 `genintake` 自动转换（`_rigcheck/genintake.py`）
+### 6.1 `genintake` 自动转换（`_rigcheck/tools/asset/genintake.py`）
 
 - 源识别：`SRC_MESH = .obj/.glb/.fbx`，单文件 / 目录 / zip 成员均可；`_tag_and_stem` 同步认 `v4.fbx` 尾巴。
 - 入库：FBX 原样归档为权威源；**同 stem 的生成端原始 OBJ 被丢弃**（不作为输入），
-  当场调 Blender headless `-P fbx_to_obj.py -- <in.fbx> <out.obj>` 产焊后 OBJ 再进体检链。
+  当场调 Blender headless `-P tools/part/fbx_to_obj.py -- <in.fbx> <out.obj>` 产焊后 OBJ 再进体检链。
 - 防呆：先写 `.tmp<pid>` 再比对——同内容 no-op；异内容无 `--force` 拒绝并提示；
   Blender 缺失 / 转换失败显式 SystemExit，不留半个 OBJ；`analyze_one` 再挡一层「FBX 不得进体检」。
 - 实跑（临时目录，v4 FBX）：转换 OBJ 顶点 28,089 / 三角 54,465 / 焊后 65 件 / 边界 1,983 / 非流形 194，
@@ -112,7 +112,7 @@ FBX 是 `Kaydara FBX Binary` 二进制头，纯 stdlib 读不了；没有装 `tr
 ### 6.2 `part_peek` FBX 闸门（`_rigcheck/part/part_peek.py`）
 
 `load_mesh` 遇 `.fbx`（含大写）直接 `ValueError`，消息带 `blender -b --factory-startup -P
-_rigcheck\fbx_to_obj.py -- <in.fbx> <out.obj>` 与 docs/714 指引；`analyze` 与 CLI 同样拦住，
+_rigcheck\tools/part/fbx_to_obj.py -- <in.fbx> <out.obj>` 与 docs/714 指引；`analyze` 与 CLI 同样拦住，
 CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `tests/test_regression.py::TestFbxGate`；
 `genintake` 接线回归 3 条在 `TestGenintakeFbxWiring`（mock 转换，不依赖 Blender）。
 
@@ -149,11 +149,11 @@ CLI 输出干净错误、非 0 退出、无 traceback。回归 4 条在 `tests/t
 
 ```powershell
 # 体检
-python _rigcheck\obj_peek.py "<v4.obj>"
+python _rigcheck\diagnostics/probes/obj_peek.py "<v4.obj>"
 python _rigcheck\part/part_peek.py "<v4.obj>" --json out.json
 # FBX→OBJ（工具已正式收编进 _rigcheck）
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup `
-  -P "_rigcheck\fbx_to_obj.py" -- "<in.fbx>" "<out.obj>"
+  -P "_rigcheck\tools/part/fbx_to_obj.py" -- "<in.fbx>" "<out.obj>"
 # 目视
 blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in "<v4.obj>" --outdir <abs> --tag v4 --flat
 ```

@@ -65,7 +65,7 @@ render：一张总表 + 判词 + reports/guard.json（料不进库，读数不�
 
 ## 五、自举：新守卫也要过元守卫
 
-`toollint` 有一条「未挂进 `016` 的工具」检查。`spec.py` 和 `guard.py` 刚写完就被它抓了——这恰好证明编排层是自洽的：新守卫不进索引，自己就先红。两行已补进 `016`，现在剩的未挂项是 `limb_probe`、`skill_cmd_check`（另一会话的件，不属本轮）。
+`toollint` 有一条「未挂进 `016` 的工具」检查。`infrastructure/registry/spec.py` 和 `infrastructure/lint/guard.py` 刚写完就被它抓了——这恰好证明编排层是自洽的：新守卫不进索引，自己就先红。两行已补进 `016`，现在剩的未挂项是 `limb_probe`、`skill_cmd_check`（另一会话的件，不属本轮）。
 
 ## 六、当前读数
 

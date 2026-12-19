@@ -146,7 +146,7 @@ topo 分布：`disc 401 / closed 243 / multi 132 / tube 64 / closed_messy 61 / a
 前端「拓扑」列在 `↑N` 之后加 `‡N壳`（琥珀色，悬停写明「0.1mm 焊接把不同壳粘成了一件」）。
 合成案例 `case_welded_shells`（两块角对角相距 1e-7 的立方体）出 `shells=2 / χ=3 / nm_verts=1 / suspect 空`——
 正是 §落地二 那个 χ>2 桶的**最小正样本**；其余 11 个案例 `shells` 恒等于件数（负对照）。
-顺带修了 `e1_synthetic_test.py` 在 GBK 控制台下必崩的问题（子进程 UTF-8 输出被按 cp936 解码，
+顺带修了 `tools/rig/e1_synthetic_test.py` 在 GBK 控制台下必崩的问题（子进程 UTF-8 输出被按 cp936 解码，
 `r.stdout` 静默变 `None` → `AttributeError`），现显式 `encoding="utf-8"` 并回显退出码。
 
 **三条结论**：

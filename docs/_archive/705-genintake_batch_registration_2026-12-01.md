@@ -6,8 +6,8 @@
 > 状态：12-01 建
 
 > 缘起：静羽-心愿 p2.0 四变体入库轮，用户实测**放个文件跑了 14 分 20 秒**，点名优化流程。
-> 本文记录时间去向的诚实拆解、浪费点的结构性原因、以及 `genintake.py` 的设计与实测。
-> 新入口在工具仓（`_rigcheck/genintake.py`，commit 见尾部）。
+> 本文记录时间去向的诚实拆解、浪费点的结构性原因、以及 `tools/asset/genintake.py` 的设计与实测。
+> 新入口在工具仓（`_rigcheck/tools/asset/genintake.py`，commit 见尾部）。
 
 ## 一、14 分 20 秒去哪了（时间线拆解）
 
@@ -20,8 +20,8 @@
 
 结构性原因两条：
 1. **同一批 4MB 文件被解析 4~5 遍**——`obj_peek` 解一遍、`part_peek` 再解、`rigfit` 又解（内部还叠一次 `obj_peek.peek`）、`obj_facing` 再解，且**每步重启解释器**（import + ensure_utf8 + glob 中文路径，每次冷启动 0.2–0.5s ×15）。
-2. **`119` §五 的规范只有「要求」没有「入口」**——`variant_scan.py`（142 E2）能批量落 `reports/part/` 契约，但它服务 viewer：不落 `.work/variants/`、不 zip 解包、不 obj_peek/rigfit 聚合、不出人读表；`intake_watch.py` 管散件进门、不管多变体登记与 diff。当轮 AI 只能现推流程，每步都从零想。
-   旁证：资产脚手架其实早有 `new_asset.py`（142 E6），当轮也不知道、手搓了 `mkdir -p`——
+2. **`119` §五 的规范只有「要求」没有「入口」**——`variant/variant_scan.py`（142 E2）能批量落 `reports/part/` 契约，但它服务 viewer：不落 `.work/variants/`、不 zip 解包、不 obj_peek/rigfit 聚合、不出人读表；`tools/asset/intake_watch.py` 管散件进门、不管多变体登记与 diff。当轮 AI 只能现推流程，每步都从零想。
+   旁证：资产脚手架其实早有 `tools/asset/new_asset.py`（142 E6），当轮也不知道、手搓了 `mkdir -p`——
    **工具在库里躺着 ≠ 流程可发现**，所以本轮除了写入口，还把触发器写进 AGENTS（见 §五）。
 
 ## 二、新入口：`run.py genintake <资产目录> --zip <包/文件/通配> [...]`
@@ -58,7 +58,7 @@
 
 ## 五、落点
 
-- 工具：`_rigcheck/genintake.py`（新）+ `run.py` 命令表加 `genintake` 子命令；索引 `docs/016`。
+- 工具：`_rigcheck/tools/asset/genintake.py`（新）+ `run.py` 命令表加 `genintake` 子命令；索引 `docs/016`。
 - 触发器：根 `AGENTS.md` 生成侧入口加一行。
 - 资产侧：`闪耀星骑士-静羽-心愿/.work/variants/` 为本命令首个产物，旧手搓读数（`compare_vX_vY.txt`、`vN.json`）已删、以工具版为准；`说明.md` 文件表同步。
 
@@ -68,7 +68,7 @@
 
 | 实锤（复核属实） | 修法 |
 |---|---|
-| `new_asset.py` 脚手架模板 ③ 仍指旧散链 `rigfit + variant_scan.py`（new_asset.py:50），绕过新入口 | 模板改口 `run.py genintake`（含 S0→S1 指针行） |
+| `tools/asset/new_asset.py` 脚手架模板 ③ 仍指旧散链 `rigfit + variant/variant_scan.py`（tools/asset/new_asset.py:50），绕过新入口 | 模板改口 `run.py genintake`（含 S0→S1 指针行） |
 | `intake_watch`/`new_asset`/`variant_scan`/`obj_peek` 等**都不在 run.py 命令表**，违反 AGENTS「命令表=唯一入口清单」 | run.py 补 `intake`、`new-asset` 子命令（cmd_* 委派各模块 main(argv)，行为不变） |
 | zip 解包双口径：`intake_watch.analyze_zip` 裸 `extractall` 不做 GBK 名复原，121 只在 genintake 落实 → 会漂移 | 两侧共用 `genintake.decode_name`；顺手补 zip-slip 防呆 |
 | `intake_watch` 报告尾部给 `shots/rigfit {zip原路径}`——两者都不吃 zip，命令必错 | zip 分支改推 `genintake`（路径有效） |

@@ -20,7 +20,7 @@
 
 ### ① 写死服装名（真会挂）
 
-`dimension_check.py` 在 DOM 里 `o.value='和服'`，再断言角标含「和服」、参考图 rels 全含「和服」、深链 `?outfit=和服`；`render_registry_check.py` 深链同样写死。改名后这些服装在数据里根本不存在，检查必红。
+`tools/gate/dimension_check.py` 在 DOM 里 `o.value='和服'`，再断言角标含「和服」、参考图 rels 全含「和服」、深链 `?outfit=和服`；`tools/viewer/render_registry_check.py` 深链同样写死。改名后这些服装在数据里根本不存在，检查必红。
 
 改法：**一律从 `/api/status` 派生**。
 

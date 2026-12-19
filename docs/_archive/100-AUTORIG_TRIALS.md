@@ -115,7 +115,7 @@ blender -b --python _rigcheck\glb/glb_probe.py -- --glb 莲-50k-Rigify.glb   --o
 
 目的有两个：把"ARP 是不是比自建 24 骨强"从体感变成数字；验证第五节那句"autorig 的共同短板是骨架里根本没有发丝骨"。
 
-**方法（`_rigcheck/arp_trial.py`，一条命令）**：打开交付工程 → 删旧骨架/修改器/顶点组（**保留 mesh 世界矩阵**）→
+**方法（`_rigcheck/workflows/binding/arp_trial.py`，一条命令）**：打开交付工程 → 删旧骨架/修改器/顶点组（**保留 mesh 世界矩阵**）→
 `arp.append_arp(rig_preset='human')` → 按自建 24 骨的关节位置逐根摆 ARP 参考骨 → `arp.match_to_rig()` →
 `arp.bind_to_rig('EXEC_DEFAULT')` → 导出 GLB。全流程 21 s（75k 顶点）。
 
@@ -170,7 +170,7 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
   **没有任何一处记录「截掉了多少顶点」**。这是标准、工程、闸门三者之间的缺口，比 ARP 更值得补：
   在 `deliver` 里读 `.blend` 的影响数分布，把 `gt4_pct` 写进 `asset.json`。
 
-**两个跑法坑（已固化成 `_rigcheck/arp_headless_patch.py`，幂等）**：
+**两个跑法坑（已固化成 `_rigcheck/workflows/binding/arp_headless_patch.py`，幂等）**：
 
 1. `-b` 下 import ARP 会在 `reset_all_controllers.py` 末尾（import 期）读 `bpy.context.active_object`，
    而后台拿到的是 `_RestrictContext`（连这个属性都没有）→ **整个包 import 失败，`bpy.ops.arp.*` 一个都不注册**。
@@ -178,15 +178,15 @@ thigh / shin / foot / toe，左右各一），±45° × 3 轴，gate 12.9 mm（�
 2. `_append_arp` 里 `bpy.context.space_data.overlay.show_relationship_lines = False`：后台 `space_data` 是 `None`，
    append 会做到一半抛异常（骨架已经 link 进来，但后续设置没跑）。
 
-**另一个坑（量的层面，不是 ARP 的）**：`arp_trial.py` 第一次跑把三个 mesh 的 `matrix_world` 清成了单位矩阵。
+**另一个坑（量的层面，不是 ARP 的）**：`workflows/binding/arp_trial.py` 第一次跑把三个 mesh 的 `matrix_world` 清成了单位矩阵。
 莲的 `Lotus_Head` 是 0.46×、`Lotus_Top` 是 0.8×，清掉后头放大 2.17 倍，量出来 height=1.238 m、gate=11.1 mm，
 整组数字作废。**解除父子关系必须保留世界矩阵**，否则闸门线跟着网格尺寸一起漂。
 
 复现：
 
 ```
-python _rigcheck/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
-blender -b --python _rigcheck/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend legacy/lian_graft/_arp_lian.blend --out-glb legacy/lian_graft/_arp_lian.glb
+python _rigcheck/workflows/binding/arp_headless_patch.py D:/GameDev/sandbox/arp_addons
+blender -b --python _rigcheck/workflows/binding/arp_trial.py -- --blend "…/莲-50k-最终绑定.blend"         --out-blend legacy/lian_graft/_arp_lian.blend --out-glb legacy/lian_graft/_arp_lian.glb
 blender -b --python _rigcheck/glb/glb_probe.py -- --glb legacy/lian_graft/_arp_lian.glb --out r.json         --bones "shoulder.l,shoulder.r,arm.l,arm.r,forearm.l,forearm.r,hand.l,hand.r,thigh.l,thigh.r,leg.l,leg.r,foot.l,foot.r,toes_01.l,toes_01.r" --poses
 ```
 

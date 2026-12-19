@@ -6,13 +6,13 @@
 > 状态：12-08 建；结论已被 1167 的点名单采用
 
 ## 1 弄懂之前我以为的
-1164 里我写「取景 3–4 套、相机创建 2 处」，把 `shotlib.py` 当成了普通脚本之一
+1164 里我写「取景 3–4 套、相机创建 2 处」，把 `tools/viewer/shotlib.py` 当成了普通脚本之一
 （它的文件名在 65 个里，但我只按 `render/shot/view` 读了 `render_common`，没展开它）。
 
 ## 2 实际分层（读代码后）
 ```
-pixlib.py          像素基础：bbox / components（连通块唯一实现）
-  └ shotlib.py     Blender 出图底座（自称唯一实现，被 11 个脚本 import）：
+tools/part/pixlib.py          像素基础：bbox / components（连通块唯一实现）
+  └ tools/viewer/shotlib.py     Blender 出图底座（自称唯一实现，被 11 个脚本 import）：
                     clear_basis / setup_workbench / ortho / frame_span / fix /
                     place / shot_mask / edge_touch / geom_diff / overlay_diff
   └ render_common  外观与引擎单源：Workbench/EEVEE 预设、世界、材质、create_ortho_cam
@@ -55,7 +55,7 @@ shot_util.py       我 12-08 新建的「资产整身出图」——严格说是
 1. `aspect` 从哪取：`scene.render.resolution_x/y` 在调用点是否稳定（有的脚本先设分辨率后设相机）；
 2. `height_axis` 对横躺资产（转台/躺姿）应否仍取最长轴——现在会拿"长度"当身高，整身图会挤成一条；
 3. `.frame_span` mult 默认 1.35 与我的 margin 1.06 语义差 27%，是「构图余量」还是「安全边」，需要一次定口径；
-4. 那 38 处未接的出图点里，`b1probe/render.py`、`eyediag.py`、`limb_probe.py` 是**特写诊断图**，
+4. 那 38 处未接的出图点里，`b1probe/render.py`、`eyediag.py`、`diagnostics/probes/limb_probe.py` 是**特写诊断图**，
    默认守门会误拦——它们应当 `guard=False` 或走另一套「诊断图不判」的标记，不该硬接。
 
 ## 6 本轮做了什么

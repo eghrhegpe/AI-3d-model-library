@@ -6,7 +6,7 @@
 # 793 · 判据收敛与绑定文档归位
 
 日期：2026-12-06
-涉及：`_rigcheck/split/split_audit.py`、`status_scan.py`、`.agents/skills/rig-binding/`、`.agents/skills/3d-asset-pipeline/`
+涉及：`_rigcheck/split/split_audit.py`、`infrastructure/registry/status_scan.py`、`.agents/skills/rig-binding/`、`.agents/skills/3d-asset-pipeline/`
 
 ## 一、收敛前的双份标准
 
@@ -88,7 +88,7 @@ rev3 判法：
 | `full_swap`（缺省） | 硬判（与 rev3 一字不变） | 硬判 |
 | `fixed_outfit` | 只记录（`INFO` + `tier_waived`，判词 `SPLIT_NA_TIER`，rc=0） | **仍硬判** |
 
-- 档位是资产级声明（`files.use_tier`，`manifest.py --use-tier` / `deliver --use-tier`），未知档位抛 `ValueError` / rc=2；
+- 档位是资产级声明（`files.use_tier`，`tools/asset/manifest.py --use-tier` / `deliver --use-tier`），未知档位抛 `ValueError` / rc=2；
 - 真拆件仍 `SPLIT_PASS`；`status_scan._verdict` 对 `SPLIT_NA_TIER` 出 `PASS_TIER_NA`（不是 `SPLIT_BLOCKED`，也不是 `PASS`）；
 - 负控：`tests/test_split_tier.py`。
 

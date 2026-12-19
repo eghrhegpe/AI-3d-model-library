@@ -45,9 +45,9 @@
 
 ## 四、把闸搬进 CI，并修掉它两个哑巴缺陷
 
-CI 新增第 13 步（`.github/workflows/ci.yml`）：`python main/_rigcheck/docs_lint.py main`，红项逐条 `::error::` 钉注解。补这一步时撞出 `docs_lint` 自己的两个问题：
+CI 新增第 13 步（`.github/workflows/ci.yml`）：`python main/_rigcheck/infrastructure/docs/docs_lint.py main`，红项逐条 `::error::` 钉注解。补这一步时撞出 `docs_lint` 自己的两个问题：
 
-1. **入口吃掉参数。** `__main__` 写的是 `main()`，而 `main(argv)` 一直拿 `argv[0]` 当根目录 → `python docs_lint.py main` 静默 lint 了 **cwd**，在 CI 布局里报「docs/README.md 不存在」。参数被吃掉比报错更坏：看起来像仓坏了。改成 `main(_sys.argv[1:])`。
+1. **入口吃掉参数。** `__main__` 写的是 `main()`，而 `main(argv)` 一直拿 `argv[0]` 当根目录 → `python infrastructure/docs/docs_lint.py main` 静默 lint 了 **cwd**，在 CI 布局里报「docs/README.md 不存在」。参数被吃掉比报错更坏：看起来像仓坏了。改成 `main(_sys.argv[1:])`。
 2. **sparse 资产仓必然全红。** CI 的资产仓是 `--filter=blob:none --sparse`（只落 `说明.md`），目录表检查「声明了盘上不存在的文件」于是必红——而红的原因是**没有字节**，不是声明错了。加 `RIGCHECK_DOCSLINT_SKIP_ASSETS=1` 显式跳过，并且在输出里**打一行「跳过」**：静默 skip 是假绿的另一面。
 3. 顺带：`docs_lint` 里「自陈措辞」白名单只有「料不进库」，`754` 写的是「料不入库」一字之差被误判——本轮**没有**放宽白名单（放宽等于给自陈开更多口子），而是让文档逐字对齐；规范写法只认一种。
 
@@ -61,7 +61,7 @@ CI 新增第 13 步（`.github/workflows/ci.yml`）：`python main/_rigcheck/doc
 
 ## 六、读数与复核
 
-- `python _rigcheck/docs_lint.py`（仓根）：**0 个问题 / 13 条提醒**（开工时 42 / 13）
+- `python _rigcheck/infrastructure/docs/docs_lint.py`（仓根）：**0 个问题 / 13 条提醒**（开工时 42 / 13）
 - `python _rigcheck/run.py dead-evidence .`：全仓 88 处，**已自陈 88 / 未自陈 0**
 - 回归：**162/162**（新增 `TestDocsLintCli` 2 条）
 - CI 里 docs 闸读数是 0 问题 / 14 提醒（多的那条正是「跳过」说明）

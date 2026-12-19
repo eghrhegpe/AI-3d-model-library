@@ -1,6 +1,6 @@
-# 221 — 13 份 CDP 样板抽 `cdp_harness.py`（docs/213 §六 欠片的落地）
+# 221 — 13 份 CDP 样板抽 `tools/viewer/cdp_harness.py`（docs/213 §六 欠片的落地）
 
-> 一句话：13 份 CDP 样板抽成 cdp_harness.py（净 −765 行）；「同构差异只有 timeout/window」被证伪——实为五轴，逐脚本保原语义不越权统一；13/13 实跑全绿，另挖出四处数据侧漂移
+> 一句话：13 份 CDP 样板抽成 tools/viewer/cdp_harness.py（净 −765 行）；「同构差异只有 timeout/window」被证伪——实为五轴，逐脚本保原语义不越权统一；13/13 实跑全绿，另挖出四处数据侧漂移
 > 服役：证据
 > 来源：13 份逐份实跑 + 四处漂移旧件对照 + `wc -l` 现测
 > 状态：12-02 建
@@ -26,7 +26,7 @@
 
 ## 二、harness 本体
 
-`_rigcheck/cdp_harness.py`（172 行）：`http_json` / `wait_http` / `Cdp(cmd/ev/go/wait/shot/emulate)` /
+`_rigcheck/tools/viewer/cdp_harness.py`（172 行）：`http_json` / `wait_http` / `Cdp(cmd/ev/go/wait/shot/emulate)` /
 `cdp_session(serve_port, cdp_port, *, with_serve, serve_cmd, serve_cwd, window, prefix)` 上下文管理器
 （起 serve → 起 headless Edge（临时 user-data-dir）→ 轮询 `/json` 拿 page target → connect →
 `Page.enable`+`Runtime.enable` → yield → finally 里 terminate/kill/rmtree）。

@@ -1,6 +1,6 @@
 > 摘要：给「贴图生成」立一个统筹文件夹 `_rigcheck/texgen/`：读模型 → 选路线 A–E → 列门禁/产出/验收；新增外部 AI 上色路线 E（先分析确认再上色，默认 7.5 成、2K）；并按 2026-12-19 联网调研吸收了本地生成端路线与多项工作流约束。
 > 服役：证据
-> 来源：`_rigcheck/texgen/texgen_plan.py`、`texgen_brief.py`、`texgen_check.py`、`texgen_routes.py` 与 `tests/test_texgen.py`。
+> 来源：`_rigcheck/texgen/texgen_plan.py`、`texgen/texgen_brief.py`、`texgen/texgen_check.py`、`texgen/texgen_routes.py` 与 `tests/test_texgen.py`。
 > 状态：生效（texgen=1）。
 
 ## 一、先回答：最近是不是只研究 UV 生成？
@@ -22,10 +22,10 @@
 
 | 文件 | 做什么 | 不做什么 |
 |---|---|---|
-| `texgen_routes.py` | 路线表 A–F + 选路判据 + 门禁（判据单源） | 不读写盘 |
-| `texgen_plan.py` | 读模型（OBJ 走 `uv_peek`，GLB 走 `glb_uv_peek`+`glb_texture_peek`，`.blend` 给路由）→ 选路 → 列门禁/产出/下一步命令 | 不开 Blender、不重写探针 |
-| `texgen_brief.py` | 生成给外部 AI 桌面代理的《贴图生成任务书》：阶段 0 只分析并等确认 → 阶段 1 方案 → 阶段 2 上色 → 阶段 3 交付自检 | 不替 AI 决定颜色；不改工程 |
-| `texgen_check.py` | 上色/生成后的机器验收闸：BaseColor/PBR 槽位/POT/尺寸/外链/材质数（GLB/OBJ），`--before` 比对拓扑/UV/材质槽数未变，末行 `RESULT` | 不判观感（观感交用户四视图按三维度勾选） |
+| `texgen/texgen_routes.py` | 路线表 A–F + 选路判据 + 门禁（判据单源） | 不读写盘 |
+| `texgen/texgen_plan.py` | 读模型（OBJ 走 `uv_peek`，GLB 走 `glb_uv_peek`+`glb_texture_peek`，`.blend` 给路由）→ 选路 → 列门禁/产出/下一步命令 | 不开 Blender、不重写探针 |
+| `texgen/texgen_brief.py` | 生成给外部 AI 桌面代理的《贴图生成任务书》：阶段 0 只分析并等确认 → 阶段 1 方案 → 阶段 2 上色 → 阶段 3 交付自检 | 不替 AI 决定颜色；不改工程 |
+| `texgen/texgen_check.py` | 上色/生成后的机器验收闸：BaseColor/PBR 槽位/POT/尺寸/外链/材质数（GLB/OBJ），`--before` 比对拓扑/UV/材质槽数未变，末行 `RESULT` | 不判观感（观感交用户四视图按三维度勾选） |
 
 ### 路线表（不另起口径，沿用 G2 卡 + 新增 E）
 
@@ -68,12 +68,12 @@
 
 | 参考项目 / skill | 可借鉴的点 | 已落到哪里 |
 |---|---|---|
-| **Blender Skills**（arjun988/blender-skills，94 个 SKILL.md + 175 参考文件，MIT）：`blender-director` 先规划再分派 `texture-workflow` / `materials` / `uv-workflow` / `lookdev`，交付前 QA | 角色设定为「贴图技术导演：先勘察→出方案→等确认→执行」；分阶段门与交付 QA 清单 | `texgen_brief.py` 头部角色、阶段 0/1/2/3 结构、三维度自评 |
-| **Blender MCP 系**（mcp-for-blender / blendrelay-mcp / blender-mcp-server）：先存检查点、只改选中对象/材质、读场景摘要、多视角截图自检、45 recipes 含烘焙与 PBR | 工具与安全契约：改前存检查点、只改选中对象、每步多视角截图、同一时间只连一个客户端 | `texgen_brief.py` §1.1 工具与安全契约；E 路线 `needs/caveats` |
-| **StableGen**（sakalond/StableGen，GPL-3.0，Blender + ComfyUI）：相机多视图投影、按可见性+法向夹角加权、0.4.0 DPPG 深度/部件护栏防前景串色、覆盖不到用 fallback 色、缓存视图重投影不重生成、Masked Edit 局部重绘 | 视角覆盖表；可见性/夹角加权；深度/部件边界护栏；缓存视角只重烘；遮罩局部重绘 | `texgen_brief.py` 阶段 1/2；B/E 路线 caveats |
+| **Blender Skills**（arjun988/blender-skills，94 个 SKILL.md + 175 参考文件，MIT）：`blender-director` 先规划再分派 `texture-workflow` / `materials` / `uv-workflow` / `lookdev`，交付前 QA | 角色设定为「贴图技术导演：先勘察→出方案→等确认→执行」；分阶段门与交付 QA 清单 | `texgen/texgen_brief.py` 头部角色、阶段 0/1/2/3 结构、三维度自评 |
+| **Blender MCP 系**（mcp-for-blender / blendrelay-mcp / blender-mcp-server）：先存检查点、只改选中对象/材质、读场景摘要、多视角截图自检、45 recipes 含烘焙与 PBR | 工具与安全契约：改前存检查点、只改选中对象、每步多视角截图、同一时间只连一个客户端 | `texgen/texgen_brief.py` §1.1 工具与安全契约；E 路线 `needs/caveats` |
+| **StableGen**（sakalond/StableGen，GPL-3.0，Blender + ComfyUI）：相机多视图投影、按可见性+法向夹角加权、0.4.0 DPPG 深度/部件护栏防前景串色、覆盖不到用 fallback 色、缓存视图重投影不重生成、Masked Edit 局部重绘 | 视角覆盖表；可见性/夹角加权；深度/部件边界护栏；缓存视角只重烘；遮罩局部重绘 | `texgen/texgen_brief.py` 阶段 1/2；B/E 路线 caveats |
 | **ComfyUI UltraTex**（官方模板，FLUX.2 Klein 9B + LoRA，SIGGRAPH Asia 2026，6 向 world-normal 引导，2K 多视图，烘焙回 UV 输出 PBR GLB；权重合计约 13GB，非商用许可）＋ **Hunyuan3D-Paint 2.1**（mesh+参考图直出 PBR，纹理推理约 21GB 显存） | 新增本地生成端路线：显存/许可前置；默认 2K；先 6 标准视图再按需 +4 对角精修 | 新增 `A_LOCAL_PAINT` 路线、`VIEW_PLAN` |
-| **Material Anything**（CVPR 2025 Highlight）：三头输出 albedo/roughness-metal/bump；置信度掩码统一切换「估计/生成」；多视角渐进生成以上一视角已知材质初始化；投影后 UV 空间精修填遮挡与接缝 | 参考图未覆盖的部位显式标「推断区（低置信）」；投影后要填遮挡/接缝，不能假设全覆盖 | `texgen_brief.py` 阶段 1/2 |
-| **评测拆维**（MVPainter arXiv:2505.12635 三维：reference alignment / geometry-texture consistency / local texture quality；AniTex CLIP/FID/LPIPS；CGF 综述 FID/CLIP/TexTile 等） | 不拟合单一「还原度百分比」；用户四视图按三维度勾选；机器只做客观读数 | `QUALITY_RUBRIC`（`texgen_routes.py`）、`texgen_plan.py` 渲染、`texgen_brief.py` 阶段 3 |
+| **Material Anything**（CVPR 2025 Highlight）：三头输出 albedo/roughness-metal/bump；置信度掩码统一切换「估计/生成」；多视角渐进生成以上一视角已知材质初始化；投影后 UV 空间精修填遮挡与接缝 | 参考图未覆盖的部位显式标「推断区（低置信）」；投影后要填遮挡/接缝，不能假设全覆盖 | `texgen/texgen_brief.py` 阶段 1/2 |
+| **评测拆维**（MVPainter arXiv:2505.12635 三维：reference alignment / geometry-texture consistency / local texture quality；AniTex CLIP/FID/LPIPS；CGF 综述 FID/CLIP/TexTile 等） | 不拟合单一「还原度百分比」；用户四视图按三维度勾选；机器只做客观读数 | `QUALITY_RUBRIC`（`texgen/texgen_routes.py`）、`texgen/texgen_plan.py` 渲染、`texgen/texgen_brief.py` 阶段 3 |
 | **Comfy Tatami**（Comfy Org 2026-12-16，Apache-2.0，图→BaseColor/Normal/Height/Roughness/AO 五图） | 候选补 PBR 通道工具（后续若要自动补通道可接） | 仅记录，未接（避免新增依赖） |
 
 补充来源：Blender Skills 说明 <https://thegrowthengine.net/connect-claude-code-to-blender>、<https://agentmods.dev/skills/arjun988/blender-skills/blender-director>；StableGen 0.4.0 <https://comfyui-wiki.com/zh/news/2026-10-28-stablegen-0-4-0>、<https://aiwiki.ai/wiki/stablegen>；UltraTex <https://freakyjolly.com/comfyui-ultratex-texture-3d-model/>；Material Anything <https://xhuangcv.github.io/MaterialAnything/>；Tatami <https://gamemakers.jp/article/2026_12_17_154371/>；评测 <https://arxiv.org/pdf/2505.12635>、<https://onlinelibrary.wiley.com/doi/10.1111/cgf.70392>。
@@ -97,7 +97,7 @@
 
 **发现并修复：`uv_peek.uv_overlap` 在高密网格上假阳性**——它是 64×64 栅格重心采样「命中 >1 次的格子比例」，2.8 万面网格几乎每格多次命中，丛雨-校服-v4 读 0.9995，而精确 SAT 面积重叠仅 **0.000495**；全库 44 个有 UV 的 OBJ 100% 读成 0.99~1.0、全部被重叠门禁误杀。已在 `texgen_plan.inspect_model` 的 OBJ 分支改用 `uv_injectivity.audit_faces` 精确面积重叠（旧采样值保留为 `uv_overlap_sampled`），新增 16×16 密集不重叠网格回归测试（采样 >0.5、精确 <0.01）。修后重叠闸门在现库 0 件真失败；但**路线不变**：岛数闸门（≤200）才是卡死 B/C/E_AI_TEXTURE 的约束。
 
-**UV 影响受控实验（丛雨-校服-v4，几何/源 4K basecolor 不变，只改 UV；2K 单底色重采样，`uv_swap.py --res 2048` + `uv_tex_check.py`）**：
+**UV 影响受控实验（丛雨-校服-v4，几何/源 4K basecolor 不变，只改 UV；2K 单底色重采样，`uv/uv_swap.py --res 2048` + `uv/uv_tex_check.py`）**：
 
 | UV 方案 | 岛数 | 缝密度 | 2K 烘焙覆盖率 | 逐面 Δ p50 | p95 | >0.10 面 | >0.25 面 | >0.50 面 |
 |---|---|---|---|---|---|---|---|---|
@@ -155,7 +155,7 @@
 - **三层 UV 契约** `uv/uv_policy.py`：`measure_uv_facts → classify_uv_relations → evaluate_uv_policy`，三套策略 `bake_projection`（允许已验证镜像/重复堆叠，未知重叠容差 4px/对、64px 总，自交 16px）、`uv_space_generation`（要求独占纹素、堆叠 FAIL，预算 0.25/8/4px）、`existing_uv_repair`（允许堆叠，未知 16/256px，自交 64px）。关系分类按三维点集 Chamfer+bbox（tol_frac 0.02）识别平移重复/轴向镜像并检查材质兼容；只支持平移/镜像，旋转与多层同 UV 复用暂归 unknown。8 项单测全过（clean PASS、未知重叠 FAIL conflict、镜像堆叠 bake PASS / generation FAIL、重复件识别、分辨率缩放容差、局部翻面/零面积、整岛负向+越界、焊接视图统一）。PMX 月鸢 OBJ 初测：247 charts、934 flips、90 neg charts、70 mirror_stack、2 duplicate、801 unknown（需校准 PMX 导出绕序与旋转堆叠）。
 - **原 UV 最小干预修复** `uv/uv_minimal_repair.py`：整岛负向由 `canonicalize_whole_negative_charts` 处理，局部翻面/零面积坏面脱离为独立 chart 回正（支持三角/多边形；凹多边形循环旋转扇区起点并同步旋转 F/FT，保持 V→UV 对应），不整图重排、不拆合法 chart、重叠保留为风险区域。v4 原 UV（`existing_uv_repair` + self 预算 2000px）：charts **573→589**（完整合法化是 2,048）、flips 13→**0**、zero 6→**0**、neg charts 18→**0**、栅格覆盖 **0.7425→0.7424**、4K 密度 **17.53 不变**；残余 self overlap 1115px（WARN within 2000）+ 1 对未知跨岛 24.66px（FAIL 风险）。5 项单测全过。
 - **Atlas Group 规划与等纹素预算** `texgen/texgen_atlas.py`：`simulate_budget` 验证 3×2K+4×1K = 16,777,216 texels、base 64.0 MiB、mipmap 85.33 MiB；`plan_atlas_groups` 用精确 DP 在固定总纹素预算下按 `area3×priority×log2(res/min_res)` 分配分辨率（512/1024/2048/4096）。5 部件示例（脸5/发20/衣40/体30/配饰10）→ 1024/2048/2048/2048/1024，用 87.5% 预算；`infer_kind` 支持中英文并让 accessories 优先（避免“神之眼”误判 face_features）。5 项单测全过。
-- 本轮 `testrun.py`：`test_uv_policy.py` + `test_uv_minimal_repair.py` + `test_texgen_atlas.py` + `test_uv_legalize.py` + `test_uv_merge_engine.py` PASS=5。未完成：Atlas Group 接入 `texgen_plan.py` / 实际按部件网格分组与多图集回烘 A/B、P1 微岛吸收、P2 部件级方向场分片、PMX 绕序校准、`uv_policy` 新键登记入 `uv_terms`。证据：`uv_tuning/report.md` 第 11 节、`v4_minrepair.obj/json`、`area_budget_v4_minrepair.json`。
+- 本轮 `infrastructure/ci/testrun.py`：`tests/test_uv_policy.py` + `tests/test_uv_minimal_repair.py` + `tests/test_texgen_atlas.py` + `tests/test_uv_legalize.py` + `tests/test_uv_merge_engine.py` PASS=5。未完成：Atlas Group 接入 `texgen/texgen_plan.py` / 实际按部件网格分组与多图集回烘 A/B、P1 微岛吸收、P2 部件级方向场分片、PMX 绕序校准、`uv_policy` 新键登记入 `uv_terms`。证据：`uv_tuning/report.md` 第 11 节、`v4_minrepair.obj/json`、`area_budget_v4_minrepair.json`。
 
 ## 十、最小干预第二阶段 / Atlas Group 真实闭环 / 等价组 / 绕序 / 微岛吸收（2026-12-19 续 3）
 
@@ -173,16 +173,16 @@
 ## 十一、契约收敛 / 失败归因 / 真实 PBR A/B（2026-12-19 续 4）
 
 - **stitch_pair 失败归因 + 微岛吸收修正**：`uv_chart_merge.stitch_pair_diag` 把候选生成退出路径拆成 8 类源码真实原因并带边/分量计数；`uv_merge_engine.evaluate_pair` 失败返回 `stitch_failed/stage=candidate_generation` 或 `all_failed/stage=gate + attempts[]`。修掉 `uv_micro_absorb` 合并后旧索引缓存 bug（按面集合 key 重建邻接）后，v1 完整合法化模型 1953→**1312 charts、吸收 641**；初始微岛漏斗 752（几何邻接 752 / 更大邻岛 720 / 语义允许 720 / semantic_blocked 32），过程 850 对、stitch 失败 0、gate 拒绝 209（scale_gate 158、local_audit 178、quality_dist 45、uvarea 11、canvas_bounds 4、cross_overlap 22）、吸收 641；`uv_policy` PASS。上一轮“只吸收 4 个”结论作废。
-- **`uv_terms` 契约**：指标 53→86 条，新增重叠 px/位移/缝合/漏斗字段与单位；新增 `DIAGNOSTIC_KEYS`（8 组）锁定新结构化输出形状；修掉 `max_move_px` 顶层预算 vs chart 实际位移同名异义（改为 `max_move_px_budget` / `max_displacement_px`）；`auto:uv-terms` 表重生成；`test_uv_metric_terms.py` 全过。
+- **`uv_terms` 契约**：指标 53→86 条，新增重叠 px/位移/缝合/漏斗字段与单位；新增 `DIAGNOSTIC_KEYS`（8 组）锁定新结构化输出形状；修掉 `max_move_px` 顶层预算 vs chart 实际位移同名异义（改为 `max_move_px_budget` / `max_displacement_px`）；`auto:uv-terms` 表重生成；`tests/test_uv_metric_terms.py` 全过。
 - **PMX 往返校准**：`uv_winding.roundtrip_compare_meshes` + `pmx_roundtrip_audit.py`；月鸢 PMX vs OBJ 22449/31682/5 材质逐面一致，V/UV 最大差 5e-7、有向 UV 面积差 3.86e-8、材质段一致、法线一致 31629/相反 53。`uv_policy` 整岛负向加 `1e-9*abs_area` 容差后 direct float32/round6/OBJ 三份均 247 charts / flips 2019 / neg 83；overlap_pairs 158733 vs 158420（313 对为 1e-12 阈值附近 6 位舍入噪声）。
 - **v4 局部自交松弛**：`relax_self_overlaps` ring 0/1/2/3 结果 204.73/204.56/204.56/1113.46 px（R3 边界全锁导致 35/37 chart 回滚）；R1 16px/32 sweeps + 严格 64px 预算 → 0.156 px，再跑一遍 → **0.042 px（4K 折算 0.17 px）**，charts 589 不变，99.99% 消除；verdict WARN（非零自交记风险，无 FAIL），产物 `v4_relax_pass2.obj/json`。
 - **Atlas Group 接入 `texgen_plan`**：`build_atlas_plan` 真实读取 OBJ 分组面映射并调等纹素 DP；plan JSON/渲染/next_commands 均带 Atlas 组；v4 `--res 2048` 5 组 1024×3+512×2 利用率 0.875；CLI `--no-atlas/--atlas-budget-res/--atlas-max-groups`；单测覆盖双材质分组与面数。
 - **等预算 PBR A/B**：`uv_swap_core.bake_tangent_normal_by_faces`（切线基底世界空间变换，测试含 90° 旋转）+ `run_pbr_ab.py` 四通道矩阵（695s）。公平对照 F（单4K→2K）vs G（多4K→2K）：F 全胜——basecolor MAE 0.038 vs 0.279、normal 平均角 0.405° vs 0.459°（p95 1.26 vs 2.103）、roughness 0.019 vs 0.149、metallic 0.015 vs 0.155。多图集 4K 单通道 mip 74.67 MiB vs 单 4K 85.33 MiB（−12.5%），4 通道约 298.67 vs 341.33 MiB，draw call 1→5。结论：当前 Atlas Group 省资源但不赢画质。v4 源图无 alpha，透明边缘未实测；法线存在少量 90–126° 离群像素待定位。
 - **骨骼语义探针 & 源码审计**：月鸢 PMX 534 骨→face_head 6270 / arm_hand 3868 / hair 4787 / skirt 2955 / torso 1996 / leg_foot 1620 / other 953，clothes 横跨 7 类；仅探针未接入生产（v4 OBJ 无骨骼）。uv+texgen 63 文件 19,460 行，重复重点 `load_obj`×4、`measure`×3、`read_obj`×2、`boundary_loops`×2；单源锁定覆盖率/重叠检测/Atlas 预算/法线重烘。
-- **测试与状态**：`testrun.py` 12 文件 PASS，`test_uv_swap.py` 11/11；工具仓与文档仓改动待本地提交（未 push）。未解决：Atlas 预算目标函数未升级为可见质量收益、透明 alpha 未测、法线离群像素、骨骼先验未接入、PMX 阈值舍入敏感、R3 不可用。
+- **测试与状态**：`infrastructure/ci/testrun.py` 12 文件 PASS，`tests/test_uv_swap.py` 11/11；工具仓与文档仓改动待本地提交（未 push）。未解决：Atlas 预算目标函数未升级为可见质量收益、透明 alpha 未测、法线离群像素、骨骼先验未接入、PMX 阈值舍入敏感、R3 不可用。
 
 ### 生产默认与实验功能标注（阶段基线）
 
-- **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 微岛吸收（`uv_legalize.py` → `uv_micro_absorb.py`）。
-- **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen_atlas_pipeline.py`、`texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
+- **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv/uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 微岛吸收（`uv/uv_legalize.py` → `uv/uv_micro_absorb.py`）。
+- **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen/texgen_atlas_pipeline.py`、`texgen/texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
 - **画质默认结论**：单 4K → 回烘 2K（F）在 basecolor/normal/roughness/metallic 全通道优于多图集 4K → 回烘 2K（G）；Atlas Group 当前只作为可选部署/显存实验路线，不在 `texgen_plan` 中默认启用。

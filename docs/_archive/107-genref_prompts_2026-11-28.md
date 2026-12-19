@@ -92,7 +92,7 @@ lowres, worst quality, bad anatomy, bad hands, bad fingers, extra digits, extra 
 
 ## 五、未校准 / 下一步
 
-- **A-pose vs T-pose 没有对照读数**：`A-pose with arms slightly away` 只是 openagi 的默认写法。待做同机位对照：同一张立绘出 T 姿 / A 姿两张单图 → 各跑 60,000 面素模 → 比 `obj_peek.py` 的连通块数与腋下粘连（目检 + 渲染）。预期 A 姿粘连少，但这句现在是假设，不是结论。
+- **A-pose vs T-pose 没有对照读数**：`A-pose with arms slightly away` 只是 openagi 的默认写法。待做同机位对照：同一张立绘出 T 姿 / A 姿两张单图 → 各跑 60,000 面素模 → 比 `diagnostics/probes/obj_peek.py` 的连通块数与腋下粘连（目检 + 渲染）。预期 A 姿粘连少，但这句现在是假设，不是结论。
 - **部位拆分 vs 整体单图**：chara 模块把角色拆成 8 张部位图，本项目现有资产全走「单张全身图」。拆件能否降低 `603` 台账里的发丝/手指缺件，需实跑一次才知道。
 - 浅灰底（chara）与纯白底（`generate.js` POS）两种写法并存，未做同条件对比，暂按「部位图用浅灰、全身图用白」照抄。
 

@@ -87,7 +87,7 @@ T1 的准入链是「`checks.bindgate.motion_smoke.ran` → 允许 U3」，但 1
 | `test_rig_task` | **16 项通过**（原 10 + 新增 6）：有动作+重刷 → U2；降级不叠 glb 混合态；绝对 vs 相对同一份不降级；记录≠主件 → U2 且判词点明；`rigcheck-dist` 相对 vs 仓根相对归一化相等 |
 | 12 件回归 | 与 HEAD 版 `card()` 逐件 diff：**NO_DIFF**（U1 4 / U2 绑骨 6 / U2 绑权 2 / U3 0） |
 | 芳乃 | 唯一有证据件，`same_asset_file` 归一化后 `True`，sha `e82b9c21a0e5` 一致 → 不降级 |
-| `toollint` | 仍 FAIL，均为存量/他文件（`baseline_store`、`shot_turnaround`、`split_head_body`、`build_head_crop*`、`manifest.py`）；本轮三文件无新增项 |
+| `toollint` | 仍 FAIL，均为存量/他文件（`baseline_store`、`shot_turnaround`、`split_head_body`、`build_head_crop*`、`tools/asset/manifest.py`）；本轮三文件无新增项 |
 | `docs_lint` | 仍 1 条（`docs/README.md` 缺失），存量 |
 
 ### 仍未覆盖

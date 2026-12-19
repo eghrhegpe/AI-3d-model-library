@@ -5,7 +5,7 @@
 > 来源：本机实跑（`test_ledger_metrics` 全套 + 合成双源夹具）
 > 状态：12-01 建
 
-日期：2026-12-01　范围：`_rigcheck/`（`run.py` overlay / `manifest.py` refs / `status_scan.py` / `variant_scan.py` / `viewer/viewer_serve.py`）+ 本文档
+日期：2026-12-01　范围：`_rigcheck/`（`run.py` overlay / `tools/asset/manifest.py` refs / `infrastructure/registry/status_scan.py` / `variant/variant_scan.py` / `viewer/viewer_serve.py`）+ 本文档
 前置：`138`（refs.outfits 存储 v2）、`148`（生成源命名）、`159`（服装×生成源二维）、`174`/`182`/`186`（多套服装绑定）、`713`（服装层内生成源 B 方案）
 
 ## 一、问题：多服饰不是「多一个目录」，是五条链各自假设了单服装
@@ -46,11 +46,11 @@
 | 文件 | 改动 |
 |---|---|
 | `run.py` | `_overlay_ref(ad, refs, explicit="", outfit="")` 增加服装分支；`overlay --outfit` 只在单资产/单件模式可用（`--check`/`--all` 直接拒绝）；显式 `--glb` + `--outfit` 也取服装基准；`refs.outfits.<服装>.character_art` 未登记时给明确报错 |
-| `manifest.py` | `_VIEW_KEYS` 补 `sheet`；帮助文本明确 `--ref-art` 只写顶层主服装槽、第二套走 `--ref-view <服装>.character_art=REL` |
-| `status_scan.py` | S0 设计基准立绘改为「顶层主指针优先、outfits 兜底」 |
+| `tools/asset/manifest.py` | `_VIEW_KEYS` 补 `sheet`；帮助文本明确 `--ref-art` 只写顶层主服装槽、第二套走 `--ref-view <服装>.character_art=REL` |
+| `infrastructure/registry/status_scan.py` | S0 设计基准立绘改为「顶层主指针优先、outfits 兜底」 |
 | `viewer/viewer_serve.py` | `_art_for` 同口径修正；`_partmap` 重名件读数用带源前缀的 stem、显示名用资产相对路径；`_whitelist_obj` 认装饰名；part_color PNG 在跨源重名时跳过（`meta.in` 只有裸文件名，宁缺勿错） |
 | `rigcheck_util.py` | 新增共享函数 `duplicate_variant_stems(rec)` / `variant_readout_stem(md_dir, rel, duplicate)`，读写两侧共用一套命名规则 |
-| `variant_scan.py` | 逐件读数与 Δ 文件名按共享规则生成；只在跨源重名时加前缀，存量文件名不变 |
+| `variant/variant_scan.py` | 逐件读数与 Δ 文件名按共享规则生成；只在跨源重名时加前缀，存量文件名不变 |
 
 ### 回归测试（`python _rigcheck\tests\tests/test_ledger_metrics.py -v`）
 
@@ -66,7 +66,7 @@
 python _rigcheck\run.py overlay --asset 千恋万花-朝武芳乃 --outfit 私服 --glb 私服\绑定成品\x.glb
 
 # 第二套服装的立绘登记（metadata-only，不洗交付段）
-python _rigcheck\manifest.py --asset 千恋万花-朝武芳乃 --out "千恋万花-朝武芳乃\asset.json" `
+python _rigcheck\tools/asset/manifest.py --asset 千恋万花-朝武芳乃 --out "千恋万花-朝武芳乃\asset.json" `
   --ref-view "私服.character_art=私服\参考图\原始立绘\x.png" `
   --ref-view "私服.sheet=私服\参考图\views\三视图.png"
 ```

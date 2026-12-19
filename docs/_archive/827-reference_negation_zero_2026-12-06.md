@@ -55,13 +55,13 @@ NEG_REF_BASELINE = 0
 | 检查 | 结果 |
 |---|---|
 | `run.py entrycheck` | 18 行全绿，判词 `ENTRY_OK`；E12「0 句（基线 0）」 |
-| `entry_check.py --selftest` | 7 例，E5–E13 均能单独红，「不要求」豁免例为绿 |
+| `infrastructure/docs/entry_check.py --selftest` | 7 例，E5–E13 均能单独红，「不要求」豁免例为绿 |
 | `run.py docslint` | 0 问题 / 49 提醒 |
-| `skill_cmd_check.py` | 69 子命令，用到 34，`SKILLCMDS_OK` |
+| `tools/gate/skill_cmd_check.py` | 69 子命令，用到 34，`SKILLCMDS_OK` |
 | `skillnum` | 0 处旧绑定阶段号 |
 | `unittest test_skillnum test_skillxref` | 11 tests OK |
 
-改动面：27 份 references 共 89 行（+/- 对称），`_rigcheck/entry_check.py` 一处（regex 守卫 + E12 收束 + selftest 第 7 例）。
+改动面：27 份 references 共 89 行（+/- 对称），`_rigcheck/infrastructure/docs/entry_check.py` 一处（regex 守卫 + E12 收束 + selftest 第 7 例）。
 
 ## 六、局限与失败预案
 

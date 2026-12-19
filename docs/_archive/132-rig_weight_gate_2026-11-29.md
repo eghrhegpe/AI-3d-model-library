@@ -172,7 +172,7 @@ python _rigcheck\glb/glb_gate.py "千恋万花-鞍马小春\绑定成品\koharu_
 # 全树（会连带报历史件与 Tripo 原生件，是设计如此）
 python _rigcheck\glb/glb_gate.py . --out reports\gen\glb_gate_anatomy.json
 # 流程体检里的那一行（已自动认 asset.json 指针件）
-python _rigcheck\flowcheck.py 千恋万花-鞍马小春
+python _rigcheck\tools/gate/flowcheck.py 千恋万花-鞍马小春
 # Blender 侧（能读 .blend/.fbx，可看每骨顶点数）
 & $BLENDER -b --factory-startup --python _rigcheck\rig/rig_anatomy.py -- `
     "千恋万花-朝武芳乃\fbx动作源模型（tripo3d-p2）\朝武芳乃.fbx"

@@ -9,7 +9,7 @@
 
 | 文件（`_rigcheck/`） | 职责 |
 |---|---|
-| `spring_probe.py` | 工具体：纯 Python 解析层 + node 运行时层；公开 `read_glb_doc / parse_vrm / resolve_node_modules / run_runtime / build_report / main`；退出码 0 正常 / 1 node 失败 / 2 用法或依赖错误 |
+| `spring/spring_probe.py` | 工具体：纯 Python 解析层 + node 运行时层；公开 `read_glb_doc / parse_vrm / resolve_node_modules / run_runtime / build_report / main`；退出码 0 正常 / 1 node 失败 / 2 用法或依赖错误 |
 | `spring_node/measure.mjs` | 无头测量：three + @pixiv/three-vrm，不建 renderer、不引 GPU；argv `--glb --modules --tip --drive-bone --static-frames --step-frames --step-deg --dt`，stdout 单 JSON，日志走 stderr |
 | `fixtures/spring/min_hair_4j.vrm.glb` | 入库 fixture，2,716 B，与 `docs/1114` 手写件字节一致 |
 | `fixtures/spring/baseline.json` | 基线读数 + 配置 + 容差段与依据 + 版本 + 来源（`docs/1114`、`.work/t5_springbone_node_2026-12-07/summary.json`） |（读数已转述；`.work` 是临时区，按 docs/219 料不进库）

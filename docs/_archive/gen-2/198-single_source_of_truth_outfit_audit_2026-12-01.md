@@ -14,7 +14,7 @@
 
 | 层 | 是否判服装 | 说明 |
 |---|---|---|
-| 渲染器 `mesh/mesh_render.py` / `part/part_color.py` / `obj_three.py` | **否** | 只接显式 obj/tag，无 outfit 字面量；`obj_three` 仅从路径取资产目录名，不判服装 |
+| 渲染器 `mesh/mesh_render.py` / `part/part_color.py` / `tools/part/obj_three.py` | **否** | 只接显式 obj/tag，无 outfit 字面量；`obj_three` 仅从路径取资产目录名，不判服装 |
 | 后端 `viewer/viewer_serve.py` | 是 | 权威层读 `refs.outfits`；推测层用目录名 + 文件名关键词猜归属 |
 | `rigcheck_util.implicit_main_outfit` | 是 | **主服装靠 `refs.character_art` 路径首段猜** |
 | `status_scan._dimensions_for` | 是 | 从 refs 派生 outfits；单服装硬造「默认」；调用 implicit 猜主服装 |
@@ -32,7 +32,7 @@
 1. **补写权威字段**（7 个资产，官方命令，只加字段不重跑交付链）：
 
    ```
-   python _rigcheck/manifest.py --asset X --primary-outfit 名 --out X/asset.json
+   python _rigcheck/tools/asset/manifest.py --asset X --primary-outfit 名 --out X/asset.json
    ```
 
    值取 `refs.character_art` 指向的真实服装层目录（已对拍目录存在）：
@@ -63,6 +63,6 @@
   界面已明示「权威/推测」分层，接死反而会丢图（docs/138/716）。
 - `app.js` 封面图在 `role=cover` 缺失时仍用 token 模糊匹配 `shots_dirs`；
   主链已走 `renderOf(a, RENDER_ROLE.cover)` 单一源，属降级分支，优先级低。
-- `dimension_check.py` / `run.py` 的测试夹具与提示里仍有硬编码服装名（`和服`/`常服-分件图`），
+- `tools/gate/dimension_check.py` / `run.py` 的测试夹具与提示里仍有硬编码服装名（`和服`/`常服-分件图`），
   是断言样本不是归属判据，不影响事实源。
-- 两仓改动均未提交：主仓 7 份 asset.json + 本文；`_rigcheck` 的 status_scan.py / app.js 需单独提交。
+- 两仓改动均未提交：主仓 7 份 asset.json + 本文；`_rigcheck` 的 infrastructure/registry/status_scan.py / app.js 需单独提交。

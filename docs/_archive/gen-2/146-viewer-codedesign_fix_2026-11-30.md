@@ -57,8 +57,8 @@
    - 铺的时候自己踩了一刀：第一版只写 `from rigcheck_util import ...`，认定「直跑时 `sys.path[0]` 就是脚本目录」——
      但 **`python -I` 会连脚本目录一并摘掉**（`-I` 隐含 `-P`，`docs/143` 早写过，我没信自己的文档），
      `-I` 复测三件当场 `ModuleNotFoundError: rigcheck_util`。兜底因此自带路径锚点（三行）。
-   - 清点时也踩一刀：用全文 `'import bpy'` 子串判「Blender 侧脚本」，把 `arp_headless_patch.py`（`import bpy as _bpy` 在注入字符串里）
-     和 `intake_watch.py`（`--python-expr "import bpy;…"` 在命令模板串里）错当 Blender 件漏掉；规则 6 改用行首正则后把它们抓了回来。
+   - 清点时也踩一刀：用全文 `'import bpy'` 子串判「Blender 侧脚本」，把 `workflows/binding/arp_headless_patch.py`（`import bpy as _bpy` 在注入字符串里）
+     和 `tools/asset/intake_watch.py`（`--python-expr "import bpy;…"` 在命令模板串里）错当 Blender 件漏掉；规则 6 改用行首正则后把它们抓了回来。
    - **`docs/143` 的编码前提已更正**（2026-11-30 晚，同一轮收尾）：该文写「开发机设了 `PYTHONUTF8=1`、本机把坑掩盖住了」，
      实测两变量为空、`stdout.encoding=gbk` → 坑本机管道即可复现，不必借 `-I` 造场景。修法与验收结论不变，只推翻那句前提；
      更正全文见 `143` 文末「更正」一节。
@@ -109,7 +109,7 @@
     （我落盘搬迁脚本时实测 105→107，「未挂 2」+ table 生成块一起红）。已把 `.x.py` 归入「临时脚本」报出
     （stdio-guard 仍照查——隐藏文件不是豁免理由）；用完即删仍是正解，本轮 5 个补丁脚本全部删净。
 - **F2 的另一半（deliver 链读数路径）**：`run.py deliver` 不产 defect 读数（只产 gate/probe/anim），
-  本轮实测确认后无需改动；写读数的是 CLI 里的 `defect_export.py` 与 viewer 按钮，两侧 usage 已更新。
+  本轮实测确认后无需改动；写读数的是 CLI 里的 `defect/defect_export.py` 与 viewer 按钮，两侧 usage 已更新。
 - **F9 的呈现层收尾**：已收敛探针报告、重复标签与部分全局 RPC；当前仍有 `innerHTML`、`.onclick`
   与调试入口 `window.__V`，不能把「局部已落地」写成「全量完成」。后续以静态转义检查 + 事件绑定清单验收。
 

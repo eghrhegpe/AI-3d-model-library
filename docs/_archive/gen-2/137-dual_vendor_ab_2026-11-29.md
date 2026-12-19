@@ -26,7 +26,7 @@
 
 ## 一、同口径读数表
 
-工具：`obj_peek.py`（OBJ 拓扑）、`glb/glb_uv_peek.py`（GLB UV/贴图，三角级 texel）、`glb/glb_gate.py`（结构+权重判词）。
+工具：`diagnostics/probes/obj_peek.py`（OBJ 拓扑）、`glb/glb_uv_peek.py`（GLB UV/贴图，三角级 texel）、`glb/glb_gate.py`（结构+权重判词）。
 全部纯 Python 秒级，不启 Blender；命令见文末。
 
 | 指标 | 小春·混元 v1 | 小春·Tripo p2 | 百可花·混元 v2 | 百可花·Tripo p2 |
@@ -89,11 +89,11 @@ Tripo 侧没有 OBJ 连通块口径，但 UV 岛数 6,432 / 10,000 说明网格�
 
 ```bash
 cd /d/GameDev/assets-3d-model
-python _rigcheck/obj_peek.py \
+python _rigcheck/diagnostics/probes/obj_peek.py \
   "rigcheck-assets/千恋万花-鞍马小春/私服/生成源（混元3d-3.1）/原始/鞍马小春-和服.obj"
-python _rigcheck/obj_peek.py \
+python _rigcheck/diagnostics/probes/obj_peek.py \
   "闪耀星骑士-百可花/生成源（混元3d-3.0）/原始/百可花-混元v1.obj"  # dangling-ok：件已清理，读数留档
-python _rigcheck/obj_peek.py \
+python _rigcheck/diagnostics/probes/obj_peek.py \
   "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（混元3d-3.0）/原始/百可花-混元v2-多视图.obj"
 python _rigcheck/glb/glb_uv_peek.py \
   "闪耀星骑士-百可花/生成源（tripo3d-p2）/智能网格/百可花-拆件带动作.glb"  # dangling-ok 件已不在盘（2026-12-02 实测），当轮读数留档

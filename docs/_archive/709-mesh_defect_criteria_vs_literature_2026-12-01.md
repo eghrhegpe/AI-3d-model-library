@@ -106,7 +106,7 @@ Mirtich, *Fast and Accurate Computation of Polyhedral Mass Properties*, JGT 1996
 | `configs.js` / `app.js` | 新增 `VOL_NA = {code: 7, name: '体积不适用', color: '#8b93a1'}`；3D 判据分色对「无其它判据且 `vol_na`」的件涂**中性灰**而非健康绿；图例 8 项；逐件表标记列、点选引导、两版件级 Δ 表同口径 |
 | 存量 41 份 `*_parts.json` | 12 份源在 → 直接重跑；29 份源已丢失 → 从 git HEAD 重建后按同一规则重算派生字段（`volume`/`boundary_edges` 是纯函数，等价重跑，不回源） |
 
-**先加合成案例再改代码**（`e1_synthetic_test.py` 新增 `case_negvol_open`：无盖壳 5 面全翻）：
+**先加合成案例再改代码**（`tools/rig/e1_synthetic_test.py` 新增 `case_negvol_open`：无盖壳 5 面全翻）：
 
 - 改前：`#20 8顶 边界4 … 负体积 开壳80%`——体积符号无定义却报负体积，正是要修的那类。
 - 改后：`开壳80%` + 「体积判据不适用 1 件」；闭合翻面件 `case_negvol` 仍报「负体积」（防回归）。

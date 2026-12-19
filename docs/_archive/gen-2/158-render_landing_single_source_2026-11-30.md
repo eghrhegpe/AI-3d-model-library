@@ -11,7 +11,7 @@
 再规划界面。查证发现根子不在封面选型，而在**落点没有统一骨架**：
 
 - 产出散三处：资产目录 `refs/` + `基准立绘/`、`reports/shots_*`、`reports/<资产>_parts/`；
-  `obj_three.py`/`part/part_peek.py` 只出 JSON 不出图（`viewer/viewer_serve.py:550-561`、`run.py:642`）。
+  `tools/part/obj_three.py`/`part/part_peek.py` 只出 JSON 不出图（`viewer/viewer_serve.py:550-561`、`run.py:642`）。
 - 消费分三套：封面取 `a.art` 回退三视图 grid（`app.js:198-204`）、分色取 `pngs[0]`、
   参考图取 `it.url`；无统一路径函数，全靠硬编码。
 - 文档只约定三处：封面显设计意图（`140:161-168`）、形变读数目录（`105:32-36`）、
@@ -37,7 +37,7 @@
 
 ## 单一事实源实现
 
-`status_scan._renders_for()`（`_rigcheck/status_scan.py:216` 起）按上表扫磁盘，
+`status_scan._renders_for()`（`_rigcheck/infrastructure/registry/status_scan.py:216` 起）按上表扫磁盘，
 在 `scan_asset()` 的 `rec` 里生成 `renders` 数组，随 `run.py status` 落进
 `reports/status.json`，再经 `/api/status` 原样下发（`viewer/viewer_serve.py` 不额外注入该字段）。
 
@@ -62,13 +62,13 @@
 
 ## 验证
 
-`render_registry_check.py`（CDP 端到端，`VERDICT: PASS`）：
+`tools/viewer/render_registry_check.py`（CDP 端到端，`VERDICT: PASS`）：
 - API 下发 7 条 renders，`cover`/`design_basis` 均在；
 - 封面 `mainSrc` 与清单 `cover.url` 完全一致且为 `_parts/..._front.png`；
 - 角标显示立绘且标注「设计基准」；台账缩略图跟随 cover，且有分色图的卡片点图跳变体页；
 - `__vlog()` 无错误；截图 `render_registry_{hero,ledger}.png`。
 
-回归：变体端到端 `variant_redesign_check.py` PASS；前后端契约 0、AI 操作契约 0、
+回归：变体端到端 `variant/variant_redesign_check.py` PASS；前后端契约 0、AI 操作契约 0、
 `node --check` / `py_compile` 通过。a11y 12/13，唯一失败是既有 skip link `offscreen` flaky
 （本轮未碰 `index.html:28-30,391` 的 skip link）。
 

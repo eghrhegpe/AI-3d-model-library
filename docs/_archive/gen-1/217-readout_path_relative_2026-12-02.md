@@ -27,12 +27,12 @@
 | 文件 | 字段 | 改前 |
 |---|---|---|
 | `glb/glb_gate.py:87/425` | `records[].file`、`root` | `os.path.abspath(path)` |
-| `obj_peek.py:130`、`part/part_peek.py:182/415`、`obj_three.py:146` | `file` | `os.path.abspath(path)` |
-| `defect_export.py:311/312`、`anim/anim_defect_export.py:248` | `glb`、`probe_ref` | `os.path.abspath(...)`（`source` 在 `215` 已切） |
+| `diagnostics/probes/obj_peek.py:130`、`part/part_peek.py:182/415`、`tools/part/obj_three.py:146` | `file` | `os.path.abspath(path)` |
+| `defect/defect_export.py:311/312`、`anim/anim_defect_export.py:248` | `glb`、`probe_ref` | `os.path.abspath(...)`（`source` 在 `215` 已切） |
 | `probe_deform.py:361`、`nla_diag.py:23` | `blend` | `bpy.data.filepath`（Blender 侧给的就是绝对） |
 | `seam/seam_slip.py:259` | `source` 的 **else 分支** | `bpy.data.filepath`（`if` 分支早已 `repo_rel`，只漏了走 blend 的那条） |
-| `status_scan.py:_resolve_ptr` | `files.blend.path`、`files.glb.path` | `str(hit)`（解析后的绝对 Path） |
-| `status_scan.py:1193` | 顶层 `root` | `str(root)` → 现在是 `.` |
+| `infrastructure/registry/status_scan.py:_resolve_ptr` | `files.blend.path`、`files.glb.path` | `str(hit)`（解析后的绝对 Path） |
+| `infrastructure/registry/status_scan.py:1193` | 顶层 `root` | `str(root)` → 现在是 `.` |
 
 **一处不能盲切**：`_resolve_ptr` 的返回串同时是 `_prehash_pointers` 的**查表键**
 （该函数注释自己写着「scan_asset 与 `_prehash_pointers` 共用，避免两种字符串」）。
@@ -47,8 +47,8 @@
 
 | 消费点 | 为什么必须改 |
 |---|---|
-| `manifest.py:517`（`--gate` 记录按路径匹配当前 `--glb`） | 旧写法 `os.path.abspath(r["file"])` 用 CWD 解析：在 `_rigcheck/` 下跑 deliver 就匹配不上 → 触发「gate 里没有该记录」硬拒，geometry/rig 整段进不了 asset.json |
-| `variant_scan.py:101`（指针 GLB 的 UV 读数重跑） | `Path(glb["path"])` 直接喂 `glb_uv_peek`，相对写法在子目录 CWD 下会说不存在 |
+| `tools/asset/manifest.py:517`（`--gate` 记录按路径匹配当前 `--glb`） | 旧写法 `os.path.abspath(r["file"])` 用 CWD 解析：在 `_rigcheck/` 下跑 deliver 就匹配不上 → 触发「gate 里没有该记录」硬拒，geometry/rig 整段进不了 asset.json |
+| `variant/variant_scan.py:101`（指针 GLB 的 UV 读数重跑） | `Path(glb["path"])` 直接喂 `glb_uv_peek`，相对写法在子目录 CWD 下会说不存在 |
 | `viewer/viewer_serve.py` `/api/analyze`、`/api/defect` | 前端回传的正是 status 里的 `files.glb.path`（`data-p` → `#anapath` → POST），不改则 `isfile` 直接 400 |
 
 只取 basename / 只按路径**段**归属的地方不用动，已逐个确认：`viewer_serve._asset_of()`（按段匹配资产目录名）、
@@ -56,9 +56,9 @@
 `status_scan` 的接缝归属（另有 `215` 加的首段回退）、前端 `srcStem/mstem` 的 `split(/[\\/]/).pop()`。
 `/api/datasources` 的 `file` 是 `/_rigcheck/reports/...` **URL**，不是件路径，不在迁移范围。
 
-## 四、存量迁移：`relocate_paths.py`
+## 四、存量迁移：`tools/rig/relocate_paths.py`
 
-`python _rigcheck\relocate_paths.py` 干跑、`--write` 落盘。三条纪律：
+`python _rigcheck\tools/rig/relocate_paths.py` 干跑、`--write` 落盘。三条纪律：
 
 1. **只动整串以仓根开头的值**（见 §一 的 206 处仓外例外）。
 2. **格式守恒先做往返测试**：逐文件比 `json.dumps(loaded, **form) == 原文`，四种形态
@@ -105,18 +105,18 @@
 | `glb/glb_gate.py <资产目录>`（目录模式，走 zone 分区） | `zone=source 1 / delivery 6`，与改前同口径 |
 | `run.py status .` | `red 0`、`yellow 16`、`md_dangling 0`；接缝归属 **7 条 = 迁移前 7 条**（逐资产映射不变，只有串形变了） |
 | 迁移前后 `assets[].status` | 完全一致（`{}` 差异） |
-| `relocate_paths.py` 复扫 | 0 处（幂等） |
+| `tools/rig/relocate_paths.py` 复扫 | 0 处（幂等） |
 | `toollint` | index 140 / 未挂 0、readout-abs-path 0、unbound-name 0、three-cache-fresh 0 |
 | `run.py docslint` / `doctor` | 0 问题 / ✅ 全部通过 |
 | 规则 13 反证（注入仓内绝对路径） | `× 读数里含「仓内绝对路径」1 份` + rc 1；还原后 `0 份` + rc 0 |
-| `relocate_paths.py` CRLF fixture | 行尾保持 CRLF、mtime 保持、二次干跑 0 处（幂等） |
+| `tools/rig/relocate_paths.py` CRLF fixture | 行尾保持 CRLF、mtime 保持、二次干跑 0 处（幂等） |
 
 ## 八、没做与边界
 
 - **Blender 侧探针的历史读数没重跑**（`probe_deform`/`defect_export` 那批 `blend`/`glb`/`probe_ref` 已随迁移变相对，
   但要刷成「新 writer 产出」得重开 Blender 跑深检）——按 `AGENTS`，交付判词认 `asset.json` 的冻结读数，
   这批留档件的路径写法已可用，不重跑不影响判定。
-- **`smart_render.py` 仍直写绝对**（不 import `rigcheck_util`，为一条路径加依赖不值，同 `215` §七）。
+- **`tools/viewer/smart_render.py` 仍直写绝对**（不 import `rigcheck_util`，为一条路径加依赖不值，同 `215` §七）。
 - **仓外的 206 处永久保留绝对**，规则 13 也故意不拦——这是设计，不是漏网。
 - 本篇只动路径口径，**没动任何数值**：所有 mm/面数/岛数读数逐字段未变（迁移只重写以仓根开头的字符串）。
 

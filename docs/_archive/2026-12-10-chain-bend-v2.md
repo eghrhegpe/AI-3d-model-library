@@ -21,7 +21,7 @@
 
 ## 二、工具固化
 
-`shots_compare.py` 新增：
+`tools/viewer/shots_compare.py` 新增：
 
 - `--glb <path>`：直接导入交付 GLB，不必先转 .blend；
 - `--no-shot`：只算读数不渲染（15 件 × 2 档从 40 分钟压到 4 分钟）；
@@ -82,7 +82,7 @@
 复现：
 
 ```
-blender -b -P _rigcheck/shots_compare.py -- --glb <交付.glb> \
+blender -b -P _rigcheck/tools/viewer/shots_compare.py -- --glb <交付.glb> \
   --pose "DEF-spine.001:X:5;DEF-spine.002:X:5;DEF-spine.003:X:5" \
   --mode world --baseline zero --gate 8.92 --no-shot --de-stiff 6
 ```

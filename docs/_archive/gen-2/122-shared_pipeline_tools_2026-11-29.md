@@ -28,7 +28,7 @@
 **新链配方**（下一件 Tripo 件的完整入口）：
 ```powershell
 # 1. rest: 导入 FBX/GLB → 清姿态 → apply 骨架修改器 → 出 OBJ (资产 .work 里 10 行, 或手写)
-# 2. stageA: blender -b -P _rigcheck\smart_render.py -- --in x.obj --outdir <abs> ; smart_joints ; smart_metarig
+# 2. stageA: blender -b -P _rigcheck\tools/viewer/smart_render.py -- --in x.obj --outdir <abs> ; smart_joints ; smart_metarig
 # 3. stageB: blender -b -P _rigcheck\tripo/tripo_stageb.py -- --blend stageA.blend --glb sb.glb --save sb.blend --rig-name X_Rig
 # 4. finale: blender -b -P _rigcheck\tripo/tripo_finale.py -- --fbx 动作.fbx --blend sb.blend --out-blend f.blend --out-glb f.glb --tex 贴图.jpg
 # 5. 验收: glb_probe --poses + anim_probe(blend) + glb_gate + manifest --note + run.py shots
@@ -47,10 +47,10 @@
 
 ## 附：进门分析器（2026-11-29 补，响应「无脑可分发」需求）
 
-`_rigcheck/intake_watch.py` —— 监听下载目录，新模型落地自动跑快速层分析（纯 Python，
+`_rigcheck/tools/asset/intake_watch.py` —— 监听下载目录，新模型落地自动跑快速层分析（纯 Python，
 不开 Blender）出风险报告到 `reports/intake/`。定位澄清：**不是渲染器**（AGENTS 禁重建
 HTML viewer，本机 blender + `run.py shots` 是唯一视口口径），是「落地即报」的进门闸机。
 通道：GLB/OBJ 全分析、**zip 先解包再分析**（121 教训：包名会骗人）、FBX 快速层跳过
 （114：纯 Python 读不了）只提示深检命令。风险行：岛数闸门/无 UV/绑定异常/gate FAIL。
 报告尾部附 `run.py shots`/`rigfit` 深检命令。轮询模式配 cron：
-`python _rigcheck/intake_watch.py`（状态落 `reports/intake_state.json`，增量幂等）。
+`python _rigcheck/tools/asset/intake_watch.py`（状态落 `reports/intake_state.json`，增量幂等）。

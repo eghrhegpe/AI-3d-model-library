@@ -16,7 +16,7 @@
 
 ## 证据链（全部可重跑，脚本在 `.work/uvfix/`）
 
-1. **单 UV 岛分层**（`bleed_diag.py`）：face island 164 按离边距离统计脏色 0–2px 20.8% / 2–4px 13.1% / 4px+ 0%
+1. **单 UV 岛分层**（`diagnostics/probes/bleed_diag.py`）：face island 164 按离边距离统计脏色 0–2px 20.8% / 2–4px 13.1% / 4px+ 0%
    → 只看这一 UV 岛，会误判「edge bleed，本地可修」。**这是以偏概全**（该 UV 岛只是脸上的一小块）。
 2. **全网格壳数**（`render_shells.py`，按共享顶点做 3D 连通分量）：全件 **1,568 个独立壳**，
    与 `uv_islands=1,568` 相等 → 每壳一 UV 岛。壳色渲染肉眼可见：脸 = 左右两大片 + 发际/眼/颊三角碎壳与发丝穿插。

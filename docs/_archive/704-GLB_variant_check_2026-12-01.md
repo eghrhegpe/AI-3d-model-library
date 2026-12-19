@@ -30,14 +30,14 @@
 | `智能网格/百可花-v3.glb` | 47,447 | 26,059 | 0 | 0 | `BLOCKED [NO_UV]` |
 | `智能网格/百可花-v4.glb` | 49,198 | 26,447 | 0 | 0 | `BLOCKED [NO_UV]` |
 
-共同点：无骨架、无动画、单材质、POSITION+NORMAL，高度约 0.9995 m；`facing.py` 无骨架判不出，白模朝向用 `obj_facing.py`（三版判 `front +X`，轴/符号置信度 LOW/MEDIUM）；`rigfit` OK。读数是「白模能否进门」的基线，不等于可交付：零 UV 单网格的下一步是 S4a 网页 Smart UV（Save 后导出 UV-only 件、本地读数过闸）→ 贴图；`602` 闸门的范围是洗白丢 UV 后的本地采样取色。
+共同点：无骨架、无动画、单材质、POSITION+NORMAL，高度约 0.9995 m；`tools/geometry/facing.py` 无骨架判不出，白模朝向用 `tools/geometry/obj_facing.py`（三版判 `front +X`，轴/符号置信度 LOW/MEDIUM）；`rigfit` OK。读数是「白模能否进门」的基线，不等于可交付：零 UV 单网格的下一步是 S4a 网页 Smart UV（Save 后导出 UV-only 件、本地读数过闸）→ 贴图；`602` 闸门的范围是洗白丢 UV 后的本地采样取色。
 
 ## 三、实现（工具仓 `rigcheck-tools`）
 
 - `part/part_peek.py` 新增 `load_glb_mesh()`：纯 stdlib，复用 `glbchunk.load/read_accessor/node_world_matrices`；只收 `mode=4` 三角面，多 mesh/primitive 按世界矩阵拼云；sparse POSITION 跳过（与 `glb_gate` 同口径）。`analyze()` 按扩展名分派 `load_mesh()`，OBJ/GLB 同焊接阈值与同指标。
-- `obj_three.py` 新增 `load_raw_mesh()` 分派；GLB 输出标记 `space='gltf_yup_world'`。schema 与 OBJ 路径完全一致，前端渲染器不需分支。
-- `status_scan.py` 的 `model_dirs` 每项新增 `glbs`；同目录同 stem 的 `.obj` 存在时排除同名 `.glb`，避免一份变体重复登记。
-- `variant_scan.py` 遍历 `objs + glbs`，汇总新增 `glbs` 计数；GLB 进 `reports/part/<资产>/<件名>_parts.json`。
+- `tools/part/obj_three.py` 新增 `load_raw_mesh()` 分派；GLB 输出标记 `space='gltf_yup_world'`。schema 与 OBJ 路径完全一致，前端渲染器不需分支。
+- `infrastructure/registry/status_scan.py` 的 `model_dirs` 每项新增 `glbs`；同目录同 stem 的 `.obj` 存在时排除同名 `.glb`，避免一份变体重复登记。
+- `variant/variant_scan.py` 遍历 `objs + glbs`，汇总新增 `glbs` 计数；GLB 进 `reports/part/<资产>/<件名>_parts.json`。
 - `viewer/viewer_serve.py`：`_partmap` 合并 `objs + glbs` 并带 `format` 字段；`_whitelist_obj` 接受两者；`/api/render-variant` 对 GLB 返回 400 + 提示「直接看变体页 3D 诊断」。
 - `defect_viewer/app.js`：GLB 卡片用 🧊 占位与「点卡片看 3D 诊断」；门控文案改为「无变体读数（先跑 variant_scan）」；`ensureVariant3D`/`toggleQuad` 按 `curGen` 过滤，切生成源时释放旧四象限并按新源重建。
 - 4模同框相机距离 2.9 → 3.75（`camera.position.set(2.2,.55,3.0)`）：2.9 时单位半径人体会贴满单元格，头顶/裙摆被四象限边界裁掉；3.75 约 65% 格高，全身可见。
@@ -55,16 +55,16 @@
 
 | 检查 | 结果 |
 |---|---|
-| `python _rigcheck/variant_scan.py --asset 闪耀星骑士-百可花 --force` | parts=6（glb=4）、diffs=1、uv=0、skip=0 |
+| `python _rigcheck/variant/variant_scan.py --asset 闪耀星骑士-百可花 --force` | parts=6（glb=4）、diffs=1、uv=0、skip=0 |
 | `node --check _rigcheck/defect_viewer/app.js` | OK |
 | `python _rigcheck/run.py doctor` | `viewer_js_syntax` 0 失败、`viewer_ai_contract` ✅、`viewer_a11y_contract` ✅；总体红为既有 docslint/toollint（`.work` 脚本与 docs 工作引用），非本轮改动 |
 | `python _rigcheck/viewer/viewer_contract_check.py --serve-port 8199`（默认丛雨） | ✅ 全通过（含 UV 页三问块与点行切换、锐评台账） |
 | `python _rigcheck/viewer/viewer_a11y_check.py --asset 永不枯萎的世界与终焉之花-莲 --serve-port 8199` | ✅ 全通过 |
-| `python _rigcheck/v3d_check.py --asset 千恋万花-丛雨 --serve-port 8199` | PASS |
-| `python _rigcheck/vmode_check.py --asset 千恋万花-丛雨 --serve-port 8199` | PASS |
-| `python _rigcheck/vtabs_config_check.py --serve-port 8199` | PASS（D 用例已从「纯 GLB 源禁用」反转为「GLB 源 4 卡启用」） |
-| `python _rigcheck/parts_tab_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | PASS |
-| `python _rigcheck/tab_insights_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | 3/5；A/B 红是 S1 无 `asset.json` 指针件，预算汇总条无数据，属资产阶段不适用，不是本轮回归 |
+| `python _rigcheck/tools/gate/v3d_check.py --asset 千恋万花-丛雨 --serve-port 8199` | PASS |
+| `python _rigcheck/tools/gate/vmode_check.py --asset 千恋万花-丛雨 --serve-port 8199` | PASS |
+| `python _rigcheck/tools/gate/vtabs_config_check.py --serve-port 8199` | PASS（D 用例已从「纯 GLB 源禁用」反转为「GLB 源 4 卡启用」） |
+| `python _rigcheck/tools/part/parts_tab_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | PASS |
+| `python _rigcheck/tools/gate/tab_insights_check.py --asset 闪耀星骑士-百可花 --serve-port 8199` | 3/5；A/B 红是 S1 无 `asset.json` 指针件，预算汇总条无数据，属资产阶段不适用，不是本轮回归 |
 
 证据截图：`_rigcheck/reports/baihua_glb_variant_cards.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_glb_3d_v1.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_glb_quad_fixed.png`（已出库，按 docs/219 料不进库）、`_rigcheck/reports/baihua_refimg_views.png`（已出库，按 docs/219 料不进库）。
 

@@ -9,7 +9,7 @@
 
 1. **成品区 = `rigcheck-dist`**：每资产目录形状与资源区同层级——`<资产>/<服装>/绑定工作区（<生成线>）/` 放 .glb/.blend，`<资产>/asset.json` 是唯一权威台账，`<资产>/说明.md` 是 S4–S6 绑定验证件日记。
 2. **资源区 = `rigcheck-assets`**：只留生成侧不变量（生成源、参考图、G0–G4 日记）。**禁止**：绑定成品字节、`asset.json` 状态、S4–S6 交付日记。
-3. **日记同址规则**（工具侧已实现，`status_scan.py`）：权威阶段指针认**账本旁边的说明.md**——`ledger_path` 所在目录≠资产目录时读 `<账本目录>/说明.md`，status 渲染 `说明.md（成品区）→S{n}`；未登记台账的资产（蕾娜/所长/百可花/静羽）仍读资源区日记，无回归。
+3. **日记同址规则**（工具侧已实现，`infrastructure/registry/status_scan.py`）：权威阶段指针认**账本旁边的说明.md**——`ledger_path` 所在目录≠资产目录时读 `<账本目录>/说明.md`，status 渲染 `说明.md（成品区）→S{n}`；未登记台账的资产（蕾娜/所长/百可花/静羽）仍读资源区日记，无回归。
 4. **拆书分界线**：G2（选版/入库完成）归 assets，S4（绑骨开工）起归 dist。两本互设一行指针（TO_DIST / TO_ASSETS），任何一侧接手都一跳到达另一侧。
 5. **字节交付层**：~~glb/blend 走 GitHub Release 挂回（清单进 git、字节挂 Release）尚未建立~~ **12-04 拍板改道**：绑定工程 `.blend` 直接入 dist 仓（工程源，clone 即得，`6df1f43` 17 件 62MB）；glb 等派生产物不入库防双源分歧，按需走 Release（`pack_stage.py`/`fetch.py`）。战舰/碧蓝独角兽字节已真丢的部分不受影响——无 blend 可入库的仍报 `DELIVERABLE_MISSING`。
 

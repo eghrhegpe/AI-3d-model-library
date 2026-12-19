@@ -12,7 +12,7 @@
 结论先行：**与芳乃同病——几何本体可用（PC 档预算内、轮廓成型、脸部比芳乃好），但输出端没做焊接，
 进门必须先焊 0.1 mm 再谈别的；仍是裸几何：无骨架、无 UV、无贴图，MTL 是 VAST 的占位灰材质（Kd 0.8）。**
 
-## 一、数字（纯 Python 读，`obj_peek.py`，报告 `ch_luhua_obj_peek.json`）
+## 一、数字（纯 Python 读，`diagnostics/probes/obj_peek.py`，报告 `ch_luhua_obj_peek.json`）
 
 | 版本 | 顶点 | 面 | 四边面% | 三角等价 | 焊前块 | 焊后块 | 边界边 焊前→焊后 | 焊后非流形 | 绕向冲突边 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -78,7 +78,7 @@ v3 焊得最拢（63 块、边界 2,640）但面最多、四边面最低（66.3%
 ## 复现
 
 ```powershell
-python _rigcheck\obj_peek.py 千恋万花-马庭芦花\obj原始模型\马庭芦花-v*.obj --json _rigcheck\reports\ch_luhua_obj_peek.json
+python _rigcheck\diagnostics/probes/obj_peek.py 千恋万花-马庭芦花\obj原始模型\马庭芦花-v*.obj --json _rigcheck\reports\ch_luhua_obj_peek.json
 
 blender -b --factory-startup -P _rigcheck\mesh/mesh_render.py -- --in 千恋万花-马庭芦花\obj原始模型\马庭芦花-v4.obj ^
     --outdir D:\GameDev\assets-3d-model\_rigcheck\reports\luhua --tag v4 --views front,q34

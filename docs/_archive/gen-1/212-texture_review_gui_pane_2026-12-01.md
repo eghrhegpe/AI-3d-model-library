@@ -28,7 +28,7 @@
 | `index.html` | rail 加「贴图材质」按钮 `vw-tab-texture`；`pane-texture` 容器（`texAsset` stamp + `texBody`） |
 | `app.js` | `TABFN.texture` + `renderTexturePane()`（缓存→空态→选读数→innerHTML→绑事件）；`applyGating` 加 `texture_reports===0` 置灰分支；`TEX_REV_EXPECT='2026-12-01a'` + `_texSel/_texManual` 状态 |
 | `viewer/viewer_serve.py` | `_texreports(adir)`（照 `_uvreports`）+ `do_GET` 加 `if p == "/api/texture":` |
-| `status_scan.py` | `rec["texture_reports"]` 计数（读 `reports/texture/<资产>/*.json`），供门禁 |
+| `infrastructure/registry/status_scan.py` | `rec["texture_reports"]` 计数（读 `reports/texture/<资产>/*.json`），供门禁 |
 | `viewer.css` | `.tex-mat` / `.tex-slot`（槽位 chip，on=绿/off=灰）——其余复用 `.uv-q/.uv-verdict/.uv-chip/.uv-tbl` |
 | `contract.json` | static 加 `vw-pane-texture/vw-tab-texture/vw-tex-body/vw-tex-asset/vw-tex-q-slots/vw-tex-q-cost`；dynamic 加 `vw-tex-verdict/vw-tex-table/vw-tex-row`；`url_params.tab` 枚举加 `texture` |
 
@@ -60,7 +60,7 @@
   纯目检项（**UV 利用率 / 接缝可见性 / 去光照开关 / 四视图复核**）不做自动化，仍走
   `S3.5检查.json` 人工勾选（`docs/204`）——机器判不了，硬做就是 `602` 那批检查脚本的翻版。
 - 读数目前手动出（`run.py texture x.glb --json`）。要像 UV 那样进门自动登记，需在
-  `variant_scan.py` / `genintake` 链里挂 `glb_texture_peek`——留下一轮，本页先支持手动出读数后刷新。
+  `variant/variant_scan.py` / `genintake` 链里挂 `glb_texture_peek`——留下一轮，本页先支持手动出读数后刷新。
 - 置灰判据认 `texture_reports===0`，缺字段（旧 status.json）不锁（同 UV 页 `195` 口径）。
 - 散图孤儿清点（资产区 426 WEBP + 11 BMP，`image_size` 解不了）未做——独立于 GLB 交付件审核，
   属资产区素材治理，另开一轮。

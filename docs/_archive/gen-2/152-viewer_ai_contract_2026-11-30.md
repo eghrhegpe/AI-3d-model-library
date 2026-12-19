@@ -42,7 +42,7 @@
    前端 `fetch('/api/x')` 与后端 `p == "/api/x"`，实测 10/10 对齐。
 2. **URL 可寻址**——`?asset=&tab=&data=&jump=`，`syncUrl()` 写、`app.js:1198` 还原；
    302 丢 query 导致深链退空态专门修过（commit `e52d50a`，`docs/150` §三）。
-3. **CDP 无头链路已跑通**——`home_shot.py`（起 serve + headless Edge + `Runtime.evaluate` 轮询 +
+3. **CDP 无头链路已跑通**——`tools/viewer/home_shot.py`（起 serve + headless Edge + `Runtime.evaluate` 轮询 +
    `Page.captureScreenshot`）；`docs/150` 把「Edge `--screenshot` 对 SPA 首页是实测死路（4 连败）」写成制度。
 4. **无登录态**——只绑回环，无 auth/cookie/token。
 5. **读数是真 DOM 文本**——47 处 `textContent =`，`#stats` / `#variantDiff` 可直接 `innerText` 读。
@@ -132,8 +132,8 @@ Uncaught ReferenceError: Cannot access 'gateAsset' before initialization
 读到还没初始化的 `let/const` → ReferenceError → 模块初始化中断。
 
 **为什么以前没炸**：无深链时 `curAsset` 为空，`renderInspector()` 提前 `return`，正好绕开 `seamWorst`；
-**一旦带 `?asset=` 深链**（也就是 `docs/150` 那三条「看图路由」和 `home_shot.py` 的全部用法）就必崩。
-`home_shot.py` 只回读 `gasset.value` 就报「选中生效=True」，因此这个崩一直没被发现——
+**一旦带 `?asset=` 深链**（也就是 `docs/150` 那三条「看图路由」和 `tools/viewer/home_shot.py` 的全部用法）就必崩。
+`tools/viewer/home_shot.py` 只回读 `gasset.value` 就报「选中生效=True」，因此这个崩一直没被发现——
 **页面看着能截到图，其实 3D 视口是空的**。
 
 HEAD 版本同样有这个顺序（`git show HEAD:defect_viewer/app.js`：初始化块 1091/1095，

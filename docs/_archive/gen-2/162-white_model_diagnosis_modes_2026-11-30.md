@@ -38,7 +38,7 @@
 
 ### 后端零新增指标
 
-`obj_three.py` 在原有 `suspect[]` 之外补两路逐顶点数组：
+`tools/part/obj_three.py` 在原有 `suspect[]` 之外补两路逐顶点数组：
 - `flags[]`：从 `part_peek.suspect` 按 `rigcheck_util.FLAG_SPEC` 处置优先级取首个命中（0健康/1薄壳/2负体积/3碎/4开壳/5非流形/6未识别）。2026-12-01 起由「首 token」改为「最需处置项」，单源与 15.2% 分叉实测见 `707`
 - `bands[]`：从 `part_peek.y_band` 映射五档高度带（脚/腿臀/胸腰/颈肩/头顶）
 
@@ -55,16 +55,16 @@
 - **深链 UI 不同步**：`?vtab=3d` 只设了 `vTab` 变量，tab 高亮/面板 hidden 没走 `setVariantTab`，
   截图里「概览」仍亮着、卡片和 3D 叠在一起。改为所有非默认 vtab 统一延后同步（避开 `quadOn` TDZ）。
 - **指导栏聚合**：按完整 suspect 字符串分组会得到十几个 key，改为按主判据聚合成 5 类。
-- `variant_redesign_check.py` 对齐新模式（旧 `vComp/vSus` 断言已失效）。
+- `variant/variant_redesign_check.py` 对齐新模式（旧 `vComp/vSus` 断言已失效）。
 
 ## 验证
 
-- `_rigcheck/vmode_check.py`（CDP）**PASS**：五按钮/默认 sus、五种模式切换与 URL/快照同步、
+- `_rigcheck/tools/gate/vmode_check.py`（CDP）**PASS**：五按钮/默认 sus、五种模式切换与 URL/快照同步、
   图例与指导文本随模式变化、射线点中件#6 显示「非流形10%」并联动第五 tab 高亮对应行、
   `?vmode=flags` 深链到位。截图 `reports/vmode_flags.png`（已出库，按 docs/219 料不进库）、`vmode_link.png`（已出库，按 docs/219 料不进库）。
 - 回归全绿：`viewer_contract_check`（107 testid / 18 快照字段）、`parts_tab_check`、
   `variant_redesign_check`、`v3d_check`、`viewer_a11y_check`、`dimension_check`、`render_registry_check`。
-- 6 份 `_three.json` 缓存已用新 `obj_three.py` 重生成（服务只在缓存旧于源 obj 时才重算）。
+- 6 份 `_three.json` 缓存已用新 `tools/part/obj_three.py` 重生成（服务只在缓存旧于源 obj 时才重算）。
 
 ## 边界
 

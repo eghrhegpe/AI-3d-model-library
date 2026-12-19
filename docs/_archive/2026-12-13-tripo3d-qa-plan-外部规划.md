@@ -117,7 +117,7 @@ tripo3d_qa/
 │   ├── analyzer.py
 │   └── result.py
 ├── checks/
-│   ├── topology.py
+│   ├── tools/geometry/topology.py
 │   ├── normals.py
 │   ├── geometry.py
 │   ├── dimensions.py

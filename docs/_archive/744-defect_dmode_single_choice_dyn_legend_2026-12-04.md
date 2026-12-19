@@ -51,7 +51,7 @@
 
 - `node --check app.js` / `js/util.js`：ESM 语法过；
 - `run.py doctor .`：`viewer_js_syntax`（10 源 0 失败）/ `viewer_ai_contract`（静态 173·动态 49·URL 参数 12·快照字段 31 全对账）/ `viewer_a11y_contract`（ARIA/CSS/键盘对齐）全绿；
-- 残留红项（与本次无关，既有）：`toollint` 红在 `glb_export` 未挂工具索引 + `status_scan.py` 死兜底（R15 存量），`status` 红在跨机交付缺盘。
+- 残留红项（与本次无关，既有）：`toollint` 红在 `glb_export` 未挂工具索引 + `infrastructure/registry/status_scan.py` 死兜底（R15 存量），`status` 红在跨机交付缺盘。
 
 ## 六、没做与理由
 

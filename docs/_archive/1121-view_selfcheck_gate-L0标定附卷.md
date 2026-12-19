@@ -79,7 +79,7 @@
 
 **壳口径必须写死（2026-12-08）**：同资产用两种口径会得到两套数字——茉子 face 51 壳 / vertex 26 壳，芳乃 84 / 63，芦花 136 / 72。原因是 vertex 口径把只共一个顶点的贴面（纽扣、领带、荷叶边）焊进主体壳：茉子实测 4 组混合，最大组 11,891+522+285+192+184+182。因此：
 
-- `_rigcheck/topology.py` 是唯一实现，`SHELL_DEF = "face"`（面-边连通，与 `asset_contract.islands_of` 同口径）；
+- `_rigcheck/tools/geometry/topology.py` 是唯一实现，`SHELL_DEF = "face"`（面-边连通，与 `asset_contract.islands_of` 同口径）；
 - 契约 JSON 固定写 `shell_def`，`test_gate_regression.t_clean_green` 断言它等于 `face`；
 - **壳数只在 `shell_def=face` 下可比**；引用历史读数（26/63/72）时必须标注口径，不得与 51/84/136 直接对比。
 
@@ -245,12 +245,12 @@ for pb in arm.pose.bones:
 
 | 文件 | 处数 | 用途 |
 |---|---|---|
-| `postbind_suite.py` | 4（绑后出图/剪影回归/逐件隔离/优先级） | 绑后全量跑图评分 |
+| `tools/uv/postbind_suite.py` | 4（绑后出图/剪影回归/逐件隔离/优先级） | 绑后全量跑图评分 |
 | `viewer/viewer_serve.py` | 4（part_color/mesh_render/anim_defect_export/defect_export） | 网页预览与缺陷导出 |
-| `e1_gate.py` | 1（part_color 全模型正面图） | E1 手部主判据 |
+| `tools/gate/e1_gate.py` | 1（part_color 全模型正面图） | E1 手部主判据 |
 | `batch_shots_backfill.py` | 1（shot_turnaround） | 六视图补渲 |
-| `hy31_bind_lab.py` | 1（glb_probe --poses） | Hy3D 实验 |
-| `piece_texture.py` | 2（pack/render） | 分件贴图 |
+| `diagnostics/experiment/hy31_bind_lab.py` | 1（glb_probe --poses） | Hy3D 实验 |
+| `tools/part/piece_texture.py` | 2（pack/render） | 分件贴图 |
 | `tests/test_piece_snapshot.py` | 1（_bpy_piece probe） | 19 项快照 |
 
 顺序结论：flag 放最前（`blender --python-exit-code 2 -b …`）与放 blend 之后（`blender -b x.blend --python-exit-code 2 -P …`）实测都生效；**唯一不能放的是 `-P` 之后**。另注意 `-b` 会吞下一个参数当 blend 路径，所以 `-b --python-exit-code 2 x.blend` 这种写法会让 Blender 认不出场景（run.py 12-06 已实测）。
@@ -261,7 +261,7 @@ for pb in arm.pose.bones:
 
 ### rc=2 的语义收窄 + fixture 哈希 + canary（2026-12-07）
 
-**rc=2 同时有两个来源**：脚本未捕获异常、argparse 拒绝参数（命令拼错）。两者消费方式不同，所以判定规则固化成 `_rigcheck/gate_rc.py`：
+**rc=2 同时有两个来源**：脚本未捕获异常、argparse 拒绝参数（命令拼错）。两者消费方式不同，所以判定规则固化成 `_rigcheck/tools/gate/gate_rc.py`：
 
 | rc | classify | 判别方式 | 消费 |
 |---|---|---|---|
@@ -288,7 +288,7 @@ for pb in arm.pose.bones:
 
 ### 分类器兜底 + 派生摘要 + canary 档位（2026-12-07 收口）
 
-**rc 分类器的保守兜底**（`gate_rc.py`）
+**rc 分类器的保守兜底**（`tools/gate/gate_rc.py`）
 
 | 输入 | 判定 |
 |---|---|
@@ -343,7 +343,7 @@ for pb in arm.pose.bones:
 
 **实跑复核**：清理后 `rc_class=ok`、原始 blend `rc_class=asset_fail`，字段贯通未破。
 
-### 退出码语义总表（冻结，单一事实源 = `_rigcheck/gate_rc.py`）
+### 退出码语义总表（冻结，单一事实源 = `_rigcheck/tools/gate/gate_rc.py`）
 
 | rc | 标签 | 下游动作 | 判别 |
 |---|---|---|---|

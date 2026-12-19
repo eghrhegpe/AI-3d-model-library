@@ -78,7 +78,7 @@ B 的优势是可批量调参、与后续步骤全自动衔接。**先试 A，�
 Tripo 产出（用户下载后放到 `.work/tripo_output/`）：
 - 贴图 PNG → 烘回 `fangnai_tex2_up.glb`（用 `model-tex-blend` 思路或 Blender 手动换图）
 - 验收：Godot 竖版渲正面/背面 → 覆盖率 100% 无死白 → 替换 `绑定成品/`
-- 重跑 `glb/glb_gate.py` 固化 + `manifest.py --note` 保 known_limits
+- 重跑 `glb/glb_gate.py` 固化 + `tools/asset/manifest.py --note` 保 known_limits
 
 ## 执行顺序建议
 
@@ -93,7 +93,7 @@ Tripo 产出（用户下载后放到 `.work/tripo_output/`）：
 - 碎岛 1294 个的物理上限：覆盖率可能卡在 65-75%，到时别硬磕，走步骤 5
 - 步骤 6 换贴图后 UV 接缝可能显形，必要时用 AO 通道再压一遍（bake_basecolor 思路复用）
 
-## 附：flowcheck.py（2026-11-28 新增，`_rigcheck/flowcheck.py`）
+## 附：tools/gate/flowcheck.py（2026-11-28 新增，`_rigcheck/tools/gate/flowcheck.py`）
 
 「漏步骤怎么靠脚本抓」的落地：按状态机顺序扫 OBJ/GLB 硬指标，
 第一次亮红 = 漏步骤位置。芳乃实测读数：41 连通块（PASS）、碎块率 2.36（FAIL，

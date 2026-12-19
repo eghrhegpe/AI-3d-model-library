@@ -63,7 +63,7 @@
 
 ## 验证
 
-新增 `vtabs_config_check.py`（CDP，10 项）：配置生成/aria、4 版全可用、切 tab URL 同步、1 版门控与深链回退、纯 GLB 源双禁用、窄屏横滚、方向键跳过禁用——全 PASS，截图 `vtabs_config_full.png` / `vtabs_gate_one.png` / `vtabs_config_narrow.png`。
+新增 `tools/gate/vtabs_config_check.py`（CDP，10 项）：配置生成/aria、4 版全可用、切 tab URL 同步、1 版门控与深链回退、纯 GLB 源双禁用、窄屏横滚、方向键跳过禁用——全 PASS，截图 `vtabs_config_full.png` / `vtabs_gate_one.png` / `vtabs_config_narrow.png`。
 
 回归全绿：契约闸（121 testid / 18 快照字段）、第五 tab、变体重设计、就地 3D、诊断模式、无障碍、次级维度、渲染落点。
 

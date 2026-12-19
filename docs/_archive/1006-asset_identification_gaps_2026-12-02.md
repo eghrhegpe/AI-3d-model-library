@@ -79,7 +79,7 @@ python _rigcheck\run.py critique .                               # 台账校验�
 
 | # | 缺口 | 证据 | 状态 |
 |---|---|---|---|
-| D1 | **`facing.py` 只读骨架，骨架能自洽地胡说**（小春：骨架脚趾 +Y、网格实际 +X） | `125`、`129` | 修（J1–J4 网格交叉验证 + 白模走 `objface`）|
+| D1 | **`tools/geometry/facing.py` 只读骨架，骨架能自洽地胡说**（小春：骨架脚趾 +Y、网格实际 +X） | `125`、`129` | 修（J1–J4 网格交叉验证 + 白模走 `objface`）|
 | D2 | 白模判向 `objface` 阈值只 6 件标过、AMBIGUOUS 退出码仍 0、唯一错例芳乃 v1（符号判 −X 真值 +X） | `184` §一 | 缓（必须 `--render`，别当合格线）|
 | D3 | 两条直觉判据被实测推翻：头部质心偏移指反（蝴蝶结拉偏）、胸凸臀凸反号 | `184` §一 | 修（判定移除）|
 | D4 | 轴向按生成线成族（Tripo p2 ±X、混元 3.x ±Z），照抄别件 rig 模板 = 四肢摆进空气 | `184` | 修（成族是经验规律，判据每件必跑）|
@@ -184,7 +184,7 @@ python _rigcheck\run.py critique .                               # 台账校验�
    `src_sha256+DEFECT_TOOL_REV`；全树 --force 重算（151 份 Δ/12 份 _selection 指纹全覆盖）；
    孤儿 Δ 22 份删除（旧线变体下架/相邻对规则改判后不再生成的合法残留）；toollint 新规则 16
    `readout-fp`（只管逐件实读数四域 parts/_diff_/uv/defect；聚合台账与点云料豁免），
-   存量白名单 `readout_fp_baseline.py` 83 份只减不增。配套：L1 variant_scan 生成器（8018568）、
+   存量白名单 `readout/readout_fp_baseline.py` 83 份只减不增。配套：L1 variant_scan 生成器（8018568）、
    L3 viewer_serve 缓存双通道指纹+LRU（a822225）、L4/L5/L6 matchAssetDefect 抽纯函数+generated
    次级键（212d0c0）。
 6. **D2/D13/D15 阈值外标**——找一个非自家产线样本（商用免费 VRoid 皮套同口径复算）把「认得对」定义出来。

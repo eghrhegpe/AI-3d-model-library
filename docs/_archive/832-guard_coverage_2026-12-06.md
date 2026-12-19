@@ -41,7 +41,7 @@ ok = (... and "E15" in redA and "E16" in redB)
 修法两条：
 
 1. **替换必须断言命中**：`assert old in s, 'MISS ok condition'`，否则改到一半的成功会被当成成功。
-2. **为守卫写「故意坏掉的副本」**：复制一份 `entry_check.py`，从 `covered` 里删掉 `redB`，跑 `--selftest` 必须 FAIL、退出码必须 1。这次的结果：
+2. **为守卫写「故意坏掉的副本」**：复制一份 `infrastructure/docs/entry_check.py`，从 `covered` 里删掉 `redB`，跑 `--selftest` 必须 FAIL、退出码必须 1。这次的结果：
 
 ```
 [FAIL] … 覆盖率 15/16 码有红例，缺：['E16']

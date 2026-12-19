@@ -13,12 +13,12 @@ docs/749 全模型扫描留下两类缺口：17 条能出几何的三问件里�
 
 ## 工具
 
-`_rigcheck/uvmap_backfill.py`——可重跑，默认 dry-run：
+`_rigcheck/tools/uv/uvmap_backfill.py`——可重跑，默认 dry-run：
 
 ```bash
-python _rigcheck/uvmap_backfill.py                          # 列待补件
-python _rigcheck/uvmap_backfill.py --apply                  # 生成 1024 PNG
-python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
+python _rigcheck/tools/uv/uvmap_backfill.py                          # 列待补件
+python _rigcheck/tools/uv/uvmap_backfill.py --apply                  # 生成 1024 PNG
+python _rigcheck/tools/uv/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 ```
 
 判据（与判读页同口径）：三问产物字段（同 `uvReadKind`）→ 同源 GLB 几何可读（`_uv_mesh`）→ **有贴图可算密度**（`textures>0`）→ 缺同 stem uvmap。生成走 `glb_uv_peek.main`，按后端 `_uv_map_fallback` 的 JSON stem 命名落 `reports/uv/<资产>/`，不写读数 JSON、不覆盖已有图。
@@ -96,6 +96,6 @@ python _rigcheck/uvmap_backfill.py --apply --asset 千恋万花-朝武芳乃
 
 # 边界与后续
 
-- uvmap PNG 是账仓明确排除的"料"（`reports/.gitignore:16`），不进 git；可重跑脚本 `uvmap_backfill.py` 已入库，换机器跑一次即恢复。facing sidecar 同理是料（`reports/shots_*/`），可由 `shot/shot_turnaround.py`/`hot_sidecar_backfill.py` 重跑恢复。
+- uvmap PNG 是账仓明确排除的"料"（`reports/.gitignore:16`），不进 git；可重跑脚本 `tools/uv/uvmap_backfill.py` 已入库，换机器跑一次即恢复。facing sidecar 同理是料（`reports/shots_*/`），可由 `shot/shot_turnaround.py`/`hot_sidecar_backfill.py` 重跑恢复。
 - 低置信 facing（LOW/MEDIUM）本身不可当尺子；热区投影的 `scale_note` 现披露逐件正面轴与投影轴/镜像，仍只作「糊岛在身体哪里」的目视定位，不作像素尺。
 - 后续任务：① ~~`_uv_hot_view` 支持按 facing 选投影平面 + 镜像纠正~~（12-04 收口，§二/§三）；② 补图脚本纳入 `flowcheck`/`doctor` 覆盖率检查，防止新三问件再缺图；③ `obj_facing` 对白模的系统性误判（§三 坑 2）值得单独审——矢状面 IoU 判据对无骨架/简单件不可靠，可能影响所有依赖自动 facing 的下游（三视图/overlay）。

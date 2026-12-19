@@ -1,7 +1,7 @@
 > 摘要：AI 角色资产验收矩阵（L0–L5 / PASS·FAIL·SKIP·UNVERIFIED / P0–P4），回答「这个 AI 生成的角色有没有资格进下一阶段」，是「验什么」的唯一登记处。
 > 服役：现役
 > 来源：2026-12-15 用户裁决（手指数从未进白模验收 → 检测体系层级错了），决策见 `decisions/ADR-016`
-> 状态：已定（2026-12-15）；机器执行 = `_rigcheck/g1gate.py`（`G1GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八
+> 状态：已定（2026-12-15）；机器执行 = `_rigcheck/tools/gate/g1gate.py`（`G1GATE_REV=3` 起含 L1 三行）；待决 4 项见 §八
 
 # AI 角色资产验收矩阵（AI_CHARACTER_ASSET_ACCEPTANCE_MATRIX）
 
@@ -48,7 +48,7 @@
 | L1-03 | L1 | **P0** | **指间分离**（指缝是否真开） | 白模仅旁证（截面连通块 / 掌背特写）；机器判据待 L4 | `hand_closeup` 掌/背/侧三视角 | 硬 | S3（旁证）/ U2（判据） |
 | L1-04 | L1 | **P0** | 脚趾结构与鞋履边界 | 目检 + `foot_roll_probe`（L4 才有意义） | 特写图 | 硬（人工） | S3 |
 | L1-05 | L1 | **P0** | 五官/耳/发型/发饰是否存在且不粘连 | 目检 + `head_split`、`eye_ruler` | 特写图 + 读数 | 硬（人工） | S3 |
-| L1-06 | L1 | **P0** | 穿插、缺失、异常薄片 | `suspect_render.py`（按件 id 上色）+ 目检 | 分类着色图 | 硬（人工） | S3 |
+| L1-06 | L1 | **P0** | 穿插、缺失、异常薄片 | `tools/viewer/suspect_render.py`（按件 id 上色）+ 目检 | 分类着色图 | 硬（人工） | S3 |
 | L1-07 | L1 | P1 | 左右对称 / 设计非对称是否成立 | 目检 + `body_meter` | 读数 + 人工 | 软 | S3 |
 | L1-08 | L1 | **P0** | 结构连通性：双腿与躯干同壳、脚/鞋独立、裙独立 | `part_peek` 取脚(0.04H)/膝(0.25H)/腰(0.55H)/胸(0.62H)四点的 `vertex_comp` 比件号 | 件号表（见 §四） | 硬 | S3→G2 拆分→补全 |
 | L2-01 | L2 | P2 | Quad/Tri 分布（禁「拿三角说四边」） | `run.py topofl`、`quad_paint.py` | JSON + 逐面着色图 | 软（记录） | S3 |
@@ -73,7 +73,7 @@
 | L5-01 | L5 | P4 | 引擎导入一致性 | `glb_gate`、`export_assert` | 读数 | 硬 | S6 |
 | L5-02 | L5 | P4 | LOD / 碰撞 / 资源预算 | `run.py budget`、`skirt_lod` | 读数 | 硬 | S6 |
 | L5-03 | L5 | P4 | 动画播放与姿态验证 | `anim_probe`、`anim_playback` | 图 + 读数 | 硬 | S6 |
-| L5-04 | L5 | P4 | 命名/路径/版本可追溯 | `manifest.py`、`evidence_summary` | JSON | 硬 | S6 |
+| L5-04 | L5 | P4 | 命名/路径/版本可追溯 | `tools/asset/manifest.py`、`evidence_summary` | JSON | 硬 | S6 |
 
 **读表规矩**：`P0` 项里凡是没有机器判据的（L1-01/03/04/05/06），出口靠**人工三态 + 落盘图**，不是靠"没发现问题"。缺图 = `UNVERIFIED`。
 
@@ -264,4 +264,4 @@ Marvelous Designer 官方：Garment 的 **Add'l Thickness–Collision 默认 1.5
 
 ---
 
-**详读指针**：`docs/001` 闸门手册 · `docs/002` §3.1 资产标准 · [`1007`](1007-目视判定执行规范.md) 目视执行规范 · `docs/704` §八 什么才回生成端 · `docs/149` 死路总表 · `.agents/skills/3d-asset-pipeline/references/g1-white-model-check.md` S3 出口硬闸 · `_rigcheck/g1gate.py` `structure_rows()`。
+**详读指针**：`docs/001` 闸门手册 · `docs/002` §3.1 资产标准 · [`1007`](1007-目视判定执行规范.md) 目视执行规范 · `docs/704` §八 什么才回生成端 · `docs/149` 死路总表 · `.agents/skills/3d-asset-pipeline/references/g1-white-model-check.md` S3 出口硬闸 · `_rigcheck/tools/gate/g1gate.py` `structure_rows()`。

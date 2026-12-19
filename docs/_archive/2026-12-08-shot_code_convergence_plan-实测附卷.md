@@ -11,8 +11,8 @@
 
 | 文件 | 行 | 作用 |
 |---|---|---|
-| `loc_budget.py` | 157 | 冻结清单 + 行数预算 + fixture 组数 |
-| `refgraph.py` | 117 | 反向引用图 / 删除池 |
+| `tools/viewer/loc_budget.py` | 157 | 冻结清单 + 行数预算 + fixture 组数 |
+| `infrastructure/registry/refgraph.py` | 117 | 反向引用图 / 删除池 |
 | `shot.py` | 122 | 唯一入口：spec 按资产自动发现，`--spec` 可选 |
 | `shot/shot_engine.py` | 153 | Blender 侧：load → shade → frame → render → meta |
 | `shot/shot_ssim.py` | 124 | 影子读数：尺寸 / 覆盖 / bbox / SSIM / MAE / IoU |
@@ -26,7 +26,7 @@
 | 入口断言 | `shot.py selftest` **PASS**，全仓唯一入口必填参数只有 `asset` |
 | 渲染耗时 | legacy：4 视图 **+ 拼图** **11.0 s** / 引擎：3 视图 **3.66 s**（**拼图未计入**；墙钟 6.7 s 含 boot）。**不是同口径对比**，同功能加速读数要等 T3 拼图落地后才成立 |
 | 像素对照 | front / right / back：**SSIM 1.0000、MAE 0.0000、IoU 1.000、位移 [0,0]**（512×512）；同 spec 重跑仍 1.0000。**样本仅 1 资产 × 3 视图 × 1:1 画幅**，只能证「这个资产在这个画幅下一致」，不能外推成「像素一致」的结论 |
-| 回归 | 截图底座 5 个模块 **25/25**、契约 **6/6**、shadow 数学 **5/5** 通过；`loc_budget.py --check` 按预期报 BUDGET_FAIL（基线本来就超，用于证明门是活的） |
+| 回归 | 截图底座 5 个模块 **25/25**、契约 **6/6**、shadow 数学 **5/5** 通过；`tools/viewer/loc_budget.py --check` 按预期报 BUDGET_FAIL（基线本来就超，用于证明门是活的） |
 
 **一个阻断项（已实测）+ 一个新发现的引擎 bug + 两个必须登记的约定**：
 
@@ -63,7 +63,7 @@
 6. **engine_ver 三元组**：已落 §4.3 与 meta，纯文档 + 已有实现，随本轮一起提交。
 7. **一周**：T2 已收口（实测 −85，不是 −226；簇内已无可再收口的相机/单帧直渲）；并行 T3 拼图（拼图落地后才做同功能计时对比）。**下一个能动账的池子是 T3 拼图 −190 与 T7 单测 −1,918**。
 8. **两周**：T4/T5 判定与基线；T6 spec 收口后立 **ADR-010「截图栈单引擎」**。
-9. **转正判据**：`loc_budget.py --check` 绿（≤3,100）+ 4 道闸全在闸内 + shadow 同版本 5–10 资产 / 多画幅过线 + 负向测试全拦 + `shot.py selftest` PASS。
+9. **转正判据**：`tools/viewer/loc_budget.py --check` 绿（≤3,100）+ 4 道闸全在闸内 + shadow 同版本 5–10 资产 / 多画幅过线 + 负向测试全拦 + `shot.py selftest` PASS。
 
 ## 12 T3 簇内实测（拼图，2026-12-08）
 
@@ -75,7 +75,7 @@
 | `preview_sheet.py` | 91 | ✓ | PIL：网格 + 数据卡（spec 驱动） | `preview_parts` 子进程调用 | 需先换 |
 | `legend_render.py` | 92 | ✓ | PIL：色块图例（不是网格） | **无调用方**（基线里写着「独立 CLI，暂无调用方」） | 可直接退役（改 docs 点名） |
 | `shot/shot_turnaround.py` 内嵌 | ~20（在第 240–263 行） | ✓ | numpy `concatenate` 三联，不引 PIL | 自身输出 | 归 T6（四视图链整体退役） |
-| `vrt_report.py` | 288 | **✗（簇外）** | PIL：证据页 / 色板 / 放大图 / 对照面板 | `run.py` 视觉证据页 | 不在预算口径内，但同族，收口时必须一起动 |
+| `tools/viewer/vrt_report.py` | 288 | **✗（簇外）** | PIL：证据页 / 色板 / 放大图 / 对照面板 | `run.py` 视觉证据页 | 不在预算口径内，但同族，收口时必须一起动 |
 
 **簇内拼图行合计 541 行**（358+91+92+20 内嵌近似；`contact_sheet` 当天已长到 381，合并前必须重测），旧计划写 310。差 231 行的来源是：310 只算了「网格段」，把 `contact_sheet` 的信息面板（104 行，画标题/读数/刻度）和 `legend_render` 整个漏了。
 
@@ -88,34 +88,34 @@
 
 **结论**：T3 的净减候选是 **−390**（541 → 约 150 的新 writer），而不是 −190；但 `legend_render`（92 行、零调用方）可以**独立先退役**，这一笔不依赖 writer 落地。
 
-### 12.1 已落地两笔（2026-12-08，`legend_render` 退役 + `preview_sheet` 并入 `sheet.py`）
+### 12.1 已落地两笔（2026-12-08，`legend_render` 退役 + `preview_sheet` 并入 `tools/viewer/sheet.py`）
 
 | 笔 | 提交（`_rigcheck`） | 动作 | 行数账（簇内实测） |
 |---|---|---|---|
 | 第一笔 | `23e1695` | 退役 `legend_render.py`（零调用方，改 docs/基线名单/冻结清单留档） | **−92** |
-| 第二笔 | `7700acd` | 新建 `sheet.py`(116) 接 `preview_sheet.py`(91)：`--mode` 分派、布局常数提模块级；`preview_parts` 子进程改调、`test_preview_sheet`→`test_sheet` | **净 +25**（91→116），但拼图 writer 从 2 份变 1 份，`contact_sheet` 的 index 模式可直接接入 |
+| 第二笔 | `7700acd` | 新建 `tools/viewer/sheet.py`(116) 接 `preview_sheet.py`(91)：`--mode` 分派、布局常数提模块级；`preview_parts` 子进程改调、`test_preview_sheet`→`test_sheet` | **净 +25**（91→116），但拼图 writer 从 2 份变 1 份，`contact_sheet` 的 index 模式可直接接入 |
 
-第二笔**不是删代码**，是「先合流、再收编」：`contact_sheet` 当天仍被并行会话改写（358→381，`9835e8a`/`99a587e`），不能安全并入，所以先让 `preview_sheet` 这条**无并发冲突**的链并到共享 writer，把 `sheet.py` 的布局常数（`BG/FG/DIM/TITLE_H/PAD/LABEL_H`）固定成 `contact_sheet` 迁移时的对齐基准。
+第二笔**不是删代码**，是「先合流、再收编」：`contact_sheet` 当天仍被并行会话改写（358→381，`9835e8a`/`99a587e`），不能安全并入，所以先让 `preview_sheet` 这条**无并发冲突**的链并到共享 writer，把 `tools/viewer/sheet.py` 的布局常数（`BG/FG/DIM/TITLE_H/PAD/LABEL_H`）固定成 `contact_sheet` 迁移时的对齐基准。
 
 **像素证明（机械断言，T3 容差口径）**：同一 blend（`/tmp/congyu_t2.blend`）/ 机位 front,back,q34 / 700×900 / `--sheet`，合并前后 `1454×2070`：
 
 - 文字区外像素：`maxdiff=0`，异像素 **0**
-- 文字区差异：仅 `y 2036–2054 / x 225–373`（页脚 `tool=preview_parts.py + preview_sheet.py` → `sheet.py` 的 19px 单行文字带），文字 bbox 位移 **0 px**（远小于 8px 上限）
+- 文字区差异：仅 `y 2036–2054 / x 225–373`（页脚 `tool=preview/preview_parts.py + preview_sheet.py` → `tools/viewer/sheet.py` 的 19px 单行文字带），文字 bbox 位移 **0 px**（远小于 8px 上限）
 - 结论：**只发生文字位置差 → PASS**
 
-**同时补的计量口子**：`loc_budget.scan()` 原来只按 `CLUSTER_RE` 判簇，清单形同虚设——`sheet.py` 这种不含 `shot/preview/render` 词根的文件天然在簇外，而新引擎 6 个文件一直挂在「未登记新增」里不进总数。现在改为 `scan(names)`：**命中正则 or 已登记 = 簇内**，把「清单即准入」（评审要求）真正写进代码，7 个文件补登记后未登记新增归零。
+**同时补的计量口子**：`loc_budget.scan()` 原来只按 `CLUSTER_RE` 判簇，清单形同虚设——`tools/viewer/sheet.py` 这种不含 `shot/preview/render` 词根的文件天然在簇外，而新引擎 6 个文件一直挂在「未登记新增」里不进总数。现在改为 `scan(names)`：**命中正则 or 已登记 = 簇内**，把「清单即准入」（评审要求）真正写进代码，7 个文件补登记后未登记新增归零。
 
-**当前口径**：簇 **76 文件 prod 13,436 / test 2,811 = 16,247**（基线 15,378 冻结于 T0，之后再新增引擎 637 行 + `sheet.py` 116 行，均在「引擎桶 ≤1,000」设计内）。**T3 剩余**：`contact_sheet`(381) 接入 + `shot_turnaround` 三联归 T6，可再拿 **−250 左右**（381 → 约 130 的 index 模式）。
+**当前口径**：簇 **76 文件 prod 13,436 / test 2,811 = 16,247**（基线 15,378 冻结于 T0，之后再新增引擎 637 行 + `tools/viewer/sheet.py` 116 行，均在「引擎桶 ≤1,000」设计内）。**T3 剩余**：`contact_sheet`(381) 接入 + `shot_turnaround` 三联归 T6，可再拿 **−250 左右**（381 → 约 130 的 index 模式）。
 
-### 12.2 第三笔：`contact_sheet` 并入 `sheet.py --mode index`（拼图 5 份 → 3 份）
+### 12.2 第三笔：`contact_sheet` 并入 `tools/viewer/sheet.py --mode index`（拼图 5 份 → 3 份）
 
 | 笔 | 提交（`_rigcheck`） | 动作 | 簇内行数 |
 |---|---|---|---|
 | 第一笔 | `23e1695` | `legend_render` 退役 | −92 |
-| 第二笔 | `7700acd` | `preview_sheet`(91) → `sheet.py` 的 panels 模式 | −66（91→25 净增，但整份 writer 落到一处） |
-| 第三笔 | `61bed5e` | `contact_sheet`(381) → `sheet.py` 的 index 模式 | −40（381+116=497 → 457） |
+| 第二笔 | `7700acd` | `preview_sheet`(91) → `tools/viewer/sheet.py` 的 panels 模式 | −66（91→25 净增，但整份 writer 落到一处） |
+| 第三笔 | `61bed5e` | `contact_sheet`(381) → `tools/viewer/sheet.py` 的 index 模式 | −40（381+116=497 → 457） |
 
-**拼图簇内总账：564 → 457 = −107**；实现份数 **5 → 3**（`sheet.py` 两种模式算一份、`shot_turnaround` 内嵌三联归 T6、簇外 `vrt_report`）。这条链原来是「两套 PIL writer 各自长」，现在 `layout_grid / fit_text / dashed / tile_caption / diagnostic_order` 五件套共用，只把**调色板**按模式分开（index 浅底 245,246,248 / panels 深底 24,24,28）——共用几何、分离配色，是这次能零像素差的前提。
+**拼图簇内总账：564 → 457 = −107**；实现份数 **5 → 3**（`tools/viewer/sheet.py` 两种模式算一份、`shot_turnaround` 内嵌三联归 T6、簇外 `vrt_report`）。这条链原来是「两套 PIL writer 各自长」，现在 `layout_grid / fit_text / dashed / tile_caption / diagnostic_order` 五件套共用，只把**调色板**按模式分开（index 浅底 245,246,248 / panels 深底 24,24,28）——共用几何、分离配色，是这次能零像素差的前提。
 
 **像素证明比 T3 容差更严**：两条真实调用路径各渲一次，合并前后 **5 张 sheet 全部 `maxdiff=0`、异像素 0**（连文字都没有位移，不是「只有文字位置差」）：
 
@@ -124,7 +124,7 @@
 
 **消费者全部改指向**：`bind/bind_views.py`（子进程）、`vrt_report.make_contact_sheet()`（`import sheet as CS` + `--info-w 430`）、`tests/test_bind_views.py`、`tests/test_vrt_report.py`（`from sheet import diagnostic_order`）、`docgen` 渲染分组。测试：`test_sheet` OK、`test_vrt_report` 7/7。
 
-**T3 剩余的真实空间**：`sheet.py` 里的信息卡（`draw_info`，约 104 行）是给「人眼联审」的排版逻辑。若把它换成 panels 模式的数据卡（读数照样在、位置从右栏竖排变格内横排），可再拿约 −100，但这是**视觉变更**，必须单独出影子证（不是零像素差，是「读数集合不变」的文字级判据），不与本笔混提。
+**T3 剩余的真实空间**：`tools/viewer/sheet.py` 里的信息卡（`draw_info`，约 104 行）是给「人眼联审」的排版逻辑。若把它换成 panels 模式的数据卡（读数照样在、位置从右栏竖排变格内横排），可再拿约 −100，但这是**视觉变更**，必须单独出影子证（不是零像素差，是「读数集合不变」的文字级判据），不与本笔混提。
 
 **顺带的文档副作用（诚实记一笔）**：`docs/016` 的工具表是生成块，删 `contact_sheet`/`preview_sheet` 必然重写整块，于是并行会话那天新加的 `bind/bind_contract.py` 行也被同一块带进来——生成块不能半写，这一行归属属于对方，不是我的改动。
 
@@ -208,7 +208,7 @@
 
 差异全部落在轮廓边缘的亚像素抗锯齿（灰度差 ≤21，位置不偏），按 T3 已拍板的机械容差（SSIM ≥0.999）**PASS**。这是「旧四视图链可以退役」的第一份完整证据：四向都有人接管，不是三向。
 
-**计时（诚实标注，非同功能）**：legacy 四视图 + grid 拼图 **4.43 s**；引擎四视图 **2.62 s**（**不出 grid**）。四视图本身引擎快约 1.7×，但「拼图未计入引擎」，等 `sheet.py` 的 spec 模式接上后再做同功能计时。
+**计时（诚实标注，非同功能）**：legacy 四视图 + grid 拼图 **4.43 s**；引擎四视图 **2.62 s**（**不出 grid**）。四视图本身引擎快约 1.7×，但「拼图未计入引擎」，等 `tools/viewer/sheet.py` 的 spec 模式接上后再做同功能计时。
 
 **新增契约测试（`tests/test_shot_contract.py`，9/9 绿）**：
 1. `test_ortho_four_covered`：spec 集合必须覆盖 `front/left/right/back`——否则退役旧链时会静默少一个视角（这正是 T0 那次「三视图看着够用」的坑）；
@@ -302,7 +302,7 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 | `full` | covered 且 `grid_emitted=true` | 单独成列 |
 | `grid_ratio` | `full/covered` | 判据加一条 **≥90%** |
 
-这样 spec 路径可以先攒 covered（计数器不再停摆），但 grid 缺口会把比例压住、`reasons` 里直接写「全功能(grid) 1/20 < 90%（缺 grid = 引擎件集不完整：spec 路径尚未产出）」。**判据仍然拦着——但它拦的是一个看得见的缺口，而不是让所有人对着永远不动的 `valid=0` 猜。** 换句话说：sheet.py spec 模式接上之前，正确状态是「BLOCKED，理由是 grid 件集」，不是「BLOCKED，理由不明」。
+这样 spec 路径可以先攒 covered（计数器不再停摆），但 grid 缺口会把比例压住、`reasons` 里直接写「全功能(grid) 1/20 < 90%（缺 grid = 引擎件集不完整：spec 路径尚未产出）」。**判据仍然拦着——但它拦的是一个看得见的缺口，而不是让所有人对着永远不动的 `valid=0` 猜。** 换句话说：tools/viewer/sheet.py spec 模式接上之前，正确状态是「BLOCKED，理由是 grid 件集」，不是「BLOCKED，理由不明」。
 
 **跨度 N/A**：`covered<2` 时 `span_days` 输出 `None`，CLI 打 `跨度=N/A`，`reasons` 写「跨度 N/A（covered<2，不可判定——不是「不稳定」）」。避免以后 `covered=19/6.9d` 与 `covered=2/6.9d` 显示成同一句 BLOCKED。
 
@@ -348,7 +348,7 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 
 **口径自证纪律（新增，写进本节以免第三次犯）**：任何计数列上线前，必须能回答三问——① 它由哪个代码路径写入？② 这些路径是否**全部**是它想证明的那件事？③ 有没有反向缺口（该写的没写）？本轮三问的答案分别是 `record_hit` / 否（legacy 也在写）/ 有（spec render 没写），三问全否，字段即作废。
 
-**grid_ratio 的真实含义**（写进 reasons 措辞）：`full` 的分子只来自 spec 渲染，而 spec 引擎当前不出 grid，所以 **sheet.py spec 模式接上之前，这个比例恒等于 0，它等的是件集，不是使用次数**。「多跑几次 legacy 把 full 补上去」这条路已在结构上堵死（legacy 的 grid 不计入分子）。
+**grid_ratio 的真实含义**（写进 reasons 措辞）：`full` 的分子只来自 spec 渲染，而 spec 引擎当前不出 grid，所以 **tools/viewer/sheet.py spec 模式接上之前，这个比例恒等于 0，它等的是件集，不是使用次数**。「多跑几次 legacy 把 full 补上去」这条路已在结构上堵死（legacy 的 grid 不计入分子）。
 
 **best_shift 分类输出**：`shift_kind ∈ {none, translated, residual}`——残差≈0 是确定性平移（换渲染器版本后第一个报警的就是它），残差仍明显则更像亚像素/版本差；两者都 FAIL（宁严勿松），但读的时候不用再看数字。
 
@@ -356,7 +356,7 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 
 ### 14.6 口径自证脚本（把人工推理换成机械枚举）
 
-同一列（`covered`）两次出现「定义 ≠ 想证明的事实」，说明靠人读文档拦不住。`hits_audit.py` 把这条链路全部枚举成五项断言：
+同一列（`covered`）两次出现「定义 ≠ 想证明的事实」，说明靠人读文档拦不住。`tools/gate/hits_audit.py` 把这条链路全部枚举成五项断言：
 
 | # | 断言 | 违背时的后果 |
 |---|---|---|
@@ -378,7 +378,7 @@ BLOCKED cmd_shots    runs=2 covered=2 bare=0 （covered 2/20、资产 2/2）
 
 `hits_audit` A2b（新增）：写 `rendered_by="spec"` 的调用点**所在函数体内**必须出现 spec 引擎符号（`ENGINE` / `shot/shot_engine.py`），且**不得**出现 `shot_turnaround`；写 `legacy` 的必须有 legacy 入口符号。声明与分支不一致即 FAIL——这正是「字段记录意图」的静态克星。
 
-**② 审计自身的负向样本（E-04）**：`hits_audit.py --selftest` 造四条脏样本，必须各自被抓：
+**② 审计自身的负向样本（E-04）**：`tools/gate/hits_audit.py --selftest` 造四条脏样本，必须各自被抓：
 
 | fixture | 脏样本 | 期望 |
 |---|---|---|
@@ -453,7 +453,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 | 缺口 | 独立措辞 | 等谁 |
 |---|---|---|
 | 方向缺 | 部分成功 N 行（最少 3/4 方向） | 渲染稳定性 |
-| grid 缺 | 全功能(grid) 0/2=0% < 90% | sheet.py spec 模式 |
+| grid 缺 | 全功能(grid) 0/2=0% < 90% | tools/viewer/sheet.py spec 模式 |
 | 命中未接管 | spec 命中资产 2 / 接管资产 1（差 1） | 真实使用 |
 | 次数/跨度 | covered 2/20、跨度 3.0 天 < 7 天 | 使用量 |
 
@@ -474,7 +474,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 | `run.py:1534` `cmd_shots` → `run_blender(_script("shot_turnaround"))` | **生产入口** | 本次切换：有 spec → spec 引擎；`--cel` / 无 spec → 仍 legacy |
 | `batch_shots_backfill.py:79` 直接 `subprocess([blender, … shot/shot_turnaround.py])` | **生产入口（第二处）** | 已接 `record_hit(rendered_by=legacy)` —— 不接的话「零调用」只覆盖 cmd_shots 那条路 |
 | `rigcheck_tools.py:390` registry（`entry: "shots"`） | 元数据 | 无需改，指向 run.py shots |
-| `scripts_root_baseline.py:155` / `toollint.py:1264` | 名单/口径 | 无需改 |
+| `infrastructure/ci/scripts_root_baseline.py:155` / `toollint.py:1264` | 名单/口径 | 无需改 |
 | `test_cel_shader` / `test_regression` / `test_shot_contract` | 测试与源码断言 | 不产生调用 |
 
 结论：生产调用点 **2 处**，都已在台账可见（spec 或 legacy 分类），「零调用」口径第一次覆盖全部生产调用。
@@ -492,7 +492,7 @@ run.py shots --glb ../rigcheck-dist/…/lian_tri_atlas_animated.glb --fast
 SPEC_ROUTE congyu_school_v4.glb specs=['four_view_gray','three_view_gray'] → spec 引擎
 render four_view_gray … SHOT_OK views=['front','left','right','back'] 2.55s
 render three_view_gray … SHOT_OK views=['front','right','back'] 2.09s
-SPEC_NO_GRID 当前 spec 路径不产出 grid（由 sheet.py spec 模式提供），勿因此退回 legacy
+SPEC_NO_GRID 当前 spec 路径不产出 grid（由 tools/viewer/sheet.py spec 模式提供），勿因此退回 legacy
 SPEC_HIT rendered_by=spec views=4/4 covered
 → 行：phase=post-switch / spec_hit=true / views 4/4 / covered=true / grid=false
 → 对拍基线四向：SSIM 1.0、hard 0、shift [0,0]
@@ -530,7 +530,7 @@ BLOCKED cmd_shots runs=7 spec_hit=2 covered=2 full=0(0%) 接管资产=2 命中�
 
 **视觉验收（8 张全过）**：两资产四向与 512 基线对拍 `SSIM 1.0 / hard 0 / shift [0,0]`。
 
-**当前判据状态**：`covered=2`（两资产各 1）、`grid_ratio=0%`、`partial=0`。四条阻塞独立显示，没有一条被另一条盖住。下一步是把 `covered` 攒到每资产 ≥5、跨度 ≥7 天，同时等 sheet.py spec 模式把 grid 与 sidecar 补齐。
+**当前判据状态**：`covered=2`（两资产各 1）、`grid_ratio=0%`、`partial=0`。四条阻塞独立显示，没有一条被另一条盖住。下一步是把 `covered` 攒到每资产 ≥5、跨度 ≥7 天，同时等 tools/viewer/sheet.py spec 模式把 grid 与 sidecar 补齐。
 
 ### 14.12 攒量前收口：单 spec / 五桶等式 / sidecar / outdir 回归
 
@@ -573,7 +573,7 @@ BLOCKED cmd_shots runs=9 spec_hit=4 covered=4 full=0(0%) partial=0 接管资产=
 
 **① `epoch`：判据证据的“条件标签”。** `CURRENT_EPOCH` 常量在 `shot.py`，`record_hit` 默认写入；**任何影响渲染语义（件集、spec 定义、引擎参数）或判据语义的提交，必须同一提交里改这个值**。判据加一条：`至少 min_runs 次 covered 落在同一个 epoch`，跨代要 `--allow-cross-epoch` 并在文档里写明理由。
 
-预定义：`e1 = spec 接管期（无 grid、无 sidecar）`；**sheet.py spec 模式接上 = e2**。这样“20 次里 M 次在件集补齐前、N 次在之后”说得清，不会在 reasons 消失时把两代混成一代。
+预定义：`e1 = spec 接管期（无 grid、无 sidecar）`；**tools/viewer/sheet.py spec 模式接上 = e2**。这样“20 次里 M 次在件集补齐前、N 次在之后”说得清，不会在 reasons 消失时把两代混成一代。
 
 旧行回填：6 条 post-switch 但缺 epoch 的行补 `epoch=e1`（它们 grid=false、无 sidecar，与 e1 定义一致）——这是**按定义重构**，不是编造，理由写在本节。
 
@@ -594,27 +594,27 @@ BLOCKED cmd_shots runs=10 spec_hit=5 covered=5 full=0(0%) epoch=e1:5 活跃日=1
 
 ### 14.14 攒量期判据收口：A9 / sidecar 归属 / 距 READY
 
-**① A9：epoch 必须名副其实。** `epoch=e1` 的行不许 `grid_emitted=true`。sheet.py spec 模式一接上、第一行带 grid 的 covered 落账，A9 立即 FAIL 并提示「e1 定义被破坏，需开 e2」。
+**① A9：epoch 必须名副其实。** `epoch=e1` 的行不许 `grid_emitted=true`。tools/viewer/sheet.py spec 模式一接上、第一行带 grid 的 covered 落账，A9 立即 FAIL 并提示「e1 定义被破坏，需开 e2」。
 
-这让 e2 的开辟从「人记得改 `CURRENT_EPOCH`」变成「机制拦住」——原设计最大的失败模式正是：sheet.py 已经出 grid 了，但没人改常量，新行继续记 e1，而 A8 只查字段存在、不查它是否符合定义。A8/A9 是一对：A8 保证**有标签**，A9 保证**标签不骗人**。负向样本 F7 已加（e1 + grid → 必须 FAIL）。
+这让 e2 的开辟从「人记得改 `CURRENT_EPOCH`」变成「机制拦住」——原设计最大的失败模式正是：tools/viewer/sheet.py 已经出 grid 了，但没人改常量，新行继续记 e1，而 A8 只查字段存在、不查它是否符合定义。A8/A9 是一对：A8 保证**有标签**，A9 保证**标签不骗人**。负向样本 F7 已加（e1 + grid → 必须 FAIL）。
 
 **② sidecar 判据归属：选「显式排除」。**
 
 - 不进 `covered`：`covered` 的语义是「四向视图被 spec 完整接管」；sidecar 缺的是 C0/C1/C2 三项**自检**，塞进去会把 covered 的语义变宽；
-- 不进 `grid_ratio`：两者缺口来源不同（一个等 sheet.py 出件、一个等 sidecar 落盘）；
-- 只作为**已知缺口**记录，reasons 措辞写明「**不参与退役判据**，范围划分：C0/C1/C2 由 view_selfcheck 在 sheet.py 接上后补测」。退役时被问「这 20 次里有几次 sidecar 缺」，答案是范围划分，不是忘了。
+- 不进 `grid_ratio`：两者缺口来源不同（一个等 tools/viewer/sheet.py 出件、一个等 sidecar 落盘）；
+- 只作为**已知缺口**记录，reasons 措辞写明「**不参与退役判据**，范围划分：C0/C1/C2 由 view_selfcheck 在 tools/viewer/sheet.py 接上后补测」。退役时被问「这 20 次里有几次 sidecar 缺」，答案是范围划分，不是忘了。
 
 **③ 「距 READY」差距行**（不是新机制，是把四个阻塞项翻译成还差多少）：
 
 ```
-距 READY：总 5/20 · 跨度 0.0/7d · lian_tri_atlas_animated 差 3 · congyu_school_v4 差 2 · grid 0/18（等 sheet.py spec 模式）
+距 READY：总 5/20 · 跨度 0.0/7d · lian_tri_atlas_animated 差 3 · congyu_school_v4 差 2 · grid 0/18（等 tools/viewer/sheet.py spec 模式）
 ```
 
 资产缺口按**升序**排（最缺的排最前），跑完一眼知道下一步该跑哪件——攒量期最贵的是时间，其次是「跑了不该跑的那件」。
 
 ### 14.15 e2 开门前写死：grid 分母只取当前代
 
-**问题**：`grid_ratio ≥90%` 而 `e1` 定义就是「无 grid」——e1 攒到 20 条，ratio 仍是 0%，永远不会 READY。若不写死，「e1:20 + 只差 sheet.py」会在 7 天后被误读。
+**问题**：`grid_ratio ≥90%` 而 `e1` 定义就是「无 grid」——e1 攒到 20 条，ratio 仍是 0%，永远不会 READY。若不写死，「e1:20 + 只差 tools/viewer/sheet.py」会在 7 天后被误读。
 
 **口径（已写进 `hits_summary` docstring）**：
 
@@ -627,4 +627,4 @@ BLOCKED cmd_shots runs=10 spec_hit=5 covered=5 full=0(0%) epoch=e1:5 活跃日=1
 
 **测试钉死**：e1 20 条（无 grid）+ e2 2 条（有 grid）→ `grid_cov=2`、`grid_ratio=1.0`、`covered=22`、**READY**。这条同时证明两件事：跨代合并生效，且 grid 分母没被 e1 稀释。
 
-**攒量期的停止点（执行口径，非代码）**：若 sheet.py spec 模式一两周内能接上，e1 不必追 20——按此口径它进不了 grid 分母。e1 只需满足每资产 ≥5、跨度 ≥7 天、活跃日够；剩余量留给 e2。避免为了凑 20 多跑。
+**攒量期的停止点（执行口径，非代码）**：若 tools/viewer/sheet.py spec 模式一两周内能接上，e1 不必追 20——按此口径它进不了 grid 分母。e1 只需满足每资产 ≥5、跨度 ≥7 天、活跃日够；剩余量留给 e2。避免为了凑 20 多跑。

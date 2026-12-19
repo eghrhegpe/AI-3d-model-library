@@ -53,11 +53,11 @@
 1. 取参考图 `千恋万花-鞍马小春/和服-三视图/鞍马小春-T姿态.png`（**确认画了手指**；没画就先炼手办图补手指，`405`）
 2. Tripo 生成：**先确认当前是 P2.0 且能出多版本**（四变体是内置能力非 UI 开关，跑一次看给几版——
    若只给 1 版，四变体这维跳过，本实验只验证「补手指」不验证「选版」）；quad 面数滑块调到 **≤25000**（≈5 万 tri，PC 档内）
-3. 导出 GLB/OBJ → **单行闸门（聚合三条判据，`_rigcheck/e1_gate.py`）**：
+3. 导出 GLB/OBJ → **单行闸门（聚合三条判据，`_rigcheck/tools/gate/e1_gate.py`）**：
    ```powershell
-   python _rigcheck\e1_gate.py <产物>.obj --tag vN --outdir <绝对路径>
+   python _rigcheck\tools/gate/e1_gate.py <产物>.obj --tag vN --outdir <绝对路径>
    # 补件对比（推荐）：基线给上一版产物或上一份 UV 读数，判「UV 没变差」
-   python _rigcheck\e1_gate.py <产物>.glb --baseline <上一版.glb|上一版.obj|reports/uv/<资产>/<件>_uv.json> --outdir <绝对路径>
+   python _rigcheck\tools/gate/e1_gate.py <产物>.glb --baseline <上一版.glb|上一版.obj|reports/uv/<资产>/<件>_uv.json> --outdir <绝对路径>
    ```
    产物是 .obj 跑 part_peek（件健康）+ part_color 手部特写；是 .glb 跑 glb_uv_peek（岛数/材质）。
    汇总段读真数（可疑件数 / 岛数 / 材质数），手指那条诚实标「须人眼数」——脚本测不出「缺件」。
@@ -79,7 +79,7 @@
 
 ## 合成案例轰炸战报（2026-11-29：19 回合，part_peek 能力边界实测）
 
-**方法**：`_rigcheck/e1_synthetic_test.py` 按已知答案批量构造缺陷 OBJ（缺脚/缺指/碎裂/空腔/负体积/薄片/
+**方法**：`_rigcheck/tools/rig/e1_synthetic_test.py` 按已知答案批量构造缺陷 OBJ（缺脚/缺指/碎裂/空腔/负体积/薄片/
 退化面/重复面/微缩/贴邻件），喂 part_peek 对答案。**回归测试**——part_peek 任何改动后重跑一遍，
 抓缺陷能力被改坏立刻现形。产物在 `_rigcheck/reports/synthetic/`（已出库，按 docs/219 料不进库）。
 

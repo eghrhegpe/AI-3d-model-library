@@ -40,15 +40,15 @@ Tripo 侧用的是同角色同服装的存量件、参考图同源，但不能�
 1. 7 件 × 3 视图 = 21 张图收进 `.work/hy31_publish/`，写 `index.html`；
 2. `workbuddy_sites_deploy` 发布，拿 sharecode 直链；
 3. 实测每张 `200 + image + 字节数吻合`（发布成功≠抓得到图，`004` 血泪）；
-4. `gen3d_drive.py --model 3.1 --pbr --face-count 60000 \
+4. `tools/rig/gen3d_drive.py --model 3.1 --pbr --face-count 60000 \
      --ref-url <front> --multi-view '[{"ViewType":"right",...},{"ViewType":"back",...}]'`；
-5. `gen3d_fetch.py` 落件到 `生成源（混元3d-3.1）/原始/`（存储 v3，`148`）。
+5. `tools/rig/gen3d_fetch.py` 落件到 `生成源（混元3d-3.1）/原始/`（存储 v3，`148`）。
 
 **关键验证**：preview 目检确认 5 件全部是**单一完整角色**，不是 `004` 警告的「三视图拼图喂单图接口 = 三个小人」。
 多视图通道工作正常，5 件输出稳定（~60k 三角 / ~30k 顶点 / 1-2 连通块 / 0 边界 / 0 非流形）。
 
 **凭据中断的处理**（值得记）：批量在 luhua poll 阶段撞上凭据过期（本地报 `401 temporary client api key rejected`），
-但服务端 job 已真实建立。按 skill 规矩**只查原 job、不重新提交**（`gen3d_drive.py --status <job_id>`），
+但服务端 job 已真实建立。按 skill 规矩**只查原 job、不重新提交**（`tools/rig/gen3d_drive.py --status <job_id>`），
 查到 DONE 后正常落件——没有浪费一次提交额度。这也解释了为什么 5 次提交出了 5 件成品。
 
 ## 二、同口径读数表（5 件完成）
@@ -118,18 +118,18 @@ draw call 上和混元 1 材质 3 图**同量级**。所以「混元 draw call �
 ```bash
 cd /d/GameDev/assets-3d-model
 # 生成（需 WB_TOKEN 与公网直链，见 §一；直链 sharecode 有时效）
-python _rigcheck/gen3d_drive.py \
+python _rigcheck/tools/rig/gen3d_drive.py \
   --ref-url 'https://hy31-ref-views.app.workbuddy.host/congyu_front.png?sharecode=...' \
   --multi-view '[{"ViewType":"right","ViewImageUrl":"...congyu_side.png?sharecode=..."},
                  {"ViewType":"back","ViewImageUrl":"...congyu_back.png?sharecode=..."}]' \
   --model 3.1 --pbr --face-count 60000 --out-json reports/gen/hy31_congyu.json
-python _rigcheck/gen3d_fetch.py --json reports/gen/hy31_congyu.json \
+python _rigcheck/tools/rig/gen3d_fetch.py --json reports/gen/hy31_congyu.json \
   --out "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始" --name "丛雨-和服-混元v1"
 
 # 体检
-python _rigcheck/obj_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj"
+python _rigcheck/diagnostics/probes/obj_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj"
 python _rigcheck/glb/glb_uv_peek.py "千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.glb"  # dangling-ok：件已清理，读数留档
-python _rigcheck/obj_peek.py "千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服4.obj"
+python _rigcheck/diagnostics/probes/obj_peek.py "千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服4.obj"
 python _rigcheck/glb/glb_uv_peek.py "千恋万花-丛雨/绑定成品/congyu_tripo_animated.glb"
 ```
 

@@ -7,7 +7,7 @@
 
 ## 一、做法：三条规则从产物反推，不拍脑袋
 
-`status_schema.py` 的 `ASSET` 表不是手写的愿望清单，是把 12 件资产逐个统计出来的：
+`infrastructure/registry/status_schema.py` 的 `ASSET` 表不是手写的愿望清单，是把 12 件资产逐个统计出来的：
 
 | 观测结果 | 规则 |
 |---|---|
@@ -32,7 +32,7 @@ assets[2]: 未知键 s35_outfit
 
 | 入口 | 行为 |
 |---|---|
-| `python _rigcheck/status_schema.py [path]` | 校验盘上快照，rc 0 通过 / 1 违规 / **2 文件缺失**（拒绝执行，不是失败）；`--json` 落盘、`--no-strict` 只查类型 |
+| `python _rigcheck/infrastructure/registry/status_schema.py [path]` | 校验盘上快照，rc 0 通过 / 1 违规 / **2 文件缺失**（拒绝执行，不是失败）；`--json` 落盘、`--no-strict` 只查类型 |
 | `run.py doctor` | 新步骤 `status_schema`，只读、不重算 status（查的是快照；改过生成器要先 `run.py status .`） |
 | `run.py check status-schema` | 进 `CHECKS` 注册表（14 项），读数默认落账仓 `checks/` 下同名文件（可重跑；料不入库，见 docs/219） |
 | `run.py status` 写盘前 | **生产端自检**：违规打印 `⚠ status schema 违规 N 处`，但不改 rc（rc 归红条语义，schema 由 doctor 判红） |

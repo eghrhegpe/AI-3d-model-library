@@ -2,7 +2,7 @@
 
 2026-12-06 · 关联 `docs/792`（SOP）、`docs/816`（编号迁移）
 
-> 一句话：阶段表原来在 `SKILL.md`、`docs/792`、`rig/rig_task.py`、`status_scan.py` 各写一份，一共 11 个文件提到阶段名。每轮只改其中一两处，剩下的留在旧说法里——分工不是被谁刻意打散的，是被"多份副本 + 只改一份"磨薄的。这轮把定义收成单一来源 `rigcheck_util.BIND_STAGES`，`run.py stages --check` 校验其余各处与它一致。
+> 一句话：阶段表原来在 `SKILL.md`、`docs/792`、`rig/rig_task.py`、`infrastructure/registry/status_scan.py` 各写一份，一共 11 个文件提到阶段名。每轮只改其中一两处，剩下的留在旧说法里——分工不是被谁刻意打散的，是被"多份副本 + 只改一份"磨薄的。这轮把定义收成单一来源 `rigcheck_util.BIND_STAGES`，`run.py stages --check` 校验其余各处与它一致。
 > 服役：证据
 > 来源：用户「各阶段不是有很明确的分工，我干了几轮以后，这个分工就被稀疏了，感觉很离谱」
 > 状态：已落地
@@ -16,7 +16,7 @@
 | `.agents/skills/rig-binding/SKILL.md` | 11 |
 | `docs/792`（SOP） | 12 |
 | `_rigcheck/rig/rig_task.py` | 6 |
-| `_rigcheck/status_scan.py` | 1 |
+| `_rigcheck/infrastructure/registry/status_scan.py` | 1 |
 
 再加 `u1-pre-bind-check`、`u3-u4-motion`、`3d-asset-pipeline` 的三份、`hard-rules`、`g1-inspection`、文档 204/816——**11 个文件各写一段**。
 

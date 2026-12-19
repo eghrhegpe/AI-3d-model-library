@@ -16,7 +16,7 @@ ARP 3.79 AI 包（三视图 CNN 关键点）被拆出来当**关节定位器**�
 
 | 文件 | 作用 | 运行环境 |
 |---|---|---|
-| `smart_render.py` | 按 ARP 相机公式出 front/side/top 三张 256×256 正交 JPG + bbox.json | blender -b |
+| `tools/viewer/smart_render.py` | 按 ARP 相机公式出 front/side/top 三张 256×256 正交 JPG + bbox.json | blender -b |
 | `smart_joints.py` | 调 ARP 三个推理 exe，像素→世界坐标反解，出 joints.json | 系统 python |
 | `smart_metarig.py` | joints.json → stageA.blend（摆位管线与 stageA_place.py 同一纪律） | blender -b |
 
@@ -26,7 +26,7 @@ AI 包位置：`%USERPROFILE%\Documents\AutoRigPro\AI`（exe+权重在 `inferenc
 标准跑法（cwd = 仓库根）：
 
 ```powershell
-blender -b --factory-startup -P _rigcheck\smart_render.py -- --in <obj> --outdir <绝对路径>
+blender -b --factory-startup -P _rigcheck\tools/viewer/smart_render.py -- --in <obj> --outdir <绝对路径>
 python -I _rigcheck\smart_joints.py --views <outdir>
 blender -b --factory-startup -P _rigcheck\smart_metarig.py -- --in <obj> --joints <outdir>\joints.json --out <stageA.blend>
 # 后半段复用既有 stageB（如 千恋万花-常陆茉子\.work\rig_v4\stageB_rigify.py）
@@ -95,7 +95,7 @@ mesh 已证对称 → 右侧关节 = 镜像左侧（x 取反，y/z 用左侧值�
 
 ### 两级病情 + 两套修法（2026-11-29 批量排查后定型）
 
-用 `_rigcheck/joints_symcheck.py` 批量校验（对每个 left/right 对算 x镜像和、z差），病情分两级：
+用 `_rigcheck/joints/joints_symcheck.py` 批量校验（对每个 left/right 对算 x镜像和、z差），病情分两级：
 
 **一级（单侧挡深度，芳乃/丛雨/芦花）**：肩对、腕/手尖 z 崩。**镜像法可修**——
 mesh 对称 → 右侧 = 镜像左侧（x 取反），重跑 smart_metarig。
@@ -114,7 +114,7 @@ z0.9476，pelvis/neck/thigh 同挤一个 z）。**镜像法无效**（左侧不�
 从 mesh 顶点云按肢体 z 带 + x 侧向框定顶点簇取质心重建关节，再对 mesh帧→ARP帧绕 Z 转 180°
 （smart_metarig 期望 ARP 帧）。小春全对称 PASS，出库 idle 1.09mm / walk 4.22mm / afraid 0.0mm。
 
-**判别流程**：绑骨前先跑 `joints_symcheck.py`（批量）或 `fix_joints_sym.py <joints.json>`（单资产诊断）→
+**判别流程**：绑骨前先跑 `joints/joints_symcheck.py`（批量）或 `fix_joints_sym.py <joints.json>`（单资产诊断）→
 全 PASS 直接用；单侧崩用镜像；双侧/整体崩用几何量测。**别信 GUI 目视**（芳乃马尾偏右是装饰、身体其实对称，
 真正病灶要看 joints.json 的数值对称性）。
 

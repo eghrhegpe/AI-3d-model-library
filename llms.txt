@@ -20,8 +20,8 @@
 ### 工具仓 `_rigcheck/`
 
 - [run.py](_rigcheck/run.py): 唯一入口（`status` / `doctor` / `gate` / `deliver` / `brief` / `audit` / `glb_export` / `table` / `docslint` / `serve`）
-- [blender_path.py](_rigcheck/blender_path.py): Blender 七级查找（`RIGCHECK_BLENDER` → `BLENDER_EXE` → `PATH` → `~/dev/_tools/blender*` → `~/opt` → `/opt` → `/usr/local/bin`·`/snap/bin`）
-- [agent/agent_api.py](_rigcheck/agent/agent_api.py) + [agent_cli.py](_rigcheck/agent/agent_cli.py) + [mcp_serve.py](_rigcheck/mcp_serve.py): AI 接入层 —— 工具台账检索 / clearance 证据查询 / 判据出图 / si_split / si_cluster / run.py 只读白名单；CLI `python _rigcheck/agent/agent_cli.py search|docs <词>`（`docs` 查文档正文，返回行号+摘录+主张；另有 `pairs`/`evidence`/`specs`），MCP（stdio，8 工具 + 3 资源 + 1 提示）`python _rigcheck/mcp_serve.py`
+- [blender_path.py](_rigcheck/infrastructure/registry/blender_path.py): Blender 七级查找（`RIGCHECK_BLENDER` → `BLENDER_EXE` → `PATH` → `~/dev/_tools/blender*` → `~/opt` → `/opt` → `/usr/local/bin`·`/snap/bin`）
+- [agent/agent_api.py](_rigcheck/agent/agent_api.py) + [agent_cli.py](_rigcheck/agent/agent_cli.py) + [mcp_serve.py](_rigcheck/tools/rig/mcp_serve.py): AI 接入层 —— 工具台账检索 / clearance 证据查询 / 判据出图 / si_split / si_cluster / run.py 只读白名单；CLI `python _rigcheck/agent/agent_cli.py search|docs <词>`（`docs` 查文档正文，返回行号+摘录+主张；另有 `pairs`/`evidence`/`specs`），MCP（stdio，8 工具 + 3 资源 + 1 提示）`python _rigcheck/tools/rig/mcp_serve.py`
 - [core/](_rigcheck/core): 共享模块：
   - [`verdict.py`](_rigcheck/core/verdict.py): 判决唯一词表与唯一出口（六档 Verdict）
   - [`geom.py`](_rigcheck/core/geom.py): 几何（`bake_world` 烘 `matrix_world` / `world_bounds` 取真 bbox）

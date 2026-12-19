@@ -26,7 +26,7 @@
 
 ## 三 · 改了什么（工具仓三处 + 一条 ignore）
 
-- `defect_export.py`：贴图不再内联，改成把像素写到**读数同目录**的边文件，JSON 只留 `name/w/h/img`（`img` = 兄弟文件名）。原来的 ≤8MB 上限作废——外置后像素对 JSON 体积无贡献。
+- `defect/defect_export.py`：贴图不再内联，改成把像素写到**读数同目录**的边文件，JSON 只留 `name/w/h/img`（`img` = 兄弟文件名）。原来的 ≤8MB 上限作废——外置后像素对 JSON 体积无贡献。
 - `viewer/viewer_serve.py`：`tex_dims` 原先从 base64 头解 PNG IHDR / JPEG SOF，现直接取 JSON 里的 `w/h` 判 2 的幂；`_tex_dims()` 随之删除。顺带治了一个老毛病：`碧蓝航线-独角兽` 两份读数 `b64` 本就是空串（`140` §记录为「正确跳过」），因此从来拿不到 `tex_dims`，现在能拿到了。
 - `defect_viewer/app.js` `drawUV()`：按 `DATA` 自身 URL 解兄弟路径取图（`DATA.replace(/[^/]*$/,'') + encodeURIComponent(tex.img)`），不再拼 data URL。键名用 `img` 而非 `file`，避免和 `/api/datasources` 里那个 URL 字段的 `file` 撞语义。
 - 工具仓 `.gitignore`：新增 `reports/**/*.jpg`（放行 `reports/unicompare/*.jpg` 两件门面图），与 2026-11-30 踢掉 346 张 PNG 同一条规矩——**证据进库，像素本地留**。

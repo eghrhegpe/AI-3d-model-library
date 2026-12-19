@@ -71,7 +71,7 @@ obj↔glb↔fbx 只要**拓扑没变**就是同一份的导出，并排躺同一
 ## 六、落地范围（2026-11-30，本轮只做「文档+正则+映射表」，文件未搬）
 
 - **文档**：`docs/002` §十一 + §11.1.1（唯一事实源）✅ 本轮；`docs/124` §一 的格式前缀目录名表标废弃指向本件。
-- **正则**：`_rigcheck/run.py` 的 `LAYOUT_MODEL_DIR_RE` + `status_scan.py` 的 `_ASSET_MARKERS`/`_DIR_NAMES`
+- **正则**：`_rigcheck/run.py` 的 `LAYOUT_MODEL_DIR_RE` + `infrastructure/registry/status_scan.py` 的 `_ASSET_MARKERS`/`_DIR_NAMES`
   → 已改「严格 `生成源` + LEGACY 旧格式前缀双轨兜底」✅ 本轮（存量未迁移时不判「生成件丢失」，实测 status/layout 干净）。
   **已知缺口**：`_RE_REF_REL`（docs 正文文件指针悬空检测）只认单层 `DIR/文件.ext`，
   对 v3 多层 `生成源（…）/智能网格/v1/丛雨.obj` 漏检（MISS≠误报，asset.json 指针走 JSON 字段不受影响）。

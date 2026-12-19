@@ -17,7 +17,7 @@
 4. **`tripo/tripo_move_to_sym.py` 不用退役**：上一轮我判它「6 条路径全死」是**扫描口径错**（按仓库根解析资产相对路径）。
    实测 8 条前置件全在盘；真缺陷是 11-30 收敛引入的 `fr` NameError（脚本当天起一跑即崩）。修完 **9/9 对拍命中 `136` 指纹表**。
 5. **`$dst`（46 MB / 2,017 文件，MikuMikuDance 安装包）整夹移出仓库** → `D:/GameDev/sandbox/MikuMikuDance`。
-6. **新增 toollint 规则 12**（`unbound_scan.py`）：静态抓「只读从未绑定」的名字——本轮那条 NameError 就是这个形状，
+6. **新增 toollint 规则 12**（`diagnostics/probes/unbound_scan.py`）：静态抓「只读从未绑定」的名字——本轮那条 NameError 就是这个形状，
    而 `py_compile` 与前 11 条规则一个都抓不到。现网 139 个脚本 0 命中。
 
 ## 二、P1 文档悬空引用：改扫描器口径，而不是改文档去迎合扫描器
@@ -108,7 +108,7 @@ blender -b --factory-startup --python _rigcheck\tripo/tripo_move_to_sym.py -- --
 **改后的读法**：`136` §三 那张表是**公共脚本等价性**证据（认 `.work/tripo_redo/` 产物），
 **不是**「重跑就能复现交付件」的尺子；要复现现交付件得再走 `134`/`135` 的追加动画步。已在 `136` 补记。
 
-## 五、新闸：toollint 规则 12（`unbound_scan.py`）
+## 五、新闸：toollint 规则 12（`diagnostics/probes/unbound_scan.py`）
 
 **判据**：AST 收集全文件所有绑定名（模块级 + 任意函数体 Store/参数/`def`/`import`/`except as`/`global`/推导目标/`with as`/match 绑定 + **lambda 形参**），
 再扫 `Load` 用法；命中即硬失败。
@@ -121,7 +121,7 @@ blender -b --factory-startup --python _rigcheck\tripo/tripo_move_to_sym.py -- --
 - 现网 `_rigcheck/*.py` 139 个文件 **0 命中**；`toollint/unbound-name：未绑定 0` 已进退出码。
 - **反证必红**：把 `fr = act.frame_range` 那行从 `tripo/tripo_move_to_sym.py` 删回去再跑扫描器 → 命中 `113: fr`（已加同行同名去重）。
 
-工具计数 138 → 139（新增 `unbound_scan.py`），`docs/016` 头部生成块由 `run.py table --write` 回填。
+工具计数 138 → 139（新增 `diagnostics/probes/unbound_scan.py`），`docs/016` 头部生成块由 `run.py table --write` 回填。
 
 ## 六、P5 `$dst`：46 MB 第三方安装包移出仓库
 
@@ -133,7 +133,7 @@ blender -b --factory-startup --python _rigcheck\tripo/tripo_move_to_sym.py -- --
   （实际是 MMD 自带 Python），全树扫描/查重/备份清单都要为它让路。移出后这类绕行不再需要。
 - **处置**：`mv` 到 `D:/GameDev/sandbox/MikuMikuDance`（同盘 rename，可逆；`SKIP_DIRS` 里的 `$dst` 保留作防回归）。
   来由是 `005` §第 10 集「改骨骼名套 MMD 动作」那条教程线，而 `101` 已把 VRMify 转存量判为死路——**没删，是因为它可能是人还要用的软件**。
-- `file_dedup.py` 两处注释已按实测更正。
+- `infrastructure/inventory/file_dedup.py` 两处注释已按实测更正。
 
 ## 七、本轮没做与边界
 
@@ -145,7 +145,7 @@ blender -b --factory-startup --python _rigcheck\tripo/tripo_move_to_sym.py -- --
   手搓一份骨架反而会把黄条伪装成绿。要消掉它只能走完 S2–S4 再 `deliver`。
 - **P3 只切了 writer，没回写存量读数**：`reports/` 里历史绝对路径按「消费侧兼容」处理
   （`status_scan` 的 seam 归属加了「首段是资产目录名就用它」的回退），重刷要全树重跑探针，属另一轮。
-- **`docs/136` §三 的表没重排**，只加读法补记；`smart_render.py` 仍直写绝对路径（它不 import `rigcheck_util`，硬加依赖不值）。
+- **`docs/136` §三 的表没重排**，只加读法补记；`tools/viewer/smart_render.py` 仍直写绝对路径（它不 import `rigcheck_util`，硬加依赖不值）。
 - **没删 `tripo/tripo_move_to_sym.py`**（见 §四）；它的配置表停在 3 段动作，**要不要补 `afraid/agree` 是产品决定**，
   补了才能一键复现现交付件，但会让「与 11-29 手抄脚本逐字节相同」这条等价性证据失效——所以只记不改。
 - 本轮所有 Blender 试验输出都在 `legacy/tmp/`（gitignore），验完删除。

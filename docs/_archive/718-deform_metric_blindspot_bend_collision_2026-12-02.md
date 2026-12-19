@@ -25,7 +25,7 @@ DeePSD 原文两句要抄下来，它决定了「阈值能不能从论文抄」�
 「零边长误差不现实也不理想（布本来要伸缩），异常高才说明畸变」「弯角不可能为 0，否则面就是平的」——
 **文献给量、给分布口径，不给绝对阈值**。所以补指标是补「读数」，不是去外面抄一条新闸门线。
 
-## 二、实测：`bend_probe.py` 跑两件交付件
+## 二、实测：`diagnostics/probes/bend_probe.py` 跑两件交付件
 
 - 输入认 `asset.json` 的 `files.glb` 指针（不按文件名猜）：`fangnai_sym_animated.glb`、`lian_tri_animated.glb`
 - 138 姿态 = CORE 关键词命中的 23 根形变骨 × X/Y/Z × ±45°（`--quick`）
@@ -62,11 +62,11 @@ DeePSD 原文两句要抄下来，它决定了「阈值能不能从论文抄」�
 ## 复现
 
 ```powershell
-blender -b --python _rigcheck\bend_probe.py -- --glb <asset.json 的 files.glb> --out r.json --quick
+blender -b --python _rigcheck\diagnostics/probes/bend_probe.py -- --glb <asset.json 的 files.glb> --out r.json --quick
 ```
 
-脚本 `_rigcheck/bend_probe.py`（已挂进 `docs/016`）。注意它在**世界坐标**下量，
-GLB 导入后的 Z-up 与 `.blend` 一致，不需要额外判朝向（`facing.py` 那条规矩在此不适用）。
+脚本 `_rigcheck/diagnostics/probes/bend_probe.py`（已挂进 `docs/016`）。注意它在**世界坐标**下量，
+GLB 导入后的 Z-up 与 `.blend` 一致，不需要额外判朝向（`tools/geometry/facing.py` 那条规矩在此不适用）。
 
 读数已按资产分目录落盘（AGENTS 的 defect 归口，别平铺到 `reports/` 根）：
 `_rigcheck/reports/defect/千恋万花-朝武芳乃/fangnai_sym_bend.json`（已出库，按 docs/219 料不进库）、

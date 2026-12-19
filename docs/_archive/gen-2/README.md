@@ -22,7 +22,7 @@
 | 120 | [`120-isomorphic_redo_sop_2026-11-29.md`](120-isomorphic_redo_sop_2026-11-29.md) | 同构模型重做链 SOP（手抄收敛成公共脚本，人看分叉点显式标出） |
 | 121 | [`121-unicorn_ijn_tripo_redo_2026-11-29.md`](121-unicorn_ijn_tripo_redo_2026-11-29.md) | 战舰少女-独角兽 Tripo 重做线（素材盘点只看文件名是盲区的反例） |
 | 122 | [`122-shared_pipeline_tools_2026-11-29.md`](122-shared_pipeline_tools_2026-11-29.md) | Tripo 重做线共享管线工具收拢账（第三份 copy 出现即收拢） |
-| 124 | [`124-generation_source_naming_2026-11-29.md`](124-generation_source_naming_2026-11-29.md) | 生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `gen3d_drive.py` |
+| 124 | [`124-generation_source_naming_2026-11-29.md`](124-generation_source_naming_2026-11-29.md) | 生成件命名规范（目录名写「生成端-版本」）+ 通用驱动 `tools/rig/gen3d_drive.py` |
 | 126 | [`126-sym_expr_anim_void_2026-11-29.md`](126-sym_expr_anim_void_2026-11-29.md) | sym 交付件表情动画真空（诊断存档，问题已修复，见 `133`/`134`/`135`） |
 | 128 | [`128-hunyuan_single_view_four_2026-11-29.md`](128-hunyuan_single_view_four_2026-11-29.md) | 混元单图版四资产首版对照 + 输入图三条实操 |
 | 130 | [`130-tripo_rig_verdict_2026-11-29.md`](130-tripo_rig_verdict_2026-11-29.md) | Tripo 自带绑定判词：「不用它的骨，只用它的动」+ `rig/rig_anatomy.py` |
@@ -42,7 +42,7 @@
 | 147 | [`147-py_toolchain_audit_2026-11-30.md`](147-py_toolchain_audit_2026-11-30.md) | **Python 工具链多子代理审计**（编排/服务/探针/台账四片）：P1×5（worst_edges 绕 riglib 硬编码 9mm、anim_rot_probe 裸挂 action 不绑 slot、`gate`  |
 | 151 | [`151-simulate_new_user_variant_gap_2026-11-30.md`](151-simulate_new_user_variant_gap_2026-11-30.md) | **模拟新用户动线**：素体进门只见数字不见图 = v3 多层 model_dirs 契约断（四处修）；分色图已落地为变体页按需渲（`/api/render-variant` + env.blender 配境指导） |
 | 152 | [`152-viewer_ai_contract_2026-11-30.md`](152-viewer_ai_contract_2026-11-30.md) | **查看器 AI 操作契约**：无障碍审计结论（无 ARIA/键盘/focus）+ 第一轮落地（`contract.json` 清单 84/7/5、姿态与图层进 URL、超线边读数表文本出口、`__V.snapshot( |
-| 153 | [`153-variant_advice_three_2026-11-30.md`](153-variant_advice_three_2026-11-30.md) | **白模建议引擎 + 变体页 3D**：`part_peek` suspect/y_band 组装「送生成端局部重建」建议（119 口径；「四边面→UV拓展」旧分流作废）；`obj_three.py` 纯 Python  |
+| 153 | [`153-variant_advice_three_2026-11-30.md`](153-variant_advice_three_2026-11-30.md) | **白模建议引擎 + 变体页 3D**：`part_peek` suspect/y_band 组装「送生成端局部重建」建议（119 口径；「四边面→UV拓展」旧分流作废）；`tools/part/obj_three.py` 纯 Python  |
 | 154 | [`154-viewer_a11y_2026-11-30.md`](154-viewer_a11y_2026-11-30.md) | **查看器无障碍（第二轮）**：152 §五 五条全落（ARIA 20 条属性、键盘 9 键、focus 陷阱/交还、prefers-reduced-motion、接缝形状冗余）+ `contract.json` 加 a |
 | 155 | [`155-variant_workspace_redesign_2026-11-30.md`](155-variant_workspace_redesign_2026-11-30.md) | **变体工作区重做（C→A→B）**：白模专用面板（不借形变页 10 开关）、四版同看（单 renderer + scissor 四象限 + 共享相机同步转/缩）、全版矩阵（y_band 五档 × 变体，suspect  |
 | 157 | [`157-backup_cleanup_2026-11-30.md`](157-backup_cleanup_2026-11-30.md) | 备份清理（并行会话线，未复核） |

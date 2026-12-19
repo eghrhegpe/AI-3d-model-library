@@ -12,7 +12,7 @@
 - 成品：`../千恋万花-鞍马小春/绑定成品/koharu_rigged_v2.blend|glb`（dangling-ok：件已清理）（绑定）→ `koharu_animated.blend|glb`（带 idle/walk，asset.json 指向这版）
 - 验收：`../千恋万花-鞍马小春/asset.json`（`run.py deliver --poses` 生成）
 - 读数：`_rigcheck/reports/ch_koharu_deform_v{1,2}.json`、`koharu_seam_v2.json`、`ch_koharu_obj_peek.json`、`ch_koharu_anim.json`
-- 私有脚本：`../千恋万花-鞍马小春/.work/`（`prep_koharu.py` 测量、`measure_arm.py` 手臂剖面、`rig_koharu_v{1,2}.py` 绑骨、`anim_koharu.py` 动作）
+- 私有脚本：`../千恋万花-鞍马小春/.work/`（`prep_koharu.py` 测量、`diagnostics/probes/measure_arm.py` 手臂剖面、`rig_koharu_v{1,2}.py` 绑骨、`anim_koharu.py` 动作）
 
 ## 一、底模：单图正面版不是脏件，「先焊」这条对它空操作
 
@@ -77,7 +77,7 @@ v1 保留完整 metarig（含 face）→ 160 deform 骨，探针 **348/960 超�
 
 ## 五、asset.json 的 vertices 是 glTF corner 数，不是网格顶点数
 
-`manifest.py` 从 GLB 读 `geometry.vertices = 179,690`，而网格实际 29,923 顶点。
+`tools/asset/manifest.py` 从 GLB 读 `geometry.vertices = 179,690`，而网格实际 29,923 顶点。
 差因：OBJ 每面独立 UV 索引，glTF 按 (pos,uv) 拆 corner，`59,906×3 = 179,718 ≈ 179,690`（少数角共享）。
 茉子 43,162 是它 UV 缝少、共享得多。**这不是 bug，别去「修」**——`triangles=59,906` 才是预算口径，
 `vertices` 字段跨 UV 拆分的资产不可直接比。要网格顶点数看 `obj_peek` 或 `.blend`。
@@ -119,9 +119,9 @@ idle 呼吸 120 帧）→ `绑定成品/koharu_animated.blend|glb`（GLB 内 idl
 2. **anim_probe 整表 0.00mm 是探针 bug 不是「动得干净」**：NLA track 用 `is` 比较全部静音 → 动作不驱动 →
    恒等于 rest。根因、修法与判别口诀见 `001-RIGCHECK.md` 仪表校正第 8 条。修后真读数：
    **idle 0.63mm（干净）/ walk 帧8 11.78mm、超线边 2 条**（gate 10.5mm，量级=门限边缘，温和 FK 摆动近刚体，非撕裂）。
-3. **`deliver` 不带 `--note` 会把 known_limits 洗成空表**：`manifest.py` 的 `known_limits = args.note`，
+3. **`deliver` 不带 `--note` 会把 known_limits 洗成空表**：`tools/asset/manifest.py` 的 `known_limits = args.note`，
    重跑出库链时忘了带 → 上一版 7 条限制整个丢失。已补 `--note` 重固化；**带动画资产重跑 deliver 时，
-   known_limits 条目要和命令行一起带上**，或者事后用 `manifest.py --gate/--probe/--anim` 指向
+   known_limits 条目要和命令行一起带上**，或者事后用 `tools/asset/manifest.py --gate/--probe/--anim` 指向
    `_rigcheck/reports/` 里的现成读数单独固化（不用重跑 4 分钟探针）。
 
 ## 一句话交付

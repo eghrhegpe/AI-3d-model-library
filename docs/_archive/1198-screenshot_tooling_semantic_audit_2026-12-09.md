@@ -53,7 +53,7 @@
 - `CONTACT_INDEX_SCHEMA = "contact_index/v2"`。硬约束：有 `info.selfcheck` 引用时，`info.views` 必须缺省。
 - 写入端：`vrt_report.index_violations()` 在落盘前检查，违约直接 `ValueError`，宁可不产卡也不产两套几何。
 - 审计端：`shot_audit --root` 同时对同一组合报 error（写入硬拒 + 审计兜底）。
-- 读取端不变：`sheet.py` 仍按「有 views 用 views，否则读 selfcheck.views」取几何。
+- 读取端不变：`tools/viewer/sheet.py` 仍按「有 views 用 views，否则读 selfcheck.views」取几何。
 - 12 件生产清单已从 v1 就地升到 v2（无 `info.views`，只改 `schema`），改动前备份在 `reports/archive/contact_index_v1_2026-12-09/`；合计仍 124,688 B，零字节变化。
 
 ## 实测：真渲一轮验写入路径
@@ -62,7 +62,7 @@
 
 - 渲染 43.4s，四视图齐，`SELFCHECK PASS`（C0–C6 全 pass，C3 IoU 0.994、C5 IoU 0.831）。
 - `contact_index.json`：`schema=contact_index/v2`，`info` 里**无 `views`**、有 `selfcheck` 引用 → 写入端没有触发硬拒。
-- `contact_sheet.png` 正常出图（1518×1178），说明 `sheet.py` 在「只有 selfcheck 引用」时仍能取到几何。
+- `contact_sheet.png` 正常出图（1518×1178），说明 `tools/viewer/sheet.py` 在「只有 selfcheck 引用」时仍能取到几何。
 - `shot_manifest.json`：`status=verified`、`status_scope=evidence`、`evidence_status=verified`、`qa_verdict=pass`。
 - `shot/shot_audit.py /tmp/v2verify`：条目 5 / 硬错 0 / 告警 0。
 - 生产目录 `reports/shots/congyu_jindoufu_v4/` 的 `contact_sheet.png` mtime 未变（20:39），确认未覆盖。
@@ -275,7 +275,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 茉子的右臂是**上臂只剩 1.4 cm 残桩、前臂 13.1 cm**，两侧肘部高度差约 100 mm。芳乃在上臂/前臂上完全对称，所以同一个 45° 动作两边看着一致。骨链断开计数为 0（DEF 骨的父子常隔着 ORG/MCH，需按最近 DEF 祖先算，已记入待办）。
 
-新增 `arm_mirror_fix.py`：以左臂为真值镜像右臂 DEF 骨的 head/tail 与 roll。修完后：
+新增 `tools/rig/arm_mirror_fix.py`：以左臂为真值镜像右臂 DEF 骨的 head/tail 与 roll。修完后：
 
 - `ASYM_COUNT 5 → 1`（只剩 `DEF-pelvis` 1.15×，属正常范围）
 - `upper_arm` 59.8 / 59.8、`forearm` 84.4 / 84.4、`shoulder` 30.3 / 30.3、`hand` 33.7 / 33.7
@@ -284,7 +284,7 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 另外记一笔度量教训：同一次修骨后，膝部 p99 从 1.491 变 3.537，但**渲染像素几乎完全一致**——p99/gt10 对少量顶点极敏感，不能单凭读数判断「有没有变坏」，必须配图像。
 
-产物：`bone/bone_geom_audit.py`、`arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
+产物：`bone/bone_geom_audit.py`、`tools/rig/arm_mirror_fix.py`、`geom_matsuri.json`、`geom_fangnai.json`、`/tmp/matsuri_armfix.blend`（试验副本，未进仓库）。
 
 ## 本轮改动十三：对齐度指标与袖口隔离试验（两条都出结论）
 
@@ -410,4 +410,4 @@ spec 覆盖从 2 件（丛雨、莲）扩到 3 件；`hits` 的 `命中资产` �
 
 ## 工作树提醒
 
-`_rigcheck` 当前有 8 个未提交改动（`asset/asset_contract.py`、`part/part_split.py`、`postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。
+`_rigcheck` 当前有 8 个未提交改动（`asset/asset_contract.py`、`part/part_split.py`、`tools/uv/postbind_suite.py`、`split/split_contract.py`、`split/split_head_body.py`、`tests/test_part_split_unrig.py`、`tests/test_xatlas_pack.py`、`tests/make_clean_fixture.py`、`tools/uv/xatlas_pack.py`）与未跟踪 `b1probe/`，属于「白模×UV」线，不属于截图链，提交时不要混进来。

@@ -100,11 +100,11 @@
 
 1. **顶点组索引 ≠ `arm.data.bones` 枚举序号**。Rigify 生成骨架里第一根是 `root`（还有 501 根里的
    各种 VIS 辅助骨），而顶点组只有 **73 个 DEF 骨**——两者顺序**差一位**。
-   早期 `side_audit.py` 用 `bone_index = {b.name: i for i, b in enumerate(arm.data.bones)}`
+   早期 `tools/gate/side_audit.py` 用 `bone_index = {b.name: i for i, b in enumerate(arm.data.bones)}`
    去索引顶点组，**把每根骨的权重重心算到了相邻骨头上**。
    现改成**按名字映射**（顶点组 name ↔ 骨 name），与顺序无关。
    → **通用规则：凡读「某根骨的权重重心」，一律按名字映射**，不要用序号。
-   已复查：共享工具都不受影响——`ref_overlay_render.py` 的手性读数用
+   已复查：共享工具都不受影响——`ref/ref_overlay_render.py` 的手性读数用
    `{g.index: g.name}` 反查名字；`glb/glb_probe.py` / `glb/glb_gate.py` 根本不读顶点组。
    `docs/125` 的手性读数与 `docs/503` 的 347→112 mm 距离读数因此**不受影响**。
 2. **`.blend` 里有两个骨架**：`Metarig`（158 骨）+ `RIG-Fangnai_Sym_Rig`（501 骨，含 73 形变骨）。

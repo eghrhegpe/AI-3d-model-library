@@ -27,7 +27,7 @@
 | 阶段 | 挂哪几节 | 什么时候翻 | 硬判据 / 入口 |
 |---|---|---|---|
 | **S0 生成** | `011` §1.3（分类→分支→专用提示词）、`011` §2.2（九特征点修原画）、`014` §4.2（手办图/彩色体块图/图集各喂谁）、`107`（参考图提示词模板 + 两口径分治） | 定参考图、调提示词前 | 参考图合规按下游分两套：**喂生成网格**=`clean lineart`+flat colors+浅灰底（`107` §一）；**走投影贴图**=去描边手办图、部件单色、体块硬朗（落成流程见 `405` S5-T 步骤 1） |
-| **S1 入库体检** | `010` §2.3（岛=天然分块）、`013` §2.2（顶点由岛数决定）、`010` §8.2（岛编号给 AI 寻址） | `obj_peek.py` 跑完 | **岛数 >200 → 不做岛选拆件/反投**（`002` §3.1 岛数闸门） |
+| **S1 入库体检** | `010` §2.3（岛=天然分块）、`013` §2.2（顶点由岛数决定）、`010` §8.2（岛编号给 AI 寻址） | `diagnostics/probes/obj_peek.py` 跑完 | **岛数 >200 → 不做岛选拆件/反投**（`002` §3.1 岛数闸门） |
 | **S2 绑骨** | `014` §5.3（拆分在拓扑后 UV 前）、`014` §5.4（权重用数值编辑，不靠笔刷） | 新资产拆件 / 权重救火 | 只对**未绑定**资产成立；已绑权重禁止动拓扑 |
 | **S3 扫描调参** | （无教程内容） | — | 仍走 `601` 的链路 |
 | **S4 动画** | `012` §2.2（骨骼 JSON 代替截图、虚拟骨标记尖端、基础轨+叠加轨） | 打键 / 动画验收 | 现成口径：`IK_FK=1.0` + anim_probe mm + GLB span；**bone_dump 已落地** `_rigcheck/legacy/bone_dump.py`（逐帧骨世界坐标+深度 JSON，`012` §2.2 需求兑现） |
@@ -44,7 +44,7 @@
 
 ## S1 入库体检（OBJ → 选版）
 
-- **一条命令**：`python _rigcheck/obj_peek.py x.obj`，看「连通块 / 边界边 / 重合顶点」三个数。
+- **一条命令**：`python _rigcheck/diagnostics/probes/obj_peek.py x.obj`，看「连通块 / 边界边 / 重合顶点」三个数。
   全不为 0 = 输出端没焊 → 先焊 0.1mm 再谈别的（焊前焊后肉眼无差，别用眼睛判）。
   三数全 0（单图 PBR 路径）免焊。
 - **出口**：选版结论 + `docs/xx_obj_health_*.md` 体检报告。
@@ -56,7 +56,7 @@
 - **入口**：过预算门禁（`run.py budget . --tier pc`：面数 PC ≤8 万；骨数按 `rigcheck_util.BUDGET_TIERS`，PC 150 / 移动 90 / VRChat-PC·Quest 75，含手指链）。
 - **做法（两条路，2026-11-28 起）**：
   - **自动摆位（首选，茉子试点）**：ARP AI 关节检测三步出 stageA.blend——
-    `blender -b -P _rigcheck/smart_render.py`（三视图）→ `python -I _rigcheck/smart_joints.py`（exe 推理反解）
+    `blender -b -P _rigcheck/tools/viewer/smart_render.py`（三视图）→ `python -I _rigcheck/smart_joints.py`（exe 推理反解）
     → `blender -b -P _rigcheck/smart_metarig.py --joints joints.json`（metarig 摆位），
     后半段 stageB/deliver 不变。实测 DEF-spine 最坏 134mm 优于手写 220mm。
     只支持站立 A/T-pose；侧别交换、膝踝误差先目检再信等铁律见
@@ -68,7 +68,7 @@
 - **出口**：`run.py deliver --asset ch_x --blend x.blend --glb x.glb --out rigcheck-dist\ch_x\asset.json --poses`
   （`--poses` 必带；重跑 deliver 记得 `--note` 带 known_limits，否则被洗掉）。
   产物 = DEF-* 命名的**通用中间件** rigged GLB（刻意不是任何引擎即用成品）。
-  **单独重跑 `manifest.py`（不走 deliver）必须同时给 `--gate`**：缺它会让 `geometry/rig`
+  **单独重跑 `tools/asset/manifest.py`（不走 deliver）必须同时给 `--gate`**：缺它会让 `geometry/rig`
   整段消失，现在 `validate_ledger` 会在写盘前以 rc=2 拒绝（`docs/803`），不会再静默写废账。
 - **状态**：PASS / PASS_WITH_LIMITS（超线姿态必须写进 known_limits）/ BLOCKED。
 
@@ -154,7 +154,7 @@
 ## 推进规则（给下一个会话的 AI）
 
 1. 每次接到资产任务，先读该资产 `说明.md` 的「下一步」和 asset.json——**说明.md 必须写当前
-   处于 S 几、下一步是什么**，这是阶段指针的落点（比改 manifest.py 加字段成本低）。
+   处于 S 几、下一步是什么**，这是阶段指针的落点（比改 tools/asset/manifest.py 加字段成本低）。
 2. 一个阶段收尾时，顺手把 `说明.md` 推进到下一阶段并写明入口命令——这就是「AI 绑完不停」的机制：
    阶段指针被维护，下一个会话就有活干。
 3. S3/S4/S5 的触发都是「用户说继续」或「说明.md 挂了待办」；S6 明确等用户定调。

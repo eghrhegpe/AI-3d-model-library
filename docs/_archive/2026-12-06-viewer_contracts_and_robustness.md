@@ -64,7 +64,7 @@
 - **参考图页**：权威+推测共 10 张原图 5.93MB → `/api/thumb`（Pillow、`exif_transpose`、480px WebP q82、LRU 128）+ `<img loading="lazy" decoding="async">`，失败 `onerror` 退回原图一次；总计 96KB。
 - **`/api/uvmesh`**：按 `(adir, stem, compact)` 做字节缓存（`glb_sig`/`pbr_sig` 失效，上限 24 件，缺失 GLB 只缓存 15s）；冷并发 single-flight `_UV_MESH_INFLIGHT`（键带 GLB 指纹，waiter 18s 上限）；`?compact=1` 用 f32/u32+base64，4.13MB→1.76MB，旧客户端不传仍拿数组。
 - **渲染**：主舞台 DPR 封顶 2，四象限 scissor 按 `getPixelRatio()` 换算；UV 3D 隐藏不画、`controls.update()` 无变化且不脏不画（dirty 由换几何/标记/选中/贴图到达/resize 置位）。
-- **注释预算**（1053）：`comment_prune.py` 只删/换注释，保留每文件一句开场、每分节一句导读与硬约束；`comment_audit.py` 可复算，`test_comment_budget` 卡总量与形状。后端 `viewer/viewer_serve.py` 的 docstring 压到 9.8%，接口清单搬去 `1056`。
+- **注释预算**（1053）：`infrastructure/lint/comment_prune.py` 只删/换注释，保留每文件一句开场、每分节一句导读与硬约束；`infrastructure/lint/comment_audit.py` 可复算，`test_comment_budget` 卡总量与形状。后端 `viewer/viewer_serve.py` 的 docstring 压到 9.8%，接口清单搬去 `1056`。
 
 ### 三、请求层与页面竞态
 

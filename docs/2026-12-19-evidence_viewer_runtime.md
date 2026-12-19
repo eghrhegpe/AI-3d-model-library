@@ -21,7 +21,7 @@
 | 编号 | 原摘要 | 原件 |
 |---|---|---|
 | 110-brief_and_shots_2026-11-28 | `run.py brief`（资产简报，秒级）+ `run.py shots`（标准验收三视图）+ 渲染三坑 | `110-brief_and_shots_2026-11-28.md` |
-| 150-headless_view_routes_2026-11-30 | **无头看图三条路由**：单模型走 shots、缺陷走探针、控制台首页只能 CDP（`home_shot.py`，`--screenshot` flag 实测死路）+ 两张首页命名区分 + 立绘启发式归 viewer 勿迁 + 本轮弯路复盘 | `150-headless_view_routes_2026-11-30.md` |
+| 150-headless_view_routes_2026-11-30 | **无头看图三条路由**：单模型走 shots、缺陷走探针、控制台首页只能 CDP（`tools/viewer/home_shot.py`，`--screenshot` flag 实测死路）+ 两张首页命名区分 + 立绘启发式归 viewer 勿迁 + 本轮弯路复盘 | `150-headless_view_routes_2026-11-30.md` |
 | 156-runtime_dark_failures_2026-11-30 | **运行时暗失败审计 + 后端操作日记**：后端 5 高危假绿灯（旧图/旧读数冒充成功、status 静默 stale、whitelist KeyError）+ 前端选择器漂移/剪贴板假成功；`serve --log` 三层日记（subproc 耗时 rc / 错误原因 / 落盘 reports/serve.log） | `156-runtime_dark_failures_2026-11-30.md` |
 | 707-part_flag_spec_single_source_2026-12-01 | 白模分色与处置同源：旧两套算法在 2,381 件里分叉 363 件；收成 `FLAG_SPEC` 单源 + `configs.js` 镜像 + toollint 镜像闸门，前端按 parts 现算。 | `707-part_flag_spec_single_source_2026-12-01.md` |
 | 756-viewer_boot_cross_platform_2026-12-05 | cdp_harness 写死 Windows Edge 路径，非 Windows 机器启动即 FileNotFound，闸门成了「只有原作者那台能跑」；改四源发现，并把 vendor 与软渲前提摆上台面 | `756-viewer_boot_cross_platform_2026-12-05.md` |
@@ -33,7 +33,7 @@
 | 767-viewer_post_dispatch_2026-12-05 | `_do_POST_inner` 375 行不是「一个函数太大」，是**八个端点住在一起**（只共用一个 `self._json`）——所以先织「拒绝路径 + 未知端点必须有 body」的网，再用 AST 机械切成 8 块，拆前拆后 12 条探针逐字节一致。 | `767-viewer_post_dispatch_2026-12-05.md` |
 | 772-outfit_rename_resilience_2026-12-05 | 数据侧改服装名后一半判据变红，红的是判据不是功能；修死判据/默认 3s 超时/算完就丢/`url=None` 崩四处，提升改数据鲁棒性。 | `772-outfit_rename_resilience_2026-12-05.md` |
 | 773-variability_maintainability_2026-12-05 | 这套东西的维护成本不在「代码写得烂」，而在**可变量太多、且每个可变量都没有机器守卫**——资产、服装名、数据 schema、文档编号、生成物、多仓布局，六条轴各自能独立变，而路面上只有零星几条测试。改名那一轮已经用一个下午证明了账单：两条检查整段判红，根因是三个字符串字面量。 | `773-variability_maintainability_2026-12-05.md` |
-| 1009-cdp_harness_usage_2026-12-04 | `_rigcheck/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | `1009-cdp_harness_usage_2026-12-04.md` |
+| 1009-cdp_harness_usage_2026-12-04 | `_rigcheck/tools/viewer/cdp_harness.py` 是 13 份浏览器验证/出图脚本共用的无头 Edge 样板——本篇是**用法手册**（最小模板、API 五方法、五轴参数差异、视口锁定、ev 三族错误语义、两条会话规则），抽片过程与行数账见 `221`。 | `1009-cdp_harness_usage_2026-12-04.md` |
 | 1049-判据可视化三条路_2026-12-06 | 纯数值判不了"这个数在说什么"：盘点三条出图路，云端只剩浏览器 CDP 与新写的 `mesh/mesh_view.py`；并查明控制台截图为空是 WebGL 构造抛错、顺手记下 stale 误标。 | `1049-判据可视化三条路_2026-12-06.md` |
 | 1056-viewer_serve接口清单_2026-12-06 | `viewer/viewer_serve.py` 的模块注释原来兼做接口文档（40 行）；按文本预算压成一句之后，接口清单搬到这里，代码里只留指向本文的指针。 | `1056-viewer_serve接口清单_2026-12-06.md` |
 | 2026-12-06-viewer_contracts_and_robustness | 查看器线归为一卷：纯函数外提不碰 DOM 契约、部件/模式/降级口径单源、首屏四刀与请求代次/超时/缓存/status SWR 收口；17 轮修复后接口清单仍见 `1056`。 | `2026-12-06-viewer_contracts_and_robustness.md` |

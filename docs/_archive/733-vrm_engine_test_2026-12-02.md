@@ -56,7 +56,7 @@ VRMMetaLoaderPlugin: The license url "https://vrm.dev/en/vrm/license/" is not ac
   DEF-spine Z 823 —— 与旧件**逐毫一致**；anim 88 帧全量结构 diff（除 `generated`/`src_sha256`）**全等**。
   印证「只改 JSON 块不动几何」的口径。
 - 新件指纹 `0d5bba9b300d5453…`（旧 `1834ce2d7da02251` 作废）：
-  `asset.json` 的 `files.vrm_sha` 经 `manifest.py --stamp-sha` 重固化——本轮把 `files_sha()`
+  `asset.json` 的 `files.vrm_sha` 经 `tools/asset/manifest.py --stamp-sha` 重固化——本轮把 `files_sha()`
   扩到 vrm 指针（此前 `vrm_sha` 是手登记的、无工具写入口，重生成后停在旧 sha 上假绿）；
   顺手修了 `vrm_mb` 手抄错（按 10⁶ 写成 7.1，实为 6.7，改由 stamp 重算）。
 - 读数落盘：`_rigcheck/reports/defect/永不枯萎的世界与终焉之花-莲/lian_vrm_deliv_{deform,anim}.json`

@@ -45,8 +45,8 @@
 
 # 本轮修掉的判据 bug
 
-`uvReadKind` 旧版把 `rev != null` 当三问证据。全模型实扫发现 `eye_px.py` / `face_crop.py` /
-`cut_head.py` / `uv_conncomp` 等源工具也写 `rev=1/2`，共 10 条这类读数混进判读页，
+`uvReadKind` 旧版把 `rev != null` 当三问证据。全模型实扫发现 `eye_px.py` / `tools/uv/face_crop.py` /
+`tools/rig/cut_head.py` / `uv_conncomp` 等源工具也写 `rev=1/2`，共 10 条这类读数混进判读页，
 在 3D 卡上报「找不到 GLB」。改为只认三问专属产物字段
 （`verdict_code` / `island_density` / `texel_density_px_per_m` / `textures` / `tex_desc` /
 `total_texels` / `worst_islands_world` / `uv_area_sum`），后缀和 `rev` 都不参与判定。

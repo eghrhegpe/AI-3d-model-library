@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | ① | 卡里 `run.py <子命令>` 在 parser 里存不存在 | `run.py` 源码 `sub.add_parser(...)` |
 | ② | `status_scan._verdict` 的每个 return，`s6-verify.md` 是否收录 | 函数体正则 |
-| ③ | 卡里出现 `checks.<名>`，`manifest.py` 有没有 `--<名>` 生产者 | `manifest` 的 add_argument |
+| ③ | 卡里出现 `checks.<名>`，`tools/asset/manifest.py` 有没有 `--<名>` 生产者 | `manifest` 的 add_argument |
 | ④ | `deliver` 链（`DELIVER_CHAIN`）含不含拆件闸 | `rigcheck_tools.DELIVER_CHAIN` |
 
 配套 `tests/test_skillxref.py` 5 项，把**当前缺口**写成快照：缺口少一条就红，逼着回来改文档。

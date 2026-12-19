@@ -42,4 +42,4 @@
 
 - 换资产（不同骨架/不同件名）后判据仍适用；
 - 判据阈值对不同体型是否合适（2 mm / 5% 只在本资产的 a2-a3 差距上校准过）；
-- `apply_align_card.py`、`weight/weight_rebind.py` 独立入口仍无审计。
+- `tools/viewer/apply_align_card.py`、`weight/weight_rebind.py` 独立入口仍无审计。

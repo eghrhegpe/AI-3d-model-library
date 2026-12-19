@@ -21,7 +21,7 @@
 - 教程仅作演示参考，不入管线输入；`docs/175` 静态权重未做二级摆动，若要飘动需另开实测加 Damped Track 链。
 - 易混部位只看静态 GLB 与账上读数，没扫动画帧；3 个同角色不同交付按角色汇总，不按文件数。
 - 链弯 45° 未扫 8 轮；分件逐件扩散会软化发片/袖口，形貌只做过 15° 目检。
-- 复现：`_rigcheck/part/part_scan.py --list <glbs> --out <json>`；`blender -b -P _rigcheck/shots_compare.py -- --glb <glb> --pose "DEF-spine.001:X:5;DEF-spine.002:X:5;DEF-spine.003:X:5" --mode world --baseline zero --gate 8.92 --no-shot --de-stiff 6`。
+- 复现：`_rigcheck/part/part_scan.py --list <glbs> --out <json>`；`blender -b -P _rigcheck/tools/viewer/shots_compare.py -- --glb <glb> --pose "DEF-spine.001:X:5;DEF-spine.002:X:5;DEF-spine.003:X:5" --mode world --baseline zero --gate 8.92 --no-shot --de-stiff 6`。
 - 引用：`docs/175`、`docs/173`、`docs/1003`；`.agents/skills/rig-binding/references/u2-bind-core.md` 已指向本卷。
 
 ## 三、原件索引（`_archive/`，保号留档）

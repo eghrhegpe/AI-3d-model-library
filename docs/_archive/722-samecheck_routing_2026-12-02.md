@@ -1,6 +1,6 @@
 # 722 — 统一格式批「同件检测」分流：6 包 = 2 零重绑 + 4 重绑（2026-12-02）
 
-> 一句话：六包 Tripo PBR 新件与各自指针 GLB 的几何同件检测与分流：`same`/`near` 两件零重绑、四件必须重绑（重绑预算 6→4）；verdict 口径与 `samecheck.py` 复现命令
+> 一句话：六包 Tripo PBR 新件与各自指针 GLB 的几何同件检测与分流：`same`/`near` 两件零重绑、四件必须重绑（重绑预算 6→4）；verdict 口径与 `tools/weight/samecheck.py` 复现命令
 > 服役：证据
 > 来源：本机实跑
 > 状态：12-02 建
@@ -15,10 +15,10 @@
 
 方法沿用莲 12-02 零重绑实测（`永不枯萎的世界与终焉之花-莲/说明.md` §零重绑）：
 三角面数比 + 轴差四候选（0/Z90/Z180/Z-90）最近点双向命中（≤10mm），**只取面数最大件**。
-工具收进 `_rigcheck/samecheck.py`（纯探针，读数落 `reports/legacy/samecheck_20261202/`）：
+工具收进 `_rigcheck/tools/weight/samecheck.py`（纯探针，读数落 `reports/legacy/samecheck_20261202/`）：
 
 ```powershell
-blender -b --factory-startup --python _rigcheck\samecheck.py -- --obj <新件.obj> --glb <指针.glb> --out <读数.json> [--tag 名]
+blender -b --factory-startup --python _rigcheck\tools/weight/samecheck.py -- --obj <新件.obj> --glb <指针.glb> --out <读数.json> [--tag 名]
 ```
 
 verdict 口径：`same`=面数比≥0.99 且双向命中均值≥0.95；`near`=命中≥0.90 且面数比≥0.8；
@@ -80,7 +80,7 @@ xfer/attach 的旧件选择升级为「**优先挂有效 armature 修改器**的
   但**别把它当模型缺陷去改骨集**（探针多跑 6 姿态就是这么来的）。
 
 复现：`blender -b --factory-startup --python _rigcheck/xfer_weights.py -- --blend <旧.blend> --obj <焊后.obj> --glb <出.glb> --save <出.blend>`
-→ `attach_mat.py`（--mtl 指包目录）→ `glb/glb_probe.py --poses`。读数在 `reports/legacy/samecheck_20261202/`。
+→ `workflows/binding/attach_mat.py`（--mtl 指包目录）→ `glb/glb_probe.py --poses`。读数在 `reports/legacy/samecheck_20261202/`。
 
 ## 下一步入口
 

@@ -925,7 +925,7 @@ px/m 同比升到 2182，莲 1224、丛雨 1381 只会更不够——**预置名
 所以代价可以算：逐面比较"新 UV 下的 texel 密度 / 旧 UV 下的"，按 3D 面积加权。新/旧 >1
 说明这一面在新图集里分到的像素更多（重采样后更清晰），<1 才是真的被稀释。
 
-`repack_scale_probe.py --transfer`（2048 口径，`full_1440` 需求 785）：
+`diagnostics/probes/repack_scale_probe.py --transfer`（2048 口径，`full_1440` 需求 785）：
 
 | 资产 | 档位变化 | 面密度比 p5/p50/p95 | 被稀释面积(<0.8) | 头区 p50 | 头区不足面积 |
 |---|---|---|---|---|---|
@@ -954,7 +954,7 @@ px/m 同比升到 2182，莲 1224、丛雨 1381 只会更不够——**预置名
 §二十一说"代价是重烘焙"，但没说重烘焙本身丢多少。这次直接做：xatlas 重打包到 2048，
 再把旧图集逐三角仿射搬到新 UV 布局（`cv2.warpAffine` + `WARP_INVERSE_MAP`，1px 缝用最近
 有效像素补），然后在 6 万个表面点上对比"旧 UV 采样"与"新 UV 采样"的颜色。工具
-`rebake_probe.py`（`--glb --res --out-dir`）。
+`diagnostics/probes/rebake_probe.py`（`--glb --res --out-dir`）。
 
 | 口径 | 读数 |
 |---|---|
@@ -1112,7 +1112,7 @@ spread 不变），但 gutter 的物理含义（4 texel = DXT 防渗色）不允
 ## 二十七、换个方向：内容能量账——哪件资产"加像素也救不回来"（2026-12-09 14:40）
 
 打包三条路（brute / 高档缩档 / 分桶）全部试完并关闭，转向另一个轴：**在 1cm 尺度上，这件
-资产到底有多少可看的颜色变化**。跟分辨率无关，只跟内容有关。工具 `content_energy_probe.py`。
+资产到底有多少可看的颜色变化**。跟分辨率无关，只跟内容有关。工具 `diagnostics/probes/content_energy_probe.py`。
 
 做法：取边长 4–15 mm 的网格边，把两端贴图色差除以边长得到 DN/cm；按 3D 面积加权排序，
 统计"前 5% 面积承担多少总能量"，以及 DN/cm<2 的"平涂面积"占比。
@@ -1188,7 +1188,7 @@ spread 不变），但 gutter 的物理含义（4 texel = DXT 防渗色）不允
 
 ## 二十九、莲的重打包落地：产出在独立目录，原件零改动（2026-12-09 16:10）
 
-`repack_export.py` 把 §20 的结论落成文件：新 UV + 重烘焙贴图导出到 `_repack_2048/`，
+`tools/glb/repack_export.py` 把 §20 的结论落成文件：新 UV + 重烘焙贴图导出到 `_repack_2048/`，
 原件只读。
 
 **"不动原件"是硬承诺，不是口头保证**：工具进入时算原件 sha256、退出前再算一次，不一致直接
@@ -1395,7 +1395,7 @@ input/output 取时刻 t，对 rotation 做 slerp、对 t/r/s 做 lerp（STEP �
 材质/贴图/图片索引链、scene 根节点。三件（原件、rigged 件、静态件）**错误 0**。
 这条只覆盖“能不能被解析”，不覆盖“解析后对不对”。
 
-**32.8 剥掉未引用 bufferView：17.0 → 9.0 MB，三道测试全过。** `compact_glb.py` 从
+**32.8 剥掉未引用 bufferView：17.0 → 9.0 MB，三道测试全过。** `tools/glb/compact_glb.py` 从
 scenes→nodes→meshes/skins/animations/materials 出发走引用链，链外的 accessor、bufferView、
 image 一律丢，BIN 按保留顺序重排后再序列化。
 

@@ -18,7 +18,7 @@
 | matsuri | `matsuri_rigged_v7.blend` | 0 | — | — | — | — | — |
 | c2 | `c2_variants/pose_std_base.blend` | 0 | — | — | — | — | — |
 
-`python3 _rigcheck/manifest_check.py .work/tripo_h35_miko_2026-12-08/breadth_*.json`
+`python3 _rigcheck/tools/asset/manifest_check.py .work/tripo_h35_miko_2026-12-08/breadth_*.json`
 → `TOTAL rows=23 narrow=2 broad=8 legacy=4 pending=9 suspect=0 problems=0`。
 
 （首跑 19:41 的旧 koharu 产物仍是 `narrow=7/pending=4`：5 个单侧件被判成 narrow 且无读数。补上 `breadth_without_reading` 检查后重跑 koharu，才归到 `narrow=2/pending=9`。`manifest_check` 原版只校验「已列候选」的字段齐全，漏了「有结论却一个读数都没有」，这条已补。）
@@ -32,7 +32,7 @@
 `problems=0` 满足形式前置，但两件事未做：
 
 1. **整链重跑 + 缓存漂移检测**未做——按 §十八.6 的规则，已覆盖件要在整链上复算，`G6t p99.9` 差 0.1× 或 `spike_rate` 差 0.1% 即回退 `fallback` 并标 `cache_drift`。A/B 与整链平滑口径不同（card1/card2 `0.05:2`、koharu 关），跨资产比较前必须先对齐 `smooth` 字段，否则漂移检测会全线误报。
-2. **指纹跨资产匹配未验**——§十八.5.1 的容差（尺寸 ≤ max(5%,1mm)、顶点 ≤10%）已写进 ADR，但 `manifest_check.py` 目前只做行内校验，没做「同名件跨资产指纹是否落在同一键」的比对。
+2. **指纹跨资产匹配未验**——§十八.5.1 的容差（尺寸 ≤ max(5%,1mm)、顶点 ≤10%）已写进 ADR，但 `tools/asset/manifest_check.py` 目前只做行内校验，没做「同名件跨资产指纹是否落在同一键」的比对。
 
 ## 3. UV 提交账（近 30 天，2026-11-08 → 2026-12-08）
 

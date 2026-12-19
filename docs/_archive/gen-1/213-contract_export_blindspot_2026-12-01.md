@@ -66,10 +66,10 @@
 
 | 位置 | 原状 | 现状 |
 |---|---|---|
-| `rigfit.py` ②面骨比 | `bl = (bones,) if bones else (150, 60)`、`tri / (bones or 60)` | `(BUDGET_TIERS["pc"]["bones"], BONES_MIN)` / `bones or BONES_MIN` |
-| `rigfit.py` 动作文案 | `">10,000 绑不动"` / `">2,000 硬分段必现"` | 从 `RATIO_BAND_HARD_SPLIT` / `_DOABLE` 模板取 |
+| `tools/rig/rigfit.py` ②面骨比 | `bl = (bones,) if bones else (150, 60)`、`tri / (bones or 60)` | `(BUDGET_TIERS["pc"]["bones"], BONES_MIN)` / `bones or BONES_MIN` |
+| `tools/rig/rigfit.py` 动作文案 | `">10,000 绑不动"` / `">2,000 硬分段必现"` | 从 `RATIO_BAND_HARD_SPLIT` / `_DOABLE` 模板取 |
 | `run.py budget` 提示与 `--bones` help | 「pc=150」「≥60」「≤500/2,000/10,000」 | 全部由常量插值 |
-| `intake_watch.py:87` | 条件用 `UV_ISLAND_GATE`、文案写死 `> 200` | 文案同插值 |
+| `tools/asset/intake_watch.py:87` | 条件用 `UV_ISLAND_GATE`、文案写死 `> 200` | 文案同插值 |
 
 ## 六、残留与边界（有意不做）
 
@@ -78,7 +78,7 @@
 - `configs.js` 的 `code: 0 / 6 / 7` 是显示码，`FLAG_STYLE` 按 code 合并色——属显示域，
   不并进判据镜像闸（`docs/211` 已定这条分界）。
 - `run.py:91` 的「73 骨 Rigify 件照样 PASS_WITH_LIMITS」是某件资产的实测事实，不是阈值，保留手写。
-- 本轮未做、已确认要做的下一片：13 份 CDP 样板抽 `cdp_harness.py`（同构度已实测：
+- 本轮未做、已确认要做的下一片：13 份 CDP 样板抽 `tools/viewer/cdp_harness.py`（同构度已实测：
   差异只有 timeout 2/3 与 a11y 的 window-size）。
 
 ## 七、`说明.md` 的手写统计：不加 fact，改标时态（同轮收）
@@ -92,7 +92,7 @@
 | `蕾娜/说明.md:27-32` | 同上 + 「pc 80k / @150骨=399」 | 同上；档位数字现另有单源 |
 
 所以**不该把它们包成 fact**：`FACT_FIELDS` 只有 `tri/joints/status/glb/blend/known_limits_n/morph/face_ratio`
-（`docgen.py:414`），既没有区间值也没有 UV 值——包了就是把「一个变体的区间」谎称成「指针件单值」。
+（`infrastructure/docs/docgen.py:414`），既没有区间值也没有 UV 值——包了就是把「一个变体的区间」谎称成「指针件单值」。
 改法是就地补一行**时态与来源**：说清这是哪一轮的快照、源在哪个读数目录、`table --write` 不回填、
 现值认首行机读现状。四处已加。
 

@@ -17,7 +17,7 @@ ap.add_argument("--asset", default="千恋万花-丛雨")
 
 ## 二、三条性质，不三个名字
 
-`target_pick.py` 只认三条性质（名字由 `status.json` 决定）：
+`tools/part/target_pick.py` 只认三条性质（名字由 `status.json` 决定）：
 
 | profile | 选谁 | 谁在用 |
 |---|---|---|
@@ -54,10 +54,10 @@ SystemExit: status.json 里没有满足「…」的资产——请显式指定 -
 python _rigcheck/viewer/viewer_serve.py
 
 # 终端 2：逐件跑
-python _rigcheck/parts_tab_check.py            # 期望默认 朝武芳乃
-python _rigcheck/v3d_check.py                  # 期望默认 朝武芳乃
-python _rigcheck/dimension_check.py            # 期望 丛雨 + 小春
-python _rigcheck/vmode_check.py                # 期望默认 丛雨
+python _rigcheck/tools/part/parts_tab_check.py            # 期望默认 朝武芳乃
+python _rigcheck/tools/gate/v3d_check.py                  # 期望默认 朝武芳乃
+python _rigcheck/tools/gate/dimension_check.py            # 期望 丛雨 + 小春
+python _rigcheck/tools/gate/vmode_check.py                # 期望默认 丛雨
 python _rigcheck/viewer/viewer_a11y_check.py          # 期望默认 丛雨
 ```
 
@@ -89,7 +89,7 @@ SystemExit: 零件数并列最多：甲、乙 —— 有歧义，请显式 `--as
 **② 跨工程/跨 cwd（选到另一个库的资产）**。根定位顺序固定，且每一步都写明：
 
 ```
-RIGCHECK_ROOT=<资产库根>   →  工具仓所在库（<lib>/_rigcheck/target_pick.py）  →  从 cwd 往上找
+RIGCHECK_ROOT=<资产库根>   →  工具仓所在库（<lib>/_rigcheck/tools/part/target_pick.py）  →  从 cwd 往上找
 ```
 
 第二顺位是关键：工具仓住在库里时，从任意 cwd（CI、计划任务、别的目录）调用都落在同一个库——不会因为 cwd 换了就换库。派生不出时错误里列出「找过：…」并提示 `RIGCHECK_ROOT`，不猜。

@@ -1,6 +1,6 @@
 # 选版读数坏 / 版间 Δ 坏：都不许画成「没有读数」（2026-12-06）
 
-> 一句话：分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。现在前者带 `selection_error` 画红条，后者留一行 `broken: true` 由前端画「⚠ Δ JSON 打不开」。
+> 一句话：分件页的 `_selection.json` 解析失败时，前端只看到 `selection: null`，画的是「无选版读数——先跑 `variant/variant_scan.py`」，等于**让人重跑一遍覆盖掉坏件**；`_diff_*.json` 失败则整组 Δ 直接从列表消失，「这一版更差」的证据无声无息地没了。现在前者带 `selection_error` 画红条，后者留一行 `broken: true` 由前端画「⚠ Δ JSON 打不开」。
 > 服役：证据
 > 来源：本机实测（`TestPartmapBrokenReads` 4 条）
 > 状态：已落地

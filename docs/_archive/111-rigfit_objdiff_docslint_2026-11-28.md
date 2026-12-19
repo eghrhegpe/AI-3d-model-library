@@ -9,7 +9,7 @@
 > rigfit / docs-lint 与 ★☆☆ 的 obj_diff。共同点：纯 Python 秒级、不开 Blender、
 > 判据全部引自已实测的墙，只判定不动手。
 
-## rigfit — 绑前适配度预检（`_rigcheck/rigfit.py`）
+## rigfit — 绑前适配度预检（`_rigcheck/tools/rig/rigfit.py`）
 
 ```powershell
 python _rigcheck\run.py rigfit x.obj [--bones 150]     # 生成件：面数/面骨比预测/焊接/UV/翻面/材质
@@ -33,7 +33,7 @@ python _rigcheck\run.py rigfit x.glb [--tier pc]       # 交付件：结构判�
 还抓出 `.mtl` 缺失）；丛雨 textured GLB WARN（骨 73<150，与 brief 的 BONES_LOW 同源）；
 小春 PBR GLB WARN（821 可做）；blend 不吃（指路 `audit`/`budget`）。
 
-## objdiff — 两版 OBJ 体检数对比（`_rigcheck/obj_diff.py`）
+## objdiff — 两版 OBJ 体检数对比（`_rigcheck/tools/geometry/obj_diff.py`）
 
 ```powershell
 python _rigcheck\run.py objdiff a.obj b.obj
@@ -44,7 +44,7 @@ python _rigcheck\run.py objdiff a.obj b.obj
 与「拓扑变没变（权重可否平移）」。实测 v3→v4：三角 −2,091（改善）但连通块 +101、重合 +922（恶化）
 ——一屏读出「这版减了面但更碎了」。
 
-## docslint — 文档层一致性（`_rigcheck/docs_lint.py`）
+## docslint — 文档层一致性（`_rigcheck/infrastructure/docs/docs_lint.py`）
 
 ```powershell
 python _rigcheck\run.py docslint .

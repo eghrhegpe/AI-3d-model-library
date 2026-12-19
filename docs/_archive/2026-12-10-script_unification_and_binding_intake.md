@@ -2,8 +2,8 @@
 
 > 主张：工具仓 1048→1129 个脚本、台账 904 未登记、6 种判决方言，先锁 B0 快照再按 B1–B4 收敛；绑定区清空前只抽 22 条方法级脚本，13 条仅 AST 过。
 > 类型：裁决
-> 前提：`_rigcheck/script_audit.py` 2026-12-10 实测；`rigcheck-binding/**/绑定过程石山/` 逐条 docstring 盘点；用户拍板「用的上的脚本尽快抽入共享」。
-> 证据：`script_unify.json`、`script_snapshot.py --check`（默认主链 41 文件/277 函数 + 1970 标量读数，正控 ADDED/CHANGED 均 FAIL）；石山抽入 22 条（13 条带源路径 + 9 条我方工具），删除 1 条 `gauge_overlay.py`。
+> 前提：`_rigcheck/infrastructure/inventory/script_audit.py` 2026-12-10 实测；`rigcheck-binding/**/绑定过程石山/` 逐条 docstring 盘点；用户拍板「用的上的脚本尽快抽入共享」。
+> 证据：`script_unify.json`、`infrastructure/inventory/script_snapshot.py --check`（默认主链 41 文件/277 函数 + 1970 标量读数，正控 ADDED/CHANGED 均 FAIL）；石山抽入 22 条（13 条带源路径 + 9 条我方工具），删除 1 条 `gauge_overlay.py`。
 > 边界：13 条只过 `ast.parse` 与 `probe_glb` 空跑，未逐条真跑；B1–B4 未全部开工，范围/目录形态/兼容期待拍板；单件手术不进共享仓。
 > 服役：证据
 > 状态：2026-12-10 落档；原件已入 `_archive/` 保号；批次执行日志见 `_archive/2026-12-10-脚本大统一方案-批次附卷.md`。
@@ -24,7 +24,7 @@
 
 批次：B0 快照已完成（默认锁主链 41 文件/277 函数 + 1970 标量；`--all` 才锁全仓）；B1 核心合并（`evald` 13→1、`seg_dist` 2+9→1、`sole_of` 3→1、`skirt_pairs` 2→1）；B2 域内收敛（`skirt_` 26→3、`uv_` 25→4、`weight_` 23→5、`hand_` 16→3，删文件不删 alias）；B3 `TOOLS` 自动生成；B4 判决统一。不做：并单件手术、动 parts 几何、砍 92 子命令、追行数 KPI（测试脚手架另起一轮）。
 
-风险：并发写入会被 `git add -A` 卷走；alias 双入口期须标 deprecated；快照只锁数值型关键件。待拍板：范围只做 `_rigcheck` 内部还是并入用户侧 `unify.py`；四层目录 vs 扁平前缀；alias 保留 90 天还是立即断。
+风险：并发写入会被 `git add -A` 卷走；alias 双入口期须标 deprecated；快照只锁数值型关键件。待拍板：范围只做 `_rigcheck` 内部还是并入用户侧 `tools/rig/unify.py`；四层目录 vs 扁平前缀；alias 保留 90 天还是立即断。
 
 ## 二、绑定区抽入清单
 

@@ -109,8 +109,8 @@
 
 ### 4.1 已落地：规则 18–23（2026-12-03 收尾轮）
 
-实现体 `_rigcheck/toollint_rules.py`，接入 `toollint.py` 的 `run()`，存量按**文件计数**冻结
-（`toollint_rules_baseline.py`，只减不增——行号会随无关编辑漂移，逐行名单一漂就误报新增）。
+实现体 `_rigcheck/infrastructure/lint/toollint_rules.py`，接入 `toollint.py` 的 `run()`，存量按**文件计数**冻结
+（`infrastructure/lint/toollint_rules_baseline.py`，只减不增——行号会随无关编辑漂移，逐行名单一漂就误报新增）。
 
 | 规则 | 抓什么 | 对应缺陷 | 存量 |
 |---|---|---|---|
@@ -325,15 +325,15 @@
 `R38-F6` 的 claim 是「deliver 固化的是 .blend 侧读数，而硬规矩只认 GLB」。查下去发现**两只脚**，缺哪一只都照旧能出乐观读数：
 
 1. **触发条件太窄**：`run.py` 原逻辑是 `if a.poses:` 里判 `skipped or blocked`——只有「复合姿态空跑」才改量 GLB。带 `CORRECTIVE_SMOOTH` / `SUBSURF` 的工程，复合姿态跑得挺好，于是 .blend 侧读数直接成为交付数字。更窄的是外层 `if a.poses`：**不带 `--poses` 的单骨扫描路径连补跑的机会都没有**。
-2. **固化时把证据丢了**：`probe_deform` 采集了 `non_exported_modifiers`，stdout 也明写「引擎里没有，读数偏乐观，交付看 glb_probe」，但 `manifest.py` 的 `checks_new["deform_probe"]` 整段不抄这个字段。全链路 grep：改前 `non_exported_modifiers` 只有探针自己两处（print + 写报告），**零消费者**。asset.json 固化后，读者无从知道这份 `over_total` / `peak_mm` 量的是工程还是交付件。
+2. **固化时把证据丢了**：`probe_deform` 采集了 `non_exported_modifiers`，stdout 也明写「引擎里没有，读数偏乐观，交付看 glb_probe」，但 `tools/asset/manifest.py` 的 `checks_new["deform_probe"]` 整段不抄这个字段。全链路 grep：改前 `non_exported_modifiers` 只有探针自己两处（print + 写报告），**零消费者**。asset.json 固化后，读者无从知道这份 `over_total` / `peak_mm` 量的是工程还是交付件。
 
 | 位置 | 改法 |
 |---|---|
 | `run.py` | 抽纯函数 `deform_needs_glb(pd)`：空跑 **或** 有非骨架修改器 → `(True, 原因)`；补跑块从 `if a.poses:` 里提出来（`--poses` 只决定透传参数，不决定要不要补跑）；日志把原因打全（`skipped=… blocked=…` 或 `N 个非骨架修改器不随 GLB 走（类型）`） |
 | `probe_deform.py` | 报告加 `measured_from: "blend"`；**不 bump `PROBE_DEFORM_REV`**——这只记出处、不改变任何数字，bump 会让 8 件读数集体标「判据漂移」 |
 | `glb/glb_probe.py` | 包装器把 `measured_from` 改写为 `"glb"`（它就是「量交付件」那条路） |
-| `manifest.py` | `checks.deform_probe` 增加 `measured_from`、`non_exported_modifiers`（截 8 条）、`double_deform_fixed`、`readout_caveat: "blend_side_optimistic"`（仅当 .blend 侧 + 有非导出修改器）；存量报告没有 `measured_from` 时按 `blend` 路径判（`.glb` 结尾 = GLB 侧），判不出就留 `None` 不猜 |
-| `status_scan.py` | `deform_summary` 带出三项；新增 **红** `DEFORM_BLEND_SIDE_OPTIMISTIC`（偏乐观读数不能用）与 **黄** `DEFORM_SOURCE_UNRECORDED`（看不出出处，重跑 deliver 即补） |
+| `tools/asset/manifest.py` | `checks.deform_probe` 增加 `measured_from`、`non_exported_modifiers`（截 8 条）、`double_deform_fixed`、`readout_caveat: "blend_side_optimistic"`（仅当 .blend 侧 + 有非导出修改器）；存量报告没有 `measured_from` 时按 `blend` 路径判（`.glb` 结尾 = GLB 侧），判不出就留 `None` 不猜 |
+| `infrastructure/registry/status_scan.py` | `deform_summary` 带出三项；新增 **红** `DEFORM_BLEND_SIDE_OPTIMISTIC`（偏乐观读数不能用）与 **黄** `DEFORM_SOURCE_UNRECORDED`（看不出出处，重跑 deliver 即补） |
 
 **实测（改前盘面）**：
 
@@ -347,7 +347,7 @@
 
 **回归**：`TestBatch16DeformProvenance` +5（触发两条腿 / 不再依赖 `--poses` / 探针自报出处 / 红黄两档与 `deform_summary`）；`test_deliver_rc` 新增 `deform_nonexport` 场景（旧逻辑固化 111 + 标偏乐观、现行逻辑改量 GLB 得 260 且无 caveat，SCENARIOS 7→8）；`test_gate_refreeze` +1（manifest 真跑：blend 报告落 `measured_from=blend` + caveat + 修改器清单，glb 报告落 `glb` 且无 caveat）。`test_regression` 95 → 100，selftest **40/40**，toollint 0 红，docslint 0 问题。
 
-**落库说明**：本批工具改动（`run.py`/`manifest.py`/`probe_deform.py`/`glb/glb_probe.py`/`status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `tests/test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
+**落库说明**：本批工具改动（`run.py`/`tools/asset/manifest.py`/`probe_deform.py`/`glb/glb_probe.py`/`infrastructure/registry/status_scan.py`/三个测试）被并行会话的 `f6f1b1c`（R41-F6 flowcheck 提交）一并带走，该提交已推送；按纪律不 amend，本批另补空提交留说明。同批还修了与之相邻的一处账：工具索引自动块因新增 `tests/test_flowcheck_target.py` 停在 205（实为 206），`table --write` 已刷新。
 
 ### 4.14 已落地：第十七批（三个测试的「假覆盖」出口，2026-12-04）
 
@@ -544,7 +544,7 @@ png 优先以保持存量结果不变；`refimgs` 侧本来就是「按角色词
 | 静态文件可达（新位置 4 条） | — | 全部 **200**（含 `选稿池/` 与 `.jpg` 三视图） |
 | `ref_audit` | 跑错根时 9 硬 / 2 软（假红，见下） | 正确根 **硬 0 / 软 15**（「13 张换装图未登记」随搬迁消失） |
 
-`ref_audit` 那个 9 要说明：跑 `ref_audit.py .` 会把 `rigcheck-assets` 本身当资产、
+`ref_audit` 那个 9 要说明：跑 `tools/asset/ref_audit.py .` 会把 `rigcheck-assets` 本身当资产、
 把 12 个资产目录当「服装层」，于是每个都报「服装层没有 参考图/」。**换正确根后一条硬问题都没有**，
 这是调用方式造成的假红，不是搬迁修掉的——别把假红记成搬迁的功劳。
 
@@ -766,17 +766,17 @@ lint 只能查「后缀正则长什么样」；测试直接跑两种输入顺序
 | F64 | 证实 | 三层假绿链：报告不在盘 + 0 覆盖判 PASS + rc=0 |
 | F23 | 证实（**潜伏**） | 全仓 **0 处**带空格行内块 ⇒ 机制成立但**未活跃**；触发条件 = 有人写成带空格形 |
 | F11 | 证实（**更强**） | 不是「只自陈其一」，而是**任何**自陈措辞豁免**同行全部**指针（不点名/点名别的/点名另一个，三种都豁免） |
-| F24 | 证实 | 根因在 `docs_lint.py:496` 整行兜底，不看集合词挂在哪个名字的括号里 |
+| F24 | 证实 | 根因在 `infrastructure/docs/docs_lint.py:496` 整行兜底，不看集合词挂在哪个名字的括号里 |
 | F9 | 证实 | 键数按**真实调用形态** = **6 键**（复核报 7 键是复现形态不对，详见下） |
 | F12 | 证实 | 只在「≥2 primitive 且其一缺 JOINTS_0/WEIGHTS_0」时触发；真件是单 primitive 故不红 |
 
 ### 5.1 F9 这条值得单说：**两个 agent 都算错了，而且错的方向相反**
 
-- **保全名单依赖 `--out` 已存在**：`manifest.py:595-599` 的 `old_doc` 是从 `args.out` 读旧文件的。
+- **保全名单依赖 `--out` 已存在**：`tools/asset/manifest.py:595-599` 的 `old_doc` 是从 `args.out` 读旧文件的。
   ⇒ `--out` 指向**新**文件名时 `old_doc={}` ⇒ 保全名单整个失效（那是「新建 asset.json」，不是「重导」）。
 - **deliver 的真实形态是 `--out` 覆盖已存在的 asset.json**。按该形态复验（真件拷到临时目录，不碰仓库 `asset.json`）：
   丢 **6 键** = `archived` / `sha_stamped` / `stage` / `vrm` / `vrm_mb` / `vrm_sha`，`sha_src` `stamped`→`freeze`，
-  **`primary_outfit` 保住**（走 `manifest.py:659` 三段回退的第二段）。
+  **`primary_outfit` 保住**（走 `tools/asset/manifest.py:659` 三段回退的第二段）。
 - ⇒ **主代理的「6 键」是对的，复核的「7 键」是复现形态不对**；但复核的**行号定位与根因分析全部有效**。
   **教训：复现形态不对时，结论数出来的键数也不对——先验形态再验数字。**
 
@@ -807,4 +807,4 @@ lint 只能查「后缀正则长什么样」；测试直接跑两种输入顺序
 - **独立复核的价值不在于「推翻」，在于「标出哪条需要改写」**：9 条全证实，但 3 条要改数字、2 条要补根因——
   没有这一轮，台账里就留着「20/20」「6 键」这种**当时对、现在错**的表述。
 - **并发写盘**：本轮遵守 AGENTS 的「每轮最多同时排 3 个写入 agent」；台账写入一律走
-  `critique_log.py --add-finding`（唯一入口），不手改 JSON。
+  `infrastructure/reports/critique_log.py --add-finding`（唯一入口），不手改 JSON。

@@ -20,7 +20,7 @@
 > 实测 42 条 docs 里写死的 `reports/*.json` 指针（28 篇文档）在本机 `_rigcheck/reports/` 下
 > **完全不存在**，既不在库也不在盘。所以「料」的正确处置是两条**都别留死链**：
 > ① 文档要么改指**活着的**等价读数；② 要么在指针处**正文自陈**「已出库/已转述」
-> （`docslint` 第 ⑤ 条机读拦截，措辞表见 `_rigcheck/docs_lint.py` 的 `RE_SELF_DECLARED`）。
+> （`docslint` 第 ⑤ 条机读拦截，措辞表见 `_rigcheck/infrastructure/docs/docs_lint.py` 的 `RE_SELF_DECLARED`）。
 > **别靠机器侧名单静默豁免**——读者按图索骥扑空，就是「结论失去可复核性」。
 > 本篇 §二 说「本地文件一个没删」指的是**那次 git rm --cached 的分家动作**，
 > 与后续 `218` 磁盘清理（真删）是两件事，别混读。
@@ -42,7 +42,7 @@ un.py dead-evidence .`，
 
 | 族 | 实测 | 判定 | 依据 |
 |---|---|---|---|
-| `reports/part/**/*_three.json` | 49 份 / 141.8MB | 料，出库 | 顶点级 3D 诊断 dump，`obj_three.py` 重跑即得 |
+| `reports/part/**/*_three.json` | 49 份 / 141.8MB | 料，出库 | 顶点级 3D 诊断 dump，`tools/part/obj_three.py` 重跑即得 |
 | `reports/defect/**/*.json` | 18 份 / 108.4MB | 料，出库 | defect_export 全量点云；docs 引的是小账数字 |
 | `reports/*_deform.json`（根级） | 31 份 / 2.5MB | 料，出库 | bone_dump 同族；**小件同判**——按族不按体积，别开特例 |
 | `critique/` 台账 | 1 份 / 0.3MB | 账，保留 | AGENTS 钦定锐评结论唯一存放处 |

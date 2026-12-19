@@ -7,12 +7,12 @@
 
 ## 一、选图逻辑：没有自动逻辑，全靠调用方手填
 
-`run.py viewcompare` 的 `--ref-front/--ref-back` 原样透传 `view_compare.py`，后者只做 `load_plane`，不碰资产槽位。所以：
+`run.py viewcompare` 的 `--ref-front/--ref-back` 原样透传 `view/view_compare.py`，后者只做 `load_plane`，不碰资产槽位。所以：
 
 - 传 `权威源立绘` 是我上一条命令里手填的——`overlay` 本来就需要竖版单张立绘做剪影对位，不是它「选错图」；
 - 传 `整件三视图` 也是手填，那张是 1536×1024 的 3 格拼图，按高度缩到 1024 后宽 1536，跟 2 列渲染格（2048）错位，右下露出一块黑。
 
-槽位口径（`asset/asset_index.py` / `ref_audit.py`）本来就分得很清：
+槽位口径（`asset/asset_index.py` / `tools/asset/ref_audit.py`）本来就分得很清：
 
 | 槽位 | 用途 | 能不能当对比输入 |
 |---|---|---|
@@ -32,7 +32,7 @@
 
 ## 三、顺手抓到的真错：相机放在反方向
 
-`view_compare.py` 原写法：
+`view/view_compare.py` 原写法：
 
 ```python
 cam.location = Vector(center) - forward * dist

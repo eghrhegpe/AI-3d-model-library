@@ -26,8 +26,8 @@
 ## 三、一个真坑被顺手钉住
 
 `test_manifest_rebuild_preserves_gen_keys` 原本在验「整份重建保留 `gen_*` 指针」。
-但它走的正是 `manifest.py --blend --glb`（**不给 `--gate`**）——这条路径会让 `geometry/rig`
-整段消失。代码里只有一句注释记着这个坑（`manifest.py` 第 1100 行附近），没有守卫。
+但它走的正是 `tools/asset/manifest.py --blend --glb`（**不给 `--gate`**）——这条路径会让 `geometry/rig`
+整段消失。代码里只有一句注释记着这个坑（`tools/asset/manifest.py` 第 1100 行附近），没有守卫。
 
 以前它能过，是因为废账也能写出去；`validate_ledger` 上线后写不出去了，测试就红了。
 **红的不是测试，是那条路径本身。**

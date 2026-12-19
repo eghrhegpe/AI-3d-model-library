@@ -13,7 +13,7 @@
 
 | 关注点 | 判定 | 证据 |
 |---|---|---|
-| 谁写 `asset.json` | 清晰 | 只有 `deliver` / `manifest.py`（CLI）写；viewer 全是 GET，写 API 只落 refs/intake/defect |
+| 谁写 `asset.json` | 清晰 | 只有 `deliver` / `tools/asset/manifest.py`（CLI）写；viewer 全是 GET，写 API 只落 refs/intake/defect |
 | 归属判定 | 清晰 | 后端 `_asset_of(src)` 判读数归属，前端 `matchAssetDefect` 按指针 stem **选版**——判归属与选版本是两层，不是两套实现 |
 | 派生缓存失效 | 已修 | `_invalidate_status_derived`（208 续篇）、`three.json` 缓存键入 `parts.json` mtime（R28-F9） |
 | **处置权重** | **越界，本轮修** | `app.js` 手写 `PART_ACTION_WEIGHT`，而 `FLAG_SPEC.rank` 已是真源，且语义相反（rank 0=最重 vs 权重 4=最重） |

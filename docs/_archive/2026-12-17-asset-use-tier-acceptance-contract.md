@@ -86,7 +86,7 @@
 
 ## 5. 与现有闸门的关系（不改变现状）
 
-- `g1gate.py` 当前只支持 `--bind-intent bind|static`；本契约的三档用途是**拟议扩展**，建议未来增加 `--use-tier full_outfit|fixed_costume|static_display` 或等价字段，默认行为不变。
+- `tools/gate/g1gate.py` 当前只支持 `--bind-intent bind|static`；本契约的三档用途是**拟议扩展**，建议未来增加 `--use-tier full_outfit|fixed_costume|static_display` 或等价字段，默认行为不变。
 - 在闸门实现之前，固定服装角色的条件验收只能作为实验报告/工程评审证据，不能写入正式放行或修改 `asset.json`。
 - 任何阈值调整必须单独立项并留回归数据，不能借用途分级名义放宽。
 

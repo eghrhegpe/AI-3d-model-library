@@ -72,7 +72,7 @@ afraid 重定向 19.3mm/71 条。**PASS_WITH_LIMITS 入库**，指针 koharu_tri
 
 ```powershell
 cd 千恋万花-马庭芦花\.work\tripo_redo
-blender -b --factory-startup -P _rigcheck\smart_render.py -- --in luhua_tripo.obj --outdir views
+blender -b --factory-startup -P _rigcheck\tools/viewer/smart_render.py -- --in luhua_tripo.obj --outdir views
 python _rigcheck\smart_joints.py --views views --out joints.json
 blender -b --factory-startup -P _rigcheck\smart_metarig.py -- --in luhua_tripo.obj --joints joints.json --out stageA.blend --drop-face
 blender -b --factory-startup -P stageB_luhua.py -- --blend stageA.blend --glb luhua_tripo_rigged.glb --save luhua_tripo_rigged.blend

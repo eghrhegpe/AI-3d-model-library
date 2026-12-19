@@ -25,7 +25,7 @@
 - **测试 20 件 / 4,620 行**（11.0%），`run.py selftest` 20/20 全绿（21s）——**这是全仓最健康的一块**。
 - `docs/` 204 篇 / 25,846 行；`docs/016` 工具索引的 `auto:tool-count` 块写着「167 个脚本」，
   现算是 **168**（HEAD 根级 py）——**这条已被 `table --check` 抓住**（今日 `doctor` 的三项红之一），
-  说明派生链在工作；**真正漏网的是 `toollint/index` 报的「未挂进 016 的工具 1 个」= `view_compare.py`**
+  说明派生链在工作；**真正漏网的是 `toollint/index` 报的「未挂进 016 的工具 1 个」= `view/view_compare.py`**
   （既不在 `run.py`，也不在索引里 ⇒ **新脚本等于不存在**）。
 - `_rigcheck/reports/` **575 MB / 1,308 件**（账仓 523 件已跟踪）；`legacy/` 1.2 GB。
 - 查看器前端：`app.js` **4,148 行** vs 外提 `js/*.js` 合计 740 行——12-01 那五批只搬走 15%。
@@ -55,7 +55,7 @@
 > 即 `016` 索引与 `TOOLS` 台账的**可发现性**，不是脚本的能力。
 > **而且 105 不是不变量**：`_rigcheck/` 是共享工具仓，磁盘瞬态件会让它 105↔106 地漂。
 
-**顺带纠正本文初稿的一处错引**：初稿写「`view_compare.py` 既不在 `run.py` 也不在 `016` 索引」——
+**顺带纠正本文初稿的一处错引**：初稿写「`view/view_compare.py` 既不在 `run.py` 也不在 `016` 索引」——
 **实测不成立**：`docs/016:164` 与 `:177` 都收录了它，
 `toollint/index` 实测 **「168 个脚本 / 未挂 0」**（无漏网）。
 `run.py` 里没有它**属实**，但「索引漏网」不属实。
@@ -66,7 +66,7 @@
 `glbchunk.load` / `parse_strict` / `read_accessor` / `node_world_matrices` / `mesh_primitives_world`
 是唯一实现；`glb_gate.parse_glb`（`glb/glb_gate.py:75`）、`glb_uv_peek.load_glb`（`glb/glb_uv_peek.py:37`）、
 `glb_texture_peek.load_glb`（`glb/glb_texture_peek.py:45`）都是**委托 shim**，
-`obj_three` 明确复用 `part_peek.load_glb_mesh`（`obj_three.py:37`，注释写「别在这儿重写一套」）。
+`obj_three` 明确复用 `part_peek.load_glb_mesh`（`tools/part/obj_three.py:37`，注释写「别在这儿重写一套」）。
 
 **但上层没收**：「取 POSITION → 拼世界矩阵 → 对齐多 mesh/多 primitive → 处理 sparse → 出 (nv, coords, faces)」
 这段**逐字实现了两遍**：
@@ -74,7 +74,7 @@
 | 实现 | 位置 | 走位 | 1-based 面索引 |
 |---|---|---|---|
 | `part_peek.load_glb_mesh` | `part/part_peek.py:58-105` | 自建 `mesh_node` 映射（`nd["mesh"]→ni`） | **是**（`+1`） |
-| `obj_facing.load_glb_cloud` | `obj_facing.py:94-130` | 走 `glbchunk.mesh_primitives_world` | **否**（0-based） |
+| `obj_facing.load_glb_cloud` | `tools/geometry/obj_facing.py:94-130` | 走 `glbchunk.mesh_primitives_world` | **否**（0-based） |
 
 两者的 primitive 遍历路径**不同**（一个自建 node↔mesh 映射、一个走 glbchunk 的 `mesh_primitives_world`），
 **sparse POSITION 跳过的注释都写着「glb_gate 同口径」**——但两条路各自实现了一遍这个口径。
@@ -89,7 +89,7 @@
 `docs/016` 的 E 层写着「结论已落 docs，**本体留档不删**」。实测：E 层点名 46 个脚本，
 **只有 35 个还在盘**，死掉的 11 个里 **10 个是文档编号被当脚本名解析出来的假条目**
 （`100`/`103`/`120`/`122`/`136`/`149`/`200`/`601`/`717`/`722`），
-真死的是 1 个脚本 `dbg_cdp_home`（已并入 `home_shot.py`，`016` 里明写「本体不再存在，留此条目作历史指针」）。
+真死的是 1 个脚本 `dbg_cdp_home`（已并入 `tools/viewer/home_shot.py`，`016` 里明写「本体不再存在，留此条目作历史指针」）。
 **这 11 条死条目还挂在 `016` 的「工具全景索引」里**——索引把文档号与脚本名混列。
 留档策略没有退役判据，于是这 35 件（5,878 行 = 14%）**永久占位**：
 `arp_trial` / `arp_graft` / `fix_weights` / `geodesic_bind` / `smart_metarig` / `redo_idlewalk` /
@@ -118,7 +118,7 @@ E 层 35 件是**逻辑退役**（在盘、进索引、但结论已死）——*
   却**不判红**，是 22 条里少数只报数的。
   「未收编 105」因此只会涨、不会降——**这才是收编率上不去的机制原因，不是纪律问题**。
 - `docs_lint` **18 处 `problems.append`**（编号唯一 / README 收录 / 四行头 / 引用不悬空 / 生成块外无手写行 …），
-  全部挂在**一个 `main()` 里**（`docs_lint.py:806`）——**没有像 `toollint` 那样的规则注册表**，
+  全部挂在**一个 `main()` 里**（`infrastructure/docs/docs_lint.py:806`）——**没有像 `toollint` 那样的规则注册表**，
   想加一条规则要改函数体而不是加一行登记。
 - `docdup` / `docgen` / `critique_log` / `flowcheck` / `file_dedup` 又是一层。
 
@@ -195,7 +195,7 @@ AGENTS 定的形变闸门：单骨 ±45° **超线姿态数 >0** 即不合格。
 判据在这种状态下只有两种用法：**当「全都红」的标签（区分力 = 0）**，
 或**当相对排序尺（超线率 32% vs 76% 有信息量）**。
 AGENTS 现在把它写成**硬闸门**（「超线姿态数 >0 必须写进 known_limits」），实际执行是
-`manifest.py:798` → `probe_bad = failed_poses > 0` → 全体 `PASS_WITH_LIMITS`。
+`tools/asset/manifest.py:798` → `probe_bad = failed_poses > 0` → 全体 `PASS_WITH_LIMITS`。
 **8/8 资产同一状态 = 这条闸门没在筛任何东西。**
 
 判据自相矛盾处：AGENTS 同时说「失败率不是质量分」（`docs/149`）又把它当不合格判词用。
@@ -252,11 +252,11 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 ### 判据 5：闸门与状态口径一致的部分（不能只报坏消息）
 
-- `manifest.py:796-808` 的三档判定（`gate_bad||bind_bad` → BLOCKED；`probe_bad||anim_bad` → PASS_WITH_LIMITS；
+- `tools/asset/manifest.py:796-808` 的三档判定（`gate_bad||bind_bad` → BLOCKED；`probe_bad||anim_bad` → PASS_WITH_LIMITS；
   否则 PASS）**逻辑干净**，没有第二通道（`220` R31-F1 已删掉 `parse_bind` 文本回退，本轮复核确认未回潮）。
 - `rigcheck_util.gate_mm` / `UV_ISLAND_GATE` / `BUDGET_TIERS` / `GATE_HEIGHT_RATIO` 阈值**确实单源**
   （`gate_mm` 共 8 个调用文件 / 8 处调用点，全部 `from rigcheck_util import gate_mm`，无一自实现）。
-- `status_scan.py:738-753` 已经抓到「`PASS_WITH_LIMITS` 但 `known_limits=[]`」= 疑被 deliver 洗掉——**这条是好闸门**。
+- `infrastructure/registry/status_scan.py:738-753` 已经抓到「`PASS_WITH_LIMITS` 但 `known_limits=[]`」= 疑被 deliver 洗掉——**这条是好闸门**。
 - `toollint` 的镜像闸（uv-mirror 12 值 / flag-spec-mirror 5 类 / uv-code-tables 18 码 / readout-abs-path 0）
   **全绿且真的拦过手抄**（`docs/213`）——治理层不是白写的。
 - `selftest` 20/20（21s），`doctor` 13 环节 18.4s 跑完——**工程底子扎实**。
@@ -283,14 +283,14 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 **复核后发现的缺口比初稿说的小得多，且不需新概念**（全部实测）：
 
 - `glb/glb_gate.py:432-435` **已经产出** `tool_rev` 与 `src_sha256`；
-- `manifest.py:715-718` 固化时**只抄了** `verdict` + `findings`，**把版本信息丢了**；
+- `tools/asset/manifest.py:715-718` 固化时**只抄了** `verdict` + `findings`，**把版本信息丢了**；
 - `toollint` 规则 16 的双键契约（`src_sha*` + `*rev*`）**已经覆盖** `part_peek`/`uv_peek`/`obj_diff`/
   `defect`/`anim_defect`/`glb_uv_peek`/`g1gate`/`ref_overlay`——**只是没要求冻结副本也带**；
 - `probe_deform.py` / `anim/anim_probe.py` / `rig/rig_families.py` **都没有 rev 键**（grep 0 命中）；
 - 8 份 `asset.json` 的 `checks` 里**一个 rev 都没有**（四键 `glb_gate`/`deform_probe`/`deform_pose`/`anim_probe`，无 rev）。
 
 **做法**（只补缺口，不造概念）：
-1. `manifest.py` 固化 `glb_gate` 时，把报告里**已有**的 `tool_rev` + `src_sha256` 一并抄进 `checks.glb_gate`；
+1. `tools/asset/manifest.py` 固化 `glb_gate` 时，把报告里**已有**的 `tool_rev` + `src_sha256` 一并抄进 `checks.glb_gate`；
    其它探针同理抄各自已有的键。
 2. `probe_deform.py` / `anim/anim_probe.py` 各加一个**语义 rev 常量**（形如 `PROBE_REV = "2026-12-03"`），
    与 `glb_uv_peek.REV = "2026-12-01b"` 同形态——**字符串版本比整数更抗「忘记 +1」**。
@@ -335,13 +335,13 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
    跨件比 `over_total` **必须先归一面数**（`docs/721:121-123`「跨件比 over_total 前先看面数分母」）：
    本轮实测 `over_total/千面` = **121.9–2,119.3，中位 638.4**（极差 17×）⇒ 跨件比**有量级区分力**。
    归一后的量级**与商用基线同量纲**（`docs/001` §五：商用超线边 141–355、最坏 mm 几十到四百）。
-2. **回归检测走「同资产 vs 上一版」，形态沿用既有 idiom**：`e1_gate.py` 已有「相对基线不恶化」
+2. **回归检测走「同资产 vs 上一版」，形态沿用既有 idiom**：`tools/gate/e1_gate.py` 已有「相对基线不恶化」
    （`--baseline` 上一版读数）。基线 = 该资产**上一版** probe 读数（盘上 `reports/` 每件都有多份版本），
    量用 `peak_mm`（有 mm 量纲）。这才是 `docs/223:70`「同批」的正确口径用法，
    也避开了跨资产的姿势差 / 面数差 / 骨数差（`docs/300` 三轴、`docs/223` §七）。
 3. **不进 pass/fail，做成报告项（黄）**：不新增硬红闸（`docs/181` §四④/§七.2）；
    `peak_mm` 虽有 mm 量纲可进验收，但本轮**不新增交付口径**——先出报告项看它有没有区分力。
-4. **`known_limits` 门槛不动**：`status_scan.py:738-747` 的 `LIMITS_WASHED`
+4. **`known_limits` 门槛不动**：`infrastructure/registry/status_scan.py:738-747` 的 `LIMITS_WASHED`
    （PASS_WITH_LIMITS 但 `known_limits` 空 = 疑被 `deliver` 洗掉）是**好闸门**；
    若把写入门槛改成「相对档触发才写」，任何干净新件都会误报 `LIMITS_WASHED` ⇒ **把好闸门架空**。
    初稿这条改动撤回。
@@ -366,7 +366,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 > - `smart_render` → `smart_joints` → `smart_metarig`（`AGENTS.md:353`，Rigify metarig 摆位链）；
 > - `rtt_tripo.py`（`AGENTS.md:129`，动画重定向**交付**步）；
 > - `tripo/tripo_move_to_sym.py`（`AGENTS.md:261`，Tripo 朝 +X 的导入步）；
-> - `bl_bridge.py`（`AGENTS.md:319`，GUI 看视口入口）。
+> - `tools/rig/bl_bridge.py`（`AGENTS.md:319`，GUI 看视口入口）。
 >
 > 且 `AGENTS.md:261` 已经记着一次**同类误判**：扫描器把 `tripo/tripo_move_to_sym.py` 判成「6 条路径全死→退役」，
 > 实测 8 条前置件全在盘，真病是 R16 收敛删了 `fr` 赋值而 `print` 仍读。
@@ -396,12 +396,12 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
    - **不把「未收编 > 0」直接改成硬红**——那样当前 105 件**当场全红**，`doctor` 立刻 ❌，
      硬红就变成噪音（同 `docs/181` §四④ 的教训）。
    - **照抄 `docs/218` §二 的成熟机制**（**只减不增**先例，可直接搬）：
-     `reports_root_baseline.py` 生成 328 个根级文件名的**冻结名单**，
+     `infrastructure/ci/reports_root_baseline.py` 生成 328 个根级文件名的**冻结名单**，
      `toollint` 规则 14 = 「根级出现**名单外**文件 → 硬红」，
      且明写「**存量 328 个不迁移**（每条都可能是活引用，`216` 已实证『零引用≠可删』两轮），**冻结即止损**」。
    - ⇒ **脚本侧照搬**：做一份 `_rigcheck` 根级 py 的**冻结基线**，
      规则改成「**基线外新增、且未收编的 `.py` → 硬红**」。存量 105 件不红、不强制搬，
-     新写的工具（如 `view_compare.py` 这类）会红。
+     新写的工具（如 `view/view_compare.py` 这类）会红。
    - **「105 件分三档」保留，但降级为「可选的整理清单」**：先做 A 档（收编常用件进 `run.py`），
      C 档**只限「AGENTS 死路表 ∩ 结论已落 docs ∩ 无任何活引用」三交集**（≈10–15 件，**远小于 35**）。
    - **与既有台账对齐**：`R31-F6`（挂起）的 `plan` 明写「**先收编 run.py 实际驱动的常用件再谈包化；
@@ -413,7 +413,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 **验收**：**「新增未收编件数 = 0」**（增量闸生效）；
 `tools-registry` 仍报「未收编 ≈105（存量，黄）」但**不红**；
 `toollint/index` 全绿（实测已是「168 个脚本 / 未挂 0」——
-**`view_compare.py` 已在 `docs/016:164/177` 收录，初稿说它「不在 016」是错的**）。
+**`view/view_compare.py` 已在 `docs/016:164/177` 收录，初稿说它「不在 016」是错的**）。
 
 ### 方案 D：GLB→点云契约收成一份（治病灶 2）
 
@@ -425,11 +425,11 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 **三个必须先定的前提**（不定就合，会改判据）：
 1. **面索引基准**：`part_peek` 出 1-based、`obj_facing` 出 0-based。
    收口时要**各自保留自己的对外契约**（`mesh_cloud` 出一种基准，两个调用点各自转换），
-   **不能顺手统一基准**——`part_peek` 的 1-based 契约被 `obj_three.py:65` 依赖
+   **不能顺手统一基准**——`part_peek` 的 1-based 契约被 `tools/part/obj_three.py:65` 依赖
    （`_nv, (xs,ys,zs), faces = load_glb_mesh(path)`，faces 直接当 1-based 用）。
    **收口后 `obj_three` 的读数必须逐位不变**——它才是 1-based 契约的真正消费方。
 2. **`mode` 过滤口径不同（初稿漏了这条）**：`part/part_peek.py:89` **显式**检查
-   `pr.get("mode",4) != 4` 并跳过；`obj_facing.py:108` **只查 `POSITION` 存在与否，不查 mode**。
+   `pr.get("mode",4) != 4` 并跳过；`tools/geometry/obj_facing.py:108` **只查 `POSITION` 存在与否，不查 mode**。
    两份都默认 4，但**若用 `glbchunk.mesh_primitives_world`（不产 mode）作唯一路径，
    `part_peek` 侧会静默丢掉「显式非三角 mode」的检查**——这是一次**判据收窄**，
    不能当「等价」静默收掉。⇒ `mode` 检查必须做成 `mesh_cloud` 的显式参数并写进 docstring。
@@ -498,8 +498,8 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 | 方案 | 落地物 | 状态 |
 |---|---|---|
 | **A** 规则版本随读数固化 | `rigcheck_util.RULE_SOURCES` + `read_const`（AST 读常量，不被注释/字符串骗到）；`rig_families`/`glb_gate`/`probe_deform`/`anim_probe` 四个 rev 常量 + `glb_gate` 的 `rule_deps`（R41-F2 后续增 `g1gate`/`budget`/`rigfit`，`RULE_SOURCES` 现八项）；`manifest` 把 `tool_rev`/`rule_deps`/`src_sha256` 抄进 `checks`；`status_scan` 比对出 `RULE_REV_UNKNOWN`/`RULE_REV_OLD` **黄旗** | ✅ 落地；`tests/test_rule_rev.py` 12 项全过 |
-| **B** 量级替代率 | `_rigcheck/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`tests/test_magnitude.py` 10 项全过 |
-| **C** 只拦增量 | `scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
+| **B** 量级替代率 | `_rigcheck/infrastructure/reports/magnitude.py`：跨件只展示 `over_total/千面`（面数分母写在旁边）+ `peak_mm`；回归只比**同资产同骨架**的上一版（异 rig 线不可比、排除当前值自己那份读数）；**不用率、不跨资产排名成判词、不新增硬红闸** | ✅ 落地（报告项）；`tests/test_magnitude.py` 10 项全过 |
+| **C** 只拦增量 | `infrastructure/ci/scripts_root_baseline.py`（171 个存量根级脚本的**词干**名单）+ `toollint` 规则 17：新增未收编出红、存量只报数 | ✅ 落地；实测造 `zz_tmp_probe.py` → rc=1「新增未收编 1 个」，删掉即净 |
 | **D** GLB 契约收一份 | `glbchunk.mesh_cloud`（**0-based**、不内置焊接、`require_tri` 开关收 mode 口径）；`part_peek` 仍转 1-based（`obj_three` 依赖），`obj_facing` 焊接/IoU 口径不动 | ✅ 落地；8 件 × 2 读法对拍 **0 差异**，`tests/test_glb_cloud.py` 24 项全过 |
 | **F** 产物目录分层 | 规约 = `绑定成品/<服装>/<生成线>/`；`status` 出 `LAYOUT_FLAT` **黄旗**（指针仍平铺时）；`deliver/deliver_layout.py` 算落点（**只算不搬**）；`deliver` 在平铺时只提醒不拦 | ✅ 落地（立规约 + 新件走新路）；**老件指针逐位未动** |
 | **E** 治理层瘦身 | 不做 | 按 §四 E 的结论 |
@@ -520,9 +520,9 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 | 台账 | 断链 | 修法 | 回归 |
 |---|---|---|---|
 | **R38-F10** | `toollint` 规则 13（读数里不许出现仓内绝对路径）的仓根前缀是**硬编码字面量** ⇒ 仓 clone 到别处后，仓内绝对路径**全体漏检** | 删常量，改 `_repo_prefixes(root)` **运行时算**（含 Windows 短名/长名两形态；`resolve()` 与原样各一份） | `tests/test_path_portability.py` |
-| **R38-F25** | `relocate_paths.py --root` 只改**扫描目录**、不改**相对化基准** ⇒ 拿别的仓跑时干跑全 0、`--write` 静默不动 | `_in_repo`/`_rel`/`walk_transform`/`_has_in_repo` 全部带 root 基准；**字符串前缀判**（`Path.relative_to` 对短名/大小写敏感 ⇒ 同一处目录会判成「不在仓内」） | 同上（端到端：假仓 `--root` ⇒ 仓内绝对路径被改写） |
+| **R38-F25** | `tools/rig/relocate_paths.py --root` 只改**扫描目录**、不改**相对化基准** ⇒ 拿别的仓跑时干跑全 0、`--write` 静默不动 | `_in_repo`/`_rel`/`walk_transform`/`_has_in_repo` 全部带 root 基准；**字符串前缀判**（`Path.relative_to` 对短名/大小写敏感 ⇒ 同一处目录会判成「不在仓内」） | 同上（端到端：假仓 `--root` ⇒ 仓内绝对路径被改写） |
 
-**顺带挖出的第三处（同族，更硬）**：`bend_probe.py` 把工具仓目录写死成
+**顺带挖出的第三处（同族，更硬）**：`diagnostics/probes/bend_probe.py` 把工具仓目录写死成
 `RIG = r"D:\GameDev\assets-3d-model\_rigcheck"` ⇒ **换机后脚本直接崩**
 （这不是「闸门漏检」，是「脚本压根跑不起来」）。改成
 `os.path.dirname(os.path.abspath(__file__))`（与本仓其它 Blender 脚本同款）。
@@ -544,7 +544,7 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 补丁 | 落地物 | 验收 |
 |---|---|---|
-| **量级报告项没有入口** | `run.py magnitude` 子命令（`cmd_magnitude` 懒 import）；此前只有 `python _rigcheck\magnitude.py` 直跑，按「run.py 命令表是唯一入口清单」等于不存在 | `tests/test_magnitude.py` +2 项（子命令存在 / `--help` 含 `--asset`），12 项全过 |
+| **量级报告项没有入口** | `run.py magnitude` 子命令（`cmd_magnitude` 懒 import）；此前只有 `python _rigcheck\infrastructure/reports/magnitude.py` 直跑，按「run.py 命令表是唯一入口清单」等于不存在 | `tests/test_magnitude.py` +2 项（子命令存在 / `--help` 含 `--asset`），12 项全过 |
 | **未收编口径」被误读成「没入口」** | `toollint` 新增 `_entry_kind()` 五分：测试 34 / viewer CLI 2 / **Blender 直跑 49** / 独立 CLI 23 / **纯库 5** | 实测 `未收编 113` 的真无入口只有 **5 个**；§二病灶 1 的「纯库件 34」按 bpy 口径重算作废（49 个是 `blender -b --python`，不是无入口） |
 | **假干净守卫零测试** | `rigcheck_util.refused_empty_deform()` 收单源，`defect_export` 调用；新增 `tests/test_defect_guard.py` 6 项（四态 + 调用点单源 + 旧内联式已删） | `tests/test_defect_guard.py` 6/6；`tests/test_deliver_rc.py` 补第 6 个崩溃场景 `crash_deform_glb`（原 `crash == "deform_glb"` 是死分支），7 场景全过 |
 
@@ -598,8 +598,8 @@ skill 里明写「目视对照仍人工出口」（AGENTS 快速上手表）。�
 
 | 建议 id | 缺陷 | 证据 | 归属 | 与既有发现的关系 |
 |---|---|---|---|---|
-| R39-F1 | **冻结读数不记规则版本**，判据一改全部旧读数静默作废，`status` 查不出 | 小春同一 sha：asset.json PASS vs 今日 gate FAIL（`rig/rig_families.py:130-134`）；`glb/glb_gate.py:432-435` **已产出** `tool_rev`+`src_sha256`，但 `manifest.py:715-718` 固化时**只抄** `verdict`+`findings`；8 份 asset.json 的 `checks` 无一 rev | `manifest.py` / `status_scan.py` / `rig/rig_families.py` | **新增**，无重叠 |
-| R39-F2 | **形变闸门零判别力**（8/8 全红，超线率 32%–76%），且与「失败率不是质量分」自相矛盾 | 8 份 asset.json 的 `deform_probe` 读数；`manifest.py:798` | `manifest.py` | 与 `R33-F3` 同族，判据/修法不同 |
+| R39-F1 | **冻结读数不记规则版本**，判据一改全部旧读数静默作废，`status` 查不出 | 小春同一 sha：asset.json PASS vs 今日 gate FAIL（`rig/rig_families.py:130-134`）；`glb/glb_gate.py:432-435` **已产出** `tool_rev`+`src_sha256`，但 `tools/asset/manifest.py:715-718` 固化时**只抄** `verdict`+`findings`；8 份 asset.json 的 `checks` 无一 rev | `tools/asset/manifest.py` / `infrastructure/registry/status_scan.py` / `rig/rig_families.py` | **新增**，无重叠 |
+| R39-F2 | **形变闸门零判别力**（8/8 全红，超线率 32%–76%），且与「失败率不是质量分」自相矛盾 | 8 份 asset.json 的 `deform_probe` 读数；`tools/asset/manifest.py:798` | `tools/asset/manifest.py` | 与 `R33-F3` 同族，判据/修法不同 |
 | R39-F3 | **`budget` 重复计数**（rglob 未排除 `_rigcheck/.work/`），且 `BONES_LOW` 使退出码恒 1，与文案「不是出库闸门」矛盾 | `run.py:62`；`budget .` 输出 16 行 / 8 资产 | `run.py` | **新增**，与 `R38-F3` 同根因不同表现 |
 | R39-F4 | **E 层存档层 35 件永不退役**（无退役判据），且 `016` 用脚本名列存档件，读者以为还能跑 | `docs/016` E 层 46 个点名 / 35 个在盘 / 11 个已死（10 个是文档号假条目）；**E 层里 10 件（smart 链 4 + redo/tripo 链 5 + `bl_bridge`）是现行活步骤**（`AGENTS:129/353`、`docs/120` 现役 SOP） | `docs/016` / `toollint` | 与 `R31-F6`（台账未收编 88）**同族**：本条补上「E 层永不退役」这半边 |
 | **R39-F5** | **产物目录的「维」没分开**：8/8 资产的 `绑定成品/` 平铺压着「服装 × 生成线 × 版本」三维（合计 107 件），靠文件名约定区分；5/8 资产已有服装层但 `生成源` 仍在资产级 ⇒ AGENTS 的「多服饰」机制在 5/8 资产上没有对应目录结构；4 个资产目录**根本没有 `asset.json`**（`status` 停在 S1） | 8 份 asset.json 的 `files.glb` 全部指进平铺目录（如 `千恋万花-丛雨/绑定成品/congyu_sym_animated.glb`）；丛雨 18 件里混着 4 服装 × 2 线 × N 版本 + 2 个 ARP 遗留；`AGENTS` 硬规矩「文件名 ≠ 指针（`*_sym_animated.glb` vs `*_tripo_animated.glb` 同目录并存，骨架不同）」= 本条的症状 | 资产目录结构 / `status_scan` / `deliver` | **新增**，无重叠；与 `docs/1001`（多服饰规约）、`docs/703` §三（所长无指针 glb）相邻 |（dangling-ok：绑定成品已清理）
@@ -672,7 +672,7 @@ AGENTS 那条「**文件名 ≠ 指针**」硬规矩是它的**症状**，不是
 **判据是「严」而不是「准」。** 形变闸门 8/8 全红（32%–76%），零区分力，
 且与 AGENTS 自己的「失败率不是质量分」直接冲突；
 结构闸门能在**同一份字节**上给出 PASS 和 FAIL 两个结论（**冻结读数丢掉了规则版本**——
-根因是 `manifest.py` 把探针**已经产出**的 `tool_rev`/`src_sha256` 丢了）；
+根因是 `tools/asset/manifest.py` 把探针**已经产出**的 `tool_rev`/`src_sha256` 丢了）；
 预算闸门输出重复计数且退出码与文案矛盾。
 **唯一能产生区分力的是「有 mm 量纲的量级」**（最坏 mm + 按面数归一的超线边数），
 且要**同资产同口径**比（`docs/223:70` 的「同批」= 同一资产的多个版本，**不是跨资产**——
@@ -694,5 +694,5 @@ AGENTS 那条「**文件名 ≠ 指针**」硬规矩是它的**症状**，不是
 
 > **一处自引错引已改正**：初稿把「`docs/703` §九 只认同批横向比值」当作先例引用，
 > 实测该先例在 `docs/703` 全文 **0 命中**；真先例是 `docs/223:70` + `docs/717:52`。
-> **另一处事实断言已改正**：初稿说 `view_compare.py`「不在 `016` 索引」——
+> **另一处事实断言已改正**：初稿说 `view/view_compare.py`「不在 `016` 索引」——
 > 实测 `docs/016:164/177` 都收录了它，`toollint/index` 实测「未挂 0」。

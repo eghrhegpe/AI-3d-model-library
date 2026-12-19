@@ -3,7 +3,7 @@
 > 一句话：**把「图只在人记得跑 shots 时才有」改成交付的副作用**——`run.py deliver --shots auto` 在固化 asset.json 之前渲一份四视图 contact 到 `<件目录>/体检图/交付现状/`，manifest 冻结 `checks.shots`（目录 + contact/source 双 sha256 + epoch）；默认关，失败只落 error.log 不拦交付。
 > 服役：证据
 > 来源：用户「把 --shots 挂到 deliver 的复检分支上，让每次交付自动留一张现状图」
-> 状态：现役；落点 run.py deliver --shots / deliver/deliver_shots.py / manifest.py --shots / deliver/deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
+> 状态：现役；落点 run.py deliver --shots / deliver/deliver_shots.py / tools/asset/manifest.py --shots / deliver/deliver_snapshot.py；静态件端到端已验，绑定件等能过拆件闸的件再补
 
 ## 一、为什么现在是这一环
 
@@ -55,23 +55,23 @@ python _rigcheck/deliver/deliver_snapshot.py --check _rigcheck/baselines/deliver
 
 ## 七、同类界面与用量台账（2026-12-09 追加）
 
-`sheet.py` 是「网格 + 右栏信息卡」类界面的唯一落点（568 行；`contact_sheet` / `preview_sheet` 已并入，`legend_render` 退役）。实际消费者与产物口径：
+`tools/viewer/sheet.py` 是「网格 + 右栏信息卡」类界面的唯一落点（568 行；`contact_sheet` / `preview_sheet` 已并入，`legend_render` 退役）。实际消费者与产物口径：
 
 | 界面 | 入口 | 版式 | 判词来源 |
 |---|---|---|---|
-| 交付验收 contact | `run.py shots` → `vrt_report.make_contact_sheet` → `sheet.py --mode index` | 2×2 + 信息卡 | view_selfcheck C0–C6 |
+| 交付验收 contact | `run.py shots` → `vrt_report.make_contact_sheet` → `tools/viewer/sheet.py --mode index` | 2×2 + 信息卡 | view_selfcheck C0–C6 |
 | 交付现状图（本卡） | `deliver --shots auto` → `run.py shots`（同上） | 同上 | 同上 + `checks.shots` 血缘 |
-| 绑骨对照表 | `bind/bind_views.py` → `sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
+| 绑骨对照表 | `bind/bind_views.py` → `tools/viewer/sheet.py --mode index` | 件 × 状态 × 视角，每格读数 | 每格 metrics |
 | 版本对比表 | `shots_compare_sheet.py` | 三态 × 两版 + 判词 | `metrics.json` 同尺 |
-| 拆件图册 / spec 预览 | `part/part_sheet.py` / `preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
+| 拆件图册 / spec 预览 | `part/part_sheet.py` / `preview/preview_parts.py` → `--mode panels` | 图 + 数据卡 | part_suite / spec 自检 |
 
 历史频率（按文件盘点，12-09 18:00）：`reports` 里 `contact_sheet*.png` 134 张（fixture 108 / 生产 shots 12 / legacy 7 / vrt 4），`*_sheet.png` 全仓 199 张（12-08 一天 149 张，12-09 后新增 20 张）。结论是**排障高频、交付低频**——图不缺工具，缺的是交付时的自动留痕（本卡就是在补这一环）。
 
-从本轮起，`sheet.py --caller` 每次成功出图往 `reports/sheet_usage.jsonl` 记一行（失败不记），`sheet_usage.py` 按 caller 汇总：
+从本轮起，`tools/viewer/sheet.py --caller` 每次成功出图往 `reports/sheet_usage.jsonl` 记一行（失败不记），`tools/viewer/sheet_usage.py` 按 caller 汇总：
 
 ```
-python _rigcheck/sheet_usage.py            # 谁在调、调多少、最近一次
-python _rigcheck/sheet_usage.py --json out.json
+python _rigcheck/tools/viewer/sheet_usage.py            # 谁在调、调多少、最近一次
+python _rigcheck/tools/viewer/sheet_usage.py --json out.json
 ```
 
 实测（隔离账本）：`run.py shots` 一轮 → `vrt_report index×1`，路径与 sha 齐；出图失败（index 缺 rows/columns）→ 0 行。以后回答「这套界面谁在用」不再靠 `find -newermt` 数文件（那会把 fixture、重渲、归档重复计数）。
@@ -153,7 +153,7 @@ python _rigcheck/deliver/deliver_shots_audit.py --root rigcheck-dist
 | 位置 | 改动 |
 |---|---|
 | `shot/shot_turnaround.py` | 渲染循环加 `("q34", q34_dir(front, side))`（45° 平分向）；取景改走 `shot_framing.ortho_frame`；`tool_rev` 4 → 5 |
-| `vrt_report.py` | 5 视图排版 3 列 3+2 单页（2 列会切出 `contact_sheet_p2`，而交付只认首张）；末行空位按「版式空位」留白，不画 MISSING / 视图名 |
+| `tools/viewer/vrt_report.py` | 5 视图排版 3 列 3+2 单页（2 列会切出 `contact_sheet_p2`，而交付只认首张）；末行空位按「版式空位」留白，不画 MISSING / 视图名 |
 | `shot.py` | `assets --strict` 的「视图必须 4」改 `views < 4` 才红（rev5 新件 5 张、老件 4 张都合格） |
 
 取景口径单独下沉成 `shot/shot_framing.py`（纯计算不 import bpy）：正交框 = max(相机右轴投影宽, 上轴投影高) × 1.15。立姿角色 q34 与四视图同档，才谈得上「同尺度可比」；宽帽/深裙时自动放宽。
@@ -221,7 +221,7 @@ python _rigcheck/deliver/deliver_shots_audit.py --root rigcheck-dist
 - 摆姿 \`DEF-spine X45\`、world 模式、512：\`红线 20 橙 44 max 38.3mm\`（pose_move 107.0mm），三态表里能直接看到腰前屈与围裙/裙片拉伸；读数与 \`checks.deform_probe\` 同口径（该件 known_limits 记 spine X±45 最坏 spike）。
 - \`--preview\` 加 1 环（.017 z0.42–0.62）**只补新边、老边拉伸不变**：20/44/38.3 与现状逐项相同 → 新增 \`PREVIEW_NO_EFFECT\`：清掉旧 expected 图、不写预期态，避免「预期＝现状」被当改善证据。
 - 加 \`--preview-smooth 3\`（环线代理上做 3 轮权重平滑）才有真实预期：**19/29/37.1mm**，静息峰值 69.5→68.2mm；expected 标题不再带 \`_PREVIEW\` 代理件名。
-- 复现：\`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag dessert_x45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --preview "<obj>.017:z:0.42:0.62:1" --preview-smooth 3\`，再 \`python _rigcheck/shots_compare_sheet.py --dir /tmp/x --tag dessert_x45 --view side\`。
+- 复现：\`blender -b <blend> -P _rigcheck/tools/viewer/shots_compare.py -- --outdir /tmp/x --tag dessert_x45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --preview "<obj>.017:z:0.42:0.62:1" --preview-smooth 3\`，再 \`python _rigcheck/shots_compare_sheet.py --dir /tmp/x --tag dessert_x45 --view side\`。
 
 ## 七、形变归因：灰模 / 骨色 / 隔离件
 
@@ -234,7 +234,7 @@ python _rigcheck/deliver/deliver_shots_audit.py --root rigcheck-dist
 
 **甜品店服 `DEF-spine X45` 实测（side / world / 1.6m）**：现状 `红线 20 · 橙 44 · max 38.3mm`；灰模下背后的尖刺肉眼可见；骨色图显示裙子上半截归脊柱、下摆归裙骨，腰线上下是硬剪；`--hide .017`（14155v「上衣裙」）后同一姿势变 `红线 0 · 橙 4 · max 10.7mm`——**96% 的异常来自这一件**，不是腿、不是鞋，也不是「裙子形状本身」。.017 里跨腰的肩带/背片一段挂脊柱、一段挂裙骨，单关节 45° 一折就被拉成触手。
 
-复现：`blender -b <blend> -P _rigcheck/shots_compare.py -- --outdir /tmp/x --tag clay45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --shade clay`（bones 换 `--shade bones`，隔离加 `--hide "<obj>.017"`）。
+复现：`blender -b <blend> -P _rigcheck/tools/viewer/shots_compare.py -- --outdir /tmp/x --tag clay45 --pose "DEF-spine:x:45" --view side --res 512 --mode world --dist 1.6 --shade clay`（bones 换 `--shade bones`，隔离加 `--hide "<obj>.017"`）。
 
 **通用改法试了三版，都不成立（2026-12-09 夜）**：`--heal-smooth N` 对跨腰件整体做权重扩散（限 4 影响），6 轮只把橙区 44→27、max 38.3→36.0，红线仍 20；`--heal-loops 1` 只在权重跳变 >0.35 的边上补环，这件只找到 46 条，红/橙几乎不动（20/30/36.5）。把髋线以下的脊柱权重硬改到裙骨更糟（33/152/37.8）——髋口出现新断层。原因：这件的问题不是权重跳变，而是整块裙面跟着腰/胸刚性转，裙摆又钉在裙骨上，45° 单关节下就是一块板绕腰折；权重怎么抹都只是把橙区挪位置。结论：`--heal-*` 保留为诊断实验开关（默认关），不作为修法；真要修得动裙子拓扑/加裙骨梯级（下一轮专项）。
 

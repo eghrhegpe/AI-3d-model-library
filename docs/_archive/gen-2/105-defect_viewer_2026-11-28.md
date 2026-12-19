@@ -10,7 +10,7 @@
 
 ## 组成（两个件，分工明确）
 
-- **`_rigcheck/defect_export.py`**（blender -b）——不新算指标：姿态清单直接抄现成
+- **`_rigcheck/defect/defect_export.py`**（blender -b）——不新算指标：姿态清单直接抄现成
   probe 报告的最坏条目（`gt_edge, max_mm` 排序取 top-N 单骨 + top 复合），
   逐姿态重跑后导出：超线边（端点索引 + mm + **两端主导骨**）+ 接缝对
   （复用 `seam_slip` 的配对逻辑 import 进来，在同一个姿态循环里顺带量滑移，不另起 Blender）。
@@ -24,10 +24,10 @@
 
 ```powershell
 # 形变模式（GLB 交付件）：
-blender -b --python _rigcheck/defect_export.py -- --glb <交付.glb> --probe _rigcheck/reports/<asset>_probe.json --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>.json
+blender -b --python _rigcheck/defect/defect_export.py -- --glb <交付.glb> --probe _rigcheck/reports/<asset>_probe.json --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>.json
 # 结构模式（.blend / OBJ：真拓扑线框 + 连通块，无姿态）：
-blender -b --python _rigcheck/defect_export.py -- --blend <资产.blend> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_quad.json
-blender -b --python _rigcheck/defect_export.py -- --obj <生成.obj> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_obj.json
+blender -b --python _rigcheck/defect/defect_export.py -- --blend <资产.blend> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_quad.json
+blender -b --python _rigcheck/defect/defect_export.py -- --obj <生成.obj> --out _rigcheck/reports/defect/<资产目录名>/defect_<asset>_obj.json
 # 仓库根（正式启动器，含 /api/*；裸 http.server 只能看静态页）：
 python _rigcheck\run.py serve
 # 浏览器：
@@ -156,7 +156,7 @@ API（AI 友好调用，curl/fetch 直用）：
 - **gate 单源**：3D 色阶、动作倍数与资产卡优先用当前资产指针件的 `gate_mm`；
   当前 JSON 的 gate 只作对照，差异会在 stats 明示。
 - **status 字段单一真源**：`known_limits/deform_summary/anim_summary/reasons/versions` 由
-  `status_scan.py` 直接写进 `status.json`；`viewer/viewer_serve.py` 只补界面专属的立绘与 shots 目录。
+  `infrastructure/registry/status_scan.py` 直接写进 `status.json`；`viewer/viewer_serve.py` 只补界面专属的立绘与 shots 目录。
   资产卡同时显示最坏 mm 与超线边数，遵守「成对读」口径。
 - **刷新与缓存**：`stat/metas` 可重算，⟳ 会重取状态/数据源/进门报告并清前端缓存；
   参考图、变体、分件、UV 页头显示拉取时刻。立绘登记后卡片就地重渲染。

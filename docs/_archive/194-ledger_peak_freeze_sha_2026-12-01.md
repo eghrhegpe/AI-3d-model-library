@@ -21,8 +21,8 @@
 
 ```
 probe_deform.py:355   worst = sorted(results, key=(gt_edge, max_mm), reverse=True)[:15]   ← 按超线边数排序
-manifest.py           "worst": probe["worst"][:5]                                          ← 再截 5
-status_scan.py        worst_mm = worst[0]["max_mm"]                                        ← 拿首条的 mm 当峰值
+tools/asset/manifest.py           "worst": probe["worst"][:5]                                          ← 再截 5
+infrastructure/registry/status_scan.py        worst_mm = worst[0]["max_mm"]                                        ← 拿首条的 mm 当峰值
 app.js                「形变最坏 X mm」+「(X/gate)×」                                       ← 首页大数 + 台账卡
 ```
 
@@ -42,15 +42,15 @@ app.js                「形变最坏 X mm」+「(X/gate)×」                  
 两处危害：**×gate 倍数跟着低报**（芳乃 7.2× 看着像可谈，真值 15.5×）；
 **worst_bone 归因偏**（芳乃指 DEF-spine，最大撕裂在上臂）——按台账去「修哪根骨」会修错地方。
 
-修法：`manifest.py` 固化 `peak_mm/peak_bone/peak_axis/peak_deg/peak_gt_edge`（`peak_of(all_poses)`），
+修法：`tools/asset/manifest.py` 固化 `peak_mm/peak_bone/peak_axis/peak_deg/peak_gt_edge`（`peak_of(all_poses)`），
 `--backfill-over` 同步补写（8 件已补，命令见 §四），`status_scan` 带 `peak_src`
 （`peak` / `worst0`），界面把「形变峰值」与「撕边最多」拆成两个数显示，退回口径时明标「未取全量」。
 
 ## 二、新鲜度基准是自证的：`copy_only` 可能是假清白（P1，已修）
 
 `status_scan` 的 mtime 复核（AGENTS「重导过没重固化看 sha256 不只看 mtime」）拿
-`backup_manifest.sha256` 当基准，而那份清单由 `backup_manifest.py` **全树重算覆盖**、
-`doctor` 每次都跑；`manifest.py` 固化时**不记交付件指纹**（全文无 sha 写入）。于是：
+`backup_manifest.sha256` 当基准，而那份清单由 `infrastructure/reports/backup_manifest.py` **全树重算覆盖**、
+`doctor` 每次都跑；`tools/asset/manifest.py` 固化时**不记交付件指纹**（全文无 sha 写入）。于是：
 
 - 判据实际有效期 = 「距上次清单重算以来」，不是「距冻结以来」；
 - **真重导只要跑过一次 doctor 就永久洗成 `copy_only`**。
@@ -86,10 +86,10 @@ app.js                「形变最坏 X mm」+「(X/gate)×」                  
 
 ```powershell
 # 峰值 + over_total 补写（认报告按 worst[:3] 指纹，不符直接拒）
-python _rigcheck\manifest.py --asset 千恋万花-朝武芳乃 --probe _rigcheck\reports\ch_fangnai_deform.json `
+python _rigcheck\tools/asset/manifest.py --asset 千恋万花-朝武芳乃 --probe _rigcheck\reports\ch_fangnai_deform.json `
   --backfill-over --out 千恋万花-朝武芳乃\asset.json
 # 冻结指纹事后补写
-python _rigcheck\manifest.py --asset X --stamp-sha --out X\asset.json
+python _rigcheck\tools/asset/manifest.py --asset X --stamp-sha --out X\asset.json
 # 复算本表（不开 Blender，纯读盘上探针 JSON）
 python _rigcheck\run.py status .   # 台账字段：deform_summary.peak_mm / over_line_poses / files.glb.stale_baseline
 ```
@@ -146,7 +146,7 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
 ## 七、锐评台账进控制台（只读页 + `/api/critique`）
 
 报告 A 的结论「锐评台账唯一人读入口是 Markdown，控制台里没有」是真的，本轮把它补上——
-**只读**，写路径仍只有 `critique_log.py --add-round/--add-finding`（AGENTS：锐评只读）。
+**只读**，写路径仍只有 `infrastructure/reports/critique_log.py --add-round/--add-finding`（AGENTS：锐评只读）。
 
 - **后端**：`critique_log.api_view(root)` 出聚合（轮次 / 发现全量 / 分类覆盖 / 统计 / 台账 `sha12`），
   走 `load(strict=False)`——坏 JSON 回 `error` 字段而不是把请求打崩（§六 同族）。
@@ -177,7 +177,7 @@ CLI 侧（`run.py critique` / `--add-*` / `--stats`）保持 `strict=True`——
 - **没重跑探针**：本轮只改固化/呈现逻辑，8 件的 `peak_*` 来自盘上同轮报告（指纹已核对）。
   清单里那 12 条 `STAMPED_BASELINE` 要消掉，只能重跑 `deliver --poses` 让指纹与读数同时冻结。
 - `anim_summary.edges_over_gate` 在存量读数里仍是 `None`（`docs/181` §139 那条）：固化代码已写
-  （`manifest.py` 的 `by_action[k].edges_over_gate`），是**存量件没重跑**，界面按缺省不显示。
+  （`tools/asset/manifest.py` 的 `by_action[k].edges_over_gate`），是**存量件没重跑**，界面按缺省不显示。
 - `sha_src=stamped` 只保证「补写以来」；`sha_src=freeze` 才保证「读数所测那份」。
   新交付件走 `deliver` 自动冻结，无需手工补。
 - 台账页仍不做闸门：数值权威在探针与 `asset.json`，界面只是搬运（`docs/193` 同规则）。

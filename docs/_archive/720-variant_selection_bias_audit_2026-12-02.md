@@ -18,9 +18,9 @@
 
 ## 一、v 号不是我们算的——它是下载顺序
 
-[`genintake._tag_and_stem`](../_rigcheck/genintake.py) 只抄文件名尾的 `-vN`（`静羽-心愿-v3.zip` → tag=3）；
+[`genintake._tag_and_stem`](../_rigcheck/tools/asset/genintake.py) 只抄文件名尾的 `-vN`（`静羽-心愿-v3.zip` → tag=3）；
 认不出 `-vN` 才按 `--zip` 通配的自然序补号。而**一个包内含 4 个网格**时，
-[`_plan_rename`](../_rigcheck/genintake.py) 给它们起名 `-v1 / -v1_2 / -v1_3`，**不会**变成 v1..v4。
+[`_plan_rename`](../_rigcheck/tools/asset/genintake.py) 给它们起名 `-v1 / -v1_2 / -v1_3`，**不会**变成 v1..v4。
 
 > 所以盘上「v1…v4」= 四次独立下载 = 在生成端网页上的排列/点击顺序。
 > 若生成端把内部分数高的摆在前/末位，「v1、v4 稍好」就是**生成端属性**，我们的读数只是复述了这个顺序。
@@ -29,7 +29,7 @@
 
 | 怀疑点 | 代码位置 | 实测 | 判定 |
 |---|---|---|---|
-| 并列时按文件名兜底（`TIE_BREAK=("boundary","name")`，v1 天然排在 v4 前） | `variant_select.py:41` | 落盘 `_selection.json` 的 16 组里 **3 组触发** | **会开火**——但触发原因是下一节的「同版派生件」，不是序号偏好 |
+| 并列时按文件名兜底（`TIE_BREAK=("boundary","name")`，v1 天然排在 v4 前） | `variant/variant_select.py:41` | 落盘 `_selection.json` 的 16 组里 **3 组触发** | **会开火**——但触发原因是下一节的「同版派生件」，不是序号偏好 |
 | 计数是绝对求和，面少的版本天然边少 | `variant_select.aggregate` | 五项全部按百万面归一后重排，12 批对照 | **冠军 0/12 换人** → 不是面数红利 |
 | 旧读数冒充新文件（源件被替换后排名照用） | `part_peek` 读数字段 | 55 份读数中 36 份源件在盘，逐份数 `v `/`f ` 行比对 | 36/36 一致。先前报的「3 份不符」是**我拿 OBJ 计数器去数 `.glb`** 的假警报，已纠正 |
 
@@ -72,7 +72,7 @@
 
 ## 四、朝向 LOW ≠ 这一版差
 
-[`obj_facing`](../_rigcheck/obj_facing.py) 的置信 = 镜像体素 IoU（HIGH 线 `IOU_OK=0.55`）+ 三带前后符号投票。
+[`obj_facing`](../_rigcheck/tools/geometry/obj_facing.py) 的置信 = 镜像体素 IoU（HIGH 线 `IOU_OK=0.55`）+ 三带前后符号投票。
 单侧发饰、手持物、偏角裙摆都会压低 IoU → **`+X(LOW)` 说的是「这件左右不对称」，不是「这件差」**；
 反过来 v4 置信高，更可能是它**更对称**（对称往往意味着丢了不对称的设计件）。
 所以「绑骨前逐件 `run.py objface --render` 复核再定 import 轴」这条既有规矩正是为此，处置没错。
@@ -102,8 +102,8 @@
 ## 复现
 
 ```powershell
-python _rigcheck\variant_scan.py --asset <资产> --force --no-diff   # 重跑逐件读数（带 src_sha/tool_rev）
-python _rigcheck\variant_select.py --asset <资产> --write           # 落 _selection.json（freshness/dup 簇）
+python _rigcheck\variant/variant_scan.py --asset <资产> --force --no-diff   # 重跑逐件读数（带 src_sha/tool_rev）
+python _rigcheck\variant/variant_select.py --asset <资产> --write           # 落 _selection.json（freshness/dup 簇）
 python _rigcheck\part/part_peek.py x.obj --json o.json                   # 看顶层 src_sha / tool_rev
 ```
 

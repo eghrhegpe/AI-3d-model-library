@@ -62,7 +62,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 ### L02d 读数门牌（本机绿 ≠ 已入库）
 
 - Claim：账本读数能说清自己读的是哪棵树
-- Limitation：只比 **HEAD 与工作树**两块；`index` 的中间态不参与判定——它本来就会撒谎（本轮实测：`git status` 报 `MM` 而 `git diff HEAD` 为空；甚至把已提交的 `provenance.py` 同时记成 `D`（index 里删）与 `??`（盘上在））。修法只有 `git read-tree HEAD`，没有别的读法能替代
+- Limitation：只比 **HEAD 与工作树**两块；`index` 的中间态不参与判定——它本来就会撒谎（本轮实测：`git status` 报 `MM` 而 `git diff HEAD` 为空；甚至把已提交的 `diagnostics/probes/provenance.py` 同时记成 `D`（index 里删）与 `??`（盘上在））。修法只有 `git read-tree HEAD`，没有别的读法能替代
 - Metric：接入 provenance 的账本工具数 / 三态判定（`commit-backed` 才可当已入库）/ 扫描面成分（tracked : untracked : dirty）
 - Evidence：**3/3**（`rulebench --check-coverage` / `criteria_audit --check` / `skip_audit`）都打印 `head=<8位> work=<8位>`；探针改一字节后 `CI=1` → rc=2 且明写「这份读数还没进库」，不设 CI → rc=0 只 warn；六态 13 个负控
 - Classification：**MEASURED**（CI 里非 `commit-backed` 即 rc=2，但本地改动放行——本地改动是日常，不该被当犯罪）
@@ -121,7 +121,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 ### L08 跨轮 delta
 
 - Claim：跨轮对比可复现
-- Limitation：`dojo --baseline` 已输出 Δ（`dojo.py:341`），但 Δ 只打印，不参与 pass/fail
+- Limitation：`dojo --baseline` 已输出 Δ（`tools/viewer/dojo.py:341`），但 Δ 只打印，不参与 pass/fail
 - Metric：Δ 进入判词的指标数 / 总指标数
 - Evidence：0
 - Classification：MEASURED
@@ -149,7 +149,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 ### L11 破坏性动作
 
 - Claim：删面/焊接这类动作必须过拓扑安全守卫
-- Limitation：守卫与 `action_gate.py` 已实现（102 件回放：整批 25/102 过、逐段二分 78%），但**未接入流水线**，也无「未登记动作」检测
+- Limitation：守卫与 `tools/gate/action_gate.py` 已实现（102 件回放：整批 25/102 过、逐段二分 78%），但**未接入流水线**，也无「未登记动作」检测
 - Metric：未登记破坏性动作数；守卫调用覆盖率
 - Evidence：`NOT_INTEGRATED`
 - Classification：MEASURED（工具）/ **NOT_INTEGRATED**（执行链）
@@ -172,7 +172,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 
 ## 4. 证据摘要五态（防「绿 = 质量已证明」）
 
-`evidence_summary.py` 每次 CI 末步输出，状态**由探测得出**：
+`tools/gate/evidence_summary.py` 每次 CI 末步输出，状态**由探测得出**：
 
 | 状态 | 含义 | 当前条目 |
 |---|---|---|
@@ -188,15 +188,15 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 
 - 首个三闸 CI run（`49069801823`）：gate 6m08s / bpy-bind 43s / **0 error**，433 文件 FAIL=0 ERROR=0。
 - 在此之前同一份代码：干净检出 `FAIL=2 ERROR=5`（15 处差异）。差的 15 处全是环境偶然。
-- 中间一次 CI 红了 7 个 ModuleNotFound：族迁移修复被旧快照回退（4 件测试 + 8 件根脚本退回裸 import）、`hits_audit` 白名单丢 `shot_root.py`、`requirements-ci` 丢 `rtree`。逐条修完后转绿。
+- 中间一次 CI 红了 7 个 ModuleNotFound：族迁移修复被旧快照回退（4 件测试 + 8 件根脚本退回裸 import）、`hits_audit` 白名单丢 `tools/viewer/shot_root.py`、`requirements-ci` 丢 `rtree`。逐条修完后转绿。
 - A2 判据升级被真实错误反证：旧版只看「有没有 `sys.path.insert`」，把「插根 + import 族件」判成已自举——正是 CI 假绿的形态。升级后对旧 HEAD 复跑出 5 个裸名，与 CI 红项一一对应。
 - **负控陈账审计**：29 条无尺逐条翻测试目录，3 条「负控早就写了、账上却写待补」（def-drift / banner-visible / readout-abs-path）。登记前逐条实跑 rc=0 并确认测试本身造违规断言报红；只测「不崩」的健壮性测试（test_foreign_tree / test_gate_rc）没算进来。
 - **棘轮方向修复**：原 `--write` 是 `min(base, ratio)`，只下调、永不收紧——43.5% 跑完基线还写 36.96%。改为 `next_baseline()=max(base, ratio)`，掉下来必须 `--water`；4 个用例先红后绿。
 - **双盲识别法**：补负控不按「谁好写」挑，而是把 46 条的真树命中数全表拉出来，与无尺清单求交——**命中 0 且无负控**的 5 条（exit-code / test-exit / dead-fallback / atomic-tmp / polygon-fan）即「既没证明能报、也没真报过」，且全在每次 commit 的 fast 层。补 16 个用例后它们变成「可信的 0」。
 - **判据恒绿（L02c）**：写 shim-copies 负控时测试红 0≠1，追下去是 `SKIP_DIRS` 二次赋值把 `.work` 剪掉了。同一个读数「0」在报表上长得一模一样，只能靠「负控 + 扫描面」两条证据区分。
-- **读数不等于入库（本轮最贵的一课）**：本地 `rulebench --check-coverage` 报 30/46、`skip_audit` 报 OK，CI 却连续三次红在同一边界。查下去**不是判据写错**，是 HEAD 里根本没有那份改动——`tests/test_fast_tier_negative_controls.py` 在提交树里是 untracked，`rulebench.py` 的 5 条 `CONTROLS` 登记、`baselines/rulebench.json` 的 16 条无尺、`rigcheck_tools.py` 的 9 条 `skirt_*` 全部丢失。成因：共享工作树没有写锁，兄弟会话的 `commit-tree` 用的是自己那份陈旧 index，把我 staged 的 blob 换成了旧内容，`git diff --cached` 当时是绿的、`git log` 也有提交，只有 `git show <commit>:<path>` 才看得见。修法：私有 `GIT_INDEX_FILE` 重放 + 提交后逐路径从提交对象反查（5/5 命中）再 push。
-- **「读判词」≠「写判据」（criteria_audit 口径修正）**：`core/quickcheck.py` 的渲染分支 `if over > 0 and b["verdict"] in ("WARN", "BLOCKED")` 被判据账本记成「新增 1 行判据」，gate 因此 exit 1。该行没有任何阈值，只是拿已有结论决定要不要多打一行说明。口径上加 `VERDICT_CMP_RE`：先抠掉 `in ("WARN"…)` / `== "FAIL"` / `!= "WARN"` 这类转发片段再判判词；6 个负控钉两边（显示分支不记、真阈值同句/隔行仍记）。账本 38 行 → **36 行**（`--write` 收紧，含 1 个已消失文件 `verdict_map.py`）。
-- **门禁工具自己被门禁抓了三次（全部真红，不是噪音）**：①`provenance.py` 转相对路径写 `except ValueError: pass`；
+- **读数不等于入库（本轮最贵的一课）**：本地 `rulebench --check-coverage` 报 30/46、`skip_audit` 报 OK，CI 却连续三次红在同一边界。查下去**不是判据写错**，是 HEAD 里根本没有那份改动——`tests/test_fast_tier_negative_controls.py` 在提交树里是 untracked，`infrastructure/ci/rulebench.py` 的 5 条 `CONTROLS` 登记、`baselines/rulebench.json` 的 16 条无尺、`rigcheck_tools.py` 的 9 条 `skirt_*` 全部丢失。成因：共享工作树没有写锁，兄弟会话的 `commit-tree` 用的是自己那份陈旧 index，把我 staged 的 blob 换成了旧内容，`git diff --cached` 当时是绿的、`git log` 也有提交，只有 `git show <commit>:<path>` 才看得见。修法：私有 `GIT_INDEX_FILE` 重放 + 提交后逐路径从提交对象反查（5/5 命中）再 push。
+- **「读判词」≠「写判据」（criteria_audit 口径修正）**：`core/quickcheck.py` 的渲染分支 `if over > 0 and b["verdict"] in ("WARN", "BLOCKED")` 被判据账本记成「新增 1 行判据」，gate 因此 exit 1。该行没有任何阈值，只是拿已有结论决定要不要多打一行说明。口径上加 `VERDICT_CMP_RE`：先抠掉 `in ("WARN"…)` / `== "FAIL"` / `!= "WARN"` 这类转发片段再判判词；6 个负控钉两边（显示分支不记、真阈值同句/隔行仍记）。账本 38 行 → **36 行**（`--write` 收紧，含 1 个已消失文件 `tools/gate/verdict_map.py`）。
+- **门禁工具自己被门禁抓了三次（全部真红，不是噪音）**：①`diagnostics/probes/provenance.py` 转相对路径写 `except ValueError: pass`；
   ②`toollint.check_guard_wiring` 读盘失败 `pass`（该文件冻结 1 处、实有 2，行号漂移后第 2 处一直挂在增量账上，
   全量跑才现形）；③`docs_lint` 我给门牌加 `try: import … except ImportError: pass`。
   三处都改成「记账或退化」而非静默（`res["unreadable"]` / 退化成绝对路径 / 直接 import）。
@@ -206,7 +206,7 @@ L1–L4 是工程证据问题，L5 是测量模型本身的问题。**当前所�
 - **parser 快照按设计红了一次，也是它有效的证据**：兄弟提交新增 `pkgcheck / quickcheck / selftest --probe-strict` 三个子命令（`6472dda`），
   `test_parser_snapshot` 立刻报「参数表与基线逐条一致」不过。这不是噪音：它拦住的正是「命令悄悄变多、没人记得同步基线」。
   按显式流程 `RIGCHECK_UPDATE_PARSER_SNAPSHOT=1` 更新 103 行基线后，run `49097159664`（`efea0bf`）**gate + testrun 全绿**（455 文件，FAIL=0）。
-- **读数是门牌问题，不是判据问题（L02d）**：把「本机绿」写成判据、而不是靠纪律去提醒。`provenance.py` 只比 HEAD 与工作树（**不读 index**，因 index 会报假 MM，实测把已提交文件记成 `D`+`??`）；CI 里非 `commit-backed` 一律 rc=2，本地只 warn。探针实测：改一字节 → `CI=1` rc=2 / 本地 rc=0。三个账本工具全部接入，五态 EXECUTED 5 → **6**。
+- **读数是门牌问题，不是判据问题（L02d）**：把「本机绿」写成判据、而不是靠纪律去提醒。`diagnostics/probes/provenance.py` 只比 HEAD 与工作树（**不读 index**，因 index 会报假 MM，实测把已提交文件记成 `D`+`??`）；CI 里非 `commit-backed` 一律 rc=2，本地只 warn。探针实测：改一字节 → `CI=1` rc=2 / 本地 rc=0。三个账本工具全部接入，五态 EXECUTED 5 → **6**。
 - **门牌铺开后 CI 第三次全绿**：run `49102402639`（`8c0d071`）gate + testrun 全绿（456 文件，FAIL=0），
   期间三次红依次是：`criteria_audit` 把我外置的 `3` 当新判据（改 `PROV_GATES`）、`except-pass` 新增 1（我自己的 `pass`）、
   `skip` 无期限（`tests/test_pkgcheck.py:76`）。每一次都是判据在审我，不是我在修判据。

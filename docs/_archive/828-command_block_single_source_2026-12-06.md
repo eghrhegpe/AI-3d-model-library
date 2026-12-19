@@ -60,7 +60,7 @@
 | 检查 | 结果 |
 |---|---|
 | `run.py entrycheck` | 19 行全绿 `ENTRY_OK`；E14「无重复块」 |
-| `entry_check.py --selftest` | 8 例全过，E14 能单独红 |
+| `infrastructure/docs/entry_check.py --selftest` | 8 例全过，E14 能单独红 |
 | `docslint` / `skill_cmd_check` / `skillnum` / `unittest` | 0 问题 / `SKILLCMDS_OK` / 0 处 / 11 tests OK |
 | 规模 | references 36 份 3028 行 → **37 份 3058 行**（+1 文件 +30 行） |
 | 跨文件完全相同行 | 9 → 1 |

@@ -31,10 +31,10 @@
 
 | # | 缺陷 | 触发场景 | 修法 | 落地 |
 |---|---|---|---|---|
-| 1 | `manifest._norm` 用 `os.path.normcase` 比大小写、又把结果拿去 `relpath` → Windows 上 `README.md` 被写成 `readme.md`，Linux 侧解不开 | 归一 asset.json 交付路径 | 比较仍用 `normcase`，输出改用**原始大小写**的 `_REPO_PATH` 求 relpath | `manifest.py` `_norm`；回归 `test_manifest_norm_relative_forward_slash` |
-| 2 | 存量 `asset.json` 锁死绝对路径（换机器即失效） | 挪目录 / 换渲染机 | `normalize_asset_paths.py` 绝对→仓库相对（正斜杠）；`files = dict(...)` 保留 `blend_mb/glb_mb` | `normalize_asset_paths.py` |
-| 3 | `blender_path` 只认 Windows 固定盘符 / 固定根 | 公开 clone 在 macOS/Linux 或非默认安装 | 加 `shutil.which("blender"/"blender.exe")` + `_OTHER`（mac/linux/snap 常见路径）+ `RIGCHECK_BLENDER`/`BLENDER_EXE` 环境变量 | `blender_path.py` `try_find()`；回归 `test_blender_path_env_override` |
-| 4 | 四个脚本硬编码 `D:/GameDev/...` 默认值 | 换机器即 `FileNotFound` | 改由 `__file__` 推仓库根，或读环境变量（`ARP_ADDON_DIR`/`KOHARU_DIR`），缺失时给用法而非崩 | `joints_symcheck.py`/`inspect_koharu.py`/`arp_trial.py`/`arp_headless_patch.py` |
+| 1 | `manifest._norm` 用 `os.path.normcase` 比大小写、又把结果拿去 `relpath` → Windows 上 `README.md` 被写成 `readme.md`，Linux 侧解不开 | 归一 asset.json 交付路径 | 比较仍用 `normcase`，输出改用**原始大小写**的 `_REPO_PATH` 求 relpath | `tools/asset/manifest.py` `_norm`；回归 `test_manifest_norm_relative_forward_slash` |
+| 2 | 存量 `asset.json` 锁死绝对路径（换机器即失效） | 挪目录 / 换渲染机 | `normalize/normalize_asset_paths.py` 绝对→仓库相对（正斜杠）；`files = dict(...)` 保留 `blend_mb/glb_mb` | `normalize/normalize_asset_paths.py` |
+| 3 | `blender_path` 只认 Windows 固定盘符 / 固定根 | 公开 clone 在 macOS/Linux 或非默认安装 | 加 `shutil.which("blender"/"blender.exe")` + `_OTHER`（mac/linux/snap 常见路径）+ `RIGCHECK_BLENDER`/`BLENDER_EXE` 环境变量 | `infrastructure/registry/blender_path.py` `try_find()`；回归 `test_blender_path_env_override` |
+| 4 | 四个脚本硬编码 `D:/GameDev/...` 默认值 | 换机器即 `FileNotFound` | 改由 `__file__` 推仓库根，或读环境变量（`ARP_ADDON_DIR`/`KOHARU_DIR`），缺失时给用法而非崩 | `joints/joints_symcheck.py`/`tools/viewer/inspect_koharu.py`/`workflows/binding/arp_trial.py`/`workflows/binding/arp_headless_patch.py` |
 | 5 | 锐评台账证据指向 `.gitignore` 里的 `upstream/`、`.work/` 脚本 → 公开 clone 缺证据，`critique` 直接红 | `python run.py critique .` | 清洗台账证据到可发布的读数/文档路径；加回归 `test_ledger_evidence_is_shippable`（`git check-ignore` 命中即判红） | `reports/critique/ledger.json` + `tests/test_regression.py` |
 | 6 | **stdout 编码**：`glb_uv_peek/e1_gate/part_peek/e1_synthetic_test/run.py` print 的 `✓/✅/❌/→` 不在 GBK 字符集，GBK 控制台 + 管道重定向时抛 `UnicodeEncodeError: 'gbk' codec can't encode character '\u2713'` | `python -I glb/glb_uv_peek.py x.glb \| tail`（原文写「本机被 `PYTHONUTF8=1` 掩盖，换机器才现形」——**实测本机根本没设**，管道重定向当场现形，见文末「更正」；`-I` 只是又叠了「摘掉 sys.path[0]」这一层） | 新增 `rigcheck_util.ensure_utf8_stdio()`（`stdout/stderr` 切 UTF-8、`errors="replace"`、幂等、对 StringIO/已分离流空操作）；`run.py` 在 `main()` 首行调用（进程内 `docgen`/`flowcheck` 一并覆盖），4 个独立 peek 脚本各调一次；**2026-11-30 晚推广到 26 个直跑件**（见下） | `rigcheck_util.py` + `run.py` + 4 脚本 → 26 脚本 |
 
@@ -84,10 +84,10 @@ cmd.exe /c set | findstr /i python   # → 只有 PATH 里含 python，两个环
    （`toollint.py` 里 `check_stdio_guard` 规则 6 从此守住增量：漏一件 `doctor` 判红），全仓 33 件带兜底。
    守卫必须写成三行——只 `from rigcheck_util import …` 在 `python -I` 下 `ModuleNotFoundError`（`-I` 隐含 `-P`，
    把脚本目录一并摘掉），先锚 `sys.path` 再 import。
-4. **`import bpy` 的豁免判据**：不能用全文 `'import bpy'` 子串——`arp_headless_patch.py`（把 `import bpy as _bpy` 写进注入用的**字符串**）
-   和 `intake_watch.py`（把 `--python-expr "import bpy;…"` 写进**命令模板串**）都不是 Blender 进程内脚本，却会被全文匹配误豁免；
+4. **`import bpy` 的豁免判据**：不能用全文 `'import bpy'` 子串——`workflows/binding/arp_headless_patch.py`（把 `import bpy as _bpy` 写进注入用的**字符串**）
+   和 `tools/asset/intake_watch.py`（把 `--python-expr "import bpy;…"` 写进**命令模板串**）都不是 Blender 进程内脚本，却会被全文匹配误豁免；
    `toollint` 用行首正则 `^\s*(import .*\bbpy\b|from mathutils)`，这两件因此被规则 6 抓到并补了守卫。
-   真·Blender 侧（`glb/glb_probe.py:24`、`defect_export.py:31` 的行首 `import bpy`）才走豁免。
+   真·Blender 侧（`glb/glb_probe.py:24`、`defect/defect_export.py:31` 的行首 `import bpy`）才走豁免。
 
 ## 结论
 

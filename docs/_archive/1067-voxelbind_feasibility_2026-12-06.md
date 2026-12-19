@@ -542,7 +542,7 @@ scope 过滤上（此前会打出"4 图齐全"的候选却选走 1 通道的 glb
   "允许骨族"表 + 只罚"跨族且远"的组合条件**，这属新判据设计，未擅自加。
 - 仍等拍板：`G4` 眼件（芦花唯一堵点）、`G2` 0.9 线、`splitgate` 的"绑上了"判据换成
   "权重非空"。
-- 附注：`toollint` 当前红在 `gate_snap.py`（并行会话新建，缺 `ensure_utf8_stdio`），
+- 附注：`toollint` 当前红在 `tools/gate/gate_snap.py`（并行会话新建，缺 `ensure_utf8_stdio`），
   与本条无关，未代改。
 
 ## 六点八、把芦花三红追到根上（12-07 续）：贴体长发 + 串权 + 件名不可信
@@ -854,7 +854,7 @@ V1 口径（`papers/pose_proof.py` 已按此重写）：
 
 三条都是"精度/距离/局部"视角，**没有一条问"该动的动了没有"**。于是外套整体挂头骨、抬臂 0 位移，三条全放行。
 
-### 新探针 `response_probe.py`（纯判据拆到 `response_core.py`，20 项单测）
+### 新探针 `response_probe.py`（纯判据拆到 `diagnostics/probes/response_core.py`，20 项单测）
 
 不问名字、不问距离，分三类判：
 
@@ -1081,7 +1081,7 @@ python _rigcheck/run.py bindgate --blend /tmp/vb_uni.blend --json /tmp/gate_vox.
 
 四处出图脚本（`tpose_shot` / `silhouette_regress` / `part_sweep` / `bind_views`）各写一套相机、
 清 basis、世界朝向对齐、白模剪影、拼图，反复踩同一批坑，只有一处留了注释。抽成
-`_rigcheck/shotlib.py`（唯一实现，papers 里不再写第二份相机）：
+`_rigcheck/tools/viewer/shotlib.py`（唯一实现，papers 里不再写第二份相机）：
 
 | 坑 | 现在在哪 |
 |---|---|
@@ -1166,7 +1166,7 @@ x 兜底优先级、复写守卫）。
 
 ### 19.1 读数输出标准体检：64 份里 28 份硬不合规
 
-`_rigcheck/readout_audit.py`（系统 python，四条能机器判的规则：版本键 / 判词词表 /
+`_rigcheck/readout/readout_audit.py`（系统 python，四条能机器判的规则：版本键 / 判词词表 /
 非有限数 / 空读数）。对芦花 `.work/fixshots` 全量 64 份：
 
 | 漂移 | 实例 | 后果 |
@@ -1314,7 +1314,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 | `papers/part_sweep.py` | blend | 逐件隔离 rest/pose | p95 / R / 主导骨 | **无** | 带标签 sheet + `index.json` |
 | `papers/tpose_shot.py`（本线） | blend | 真 T 姿 front/side | 无 | 无 | PNG |
 | `papers/silhouette_regress.py`（本线） | blend + 源 OBJ | rest/T 剪影 vs 源 | IoU / 对称 / 身高比 | **有**（OK/FAIL，退 1） | PNG + `silhouette.json` |
-| `ref_overlay.py` | 设定图 + blend | 设定图↔模型叠加 | 无 | 无 | 叠图 |
+| `ref/ref_overlay.py` | 设定图 + blend | 设定图↔模型叠加 | 无 | 无 | 叠图 |
 
 共同缺口（这才是"检查方式"要补的，不是再画一张图）：
 1. **图不自证**：不知道是哪份 blend（sha）、哪个机位（ortho_scale/loc/rot）、摆的什么姿势、哪版工具渲的；
@@ -1331,7 +1331,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 但像素逐位相同。拿文件 sha 比对会把"没变"报成"变了"（实测 t1/t2 文件 sha 不同、`pix` 相同）。
 
 接入 4 处：`papers/tpose_shot.py`、`papers/silhouette_regress.py`、`papers/part_sweep.py`、`bind/bind_views.py`。
-`postbind_suite.py` 在 `tpose_shot` 之后新增 **`shot_audit` 阶段（advisory）**，对 `shots/` 与 `silhouette/` 各跑一次。
+`tools/uv/postbind_suite.py` 在 `tpose_shot` 之后新增 **`shot_audit` 阶段（advisory）**，对 `shots/` 与 `silhouette/` 各跑一次。
 
 ### 21.3 实跑读数（芦花 `luhua_coat3.fix.blend`）
 
@@ -1346,7 +1346,7 @@ T 的两块大三角落在左右伸出的手臂（红=源臂展在外、绑定�
 
 ### 21.4 现状边界（不要当成"检查已经齐了"）
 
-- 覆盖 **4 个出图入口**；`run.py shots`（`shot/shot_turnaround.py`）、`ref_overlay.py`、`pose/pose_shot.py` 仍是裸 PNG。
+- 覆盖 **4 个出图入口**；`run.py shots`（`shot/shot_turnaround.py`）、`ref/ref_overlay.py`、`pose/pose_shot.py` 仍是裸 PNG。
 - `shot_audit` 只判"图有没有来历、和上轮差在哪"，**不判图好不好**；好坏仍走 gate / response / silhouette 的读数。
 - 清单里的 `pose` 是**声明字符串**（脚本自己写的），不是从场景实测的姿态；写错不会被抓。
   要防这个，得让 `stamp` 自己去读骨骼矩阵，属于下一步。
@@ -1406,7 +1406,7 @@ blender -b x.blend -P _rigcheck/bind/bind_priority.py -- \
 # 判词：PRIORITY_OK(0) / PRIORITY_NEEDS_SPLIT(1) / PRIORITY_BLOCKED(2)
 ```
 
-`postbind_suite.py` 在**最后**（silhouette 之后）加 `priority` 阶段（advisory，判词 `BLOCKED/FAIL/OK`），
+`tools/uv/postbind_suite.py` 在**最后**（silhouette 之后）加 `priority` 阶段（advisory，判词 `BLOCKED/FAIL/OK`），
 这样它能把同轮的 S0 结论带进来；顺序放在最后是刻意的：它读的是别的阶段的产物，不是独立探针。
 
 ### 22.5 边界（别把这些当成"已经判完了"）

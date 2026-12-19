@@ -122,7 +122,7 @@ N 材质 ≈ N draw call。>50 材质 ⚠️ 严重碎片化（tripo p2 小春 1
 - 白模管线判断：`603`（缺件/缺顶点回生成端）、`405`（本地洗白 = 丢 UV，洗白件只做质检）、`116`（权威源全链）；**UV 补法认 skill 的 `g2-smart-uv`**（网页 Smart UV → Save → 导出 → 读数）
 - 四边面/三角面对照：`139-route_uv_compare_glb_uv_peek`、`700`（拆分无损比对）
 - 绑定分路依据：`117`（103 件 heat 全链 + 跨件错位 0.0）、`200`（DeepSeek 娘反例）、`601`（heat 处方）
-- 变体登记工具：`_rigcheck/part/part_peek.py`（逐件体检数字）、`_rigcheck/obj_diff.py`（拓扑级 Δ 表）、`_rigcheck/part/part_color.py`（逐件纯色可视化，件切分/跨件错位一眼看）
+- 变体登记工具：`_rigcheck/part/part_peek.py`（逐件体检数字）、`_rigcheck/tools/geometry/obj_diff.py`（拓扑级 Δ 表）、`_rigcheck/part/part_color.py`（逐件纯色可视化，件切分/跨件错位一眼看）
 - 多变体浪费案：芳乃/芦花 v1–v4 各只挑 v2 走人（`400`/`600`），组间比较当时只做了焊接健康一维。
   **2026-11-29 补做件切分可视化**：芳乃 v1–v4 part_color 渲染（41/46/56/52 件）——v1 腿最整（一片）、
   v3 腿最碎（脚踝分块）、v2/v4 居中；袖子与眼件在四版都是独立件（跨版本一致的结构特征）。

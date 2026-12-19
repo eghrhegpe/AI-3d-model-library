@@ -59,7 +59,7 @@
 - 同作者 42 条视频字幕全集索引：`out\\zhizhiwu-tutorial\\README.md`
 - 175 裙摆分件重绑实测（8×2 扇区插值 + 抬腿 0 位移）：`docs/175`
 - 173 ARP 自动权重只适合素体（裙摆挂 root.x 最远 238mm）：`docs/173`
-- 长壳手术（z 窗口 + 链骨）：`_rigcheck\\long_shell_chain.py`，详见 `docs/1003` §长壳三件套
+- 长壳手术（z 窗口 + 链骨）：`_rigcheck\\tools/geometry/long_shell_chain.py`，详见 `docs/1003` §长壳三件套
 
 ## 六、可搬 / 不可搬
 

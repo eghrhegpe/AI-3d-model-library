@@ -126,7 +126,7 @@ ARP 的语义骨表固化成 `ARP_POSES`（`arm.l` / `forearm.l` / `leg.l` …�
    同一类还有非骨架修改器（`CORRECTIVE_SMOOTH` 等）：glTF 不导出，`.blend` 读数偏乐观，
    进门打印 `NON_EXPORTED_MODIFIERS`。两者都写进报告，交付仍以 `glb/glb_probe.py` 为准。
 
-顺带加的 `action_probe.py`：把每个动作的 slot 名、曲线数、改哪些骨打出来，
+顺带加的 `diagnostics/probes/action_probe.py`：把每个动作的 slot 名、曲线数、改哪些骨打出来，
 用于区分「以为换了动作其实没换」和「动作本身是空的」。
 
 
@@ -229,7 +229,7 @@ python _rigcheck\run.py deliver --asset rt_x --blend x.blend --glb x.glb --out r
 
 - P1（**2026-11-27 新通**）：ARP 权重 `arp_graft.py` 接回自建 24 骨，24 joint / 单骨最坏 46.79 mm / 超线边 390 /
   >2× 线 34（交付版 92.70 / 1,674 / 479）。**没落地**：产物在 `legacy/lian_graft/_graft_lian.{blend,glb}`（2026-12-01 从 `reports/` 迁出，省盘 419MB），
-  要不要替换莲的交付版等拍板。同一思路可套到丛雨（`arp_trial.py` 摆参考骨那步按它的 24 骨即可）。
+  要不要替换莲的交付版等拍板。同一思路可套到丛雨（`workflows/binding/arp_trial.py` 摆参考骨那步按它的 24 骨即可）。
 - P1（**权重层已收口，2026-11-27**）：`add_island_bones.py` 补孤岛骨链（17→25 骨）+ `fix_weights.py --pairs` 建三对过渡带，
   Idle 46→35.6→21→**14.2 mm**、Wave 941→784→386→**354 mm**（−62%），Idle 超线边 3623→**322**。
   但撕裂四次挪位（hand.R↔thigh.R→spine↔forearm.R→neck↔upper_arm.R），**证明是骨数/面数问题，不是补哪一对的问题**。

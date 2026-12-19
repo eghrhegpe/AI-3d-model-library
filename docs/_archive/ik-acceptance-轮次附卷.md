@@ -505,7 +505,7 @@ python3 _rigcheck/seam/seam_relax.py --blend X.blend --out X.relaxed.blend --jso
 自动与手工在丛雨、芦花上逐值相同（同一条路径），在芳乃、小春上比手工更好——因为人工那次只开了
 一组带、没跑多轮；自动会继续加宽。健康件（`congyu_school_v4` 2.09/2.57）直接判 `in_baseline`，没有被动过。
 
-入口：`postbind_suite.py --relax` 会追加 `seamrelax` 一步，产物落 `<stem>.relaxed.blend`，判词只做提示级。
+入口：`tools/uv/postbind_suite.py --relax` 会追加 `seamrelax` 一步，产物落 `<stem>.relaxed.blend`，判词只做提示级。
 随脚本的纯函数测试 `_rigcheck/tests/test_seam_relax.py`（11 条）守住三处最容易静默坏的地方：
 `ik_worst_edges` 文本行解析、开带下沿不过地面、接受判据。`_rigcheck/` 被 `.gitignore:14` 忽略，
 这两个文件不入库，靠本节的用法与判据在库内传承。
@@ -655,7 +655,7 @@ reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判�
 （`//../../…/千恋万花-鞍马小春/千恋万花-鞍马小春/.work/tripo_redo/refit/…`，目录重复一段），
 文件实际在 `rigcheck-assets/<角色>/<服装>/生成源（混元3d-3.1）/原始/`。按名字重连后贴图
 能加载但**颜色接错**（base color 被喂了法线/粗糙度），导出的 GLB 也是 `images=0`
-（甜品店/丛雨私服是 1 张，对比明显）。材质这一层要单独走 `attach_mat.py` 重接，
+（甜品店/丛雨私服是 1 张，对比明显）。材质这一层要单独走 `workflows/binding/attach_mat.py` 重接，
 不能算绑定缺陷。
 
 ## 补环线 `densify_band.py`：峰值骑在「跨带边」上
@@ -732,10 +732,10 @@ reach 而非 seam、欠可达不误判、NO_SWITCH 出 3 档、膝角过小判�
 局限：只在小春私服落地；其余件套用前必须逐件确认脚骨定号（`XSIGN_AUTO` 打印）与热边数量，
 不批量盲跑。
 
-## 相邻骨诊断 `neighbor_scan.py`：宽斜坡在兜底，「相对应变」才是没动的量
+## 相邻骨诊断 `diagnostics/probes/neighbor_scan.py`：宽斜坡在兜底，「相对应变」才是没动的量
 
 绝对 mm 压到 1.16/1.04 后，要判「残余是不是相邻骨渗进小腿」。新做
-`_rigcheck/neighbor_scan.py`：逐骨权重沿 z 剖面（20mm 分箱）+ 按 `inc/l0` 相对应变排序 +
+`_rigcheck/diagnostics/probes/neighbor_scan.py`：逐骨权重沿 z 剖面（20mm 分箱）+ 按 `inc/l0` 相对应变排序 +
 `--drop` 消融（带内清零重归一后复测）。
 
 ### 剖面：脚骨渗到 200mm，右腿还多一根 toe
@@ -951,7 +951,7 @@ zc 85 / bw 85 / k 1 / z0 60 为本件最好。
 
 ## 三十一 · 测地 + α 混合 + 软夹：单件双达标，跨件仍是死路
 
-### 31.1 测地参数化（`wgeo.py`）
+### 31.1 测地参数化（`tools/weight/wgeo.py`）
 
 只在腿区建图（同侧 x、z 2mm–膝下 25mm），种子取踝关节 8mm 内顶点，heap Dijkstra 按边长累积。
 本件测地中位 152.7mm、最大 263.0mm。
@@ -1008,7 +1008,7 @@ az135 灰模无尖刺（`prof_geo_ab.png`），踝后撕裂消失。
 
 ### 32.3 用法定
 
-测地参数化（`wgeo.py`）保留为已验证工具，不再作为主攻方向；主攻回到「壳/材质分段」与「过渡带宽」。
+测地参数化（`tools/weight/wgeo.py`）保留为已验证工具，不再作为主攻方向；主攻回到「壳/材质分段」与「过渡带宽」。
 Case C 同时作为回归基线：任何新算法先在这根圆柱上跑，超过 0.5mm 直接判负。
 
 ## 三十三 · 芦花：单材质无槽可切，离骨距离也救不了
@@ -1168,7 +1168,7 @@ CHAIN 判定：某段 `share<0.05` → `CHAIN_BROKEN`；两段 >2:1 → `CHAIN_U
 
 实现：`_rigcheck/archive/dead_tools/2026-12-11/glb_lbs.py`（纯 python + numpy，不依赖 Blender）——GLB 分块解析、accessor 解码、TRS→矩阵、
 世界矩阵、蒙皮矩阵、绕骨 head 的世界轴旋转、按 4 影响向量化 LBS、按三角面逐边算绝对增量；
-`_rigcheck/bl_pose.py` 在 Blender 侧施加同语义姿态（先静音 353 条 Rigify 约束，使 DEF 骨退化为纯 FK 链），输出同口径读数。
+`_rigcheck/tools/animation/bl_pose.py` 在 Blender 侧施加同语义姿态（先静音 353 条 Rigify 约束，使 DEF 骨退化为纯 FK 链），输出同口径读数。
 用法：`python3 _rigcheck/archive/dead_tools/2026-12-11/glb_lbs.py <file.glb> DEF-foot.L 25`。
 
 四步踩坑（读数轨迹 0.00 → 9.24 → 9.11 → 2.65）：

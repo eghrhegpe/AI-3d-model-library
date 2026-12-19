@@ -21,7 +21,7 @@
 ```
 asset.json.files.primary_outfit          ← 唯一事实源（12-01 已给 7 个资产补写）
    │
-   ├─→ status_scan.py:585  rec["primary_outfit"] = primary > gen_outfit > implicit(refs)
+   ├─→ infrastructure/registry/status_scan.py:585  rec["primary_outfit"] = primary > gen_outfit > implicit(refs)
    │      └─→ status.json → /api/status → 前端 curAsset.outfits[0] → 顶栏选择器
    │
    └─→ viewer_serve._refimgs()  primary = implicit_main_outfit(refs, base)   ← 第 1 次分裂
@@ -63,7 +63,7 @@ asset.json.files.primary_outfit          ← 唯一事实源（12-01 已给 7 �
 | 层 | 判什么 | 不判什么 |
 |---|---|---|
 | `asset.json` | 主服装、参考图权威登记、交付指针、生成源归属 | 不存派生读数 |
-| `status_scan.py` | 阶段证据、outfits 列表、gate、flags、从 asset.json 派生归属 | 不改 asset.json |
+| `infrastructure/registry/status_scan.py` | 阶段证据、outfits 列表、gate、flags、从 asset.json 派生归属 | 不改 asset.json |
 | `viewer/viewer_serve.py` | 读盘取数、按 mtime 自失效缓存、`_art_for`/`_refimgs` 派生展示用图 | 不覆盖事实源字段 |
 | `app.js` | 显示、当前上下文（curOutfit/curGen）、手动选择态 | 不二次推导归属，不重算判据阈值 |
 | skill 决策表 | 阶段 S0–S6/S3.5 权威 | 不是 `docs/018`，也不由前端常量定义 |

@@ -13,7 +13,7 @@
 ## 一、动机：表格形态兑现不了台账的真正用途
 
 `docs/critiques/README.md` §三 明写「这一节是台账的真正用途」，但未结清清单在界面上是一张
-平铺表格，看不出**哪条先做、做完会怎样**。本机实算（`critique_log.py api_view`，2026-12-01）：
+平铺表格，看不出**哪条先做、做完会怎样**。本机实算（`infrastructure/reports/critique_log.py api_view`，2026-12-01）：
 
 - **27 轮 / 230 条发现 / 51 条未结清**（域分布：工具 34 · 文档 10 · 流程 7——从未覆盖过的域：绑定/动作/贴图）。
 - 结清时点不可追溯：存量 `status_at` 迁移前仅 2/230，状态变更就地覆盖，「当初提的 10 条实现了没有」无法回归。
@@ -35,7 +35,7 @@
 架构：
 
 ```
-CLI 唯一写路径 ─▶ critique_log.py（schema 2）─▶ ledger.json
+CLI 唯一写路径 ─▶ infrastructure/reports/critique_log.py（schema 2）─▶ ledger.json
                                                    │ api_view（只读）
                                                    ▼
   界面（只读）─▶ GET /api/critique ─▶ 台账页 sec=crit → 视图 tab
@@ -43,7 +43,7 @@ CLI 唯一写路径 ─▶ critique_log.py（schema 2）─▶ ledger.json
                     销账动作 = 生成 CLI 命令 + 一键复制（不写台账）
 ```
 
-**核心不变量**：界面**永不写台账**。销账按钮产出填好参数的 `critique_log.py --set-status`
+**核心不变量**：界面**永不写台账**。销账按钮产出填好参数的 `infrastructure/reports/critique_log.py --set-status`
 命令供人复制执行。**`--landed` 不预填**——`landed` 只指已落地，预填未执行的方案正是
 R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note` 留占位符让人填落地说明。
 
@@ -113,7 +113,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 - `viewer/viewer_contract_check.py`：3 项新断言全过；唯一红项「UV 表行切换」为存量
   （commit `70e69b8`，`docs/192`），与本轮无关。
 - `viewer/viewer_a11y_check.py`：全绿（exit 0）。
-- 浏览器实测：`home_shot.py --tab ledger --q "tab=ledger&sec=crit"` 截图存证
+- 浏览器实测：`tools/viewer/home_shot.py --tab ledger --q "tab=ledger&sec=crit"` 截图存证
   `_rigcheck/reports/critique_queue_2026-12-01.png`（已出库，按 docs/219 料不进库）——队列、筛选、11 列、销账按钮渲染确认。
 
 ## 八、边界与下一轮
@@ -121,7 +121,7 @@ R7-F15 记录的「把计划写进 landed」同款错误；命令里的 `--note`
 - **不改四条闸门口径、不改 `asset.json` 语义、不引入新指标**——`metrics` 空壳是刻意留口。
 - 「结论·事实」对账视图的前置是探针侧结构化 `metrics`（回填器不做）；
   「覆盖与轮次」的前置是留痕补全（`status_at` 覆盖率）。两者的灰条理由即各自的开工条件。
-- 台账写路径仍只有 `critique_log.py` 一条，界面只读不变。
+- 台账写路径仍只有 `infrastructure/reports/critique_log.py` 一条，界面只读不变。
 
 ## 九、2026-12-02 补：R23-F7 / R23-F8 收口（F1/F2）
 

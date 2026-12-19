@@ -48,7 +48,7 @@ root.x       → Root 0.56, Hips 0.44           # 见下面第三条坑
 | **ARP 权重 → 自建 24 骨（接回）** | **24** | 44/96 | **46.79 mm** | **390** | **34** | 6.62 |
 
 > 列义变更（2026-12-02）：`导出 joint` 改认探针报告当轮自记的 `bones_deform`，GLB 在盘时只做交叉核对
-> （`graft_summary.py`）。所以 Rigify 行不再是 `—` 而是 **31**；own24 基件（`莲-50k-最终绑定.glb`）已不在盘，
+> （`workflows/binding/graft_summary.py`）。所以 Rigify 行不再是 `—` 而是 **31**；own24 基件（`莲-50k-最终绑定.glb`）已不在盘，
 > 该格 24 来自报告而非二进制——**行不再依赖 417MB 试验件存活**。
 
 **现况补行（2026-12-02 拍板「改指现交付件」）**：上表四行的前提是「同一份网格 + 同一 gate 12.88 mm」，
@@ -103,5 +103,5 @@ blender -b --python _rigcheck/arp_graft.py -- --arp _rigcheck/legacy/lian_graft/
 blender -b --python _rigcheck/glb/glb_probe.py -- --glb _rigcheck/legacy/lian_graft/_graft_lian.glb \
   --out _rigcheck/reports/autorig_lian_graft_glb.json \
   --bones "Shoulder.L,UpperArm.L,ForeArm.L,Hand.L,Shoulder.R,UpperArm.R,ForeArm.R,Hand.R,Thigh.L,Shin.L,Foot.L,Toe.L,Thigh.R,Shin.R,Foot.R,Toe.R"
-python _rigcheck/graft_summary.py        # 四版本一张表 → reports/autorig_graft_summary.json
+python _rigcheck/workflows/binding/graft_summary.py        # 四版本一张表 → reports/autorig_graft_summary.json
 ```
