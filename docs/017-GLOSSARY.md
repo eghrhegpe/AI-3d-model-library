@@ -185,9 +185,9 @@ UV 链上的数有一类特殊坑：**同一个词算着不同的量**，而且�
 5. 「纹素预算 −19%」→ 面积 −19%、线性 −10%（k=0.90），别说成一个数。
 6. 「零缩放排料」→ 须写「相对标定后图集的零缩放」；相对原始资产是 k=0.90。
 
-单源与机检：`uv/uv_terms.py` 登记 53 个指标 + 16 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
+单源与机检：`uv/uv_terms.py` 登记 86 个指标 + 16 条别名，本节表格是生成块 `auto:uv-terms`（`run.py table --write` 重写，`--check` 判漂），`--check`
 自检（别名必须指向已登记名、必填字段、同名异义）。`tests/test_uv_metric_terms.py` 把 10 个
-公开 API 的**运行时返回键**与词表逐键对账——新增/改名一个指标却没进词表，测试直接红。
+公开 API 的**运行时返回键**与词表逐键对账，并对 8 组结构化诊断/漏斗/往返比较契约（`DIAGNOSTIC_KEYS`）逐键检查——新增/改名一个指标却没进词表，测试直接红。
 另有一条守卫：全库只允许 `uv/uv_raster_coverage.py` 一处覆盖栅格实现（禁止再写第二套 `_coverage`）。
 
 ```bash
@@ -251,6 +251,39 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | `rescalable_max_scale` | 翻线倍率 | 倍 | any | sqrt(area_tol / 最大休眠重叠面积) = sqrt(1 / dormant_max_frac)；无休眠重叠为 null | `uv/uv_semantic_check.py::semantic_audit` | chart 均匀放大到该倍率即越过 area_tol（蛋糕 1.010，chart 2715）；<1.25 禁止再变换 |
 | `out_of_canvas_faces` | UV 越界面数 | 面 | any | 任一 UV 角点 < -eps 或 > 1+eps 的面数（eps 默认 1e-12） | `uv/uv_semantic_check.py::semantic_audit` | 不是合法性问题，但贴图/采样直接不成立 → FAIL |
 | `semantic_verdict` | 语义档位 | 枚举 PASS/WARN/FAIL | any | FAIL=硬非法\|回读不稳\|越界；WARN=休眠重叠>0\|枚举截断\|aspect>1000 针状面>0；否则 PASS | `uv/uv_semantic_check.py::semantic_audit` | audit_legal=True 不等于 PASS；交付请报 semantic_verdict + reasons |
+| `self_overlap_px` | 同 chart 自交重叠（面积等效纹素） | px（面积等效：UV 重叠面积 × res²） | repair | Σ 精确裁剪的同 chart 重叠三角对交集面积（UV²）× res²；按面积等效纹素计，非栅格计数 | `uv/uv_minimal_repair.py::minimal_repair_uv / relax_self_overlaps` | 同一几何重叠在 4K 下是 2K 的 4 倍；跨分辨率比较用 overlap_pair_area_frac_of_uv / 归一化 UV 面积 |
+| `cross_overlap_px` | 跨 chart 超容差重叠（面积等效纹素） | px（面积等效：UV 重叠面积 × res²） | repair | Σ 精确裁剪的跨 chart 重叠三角对交集面积（仅计 > area_tol 的对，UV²）× res² | `uv/uv_minimal_repair.py::minimal_repair_uv` | 与 self_overlap_px 分开统计，不许合并成一个「重叠 px」 |
+| `overlap_budget_px` | 重叠预算（面积等效纹素） | px（面积等效） | repair | 调用方传入的 self-overlap-budget-px；仅决定 WARN/FAIL 风险档位，不改变几何事实 | `uv/uv_minimal_repair.py / uv_policy.py 参数` | 预算只能改风险标签，不能当放宽闸门；跨分辨率结论须看归一化重叠面积 |
+| `overlap_reduction_pct` | 重叠减少百分比 | % | repair | 100 × (1 − overlap_px_after / overlap_px_before) | `uv/uv_minimal_repair.py::relax_self_overlaps 日志` | 同 res 下比较；4K/2K 同几何的百分比不变但绝对 px 变 4 倍 |
+| `overlap_px_before` | 松弛前重叠面积（面积等效纹素） | px（面积等效：UV 面积 × res²） | repair | 逐 chart：松弛前该 chart 同 chart 重叠交集面积 × res²；顶层为各 chart 求和 | `uv/uv_minimal_repair.py::relax_self_overlaps` | 与 overlap_px_after 同口径 |
+| `overlap_px_after` | 松弛后重叠面积（面积等效纹素） | px（面积等效：UV 面积 × res²） | repair | 逐 chart：接受/回滚后的同 chart 重叠交集面积 × res²；顶层为各 chart 求和 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
+| `max_displacement_px` | 局部松弛最大节点位移 | px（res 下） | repair | max over 可动节点 \|\|pos − pos_orig\|\|₂ × res；chart 级为实际位移，顶层预算键为 max_move_px_budget | `uv/uv_minimal_repair.py::relax_self_overlaps` | 与顶层预算 max_move_px_budget 分开命名，避免同名异义 |
+| `movable_nodes` | 可动 UV 节点数 | 个 | repair | 按 ring 邻域选取且非锁定边界的节点数 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
+| `moved_nodes` | 实际移动的 UV 节点数 | 个 | repair | 最终位移 > 1e-15 的可动节点数 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
+| `charts_attempted` | 尝试松弛的 chart 数 | 个 | repair | 含自交重叠的 chart 数（有重叠才会进入松弛） | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
+| `charts_accepted` | 松弛被接受的 chart 数 | 个 | repair | 严格重叠下降且无翻面/无退化、位移在预算与 bbox 内 | `uv/uv_minimal_repair.py::relax_self_overlaps` |  |
+| `charts_rejected` | 松弛被回滚的 chart 数 | 个 | repair | charts_attempted − charts_accepted | `uv/uv_minimal_repair.py::relax_self_overlaps` | 失败自动回滚原 chart，不改变岛数 |
+| `shared_edges` | 共享网格边数 | 条 | repair | 两个 chart 面集合间共享的无向 3D 边数（按顶点索引对） | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `chain_edges` | 边界链边数 | 条 | repair | 最大共享边连通分量内、角点收集后进入链的边数 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `same_direction_edges` | 共享边同向数 | 条 | repair | 共享边在两 chart 面绕序中遍历方向相同的条数 | `uv/uv_chart_merge.py::stitch_pair_diag` | 镜像/翻面对称的早期信号，暂不设门 |
+| `shared_components` | 共享边连通分量数 | 个 | repair | 共享边按 chart 内连通性分组的组数 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `components_dropped` | 未纳入主链的共享边数 | 条 | repair | shared_edges − chain_edges（只取最大分量） | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `skipped_corner_missing` | 缺角点而跳过的链边数 | 条 | repair | 共享边端点不在对应面角点表里的条数 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `skipped_corner_inconsistent` | 角点不一致而跳过的链边数 | 条 | repair | 同一 3D 顶点在 A/B 边界链内对应多个不同 VT 角点 | `uv/uv_chart_merge.py::stitch_pair_diag` |  |
+| `before_charts` | 输入 chart 数（微岛吸收） | 个 | repair | 吸收前按 UV 连通域计的 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 charts_in |
+| `after_charts` | 输出 chart 数（微岛吸收） | 个 | repair | 吸收后 chart 数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 同 actual_charts |
+| `absorbed` | 吸收微岛数 | 个 chart | repair | 成功并入邻岛并计入 log.accepted 的合并次数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | log.accepted 为前 50 条明细，长度为 absorbed 但截断存储 |
+| `micro_charts_total` | 初始微岛 chart 总数 | 个 | repair | 初始 groups 中面数 ≤ max_faces 的 chart 数（固定漏斗分母） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `with_geometric_adjacency` | 有几何邻接的初始微岛数 | 个 | repair | 初始拓扑上存在共享焊接 3D 边的邻 chart 的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 在初始拓扑一次性分类 |
+| `with_larger_neighbor` | 有更大邻岛的初始微岛数 | 个 | repair | 初始邻岛中面数严格大于自身的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `semantic_allowed` | 语义/材质允许的初始微岛数 | 个 | repair | 未被保护规则命中、且存在非保护且材质一致的更大邻岛的微岛数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `semantic_blocked` | 语义/材质被拒的初始微岛数 | 个 | repair | 无更大邻岛，或目标/全部更大邻岛被保护规则或材质不一致拦下 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `evaluated_pairs` | 进入 merge_engine 的候选对数 | 次/对 | repair | 实际调用 evaluate_pair 的 (微岛, 邻岛) 对次数（过程计数） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 可与固定分母微岛数不同 |
+| `stitch_candidates` | 通过缝合生成进入 gate 的候选数 | 次 | repair | absorbed + gate_failed（stitch_failed 不计入） | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` |  |
+| `stitch_failed` | 候选生成失败次数 | 次 | repair | evaluate_pair 返回 reason=stitch_failed 的评估次数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 按原因拆到 stitch_causes |
+| `gate_failed` | 质量门拒绝次数 | 次 | repair | 候选生成成功但全部被 gate 拒绝（reason=all_failed）的评估次数 | `uv/uv_micro_absorb.py::absorb_micro_charts → log.funnel` | 按原因拆到 gate_causes |
+| `skipped_protected` | 保护规则跳过次数 | 次 | repair | 目标或邻 island 命中保护正则（表情/眼高光/透明/特殊材质）而跳过的计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按邻岛候选尝试计次，不是去重 chart 数 |
+| `skipped_material` | 材质不一致跳过次数 | 次 | repair | 候选邻岛材质集合与目标不一致的跳过计数 | `uv/uv_micro_absorb.py::absorb_micro_charts` | 按候选对计次 |
 
 **禁用/易混别名**
 
@@ -272,7 +305,6 @@ python _rigcheck/uv/uv_terms.py --check   # 词表自检
 | 「休眠重叠」 | `dormant_pairs` | 同「灰区重叠」 |
 | 「针状面」 | `needle_faces` | 须写 aspect 阈值（>100/>1000/>10000），否则三个数混叫 |
 | 「针状三角」 | `needle_faces` | 同「针状面」；按面计，aspect=最长边²/面积² |
-<!-- src: _rigcheck/uv/uv_terms.py=1 -->
 <!-- /auto -->
 
 ## 十三、2026-12-19 补登记的同名异义对象（翻面 / 接缝 / 块 / 指纹 / 孤岛）
