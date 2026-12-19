@@ -27,6 +27,7 @@
 | 硬边规则 | 同文件 `_SEAM_RULES`，`required_seams()` / `seam_tokens()` | 文档硬边表的 token 与代码逐字对齐 |
 | 件名 stem 规范 | 同文件 `_STEM_TO_ROLE`，`stem_of()` / `check_names()` / `suggest_names()` | 文档 stem 表逐行对齐；改 stem 表要同步改拆分侧 |
 | role → 形变桶 | `core/part_vocab.py::ROLE_CLASS`（闸门分类 `core/partclass.py` 与 `klass_for()` 共用） | 文档 class 表逐行对齐 |
+| 闸门分类的两套口径（按名 / 按几何 role） | `part_roles.classify_parts()` / `classify_diff()`，bpy 侧装配 `part_features.role_classes()` | 开关 `--roles`，默认走按名 |
 
 核对当前集合（机器读数）：
 
@@ -150,6 +151,33 @@ python -c "import sys,json;sys.path.insert(0,'_rigcheck');from part.part_roles i
 `hair_01` 由 cloth 改 hair、`hip_01` 与 `neck_body_01` 由 cloth 改 skin——
 旧名表没有这些前缀，胯部与发被当布料取阈值。这三处差异被测试钉成「已知修正集」，
 再多一处差异即判红（漂移检测）。
+
+### 闸门分类的两套口径（按名 / 按几何 role）
+
+闸门（`pose_sweep` / `bind_audit`）按形变桶取阈值，桶的来源有两条路：
+
+| 口径 | 入口 | 用在 |
+|---|---|---|
+| 按件名 | `core/partclass.classify(name)`（stem→role→桶，认不出落旧名表） | 默认；读数与历史可比 |
+| 按几何 role | `part_roles.classify_parts(names, features, use_roles=True)`（`propose()` 的 role→桶） | `--roles` 开关打开时 |
+
+开关用法：
+
+```cmd
+blender -b x.blend -P _rigcheck/pose/pose_sweep.py -- --roles
+blender -b x.blend -P _rigcheck/bind/bind_audit.py -- --roles
+```
+
+开关打开后先打印差异清单（`ROLECLASS` 行：件名 / role / conf / 按名桶 / 按 role 桶），
+读数 JSON 里带 `role_class.diff`；判不出（role=unknown 或 conf=low）时回落按名分类，
+回落逐条列在清单里。
+
+实测（真实资产特征导出夹具，17 件）：两套口径差异 2 件——`Matsuri_Body`（cloth→skin）、
+`lid_L`（cloth→skin）。带资产前缀或碎片名的件，按名会落进 cloth 桶、阈值更宽；
+按 role 判落 skin 桶（阈值更严）。其余 15 件两套一致。
+
+代码：`part_roles.classify_parts()` / `classify_diff()` / `role_of_feature()`；
+bpy 侧装配在 `part_features.role_classes()`。
 
 ### 件名 stem 规范表（`_STEM_TO_ROLE`，机器可校对）
 
