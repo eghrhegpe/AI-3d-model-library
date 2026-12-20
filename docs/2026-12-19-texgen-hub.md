@@ -254,3 +254,11 @@
 - **改动**（工具仓提交 `ac12ac1f`，已推送 `quality/p1-convergence`）：`toollint_rules._scan` 对含 `/` 的 only 直接按相对路径解析，新增 `_rel()`；7 条规则命中坐标改相对路径；`check_exit_code_contract` 兼容相对路径/basename；`run_fast` 统一用 `staged_only = set(all_py)` 并只报本次新增行（`scripts-increment`/`stdio-guard` 仍限新增根级脚本），删除“只有子目录改动提前返回”分支。
 - **测试**：新增 `tests/test_fast_gate_all_py.py` 5/5；关联 15 套单测全过（含 `test_precommit_path_scope` 30/30、`test_docs_lint_staged` 9/9、`TestRuleContract` 5/5）。真实探针：子目录新文件触发 test-exit/dead-fallback/silent-broad-except/except-pass 并 rc=1；存量违规文件仅追加注释行 rc=0。`toollint --tier fast` 16.73s，仅剩上游既有 `anim_defect_protocol` 未收编。
 - **遗留**：子目录新入口脚本未纳入 `scripts-increment`/`stdio-guard`；baseline 规则按文件内序号豁免，同提交删旧加新时可能偏移一条；`tests/conftest.py` 等非 test_ 辅助文件会过 asset-name 等规则，待真实提交观察；全量 F821 增耗约 10s 仍在 full/日 CI。
+
+## 二十一、fast 层 baseline 规则改按新增行 + stdio-guard 扩到子目录新件（2026-12-20）
+
+- **修漏报**：6 条 baseline 规则（open-ww / json-atomic / except-pass / open-encoding / mixed-return / exit-in-library）新增 `raw=False`；`run_fast` 传 `raw=True` 拿全量命中后按「行号 ∈ 本次新增行」过滤，不再先 `sorted[allow:]` 切片（否则新违规写在存量上方会被切掉，旧违规反被报出后又被过滤 → 整体漏报）。全量 `run()` 默认行为不变。
+- **stdio-guard**：`check_stdio_guard(..., only=...)` 支持指定相对路径；新增 `_new_py_all()` 收集任意层级新增 `.py`，`run_fast` 对子目录新 `__main__` 脚本同样检查 GBK 外字符兜底。
+- **exit_in_library**：`only` 模式用轻量正则从全树补全 imported 集合，修「只改库模块没改 importer」漏判。
+- **验证**（工具仓 `d6fa24ce`，已推送）：`tests/test_fast_gate_all_py.py` 11/11 及 8 套关联单测全过；`toollint --since HEAD~1` rc=0；`--tier fast` 12.68s 仅剩既有 `anim_defect_protocol` 未收编。报告 `gate_gap_report.md` 第八节。
+- **遗留**：子目录新增入口脚本未纳入 `scripts-increment`；imported 补全用按行正则（只会偏严）；其余同第二十节。
