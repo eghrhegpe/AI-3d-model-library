@@ -186,3 +186,79 @@
 - **生产默认路线**：单图集纹理生产。原 UV 输入默认走最小干预修复 + 局部自交松弛（`uv/uv_minimal_repair.py`，结果仍记 WARN 时需人工复核）；零 UV 输入走 xatlas 合法化 + 小型 UV 岛吸收（`uv/uv_legalize.py` → `uv/uv_micro_absorb.py`）。
 - **实验/候选功能（不得自动当默认）**：Atlas Group 多图集生产与回烘（`texgen/texgen_atlas_pipeline.py`、`texgen/texgen_plan.py --atlas-budget-res` 仅产出计划；等预算 4K 实测画质落后单 4K 回烘对照）、nontrivial 方向场重建/部件级分片、骨骼语义先验（仅 PMX 探针，未接入生产分组）、L2/L3 区域级重参数化（尚未实现）。
 - **画质默认结论**：单 4K → 回烘 2K（F）在 basecolor/normal/roughness/metallic 全通道优于多图集 4K → 回烘 2K（G）；Atlas Group 当前只作为可选部署/显存实验路线，不在 `texgen_plan` 中默认启用。
+
+## 十二、下一阶段 P0：基线冻结、微岛全量审计、UV 保真、法线溯源与四层质量账本（2026-12-20）
+
+- **基线冻结**：会话 `uv_tuning/baseline_manifest.json` 记录 tools `00496edd` / docs `cdf1105a` 与 15 个关键输入/产物 SHA256；本地 tag `baseline/2026-12-19-texgen-master`。
+- **微岛吸收全量审计**（`micro_full_audit.py/json`）：统一焊接口径 1947→1307 charts（−640，−32.87%；吸收日志 1953→1312、吸收 641）；微岛 752→96；覆盖率 0.5734→0.5733；面积加权密度 1.2146→1.2144 px/mm；但片内畸变 p99 2.271→2.758、最大 3114.99（3 个 3D 面积 ~7e-10 极小面）；semantic_audit PASS、needle>100 0→5（>1000=0）、dormant=0。结论：无基础合法性回退，但需把畸变尾部与极小面带入渲染对照。
+- **原 UV 修复纹理保真**（`uv_fidelity_audit.py/json`）：v4 原 OBJ vs `v4_relax_pass2` 28,433 面全匹配；仅 861 个角点位移 >0.01px（最大 17.8125px@2K）；受影响 469 面、1.701% 3D 面积；受影响面 4K basecolor 重采样 MAE 1.53/255、p99 23.24、max 127.23；其余 98.3% 面积零位移。
+- **TBN 合成测试与法线溯源**：`tests/test_uv_swap.py` 增至 15/15（平面旋转/镜像、极小/退化 UV、硬边隔离、跨岛边界无污染）；`bake_tangent_normal_by_faces(return_diag=True)` 新增 face/bary/src_xy/TBN/handedness/uv_area 诊断。F 路线 >30° 167 像素全在 core 且全部距边界≤1px（133 近边、21 零法线，max 90°）；G 路线 >30° 1865 像素（core 1852、边界≤1px 1828、近边 1633、负手性 77、UV 面积<1px² 165；max 126.24° 在 part00_body 0.49px² 小面边界）。离群主因是边界/极小面采样与中性零法线，不是均匀的 TBN 数学错误。
+- **统一四层质量报告与变更成本**（`quality_report.py` + `quality_report.json/md`）：7 条路线输出 L0/L1/L2/L3 + change_cost；4 项操作收益账本；显式标注未测量项（透明 alpha、引擎实测、Atlas H1–H5 消融、骨骼语义生产接入等）；未测量不按通过处理。
+- **阶段状态**：P0 五项完成；P1（重复实现收敛 / 真实 alpha 与引擎实测 / `texgen_plan` 自动选路最小闭环）与 P2（质量驱动 Atlas 预算、区域重参数化、语义分组、目录归位）仍待做。
+
+## 十三、收敛试验 P1-S2/S3：OBJ UV 解析与纹理采样单源化（2026-12-20，工具仓 `91f75bfa`）
+
+- **解析收敛**：`core.mesh_io.load_obj_uv_tri` 成为唯一 UV 三角化解析入口（扇三角化、负索引按读取行计数归一、缺 vt 记 None）；`uv_regen.read_obj` / `uv_swap_core.read_obj` / `uv_seam_metrics.load_obj` / `uv_chart_shape.load_obj` 变为薄兼容包装。`uv_from_2kpbr.load_obj` 按 Blender 多边形匹配需保留角序，改走 `core.mesh_io.load_obj_vt` 不三角化。
+- **修复静默漏面**：v4 原 OBJ 上 `uv_swap_core.read_obj` / `uv_chart_shape.load_obj` 旧版仅收 6,597 个三角面（丢四边形），收敛后为 50,269 面，与 `uv_seam_metrics` / `uv_regen` 一致；V/VT 哈希不变。`uv_chart_shape.measure` 改为 0.1mm 焊接顶点视图 + `uv_peek` 唯一岛口径，v4 全量焊后 568 charts（573 减 5 个零面积跳过；未焊原始 2,550），旧 `chart_shape_v4.json` 1,998 charts 属 6,597 面子集读数需重算。
+- **采样收敛**：`uv_swap_core._rasterize_uv_tri` / `_bilinear_uv` / `_barycentric_sample` 单源，`bake_by_faces`、`bake_tangent_normal_by_faces` 与 `seam_step` 共用；合成场景 9 组输出哈希收敛前后逐字节一致。
+- **差分与测试**：`uv_seam_metrics` 四数组与 measure 读数零漂移；`uv_regen` 读数零漂移；新增 `tests/test_uv_parser_convergence.py` 6 项；`testrun` 20 文件 PASS=20，`uv_terms --check` 86/16/0。源码规模 19,460 → 19,416 行（−44）。
+- **残留**：`load_obj ×4` / `read_obj ×2` 现为薄包装（非重复算法）；`measure ×3` 属不同测量面不强行合并；`uv_from_2kpbr` 未跑 Blender 端到端；`uv_tex_check.sample` 图像行原点约定未统一；`uv_swap_blend` 的 Blender 多边形匹配需单独验证。
+
+## 十四、P1 续：`texgen_plan` 自动路线最小闭环与 Alpha/mipmap 边界（2026-12-20）
+
+- **自动路线闭环**：`texgen_plan.py` 新增 `decide_auto_route()`，经 `--auto-route/--auto-out` 接入（无独立 CLI）。OBJ 输入无 FAIL→`retain`（不写文件）；有 FAIL→`minimal_repair`，仅剩 `self_overlap` 硬缺陷时再尝试 `minimal_repair+relax`。候选须满足硬约束（0 FAIL）+ 零面积/翻面/越界不退化 + 岛数涨幅≤10%；拒绝回滚（不覆盖已有输出/原输入），接受后临时文件原子写出，后续命令指向候选。输出 `texgen_auto_route/1` 含 quality_before/after、delta、change_cost（VT 位移/受影响面/VT 增量/岛数）、attempts、budget、unmeasured。
+- **v4 真实模型**：输入 FAIL 3 缺陷（zero_area 6、flip 13、self_overlap 1542.15px@2K）→ `minimal_repair` 仍剩 self_overlap 1115.44px 被拒 → `minimal_repair+relax` 接受：WARN、0 FAIL、self_overlap 0.1558px、charts 573→589（+2.79%）、VT 位移>0.01px 361 个（max 12px）、受影响面 490（1.723%）、geometry unchanged；4K basecolor 受影响面重采样 MAE 1.5159/255、p99 23.0153、受影响 3D 面积 1.701%。与 P0 `v4_relax_pass2`（0.042px、max 17.81px）为不同松弛结果，均 WARN/0 FAIL。证据：`uv_tuning/p1_auto_route_report.md`、`auto_route_v4_plan.json`、`auto_route_v4_ledger.json/md`、`v4_auto_route.obj`。
+- **Alpha / mipmap / 引擎边界**：资产库 1,607 图 / 484 非不透明 RGBA，但生产贴图语义级 alpha 0 张；31 GLB/GLTF 非 OPAQUE 材质 0 个 → 真实透明 Alpha 不可测，不伪造。v4 2K `mip_bleed_stats` 焊接 573 charts：原 UV r=8/16 79,963/585,697 对，自动候选 79,935/585,066 对，基本持平；r=1/2 由 0 新增 180/226 对微小邻域接触（chart 邻接代理，非像素颜色采样）。VM 无 GPU/引擎，真实 draw call/显存/帧时间仍未测（`alpha_mip_experiment.json`）。
+- **测试/状态**：`tests/test_texgen.py` 新增 6 项 → 26/26；`testrun` 20 文件 PASS=20；`uv_terms --check` 86/16/0。P1 剩余：真实 alpha/引擎实验仍受样本与硬件限制；P2（质量驱动 Atlas 预算/区域重参数化/语义分组/目录归位）未开始。
+
+## 十五、P2 试验：质量驱动 Atlas 预算与区域重参数化（2026-12-20）
+
+- **计划器最小契约**：`texgen_atlas.plan_atlas_groups` 新增可选 `quality_weights` / `min_res_by_name`（部件内联 `quality_weight` / `min_res` 同样生效）；`weight=priority×area3×quality_weight`，`min_res_by_name` 为 DP 硬约束（不可行/非法抛 `ValueError`），默认配置分配不变；`tests/test_texgen_atlas.py` 7/7；未新增独立 CLI、未改默认生产路线。
+- **v4 真实模型同预算枚举**（`v4_auto_route.obj`，4K basecolor→单图集 2K，5 槽）：4K 预算默认计划（part00/part01/part02=2048，small=1024；14,680,064 texels）MAE 0.2747/RMSE 1.9309/p95 0.9481/p99 3.1576，在 10 种同预算分配中已最优；2K 预算默认计划 MAE 0.9288/RMSE 4.1019 非最优，最优为 small_lower 1024、part02_body 512（0.9107/4.0591，−1.95%/−1.04%），`quality_weights={"small_lower":3.2}` 可由计划器自动得到（同 5 槽同 3,670,016 texels），作为接受候选记录。
+- **瓶颈与区域重参数化**：4K 默认计划 basecolor 误差 85.8% 来自 `part00_body`（60.9% 像素，MAE 0.3869）；按 UV chart 连通分量把 body（part00+part02）重分 2 个 2048 组（同 5 槽/14,680,064 texels、无新增内部缝）MAE 0.2184（−20.50%）、p95 0.6578、p99 2.4069、max 252.5 不变，但 RMSE 2.0672（+7.06%）退化 → 按无退化硬约束暂停，需逐像素大误差归因；split part00+merge small 的 RMSE +20.35% 被拒；split part00+part01 降 1024 的 6 槽候选 RMSE +12% 且 +1 槽/15.73M texels，被支配。
+- **未测/未完成**：仅测 basecolor；normal/roughness/metallic/alpha、真实引擎、大误差归因、非 2 的幂布局、跨模型泛化未测（未测≠通过）。P2 语义分组生产接入、目录归位（`uv/`、`texgen/` 仍未声明层）未开始。证据：`uv_tuning/p2_atlas_budget_report.md`、`p2_atlas_budget_ledger.json/md` 及 4 份实验 JSON。
+
+## 十六、P0 归因与 P1 收敛：规划器显式 importance/visibility、通道预算账本（2026-12-20，工具仓 `79fe28b4`）
+
+- **P0 逐像素归因**（`atlas_rmse_attribution.py/json`）：`v4_auto_route` 4K basecolor→单图集 2K，5 槽同 14.68M texels；`region_body_merge_split` 旧口径 RMSE 2.0672 vs 基线 1.9309（+7.06%）的根因：direct-core 3,111,272 px 中候选 25,668 px 被后写组 padding 覆盖（core-core 重叠仅 5 px），贡献约 +6.92M SSE；未覆盖 core 同 face 3,085,602 px 上候选 RMSE 0.9413/MAE 0.1626 vs 基线 1.1024/0.2392（−14.6%/−32.0%）。**core-priority 合成**（padding 先写、core 后写，消除跨组 padding 覆盖 core 的评估假象）后完整 direct-core：候选 MAE 0.1645（−31.63%）/RMSE 0.9843（−10.95%）/p95 0.5503/p99 1.8429；基线 0.2406/1.1053/0.8638/2.8967；全 common 1.9309→1.9080（−1.19%）。残留回归：UV 面积 <1 px² 的 2,292 px 上 RMSE 26.53→28.24（delta SSE +0.644M），典型 1–2 像素误差 240+（亚像素三角形漏采/别名）。候选解除“未知 RMSE 退化”暂停，转为有条件候选；修极小三角形采样/评估口径前不改默认。
+- **Padding 扫描**（`atlas_padding_sweep.py/json`，pad=2/4/8/16）：direct mask 3.37M/3.62M/3.93M/4.14M；all-common 基线 RMSE 1.93/3.77/11.71/24.15、候选 2.07/4.13/12.77/26.16；both-core 候选 0.9502/0.8803/0.8066/1.1288 均优于基线 1.1053/1.1007/1.1471/1.4668；候选 core 被 padding 覆盖 25,668/48,751/103,127/338,657（基线 0/2/10,192/145,024）。加大 padding 不修复旧口径，反而扩大覆盖；应改评估口径与极小三角形采样。
+- **`bake_by_faces` 诊断字段**：`return_diag=True` 新增 `face_id`/`bary`/`src_xy`，`tests/test_uv_swap.py` 16/16（新增 1 项）。
+- **规划器显式输入**：`plan_atlas_groups` 新增可选 `importance`/`visibility`（映射或部件内联均可；有限正数校验、未知部件抛 ValueError）；权重 `priority×area3×quality_weight×importance×visibility`；输出回显 `importance_weighted`/`importance_by_name`/`visibility_by_name` 与每组值；默认不变；`tests/test_texgen_atlas.py` 8/8。v4 2K 预算接口演示：默认 small_lower=512/part02=1024；`importance small_lower=1.6 × visibility=2.0` 得 small_lower=1024/part02=512（同 3,670,016 texels），与 P2 `quality_weights=3.2` 候选一致；数值仅演示非标定。
+- **通道级预算账本**（复用 `run_pbr_ab.py`，`pbr_ab_matrix_auto.json`，`p2_channel_budget_ledger.json/md`）：2K 预算 vs 4K 预算→回烘 2K：basecolor MAE/255 0.929 vs 0.275（3.38×）；normal 平均角 0.986° vs 0.461°（2.14×；p95 5.802° vs 2.112°，max 125.37° vs 90.0°）；roughness 0.470 vs 0.147（3.20×）；metallic 0.448 vs 0.154（2.91×）。四通道均对预算敏感，没有免费降配通道；4 通道合计显存（RGBA8+mip 4/3）：全2K 74.67、仅basecolor 4K 130.67、basecolor+normal 4K 186.67、全4K 298.67 MiB（单通道 4K 74.67 MiB；更正 P2 报告 72.67 笔误）。alpha 无源样本保持 unmeasured（不按通过），引擎实测未测。
+- **P2 条件项**：非正方形/UDIM/区域级分配对照未全面推进；区域重分体保留有条件候选，未改默认生产路线。语义分组生产接入与目录归位仍未开始。证据：`p0_p1_round_report.md` 及本轮 JSON/log。
+
+## 十七、脚本质量审计与高风险项修复（2026-12-20）
+
+- **新增静态审计器** `uv_tuning/script_quality_audit.py`（stdlib AST + pyflakes，不导入被审计文件，不压单一总分）：`uv_tuning` 28 文件/3656 行，`texgen` 7 文件/2466 行，`uv` 56 文件/17295 行；`uv_tuning` 无 main guard 5、无 argparse 19、硬编码绝对路径 69、非原子写点 26、import 期 I/O 15、宽 except 7、pyflakes 13、>80 行函数 10；`texgen` pyflakes 降至 1；`uv` 仍有 58 条 pyflakes、26 处宽 except、44 个长函数。
+- **已修（不改实验数值）**：`atlas_rmse_attribution.py` 去 pandas 改 numpy、删 3 个死变量和未用参数、原子写，全量重跑 136.68 s，总体指标与 top-k 键/顺序一致（仅浮点舍入 ≤~0.06 SSE 内差）；`make_channel_budget_ledger.py` 加 argparse/缺通道与预算校验/`p4==0` 保护/原子写，真实 raw 输出除时间戳外一致；`make_p2_atlas_ledger.py` 包 `main()` + argparse + 原子写，输出除时间戳外一致并同步 `importance/visibility` 契约说明；`atlas_padding_sweep.py`、`atlas_region_core_priority_check.py`、`run_pbr_ab.py`、`atlas_quality_budget_experiment.py`、`atlas_split_merge_experiment.py` 清死代码/闭包可变变量/改原子写；`texgen_atlas_pipeline.py` 清 4 条 pyflakes；`uv_swap_core.bake_by_faces` docstring 补 `face_id/bary/src_xy` 与 padding 语义。
+- **验证**：修复脚本 pyflakes 全 0；`test_uv_swap.py` 16/16、`test_texgen_atlas.py` 8/8、`testrun` 20 文件 PASS=20、`uv_terms --check` 86/16/0；账本合成坏输入测试通过（缺通道退出 1；4K 主指标为 0 → `ratio=None`）。完整报告 `uv_tuning/script_quality_report.md` + `script_quality_audit.json/md`。
+- **未修/风险**：19/28 个 `uv_tuning` 脚本仍无 argparse、69 处绝对路径，5 个脚本 import 期执行/打印/写盘；`summarize_pixels` 仍为 235 行大函数；`uv/*.py` 长期债未动；长耗时 `padding_sweep`/`core_priority`/`run_pbr_ab` 本轮未端到端重跑，仅静态与账本回归；静态审计不能证明数值正确性，未测项不按通过。
+
+## 十八、全仓脚本质量摸排与 undefined-name 修复（2026-12-20）
+
+- **全仓结果**（`uv_tuning/repo_quality_sweep.py` 复用 `script_quality_audit.audit_file` + `pyflakes`，约 60s；`style_census.py --tree .` 交叉）：2,138 文件 / 389,042 行 / 15,813 函数；真 import I/O 仅 `skirt/skirt_rule_eval.py` 2 处读（`_MAIN=False` 条件表达式下实际不执行）；无被 import 模块顶层写盘；裸 except 0；宽 except 613；直接写点 1,518 / 原子写点 767（tests 占直接写 1,302，多为 fixture）；硬编码路径正则命中 69（含注释/正则误报）；pyflakes 1,756 → 1,721（undefined name 14 → 0，余 1 条为 `shot/__init__.py` star import 提示；剩 1,341 unused import / 264 unused var / 77 redefinition / 27 f-string）。
+- **修复 9 文件真实缺陷**：`workflows/binding/bindchain.py` split 分支 `_resolve_script` 未定义 → `rt._resolve_script`；`tools/glb/export_assert.py` `_argv/SUSPECT_BONE_SHARE/LIM` 在底部才导入且 `LIM` int/module 冲突 → 导入上移 + `INFLUENCE_LIM`；`tools/viewer/overlay_cmd.py` 补 `sha256_of` 导入；`diagnostics/probes/probe_glb.py::read_accessor` 补 `path` 参数；`scripts/archive_work.py` `p` 先赋值再用；`tests/test_regression.py:349` 列表推导 `f` 改 `row`；`tests/test_seam_metric_real_roc.py` 去掉 `del tex`；`tests/test_comment_budget.py` 去掉未定义 `emit_rc`；`archive/dead_tools/.../bone_segment_param_transfer.py` 删死语句。
+- **验证**：改动文件无 undefined pyflakes；`TestRigFamilies` 11/11、`test_comment_budget.py` 57 项 PASS、`test_bindchain_contract.py` 6/6、`test_gate_rules.py` 3/3；合成 GLB 测 `probe_glb.read_accessor` 通过；`export_assert.py` Blender 空场景走到预期 arm IndexError、`limits.over` 验证；`test_seam_metric_real_roc.py` 缺真实 GLB 样本 skipped；`test_regression.py` 全量 393 tests 有 5 fail/1 error，均落在 worktree 名 `rigcheck` vs `_rigcheck` 的 golden/路径、viewer fixture 前缀、缺 `reports/critique/ledger.json`，与本次改动文件无关但未跑改前基线。
+- **未修/风险**：`skirt_rule_eval.py` 顶层读取为条件保护下的潜在命中；`run.py` 48 / `rigcheck_util.py` 47 条 pyflakes 可能含再导出不能盲删；宽 except 613、tests 直接写 1,302 未批改；undefined-name/import 期写盘尚未接 CI 硬门禁。报告：`uv_tuning/repo_quality_report.md`、`repo_quality_sweep.json/md`。工具仓提交 `5c7b5816`。
+
+## 十九、undefined name 门禁盲区收口（2026-12-20）
+
+- **盲区定位**：全仓摸排修掉的 14 处 undefined name 全在子目录且全部绕过既有闸：① `check_unbound_names` 只在 full 层、且用文件级并集近似（跨函数同名局部变量会掩盖未定义名）；② `run_fast` 的 `_diff_py` 只收根级 `.py`，无根级改动直接「跳」并 rc=0；③ `precommit_paths._script_in_scope` 只放行根级 + `architecture.json` 声明层；④ fast 层仅 `check_family_health` 对族目录跑 F821。
+- **改动**：`toollint.py` 新增 `_flake8_f821` 批量 F821、`check_unbound_names` 升级为作用域感知的 flake8 F821（flake8 不可用回退旧扫描）、全量 `run()` 传 `scope="all"`、新增 `_diff_py_all` / `_staged_undefined_hits` 并让 `run_fast` 对子目录 staged 改动不再空转（只判新增行，存量不连坐）；`precommit_paths._script_in_scope` 放宽到任一 `.py`（`__init__.py` 除外）；`rule_contract.check_unbound_names` 依赖面改为全树、耗时 3.71→13.70s（仍 full 层，fast 预算 16.66s 不变）；`skirt/skirt_rule_eval.py` 顶层 read 改为 `_read_lines()` 惰性函数（import 无 I/O）并下调 `open_ww_baseline`。
+- **测试**：新增 `tests/test_undefined_name_gate.py` 8 用例；更新 `test_docs_lint_staged.py` 非根级触发用例；两个测试文件的 `_git` 清洗 `GIT_*` 泄漏变量（提交钩子环境中曾把临时仓 commit 写到真实分支头、把 `core.hooksPath` 写成 `/dev/null`；已 `git reset --mixed 5c7b5816` 恢复并还原 `.githooks`，重新提交 `90365be0` 并推送）。单测：新测 8/8、`test_unbound_scan` 4/4、`test_unbound_hotspots` 4/4、`test_foreign_tree` 8/8、`test_rules_hostile_input` 3/3、`test_docs_lint_staged` 9/9、`test_toollint_stock_rules` 3 项、`test_hooks_guard` 9/9、`test_ci_gate_chain` PASS 9、`test_precommit_path_scope` 30/30、`TestRuleContract` 5/5；真实 staging 探针子目录未定义名 rc=1、根级+子目录两处均报出；`--since HEAD~1` 0 命中 rc=0；`--tier fast` 只剩既有 `anim_defect_protocol` 未收编失败。
+- **未解决**：`run_fast` 其余根级规则仍未覆盖子目录；全量 `check_unbound_names` 增耗约 10s（仅全量/日 CI）；flake8 缺失回退仍是近似扫描；其它测试是否也未清洗 `GIT_*` 未全量排查。报告：`uv_tuning/gate_gap_report.md`。工具仓提交 `90365be0`。
+
+## 二十、`toollint --fast` 行级规则扩到全层级 staged `.py`（2026-12-20）
+
+- **问题**：上一轮接通全层级 F821 后，`run_fast` 其余 16 条行级规则仍用 `only=fileset`（根级 basename），且 `_scan` 按 basename 在全树 glob，子目录同名文件会串味；子目录里的死兜底 / 静默吞异常 / 无 with 的 open 等新增违规不被拦截。
+- **改动**（工具仓提交 `ac12ac1f`，已推送 `quality/p1-convergence`）：`toollint_rules._scan` 对含 `/` 的 only 直接按相对路径解析，新增 `_rel()`；7 条规则命中坐标改相对路径；`check_exit_code_contract` 兼容相对路径/basename；`run_fast` 统一用 `staged_only = set(all_py)` 并只报本次新增行（`scripts-increment`/`stdio-guard` 仍限新增根级脚本），删除“只有子目录改动提前返回”分支。
+- **测试**：新增 `tests/test_fast_gate_all_py.py` 5/5；关联 15 套单测全过（含 `test_precommit_path_scope` 30/30、`test_docs_lint_staged` 9/9、`TestRuleContract` 5/5）。真实探针：子目录新文件触发 test-exit/dead-fallback/silent-broad-except/except-pass 并 rc=1；存量违规文件仅追加注释行 rc=0。`toollint --tier fast` 16.73s，仅剩上游既有 `anim_defect_protocol` 未收编。
+- **遗留**：子目录新入口脚本未纳入 `scripts-increment`/`stdio-guard`；baseline 规则按文件内序号豁免，同提交删旧加新时可能偏移一条；`tests/conftest.py` 等非 test_ 辅助文件会过 asset-name 等规则，待真实提交观察；全量 F821 增耗约 10s 仍在 full/日 CI。
+
+## 二十一、fast 层 baseline 规则改按新增行 + stdio-guard 扩到子目录新件（2026-12-20）
+
+- **修漏报**：6 条 baseline 规则（open-ww / json-atomic / except-pass / open-encoding / mixed-return / exit-in-library）新增 `raw=False`；`run_fast` 传 `raw=True` 拿全量命中后按「行号 ∈ 本次新增行」过滤，不再先 `sorted[allow:]` 切片（否则新违规写在存量上方会被切掉，旧违规反被报出后又被过滤 → 整体漏报）。全量 `run()` 默认行为不变。
+- **stdio-guard**：`check_stdio_guard(..., only=...)` 支持指定相对路径；新增 `_new_py_all()` 收集任意层级新增 `.py`，`run_fast` 对子目录新 `__main__` 脚本同样检查 GBK 外字符兜底。
+- **exit_in_library**：`only` 模式用轻量正则从全树补全 imported 集合，修「只改库模块没改 importer」漏判。
+- **验证**（工具仓 `d6fa24ce`，已推送）：`tests/test_fast_gate_all_py.py` 11/11 及 8 套关联单测全过；`toollint --since HEAD~1` rc=0；`--tier fast` 12.68s 仅剩既有 `anim_defect_protocol` 未收编。报告 `gate_gap_report.md` 第八节。
+- **遗留**：子目录新增入口脚本未纳入 `scripts-increment`；imported 补全用按行正则（只会偏严）；其余同第二十节。
