@@ -107,6 +107,11 @@
 - 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`；VRChat 小克那篇能抄多少 → `015`
 - 插件能不能钉版本 → `144`；概念台账 → `145`；库存动画 → `_animlib/catalog.md`（用法 `131`，`clips/` 与 `src/` 不可再生）
 
+**工具仓局部规范**
+- 手臂共享库（`core/arm/`）拆分与收口标准 → [`_rigcheck/core/arm/STANDARD.md`](../_rigcheck/core/arm/STANDARD.md)
+- 重构辅助工具 tier A（顶层纯函数下沉 `core/`）→ [`_rigcheck/infrastructure/refactor/README.md`](../_rigcheck/infrastructure/refactor/README.md)
+- 资产工作台（只读静态站点）复刻与部署 → [`_rigcheck/workbench/README.md`](../_rigcheck/workbench/README.md)
+
 ## 收录规则
 
 - **经验一律进这里**，包括逐资产的验收报告、试验记录、死路复盘；`_rigcheck/reports/` 只放 json/png。
