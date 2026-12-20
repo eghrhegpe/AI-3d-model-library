@@ -57,4 +57,18 @@ if ! python3 "$ds" "$root" --check >/tmp/_main_prepush.log 2>&1; then
   echo "pre-push：现役文档行数超预算（doc_scale）。把证据篇标成「服役：证据」或删减；总行数增长只提示不拦。" >&2
   exit 1
 fi
+# ── uf 台账文档比对（2026-12-20 分工调整）──
+# 站点闸（未登记/回潮）留在工具仓 pre-push；文档块过期只在这里和 CI g20 判——
+# 台账 1204 在主仓，站点在工具仓，比对放在主仓推送侧，谁改台账谁负责刷新。
+uf="$root/_rigcheck/infrastructure/lint/dupfunc_scan.py"
+ufdoc=$(ls "$root"/docs/1204-*.md 2>/dev/null | head -1)
+if [ -f "$uf" ] && [ -n "$ufdoc" ]; then
+  if ! (cd "$root/_rigcheck" && python3 "$uf" --uf-ledger check --index --doc "$ufdoc") >/tmp/_main_prepush.log 2>&1; then
+    tail -12 /tmp/_main_prepush.log >&2
+    echo "" >&2
+    echo "pre-push：uf 台账文档块过期（工具仓站点 vs 主仓 1204 文档）。" >&2
+    echo "修法：在 _rigcheck 里跑 python3 infrastructure/lint/dupfunc_scan.py --uf-ledger render --apply \"<本仓 docs/1204 路径>\" --index，随本次主仓提交一起推。" >&2
+    exit 1
+  fi
+fi
 exit 0
