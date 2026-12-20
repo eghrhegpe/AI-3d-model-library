@@ -101,6 +101,9 @@
 - 体素 Q 版、存量减面、布线选型 → `108`、`109`、`009`；Tripo 返工账与 UV 岛选块 → `403`
 - 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](2026-12-19-tutorial_huanmao_openagi_toolchain.md)（5 篇合卷；逐句原话与 ASR 勘误按 `010`–`014` 原件回查）
 - 异环·曳尔沐 Blender 人物建模（BV1rKUNzWESz）→ [`2026-12-20-tutorial_yelmu_blender_modeling.md`](2026-12-20-tutorial_yelmu_blender_modeling.md)（2 小时直播课的可复现拆解：衣物 / 裙子 / 鞋的手法与推荐时段）
+- 二次元五官布线（BV1qdW269EYT）→ [`2026-12-20-tutorial_face_topology_blender.md`](2026-12-20-tutorial_face_topology_blender.md)（「先造型后加线」与眼窝/曲线睫毛做法）
+- 人物头发建模全流程（BV1d6kYzGETU）→ [`2026-12-20-tutorial_hair_modeling_blender.md`](2026-12-20-tutorial_hair_modeling_blender.md)（路径曲线+圆环发束、合并、UV、BodyPaint 贴图、渲染）
+- 二次元头发贴图与渲染（BV1QcUVzfE9R）→ [`2026-12-20-tutorial_hair_texture_painting.md`](2026-12-20-tutorial_hair_texture_painting.md)（底色—大光影—色块—高光的分层流程）
 - 柳下书 VRM 教程 15 篇 → `vrm-tutorial/00-总纲-面数预算与全流程.md`；逐集速查 → `005`；VRChat 小克那篇能抄多少 → `015`
 - 插件能不能钉版本 → `144`；概念台账 → `145`；库存动画 → `_animlib/catalog.md`（用法 `131`，`clips/` 与 `src/` 不可再生）
 

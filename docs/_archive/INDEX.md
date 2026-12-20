@@ -47,10 +47,13 @@
 | [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](../2026-12-19-tutorial_huanmao_openagi_toolchain.md) | 外部产线教程的 5 篇合卷入口——把「AI 爬虫 / 节点工作站 / 全流程生成 / 表情与动画 / 纹理坐标与性能 / 多角度投射与 UE 拆件绑定」收成可检索的五段，判据不从这里取，只从 `tutorial-map` 指回本仓证据。 | 现役 | 原件 5 篇均已移入 `docs/_archive/`（保持编号/文件名不变），逐句原话与 BV 表按原入口 010–014 回查。 | 2026-12-19 由 010–014 五篇合卷；原件已归档 |
 | [`2026-12-19-uv-auto-plan.md`](../2026-12-19-uv-auto-plan.md) | 雪菜两版零 UV 白模复现三份历史发片，自动首选两份，整模均未过闸。G1 后 UV 研究，独立发壳，米制 Y 向上、+X 正面。 | 证据 | `_rigcheck/uv/uv_auto_plan.py` 与 `_rigcheck/reports/uv/ys_auto_plan_01/`。 | 实验，未替换基准版。 |
 | [`2026-12-20-glossary-evidence.md`](../2026-12-20-glossary-evidence.md) | 保留术语表建表样本的计数、复算方法与三处歧义实例。 | 证据 | 017 术语表原附录与 1069 的合卷案例。 | 2026-12-20 从规范正文拆出；历史数据未重算。 |
+| [`2026-12-20-tutorial_face_topology_blender.md`](../2026-12-20-tutorial_face_topology_blender.md) | 从立方体起头的手搓五官布线，核心是「先造型、后加线」和「布线间距均匀」，并给出眼窝、曲线睫毛的可复现做法。 | 证据 | 时间戳由该视频字幕时间轴定位；画面结论只来自上述 4 帧（Blender 界面、半透明框选布线、头部镜像、分离边线转曲线）；播放/评论为 2026-12-20 抓取。 | 2026-12-20 录入 |
+| [`2026-12-20-tutorial_hair_modeling_blender.md`](../2026-12-20-tutorial_hair_modeling_blender.md) | 以一小块刘海演示「路径曲线 + 圆环截面」的体块头发做法，并走通合并、UV、BodyPaint 贴图到 Blender 渲染的完整流程。 | 证据 | 时间戳由字幕时间轴定位；画面结论来自上述 4 帧（三视图参考与双视图、截面/布线调整、UV 棋盘格、Blender 节点/预览）；贴图软件在字幕里只称 BP / BP3d paint，结合 BV1QcUVzfE9R 可判为 BodyPaint 3D。 | 2026-12-20 录入 |
+| [`2026-12-20-tutorial_hair_texture_painting.md`](../2026-12-20-tutorial_hair_texture_painting.md) | 二次元头发贴图的分层流程：底色 → 大光影 → 色块二分 → 高光 → 回 Blender 卡通渲染；光线按单一顶部天光理解，层次靠大组/小组色块而不是逐根发丝。 | 证据 | 时间戳由字幕时间轴定位；画面结论来自上述 4 帧（贴图绘制界面、Blender 预览、最终卡通渲染图）；播放/评论为 2026-12-20 抓取。 | 2026-12-20 录入 |
 | [`2026-12-20-tutorial_yelmu_blender_modeling.md`](../2026-12-20-tutorial_yelmu_blender_modeling.md) | 一条 2 小时 Blender 人物建模直播课的可复现拆解——AI 三视图打底，上衣、肩带、两种裙子、鞋与小件的顺序做法，以及值得看的时段。 | 证据 | 时间戳由该视频字幕时间轴定位；画面结论只来自上述 4 帧；源日报为插件输出 out/2026-12-20.md。 | 2026-12-20 录入 |
 | [`2026-12-20-uv-cross-model.md`](../2026-12-20-uv-cross-model.md) | 雪菜头顶发「15° 转角闸拦下的是历史反向面的纠正」这条结论，拿 4 个角色 6 份 atlas 交叉作证：机制跨模型成立，但 relocate 级联本身在别处没有前置条件，无法异地复现。续：非流形发壳是 Tripo 系统性缺陷，已在选区层修掉，朝武芳乃与丛雨首次出头顶发首选。… | 证据 | `_rigcheck/uv/uv_crown_audit.py`、`_rigcheck/uv/uv_auto_plan.py`、`_rigcheck/uv/uv_island_coarsen.py`、`_rigcheck/reports/uv/xmodel_01/`、`_rigcheck/reports/uv/xmodel_02/`、`_rigcheck/reports/uv/ys_auto_plan_01/seed69..81.json`。 | 实验，未替换基准版，未改验收口径，未动兄弟会话产物。 |
-| **合计** | 34 篇 | 现役 21 · 证据 13 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=34 -->
+| **合计** | 37 篇 | 现役 21 · 证据 16 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=37 -->
 <!-- /auto -->
 
 
