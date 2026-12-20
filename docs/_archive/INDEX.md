@@ -47,7 +47,8 @@
 | [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](../2026-12-19-tutorial_huanmao_openagi_toolchain.md) | 外部产线教程的 5 篇合卷入口——把「AI 爬虫 / 节点工作站 / 全流程生成 / 表情与动画 / 纹理坐标与性能 / 多角度投射与 UE 拆件绑定」收成可检索的五段，判据不从这里取，只从 `tutorial-map` 指回本仓证据。 | 现役 | 原件 5 篇均已移入 `docs/_archive/`（保持编号/文件名不变），逐句原话与 BV 表按原入口 010–014 回查。 | 2026-12-19 由 010–014 五篇合卷；原件已归档 |
 | [`2026-12-19-uv-auto-plan.md`](../2026-12-19-uv-auto-plan.md) | 雪菜两版零 UV 白模复现三份历史发片，自动首选两份，整模均未过闸。G1 后 UV 研究，独立发壳，米制 Y 向上、+X 正面。 | 证据 | `_rigcheck/uv/uv_auto_plan.py` 与 `_rigcheck/reports/uv/ys_auto_plan_01/`。 | 实验，未替换基准版。 |
 | [`2026-12-20-tutorial_yelmu_blender_modeling.md`](../2026-12-20-tutorial_yelmu_blender_modeling.md) | 一条 2 小时 Blender 人物建模直播课的可复现拆解——AI 三视图打底，上衣、肩带、两种裙子、鞋与小件的顺序做法，以及值得看的时段。 | 证据 | 时间戳由该视频字幕时间轴定位；画面结论只来自上述 4 帧；源日报为插件输出 out/2026-12-20.md。 | 2026-12-20 录入 |
-| **合计** | 32 篇 | 现役 21 · 证据 11 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+| [`2026-12-20-uv-cross-model.md`](../2026-12-20-uv-cross-model.md) | 雪菜头顶发「15° 转角闸拦下的是历史反向面的纠正」这条结论，拿 4 个角色 6 份 atlas 交叉作证：机制跨模型成立，但 relocate 级联本身在别处没有前置条件，无法异地复现。续：非流形发壳是 Tripo 系统性缺陷，已在选区层修掉，朝武芳乃与丛雨首次出头顶发首选。… | 证据 | `_rigcheck/uv/uv_crown_audit.py`、`_rigcheck/uv/uv_auto_plan.py`、`_rigcheck/uv/uv_island_coarsen.py`、`_rigcheck/reports/uv/xmodel_01/`、`_rigcheck/reports/uv/xmodel_02/`、`_rigcheck/reports/uv/ys_auto_plan_01/seed69..81.json`。 | 实验，未替换基准版，未改验收口径，未动兄弟会话产物。 |
+| **合计** | 33 篇 | 现役 21 · 证据 12 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
 <!-- src: docs/[0-9]*.md=33 -->
 <!-- /auto -->
 
