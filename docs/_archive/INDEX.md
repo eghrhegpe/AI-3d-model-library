@@ -22,7 +22,7 @@
 | [`008-bl_scripts_audit.md`](../008-bl_scripts_audit.md) | `_rigcheck` 脚本盘点：每个探针实际量什么、哪些会骗人 | 现役 | 读码 + 抽查 | 11-27 |
 | [`009-topology-wireframe.md`](../009-topology-wireframe.md) | 布线/拓扑三层结论 + 2026 面数分流表 | 现役 | B 站多源字幕 | 11-27 落档 |
 | [`016-tool_index_2026-11-29.md`](../016-tool_index_2026-11-29.md) | `_rigcheck/` 工具全景索引**：五层分流，每工具一句用途（条数在表内） | 现役 | 全量盘点 | 11-29（2026-12-11 测试件行移出：330+ 个 `test_*.py` 已搬 `tests/`，归 `run.py selftest`，不再逐条占本表） |
-| [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右标注——规范词 + 别名映射（附各词全仓实测次数与复算命令） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 / 12-16 补 §十一（机检） / 12-18 补 §一 G/S 旧别名映射 / 12-19 补 §十三（翻面/接缝/块/指纹）、§十四（1069 合卷） |
+| [`017-GLOSSARY.md`](../017-GLOSSARY.md) | 术语表**：交付指针 vs 阶段指针、闸门 vs gate、两个台账、四个形变数、五种新鲜度、朝向轴 vs 左右标注——规范词 + 别名映射（实测与复算另见取证记录） | 现役 | 本机实测（R7-F17/R21-F7 结清件；2026-12-02 加 §七 R35-F1 消歧） | 12-01 建 / 12-02 补 §七 / 12-16 补 §十一（机检） / 12-18 补 §一 G/S 旧别名映射 / 12-19 补 §十三（翻面/接缝/块/指纹）、§十四（1069 合卷） |
 | [`018-novice_3dgen_pipeline_scipop_2026-12-01.md`](../018-novice_3dgen_pipeline_scipop_2026-12-01.md) | 新手科普**：一张立绘怎么变成会动的角色——S0~S6 每步防什么坑、哪些回炉哪些能修（不讲工具用法，数字引自本仓实测） | 现役 | 读码汇编（证据全挂 docs） | 12-01 建 |
 | [`149-agents_slim_2026-11-30.md`](../149-agents_slim_2026-11-30.md) | AGENTS.md 瘦身下沉件**：闸门/尺子分类总表（10 项 pass/fail 归属）+ 根文件移出的长证据归档（出库三坑/生成块/overlay 三坑/serve 细节） | 现役 | 对话内锐评落地（未重跑复核，档案性） | 11-30 建 · 12-02 §生成块追加工具计数口径两条 |
 | [`900-pipeline_overview_2026-11-29.md`](../900-pipeline_overview_2026-11-29.md) | 全树总览（活文档）**：G0–G4 生成侧 / U1–U5 + S6 绑定侧 + 快车道 + 12 资产历史快照表；重大变化时顺手更新 | 现役 | 机读+手写快照 | 11-29 |
@@ -46,10 +46,11 @@
 | [`2026-12-19-texgen-hub.md`](../2026-12-19-texgen-hub.md) | 给「贴图生成」立一个统筹文件夹 `_rigcheck/texgen/`：读模型 → 选路线 A–E → 列门禁/产出/验收；新增外部 AI 上色路线 E（先分析确认再上色，默认 7.5 成、2K）；并按 2026-12-19 联网调研吸收了本地生成端路线与多项工作流约束。 | 证据 | `_rigcheck/texgen/texgen_plan.py`、`texgen/texgen_brief.py`、`texgen/texgen_check.py`、`texgen/texgen_routes.py` 与 `tests/test_texgen.py`。 | 生效（texgen=1）。 |
 | [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](../2026-12-19-tutorial_huanmao_openagi_toolchain.md) | 外部产线教程的 5 篇合卷入口——把「AI 爬虫 / 节点工作站 / 全流程生成 / 表情与动画 / 纹理坐标与性能 / 多角度投射与 UE 拆件绑定」收成可检索的五段，判据不从这里取，只从 `tutorial-map` 指回本仓证据。 | 现役 | 原件 5 篇均已移入 `docs/_archive/`（保持编号/文件名不变），逐句原话与 BV 表按原入口 010–014 回查。 | 2026-12-19 由 010–014 五篇合卷；原件已归档 |
 | [`2026-12-19-uv-auto-plan.md`](../2026-12-19-uv-auto-plan.md) | 雪菜两版零 UV 白模复现三份历史发片，自动首选两份，整模均未过闸。G1 后 UV 研究，独立发壳，米制 Y 向上、+X 正面。 | 证据 | `_rigcheck/uv/uv_auto_plan.py` 与 `_rigcheck/reports/uv/ys_auto_plan_01/`。 | 实验，未替换基准版。 |
+| [`2026-12-20-glossary-evidence.md`](../2026-12-20-glossary-evidence.md) | 保留术语表建表样本的计数、复算方法与三处歧义实例。 | 证据 | 017 术语表原附录与 1069 的合卷案例。 | 2026-12-20 从规范正文拆出；历史数据未重算。 |
 | [`2026-12-20-tutorial_yelmu_blender_modeling.md`](../2026-12-20-tutorial_yelmu_blender_modeling.md) | 一条 2 小时 Blender 人物建模直播课的可复现拆解——AI 三视图打底，上衣、肩带、两种裙子、鞋与小件的顺序做法，以及值得看的时段。 | 证据 | 时间戳由该视频字幕时间轴定位；画面结论只来自上述 4 帧；源日报为插件输出 out/2026-12-20.md。 | 2026-12-20 录入 |
 | [`2026-12-20-uv-cross-model.md`](../2026-12-20-uv-cross-model.md) | 雪菜头顶发「15° 转角闸拦下的是历史反向面的纠正」这条结论，拿 4 个角色 6 份 atlas 交叉作证：机制跨模型成立，但 relocate 级联本身在别处没有前置条件，无法异地复现。续：非流形发壳是 Tripo 系统性缺陷，已在选区层修掉，朝武芳乃与丛雨首次出头顶发首选。… | 证据 | `_rigcheck/uv/uv_crown_audit.py`、`_rigcheck/uv/uv_auto_plan.py`、`_rigcheck/uv/uv_island_coarsen.py`、`_rigcheck/reports/uv/xmodel_01/`、`_rigcheck/reports/uv/xmodel_02/`、`_rigcheck/reports/uv/ys_auto_plan_01/seed69..81.json`。 | 实验，未替换基准版，未改验收口径，未动兄弟会话产物。 |
-| **合计** | 33 篇 | 现役 21 · 证据 12 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=33 -->
+| **合计** | 34 篇 | 现役 21 · 证据 13 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=34 -->
 <!-- /auto -->
 
 
