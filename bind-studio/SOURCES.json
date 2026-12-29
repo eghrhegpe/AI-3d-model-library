@@ -1,34 +1,34 @@
 {
- "generated_at": "2026-12-11",
+ "generated_at": "2026-12-29",
  "contract": "只有 obj 可入场；fbx 带多段动作不得用于 rest 统计",
  "summary": {
-  "objs": 132,
+  "objs": 262,
   "pose": {
-   "ARMS_OUT": 87,
-   "HANGING_SLEEVE_OR_SKIRT": 26,
+   "ARMS_OUT": 216,
+   "HANGING_SLEEVE_OR_SKIRT": 27,
    "ARMS_DOWN": 19
   },
   "sleeve": {
    "high": 18,
-   "low": 30,
-   "mid": 83,
-   "unknown": 1
+   "low": 58,
+   "mid": 113,
+   "unknown": 73
   },
   "family": {
    "KIMONO_WIDE": 18,
-   "FITTED": 30,
-   "LOOSE_HOME": 12,
-   "CASUAL": 34,
-   "UNKNOWN": 1,
+   "FITTED": 58,
+   "LOOSE_HOME": 11,
+   "CASUAL": 65,
+   "UNKNOWN": 73,
    "APRON": 25,
    "IDOL_LAYERED": 12
   },
-  "fbx_total": 67,
+  "fbx_total": 4,
   "fbx_anim_polluted": 4
  },
  "objs": [
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/刀服/生成源（tripo3d-p2）/智能网格/丛雨-神刀服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\刀服\\生成源（tripo3d-p2）\\智能网格\\丛雨-神刀服-v1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -43,7 +43,7 @@
    "xy": 0.344
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/刀服/生成源（tripo3d-p2）/智能网格/丛雨-神刀服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\刀服\\生成源（tripo3d-p2）\\智能网格\\丛雨-神刀服-v2.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -58,7 +58,7 @@
    "xy": 0.339
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/刀服/生成源（tripo3d-p2）/智能网格/丛雨-神刀服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\刀服\\生成源（tripo3d-p2）\\智能网格\\丛雨-神刀服-v3.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -73,7 +73,7 @@
    "xy": 0.337
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/刀服/生成源（tripo3d-p2）/智能网格/丛雨-神刀服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\刀服\\生成源（tripo3d-p2）\\智能网格\\丛雨-神刀服-v4.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -88,7 +88,7 @@
    "xy": 0.34
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/制服/生成源（tripo3d-p2）/智能UV/丛雨-校服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\制服\\生成源（tripo3d-p2）\\智能UV\\丛雨-校服-v4.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -103,7 +103,7 @@
    "xy": 0.362
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/制服/生成源（tripo3d-p2）/智能网格/丛雨-校服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\制服\\生成源（tripo3d-p2）\\智能网格\\丛雨-校服-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -118,7 +118,7 @@
    "xy": 0.325
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/制服/生成源（tripo3d-p2）/智能网格/丛雨-校服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\制服\\生成源（tripo3d-p2）\\智能网格\\丛雨-校服-v2.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -133,7 +133,7 @@
    "xy": 0.367
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/制服/生成源（tripo3d-p2）/智能网格/丛雨-校服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\制服\\生成源（tripo3d-p2）\\智能网格\\丛雨-校服-v3.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -148,7 +148,7 @@
    "xy": 0.338
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/制服/生成源（tripo3d-p2）/智能网格/丛雨-校服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\制服\\生成源（tripo3d-p2）\\智能网格\\丛雨-校服-v4.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -163,7 +163,7 @@
    "xy": 0.362
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/寝間着/生成源（tripo3d-p2）/智能网格/丛雨-居家服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\寝間着\\生成源（tripo3d-p2）\\智能网格\\丛雨-居家服-v1.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -178,7 +178,7 @@
    "xy": 0.361
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/寝間着/生成源（tripo3d-p2）/智能网格/丛雨-居家服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\寝間着\\生成源（tripo3d-p2）\\智能网格\\丛雨-居家服-v2.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -193,7 +193,7 @@
    "xy": 0.363
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/寝間着/生成源（tripo3d-p2）/智能网格/丛雨-居家服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\寝間着\\生成源（tripo3d-p2）\\智能网格\\丛雨-居家服-v3.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -208,7 +208,7 @@
    "xy": 0.341
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/寝間着/生成源（tripo3d-p2）/智能网格/丛雨-居家服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\寝間着\\生成源（tripo3d-p2）\\智能网格\\丛雨-居家服-v4.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -223,7 +223,7 @@
    "xy": 0.362
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\智能网格\\丛雨-和服1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -238,7 +238,7 @@
    "xy": 0.367
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服2.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\智能网格\\丛雨-和服2.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -253,7 +253,7 @@
    "xy": 0.331
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服3.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\智能网格\\丛雨-和服3.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -268,7 +268,7 @@
    "xy": 0.334
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服4.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\智能网格\\丛雨-和服4.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -283,7 +283,7 @@
    "xy": 0.336
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/丛雨-和服3-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\丛雨-和服3-v1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -298,7 +298,7 @@
    "xy": 0.334
   },
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（混元3d-3.1）/原始/丛雨-和服-混元v1.obj",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（混元3d-3.1）\\原始\\丛雨-和服-混元v1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -313,7 +313,7 @@
    "xy": 0.77
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v5.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-制服-全身-v5.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -328,7 +328,7 @@
    "xy": 0.245
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v6.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-制服-全身-v6.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -343,7 +343,7 @@
    "xy": 0.245
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v7.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-制服-全身-v7.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -358,7 +358,7 @@
    "xy": 0.242
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v8.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-制服-全身-v8.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -373,7 +373,7 @@
    "xy": 0.23
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v9.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-制服-全身-v9.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -388,7 +388,7 @@
    "xy": 0.239
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-校服1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-校服1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -403,7 +403,7 @@
    "xy": 0.25
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-校服2.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-校服2.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -418,7 +418,7 @@
    "xy": 0.253
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-校服3.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-校服3.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -433,7 +433,7 @@
    "xy": 0.241
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-校服4.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-校服4.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -448,7 +448,7 @@
    "xy": 0.254
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/贴图生成（8Kpbr）/常陆茉子-校服4-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\贴图生成（8Kpbr）\\常陆茉子-校服4-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -463,7 +463,7 @@
    "xy": 0.254
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（混元3d-3.1）/原始/常陆茉子-校服-混元v1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（混元3d-3.1）\\原始\\常陆茉子-校服-混元v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -478,7 +478,7 @@
    "xy": 0.575
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\忍者服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-忍者服-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -493,7 +493,7 @@
    "xy": 0.327
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\忍者服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-忍者服-v2.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -508,7 +508,7 @@
    "xy": 0.326
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\忍者服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-忍者服-v3.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -523,7 +523,7 @@
    "xy": 0.334
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\忍者服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-忍者服-v4.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -538,7 +538,7 @@
    "xy": 0.324
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/常陆茉子-忍者服-v4-4k.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\忍者服\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\常陆茉子-忍者服-v4-4k.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -553,7 +553,7 @@
    "xy": 0.324
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服1\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-私服-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -568,7 +568,7 @@
    "xy": 0.186
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服1\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-私服-v2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -583,7 +583,7 @@
    "xy": 0.185
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服1\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-私服-v3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -598,7 +598,7 @@
    "xy": 0.173
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服1\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-私服-v4.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -613,7 +613,7 @@
    "xy": 0.168
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-休闲服-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -628,7 +628,7 @@
    "xy": 0.21
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-休闲服-v2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -643,7 +643,7 @@
    "xy": 0.216
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-休闲服-v3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -658,7 +658,7 @@
    "xy": 0.222
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-休闲服-v4.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -673,7 +673,7 @@
    "xy": 0.214
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/贴图修复（沟槽padding）/常陆茉子-休闲服-v3_4K.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\贴图修复（沟槽padding）\\常陆茉子-休闲服-v3_4K.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -688,7 +688,7 @@
    "xy": 0.222
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/贴图生成（4Kpbr-v1su）/常陆茉子-休闲服-v1su_4K.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\贴图生成（4Kpbr-v1su）\\常陆茉子-休闲服-v1su_4K.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -703,7 +703,7 @@
    "xy": 0.21
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/贴图生成（4Kpbr）/常陆茉子-休闲服-v3_4K.obj",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\私服2\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\常陆茉子-休闲服-v3_4K.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -718,7 +718,7 @@
    "xy": 0.222
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/智能网格/朝武芳乃-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -733,7 +733,7 @@
    "xy": 0.305
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/智能网格/朝武芳乃-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-v2.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -748,7 +748,7 @@
    "xy": 0.344
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/智能网格/朝武芳乃-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-v3.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -763,7 +763,7 @@
    "xy": 0.319
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/智能网格/朝武芳乃-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-v4.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -778,7 +778,7 @@
    "xy": 0.347
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/千恋万花-朝武芳乃-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\千恋万花-朝武芳乃-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -793,7 +793,7 @@
    "xy": 0.319
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（混元3d-3.1）/原始/朝武芳乃-校服-混元v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（混元3d-3.1）\\原始\\朝武芳乃-校服-混元v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -808,7 +808,7 @@
    "xy": 0.664
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能UV/朝武芳乃-居家服-v4_副本.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\智能UV\\朝武芳乃-居家服-v4_副本.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -823,7 +823,7 @@
    "xy": 0.329
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-居家服-v1.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -838,7 +838,7 @@
    "xy": 0.319
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-居家服-v2.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -853,7 +853,7 @@
    "xy": 0.333
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-居家服-v3.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -868,7 +868,7 @@
    "xy": 0.326
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-居家服-v4.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -883,7 +883,7 @@
    "xy": 0.329
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/贴图生成/朝武芳乃-居家服-v4_副本.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（tripo3d-p2）\\贴图生成\\朝武芳乃-居家服-v4_副本.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -898,7 +898,7 @@
    "xy": 0.329
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（混元3d-3.1）/原始/朝武芳乃-居家服-混元v1_mv.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\寝衣装\\生成源（混元3d-3.1）\\原始\\朝武芳乃-居家服-混元v1_mv.obj",
    "kind": "obj",
    "family": "LOOSE_HOME",
    "sleeve_risk": "mid",
@@ -913,7 +913,7 @@
    "xy": 0.787
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/局部重试实验/v1-全选-1/朝武芳乃-私服-v1-全选-1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\局部重试实验\\v1-全选-1\\朝武芳乃-私服-v1-全选-1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -928,7 +928,7 @@
    "xy": 0.299
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/局部重试实验/v1-胸腰-2/朝武芳乃-私服-v1-胸腰-2.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\局部重试实验\\v1-胸腰-2\\朝武芳乃-私服-v1-胸腰-2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -943,7 +943,22 @@
    "xy": 0.299
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能UV/朝武芳乃-私服-v4-uv.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\局部重试实验\\v2-领口-1\\朝武芳乃-私服-v2局部重绘领口不能保存原样.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.373,
+   "band_frac": 1.0,
+   "span_v": 0.038,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26808,
+   "xy": 0.307
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\智能UV\\朝武芳乃-私服-v4-uv.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -958,7 +973,7 @@
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v1/朝武芳乃-私服-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\智能网格\\v1\\朝武芳乃-私服-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -973,7 +988,7 @@
    "xy": 0.297
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v2/朝武芳乃-私服-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\智能网格\\v2\\朝武芳乃-私服-v2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -988,7 +1003,7 @@
    "xy": 0.307
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v3/朝武芳乃-私服-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\智能网格\\v3\\朝武芳乃-私服-v3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1003,7 +1018,7 @@
    "xy": 0.286
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\智能网格\\v4\\朝武芳乃-私服-v4.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1018,7 +1033,22 @@
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/朝武芳乃-私服-v4_2K.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\tripo_convert_638b00fc-f710-45c2-a714-b85a5e8011ca.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.372,
+   "band_frac": 1.0,
+   "span_v": 0.055,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28089,
+   "xy": 0.3
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\朝武芳乃-私服-v4_2K.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1033,7 +1063,7 @@
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（2K）/朝武芳乃-私服-v4-2k.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（2K）\\朝武芳乃-私服-v4-2k.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1048,9 +1078,9 @@
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/朝武芳乃-居家服-v4_4K.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\tripo_convert_1956c1c2-d06f-42f6-8d6b-3906bd215338.obj",
    "kind": "obj",
-   "family": "LOOSE_HOME",
+   "family": "CASUAL",
    "sleeve_risk": "mid",
    "pose_old_xy": "ARMS_DOWN",
    "pose": "ARMS_OUT",
@@ -1059,11 +1089,11 @@
    "span_v": 0.055,
    "up_axis": "y",
    "lat_axis": "z",
-   "verts": 40121,
+   "verts": 28089,
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4K）/朝武芳乃-私服-v4-4k.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\朝武芳乃-私服-v4-4k.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1078,7 +1108,22 @@
    "xy": 0.3
   },
   {
-   "path": "rigcheck-assets/千恋万花-蕾娜/当地服饰/生成源（混元3d-3.0）/蕾娜-混元v1.obj",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\私服\\生成源（tripo3d-p2）\\贴图生成（4K）\\朝武芳乃-私服-v4-4k.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.372,
+   "band_frac": 1.0,
+   "span_v": 0.055,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 40121,
+   "xy": 0.3
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-蕾娜\\当地服饰\\生成源（混元3d-3.0）\\蕾娜-混元v1.obj",
    "kind": "obj",
    "family": "UNKNOWN",
    "sleeve_risk": "unknown",
@@ -1093,7 +1138,37 @@
    "xy": 0.717
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-双脚-01/补小孔-候选/鞍马小春-制服-全身-v1-双脚重试-补小孔.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\v2\\鞍马小春-制服-全身-v2.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.054,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25872,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-下半身-01\\鞍马小春-制服-全身-v1-下半身重试.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.057,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26843,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-下半身-01\\鞍马小春-制服-全身-v1-双脚重试后.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -1108,7 +1183,157 @@
    "xy": 0.266
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下1-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-双脚-01\\补小孔-候选\\鞍马小春-制服-全身-v1-双脚重试-补小孔.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.057,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26316,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-双脚-01\\鞍马小春-制服-全身-v1-原版.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.057,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26593,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-双脚-01\\鞍马小春-制服-全身-v1-双脚重试.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.057,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26316,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-竖条-01\\鞍马小春-制服-全身-v1-竖条重试.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.424,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26802,
+   "xy": 0.271
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v1-竖条-01\\鞍马小春-制服-全身-v1-竖条重试前.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.057,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26843,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v3-竖条-01\\鞍马小春-制服-全身-v3-原版.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.422,
+   "band_frac": 1.0,
+   "span_v": 0.039,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26761,
+   "xy": 0.266
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v3-竖条-01\\鞍马小春-制服-全身-v3-竖条重试.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.417,
+   "band_frac": 1.0,
+   "span_v": 0.054,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26583,
+   "xy": 0.268
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v4-双脚-02\\鞍马小春-制服-全身-v4-原版.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26408,
+   "xy": 0.259
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-p2）\\智能网格\\全身\\局部重试实验\\v4-双脚-02\\鞍马小春-制服-全身-v4-双脚重试.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.421,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26564,
+   "xy": 0.259
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\制服\\生成源（tripo3d-高精度h3.1）\\参考件\\鞍马小春-制服-全身-h31-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.439,
+   "band_frac": 1.0,
+   "span_v": 0.055,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 46302,
+   "xy": 0.253
+  },
+  {
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\下身\\小春六花-甜品店服-下1-v1.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1123,7 +1348,7 @@
    "xy": 0.342
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下2-v2-uv.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\下身\\小春六花-甜品店服-下2-v2-uv.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1138,7 +1363,7 @@
    "xy": 0.353
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下2-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\下身\\小春六花-甜品店服-下2-v2.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1153,7 +1378,7 @@
    "xy": 0.353
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下3-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\下身\\小春六花-甜品店服-下3-v3.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1168,7 +1393,7 @@
    "xy": 0.357
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下4-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\下身\\小春六花-甜品店服-下4-v4.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1183,7 +1408,7 @@
    "xy": 0.351
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v1-局部重试-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v1-局部重试-v1.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1198,7 +1423,7 @@
    "xy": 0.301
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v1-局部重试-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v1-局部重试-v2.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1213,7 +1438,7 @@
    "xy": 0.298
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v1-局部重试-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v1-局部重试-v3.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1228,7 +1453,7 @@
    "xy": 0.29
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v3-局部重试-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v3-局部重试-v1.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1243,7 +1468,7 @@
    "xy": 0.311
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v3-局部重试-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v3-局部重试-v2.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1258,7 +1483,7 @@
    "xy": 0.308
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v4-局部重试-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v4-局部重试-v1.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1273,7 +1498,7 @@
    "xy": 0.274
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v4-局部重试-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v4-局部重试-v2.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1288,7 +1513,7 @@
    "xy": 0.293
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v4-局部重试-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身-局部重试\\全身-v4-局部重试-v3.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1303,7 +1528,7 @@
    "xy": 0.303
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身\\小春六花-甜品店服-全身-v1.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1318,7 +1543,7 @@
    "xy": 0.303
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v2-uv.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身\\小春六花-甜品店服-全身-v2-uv.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1333,7 +1558,7 @@
    "xy": 0.312
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身\\小春六花-甜品店服-全身-v2.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1348,7 +1573,7 @@
    "xy": 0.312
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身\\小春六花-甜品店服-全身-v3.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1363,7 +1588,7 @@
    "xy": 0.298
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\全身\\小春六花-甜品店服-全身-v4.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1378,7 +1603,7 @@
    "xy": 0.308
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头1-v5.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\头\\小春六花-甜品店服-头1-v5.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1393,7 +1618,7 @@
    "xy": 0.539
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头2-v6.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\头\\小春六花-甜品店服-头2-v6.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1408,7 +1633,7 @@
    "xy": 0.581
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头3-v7.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\头\\小春六花-甜品店服-头3-v7.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1423,7 +1648,7 @@
    "xy": 0.572
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头4-v8-uv.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\头\\小春六花-甜品店服-头4-v8-uv.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1438,7 +1663,7 @@
    "xy": 0.577
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头4-v8.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\智能网格\\头\\小春六花-甜品店服-头4-v8.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1453,7 +1678,7 @@
    "xy": 0.577
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/小春六花-甜品店服-下2-v2-2k.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\小春六花-甜品店服-下2-v2-2k.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1468,7 +1693,7 @@
    "xy": 0.353
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/小春六花-甜品店服-头4-v8-2k.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\甜品店服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\小春六花-甜品店服-头4-v8-2k.obj",
    "kind": "obj",
    "family": "APRON",
    "sleeve_risk": "mid",
@@ -1483,7 +1708,7 @@
    "xy": 0.577
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/私服/生成源（tripo3d-p2）/转换（obj-8K）/鞍马小春-和服-obj8K.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\私服\\生成源（tripo3d-p2）\\转换（obj-8K）\\鞍马小春-和服-obj8K.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1498,7 +1723,7 @@
    "xy": 1.249
   },
   {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/私服/生成源（混元3d-3.1）/原始/鞍马小春-和服.obj",
+   "path": "rigcheck-assets\\千恋万花-鞍马小春\\私服\\生成源（混元3d-3.1）\\原始\\鞍马小春-和服.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1513,7 +1738,7 @@
    "xy": 0.585
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/动作生成/马庭芦花-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\动作生成\\马庭芦花-v3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1528,7 +1753,7 @@
    "xy": 0.234
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/智能网格/马庭芦花-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\智能网格\\马庭芦花-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1543,7 +1768,7 @@
    "xy": 0.248
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/智能网格/马庭芦花-v2.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\智能网格\\马庭芦花-v2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1558,7 +1783,7 @@
    "xy": 0.248
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/智能网格/马庭芦花-v3.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\智能网格\\马庭芦花-v3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1573,7 +1798,7 @@
    "xy": 0.234
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/智能网格/马庭芦花-v4.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\智能网格\\马庭芦花-v4.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1588,7 +1813,7 @@
    "xy": 0.234
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（tripo3d-p2）/贴图生成（8Kpbr）/马庭芦花v3-v1.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（tripo3d-p2）\\贴图生成（8Kpbr）\\马庭芦花v3-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1603,7 +1828,7 @@
    "xy": 0.234
   },
   {
-   "path": "rigcheck-assets/千恋万花-马庭芦花/私服/生成源（混元3d-3.1）/原始/马庭芦花-和服-混元v1.obj",
+   "path": "rigcheck-assets\\千恋万花-马庭芦花\\私服\\生成源（混元3d-3.1）\\原始\\马庭芦花-和服-混元v1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1618,7 +1843,7 @@
    "xy": 0.652
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/智能网格/独角兽1.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\智能网格\\独角兽1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1633,7 +1858,7 @@
    "xy": 0.321
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/智能网格/独角兽2.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\智能网格\\独角兽2.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1648,7 +1873,7 @@
    "xy": 0.32
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/智能网格/独角兽3.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\智能网格\\独角兽3.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1663,7 +1888,7 @@
    "xy": 0.304
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/智能网格/独角兽4.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\智能网格\\独角兽4.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1678,7 +1903,7 @@
    "xy": 0.324
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/战舰少女-独角兽-v1.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\战舰少女-独角兽-v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1693,7 +1918,7 @@
    "xy": 0.304
   },
   {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（混元3d-3.1）/原始/独角兽-常服-混元v1.obj",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（混元3d-3.1）\\原始\\独角兽-常服-混元v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1708,7 +1933,7 @@
    "xy": 0.487
   },
   {
-   "path": "rigcheck-assets/樱花云-所长/常服/生成源（混元3d-3.0）/所长-混元v1.obj",
+   "path": "rigcheck-assets\\樱花云-所长\\常服\\生成源（混元3d-3.0）\\所长-混元v1.obj",
    "kind": "obj",
    "family": "CASUAL",
    "sleeve_risk": "mid",
@@ -1723,22 +1948,547 @@
    "xy": 0.718
   },
   {
-   "path": "rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/智能网格/3-blender拆四边面模型/莲-水手服2 (1).obj",
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\春琉-休闲裙-v1.obj",
    "kind": "obj",
-   "family": "FITTED",
-   "sleeve_risk": "low",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
    "pose_old_xy": "ARMS_DOWN",
    "pose": "ARMS_OUT",
-   "umax": 0.408,
-   "band_frac": 1.0,
-   "span_v": 0.043,
+   "umax": 0.373,
+   "band_frac": 0.906,
+   "span_v": 0.305,
    "up_axis": "y",
    "lat_axis": "z",
-   "verts": 32449,
-   "xy": 0.346
+   "verts": 27051,
+   "xy": 0.324
   },
   {
-   "path": "rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/莲-水手服-v1-2kpbr.obj",
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\春琉-休闲裙-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.372,
+   "band_frac": 0.872,
+   "span_v": 0.306,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26095,
+   "xy": 0.345
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\春琉-休闲裙-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.882,
+   "span_v": 0.309,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27111,
+   "xy": 0.349
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\春琉-休闲裙-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.364,
+   "band_frac": 0.865,
+   "span_v": 0.3,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27190,
+   "xy": 0.322
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\贴图生成（2K-基色）\\春琉-休闲裙-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.372,
+   "band_frac": 0.872,
+   "span_v": 0.306,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26095,
+   "xy": 0.345
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\休闲裙\\生成源（tripo3d-p2）\\贴图生成（2K-基色）\\春琉-休闲裙-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.364,
+   "band_frac": 0.865,
+   "span_v": 0.3,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27190,
+   "xy": 0.322
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\常服\\生成源（tripo3d-p2）\\智能网格\\春琉-常服-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.374,
+   "band_frac": 0.936,
+   "span_v": 0.234,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26887,
+   "xy": 0.358
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\常服\\生成源（tripo3d-p2）\\智能网格\\春琉-常服-v2.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.386,
+   "band_frac": 0.898,
+   "span_v": 0.269,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26979,
+   "xy": 0.444
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\常服\\生成源（tripo3d-p2）\\智能网格\\春琉-常服-v3.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.892,
+   "span_v": 0.252,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25797,
+   "xy": 0.376
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\常服\\生成源（tripo3d-p2）\\智能网格\\春琉-常服-v4.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.383,
+   "band_frac": 0.971,
+   "span_v": 0.228,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27078,
+   "xy": 0.414
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\春琉-蛋糕店员-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.391,
+   "band_frac": 0.804,
+   "span_v": 0.282,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 29019,
+   "xy": 0.368
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\春琉-蛋糕店员-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.389,
+   "band_frac": 0.897,
+   "span_v": 0.252,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27211,
+   "xy": 0.358
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\春琉-蛋糕店员-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.387,
+   "band_frac": 0.941,
+   "span_v": 0.272,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27824,
+   "xy": 0.433
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\春琉-蛋糕店员-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.393,
+   "band_frac": 0.953,
+   "span_v": 0.264,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26688,
+   "xy": 0.347
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\蛋糕店员-局部重试\\春琉-蛋糕店员-v1-局部重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.392,
+   "band_frac": 0.867,
+   "span_v": 0.276,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28102,
+   "xy": 0.438
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-春琉\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\蛋糕店员-局部重试\\春琉-蛋糕店员-v2-局部重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.389,
+   "band_frac": 0.918,
+   "span_v": 0.256,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27358,
+   "xy": 0.358
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\哥特裙\\生成源（tripo3d-p2）\\智能网格\\琴濑-哥特裙-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.374,
+   "band_frac": 0.829,
+   "span_v": 0.314,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26372,
+   "xy": 0.333
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\哥特裙\\生成源（tripo3d-p2）\\智能网格\\琴濑-哥特裙-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.756,
+   "span_v": 0.297,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27065,
+   "xy": 0.348
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\哥特裙\\生成源（tripo3d-p2）\\智能网格\\琴濑-哥特裙-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 0.929,
+   "span_v": 0.232,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26026,
+   "xy": 0.355
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\哥特裙\\生成源（tripo3d-p2）\\智能网格\\琴濑-哥特裙-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.881,
+   "span_v": 0.292,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27261,
+   "xy": 0.334
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\常服\\生成源（tripo3d-p2）\\智能网格\\琴濑-常服-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 0.808,
+   "span_v": 0.274,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26330,
+   "xy": 0.289
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\常服\\生成源（tripo3d-p2）\\智能网格\\琴濑-常服-v2.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 0.82,
+   "span_v": 0.284,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26413,
+   "xy": 0.289
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\常服\\生成源（tripo3d-p2）\\智能网格\\琴濑-常服-v3.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.917,
+   "span_v": 0.229,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27063,
+   "xy": 0.298
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\常服\\生成源（tripo3d-p2）\\智能网格\\琴濑-常服-v4.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.963,
+   "span_v": 0.228,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27062,
+   "xy": 0.291
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\睡衣\\生成源（tripo3d-p2）\\智能网格\\琴濑-睡衣-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.749,
+   "span_v": 0.298,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27279,
+   "xy": 0.336
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\睡衣\\生成源（tripo3d-p2）\\智能网格\\琴濑-睡衣-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.727,
+   "span_v": 0.359,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26789,
+   "xy": 0.321
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\睡衣\\生成源（tripo3d-p2）\\智能网格\\琴濑-睡衣-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.779,
+   "span_v": 0.355,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26974,
+   "xy": 0.335
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\睡衣\\生成源（tripo3d-p2）\\智能网格\\琴濑-睡衣-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.37,
+   "band_frac": 0.779,
+   "span_v": 0.376,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25433,
+   "xy": 0.328
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\琴濑-蛋糕店员-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.372,
+   "band_frac": 0.937,
+   "span_v": 0.25,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25887,
+   "xy": 0.363
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\琴濑-蛋糕店员-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.785,
+   "span_v": 0.298,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27385,
+   "xy": 0.397
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\琴濑-蛋糕店员-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.374,
+   "band_frac": 0.768,
+   "span_v": 0.268,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27107,
+   "xy": 0.36
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-琴濑\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\琴濑-蛋糕店员-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.877,
+   "span_v": 0.262,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27052,
+   "xy": 0.365
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\莲-休闲裙-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.376,
+   "band_frac": 1.0,
+   "span_v": 0.103,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 37572,
+   "xy": 0.356
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\莲-休闲裙-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.376,
+   "band_frac": 1.0,
+   "span_v": 0.103,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 37008,
+   "xy": 0.365
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\莲-休闲裙-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.376,
+   "band_frac": 1.0,
+   "span_v": 0.098,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 32621,
+   "xy": 0.367
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\莲-休闲裙-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 1.0,
+   "span_v": 0.1,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 36140,
+   "xy": 0.365
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\常服\\生成源（tripo3d-p2）\\三角面T-pose\\莲-水手服-三角面T-v1.obj",
    "kind": "obj",
    "family": "FITTED",
    "sleeve_risk": "low",
@@ -1753,7 +2503,802 @@
    "xy": 0.76
   },
   {
-   "path": "rigcheck-assets/碧蓝航线-独角兽/幸福乐章/生成源（tripo3d-p2）/智能网格/独角兽-幸福乐章1.obj",
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\常服\\生成源（tripo3d-p2）\\智能网格\\2-智能拓扑重生成-前一个与后一个哪个好\\莲-水手服2 (1).obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.408,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26398,
+   "xy": 0.346
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\常服\\生成源（tripo3d-p2）\\智能网格\\2-智能拓扑重生成-前一个与后一个哪个好\\莲-水手服2.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.395,
+   "band_frac": 0.993,
+   "span_v": 0.337,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25587,
+   "xy": 0.345
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\常服\\生成源（tripo3d-p2）\\智能网格\\3-blender拆四边面模型\\莲-水手服2 (1).obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.408,
+   "band_frac": 1.0,
+   "span_v": 0.043,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 32449,
+   "xy": 0.346
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\常服\\生成源（tripo3d-p2）\\贴图生成（2Kpbr）\\莲-水手服-v1-2kpbr.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "A_POSE",
+   "pose": "HANGING_SLEEVE_OR_SKIRT",
+   "umax": 0.468,
+   "band_frac": 0.133,
+   "span_v": 0.791,
+   "up_axis": "z",
+   "lat_axis": "y",
+   "verts": 4098,
+   "xy": 0.76
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\睡衣\\生成源（tripo3d-p2）\\智能网格\\莲-睡衣-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 1.0,
+   "span_v": 0.031,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26978,
+   "xy": 0.339
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\睡衣\\生成源（tripo3d-p2）\\智能网格\\莲-睡衣-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.387,
+   "band_frac": 1.0,
+   "span_v": 0.026,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26404,
+   "xy": 0.302
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\睡衣\\生成源（tripo3d-p2）\\智能网格\\莲-睡衣-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.383,
+   "band_frac": 1.0,
+   "span_v": 0.06,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26357,
+   "xy": 0.316
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\睡衣\\生成源（tripo3d-p2）\\智能网格\\莲-睡衣-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.384,
+   "band_frac": 1.0,
+   "span_v": 0.058,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26246,
+   "xy": 0.314
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\睡衣\\生成源（tripo3d-p2）\\贴图生成（2K-基色）\\莲-睡衣-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.384,
+   "band_frac": 1.0,
+   "span_v": 0.058,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26246,
+   "xy": 0.314
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\莲-蛋糕店服-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.966,
+   "span_v": 0.357,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26674,
+   "xy": 0.317
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\莲-蛋糕店服-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.381,
+   "band_frac": 0.98,
+   "span_v": 0.314,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26631,
+   "xy": 0.302
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\莲-蛋糕店服-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 1.0,
+   "span_v": 0.052,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26579,
+   "xy": 0.318
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-莲\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\莲-蛋糕店服-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.385,
+   "band_frac": 0.811,
+   "span_v": 0.474,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27820,
+   "xy": 0.331
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v1-腰裙带-01\\永不枯萎的世界-雪菜-休闲裙-v1-腰裙带重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.348,
+   "band_frac": 0.959,
+   "span_v": 0.319,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27752,
+   "xy": 0.395
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v1-裙摆带-01\\永不枯萎的世界-雪菜-休闲裙-v1-裙摆带重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.344,
+   "band_frac": 0.843,
+   "span_v": 0.381,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26983,
+   "xy": 0.355
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v2-腰身带-01\\永不枯萎的世界-雪菜-休闲裙-v2-腰身带重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.343,
+   "band_frac": 0.924,
+   "span_v": 0.324,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26919,
+   "xy": 0.411
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v4-下身带-01\\永不枯萎的世界-雪菜-休闲裙-v4-下身带重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.35,
+   "band_frac": 0.909,
+   "span_v": 0.312,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27708,
+   "xy": 0.352
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v4-脚踝-01\\永不枯萎的世界-雪菜-休闲裙-v4-脚踝重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.343,
+   "band_frac": 0.871,
+   "span_v": 0.329,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26884,
+   "xy": 0.389
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\局部重试实验\\v4-腰身带-01\\永不枯萎的世界-雪菜-休闲裙-v4-腰身带重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.347,
+   "band_frac": 0.907,
+   "span_v": 0.318,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27720,
+   "xy": 0.396
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-休闲裙-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.348,
+   "band_frac": 0.966,
+   "span_v": 0.319,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26217,
+   "xy": 0.387
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-休闲裙-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.344,
+   "band_frac": 0.799,
+   "span_v": 0.383,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25924,
+   "xy": 0.371
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-休闲裙-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.343,
+   "band_frac": 0.893,
+   "span_v": 0.387,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26996,
+   "xy": 0.355
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\休闲裙\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-休闲裙-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.35,
+   "band_frac": 0.915,
+   "span_v": 0.307,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27348,
+   "xy": 0.358
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v1-重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.833,
+   "span_v": 0.31,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28127,
+   "xy": 0.369
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v2-上半身带重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.383,
+   "band_frac": 0.954,
+   "span_v": 0.289,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28027,
+   "xy": 0.373
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v2-重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.966,
+   "span_v": 0.28,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27338,
+   "xy": 0.336
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v3-重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.383,
+   "band_frac": 0.893,
+   "span_v": 0.298,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26306,
+   "xy": 0.374
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v3-重试2-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.386,
+   "band_frac": 0.937,
+   "span_v": 0.279,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26624,
+   "xy": 0.374
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v3-重试3-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.385,
+   "band_frac": 0.887,
+   "span_v": 0.281,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27451,
+   "xy": 0.374
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v4-头部带重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.909,
+   "span_v": 0.29,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27959,
+   "xy": 0.407
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v4-躯干带重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.89,
+   "span_v": 0.285,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28651,
+   "xy": 0.407
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\常服-局部重试\\永不枯萎的世界-雪菜-常服-v4-重试-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.907,
+   "span_v": 0.291,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28509,
+   "xy": 0.407
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-常服-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.84,
+   "span_v": 0.31,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27482,
+   "xy": 0.374
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-常服-v2.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.944,
+   "span_v": 0.282,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27789,
+   "xy": 0.341
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-常服-v3.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.92,
+   "span_v": 0.288,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27591,
+   "xy": 0.374
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\常服\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-常服-v4.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.924,
+   "span_v": 0.286,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26234,
+   "xy": 0.419
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\睡衣\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-睡衣-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.91,
+   "span_v": 0.394,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26378,
+   "xy": 0.328
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\睡衣\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-睡衣-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 1.0,
+   "span_v": 0.022,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27085,
+   "xy": 0.299
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\睡衣\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-睡衣-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.834,
+   "span_v": 0.396,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25842,
+   "xy": 0.3
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\睡衣\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-睡衣-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.977,
+   "span_v": 0.391,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25973,
+   "xy": 0.295
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\睡衣\\生成源（tripo3d-p2）\\智能网格\\睡衣-局部重试\\永不枯萎的世界-雪菜-睡衣-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.906,
+   "span_v": 0.39,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26714,
+   "xy": 0.318
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-蛋糕店员-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.381,
+   "band_frac": 0.914,
+   "span_v": 0.329,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27233,
+   "xy": 0.378
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-蛋糕店员-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.383,
+   "band_frac": 0.995,
+   "span_v": 0.262,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26701,
+   "xy": 0.363
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-蛋糕店员-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.988,
+   "span_v": 0.271,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28087,
+   "xy": 0.376
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\永不枯萎的世界-雪菜-蛋糕店员-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.381,
+   "band_frac": 0.852,
+   "span_v": 0.34,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27165,
+   "xy": 0.378
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\蛋糕店员-局部重试\\永不枯萎的世界-雪菜-蛋糕店员-v1-重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.958,
+   "span_v": 0.262,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26550,
+   "xy": 0.367
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\蛋糕店员-局部重试\\永不枯萎的世界-雪菜-蛋糕店员-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.9,
+   "span_v": 0.336,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28348,
+   "xy": 0.405
+  },
+  {
+   "path": "rigcheck-assets\\永不枯萎的世界与终焉之花-雪菜\\蛋糕店员\\生成源（tripo3d-p2）\\智能网格\\蛋糕店员-局部重试\\永不枯萎的世界-雪菜-蛋糕店员-v3-重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.991,
+   "span_v": 0.269,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26070,
+   "xy": 0.355
+  },
+  {
+   "path": "rigcheck-assets\\犹格索托斯的庭院-特莉波卡\\夏日装扮\\生成源（tripo3d-p2）\\智能网格\\特莉波卡-夏日装扮-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.408,
+   "band_frac": 0.806,
+   "span_v": 0.372,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27400,
+   "xy": 0.32
+  },
+  {
+   "path": "rigcheck-assets\\犹格索托斯的庭院-特莉波卡\\夏日装扮\\生成源（tripo3d-p2）\\智能网格\\特莉波卡-夏日装扮-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.411,
+   "band_frac": 0.854,
+   "span_v": 0.364,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26873,
+   "xy": 0.332
+  },
+  {
+   "path": "rigcheck-assets\\犹格索托斯的庭院-特莉波卡\\夏日装扮\\生成源（tripo3d-p2）\\智能网格\\特莉波卡-夏日装扮-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.411,
+   "band_frac": 0.863,
+   "span_v": 0.357,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27123,
+   "xy": 0.325
+  },
+  {
+   "path": "rigcheck-assets\\犹格索托斯的庭院-特莉波卡\\夏日装扮\\生成源（tripo3d-p2）\\智能网格\\特莉波卡-夏日装扮-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.409,
+   "band_frac": 0.795,
+   "span_v": 0.366,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26964,
+   "xy": 0.336
+  },
+  {
+   "path": "rigcheck-assets\\犹格索托斯的庭院-特莉波卡\\夏日装扮\\生成源（tripo3d-p2）\\贴图生成（2K）\\特莉波卡-夏日装扮-v3-2k.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.411,
+   "band_frac": 0.869,
+   "span_v": 0.357,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 42290,
+   "xy": 0.325
+  },
+  {
+   "path": "rigcheck-assets\\碧蓝航线-独角兽\\幸福乐章\\生成源（tripo3d-p2）\\智能网格\\独角兽-幸福乐章1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1768,7 +3313,7 @@
    "xy": 0.472
   },
   {
-   "path": "rigcheck-assets/碧蓝航线-独角兽/幸福乐章/生成源（tripo3d-p2）/智能网格/独角兽-幸福乐章2.obj",
+   "path": "rigcheck-assets\\碧蓝航线-独角兽\\幸福乐章\\生成源（tripo3d-p2）\\智能网格\\独角兽-幸福乐章2.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1783,7 +3328,7 @@
    "xy": 0.485
   },
   {
-   "path": "rigcheck-assets/碧蓝航线-独角兽/幸福乐章/生成源（tripo3d-p2）/智能网格/独角兽-幸福乐章3.obj",
+   "path": "rigcheck-assets\\碧蓝航线-独角兽\\幸福乐章\\生成源（tripo3d-p2）\\智能网格\\独角兽-幸福乐章3.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1798,7 +3343,7 @@
    "xy": 0.497
   },
   {
-   "path": "rigcheck-assets/碧蓝航线-独角兽/幸福乐章/生成源（tripo3d-p2）/智能网格/独角兽-幸福乐章4.obj",
+   "path": "rigcheck-assets\\碧蓝航线-独角兽\\幸福乐章\\生成源（tripo3d-p2）\\智能网格\\独角兽-幸福乐章4.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1813,7 +3358,7 @@
    "xy": 0.468
   },
   {
-   "path": "rigcheck-assets/碧蓝航线-独角兽/幸福乐章/生成源（tripo3d-p2）/贴图生成（4Kpbr）/独角兽-幸福乐章3-v1.obj",
+   "path": "rigcheck-assets\\碧蓝航线-独角兽\\幸福乐章\\生成源（tripo3d-p2）\\贴图生成（4Kpbr）\\独角兽-幸福乐章3-v1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1828,7 +3373,412 @@
    "xy": 0.497
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v1.obj",
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v1-重试-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.381,
+   "band_frac": 0.982,
+   "span_v": 0.227,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 25660,
+   "xy": 0.319
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v1-重试2-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 1.0,
+   "span_v": 0.042,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26296,
+   "xy": 0.301
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v1-重试3-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.996,
+   "span_v": 0.205,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26728,
+   "xy": 0.28
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v2-重试-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.384,
+   "band_frac": 0.931,
+   "span_v": 0.332,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27169,
+   "xy": 0.308
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v2-重试2-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.377,
+   "band_frac": 0.911,
+   "span_v": 0.325,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27083,
+   "xy": 0.305
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v2-重试3-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.922,
+   "span_v": 0.336,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26420,
+   "xy": 0.289
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v3-重试-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 0.975,
+   "span_v": 0.22,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26982,
+   "xy": 0.292
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v3-重试2-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.962,
+   "span_v": 0.324,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27840,
+   "xy": 0.292
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\制服-局部重试\\金辉恋曲四重奏-希尔维娅-制服-v3-重试3-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.964,
+   "span_v": 0.319,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27193,
+   "xy": 0.292
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-制服-v1.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.384,
+   "band_frac": 0.997,
+   "span_v": 0.194,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27403,
+   "xy": 0.304
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-制服-v2.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.996,
+   "span_v": 0.202,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27510,
+   "xy": 0.302
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-制服-v3.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 0.975,
+   "span_v": 0.22,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26966,
+   "xy": 0.292
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\制服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-制服-v4.obj",
+   "kind": "obj",
+   "family": "FITTED",
+   "sleeve_risk": "low",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 0.985,
+   "span_v": 0.212,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 26505,
+   "xy": 0.3
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\礼服-局部重试\\金辉恋曲四重奏-希尔维娅-礼服-v1-重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.745,
+   "span_v": 0.73,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28712,
+   "xy": 0.442
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\礼服-局部重试\\金辉恋曲四重奏-希尔维娅-礼服-v1-重试2-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.72,
+   "span_v": 0.731,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 29178,
+   "xy": 0.442
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\礼服-局部重试\\金辉恋曲四重奏-希尔维娅-礼服-v1-重试3-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.719,
+   "span_v": 0.736,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27667,
+   "xy": 0.414
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\礼服-局部重试\\金辉恋曲四重奏-希尔维娅-礼服-v3-重试-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.72,
+   "span_v": 0.739,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28164,
+   "xy": 0.445
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-礼服-v1.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.749,
+   "span_v": 0.729,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28120,
+   "xy": 0.442
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-礼服-v2.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 0.706,
+   "span_v": 0.734,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27521,
+   "xy": 0.41
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-礼服-v3.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.378,
+   "band_frac": 0.722,
+   "span_v": 0.739,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27896,
+   "xy": 0.445
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\礼服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-礼服-v4.obj",
+   "kind": "obj",
+   "family": "UNKNOWN",
+   "sleeve_risk": "unknown",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.871,
+   "span_v": 0.693,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28013,
+   "xy": 0.404
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\私服-局部修补\\金辉恋曲四重奏-希尔维娅-私服-v2-局部修补-down6.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 1.0,
+   "span_v": 0.037,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27537,
+   "xy": 0.244
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\私服-局部重试\\金辉恋曲四重奏-希尔维娅-私服-v2-重试1-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.375,
+   "band_frac": 0.99,
+   "span_v": 0.346,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27154,
+   "xy": 0.249
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-私服-v1.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.379,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28631,
+   "xy": 0.264
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-私服-v2.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.382,
+   "band_frac": 1.0,
+   "span_v": 0.037,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27537,
+   "xy": 0.244
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-私服-v3.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.38,
+   "band_frac": 1.0,
+   "span_v": 0.036,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 28285,
+   "xy": 0.246
+  },
+  {
+   "path": "rigcheck-assets\\金辉恋曲四重奏-希尔维娅\\私服\\生成源（tripo3d-p2）\\智能网格\\金辉恋曲四重奏-希尔维娅-私服-v4.obj",
+   "kind": "obj",
+   "family": "CASUAL",
+   "sleeve_risk": "mid",
+   "pose_old_xy": "ARMS_DOWN",
+   "pose": "ARMS_OUT",
+   "umax": 0.374,
+   "band_frac": 1.0,
+   "span_v": 0.024,
+   "up_axis": "y",
+   "lat_axis": "z",
+   "verts": 27748,
+   "xy": 0.248
+  },
+  {
+   "path": "rigcheck-assets\\闪耀星骑士-百可花\\和服\\生成源（tripo3d-p2）\\智能网格\\百可花-v1.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1843,7 +3793,7 @@
    "xy": 0.598
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v3.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-百可花\\和服\\生成源（tripo3d-p2）\\智能网格\\百可花-v3.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1858,7 +3808,7 @@
    "xy": 0.563
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/智能网格/百可花-v4.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-百可花\\和服\\生成源（tripo3d-p2）\\智能网格\\百可花-v4.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1873,7 +3823,7 @@
    "xy": 0.519
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（tripo3d-p2）/贴图/百可花-v2.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-百可花\\和服\\生成源（tripo3d-p2）\\贴图\\百可花-v2.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1888,7 +3838,7 @@
    "xy": 0.301
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-百可花/和服/生成源（混元3d-3.0）/原始/百可花-混元v2-多视图.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-百可花\\和服\\生成源（混元3d-3.0）\\原始\\百可花-混元v2-多视图.obj",
    "kind": "obj",
    "family": "KIMONO_WIDE",
    "sleeve_risk": "high",
@@ -1903,7 +3853,7 @@
    "xy": 0.687
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/局部重绘/静羽-心愿-v1-局部重绘1.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\局部重绘\\静羽-心愿-v1-局部重绘1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1918,7 +3868,7 @@
    "xy": 0.694
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/局部重绘/静羽-心愿-v2-局部重绘1.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\局部重绘\\静羽-心愿-v2-局部重绘1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1933,7 +3883,7 @@
    "xy": 0.702
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/智能网格/静羽-心愿-v1.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\智能网格\\静羽-心愿-v1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1948,7 +3898,7 @@
    "xy": 0.735
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/智能网格/静羽-心愿-v2.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\智能网格\\静羽-心愿-v2.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1963,7 +3913,7 @@
    "xy": 0.702
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/智能网格/静羽-心愿-v3.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\智能网格\\静羽-心愿-v3.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1978,7 +3928,7 @@
    "xy": 0.706
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（tripo3d-p2）/智能网格/静羽-心愿-v4.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（tripo3d-p2）\\智能网格\\静羽-心愿-v4.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -1993,7 +3943,7 @@
    "xy": 0.672
   },
   {
-   "path": "rigcheck-assets/闪耀星骑士-静羽-心愿/魔法少女/生成源（混元3d-3.0）/静羽-混元v1.obj",
+   "path": "rigcheck-assets\\闪耀星骑士-静羽-心愿\\魔法少女\\生成源（混元3d-3.0）\\静羽-混元v1.obj",
    "kind": "obj",
    "family": "IDOL_LAYERED",
    "sleeve_risk": "mid",
@@ -2010,7 +3960,7 @@
  ],
  "fbx": [
   {
-   "path": "rigcheck-assets/千恋万花-丛雨/私服/生成源（tripo3d-p2）/智能网格/丛雨-和服-动作带贴图.fbx",
+   "path": "rigcheck-assets\\千恋万花-丛雨\\私服\\生成源（tripo3d-p2）\\智能网格\\丛雨-和服-动作带贴图.fbx",
    "takes": 1,
    "curves": 1,
    "family": "KIMONO_WIDE",
@@ -2018,47 +3968,7 @@
    "verdict": "ANIM_POLLUTED"
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v5.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v6.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v7.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v8.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-制服-全身-v9.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/制服/生成源（tripo3d-p2）/智能网格/常陆茉子-校服4动作带贴图.fbx",
+   "path": "rigcheck-assets\\千恋万花-常陆茉子\\制服\\生成源（tripo3d-p2）\\智能网格\\常陆茉子-校服4动作带贴图.fbx",
    "takes": 1,
    "curves": 1,
    "family": "FITTED",
@@ -2066,103 +3976,7 @@
    "verdict": "ANIM_POLLUTED"
   },
   {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/忍者服/生成源（tripo3d-p2）/智能网格/常陆茉子-忍者服-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服1/生成源（tripo3d-p2）/智能网格/常陆茉子-私服-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-常陆茉子/私服2/生成源（tripo3d-p2）/智能网格/常陆茉子-休闲服-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/制服/生成源（tripo3d-p2）/智能网格/朝武芳乃-校服-动作带贴图.fbx",
+   "path": "rigcheck-assets\\千恋万花-朝武芳乃\\制服\\生成源（tripo3d-p2）\\智能网格\\朝武芳乃-校服-动作带贴图.fbx",
    "takes": 1,
    "curves": 1,
    "family": "FITTED",
@@ -2170,380 +3984,12 @@
    "verdict": "ANIM_POLLUTED"
   },
   {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "LOOSE_HOME",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "LOOSE_HOME",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "LOOSE_HOME",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/寝衣装/生成源（tripo3d-p2）/智能网格/朝武芳乃-居家服-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "LOOSE_HOME",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/局部重试实验/v1-胸腰-2/朝武芳乃-私服-v1-胸腰-2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/局部重试实验/v2-领口-1/朝武芳乃-私服-v2局部重绘领口不能保存原样.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能UV/朝武芳乃-私服-v4-uv.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v1/朝武芳乃-私服-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v2/朝武芳乃-私服-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v3/朝武芳乃-私服-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/智能网格/v4/朝武芳乃-私服-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（2Kpbr）/tripo_convert_638b00fc-f710-45c2-a714-b85a5e8011ca.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（2K）/朝武芳乃-私服-v4-2k.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4Kpbr）/tripo_convert_1956c1c2-d06f-42f6-8d6b-3906bd215338.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-朝武芳乃/私服/生成源（tripo3d-p2）/贴图生成（4K）/朝武芳乃-私服-v4-4k.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "CASUAL",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/v2/鞍马小春-制服-全身-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-下半身-01/鞍马小春-制服-全身-v1-下半身重试.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-下半身-01/鞍马小春-制服-全身-v1-双脚重试后.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-双脚-01/鞍马小春-制服-全身-v1-原版.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-双脚-01/鞍马小春-制服-全身-v1-双脚重试.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-竖条-01/鞍马小春-制服-全身-v1-竖条重试.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v1-竖条-01/鞍马小春-制服-全身-v1-竖条重试前.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v3-竖条-01/鞍马小春-制服-全身-v3-原版.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v3-竖条-01/鞍马小春-制服-全身-v3-竖条重试.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v4-双脚-02/鞍马小春-制服-全身-v4-原版.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-p2）/智能网格/全身/局部重试实验/v4-双脚-02/鞍马小春-制服-全身-v4-双脚重试.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/制服/生成源（tripo3d-高精度h3.1）/参考件/鞍马小春-制服-全身-h31-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下1-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下2-v2-uv.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下2-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下3-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/下身/小春六花-甜品店服-下4-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v3-局部重试-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身-局部重试/全身-v3-局部重试-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v1.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v2-uv.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v3.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/全身/小春六花-甜品店服-全身-v4.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头1-v5.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头2-v6.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头3-v7.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头4-v8-uv.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/千恋万花-鞍马小春/甜品店服/生成源（tripo3d-p2）/智能网格/头/小春六花-甜品店服-头4-v8.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "APRON",
-   "sleeve_risk": "mid",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/战舰少女-独角兽/常服/生成源（tripo3d-p2）/动作源/独角兽-带动作贴图-41骨.fbx",
+   "path": "rigcheck-assets\\战舰少女-独角兽\\常服\\生成源（tripo3d-p2）\\动作源\\独角兽-带动作贴图-41骨.fbx",
    "takes": 1,
    "curves": 1,
    "family": "CASUAL",
    "sleeve_risk": "mid",
    "verdict": "ANIM_POLLUTED"
-  },
-  {
-   "path": "rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/智能网格/2-智能拓扑重生成-前一个与后一个哪个好/莲-水手服2 (1).fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
-  },
-  {
-   "path": "rigcheck-assets/永不枯萎的世界与终焉之花-莲/常服/生成源（tripo3d-p2）/智能网格/2-智能拓扑重生成-前一个与后一个哪个好/莲-水手服2.fbx",
-   "takes": 0,
-   "curves": 0,
-   "family": "FITTED",
-   "sleeve_risk": "low",
-   "verdict": "clean_static"
   }
  ]
 }
