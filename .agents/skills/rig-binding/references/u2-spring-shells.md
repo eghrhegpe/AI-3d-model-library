@@ -1,4 +1,4 @@
-# 弹簧骨（裙 / 发）：一条命令重建，三档 env 写死
+# 弹簧骨（裙 / 发）：重导、重建与物理验证
 
 ## 何时读
 
@@ -6,25 +6,13 @@
 - 用户说「裙子/头发不动」「一动就炸毛」「静息就垂一大截」「接了物理反而更难看」
 - 交付前要报物理读数（垂落 / 风响应 / 惯性滞后）
 
-> **这一页的第 1 步其实是「建骨 + 绑权」**（`skirt_rig` 建裙骨并分配裙区权重），不是纯弹簧。
-> 之所以和弹簧同页，是因为它们必须一条命令接着走：裙骨建完不注弹簧等于白建，弹簧注早于缝等于把缝放大。
-> 所以顺序永远是：绑权（bindgate）→ 长壳缝（seam_budget）→ 本页。
+## 莲·常服 v24 重导
 
-## 一条命令
+从 rigcheck-dist 中该角色 asset.json 的 files.blend 读取已绑工程。按 [绑定仓复跑说明](../../../../rigcheck-binding/永不枯萎的世界与终焉之花-莲/常服/v24-rebuild/README.md) 操作，在仓外输出。基础 VRM 走 glb_export → vrm_patch。仅复核弹簧候选时追加 spring_inject → spring_probe。保留已有骨和权重，不执行下方旧链。重导摘要与历史记录存在差异，保留原件。
 
-```
-python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install --force]
-```
+## 旧 LIN 基座重建
 
-顺序（莲 2026-12-11 实测，合计 25–34s）：
-建裙 6.7–8.8s → 发件权重场 4.7s → 注弹簧 5.4–12.5s → 一步闸 7–9.4s。
-
-隔离：全程在临时目录做，只有闸 PASS 且 `--install` 才「备份 → `.tmp` → `os.replace`」。
-三种路径 rc 0/1/2 都验过：不装、装成功、已存在拒绝覆盖。
-
-> `rebuild-lian` 内置了权重场那一步，手跑过 `hair_weight_field` 也不会叠加（按 z 重算，结果一致），只是多花 4.7s。
-
-## 三档 env 由命令写死（只应从 rebuild-lian 传，手拼必漏）
+仅在有匹配 tripo_part_7、tripo_part_4 的旧 T-pose 基座且需要重新绑裙时使用。参数见 `python _rigcheck/run.py rebuild-lian --help`。默认在临时副本依次执行 skirt_rig → hair_weight_field → hair_spring → postbuild_gate，无需手动重复刷权重。可选 mesh_hygiene 位于建裙后。下表参数仅适用于旧链。
 
 | env | 值 | 漏了 / 写错的后果 |
 |---|---|---|
@@ -69,7 +57,7 @@ python3 _rigcheck/anim/anim_freq.py --clips _animlib/clips --bone "thigh|leg" --
 blender -b --factory-startup -P _rigcheck/anim/anim_cycle_test.py -- <blend> out.json frames=40 cycles=2 peak=55 low=20
 ```
 
-曲线不对称（60% 抬、40% 放），一个来回就是一次滞回实验。实测（莲，交付件）：
+曲线不对称（60% 抬、40% 放），一个来回就是一次滞回实验。实测（莲，旧 LIN 交付件）：
 
 | 峰值 | rigid 沾污帧 | spring 沾污帧 | 最长连续 | 最深 |
 |---|---|---|---|---|
@@ -107,7 +95,7 @@ blender -b --factory-startup -P _rigcheck/anim/anim_cycle_test.py -- <blend> out
 
 ## 穿透怎么量（2026-12-12：先过校准台，再出判词）
 
-`_rigcheck/calib_pen.py`（10 个解析真值场景，`--strict` 失败退出 1）与 `tests/test_pen_calibration.py` 是准入线。
+`_rigcheck/pen/pen_calib.py`（10 个解析真值场景，`--strict` 失败退出 1）与 `tests/test_pen_calibration.py` 是准入线。
 **探测器须先通过校准台方可出判词**；这一条是在连续三次「先出假数、再按假数改网格、改不动再改阈值」之后立的。
 
 假件校准（圆筒裙 R=150mm + 圆柱腿 r=60mm，腿横移 d 使腿面越出裙面，d 为真值）——四把尺子全部不通过：
@@ -142,7 +130,7 @@ blender -b --factory-startup -P _rigcheck/anim/anim_cycle_test.py -- <blend> out
 **改判据的判据**：先问这条读数上有没有可动的旋钮。穿透能动的只有几何、碰撞体布局与引擎侧布料；
 刚度/阻尼只改相位不改深度。没有旋钮的指标设门槛 = 制造返工。
 
-## 读数基线（莲，交付件）
+## 读数基线（莲，旧 LIN 交付件）
 
 - 裙静止垂落 7.7mm、发 32.6mm；风峰 gust p99 31.7mm；惯性 lag max 42.1mm
 - 覆盖表 C5/C6/C7c 全 PASS；`coverage_lian --no-pose` 约 14.6s

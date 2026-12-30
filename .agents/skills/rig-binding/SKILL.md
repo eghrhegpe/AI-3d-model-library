@@ -39,7 +39,7 @@ python3 _rigcheck/run.py task --all        # 全部资产的工序进度
 | 「自行绑定」「把某副骨架搬过来」「不用 Tripo 绑」「绑起来总发散」 | U2 搬骨架 | [u2-bind-ladder](references/u2-bind-ladder.md)（B0–B9 固定顺序，一步一闸；九步命令都在该页，主线不重复） |
 | 「权重对不对」「手/腿被别处骨头拖走」「为什么抬手带头发」 | U2 绑权 | [u2-weights](references/u2-weights.md) |
 | 「接物理就裂」「全刚体没缝，一接物理就大缝」「头顶裂了」「发片穿出去」 | U2 长壳连续性 | [u2-longshell-continuity](references/u2-longshell-continuity.md)（拆件保留、权重走场、`seam_budget` 静态量缝） |
-| 「裙子/头发不动」「加弹簧骨」「静息就垂一截」「一动就炸毛」 | U2 弹簧骨 | [u2-spring-shells](references/u2-spring-shells.md)（`rebuild-lian` 一条命令 + 三档 env + 物理三事实） |
+| 「裙子/头发不动」「加弹簧骨」「静息就垂一截」「一动就炸毛」 | U2 弹簧骨 | [u2-spring-shells](references/u2-spring-shells.md)（区分已绑件重导与重新建骨） |
 | 「IK 哪块最容易崩」「先修哪个部位」 | U3/U4 摸排 | [ik-hotspots](references/ik-hotspots.md)（六类公认难点 × 七姿态实测） |
 | 「走路能不能播」「抬腿插地」「手脚甩出去」 | U3/U4 动作 | [u3-u4-motion](references/u3-u4-motion.md) |
 | 「IK 到底算不算过」「脚跟不上目标」 | U3/U4 读数 | [ik-acceptance](references/ik-acceptance.md)（四条口径：跟手/拉伸/闭合/对称，两侧取最差） |
@@ -82,9 +82,6 @@ python3 _rigcheck/run.py eyediag --blend <绑定件>.blend --out reports/<件名
 # U2 长壳连续性：形变量由场生成 → 静态量缝（不摆姿势；与真跑物理误差 0.00mm）
 python3 _rigcheck/hair/hair_weight_field.py <blend> --out <blend>      # 权重按 z 连续过渡（缝 p99 30→0.07mm）
 python3 _rigcheck/seam/seam_budget.py <blend> --budget 3              # 判词 SEAM_OVER；3.5s，读「哪根骨超预算」
-
-# U2 收口：裙骨（建骨+绑权）+ 发缝 + 弹簧，一条命令；前提是 bindgate 已过、缝已定
-python3 _rigcheck/run.py rebuild-lian --base <资产>/_work/lk3.blend [--install --force]   # 25–34s，env 由命令传
 
 # U3/U4 动作
 python3 _rigcheck/run.py walkgen --blend <blend> && python3 _rigcheck/run.py limits --blend <blend>
