@@ -60,7 +60,7 @@
 ## 四、能用的只有两件，而且都不是新东西
 
 1. **Blender 5.2.5（本仓已有）**。20 个里唯一能跑重活的是 Blender 本体：无头 `blender -b` 是仓里 gate、渲染与导出的执行层（`_rigcheck/bind/bind_gate.py`、`_rigcheck/anim/anim_shots.py` 用的都是 `BLENDER_WORKBENCH`），不需要再装任何东西。
-2. **Poly Haven CC0（按需）**。用法：`curl https://api.polyhaven.com/files/<id>` 拿直链 → 从 dl.polyhaven.org 下载。限制：Blender 5.2.5 装不了官方扩展 `poly_haven` 1.0.0（要求 ≥5.3.0）；而且仓内闸门相机用 Workbench/自带灯，目前没有 HDRI 需求——「能用」不等于「现在就要用」。
+2. **Poly Haven CC0（按需）**。用法：`curl https://api.polyhaven.com/files/<id>` 拿直链 → 从 dl.polyhaven.org 下载。限制：Blender 5.2.5 装不了官方扩展 `poly_haven` 1.0.0（要求 ≥5.3.0）；而且仓内闸门相机用 Workbench/自带灯，目前没有 HDRI 需求——「能用」不等于「现在就要用」。端到端实测（2027-01-01）：下载 `Barrel_01` 的 1k glTF（gltf + bin + 贴图共 692,947 B），`DISPLAY=:99 ~/bin/blender -b --factory-startup` 导入成功：4 对象 / 2 mesh / 2,060 顶点 / 3 材质。
 3. **真正承接「AI 生成」的入口不变**：Tripo 网页链路（`docs/2026-12-08-tripo_image_mode_webgen.md`）与 WorkBuddy 内置接口（`docs/004-GEN_SIDE_NOTES.md`）。外部生成的 GLB 进仓靠 Blender 的 glTF 导入落盘，不依赖上面那 11 个 GPU 仓库。
 
 ## 五、换机或有 GPU 后的重查顺序
