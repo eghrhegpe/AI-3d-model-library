@@ -98,6 +98,7 @@
 - 交付件丢了怎么重出 → `1012`；自动绑骨能不能替 ARP → `1013`
 
 **产线替代方案 / 教程调研**
+- 推特 20 仓 AI 3D 工具栈在无 GPU 云主机上的判词 → [`2027-01-01-ai3d-toolstack-nogpu.md`](2027-01-01-ai3d-toolstack-nogpu.md)（本机只留 Blender 本体与 Poly Haven CC0 按需下载；其余 11 个需 GPU、6 个浏览器端无需求、blender-mcp 已有自研替代）
 - 体素 Q 版、存量减面、布线选型 → `108`、`109`、`009`；Tripo 返工账与 UV 岛选块 → `403`
 - 虚幻茅场那套（爬虫→生成→拆件→贴图→动画→UE）→ [`2026-12-19-tutorial_huanmao_openagi_toolchain.md`](2026-12-19-tutorial_huanmao_openagi_toolchain.md)（5 篇合卷；逐句原话与 ASR 勘误按 `010`–`014` 原件回查）
 - 异环·曳尔沐 Blender 人物建模（BV1rKUNzWESz）→ [`2026-12-20-tutorial_yelmu_blender_modeling.md`](2026-12-20-tutorial_yelmu_blender_modeling.md)（2 小时直播课的可复现拆解：衣物 / 裙子 / 鞋的手法与推荐时段）

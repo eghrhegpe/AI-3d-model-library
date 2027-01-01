@@ -52,8 +52,9 @@
 | [`2026-12-20-tutorial_hair_texture_painting.md`](../2026-12-20-tutorial_hair_texture_painting.md) | 二次元头发贴图的分层流程：底色 → 大光影 → 色块二分 → 高光 → 回 Blender 卡通渲染；光线按单一顶部天光理解，层次靠大组/小组色块而不是逐根发丝。 | 证据 | 时间戳由字幕时间轴定位；画面结论来自上述 4 帧（贴图绘制界面、Blender 预览、最终卡通渲染图）；播放/评论为 2026-12-20 抓取。 | 2026-12-20 录入 |
 | [`2026-12-20-tutorial_yelmu_blender_modeling.md`](../2026-12-20-tutorial_yelmu_blender_modeling.md) | 一条 2 小时 Blender 人物建模直播课的可复现拆解——AI 三视图打底，上衣、肩带、两种裙子、鞋与小件的顺序做法，以及值得看的时段。 | 证据 | 时间戳由该视频字幕时间轴定位；画面结论只来自上述 4 帧；源日报为插件输出 out/2026-12-20.md。 | 2026-12-20 录入 |
 | [`2026-12-20-uv-cross-model.md`](../2026-12-20-uv-cross-model.md) | 雪菜头顶发「15° 转角闸拦下的是历史反向面的纠正」这条结论，拿 4 个角色 6 份 atlas 交叉作证：机制跨模型成立，但 relocate 级联本身在别处没有前置条件，无法异地复现。续：非流形发壳是 Tripo 系统性缺陷，已在选区层修掉，朝武芳乃与丛雨首次出头顶发首选。… | 证据 | `_rigcheck/uv/uv_crown_audit.py`、`_rigcheck/uv/uv_auto_plan.py`、`_rigcheck/uv/uv_island_coarsen.py`、`_rigcheck/reports/uv/xmodel_01/`、`_rigcheck/reports/uv/xmodel_02/`、`_rigcheck/reports/uv/ys_auto_plan_01/seed69..81.json`。 | 实验，未替换基准版，未改验收口径，未动兄弟会话产物。 |
-| **合计** | 37 篇 | 现役 21 · 证据 16 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
-<!-- src: docs/[0-9]*.md=37 -->
+| [`2027-01-01-ai3d-toolstack-nogpu.md`](../2027-01-01-ai3d-toolstack-nogpu.md) | 推特那 20 个 AI 3D 仓库里，本机（无 GPU、4 核 7 GiB 内存、9.7 GiB 空闲盘、Blender 5.2.5）能直接用上的只有 Blender 本体与 Poly Haven CC0 素材下载；其余不是要 NVIDIA 显卡/显存，就是浏览器端或对本仓无需求。 | 证据 | 2027-01-01 本机实测（`nproc`、`free -g`、`df -h /home`、`~/bin/blender --version`、curl 各站状态码与字节数、Hugging Face 文件清单 API、extensions.blender.org API）+ 仓内 1013、1060、`docs/2026-12-19-texgen-hub.md`。 | 2027-01-01 建；只定可用性与网络/体积读数，未改任何链路、判据或资产。 |
+| **合计** | 38 篇 | 现役 21 · 证据 17 · 归档 0 | 由头部生成 | `python _rigcheck\run.py table --write` |
+<!-- src: docs/[0-9]*.md=38 -->
 <!-- /auto -->
 
 
