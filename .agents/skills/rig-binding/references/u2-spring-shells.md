@@ -8,7 +8,7 @@
 
 ## 莲·常服 v24 重导
 
-从 rigcheck-dist 中该角色 asset.json 的 files.blend 读取已绑工程。按 [绑定仓复跑说明](../../../../rigcheck-binding/永不枯萎的世界与终焉之花-莲/常服/v24-rebuild/README.md) 操作，在仓外输出。基础 VRM 走 glb_export → vrm_patch。仅复核弹簧候选时追加 spring_inject → spring_probe。保留已有骨和权重，不执行下方旧链。重导摘要与历史记录存在差异，保留原件。
+从 rigcheck-dist 中该角色 asset.json 的 files.blend 读取已绑工程，在仓外输出（原绑定仓 v24-rebuild 复跑 README 已随过程石山清理归档；复核用 `python _rigcheck/run.py rebuild-lian --help` 与 `python _rigcheck/run.py status`）。基础 VRM 走 glb_export → vrm_patch。仅复核弹簧候选时追加 spring_inject → spring_probe。保留已有骨和权重，不执行下方旧链。重导摘要与历史记录存在差异，保留原件。
 
 ## 旧 LIN 基座重建
 
